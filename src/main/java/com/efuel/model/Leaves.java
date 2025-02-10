@@ -1,0 +1,37 @@
+package com.efuel.model;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "leaves")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class Leaves {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer Id;
+    @Column(name = "leave_type")
+    private String leaveType;
+    @Column(name = "start_time")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    private LocalDateTime startTime;
+    @Column(name = "end_time")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    private  LocalDateTime endTime;
+    @Column(name = "purpose")
+    private String purpose;
+    @ManyToOne
+    @JoinColumn(name = "shift_id", referencedColumnName = "id")
+    private Shift shift;
+}
