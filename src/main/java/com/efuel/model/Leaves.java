@@ -20,7 +20,7 @@ public class Leaves {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer Id;
+    private Integer id;
     @Column(name = "leave_type")
     private String leaveType;
     @Column(name = "start_time")

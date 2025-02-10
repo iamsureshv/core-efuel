@@ -31,13 +31,13 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     private final UploadImageHelper uploadImageHelper;
-   private final RetrieveImageHelper retrieveImageHelper;
+    private final RetrieveImageHelper retrieveImageHelper;
     private final ShiftRepository shiftRepository;
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
     public ShiftResponse startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
         Shift shift = new Shift();
-        shift.setShiftStartTime(LocalDateTime.now().withSecond(0).withNano(0));
+        shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
         shift.setStatus(shiftRequest.getStatus().toUpperCase());
         shift.setMonth(shiftRequest.getMonth());
         shift.setLeaves(new ArrayList<>());
@@ -63,9 +63,8 @@ public class ShiftServiceImpl implements ShiftService {
 
         Shift savedShift = shiftRepository.save(shift);
 
-        return createShiftResponse(savedShift, true); // True for shift start
+        return createShiftResponse(savedShift, false, true, false); // True for shift start
     }
-
 
     public ShiftResponse endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
         Shift shift = shiftRepository.findTopByStatusOrderByShiftStartTimeDesc(EfuelConstants.PRESENT);
@@ -73,7 +72,7 @@ public class ShiftServiceImpl implements ShiftService {
             throw new Exception("No active shift found to update!");
         }
 
-        shift.setShiftEndTime(LocalDateTime.now().withSecond(0).withNano(0));
+        shift.setShiftEndTime(shiftRequest.getShiftEnd().withSecond(0).withNano(0));
         shift.setStatus(shiftRequest.getStatus().toUpperCase());
 
         if (shiftRequest.getLocation() != null) {
@@ -97,14 +96,18 @@ public class ShiftServiceImpl implements ShiftService {
 
         Shift savedShift = shiftRepository.save(shift);
 
-        // Call createShiftResponse with the flag set to false for shift end
-        return createShiftResponse(savedShift, false);
+        return createShiftResponse(savedShift, false, false, true); // True for shift end
     }
+
 
     public ShiftResponse requestLeave(ShiftRequestInput shiftRequest) throws Exception {
         if (shiftRequest == null) {
             throw new IllegalArgumentException("Shift request cannot be null.");
         }
+        if (shiftRequest.getShiftId() == null) {
+            throw new IllegalArgumentException("The given id must not be null.");
+        }
+
         String status = shiftRequest.getStatus();
         System.out.println("Shift request status: " + status);
         if (status == null || status.isEmpty()) {
@@ -118,53 +121,36 @@ public class ShiftServiceImpl implements ShiftService {
         if (EfuelConstants.LEAVE.equalsIgnoreCase(status)) {
             System.out.println("Processing leave request");
 
-            List<LeaveResponse> leaveResponses = shiftRequest.getLeave().stream().map(leave -> new LeaveResponse(
-                    leave.getLeaveType(),
-                    leave.getStartTime(),
-                    leave.getEndTime(),
-                    leave.getPurpose()
-            )).collect(Collectors.toList());
-
-            return new ShiftResponse(
-                    null,
-                    null,
-                    EfuelConstants.LEAVE,
-                    shiftRequest.getMonth(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    leaveResponses
-            );
-        } else {
-            System.out.println("Processing shift request");
-
-            Shift shift = shiftRepository.findTopByStatusOrderByShiftStartTimeDesc(EfuelConstants.PRESENT);
-            if (shift == null) {
-                throw new Exception("Shift not found!");
+            Optional<Shift> shiftOpt = shiftRepository.findById(shiftRequest.getShiftId());
+            if (shiftOpt.isEmpty()) {
+                throw new RuntimeException("Shift not found for ID: " + shiftRequest.getShiftId());
             }
+            Shift shift = shiftOpt.get();
 
-            List<LeaveInput> leaveRequests = shiftRequest.getLeave();
-            for (LeaveInput leaveInput : leaveRequests) {
+            List<LeaveInput> leaveInputs = shiftRequest.getLeave();
+            for (LeaveInput leaveInput : leaveInputs) {
                 Leaves leave = new Leaves();
                 leave.setLeaveType(leaveInput.getLeaveType());
-                leave.setStartTime(leaveInput.getStartTime());
-                leave.setEndTime(leaveInput.getEndTime());
+                leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
+                leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
                 leave.setPurpose(leaveInput.getPurpose());
                 leave.setShift(shift);
                 shift.getLeaves().add(leave);
             }
 
+            System.out.println("Saving shift with leaves: " + shift);
+
             Shift savedShift = shiftRepository.save(shift);
 
-            return createShiftResponse(savedShift,true);
+            System.out.println("Saved shift with leaves: " + savedShift);
+
+            return createShiftResponse(savedShift, true, false, false); // True for leave
+        } else {
+            throw new IllegalArgumentException("Invalid action type for leave request.");
         }
     }
-
-
-    private ShiftResponse createShiftResponse(Shift shift, boolean isStartShift) {
+    
+    private ShiftResponse createShiftResponse(Shift shift, boolean isLeave, boolean isShiftStart, boolean isShiftEnd) {
         List<LeaveResponse> leaveResponses = shift.getLeaves() != null ? shift.getLeaves().stream().map(leave -> new LeaveResponse(
                 leave.getLeaveType(),
                 leave.getStartTime(),
@@ -181,22 +167,23 @@ public class ShiftServiceImpl implements ShiftService {
         String latitude = null;
         String longitude = null;
 
-        if (isStartShift) {
-            shiftStartTime = shift.getShiftStartTime() != null ? shift.getShiftStartTime().format(formatter) : null;
-            shiftStartDay = shift.getShiftStartTime() != null ? shift.getShiftStartTime().getDayOfWeek().toString() : null;
-            shiftStartSelfie = shift.getShiftStartSelfie();
-            if (shift.getLocation() != null) {
-                latitude = shift.getLocation().getLatitude();
-                longitude = shift.getLocation().getLongitude();
+        if (isShiftStart) {
+            if (shift.getShiftStartTime() != null) {
+                shiftStartTime = shift.getShiftStartTime().format(formatter);
+                shiftStartDay = shift.getShiftStartTime().getDayOfWeek().toString();
+                shiftStartSelfie = shift.getShiftStartSelfie();
             }
-        } else {
-            shiftEndTime = shift.getShiftEndTime() != null ? shift.getShiftEndTime().format(formatter) : null;
-            shiftEndDay = shift.getShiftEndTime() != null ? shift.getShiftEndTime().getDayOfWeek().toString() : null;
-            shiftEndSelfie = shift.getShiftEndSelfie();
-            if (shift.getLocation() != null) {
-                latitude = shift.getLocation().getLatitude();
-                longitude = shift.getLocation().getLongitude();
+        } else if (isShiftEnd) {
+            if (shift.getShiftEndTime() != null) {
+                shiftEndTime = shift.getShiftEndTime().format(formatter);
+                shiftEndDay = shift.getShiftEndTime().getDayOfWeek().toString();
+                shiftEndSelfie = shift.getShiftEndSelfie();
             }
+        }
+
+        if (shift.getLocation() != null) {
+            latitude = shift.getLocation().getLatitude();
+            longitude = shift.getLocation().getLongitude();
         }
 
         return new ShiftResponse(
@@ -213,7 +200,6 @@ public class ShiftServiceImpl implements ShiftService {
                 leaveResponses
         );
     }
-
 
     @Override
     public List<ShiftResponse> getShiftsById(Integer id) {
