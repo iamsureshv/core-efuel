@@ -1,5 +1,6 @@
 package com.efuel.response;
 
+import com.efuel.model.Location;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,4 +24,5 @@ public class ShiftResponse {
     private String latitude;
     private String longitude;
     private List<LeaveResponse> leaves;
+
 }

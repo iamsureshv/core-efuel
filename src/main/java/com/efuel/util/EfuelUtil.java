@@ -1,0 +1,262 @@
+/**
+ *
+ */
+package com.efuel.util;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import javax.imageio.ImageIO;
+
+import org.apache.tomcat.util.codec.binary.Base64;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author Ksnalabs
+ *
+ */
+@Slf4j
+@Component
+public class EfuelUtil {
+    @Autowired
+    private AmazonClientFileStorageS3Service amazonClientFileStorage;
+    @Value("${upload.invoices.path}")
+    private static String uploadInvoicesPath;
+
+    @Value("${upload.grn.file.path}")
+    private String localFileUpload;
+
+    public static File checkOrCreateDirectory(String directoryPath) {
+        File directory = new File(directoryPath);
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+        return directory;
+    }
+
+    public static String saveImageFiles(List<MultipartFile> files, String uploadFilePath) throws IOException {
+        String savedFileName = null;
+        try {
+            if (files != null && !files.isEmpty() && files.size() > 0) {
+                MultipartFile pictureFile = files.get(0);
+                if (!pictureFile.isEmpty()) {
+                    File directory = checkOrCreateDirectory(uploadFilePath);
+                    savedFileName = saveFiles(directory, pictureFile);
+                } else {
+                    return "Error: No Image file provided";
+                }
+            } else {
+                return "Error: No Image file provided";
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+        return savedFileName;
+    }
+
+    public String removeImageFiles(List<MultipartFile> files, String uploadFilePath, String fileName)
+            throws IOException {
+        String savedFileName = null;
+        try {
+            if (files != null && !files.isEmpty() && files.size() > 0) {
+                MultipartFile pictureFile = files.get(0);
+
+                if (!pictureFile.isEmpty() && fileName != null) {
+                    File existingImage = new File(
+                            uploadFilePath.concat(String.valueOf(File.separatorChar).concat(fileName)));
+                    if (existingImage.exists() && existingImage.isFile()) {
+                        existingImage.delete();
+                    }
+
+                } else {
+                    return "Error: No Image file provided";
+                }
+            } else {
+                return "Error: No Image file provided";
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+        return savedFileName;
+    }
+
+    public void removeImageForDeleteOperation(String uploadFilePath, String fileName) throws IOException {
+        try {
+
+            if (fileName != null) {
+                File existingImage = new File(
+                        uploadFilePath.concat(String.valueOf(File.separatorChar).concat(fileName)));
+                if (existingImage.exists() && existingImage.isFile()) {
+                    existingImage.delete();
+                }
+            } else {
+                log.error("Error: Not able to remove the file from disk with file name {}",
+                        uploadFilePath.concat(String.valueOf(File.separatorChar).concat(fileName)));
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
+    public static String saveFiles(File directory, MultipartFile uploadedFile) throws IOException {
+
+        if (uploadedFile != null && directory.isDirectory() && directory.exists()) {
+            LocalDateTime now = LocalDateTime.now();
+            DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss");
+            String fileName = Objects.requireNonNull(uploadedFile.getOriginalFilename()).replace(" ", "");
+            fileName = dtf.format(now) + "_" + fileName;
+
+            byte[] bytes = uploadedFile.getBytes();
+            Path path = Paths
+                    .get(directory.getAbsolutePath().concat(String.valueOf(File.separatorChar).concat(fileName)));
+            Files.write(path, bytes);
+            log.info("Image file uploaded to disk successfully in path {}", path);
+            return fileName;
+        }
+        return null;
+    }
+
+    // Used to view images only
+    public static byte[] findDecodedImage(File directory, String fileName) throws IOException {
+        String actualfile = directory.getAbsolutePath().concat(String.valueOf(File.separatorChar)).concat(fileName);
+        String fileTypeSplitValue[] = fileName.split(".");
+        String fileType = "jpg";
+
+        if (fileTypeSplitValue.length >= 2) {
+            fileType = fileTypeSplitValue[1];
+        }
+
+        File imageFile = new File(actualfile);
+        BufferedImage bufferedImage = ImageIO.read(imageFile);
+
+        byte[] bytes = toByteArray(bufferedImage, fileType);
+
+        // encode the byte array for display purpose only, optional
+        String bytesBase64 = Base64.encodeBase64String(bytes);
+
+        // decode byte[] from the encoded string
+        byte[] bytesFromDecode = Base64.decodeBase64(bytesBase64);
+        return bytesFromDecode;
+    }
+
+    public static byte[] toByteArray(BufferedImage bi, String format) throws IOException {
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(bi, format, baos);
+        byte[] bytes = baos.toByteArray();
+        return bytes;
+
+    }
+
+    public static String changeCurrentTimeToDateFromGmtToIST() {
+        return dateToISTConvertedDate(new Date());
+    }
+
+    public static Date getDateFromStringDate(String expiryDate) {
+        if (expiryDate != null && expiryDate.length() > 0) {
+            ZoneId defaultZoneId = ZoneId.systemDefault();
+            LocalDate localDate = LocalDate.parse(expiryDate);
+            return Date.from(localDate.atStartOfDay(defaultZoneId).toInstant());
+        }
+        return new Date();
+    }
+
+    public static String getTodaysDate() {
+        LocalDateTime now = LocalDateTime.now();
+        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+        ZonedDateTime istDateTime = now.atZone(istZone);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return istDateTime.format(formatter);
+    }
+
+    public static String getTodaysDateWithoutTime() {
+        LocalDateTime now = LocalDateTime.now();
+        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+        ZonedDateTime istDateTime = now.atZone(istZone);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        return istDateTime.format(formatter);
+    }
+
+    public static String dateToISTConvertedDate(Date date) {
+        LocalDateTime localDate = Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.of("Asia/Kolkata"))
+                .toLocalDateTime();
+        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+        ZonedDateTime istDateTime = localDate.atZone(istZone);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        return istDateTime.format(formatter);
+    }
+
+    public static String dateStringToISTConvertedDate(String dateString) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+        LocalDateTime localDate;
+        try {
+            localDate = Instant.ofEpochMilli(dateFormat.parse(dateString).getTime()).atZone(ZoneId.of("Asia/Kolkata"))
+                    .toLocalDateTime();
+            ZoneId istZone = ZoneId.of("Asia/Kolkata");
+            ZonedDateTime istDateTime = localDate.atZone(istZone);
+            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            return istDateTime.format(dateTimeFormatter);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return dateString;
+    }
+
+    public static LocalDate getDateString(String dateInString) {
+        Instant inputDateInstant = Instant.parse(dateInString);
+        ZoneId.of("Asia/Kolkata");
+        LocalDateTime l = LocalDateTime.ofInstant(inputDateInstant, ZoneId.of("Asia/Kolkata"));
+        return l.toLocalDate();
+    }
+
+    public static String getTodaysDateWithDifferentFormat() {
+        LocalDateTime now = LocalDateTime.now();
+        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+        ZonedDateTime istDateTime = now.atZone(istZone);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
+        return istDateTime.format(formatter);
+    }
+
+}

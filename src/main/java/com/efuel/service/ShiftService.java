@@ -18,6 +18,7 @@ public interface ShiftService {
 
     ShiftResponse requestLeave(ShiftRequestInput shiftRequest) throws Exception;
 
-    void deleteShiftById(Integer id);
+    List<ShiftResponse> getShiftsByMonthAndStatus(String month, String status);
 
+    void deleteByShiftId(Integer id);
 }

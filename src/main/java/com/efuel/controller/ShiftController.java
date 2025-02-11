@@ -64,7 +64,7 @@ public class ShiftController {
     }
 
     /*
-    this API will help to fetch the shift record by Id
+    This API will help to fetch the shift record by Id.
      */
     @GetMapping("/getById")
     public ResponseEntity<?> getShiftsById(@RequestParam Integer id) {
@@ -77,17 +77,34 @@ public class ShiftController {
         }
     }
     /*
-    This API will help to delete th shift by id.
+    This API will help to delete th shift by Id.
      */
-    @DeleteMapping("/deleteById")
-    public ResponseEntity<?> deleteShiftById(@RequestParam Integer id) {
+    @PostMapping("/deleteById")
+    public ResponseEntity<?> deleteByShiftId(@RequestParam Integer id) {
         try {
-            shiftService.deleteShiftById(id);
-            return ResponseEntity.ok(Collections.singletonMap("message", "Shift deleted successfully"));
+            shiftService.deleteByShiftId(id);
+            return ResponseEntity.ok(Collections.singletonMap("message", "Shift record deleted  successfully!"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Error deleting shift: " + e.getMessage()));
+                    .body(Collections.singletonMap("error", "Error marking shift as inactive: " + e.getMessage()));
         }
     }
+
+
+
+    @GetMapping("/shifts")
+    public ResponseEntity<?> getShiftsByMonthAndStatus(
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) String status) {
+        try {
+            List<ShiftResponse> shiftResponses = shiftService.getShiftsByMonthAndStatus(month, status);
+            return ResponseEntity.ok(shiftResponses);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Error fetching shifts: " + e.getMessage()));
+        }
+    }
+
+
 
 }
