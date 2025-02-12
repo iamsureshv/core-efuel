@@ -6,8 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.format.annotation.DateTimeFormat;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -29,6 +27,8 @@ public class Leaves {
     @Column(name = "end_time")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private  LocalDateTime endTime;
+    @Column(name = "active", nullable = false, columnDefinition = "boolean default true")
+    private boolean active = true;
     @Column(name = "purpose")
     private String purpose;
     @ManyToOne

@@ -18,8 +18,9 @@ public class Role {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
-	@Column(name = "role_name")
-	private String roleName;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "role_name", unique = true)
+	private Roles roleName;
 
 	@Column(name = "is_active")
 	private Boolean isActive;

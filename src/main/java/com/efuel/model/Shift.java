@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "shift")
+@Table(name = "shift_details")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -31,9 +31,6 @@ public class Shift {
 
     @Column(name = "status")
     private String status;
-
-    @Column(name = "active")
-    private Boolean active;
 
     @Column(name = "month")
     private String month;

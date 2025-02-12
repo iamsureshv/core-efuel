@@ -14,9 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/efuel")
@@ -26,8 +24,6 @@ public class ShiftController {
 
     private final ShiftService shiftService;
     private final ObjectMapper objectMapper;
-    private final Map<String, String> response = new HashMap<>();
-
     /*
     In this end-point, when shift starts employee will take the selfie and he will upload and during this i am storing the location
     also in the database. I this api only it will handle the situation of both shift start and shift end.Along with if employee wants to
@@ -83,15 +79,16 @@ public class ShiftController {
     public ResponseEntity<?> deleteByShiftId(@RequestParam Integer id) {
         try {
             shiftService.deleteByShiftId(id);
-            return ResponseEntity.ok(Collections.singletonMap("message", "Shift record deleted  successfully!"));
+            return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted  successfully!"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Error marking shift as inactive: " + e.getMessage()));
         }
     }
 
-
-
+   /*
+   This API is used to filter the shift by month or status even by both month and status.
+   */
     @GetMapping("/shifts")
     public ResponseEntity<?> getShiftsByMonthAndStatus(
             @RequestParam(required = false) String month,
@@ -104,7 +101,4 @@ public class ShiftController {
                     .body(Collections.singletonMap("error", "Error fetching shifts: " + e.getMessage()));
         }
     }
-
-
-
 }

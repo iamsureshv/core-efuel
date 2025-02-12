@@ -1,13 +1,11 @@
 package com.efuel.model;
 
-import java.util.Date;
-import org.hibernate.annotations.BatchSize;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "users")
@@ -16,9 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @BatchSize(size = 1000)
-public class User extends BaseModel {
-
-	private static final long serialVersionUID = 1L;
+public class User {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,6 +29,9 @@ public class User extends BaseModel {
 	@Column(name = "mobile")
 	private String mobile;
 
+	@Column(name = "company_name")
+	private String companyName;
+
 	@Column(name = "address")
 	private String address;
 
@@ -45,8 +44,7 @@ public class User extends BaseModel {
 	@Column(name = "status")
 	private String status;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "role")
-	private Roles role;
-
+	@ManyToOne
+	@JoinColumn(name = "role_id") // Linking to the roles table
+	private Role role;
 }

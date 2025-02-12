@@ -19,6 +19,7 @@ public class SecurityConfig {
 		http.csrf(AbstractHttpConfigurer::disable)
 				.authorizeHttpRequests(
 						authorizationManagerRequestMatcherRegistry -> authorizationManagerRequestMatcherRegistry
+								.requestMatchers("/shift/**").hasAnyRole("ADMIN", "MANAGER", "CUSTOMER_ATTENDANT")
 								.requestMatchers("/efuel/**").permitAll().anyRequest().authenticated())
 				.httpBasic(Customizer.withDefaults())
 				.sessionManagement(httpSecuritySessionManagementConfigurer -> httpSecuritySessionManagementConfigurer
