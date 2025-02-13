@@ -1,8 +1,11 @@
 package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
+import com.efuel.response.LeaveResponse;
 import com.efuel.response.ShiftResponse;
+import com.efuel.response.UserShiftDetailsResponse;
 import com.efuel.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -46,59 +49,59 @@ public class ShiftController {
                 response = shiftService.startShift(shiftRequest, shiftSelfie);
             } else if (EfuelConstants.END.equalsIgnoreCase(shiftRequest.getAction())) {
                 response = shiftService.endShift(shiftRequest, shiftSelfie);
-            } else if (EfuelConstants.LEAVE.equalsIgnoreCase(shiftRequest.getAction())) {
-                response = shiftService.requestLeave(shiftRequest);
             } else {
                 throw new Exception("Invalid action type!");
             }
 
             return ResponseEntity.ok(response);
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e){
+         return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED).body(Collections.singletonMap("error","Failed to process action: "+e.getMessage()));
+        }
+        catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Failed to process action: " + e.getMessage()));
         }
     }
 
-    /*
-    This API will help to fetch the shift record by Id.
-     */
-    @GetMapping("/getById")
-    public ResponseEntity<?> getShiftsById(@RequestParam Integer id) {
+
+    @PostMapping("/leave")
+    public ResponseEntity<?> requestLeave(@RequestBody LeaveInput leaveInput) {
         try {
-            List<ShiftResponse> shiftResponses = shiftService.getShiftsById(id);
-            return ResponseEntity.ok(shiftResponses);
+            shiftService.requestLeave(leaveInput);
+            return ResponseEntity.ok(Collections.singletonMap("message", "You successfully applied for leave."));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Error fetching shifts: " + e.getMessage()));
+                    .body(Collections.singletonMap("error", "Failed to process leave request: " + e.getMessage()));
         }
     }
+
+
+
     /*
-    This API will help to delete th shift by Id.
-     */
-    @PostMapping("/deleteById")
-    public ResponseEntity<?> deleteByShiftId(@RequestParam Integer id) {
+   This API will help to delete th shift by Id.
+    */
+    @DeleteMapping("/leave")
+    public ResponseEntity<?> deleteByUserId(@RequestParam Integer id) {
         try {
-            shiftService.deleteByShiftId(id);
-            return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted  successfully!"));
+            shiftService.deleteByUserId(id);
+            return ResponseEntity.ok(Collections.singletonMap("message", " Your Leave record deleted successfully!"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Error marking shift as inactive: " + e.getMessage()));
         }
     }
 
-   /*
-   This API is used to filter the shift by month or status even by both month and status.
-   */
-    @GetMapping("/shifts")
-    public ResponseEntity<?> getShiftsByMonthAndStatus(
-            @RequestParam(required = false) String month,
-            @RequestParam(required = false) String status) {
+    @GetMapping("/shiftDetails")
+    public ResponseEntity<?> getUserShiftDetails(
+            @RequestParam Integer userId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String month) {
         try {
-            List<ShiftResponse> shiftResponses = shiftService.getShiftsByMonthAndStatus(month, status);
-            return ResponseEntity.ok(shiftResponses);
+              UserShiftDetailsResponse response = shiftService.getUserShiftDetails(userId, status, month);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Error fetching shifts: " + e.getMessage()));
+                    .body(Collections.singletonMap("error", "Failed to fetch user shift details: " + e.getMessage()));
         }
     }
 }

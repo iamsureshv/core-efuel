@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 @Setter
@@ -47,4 +49,10 @@ public class User {
 	@ManyToOne
 	@JoinColumn(name = "role_id") // Linking to the roles table
 	private Role role;
+
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Shift> shifts;
+
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Leaves> leaves;
 }

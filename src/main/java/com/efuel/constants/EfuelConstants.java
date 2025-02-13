@@ -10,6 +10,9 @@ public class EfuelConstants {
 	public static final String ABSENT = "ABSENT";
 	public static final String LEAVE = "LEAVE";
 	public static final String SUCCESS = "SUCCESS";
+	public static final String HALF_DAY = "HALF_DAY";
+	public static final String FULL_DAY = "FULL_DAY" ;
+	public static final String PENDING = "PENDING";
 	public static String MESSAGE = "message";
 	public static String STATUS = "status";
 	public static String ERROR = "error";

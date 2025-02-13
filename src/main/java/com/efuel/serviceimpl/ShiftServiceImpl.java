@@ -7,21 +7,24 @@ import com.efuel.input.ShiftRequestInput;
 import com.efuel.model.Leaves;
 import com.efuel.model.Location;
 import com.efuel.model.Shift;
+import com.efuel.model.User;
+import com.efuel.repository.LeaveRepository;
 import com.efuel.repository.ShiftRepository;
+import com.efuel.repository.UserRepository;
 import com.efuel.response.LeaveResponse;
 import com.efuel.response.MultipleImageResponse;
 import com.efuel.response.ShiftResponse;
+import com.efuel.response.UserShiftDetailsResponse;
 import com.efuel.service.ShiftService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,23 +35,30 @@ public class ShiftServiceImpl implements ShiftService {
 
     private final UploadImageHelper uploadImageHelper;
 //    private final RetrieveImageHelper retrieveImageHelper;
+    private final UserRepository userRepository;
+    private final LeaveRepository leaveRepository;
     private final ShiftRepository shiftRepository;
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
+
     public ShiftResponse startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
         Shift shift = new Shift();
+
+        if (shiftRequest.getShiftStart() == null) {
+            throw new IllegalArgumentException("Shift hasn't started yet!");
+        }
         shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
         shift.setStatus(shiftRequest.getStatus().toUpperCase());
         shift.setMonth(shiftRequest.getMonth());
-        shift.setLeaves(new ArrayList<>());
-
+        User user = userRepository.findById(shiftRequest.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        shift.setUser(user);
         if (shiftRequest.getLocation() != null) {
             Location location = new Location();
             location.setLatitude(shiftRequest.getLocation().getLatitude());
             location.setLongitude(shiftRequest.getLocation().getLongitude());
             shift.setLocation(location);
         }
-
         if (shiftSelfie != null && !shiftSelfie.isEmpty()) {
             MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(shiftSelfie));
             if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
@@ -60,10 +70,8 @@ public class ShiftServiceImpl implements ShiftService {
             String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
             shift.setShiftStartSelfie(encodedImage);
         }
-
         Shift savedShift = shiftRepository.save(shift);
-
-        ShiftResponse response = createShiftResponse(savedShift, false, true, false); // True for shift start
+        ShiftResponse response = createShiftResponse(savedShift, true, false);
         log.info("ShiftResponse for startShift: " + response);
 
         return response;
@@ -80,14 +88,12 @@ public class ShiftServiceImpl implements ShiftService {
 
         shift.setShiftEndTime(shiftRequest.getShiftEnd().withSecond(0).withNano(0));
         shift.setStatus(shiftRequest.getStatus().toUpperCase());
-
         if (shiftRequest.getLocation() != null) {
             Location location = new Location();
             location.setLatitude(shiftRequest.getLocation().getLatitude());
             location.setLongitude(shiftRequest.getLocation().getLongitude());
             shift.setLocation(location);
         }
-
         if (shiftSelfie != null && !shiftSelfie.isEmpty()) {
             MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(shiftSelfie));
             if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
@@ -99,23 +105,14 @@ public class ShiftServiceImpl implements ShiftService {
             String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
             shift.setShiftEndSelfie(encodedImage);
         }
-
         Shift savedShift = shiftRepository.save(shift);
-
-        ShiftResponse response = createShiftResponse(savedShift, false, false, true); // True for shift end
+        ShiftResponse response = createShiftResponse(savedShift, false, true);
         log.info("ShiftResponse for endShift: " + response);
 
         return response;
     }
 
-    private ShiftResponse createShiftResponse(Shift shift, boolean isLeave, boolean isShiftStart, boolean isShiftEnd) {
-        List<LeaveResponse> leaveResponses = shift.getLeaves() != null ? shift.getLeaves().stream().map(leave -> new LeaveResponse(
-                leave.getLeaveType(),
-                leave.getStartTime(),
-                leave.getEndTime(),
-                leave.getPurpose()
-        )).collect(Collectors.toList()) : new ArrayList<>();
-
+    private ShiftResponse createShiftResponse(Shift shift, boolean isShiftStart, boolean isShiftEnd) {
         String shiftStartTime = null;
         String shiftEndTime = null;
         String shiftStartDay = null;
@@ -142,7 +139,7 @@ public class ShiftServiceImpl implements ShiftService {
             longitude = shift.getLocation().getLongitude();
         }
 
-        ShiftResponse shiftResponse = ShiftResponse.builder()
+        return ShiftResponse.builder()
                 .shiftId(shift.getId())
                 .shiftStartTime(shiftStartTime)
                 .shiftEndTime(shiftEndTime)
@@ -154,131 +151,81 @@ public class ShiftServiceImpl implements ShiftService {
                 .shiftEndSelfie(shiftEndSelfie)
                 .latitude(latitude)
                 .longitude(longitude)
-                .leaves(leaveResponses)
                 .build();
-
-        log.info("ShiftResponse Created: " + shiftResponse);
-        return shiftResponse;
     }
-
-    public ShiftResponse requestLeave(ShiftRequestInput shiftRequest) throws Exception {
-        if (shiftRequest == null) {
-            throw new IllegalArgumentException("Shift request cannot be null.");
-        }
-
-        String status = shiftRequest.getStatus();
-        log.info("Shift request status: " + status);
-        if (status == null || status.isEmpty()) {
-            throw new IllegalArgumentException("Status cannot be null or empty.");
-        }
-
-        if (EfuelConstants.LEAVE.equalsIgnoreCase(status) && shiftRequest.getLocation() != null) {
-            throw new IllegalArgumentException("Location should not be provided for leave requests.");
-        }
-
-        if (EfuelConstants.LEAVE.equalsIgnoreCase(status)) {
-            log.info("Processing leave request");
-            Shift shift = shiftRepository.findTopByStatusOrderByShiftStartTimeDesc(EfuelConstants.PRESENT);
-            if (shift == null) {
-                throw new RuntimeException("No active shift found to update!");
+    public void requestLeave(LeaveInput leaveInput) throws Exception {
+            if (leaveInput == null) {
+                throw new IllegalArgumentException("Leave request cannot be null.");
             }
 
-            List<LeaveInput> leaveInputs = shiftRequest.getLeave();
-            for (LeaveInput leaveInput : leaveInputs) {
-                Leaves leave = new Leaves();
-                leave.setLeaveType(leaveInput.getLeaveType());
-                leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
-                leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
-                leave.setPurpose(leaveInput.getPurpose());
-                leave.setShift(shift);
-                shift.getLeaves().add(leave);
+            if (!EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType()) &&
+                    !EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+                throw new IllegalArgumentException("Invalid leave type. Use 'HALF_DAY' or 'FULL_DAY'.");
             }
-            shift.setStatus("REQUESTED_FOR_LEAVE");
-            log.info("Saving shift with leaves: " + shift);
 
-            Shift savedShift = shiftRepository.save(shift);
+            User user = userRepository.findById(leaveInput.getUserId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
 
-            log.info("Saved shift with leaves: " + savedShift);
+            String month = formatMonth(leaveInput.getStartTime());
+            Leaves leave = new Leaves();
+            leave.setLeaveType(leaveInput.getLeaveType());
+            leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
+            leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
+            leave.setPurpose(leaveInput.getPurpose());
+            leave.setStatus(EfuelConstants.PENDING);
+            leave.setMonth(month);
+            leave.setUser(user);
+            leaveRepository.save(leave);
+            log.info("Month: " + month);
+        }
 
-            return createShiftResponse(savedShift, true, false, false); // True for leave
+        private String formatMonth(LocalDateTime dateTime) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+            return dateTime.format(formatter).toUpperCase(); // Convert to uppercase for the desired format
+        }
+
+
+    @Override
+    public void deleteByUserId(Integer id) {
+        userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found for ID: " + id));
+        List<Leaves> leaves = leaveRepository.findByUserId(id);
+        if (leaves != null && !leaves.isEmpty()) {
+            leaveRepository.deleteAll(leaves);
+            log.info("Leave records deleted for user ID: " + id);
         } else {
-            throw new IllegalArgumentException("Invalid action type for leave request.");
+            throw new RuntimeException("No leave records found for user ID: " + id);
         }
+
     }
 
+    public UserShiftDetailsResponse getUserShiftDetails(Integer userId, String status, String month) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found for ID: " + userId));
 
-    @Override
-    public List<ShiftResponse> getShiftsById(Integer id) {
-        Optional<Shift> shiftOpt = shiftRepository.findById(id);
-        if (shiftOpt.isEmpty()) {
-            throw new RuntimeException("No shifts found for ID: " + id);
-        }
-        Shift shift = shiftOpt.get();
-
-        List<LeaveResponse> leaveResponses = shift.getLeaves() != null ? shift.getLeaves().stream().map(leave -> new LeaveResponse(
-                leave.getLeaveType(),
-                leave.getStartTime(),
-                leave.getEndTime(),
-                leave.getPurpose()
-        )).collect(Collectors.toList()) : new ArrayList<>();
-
-        ShiftResponse shiftResponse = new ShiftResponse(
-                shift.getId(),
-                shift.getShiftStartTime() != null ? shift.getShiftStartTime().format(formatter) : null,
-                shift.getShiftEndTime() != null ? shift.getShiftEndTime().format(formatter) : null,
-                shift.getStatus(),
-                shift.getMonth(),
-                shift.getShiftStartTime() != null ? shift.getShiftStartTime().getDayOfWeek().toString() : null,
-                shift.getShiftEndTime() != null ? shift.getShiftEndTime().getDayOfWeek().toString() : null,
-                shift.getShiftStartSelfie(),
-                shift.getShiftEndSelfie(),
-                shift.getLocation() != null ? shift.getLocation().getLatitude() : null,
-                shift.getLocation() != null ? shift.getLocation().getLongitude() : null,
-                leaveResponses
-        );
-
-        return List.of(shiftResponse);
-    }
-
-
-    @Override
-    public List<ShiftResponse> getShiftsByMonthAndStatus(String month, String status) {
         List<Shift> shifts;
-
-        if (month != null && status != null) {
-            shifts = shiftRepository.findShiftsByMonthAndStatus(month, status);
-            log.info(" filter by month and status "+shifts.toString());
-        } else if (month != null) {
-            shifts = shiftRepository.findShiftsByMonth(month);
-            log.info("filter by month"+shifts.toString());
+        if (status != null && month != null) {
+            shifts = shiftRepository.findByStatusAndMonth(userId, status, month);
         } else if (status != null) {
-            shifts = shiftRepository.findShiftsByStatus(status);
-            log.info("filter by satatus"+shifts.toString());
+            shifts = shiftRepository.findByStatus(userId, status);
+        } else if (month != null) {
+            shifts = shiftRepository.findByMonth(userId, month);
         } else {
-            throw new RuntimeException("Month or status must be provided");
+            shifts = shiftRepository.findByUserId(userId);
         }
 
-        if (shifts.isEmpty()) {
-            throw new RuntimeException("No shifts found for the given filters");
-        }
-
-        return shifts.stream()
-                .map(shift -> createShiftResponse(shift, false, shift.getShiftStartTime() != null, shift.getShiftEndTime() != null))
+        List<ShiftResponse> shiftResponses = shifts.stream()
+                .map(shift -> createShiftResponse(shift, shift.getShiftStartTime() != null, shift.getShiftEndTime() != null))
                 .collect(Collectors.toList());
-    }
 
-    @Override
-    public void deleteByShiftId(Integer id) {
-        Shift shift = shiftRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No shift found for ID: " + id));
-        List<Leaves> leaves = shift.getLeaves();
-        if (leaves != null) {
-            for (Leaves leave : leaves) {
-                leave.setActive(false);
-            }
-            shiftRepository.save(shift);
-        } else {
-            throw new RuntimeException("No leaves found for the shift with ID: " + id);
-        }
+        log.info("Fetching leaves for user ID: {} and month: {}", userId, month);
+        List<Leaves> leaves = leaveRepository.findByUserIdAndMonth(userId, month);
+        log.info("Fetched leaves: {}", leaves);
+
+        List<LeaveResponse> leaveResponses = leaves.stream()
+                .map(leave -> new LeaveResponse(leave.getLeaveType(), leave.getStartTime(), leave.getEndTime(), leave.getPurpose()))
+                .collect(Collectors.toList());
+
+        return new UserShiftDetailsResponse(userId, shiftResponses, leaveResponses);
     }
 }

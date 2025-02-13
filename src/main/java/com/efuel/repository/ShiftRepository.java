@@ -12,20 +12,20 @@ import java.util.List;
 
 @Repository
 public interface ShiftRepository extends JpaRepository<Shift, Integer> {
-    @Query("SELECT s FROM Shift s WHERE s.month = :month")
-    List<Shift> findShiftsByMonth(@Param("month") String month);
-
-    @Query("SELECT s FROM Shift s WHERE s.status = :status")
-    List<Shift> findShiftsByStatus(@Param("status") String status);
-
-    @Query("SELECT s FROM Shift s WHERE s.month = :month AND s.status = :status")
-    List<Shift> findShiftsByMonthAndStatus(@Param("month") String month, @Param("status") String status);
-
-    Shift findTopByStatusOrderByShiftStartTimeDesc(String status);
-
-    @Query("SELECT s FROM Shift s ORDER BY s.shiftStartTime DESC")
-    List<Shift> findTopByOrderByShiftStartTimeDesc();
 
     @Query("SELECT s FROM Shift s WHERE s.shiftEndTime IS NULL ORDER BY s.shiftStartTime DESC")
     List<Shift> findTopByShiftEndTimeIsNullOrderByShiftStartTimeDesc();
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId")
+    List<Shift> findByUserId(@Param("userId") Integer userId);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId AND FUNCTION('TO_CHAR', s.shiftStartTime, 'YYYY-MM') = :month")
+    List<Shift> findByMonth(@Param("userId") Integer userId, @Param("month") String month);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId AND s.status = :status")
+    List<Shift> findByStatus(@Param("userId") Integer userId, @Param("status") String status);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId AND s.status = :status AND FUNCTION('TO_CHAR', s.shiftStartTime, 'YYYY-MM') = :month")
+    List<Shift> findByStatusAndMonth(@Param("userId") Integer userId, @Param("status") String status, @Param("month") String month);
+
 }

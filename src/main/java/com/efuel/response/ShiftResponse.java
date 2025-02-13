@@ -22,5 +22,4 @@ public class ShiftResponse {
     private String shiftEndSelfie;
     private String latitude;
     private String longitude;
-    private List<LeaveResponse> leaves;
 }

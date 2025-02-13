@@ -17,4 +17,5 @@ public class LeaveInput {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime endTime;
     private String purpose;
+    private  Integer userId;
 }

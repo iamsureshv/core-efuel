@@ -31,7 +31,11 @@ public class Leaves {
     private boolean active = true;
     @Column(name = "purpose")
     private String purpose;
+    @Column(name = "month")
+    private String month;
+    @Column(name = "status")
+    private String status;
     @ManyToOne
-    @JoinColumn(name = "shift_id", referencedColumnName = "id")
-    private Shift shift;
+    @JoinColumn(name = "user_id")
+    private User user;
 }
