@@ -1,11 +1,15 @@
 package com.efuel.input;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class AddUserInput {
     private String fullName;
     private String emailId;
-    private String mobilNo;}
+    private String mobilNo;
+    private String role;
+    private String companyName;
+}
 

@@ -12,6 +12,7 @@ import java.util.List;
 @Setter
 @Data
 public class ShiftRequestInput {
+    private Integer userId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime shiftStart;
     private Integer shiftId;
@@ -21,5 +22,4 @@ public class ShiftRequestInput {
     private String status;
     private String month;
     private LocationInput location;
-    private List<LeaveInput> leave;
 }

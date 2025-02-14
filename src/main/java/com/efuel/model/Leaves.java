@@ -31,8 +31,6 @@ public class Leaves {
     private boolean active = true;
     @Column(name = "purpose")
     private String purpose;
-    @Column(name = "month")
-    private String month;
     @Column(name = "status")
     private String status;
     @ManyToOne

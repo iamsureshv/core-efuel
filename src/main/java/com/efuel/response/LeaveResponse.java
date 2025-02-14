@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LeaveResponse {
+    private Integer leaveId;
     private String type;
     private LocalDateTime startTime;
     private LocalDateTime endTime;

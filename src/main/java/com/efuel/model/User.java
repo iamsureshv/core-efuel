@@ -47,7 +47,7 @@ public class User {
 	private String status;
 
 	@ManyToOne
-	@JoinColumn(name = "role_id") // Linking to the roles table
+	@JoinColumn(name = "role_id")
 	private Role role;
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)

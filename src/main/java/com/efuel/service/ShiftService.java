@@ -1,24 +1,23 @@
 package com.efuel.service;
 
+import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
-import com.efuel.model.Shift;
-import com.efuel.response.MultipleImageResponse;
+import com.efuel.response.LeaveResponse;
 import com.efuel.response.ShiftResponse;
+import com.efuel.response.UserShiftDetailsResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface ShiftService {
 
-    List<ShiftResponse> getShiftsById(Integer id);
-
     ShiftResponse startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
 
     ShiftResponse endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
 
-    ShiftResponse requestLeave(ShiftRequestInput shiftRequest) throws Exception;
+    void requestLeave(LeaveInput leaveInput) throws Exception;
 
-    List<ShiftResponse> getShiftsByMonthAndStatus(String month, String status);
+    void deleteByUserId(Integer id);
 
-    void deleteByShiftId(Integer id);
+    UserShiftDetailsResponse getUserShiftDetails(Integer userId, String status, String month);
 }

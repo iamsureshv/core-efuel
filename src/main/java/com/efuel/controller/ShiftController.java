@@ -29,8 +29,7 @@ public class ShiftController {
     private final ObjectMapper objectMapper;
     /*
     In this end-point, when shift starts employee will take the selfie and he will upload and during this i am storing the location
-    also in the database. I this api only it will handle the situation of both shift start and shift end.Along with if employee wants to
-    apply the leave request, this API will handle.
+    also in the database. I this api only it will handle the situation of both shift start and shift end.
      */
 
     @PostMapping(value = "/Shift", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE})
@@ -62,7 +61,9 @@ public class ShiftController {
                     .body(Collections.singletonMap("error", "Failed to process action: " + e.getMessage()));
         }
     }
-
+   /*
+   This API is used to apply the leave request,for the particular user.
+   */
 
     @PostMapping("/leave")
     public ResponseEntity<?> requestLeave(@RequestBody LeaveInput leaveInput) {
@@ -75,29 +76,30 @@ public class ShiftController {
         }
     }
 
-
-
     /*
-   This API will help to delete th shift by Id.
+   This API will help to delete th Leave by Id.
     */
     @DeleteMapping("/leave")
     public ResponseEntity<?> deleteByUserId(@RequestParam Integer id) {
         try {
             shiftService.deleteByUserId(id);
-            return ResponseEntity.ok(Collections.singletonMap("message", " Your Leave record deleted successfully!"));
+            return ResponseEntity.ok(Collections.singletonMap("message", " Your Leave record deleted successfully! "+id));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Error marking shift as inactive: " + e.getMessage()));
         }
     }
 
+    /*
+    Fetch the shift details by user Id, status and month.
+     */
     @GetMapping("/shiftDetails")
     public ResponseEntity<?> getUserShiftDetails(
             @RequestParam Integer userId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String month) {
         try {
-              UserShiftDetailsResponse response = shiftService.getUserShiftDetails(userId, status, month);
+            UserShiftDetailsResponse response = shiftService.getUserShiftDetails(userId, status, month);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

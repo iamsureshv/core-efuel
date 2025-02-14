@@ -22,9 +22,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,7 +36,6 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     private final UploadImageHelper uploadImageHelper;
-//    private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
     private final LeaveRepository leaveRepository;
     private final ShiftRepository shiftRepository;
@@ -153,6 +154,7 @@ public class ShiftServiceImpl implements ShiftService {
                 .longitude(longitude)
                 .build();
     }
+
     public void requestLeave(LeaveInput leaveInput) throws Exception {
             if (leaveInput == null) {
                 throw new IllegalArgumentException("Leave request cannot be null.");
@@ -166,66 +168,84 @@ public class ShiftServiceImpl implements ShiftService {
             User user = userRepository.findById(leaveInput.getUserId())
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            String month = formatMonth(leaveInput.getStartTime());
             Leaves leave = new Leaves();
             leave.setLeaveType(leaveInput.getLeaveType());
             leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
             leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
             leave.setPurpose(leaveInput.getPurpose());
             leave.setStatus(EfuelConstants.PENDING);
-            leave.setMonth(month);
             leave.setUser(user);
             leaveRepository.save(leave);
-            log.info("Month: " + month);
+
         }
 
-        private String formatMonth(LocalDateTime dateTime) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
-            return dateTime.format(formatter).toUpperCase(); // Convert to uppercase for the desired format
+        @Override
+        public void deleteByUserId(Integer id) {
+        Leaves leave = leaveRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Leave record not found for ID: " + id));
+        if ("APPROVED".equalsIgnoreCase(leave.getStatus())) {
+            throw new RuntimeException("Cannot delete leave record with ID: " + id + " as it is already approved.");
         }
 
-
-    @Override
-    public void deleteByUserId(Integer id) {
-        userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found for ID: " + id));
-        List<Leaves> leaves = leaveRepository.findByUserId(id);
-        if (leaves != null && !leaves.isEmpty()) {
-            leaveRepository.deleteAll(leaves);
-            log.info("Leave records deleted for user ID: " + id);
-        } else {
-            throw new RuntimeException("No leave records found for user ID: " + id);
-        }
-
+        leaveRepository.delete(leave);
+        log.info("Leave record deleted for leave ID: " + id);
     }
+
+
 
     public UserShiftDetailsResponse getUserShiftDetails(Integer userId, String status, String month) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found for ID: " + userId));
+        log.info("Fetching shifts - userId: {}, status: {}, month: {}", userId, status, month);
 
-        List<Shift> shifts;
-        if (status != null && month != null) {
-            shifts = shiftRepository.findByStatusAndMonth(userId, status, month);
-        } else if (status != null) {
-            shifts = shiftRepository.findByStatus(userId, status);
-        } else if (month != null) {
-            shifts = shiftRepository.findByMonth(userId, month);
-        } else {
-            shifts = shiftRepository.findByUserId(userId);
-        }
-
+        List<Shift> shifts = fetchShifts(userId, status, month);
         List<ShiftResponse> shiftResponses = shifts.stream()
                 .map(shift -> createShiftResponse(shift, shift.getShiftStartTime() != null, shift.getShiftEndTime() != null))
                 .collect(Collectors.toList());
 
-        log.info("Fetching leaves for user ID: {} and month: {}", userId, month);
-        List<Leaves> leaves = leaveRepository.findByUserIdAndMonth(userId, month);
-        log.info("Fetched leaves: {}", leaves);
+        YearMonth yearMonth = null;
+        if (month == null || month.isEmpty()) {
+            log.warn("Month is null or empty, using current month.");
+            yearMonth = YearMonth.now();
+        } else {
+            try {
+                DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH);
+                yearMonth = YearMonth.parse(month, inputFormatter);
+            } catch (Exception e) {
+                log.error("Invalid month format provided: {}. Expected format: MMMM-yyyy", month, e);
+                throw new RuntimeException("Invalid month format. Please use 'MMMM-yyyy' (e.g., January-2024)");
+            }
+        }
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MM-yyyy");
+        String formattedMonthYear = yearMonth.format(outputFormatter);
 
+        log.info("Fetching leaves for userId: {}, month: {}", userId, formattedMonthYear);
+        List<Leaves> leaves = leaveRepository.findByUserIdAndMonth(userId, formattedMonthYear);
         List<LeaveResponse> leaveResponses = leaves.stream()
-                .map(leave -> new LeaveResponse(leave.getLeaveType(), leave.getStartTime(), leave.getEndTime(), leave.getPurpose()))
+                .map(leave -> new LeaveResponse(leave.getId(), leave.getLeaveType(), leave.getStartTime(), leave.getEndTime(), leave.getPurpose()))
                 .collect(Collectors.toList());
 
         return new UserShiftDetailsResponse(userId, shiftResponses, leaveResponses);
+    }
+
+    private List<Shift> fetchShifts(Integer userId, String status, String month) {
+        if (status != null && month != null) {
+            log.info("Fetching shifts by status and month");
+            return shiftRepository.findByStatusAndMonth(userId, status, month);
+        } else if (status != null) {
+            List<Shift> shifts = shiftRepository.findByStatus(userId, status);
+            log.info("Shifts found: {}", shifts.size());
+
+            if (shifts.isEmpty()) {
+                log.warn("No shifts found for userId={} and status={}", userId, status);
+            }
+            return shifts;
+        } else if (month != null) {
+            log.info("Fetching shifts by month");
+            return shiftRepository.findByMonth(userId, month);
+        } else {
+            log.info("Fetching all shifts by userId");
+            return shiftRepository.findByUserId(userId);
+        }
     }
 }

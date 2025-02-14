@@ -11,7 +11,12 @@ public interface LeaveRepository extends JpaRepository<Leaves,Integer> {
 
     List<Leaves> findByUserId(Integer id);
 
-    @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId AND FUNCTION('TO_CHAR', l.startTime, 'YYYY-MM') = :month")
-    List<Leaves> findByUserIdAndMonth(@Param("userId") Integer userId, @Param("month") String month);
+    @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId " +
+            "AND (TO_CHAR(l.startTime, 'MM-YYYY') = :month " +
+            "  OR TO_CHAR(l.endTime, 'MM-YYYY') = :month " +
+            "  OR (l.startTime <= TO_DATE(:month, 'MM-YYYY') AND l.endTime >= TO_DATE(:month, 'MM-YYYY')))")
+    List<Leaves> findByUserIdAndMonth(@Param("userId") Integer userId,
+                                      @Param("month") String month);
+
 
 }
