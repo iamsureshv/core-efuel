@@ -21,7 +21,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDateTime;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
@@ -63,13 +66,13 @@ public class ShiftServiceImpl implements ShiftService {
         if (shiftSelfie != null && !shiftSelfie.isEmpty()) {
             MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(shiftSelfie));
             if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                shift.setShiftStartSelfie(response.getFileNames().get(0));
-                shift.setStartFileName(response.getFileNames().get(0));
-            }
+                String filePath = response.getFileNames().get(0);
+                shift.setShiftStartSelfie(filePath);
 
-            byte[] imageBytes = shiftSelfie.getBytes();
-            String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
-            shift.setShiftStartSelfie(encodedImage);
+                byte[] imageBytes = shiftSelfie.getBytes();
+                String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
+                saveEncodedImageToFile(encodedImage, filePath);
+            }
         }
         Shift savedShift = shiftRepository.save(shift);
         ShiftResponse response = createShiftResponse(savedShift, true, false);
@@ -78,14 +81,21 @@ public class ShiftServiceImpl implements ShiftService {
         return response;
     }
 
+    private void saveEncodedImageToFile(String encodedImage, String filePath) throws IOException {
+        Path path = Paths.get(filePath); // Save as the original file name
+        Files.write(path, encodedImage.getBytes());
+    }
+
     public ShiftResponse endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
         List<Shift> shifts = shiftRepository.findTopByShiftEndTimeIsNullOrderByShiftStartTimeDesc();
+        log.info("Retrieved shifts: {}", shifts);
+
         if (shifts.isEmpty()) {
             throw new Exception("No active shift found to update!");
         }
 
         Shift shift = shifts.get(0);
-        log.info("Updating shift with ID: " + shift.getId());
+        log.info("Updating shift with ID: {} (Shift Start Time: {})", shift.getId(), shift.getShiftStartTime());
 
         shift.setShiftEndTime(shiftRequest.getShiftEnd().withSecond(0).withNano(0));
         shift.setStatus(shiftRequest.getStatus().toUpperCase());
@@ -98,13 +108,13 @@ public class ShiftServiceImpl implements ShiftService {
         if (shiftSelfie != null && !shiftSelfie.isEmpty()) {
             MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(shiftSelfie));
             if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                shift.setShiftEndSelfie(response.getFileNames().get(0));
-                shift.setEndFileName(response.getFileNames().get(0));
-            }
+                String filePath = response.getFileNames().get(0);
+                shift.setShiftEndSelfie(filePath);
 
-            byte[] imageBytes = shiftSelfie.getBytes();
-            String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
-            shift.setShiftEndSelfie(encodedImage);
+                byte[] imageBytes = shiftSelfie.getBytes();
+                String encodedImage = Base64.getEncoder().encodeToString(imageBytes);
+                saveEncodedImageToFile(encodedImage, filePath);
+            }
         }
         Shift savedShift = shiftRepository.save(shift);
         ShiftResponse response = createShiftResponse(savedShift, false, true);
@@ -126,13 +136,14 @@ public class ShiftServiceImpl implements ShiftService {
         if (shift.getShiftStartTime() != null) {
             shiftStartTime = shift.getShiftStartTime().format(formatter);
             shiftStartDay = shift.getShiftStartTime().getDayOfWeek().toString();
-            shiftStartSelfie = shift.getShiftStartSelfie();
+            shiftStartSelfie = getEncodedImageFromFile(shift.getShiftStartSelfie());
         }
 
         if (shift.getShiftEndTime() != null) {
             shiftEndTime = shift.getShiftEndTime().format(formatter);
             shiftEndDay = shift.getShiftEndTime().getDayOfWeek().toString();
-            shiftEndSelfie = shift.getShiftEndSelfie();
+            shiftEndSelfie = getEncodedImageFromFile(shift.getShiftEndSelfie());
+            shiftStartSelfie = getEncodedImageFromFile(shift.getShiftStartSelfie());
         }
 
         if (shift.getLocation() != null) {
@@ -155,32 +166,40 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
+    private String getEncodedImageFromFile(String filePath) {
+        try {
+            return new String(Files.readAllBytes(Paths.get(filePath)));
+        } catch (IOException e) {
+            log.error("Failed to read encoded image from file path: " + filePath, e);
+            return null;
+        }
+    }
+
     public void requestLeave(LeaveInput leaveInput) throws Exception {
-            if (leaveInput == null) {
-                throw new IllegalArgumentException("Leave request cannot be null.");
-            }
-
-            if (!EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType()) &&
-                    !EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
-                throw new IllegalArgumentException("Invalid leave type. Use 'HALF_DAY' or 'FULL_DAY'.");
-            }
-
-            User user = userRepository.findById(leaveInput.getUserId())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-
-            Leaves leave = new Leaves();
-            leave.setLeaveType(leaveInput.getLeaveType());
-            leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
-            leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
-            leave.setPurpose(leaveInput.getPurpose());
-            leave.setStatus(EfuelConstants.PENDING);
-            leave.setUser(user);
-            leaveRepository.save(leave);
-
+        if (leaveInput == null) {
+            throw new IllegalArgumentException("Leave request cannot be null.");
         }
 
-        @Override
-        public void deleteByUserId(Integer id) {
+        if (!EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType()) &&
+                !EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+            throw new IllegalArgumentException("Invalid leave type. Use 'HALF_DAY' or 'FULL_DAY'.");
+        }
+
+        User user = userRepository.findById(leaveInput.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Leaves leave = new Leaves();
+        leave.setLeaveType(leaveInput.getLeaveType());
+        leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
+        leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
+        leave.setPurpose(leaveInput.getPurpose());
+        leave.setStatus(EfuelConstants.PENDING);
+        leave.setUser(user);
+        leaveRepository.save(leave);
+    }
+
+    @Override
+    public void deleteByUserId(Integer id) {
         Leaves leave = leaveRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Leave record not found for ID: " + id));
         if ("APPROVED".equalsIgnoreCase(leave.getStatus())) {
@@ -190,7 +209,6 @@ public class ShiftServiceImpl implements ShiftService {
         leaveRepository.delete(leave);
         log.info("Leave record deleted for leave ID: " + id);
     }
-
 
 
     public UserShiftDetailsResponse getUserShiftDetails(Integer userId, String status, String month) {
@@ -203,27 +221,30 @@ public class ShiftServiceImpl implements ShiftService {
                 .map(shift -> createShiftResponse(shift, shift.getShiftStartTime() != null, shift.getShiftEndTime() != null))
                 .collect(Collectors.toList());
 
-        YearMonth yearMonth = null;
+        List<Leaves> leaves;
         if (month == null || month.isEmpty()) {
-            log.warn("Month is null or empty, using current month.");
-            yearMonth = YearMonth.now();
+            log.warn("Month is null or empty, fetching all leaves.");
+            leaves = leaveRepository.findByUserId(userId);
         } else {
             try {
+                String formattedMonth = capitalizeFirstLetter(month);
                 DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH);
-                yearMonth = YearMonth.parse(month, inputFormatter);
+                YearMonth yearMonth = YearMonth.parse(formattedMonth, inputFormatter);
+                DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MM-yyyy");
+                String formattedMonthYear = yearMonth.format(outputFormatter);
+                log.info("Fetching leaves for userId: {}, month: {}", userId, formattedMonthYear);
+                leaves = leaveRepository.findByUserIdAndMonth(userId, formattedMonthYear);
             } catch (Exception e) {
                 log.error("Invalid month format provided: {}. Expected format: MMMM-yyyy", month, e);
                 throw new RuntimeException("Invalid month format. Please use 'MMMM-yyyy' (e.g., January-2024)");
             }
         }
-        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MM-yyyy");
-        String formattedMonthYear = yearMonth.format(outputFormatter);
 
-        log.info("Fetching leaves for userId: {}, month: {}", userId, formattedMonthYear);
-        List<Leaves> leaves = leaveRepository.findByUserIdAndMonth(userId, formattedMonthYear);
         List<LeaveResponse> leaveResponses = leaves.stream()
                 .map(leave -> new LeaveResponse(leave.getId(), leave.getLeaveType(), leave.getStartTime(), leave.getEndTime(), leave.getPurpose()))
                 .collect(Collectors.toList());
+
+        log.info("Shifts found: {}, Leaves found: {}", shiftResponses.size(), leaveResponses.size());
 
         return new UserShiftDetailsResponse(userId, shiftResponses, leaveResponses);
     }
@@ -248,4 +269,9 @@ public class ShiftServiceImpl implements ShiftService {
             return shiftRepository.findByUserId(userId);
         }
     }
+
+    private String capitalizeFirstLetter(String input) {
+        return input.substring(0, 1).toUpperCase() + input.substring(1).toLowerCase();
+    }
+
 }

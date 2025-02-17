@@ -41,12 +41,6 @@ public class Shift {
     @Column(name = "shift_end_selfie")
     private String shiftEndSelfie;
 
-    @Column(name = "start_filename")
-    private String startFileName;
-
-    @Column(name = "end_filename")
-    private String endFileName;
-
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
