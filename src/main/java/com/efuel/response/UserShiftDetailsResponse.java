@@ -11,6 +11,7 @@ import java.util.List;
 @Builder
 public class UserShiftDetailsResponse {
     private Integer userId;
+    private List<AttendanceDetailsResponse> attendanceDetails;
     private List<ShiftResponse> shifts;
     private List<LeaveResponse> leaves;
 }

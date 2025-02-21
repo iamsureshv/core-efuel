@@ -14,11 +14,11 @@ public class ShiftResponse {
     private Integer shiftId;
     private String shiftStartTime;
     private String shiftEndTime;
-    private String status;
     private String month;
     private String shiftStartDay;
     private String shiftEndDay;
     private String shiftStartSelfie;
+    private String status;
     private String shiftEndSelfie;
     private String latitude;
     private String longitude;

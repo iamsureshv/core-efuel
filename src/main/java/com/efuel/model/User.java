@@ -1,5 +1,6 @@
 package com.efuel.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,7 +11,7 @@ import org.hibernate.annotations.BatchSize;
 import java.util.List;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users_detail")
 @Setter
 @Getter
 @AllArgsConstructor
@@ -28,7 +29,7 @@ public class User {
 	@Column(name = "full_name")
 	private String fullName;
 
-	@Column(name = "mobile")
+	@Column(name = "mobile",unique = true)
 	private String mobile;
 
 	@Column(name = "company_name")
@@ -55,4 +56,7 @@ public class User {
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<Leaves> leaves;
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonManagedReference
+	private List<AttendanceDetails> attendanceDetails;
 }

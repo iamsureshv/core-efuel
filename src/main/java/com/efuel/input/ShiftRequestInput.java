@@ -6,20 +6,20 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Getter
 @Setter
 @Data
 public class ShiftRequestInput {
     private Integer userId;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime shiftStart;
-    private Integer shiftId;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime shiftEnd;
-    private String  Action;
-    private String status;
+
+    private String action;
     private String month;
     private LocationInput location;
 }

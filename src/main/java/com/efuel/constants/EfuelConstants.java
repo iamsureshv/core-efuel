@@ -8,11 +8,13 @@ public class EfuelConstants {
 	public static final String END = "END";
 	public static final String PRESENT = "PRESENT";
 	public static final String ABSENT = "ABSENT";
-	public static final String LEAVE = "LEAVE";
+	public static final String LEAVE = "Leave";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String HALF_DAY = "HALF_DAY";
 	public static final String FULL_DAY = "FULL_DAY" ;
-	public static final String PENDING = "PENDING";
+	public static final String PENDING = "Pending";
+	public static final String FUEL="FUEL";
+	public static final String NON_FUEL="NON_FUEL";
 	public static String MESSAGE = "message";
 	public static String STATUS = "status";
 	public static String ERROR = "error";

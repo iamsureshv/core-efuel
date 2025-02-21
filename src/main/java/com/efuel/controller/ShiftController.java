@@ -3,6 +3,8 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
+import com.efuel.model.AttendanceDetails;
+import com.efuel.response.AttendanceDetailsResponse;
 import com.efuel.response.LeaveResponse;
 import com.efuel.response.ShiftResponse;
 import com.efuel.response.UserShiftDetailsResponse;
@@ -10,12 +12,15 @@ import com.efuel.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,11 +32,11 @@ public class ShiftController {
 
     private final ShiftService shiftService;
     private final ObjectMapper objectMapper;
+
     /*
     In this end-point, when shift starts employee will take the selfie and he will upload and during this i am storing the location
     also in the database. I this api only it will handle the situation of both shift start and shift end.
      */
-
     @PostMapping(value = "/Shift", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE})
     public ResponseEntity<?> handleShift(
             @RequestPart("shift") String shiftRequestInput,
@@ -39,28 +44,32 @@ public class ShiftController {
         try {
             ShiftRequestInput shiftRequest = objectMapper.readValue(shiftRequestInput, ShiftRequestInput.class);
 
-            if (!List.of(EfuelConstants.PRESENT, EfuelConstants.ABSENT, EfuelConstants.LEAVE).contains(shiftRequest.getStatus().toUpperCase())) {
-                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid status. Use 'PRESENT', 'ABSENT', or 'LEAVE'"));
+            if (!EfuelConstants.START.equalsIgnoreCase(shiftRequest.getAction()) &&
+                    !EfuelConstants.END.equalsIgnoreCase(shiftRequest.getAction())) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid action type! Use 'START' or 'END'."));
             }
 
             ShiftResponse response;
             if (EfuelConstants.START.equalsIgnoreCase(shiftRequest.getAction())) {
                 response = shiftService.startShift(shiftRequest, shiftSelfie);
-            } else if (EfuelConstants.END.equalsIgnoreCase(shiftRequest.getAction())) {
-                response = shiftService.endShift(shiftRequest, shiftSelfie);
             } else {
-                throw new Exception("Invalid action type!");
+                response = shiftService.endShift(shiftRequest, shiftSelfie);
             }
 
             return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e){
-         return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED).body(Collections.singletonMap("error","Failed to process action: "+e.getMessage()));
-        }
-        catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        } catch (ResponseStatusException ex) {
+            return ResponseEntity.status(ex.getStatusCode())
+                    .body(Collections.singletonMap("error", ex.getReason()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)
                     .body(Collections.singletonMap("error", "Failed to process action: " + e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "An unexpected error occurred: " + e.getMessage()));
         }
     }
+
+
    /*
    This API is used to apply the leave request,for the particular user.
    */
@@ -77,33 +86,76 @@ public class ShiftController {
     }
 
     /*
-   This API will help to delete th Leave by Id.
+   This API will help to delete the Leave by Id.
     */
     @DeleteMapping("/leave")
-    public ResponseEntity<?> deleteByUserId(@RequestParam Integer id) {
+    public ResponseEntity<?> deleteLeave(@RequestParam(required = false) Integer leaveId,
+                                         @RequestParam(required = false) Integer userId) {
         try {
-            shiftService.deleteByUserId(id);
-            return ResponseEntity.ok(Collections.singletonMap("message", " Your Leave record deleted successfully! "+id));
+            if (leaveId != null) {
+                shiftService.deleteByLeaveId(leaveId);
+                return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted successfully! Leave ID: " + leaveId));
+            } else if (userId != null) {
+                shiftService.deleteByUserId(userId);
+                return ResponseEntity.ok(Collections.singletonMap("message", "Leave records deleted successfully for user ID: " + userId));
+            } else {
+                throw new IllegalArgumentException("Either leaveId or userId must be provided.");
+            }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Error marking shift as inactive: " + e.getMessage()));
+                    .body(Collections.singletonMap("error", "Error deleting leave record: " + e.getMessage()));
         }
     }
 
     /*
-    Fetch the shift details by user Id, status and month.
+    Fetch the shift details by userId, startDate and endDate.
      */
-    @GetMapping("/shiftDetails")
-    public ResponseEntity<?> getUserShiftDetails(
+    @GetMapping("/present")
+    public ResponseEntity<?> getShiftDetails(
+            @RequestParam Integer userId,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+        try {
+            List<ShiftResponse> response = shiftService.getShiftDetailsByDate(userId, startDate, endDate);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Failed to fetch shift details: " + e.getMessage()));
+        }
+    }
+
+    /*
+    Fetch the leave details by userId,startDate,endDate and status
+    */
+    @GetMapping("leavesByStatus")
+    public ResponseEntity<List<LeaveResponse>> getLeavesByStatuses(
+            @RequestParam Integer userId,
+            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime endDate,
+            @RequestParam String status) {
+
+        List<LeaveResponse> leaves = shiftService.getLeaves(userId, startDate, endDate, status);
+
+        if (leaves.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.emptyList());
+        }
+        return ResponseEntity.ok(leaves);
+    }
+    /*
+    To show the list of attendance, Even for filter by userId, status and month
+     */
+    @GetMapping("/attendance")
+    public ResponseEntity<?> getAttendanceDetails(
             @RequestParam Integer userId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String month) {
         try {
-            UserShiftDetailsResponse response = shiftService.getUserShiftDetails(userId, status, month);
+            List<AttendanceDetails> response = shiftService.getAttendanceDetails(userId, status, month);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Failed to fetch user shift details: " + e.getMessage()));
+                    .body(Collections.singletonMap("error", "Failed to fetch attendance details: " + e.getMessage()));
         }
     }
 }

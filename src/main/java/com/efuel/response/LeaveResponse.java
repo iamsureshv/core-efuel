@@ -10,10 +10,12 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class LeaveResponse {
     private Integer leaveId;
     private String type;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String purpose;
+    private  String status;
 }

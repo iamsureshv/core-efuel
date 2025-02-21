@@ -1,0 +1,27 @@
+package com.efuel.repository;
+
+import com.efuel.model.AttendanceDetails;
+import com.efuel.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDetails,Integer> {
+    Optional<AttendanceDetails> findByUserAndStartDate(User user, LocalDateTime shiftStartTime);
+
+    List<AttendanceDetails> findByUserId(Integer userId);
+
+    List<AttendanceDetails> findByUserIdAndStatusAndStartDateBetween(Integer userId, String status, LocalDateTime startDate, LocalDateTime endDate);
+
+    List<AttendanceDetails> findByUserIdAndStartDateBetween(Integer userId, LocalDateTime startDate, LocalDateTime endDate);
+
+    List<AttendanceDetails> findByUserIdAndStatus(Integer userId, String status);
+
+    @Query("SELECT ad FROM AttendanceDetails ad WHERE ad.user.id = :userId AND ad.startDate <= :startLocalDateTime AND (ad.endDate >= :endLocalDateTime OR ad.endDate IS NULL)")
+    List<AttendanceDetails> findByUserIdAndDate(@Param("userId") Integer userId, @Param("startLocalDateTime") LocalDateTime startLocalDateTime, @Param("endLocalDateTime") LocalDateTime endLocalDateTime);
+}
