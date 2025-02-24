@@ -1,0 +1,1401 @@
+{
+  "students": [
+    {
+      "studentId": 1,
+      "userId": 6,
+      "studentFirstName": "Ramya",
+      "studentLastName": "konidela",
+      "studentMiddleName": "K.",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15432",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "Gunjur",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 2,
+      "userId": 6,
+      "studentFirstName": "Ramya",
+      "studentLastName": "konidela",
+      "studentMiddleName": "K.",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15435",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "Gunjur",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 3,
+      "userId": 6,
+      "studentFirstName": "Ramya",
+      "studentLastName": "konidela",
+      "studentMiddleName": "K.",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15438",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "Gunjur",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 4,
+      "userId": 19,
+      "studentFirstName": "ramya",
+      "studentLastName": "konidela",
+      "studentMiddleName": "K.",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15439",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "456 Maple Drive",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 5,
+      "userId": 19,
+      "studentFirstName": "ramya",
+      "studentLastName": "konidela",
+      "studentMiddleName": "K.",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15489",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "456 Maple Drive",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 6,
+      "userId": 20,
+      "studentFirstName": "Biswa",
+      "studentLastName": "Nayak",
+      "studentMiddleName": "",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "A",
+      "admissionNumber": "A15488",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "456 Maple Drive",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 7,
+      "userId": 22,
+      "studentFirstName": "Shreeshail",
+      "studentLastName": "Nayak",
+      "studentMiddleName": "",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "1 Standard",
+      "studentSection": "B",
+      "admissionNumber": "A15485",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "456 Maple Drive",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    },
+    {
+      "studentId": 8,
+      "userId": 23,
+      "studentFirstName": "akshya",
+      "studentLastName": "Nayak",
+      "studentMiddleName": "",
+      "studentDateofBirth": "2012-05-22 00:00:00.0",
+      "religion": "Christianity",
+      "nationality": "Indian",
+      "studentClass": "2 Standard",
+      "studentSection": "B",
+      "admissionNumber": "A15483",
+      "fatherFirstName": "Raja",
+      "fatherMiddleName": "P.",
+      "fatherLastName": "konidela",
+      "motherFirstName": "Rani",
+      "motherMiddleName": "R.",
+      "motherLastName": "konidela",
+      "studentAddress": "456 Maple Drive",
+      "fatherMobileNumber": "9876543221",
+      "motherMobileNumber": "1234567894",
+      "studentBloodGroup": "A+",
+      "studentGender": "female",
+      "studentState": "CA",
+      "studentCity": "Greenfield",
+      "studentPinCode": "90210"
+    }
+  ],
+  "DepartmentList": [
+    {
+      "id": 4,
+      "departmentName": "kannada ",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1,
+      "departmentName": "Science",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 6,
+      "departmentName": "English",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 8,
+      "departmentName": "Telugu",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 11,
+      "departmentName": "Urdu",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 7,
+      "departmentName": "Hindi",
+      "schoolId": 1,
+      "status": "ACTIVE"
+    }
+  ],
+  "staffDetails": [
+    {
+      "userId": 15,
+      "staffId": 8,
+      "staffTypeName": "Non-Teaching",
+      "staffFirstName": "sanjay",
+      "staffMiddleName": "a",
+      "staffLastName": "a",
+      "mobileNumber": "7737437874",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sa@gmail.com",
+      "employeeId": "A55443",
+      "bloodGroup": "B+",
+      "qualification": "10 th",
+      "address": "bengalore",
+      "state": "Kar",
+      "pincode": "560035",
+      "city": "bengalore",
+      "title": "Attender",
+      "departmentName": "English",
+      "dateOfBirth": "2024-08-12 00:00:00.0"
+    },
+    {
+      "userId": 16,
+      "staffId": 9,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "sagar",
+      "staffMiddleName": "s",
+      "staffLastName": "a",
+      "mobileNumber": "6778888888",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sagar@gmail.com",
+      "employeeId": "A65432",
+      "bloodGroup": "A+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "587330",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "English",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    },
+    {
+      "userId": 11,
+      "staffId": 4,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Sachin",
+      "staffMiddleName": "V",
+      "staffLastName": "Sanadi",
+      "mobileNumber": "8058023456",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "Sachin12@gmail.com",
+      "employeeId": "A1234",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "2024-08-07 00:00:00.0"
+    },
+    {
+      "userId": 14,
+      "staffId": 7,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Ravikumar",
+      "staffMiddleName": "j",
+      "staffLastName": "j",
+      "mobileNumber": "8989898989",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "r@gmail.com",
+      "employeeId": "A123456",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "kannada ",
+      "dateOfBirth": "2024-08-09 00:00:00.0"
+    },
+    {
+      "userId": 25,
+      "staffId": 13,
+      "staffTypeName": "Non-Teaching",
+      "staffFirstName": "Akshay",
+      "staffMiddleName": "s",
+      "staffLastName": "s",
+      "mobileNumber": "7438738798",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "ak@gmail.com",
+      "employeeId": "EMP1122",
+      "bloodGroup": "AB+",
+      "qualification": "12",
+      "address": "",
+      "state": "Karnataka",
+      "pincode": "587330",
+      "city": "Jamkhandi",
+      "title": "Attender",
+      "departmentName": "Urdu",
+      "dateOfBirth": "2024-09-09 00:00:00.0"
+    },
+    {
+      "userId": 17,
+      "staffId": 10,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "akash",
+      "staffMiddleName": "s",
+      "staffLastName": "s",
+      "mobileNumber": "8765434135",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "aksh@gmail.com",
+      "employeeId": "A54321",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "587330",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "Hindii",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    },
+    {
+      "userId": 13,
+      "staffId": 6,
+      "staffTypeName": "Non-Teaching",
+      "staffFirstName": "Akashkumar",
+      "staffMiddleName": "A",
+      "staffLastName": "B",
+      "mobileNumber": "8887766554",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "a@gmail.com",
+      "employeeId": "E12345",
+      "bloodGroup": "B+",
+      "qualification": "10th",
+      "address": "Bengalore",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "A",
+      "departmentName": "Science",
+      "dateOfBirth": "2024-08-08 00:00:00.0"
+    },
+    {
+      "userId": 12,
+      "staffId": 5,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Chetan",
+      "staffMiddleName": "D",
+      "staffLastName": "Halemani",
+      "mobileNumber": "7847474747",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "C@gmail.com",
+      "employeeId": "A11223",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengaluru",
+      "title": "Associate Professor",
+      "departmentName": "kannada ",
+      "dateOfBirth": "2024-08-08 00:00:00.0"
+    },
+    {
+      "userId": 9,
+      "staffId": 2,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Sachin",
+      "staffMiddleName": "Gowda",
+      "staffLastName": "AJ",
+      "mobileNumber": "9391234576",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sachin.aj@example.com",
+      "employeeId": "EMP001",
+      "bloodGroup": "O+",
+      "qualification": "PhD",
+      "address": "1234 Street",
+      "state": "Karnataka",
+      "pincode": "62704",
+      "city": "Bnaglore",
+      "title": "Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "1995-01-01 00:00:00.0"
+    },
+    {
+      "userId": 10,
+      "staffId": 3,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Shreedhar",
+      "staffMiddleName": "V",
+      "staffLastName": "Sanadi",
+      "mobileNumber": "9745325432",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "Shreedhar@gmail.com",
+      "employeeId": "A12345",
+      "bloodGroup": "A+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "2020-11-11 00:00:00.0"
+    },
+    null,
+    {
+      "userId": 18,
+      "staffId": 11,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "sai",
+      "staffMiddleName": "s",
+      "staffLastName": "s",
+      "mobileNumber": "8783743987",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sai@gmail.com",
+      "employeeId": "A876543",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "873306",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "Telugu",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    }
+  ],
+  "getAllTimeSlots": [
+    {
+      "schoolId": null,
+      "period": "1",
+      "startTime": "08:00 am",
+      "endTime": "09:00 am",
+      "timeSlotId": 2
+    },
+    {
+      "schoolId": null,
+      "period": "6 ",
+      "startTime": "03:00 pm",
+      "endTime": "04:00 pm",
+      "timeSlotId": 1
+    },
+    {
+      "schoolId": null,
+      "period": "2",
+      "startTime": "09:00 am",
+      "endTime": "10:00 am",
+      "timeSlotId": 3
+    }
+  ],
+  "teachingstaffDetails": [
+    {
+      "userId": 16,
+      "staffId": 9,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "sagar",
+      "staffMiddleName": "s",
+      "staffLastName": "a",
+      "mobileNumber": "6778888888",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sagar@gmail.com",
+      "employeeId": "A65432",
+      "bloodGroup": "A+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "587330",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "English",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    },
+    {
+      "userId": 11,
+      "staffId": 4,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Sachin",
+      "staffMiddleName": "V",
+      "staffLastName": "Sanadi",
+      "mobileNumber": "8058023456",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "Sachin12@gmail.com",
+      "employeeId": "A1234",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "2024-08-07 00:00:00.0"
+    },
+    {
+      "userId": 14,
+      "staffId": 7,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Ravikumar",
+      "staffMiddleName": "j",
+      "staffLastName": "j",
+      "mobileNumber": "8989898989",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "r@gmail.com",
+      "employeeId": "A123456",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "kannada ",
+      "dateOfBirth": "2024-08-09 00:00:00.0"
+    },
+    {
+      "userId": 17,
+      "staffId": 10,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "akash",
+      "staffMiddleName": "s",
+      "staffLastName": "s",
+      "mobileNumber": "8765434135",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "aksh@gmail.com",
+      "employeeId": "A54321",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "587330",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "Hindii",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    },
+    {
+      "userId": 12,
+      "staffId": 5,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Chetan",
+      "staffMiddleName": "D",
+      "staffLastName": "Halemani",
+      "mobileNumber": "7847474747",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "C@gmail.com",
+      "employeeId": "A11223",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengaluru",
+      "title": "Associate Professor",
+      "departmentName": "kannada ",
+      "dateOfBirth": "2024-08-08 00:00:00.0"
+    },
+    {
+      "userId": 9,
+      "staffId": 2,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Sachin",
+      "staffMiddleName": "Gowda",
+      "staffLastName": "AJ",
+      "mobileNumber": "9391234576",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sachin.aj@example.com",
+      "employeeId": "EMP001",
+      "bloodGroup": "O+",
+      "qualification": "PhD",
+      "address": "1234 Street",
+      "state": "Karnataka",
+      "pincode": "62704",
+      "city": "Bnaglore",
+      "title": "Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "1995-01-01 00:00:00.0"
+    },
+    {
+      "userId": 10,
+      "staffId": 3,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "Shreedhar",
+      "staffMiddleName": "V",
+      "staffLastName": "Sanadi",
+      "mobileNumber": "9745325432",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "Shreedhar@gmail.com",
+      "employeeId": "A12345",
+      "bloodGroup": "A+",
+      "qualification": "BE",
+      "address": "Gunjur",
+      "state": "Kar",
+      "pincode": "587330",
+      "city": "Bengalore",
+      "title": "Associate Professor",
+      "departmentName": "Science",
+      "dateOfBirth": "2020-11-11 00:00:00.0"
+    },
+    {
+      "userId": 18,
+      "staffId": 11,
+      "staffTypeName": "Teaching",
+      "staffFirstName": "sai",
+      "staffMiddleName": "s",
+      "staffLastName": "s",
+      "mobileNumber": "8783743987",
+      "gender": "Male",
+      "routineTimeTable": null,
+      "userName": "sai@gmail.com",
+      "employeeId": "A876543",
+      "bloodGroup": "B+",
+      "qualification": "BE",
+      "address": "",
+      "state": "",
+      "pincode": "873306",
+      "city": "",
+      "title": "Professor",
+      "departmentName": "Telugu",
+      "dateOfBirth": "2024-08-28 00:00:00.0"
+    }
+  ],
+  "users": [
+    {
+      "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzaHJlZUBleGFtcGxlLmNvbSIsImF1ZCI6IlJPTEVfQURNSU4iLCJpc3MiOiJzaHJlZUBleGFtcGxlLmNvbSIsImlhdCI6MTcyNzI1NzY2OSwiZXhwIjoxNzI3ODYyNDY5fQ.VO-JuqYBACiwdGBQSyMSYbAUIiKfkyG_LCDpm0Ahang",
+      "message": "Success",
+      "email": "shree@example.com",
+      "name": "shreeK.konidela",
+      "id": "7",
+      "empId": null,
+      "roles": [
+        "ROLE_ADMIN"
+      ]
+    },
+    {
+      "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJyYW15YS5rb25pZGVsYUBleGFtcGxlLmNvbSIsImF1ZCI6IlJPTEVfU1RVREVOVCxST0xFX1NUVURFTlQsUk9MRV9TVFVERU5UIiwiaXNzIjoicmFteWEua29uaWRlbGFAZXhhbXBsZS5jb20iLCJpYXQiOjE3MjcyNTgxMzgsImV4cCI6MTcyNzg2MjkzOH0._CVY2n2bS9ks-SyuKXau0A6DKNMkVHJ9pNUvWjnu9KM",
+      "message": "Success",
+      "email": "ramya.konidela@example.com",
+      "name": "ramyaK.konidela",
+      "id": "6",
+      " empId": null,
+      "roles": [
+        "ROLE_STUDENT"
+      ]
+    },
+    {
+      "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzYWlAZ21haWwuY29tIiwiYXVkIjoiUk9MRV9TVEFGRiIsImlzcyI6InNhaUBnbWFpbC5jb20iLCJpYXQiOjE3MjczNDgxOTQsImV4cCI6MTcyNzk1Mjk5NH0.aenMR1VAqKeD_-ncZC2gjHoI3kuCoPv4UYAPJ-pyEgg",
+      "message": "Success",
+      "email": "sai@gmail.com",
+      "name": null,
+      "id": "18",
+      "empId": null,
+      "roles": [
+        "ROLE_STAFF"
+      ]
+    }
+  ],
+  "schoolData": {
+    "schoolId": 1,
+    "schoolName": "Nirmala",
+    "schoolLogo": null
+  },
+  "classdivisionDetails": [
+    {
+      "studentClass": {
+        "id": 5,
+        "className": "7 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 3,
+      "sections": [
+        {
+          "id": 9,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 10,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 11,
+          "sectionName": "C",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 3,
+        "className": "2 Standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 5,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 6,
+        "className": "10 Standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 12,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 13,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 7,
+        "className": "8 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 3,
+      "sections": [
+        {
+          "id": 14,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 15,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 16,
+          "sectionName": "C",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 4,
+        "className": "3 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 3,
+      "sections": [
+        {
+          "id": 7,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 8,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 23,
+          "sectionName": "y",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 2,
+        "className": "1 Standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 3,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 8,
+        "className": "11 Standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 17,
+          "sectionName": "A",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 18,
+          "sectionName": "B",
+          "schoolId": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 9,
+        "className": "12 Standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 19,
+          "sectionName": "A",
+          "schoolId": null,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 20,
+          "sectionName": "B",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 10,
+        "className": "1 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 2,
+      "sections": [
+        {
+          "id": 21,
+          "sectionName": "z",
+          "schoolId": null,
+          "status": "ACTIVE"
+        },
+        {
+          "id": 26,
+          "sectionName": "y",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 11,
+        "className": "2 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 1,
+      "sections": [
+        {
+          "id": 22,
+          "sectionName": "x",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 12,
+        "className": "4 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 1,
+      "sections": [
+        {
+          "id": 24,
+          "sectionName": "s",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "studentClass": {
+        "id": 13,
+        "className": "5 standard",
+        "status": "ACTIVE"
+      },
+      "sectionCount": 1,
+      "sections": [
+        {
+          "id": 25,
+          "sectionName": "s",
+          "schoolId": null,
+          "status": "ACTIVE"
+        }
+      ]
+    }
+  ],
+  "SubjectDetails": [
+    {
+      "subjectId": 2,
+      "subjectClassId": 2,
+      "subject": "Kannada",
+      "subjectDescription": "",
+      "subjectCode": "KAN12"
+    },
+    {
+      "subjectId": 3,
+      "subjectClassId": 3,
+      "subject": "Science",
+      "subjectDescription": "",
+      "subjectCode": "SCI12"
+    },
+    {
+      "subjectId": 4,
+      "subjectClassId": 4,
+      "subject": "Maths",
+      "subjectDescription": "",
+      "subjectCode": "MAT12"
+    }
+  ],
+  "ClassList": [
+    {
+      "id": 5,
+      "className": "7 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 3,
+      "className": "2 Standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 6,
+      "className": "10 Standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 7,
+      "className": "8 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 4,
+      "className": "3 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 2,
+      "className": "1 Standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 8,
+      "className": "11 Standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 9,
+      "className": "12 Standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 10,
+      "className": "1 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 11,
+      "className": "2 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 12,
+      "className": "4 standard",
+      "status": "ACTIVE"
+    },
+    {
+      "id": 13,
+      "className": "5 standard",
+      "status": "ACTIVE"
+    }
+  ],
+  "forgotpassword": [
+    {
+      "message": "OTP sent successfully to the registered email address.",
+      "VALUE": {
+        "id": 2,
+        "userId": 7,
+        "otp": 2120,
+        "createdTime": 1728018476081,
+        "expieredTime": 1728018596081,
+        "user": {
+          "id": 7,
+          "firstName": "Shree",
+          "fullName": "shreeK.konidela",
+          "address": null,
+          "middleName": "K.",
+          "lastName": "konidela",
+          "userName": "shree@example.com",
+          "password": "$2a$10$ESPgN7X0uE74gGiCeumG4.Nnn5ptgHicN0Q.R2BJ/jLIRXS2K/.tu",
+          "email": "shree@example.com",
+          "mobileNumber": "7008779129",
+          "bloodGroup": "A+",
+          "identityNumber": null,
+          "fullAddress": "Gunjur",
+          "pincode": "90210",
+          "gender": "male",
+          "profilePicture": null,
+          "dateOfBirth": 927311400000,
+          "age": null,
+          "roleId": 1,
+          "caste": "OBC",
+          "subCaste": "",
+          "nationality": "Indian",
+          "religion": "Christianity",
+          "province": "CA",
+          "city": "Greenfield",
+          "schoolId": 1,
+          "status": "ACTIVE",
+          "message": null,
+          "school": {
+            "id": 1,
+            "schoolName": "Nirmala",
+            "schoolAddress": "Banglore",
+            "schoolContactNumber": "9391349564",
+            "email": "nirmala@gmail.com",
+            "description": "Description of the school",
+            "schooLogo": null,
+            "active": true
+          },
+          "role": {
+            "id": 1,
+            "roleName": "ROLE_ADMIN"
+          }
+        }
+      },
+      "status": "Success"
+    },
+    {
+      "message": "OTP sent successfully to the registered email address.",
+      "VALUE": {
+        "id": 1,
+        "userId": 18,
+        "otp": 2724,
+        "createdTime": 1728023522958,
+        "expieredTime": 1728023642958,
+        "user": {
+          "id": 18,
+          "firstName": "sai",
+          "fullName": null,
+          "address": null,
+          "middleName": "s",
+          "lastName": "s",
+          "userName": "sai@gmail.com",
+          "password": "$2a$10$RwgAsO5JpcmMvJCDTWDlJOVVvasA3WjAysfRk5C8tVT/YySfO7cf6",
+          "email": "sai@gmail.com",
+          "mobileNumber": "8783743987",
+          "bloodGroup": "B+",
+          "identityNumber": null,
+          "fullAddress": "",
+          "pincode": "873306",
+          "gender": "Male",
+          "profilePicture": null,
+          "dateOfBirth": 1724783400000,
+          "age": null,
+          "roleId": 2,
+          "caste": "OBC",
+          "subCaste": "k",
+          "nationality": "",
+          "religion": "H",
+          "province": "",
+          "city": "",
+          "schoolId": 1,
+          "status": "ACTIVE",
+          "message": null,
+          "school": {
+            "id": 1,
+            "schoolName": "Nirmala",
+            "schoolAddress": "Banglore",
+            "schoolContactNumber": "9391349564",
+            "email": "nirmala@gmail.com",
+            "description": "Description of the school",
+            "schooLogo": null,
+            "active": true
+          },
+          "role": {
+            "id": 2,
+            "roleName": "ROLE_STAFF"
+          }
+        }
+      },
+      "status": "Success"
+    }
+  ],
+  "otpvalidation": [
+    {
+      "status": "Success",
+      "message": "OTP validation completed successfully.",
+      "VALUE": {
+        "id": 1,
+        "userId": 18,
+        "otp": 2724,
+        "createdTime": 1728026267497,
+        "expieredTime": 1728026387497,
+        "user": {
+          "id": 18,
+          "firstName": "sai",
+          "fullName": null,
+          "address": null,
+          "middleName": "s",
+          "lastName": "s",
+          "userName": "sai@gmail.com",
+          "password": "$2a$10$RwgAsO5JpcmMvJCDTWDlJOVVvasA3WjAysfRk5C8tVT/YySfO7cf6",
+          "email": "sai@gmail.com",
+          "mobileNumber": "8783743987",
+          "bloodGroup": "B+",
+          "identityNumber": null,
+          "fullAddress": "",
+          "pincode": "873306",
+          "gender": "Male",
+          "profilePicture": null,
+          "dateOfBirth": 1724783400000,
+          "age": null,
+          "roleId": 2,
+          "caste": "OBC",
+          "subCaste": "k",
+          "nationality": "",
+          "religion": "H",
+          "province": "",
+          "city": "",
+          "schoolId": 1,
+          "status": "ACTIVE",
+          "message": null,
+          "school": {
+            "id": 1,
+            "schoolName": "Nirmala",
+            "schoolAddress": "Banglore",
+            "schoolContactNumber": "9391349564",
+            "email": "nirmala@gmail.com",
+            "description": "Description of the school",
+            "schooLogo": null,
+            "active": true
+          },
+          "role": {
+            "id": 2,
+            "roleName": "ROLE_STAFF"
+          }
+        }
+      }
+    },
+    {
+      "status": "Success",
+      "message": "OTP validation completed successfully.",
+      "VALUE": {
+        "id": 2,
+        "userId": 7,
+        "otp": 2120,
+        "createdTime": 1728026836512,
+        "expieredTime": 1728026956512,
+        "user": {
+          "id": 7,
+          "firstName": "Shree",
+          "fullName": "shreeK.konidela",
+          "address": null,
+          "middleName": "K.",
+          "lastName": "konidela",
+          "userName": "shree@example.com",
+          "password": "$2a$10$ESPgN7X0uE74gGiCeumG4.Nnn5ptgHicN0Q.R2BJ/jLIRXS2K/.tu",
+          "email": "shree@example.com",
+          "mobileNumber": "7008779129",
+          "bloodGroup": "A+",
+          "identityNumber": null,
+          "fullAddress": "Gunjur",
+          "pincode": "90210",
+          "gender": "male",
+          "profilePicture": null,
+          "dateOfBirth": 927311400000,
+          "age": null,
+          "roleId": 1,
+          "caste": "OBC",
+          "subCaste": "",
+          "nationality": "Indian",
+          "religion": "Christianity",
+          "province": "CA",
+          "city": "Greenfield",
+          "schoolId": 1,
+          "status": "ACTIVE",
+          "message": null,
+          "school": {
+            "id": 1,
+            "schoolName": "Nirmala",
+            "schoolAddress": "Banglore",
+            "schoolContactNumber": "9391349564",
+            "email": "nirmala@gmail.com",
+            "description": "Description of the school",
+            "schooLogo": null,
+            "active": true
+          },
+          "role": {
+            "id": 1,
+            "roleName": "ROLE_ADMIN"
+          }
+        }
+      }
+    }
+  ],
+  "resetpassword": [
+    {
+      "status": "Success",
+      "message": "password reset successfully.",
+      "VALUE": {
+        "id": 7,
+        "firstName": "Shree",
+        "fullName": "shreeK.konidela",
+        "address": null,
+        "middleName": "K.",
+        "lastName": "konidela",
+        "userName": "shree@example.com",
+        "password": "$2a$10$97MVPe9rEBR3ftkxtpXBBeaMxKRcE2yaU691jVc/e636GOynb.n7i",
+        "email": "shree@example.com",
+        "mobileNumber": "7008779129",
+        "bloodGroup": "A+",
+        "identityNumber": null,
+        "fullAddress": "Gunjur",
+        "pincode": "90210",
+        "gender": "male",
+        "profilePicture": null,
+        "dateOfBirth": 927311400000,
+        "age": null,
+        "roleId": 1,
+        "caste": "OBC",
+        "subCaste": "",
+        "nationality": "Indian",
+        "religion": "Christianity",
+        "province": "CA",
+        "city": "Greenfield",
+        "schoolId": 1,
+        "status": "ACTIVE",
+        "message": null,
+        "school": {
+          "id": 1,
+          "schoolName": "Nirmala",
+          "schoolAddress": "Banglore",
+          "schoolContactNumber": "9391349564",
+          "email": "nirmala@gmail.com",
+          "description": "Description of the school",
+          "schooLogo": null,
+          "active": true
+        },
+        "role": {
+          "id": 1,
+          "roleName": "ROLE_ADMIN"
+        }
+      }
+    }
+  ],
+  "attendence": [
+    {
+      "id": 8,
+      "status": "Ongoing",
+      "startDate": "2025-02-24T08:30:00",
+      "endDate": null
+    },
+    {
+      "id": 9,
+      "status": "Present",
+      "startDate": "2025-02-26T08:30:00",
+      "endDate": "2025-02-26T15:30:00"
+    },
+    {
+      "id": 10,
+      "status": "Present",
+      "startDate": "2025-03-03T10:30:00",
+      "endDate": "2025-03-03T19:30:00"
+    },
+    {
+      "id": 11,
+      "status": "Leave",
+      "startDate": "2025-02-21T01:00:00",
+      "endDate": "2025-02-21T05:00:00"
+    },
+    {
+      "id": 12,
+      "status": "Requested For Leave",
+      "startDate": "2025-02-25T01:00:00",
+      "endDate": "2025-02-27T05:00:00"
+    }
+  ]
+}

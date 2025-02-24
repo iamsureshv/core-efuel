@@ -1,0 +1,246 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+/**
+ * class ApiHelper
+ * Created On 12th June 2024
+ * Copy right @Ksnalabs
+ * This is the class where actual call to the api
+ * */
+
+class ApiHelper {
+  /**
+   * @param url
+   *       After getting url ,it will make actual call to api  by  GET mapping
+   * @return  future response
+   *        the respone body of the api it will return
+   * */
+
+  Future apiRequest(String url) async {
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = Utils.token; //prefs.getString("token");
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = prefs.getString("token");
+    // print("Get MethodUser Token== $token");
+
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("get call started==url==$url");
+    HttpClientResponse? response;
+    try {
+      HttpClientRequest request;
+
+      request = await httpClient.getUrl(Uri.parse(
+        url,
+      ));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+
+      // if (token != null) {
+      //   request.headers.set('Authorization', "Bearer $token");
+      // }
+      response = await request.close();
+      print("Network call success.");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future apiPostRequestBodyRequest(String url, String requestBody) async {
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("post call started==url==$url");
+    Utils.printLog("post call started==body==$requestBody");
+
+    HttpClientResponse? response;
+    try {
+      HttpClientRequest request;
+
+      request = await httpClient.postUrl(Uri.parse(url));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+      request.write(requestBody);
+
+      response = await request.close();
+      print("Network call success.");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future apiPostURLRequest(String url) async {
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = Utils.token; //prefs.getString("token");
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = prefs.getString("token");
+
+    // print("Get MethodUser Token== $token");
+
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("get call started==url==$url");
+    HttpClientResponse? response;
+    try {
+      HttpClientRequest request;
+
+      request = await httpClient.postUrl(Uri.parse(
+        url,
+      ));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+
+      // if (token != null) {
+      //   request.headers.set('Authorization', "Bearer $token");
+      // }
+      response = await request.close();
+      print("Network call success.");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future<HttpClientResponse> apiRequestPost(
+      String url, Map<String, dynamic> params) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = await SharedPreferenceUtils.getStringValuesSF("TOKEN");
+    Utils.printLog('tokenkey :$token');
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("GET call started == url == $url");
+    String encodedParams = json.encode(params);
+    Utils.printLog("Encoded Parameters: $encodedParams");
+    try {
+      Utils.printLog("post methods ");
+      HttpClientRequest request =
+          await httpClient.openUrl('POST', Uri.parse(url));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+      request.headers
+          .set('Content-Length', utf8.encode(encodedParams).length.toString());
+      if (token != null) {
+        print(token);
+        request.headers.set('Authorization', token);
+        Utils.printLog("Authorization Header: Bearer $token");
+      } else {
+        Utils.printLog("Authorization Header is missing");
+      }
+      request.write(encodedParams);
+      HttpClientResponse response =
+          await request.close().timeout(Duration(seconds: 15));
+      Utils.printLog("Network call success...");
+      Utils.printLog("Response status code: ${response.statusCode}");
+      if (response.statusCode == 401) {
+        Utils.printLog("Unauthorized access. Please check your credentials.");
+      }
+      return response;
+    } on TimeoutException catch (_) {
+      Utils.printLog('Time out');
+      throw ("Time  out");
+    } catch (exception) {
+      Utils.printLog("Network call failed, exception == ${exception}");
+      throw Exception("Network call failed");
+    }
+  }
+
+  Future<http.Response> apiPostLoginRequest(String url, Map jsonMap) async {
+    Utils.printLog("call started==url==$url");
+    var response;
+    try {
+      var body = json.encode(jsonMap);
+      Utils.printLog("body====$body");
+      response = await http
+          .post(Uri.parse(url),
+              headers: {"Content-Type": "application/json"}, body: body)
+          .timeout(Duration(seconds: 15));
+      Utils.printLog("Network call success. response==${response.statusCode}");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Time out');
+      Utils.showToast("Time out");
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncForgotPasswordPostFileUpload(
+    String url,
+    String keyName,
+  ) async {
+    var response;
+    Utils.printLog("URL' S :::: $url");
+    try {
+      response = await http.post(Uri.parse(url), headers: {
+        "Content-Type": "application/json"
+      }).timeout(Duration(seconds: 15));
+      Utils.printLog("response in helper :   ${response.toString()}");
+      print("Network call success. response==${response.statusCode}");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Time out');
+      Utils.showToast("Time out");
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPostFileUploadHelper(
+    String url,
+    String keyName,
+    String requestData,
+    File? file,
+  ) async {
+    var response;
+    // final token = Utils.token;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+
+      // Add text fields
+      Utils.printLog("Data : ${requestData}");
+      Utils.printLog("Key Name : ${keyName}");
+      request.fields[keyName] = requestData;
+
+      // Add token to request headers
+      // request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = 'application/json';
+      if (file != null) {
+        // Create multipart using filepath, string or bytes
+        var pic = await http.MultipartFile.fromPath("shiftSelfie", file.path);
+        // Add multipart to request
+        request.files.add(pic);
+      } else {
+        request.fields['shiftSelfie'] = '';
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+}
