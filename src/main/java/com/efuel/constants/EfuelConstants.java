@@ -15,6 +15,8 @@ public class EfuelConstants {
 	public static final String PENDING = "Pending";
 	public static final String FUEL="FUEL";
 	public static final String NON_FUEL="NON_FUEL";
+	public static final String APPROVED ="Approve" ;
+	public static final String REJECTED = "Rejected";
 	public static String MESSAGE = "message";
 	public static String STATUS = "status";
 	public static String ERROR = "error";

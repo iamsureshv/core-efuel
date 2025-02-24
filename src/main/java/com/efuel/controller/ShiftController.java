@@ -79,11 +79,35 @@ public class ShiftController {
         try {
             shiftService.requestLeave(leaveInput);
             return ResponseEntity.ok(Collections.singletonMap("message", "You successfully applied for leave."));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Collections.singletonMap("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Failed to process leave request: " + e.getMessage()));
         }
     }
+
+
+    @PutMapping("/leaveApprove")
+    public ResponseEntity<?> approveLeave(@RequestParam Integer leaveId, @RequestParam Integer adminId, @RequestParam boolean approve, @RequestParam(required = false) String remarks) {
+        try {
+            shiftService.approveLeave(leaveId, adminId, approve, remarks);
+            return ResponseEntity.ok(Collections.singletonMap("message", "Leave " + (approve ? "approved" : "rejected") + " successfully."));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Failed to process approval: " + e.getMessage()));
+        }
+    }
+
+
+
 
     /*
    This API will help to delete the Leave by Id.

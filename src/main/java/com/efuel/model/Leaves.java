@@ -36,4 +36,6 @@ public class Leaves {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+    @Column(name = "remarks")
+    private String remarks;
 }

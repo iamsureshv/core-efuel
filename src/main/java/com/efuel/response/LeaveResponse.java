@@ -14,8 +14,11 @@ import java.time.LocalDateTime;
 public class LeaveResponse {
     private Integer leaveId;
     private String type;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime startTime;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private LocalDateTime endTime;
     private String purpose;
     private  String status;
+    private String remarks;
 }

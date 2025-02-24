@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ShiftRepository extends JpaRepository<Shift, Integer> {
@@ -22,4 +23,8 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
     List<Shift> findShiftsByUserAndDateRange(@Param("userId") Integer userId,
                                              @Param("startDate") LocalDateTime startDate,
                                              @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId AND FUNCTION('DATE', s.shiftStartTime) = :date")
+    Optional<Shift> findByUserIdAndShiftStartDate(@Param("userId") Integer userId, @Param("date") LocalDate date);
+
 }

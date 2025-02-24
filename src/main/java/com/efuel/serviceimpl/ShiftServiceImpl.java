@@ -9,9 +9,10 @@ import com.efuel.repository.AttendanceDetailsRepository;
 import com.efuel.repository.LeaveRepository;
 import com.efuel.repository.ShiftRepository;
 import com.efuel.repository.UserRepository;
-import com.efuel.response.*;
+import com.efuel.response.LeaveResponse;
+import com.efuel.response.MultipleImageResponse;
+import com.efuel.response.ShiftResponse;
 import com.efuel.service.ShiftService;
-import jakarta.persistence.Table;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,10 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,7 +89,6 @@ public class ShiftServiceImpl implements ShiftService {
         attendance.setEndDate(null);
         attendance.setUser(user);
         attendanceDetailsRepository.save(attendance);
-
         return response;
     }
 
@@ -203,7 +206,7 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     @Transactional
-    public void requestLeave(LeaveInput leaveInput) throws Exception {
+    public void requestLeave(LeaveInput leaveInput) {
         if (leaveInput == null) {
             throw new IllegalArgumentException("Leave request cannot be null.");
         }
@@ -215,34 +218,45 @@ public class ShiftServiceImpl implements ShiftService {
 
         User user = userRepository.findById(leaveInput.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        Optional<Leaves> existingLeave = leaveRepository.findByUserIdAndStartTime(
-                leaveInput.getUserId(), leaveInput.getStartTime()
+
+        LocalDate leaveDate = leaveInput.getStartTime().toLocalDate();
+        Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
+                leaveInput.getUserId(), leaveDate
         );
 
-        if (existingLeave.isPresent()) {
-            throw new RuntimeException("Leave already exists for this user on the given date.");
+        if (existingShift.isPresent()) {
+            Shift shift = existingShift.get();
+            LocalDateTime shiftStart = shift.getShiftStartTime();
+            LocalDateTime shiftEnd = shift.getShiftEndTime();
+
+            if (EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+                throw new RuntimeException("User is scheduled for a shift on this day and cannot take a full-day leave.");
+            }
+
+            if (leaveInput.getStartTime().isBefore(shiftEnd) && leaveInput.getEndTime().isAfter(shiftStart)) {
+                throw new RuntimeException("User is scheduled for a shift at this time. Half-day leave cannot fully overlap.");
+            }
         }
+
         Leaves leave = new Leaves();
         leave.setLeaveType(leaveInput.getLeaveType());
         leave.setStartTime(leaveInput.getStartTime().withSecond(0).withNano(0));
         leave.setEndTime(leaveInput.getEndTime().withSecond(0).withNano(0));
         leave.setPurpose(leaveInput.getPurpose());
         leave.setStatus(EfuelConstants.PENDING);
-//        leave.setStatus(EfuelConstants.LEAVE);
         leave.setUser(user);
         leaveRepository.save(leave);
-
-        System.out.println("Leave Saved: " + leave.getStatus());
+        
         AttendanceDetails attendance = new AttendanceDetails();
-        attendance.setStatus(EfuelConstants.PENDING);
-//        attendance.setStatus(EfuelConstants.LEAVE);
-        attendance.setStartDate(leave.getStartTime());
-        attendance.setEndDate(leave.getEndTime());
         attendance.setUser(user);
+        attendance.setStartDate(leave.getStartTime());
+        attendance.setStatus(EfuelConstants.PENDING);
+        attendance.setEndDate(leave.getEndTime());
         attendanceDetailsRepository.save(attendance);
 
-        System.out.println("Attendance Saved: " + attendance.getStatus());
+        log.info("Leave & Attendance Saved: " + leave.getStatus());
     }
+
     @Override
     public void deleteByLeaveId(Integer leaveId) {
         Leaves leave = leaveRepository.findById(leaveId)
@@ -290,24 +304,23 @@ public class ShiftServiceImpl implements ShiftService {
     }
     public List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate, String endDate) {
         try {
-            System.out.println("Parsing start date: " + startDate + ", end date: " + endDate);
+            log.info("Parsing start date: " + startDate + ", end date: " + endDate);
             DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             LocalDateTime startLocalDateTime = LocalDateTime.parse(startDate, inputFormatter);
             LocalDateTime endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
             List<Shift> shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
 
-            System.out.println("Total Shifts Retrieved: " + shifts.size());
+            log.info("Total Shifts Retrieved: " + shifts.size());
             List<ShiftResponse> presentShifts = shifts.stream()
                     .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()))
                     .map(this::createShiftResponse)
                     .collect(Collectors.toList());
-
-            System.out.println("Filtered Present Shifts: " + presentShifts.size());
+                log.info("Filtered Present Shifts: " + presentShifts.size());
 
             return presentShifts;
         } catch (DateTimeParseException e) {
-            System.out.println("Error parsing date: " + e.getMessage());
+            log.info("Error parsing date: " + e.getMessage());
             throw new RuntimeException("Invalid date format. Please use 'dd-MM-yyyy HH:mm'.");
         }
     }
@@ -316,16 +329,57 @@ public class ShiftServiceImpl implements ShiftService {
     public List<LeaveResponse> getLeaves(Integer userId, LocalDateTime startDate, LocalDateTime endDate, String status) {
         List<Leaves> leaves = leaveRepository.findLeavesByFilters(userId, startDate, endDate, status);
 
-        return leaves.stream().map(leave -> LeaveResponse.builder()
-                .leaveId(leave.getId())
-                .type(leave.getLeaveType())
-                .startTime(leave.getStartTime())
-                .endTime(leave.getEndTime())
-                .purpose(leave.getPurpose())
-                .status(leave.getStatus())
-                .build()
-        ).collect(Collectors.toList());
+        return leaves.stream().map(leave -> {
+            LeaveResponse.LeaveResponseBuilder builder = LeaveResponse.builder()
+                    .leaveId(leave.getId())
+                    .type(leave.getLeaveType())
+                    .startTime(leave.getStartTime())
+                    .endTime(leave.getEndTime())
+                    .purpose(leave.getPurpose())
+                    .status(leave.getStatus());
+
+            if (EfuelConstants.REJECTED.equals(leave.getStatus())) {
+                builder.remarks(leave.getRemarks());
+            }
+
+            return builder.build();
+        }).collect(Collectors.toList());
     }
+
+
+    @Override
+    public void approveLeave(Integer leaveId, Integer adminId, boolean approve, String remarks) {
+        Leaves leave = leaveRepository.findById(leaveId)
+                .orElseThrow(() -> new RuntimeException("Leave not found"));
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new RuntimeException("Admin not found"));
+
+        if (admin.getRole().getRoleName() != Roles.ADMIN) {
+            throw new RuntimeException("User is not authorized to approve leaves.");
+        }
+
+        if (approve) {
+            leave.setStatus(EfuelConstants.APPROVED);
+            leave.setRemarks(null);
+        } else {
+            leave.setStatus(EfuelConstants.REJECTED);
+            leave.setRemarks(remarks);
+        }
+
+        leaveRepository.save(leave);
+
+        AttendanceDetails attendance = attendanceDetailsRepository.findByUserIdAndStartDate(
+                leave.getUser().getId(), leave.getStartTime());
+
+        if (attendance != null) {
+            attendance.setStatus(approve ? EfuelConstants.APPROVED : EfuelConstants.REJECTED);
+            attendanceDetailsRepository.save(attendance);
+        }
+
+        log.info("Leave Status Updated: " + leave.getStatus());
+    }
+
+
 
     private ShiftResponse createShiftResponse(Shift shift) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
@@ -353,57 +407,4 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
-    public List<AttendanceDetailsResponse> getLeaveAttendanceDetailsByDate(Integer userId, String date) {
-        try {
-            log.info("Parsing date: " + date);
-            LocalDate localDate = LocalDate.parse(date, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
-            LocalDateTime startOfDay = localDate.atStartOfDay();
-            LocalDateTime endOfDay = localDate.atTime(23, 59, 59);
-
-            List<AttendanceDetails> attendanceDetailsList = attendanceDetailsRepository.findByUserIdAndDate(userId, startOfDay, endOfDay);
-
-            log.info("Filtered Attendance Details: " + attendanceDetailsList.size());
-
-            List<Leaves> leaves = attendanceDetailsList.stream()
-                    .flatMap(attendanceDetails -> userRepository.findById(attendanceDetails.getUser().getId()).get().getLeaves().stream()
-                            .filter(leave -> "Leave".equals(leave.getStatus())
-                                    && !leave.getStartTime().toLocalDate().isAfter(localDate)
-                                    && !leave.getEndTime().toLocalDate().isBefore(localDate)))
-                    .collect(Collectors.toList());
-
-            log.info("Filtered Leaves: " + leaves.size());
-
-            List<AttendanceDetailsResponse> responseList = new ArrayList<>();
-            for (Leaves leave : leaves) {
-                log.info("Processing Leave: " + leave);
-
-                List<LeaveResponse> leaveResponses = new ArrayList<>();
-                leaveResponses.add(createLeaveResponse(leave));
-
-                responseList.add(AttendanceDetailsResponse.builder()
-                        .date(leave.getStartTime().toLocalDate().toString())
-                        .status(leave.getStatus())
-                        .shifts(null)
-                        .leaves(leaveResponses)
-                        .build());
-            }
-
-            return responseList;
-        } catch (DateTimeParseException e) {
-            log.info("Error parsing date: " + e.getMessage());
-            throw new RuntimeException("Invalid date format. Please use 'dd-MM-yyyy'.");
-        }
-    }
-
-
-    private LeaveResponse createLeaveResponse(Leaves leave) {
-        return LeaveResponse.builder()
-                .leaveId(leave.getId())
-                .type(leave.getLeaveType())
-                .startTime(leave.getStartTime())
-                .endTime(leave.getEndTime())
-                .purpose(leave.getPurpose())
-                .status(leave.getStatus())
-                .build();
-    }
 }
