@@ -4,10 +4,8 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
 import com.efuel.model.AttendanceDetails;
-import com.efuel.response.AttendanceDetailsResponse;
-import com.efuel.response.LeaveResponse;
-import com.efuel.response.ShiftResponse;
-import com.efuel.response.UserShiftDetailsResponse;
+import com.efuel.model.Leaves;
+import com.efuel.response.*;
 import com.efuel.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -175,11 +173,31 @@ public class ShiftController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String month) {
         try {
-            List<AttendanceDetails> response = shiftService.getAttendanceDetails(userId, status, month);
+            List<AttendanceDetailsResponse> response = shiftService.getAttendanceDetails(userId, status, month);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Failed to fetch attendance details: " + e.getMessage()));
         }
+    }
+
+    @PutMapping("/UpdateLeave")
+    public ResponseEntity<?> updateLeave(@RequestParam Integer leaveId, @RequestBody LeaveInput leaveInput) {
+        try {
+            shiftService.updateByLeaveId(leaveId, leaveInput);
+            return ResponseEntity.ok(Collections.singletonMap("message", "Leave record updated successfully! Leave ID: " + leaveId));
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode())
+                    .body(Collections.singletonMap("error", e.getReason()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Error updating leave record: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/getPendingLeaves")
+    public ResponseEntity<List<PendingLeaveResponse>> getPendingLeaveRequests() {
+        List<PendingLeaveResponse> pendingLeaveRequests = shiftService.getPendingLeaveRequests();
+        return ResponseEntity.ok(pendingLeaveRequests);
     }
 }

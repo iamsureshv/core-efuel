@@ -2,11 +2,10 @@ package com.efuel.service;
 
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
-import com.efuel.model.AttendanceDetails;
 import com.efuel.response.AttendanceDetailsResponse;
 import com.efuel.response.LeaveResponse;
+import com.efuel.response.PendingLeaveResponse;
 import com.efuel.response.ShiftResponse;
-import com.efuel.response.UserShiftDetailsResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
@@ -22,7 +21,7 @@ public interface ShiftService {
 
     void deleteByUserId(Integer id);
 
-    List<AttendanceDetails> getAttendanceDetails(Integer userId, String status, String month);
+    List<AttendanceDetailsResponse> getAttendanceDetails(Integer userId, String status, String month);
 
     void deleteByLeaveId(Integer leaveId);
 
@@ -31,4 +30,8 @@ public interface ShiftService {
     List<LeaveResponse> getLeaves(Integer userId, LocalDateTime startDate, LocalDateTime endDate, String status);
 
     void approveLeave(Integer id, Integer adminId, boolean approve, String remarks);
+
+    void updateByLeaveId(Integer leaveId, LeaveInput leaveInput);
+
+    List<PendingLeaveResponse> getPendingLeaveRequests();
 }

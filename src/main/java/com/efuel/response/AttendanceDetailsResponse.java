@@ -1,5 +1,6 @@
 package com.efuel.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.util.List;
@@ -10,8 +11,10 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class AttendanceDetailsResponse {
-    private String date;
+    private Integer id;
     private String status;
-    private List<ShiftResponse> shifts;
-    private List<LeaveResponse> leaves;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    private String startDate;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    private String endDate;
 }

@@ -25,5 +25,5 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
     @Query("SELECT ad FROM AttendanceDetails ad WHERE ad.user.id = :userId AND ad.startDate <= :startLocalDateTime AND (ad.endDate >= :endLocalDateTime OR ad.endDate IS NULL)")
     List<AttendanceDetails> findByUserIdAndDate(@Param("userId") Integer userId, @Param("startLocalDateTime") LocalDateTime startLocalDateTime, @Param("endLocalDateTime") LocalDateTime endLocalDateTime);
 
-    AttendanceDetails findByUserIdAndStartDate(Integer id, LocalDateTime startTime);
+    AttendanceDetails findByUserIdAndEndDate(Integer id, LocalDateTime startTime);
 }

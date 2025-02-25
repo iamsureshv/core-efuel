@@ -27,4 +27,5 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
     @Query("SELECT s FROM Shift s WHERE s.user.id = :userId AND FUNCTION('DATE', s.shiftStartTime) = :date")
     Optional<Shift> findByUserIdAndShiftStartDate(@Param("userId") Integer userId, @Param("date") LocalDate date);
 
+    Optional<Object> findTopByUserIdAndShiftEndTimeIsNullOrderByShiftStartTimeDesc(Integer userId);
 }

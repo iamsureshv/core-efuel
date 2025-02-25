@@ -59,4 +59,7 @@ public class User {
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	private List<AttendanceDetails> attendanceDetails;
+
+    public User(Integer userId) {
+    }
 }

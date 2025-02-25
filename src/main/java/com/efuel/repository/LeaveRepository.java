@@ -26,4 +26,6 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
 
     @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId AND FUNCTION('DATE', l.startTime) = :localDate AND l.leaveType = 'FULL_DAY'")
     Optional<Leaves> findFullDayLeaveByUserIdAndDate(@Param("userId") Integer userId, @Param("localDate") LocalDate localDate);
+
+    List<Leaves> findByStatus(String pending);
 }
