@@ -34,4 +34,9 @@ public class AttendanceDetails {
     @JoinColumn(name = "user_id", nullable = false)
     @JsonBackReference
     private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "leave_id", nullable = true)
+    private Leaves leave;
+
 }

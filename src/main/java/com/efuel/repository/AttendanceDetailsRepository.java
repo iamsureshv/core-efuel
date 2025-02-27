@@ -2,7 +2,9 @@ package com.efuel.repository;
 
 import com.efuel.model.AttendanceDetails;
 import com.efuel.model.User;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,4 +28,8 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
     List<AttendanceDetails> findByUserIdAndDate(@Param("userId") Integer userId, @Param("startLocalDateTime") LocalDateTime startLocalDateTime, @Param("endLocalDateTime") LocalDateTime endLocalDateTime);
 
     AttendanceDetails findByUserIdAndEndDate(Integer id, LocalDateTime startTime);
+
+    @Modifying
+    @Transactional
+    void deleteByLeaveId(Integer leaveId);
 }

@@ -25,9 +25,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -48,17 +50,44 @@ public class ShiftServiceImpl implements ShiftService {
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
     public ShiftResponse startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
-        Shift shift = new Shift();
-
+        if ("START".equalsIgnoreCase(shiftRequest.getAction()) && shiftRequest.getShiftEnd() != null) {
+            throw new IllegalArgumentException("Shift end time should be null when starting a shift.");
+        }
         if (shiftRequest.getShiftStart() == null) {
             throw new IllegalArgumentException("Shift hasn't started yet!");
+        }if (shiftRequest.getShiftStart().equals(shiftRequest.getShiftEnd())) {
+            throw new IllegalArgumentException("Shift start time should not be the same as shift end time.");
         }
-        shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
-        shift.setShiftEndTime(null);
+        String expectedMonth = shiftRequest.getShiftStart().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        if (!expectedMonth.equalsIgnoreCase(shiftRequest.getMonth().split("-")[0])) {
+            throw new IllegalArgumentException("Enter correct month. The month should be: " + expectedMonth);
+        }
 
-        shift.setMonth(shiftRequest.getMonth());
         User user = userRepository.findById(shiftRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
+
+        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
+                user,
+                shiftRequest.getShiftStart(),
+                shiftEnd
+        );
+
+        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
+                user,
+                shiftRequest.getShiftStart(),
+                shiftEnd
+        );
+
+        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
+        }
+
+        Shift shift = new Shift();
+        shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
+        shift.setShiftEndTime(null);
+        shift.setMonth(shiftRequest.getMonth());
         shift.setUser(user);
 
         if (shiftRequest.getLocation() != null) {
@@ -91,28 +120,56 @@ public class ShiftServiceImpl implements ShiftService {
         attendance.setEndDate(null);
         attendance.setUser(user);
         attendanceDetailsRepository.save(attendance);
+
         return response;
     }
 
+    public boolean isValidDate(String dateStr, String pattern) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+        try {
+            LocalDate.parse(dateStr, formatter);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
 
     public ShiftResponse endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
+        if (shiftRequest.getShiftStart() == null || shiftRequest.getShiftEnd() == null) {
+            throw new IllegalArgumentException("Shift start and end times must not be null.");
+        }
+        if (shiftRequest.getShiftStart().equals(shiftRequest.getShiftEnd())) {
+            throw new IllegalArgumentException("Shift start time should not be the same as shift end time.");
+        }
+        if (!isValidDate(shiftRequest.getShiftStart().toLocalDate().toString(), "yyyy-MM-dd")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid shift start date. Please provide a valid date.");
+        }
+        String startMonth = shiftRequest.getShiftStart().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        String endMonth = shiftRequest.getShiftEnd().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        String[] monthParts = shiftRequest.getMonth().split("-");
+        if (monthParts.length != 2) {
+            throw new IllegalArgumentException("Enter correct month format: Month-Year");
+        }
+        String providedMonth = capitalizeFirstLetter(monthParts[0].toLowerCase());
+
+        if (!startMonth.equals(providedMonth) && !endMonth.equals(providedMonth)) {
+            throw new IllegalArgumentException("Enter correct month. The month should be either: " + startMonth + " or " + endMonth);
+        }
+
         Shift shift = (Shift) shiftRepository.findTopByUserIdAndShiftEndTimeIsNullOrderByShiftStartTimeDesc(shiftRequest.getUserId())
                 .orElseThrow(() -> new Exception("No active shift found to update!"));
 
-        log.info("Shift Start Time (from request): {}", shiftRequest.getShiftStart());
-        log.info("Ongoing Shift Start Time (from database): {}", shift.getShiftStartTime());
-
+        log.info("Shift Start Time (from request): {}", shiftRequest.getShiftStart(),"Ongoing Shift Start Time (from database): {}", shift.getShiftStartTime());
         if (!shift.getShiftStartTime().toLocalDate().equals(shiftRequest.getShiftStart().toLocalDate())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift start date mismatch! Shift update not allowed.");
         }
-
-        if (shiftRequest.getShiftEnd() != null && shiftRequest.getShiftEnd().isBefore(shiftRequest.getShiftStart())) {
+        if (shiftRequest.getShiftEnd() != null && shiftRequest.getShiftEnd().isBefore(shift.getShiftStartTime())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift end time cannot be before shift start time.");
         }
 
         log.info("Updating shift with ID: {} (Shift Start Time: {})", shift.getId(), shift.getShiftStartTime());
-
         shift.setShiftEndTime(shiftRequest.getShiftEnd() != null ? shiftRequest.getShiftEnd().withSecond(0).withNano(0) : null);
+
         if (shiftRequest.getLocation() != null) {
             Location location = new Location();
             location.setLatitude(shiftRequest.getLocation().getLatitude());
@@ -137,7 +194,6 @@ public class ShiftServiceImpl implements ShiftService {
         ShiftResponse response = createShiftResponse(savedShift, false, true);
         log.info("ShiftResponse for endShift: " + response);
 
-        // Update attendance details
         AttendanceDetails attendance = attendanceDetailsRepository.findByUserAndStartDate(shift.getUser(), shift.getShiftStartTime())
                 .orElseThrow(() -> new RuntimeException("Attendance record not found"));
         attendance.setEndDate(shift.getShiftEndTime());
@@ -147,7 +203,12 @@ public class ShiftServiceImpl implements ShiftService {
         return response;
     }
 
-
+    private String capitalizeFirstLetter(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1);
+    }
     private void saveEncodedImageToFile(String encodedImage, String filePath) throws IOException {
         Path path = Paths.get(filePath);
         log.info("Saving encoded image to file path: {}", path);
@@ -226,6 +287,13 @@ public class ShiftServiceImpl implements ShiftService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         LocalDate leaveDate = leaveInput.getStartTime().toLocalDate();
+        List<Leaves> existingLeaves = leaveRepository.findByUserIdAndStartTimeBetween(
+                leaveInput.getUserId(), leaveDate.atStartOfDay(), leaveDate.plusDays(1).atStartOfDay());
+
+        if (!existingLeaves.isEmpty()) {
+            throw new RuntimeException("Leave request already exists for this day.");
+        }
+
         Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
                 leaveInput.getUserId(), leaveDate
         );
@@ -251,10 +319,11 @@ public class ShiftServiceImpl implements ShiftService {
         leave.setPurpose(leaveInput.getPurpose());
         leave.setStatus(EfuelConstants.PENDING);
         leave.setUser(user);
-        leaveRepository.save(leave);
-        
+        leaveRepository.save(leave); // Save the leave first
+
         AttendanceDetails attendance = new AttendanceDetails();
         attendance.setUser(user);
+        attendance.setLeave(leave); // Set the leave entity
         attendance.setStartDate(leave.getStartTime());
         attendance.setStatus(EfuelConstants.PENDING);
         attendance.setEndDate(leave.getEndTime());
@@ -263,6 +332,7 @@ public class ShiftServiceImpl implements ShiftService {
         log.info("Leave & Attendance Saved: " + leave.getStatus());
     }
 
+
     @Override
     public void deleteByLeaveId(Integer leaveId) {
         Leaves leave = leaveRepository.findById(leaveId)
@@ -270,6 +340,9 @@ public class ShiftServiceImpl implements ShiftService {
         if ("APPROVED".equalsIgnoreCase(leave.getStatus())) {
             throw new RuntimeException("Cannot delete leave record with ID: " + leaveId + " as it is already approved.");
         }
+
+        // Delete related attendance records
+        attendanceDetailsRepository.deleteByLeaveId(leaveId);
 
         leaveRepository.delete(leave);
         log.info("Leave record deleted for leave ID: " + leaveId);
@@ -286,10 +359,15 @@ public class ShiftServiceImpl implements ShiftService {
             if ("APPROVED".equalsIgnoreCase(leave.getStatus())) {
                 throw new RuntimeException("Cannot delete leave record with ID: " + leave.getId() + " as it is already approved.");
             }
+
+            // Delete related attendance records
+            attendanceDetailsRepository.deleteByLeaveId(leave.getId());
+
             leaveRepository.delete(leave);
             log.info("Leave record deleted for leave ID: " + leave.getId());
         }
     }
+
     @Override
     public List<AttendanceDetailsResponse> getAttendanceDetails(Integer userId, String status, String month) {
         YearMonth yearMonth = month != null ? YearMonth.parse(month, DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH)) : null;
@@ -309,6 +387,7 @@ public class ShiftServiceImpl implements ShiftService {
         } else {
             attendanceDetailsList = attendanceDetailsRepository.findByUserId(userId);
         }
+
         return attendanceDetailsList.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -318,10 +397,10 @@ public class ShiftServiceImpl implements ShiftService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
         return AttendanceDetailsResponse.builder()
-                .id(attendance.getId()) // Include ID
-                .status(attendance.getStatus()) // Include Status
-                .startDate(attendance.getStartDate().format(formatter)) // Format Start Date
-                .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null) // Format End Date
+                .id(attendance.getId())
+                .status(attendance.getStatus())
+                .startDate(attendance.getStartDate().format(formatter))
+                .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null)
                 .build();
     }
 

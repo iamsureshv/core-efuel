@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.Shift;
+import com.efuel.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -28,4 +29,11 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
     Optional<Shift> findByUserIdAndShiftStartDate(@Param("userId") Integer userId, @Param("date") LocalDate date);
 
     Optional<Object> findTopByUserIdAndShiftEndTimeIsNullOrderByShiftStartTimeDesc(Integer userId);
+
+    @Query("SELECT COUNT(s) > 0 FROM Shift s WHERE s.user = :user AND s.shiftStartTime BETWEEN :startOfDay AND :endOfDay")
+    boolean existsByUserAndShiftStartTimeBetween(@Param("user") User user,
+                                                 @Param("startOfDay") LocalDateTime startOfDay,
+                                                 @Param("endOfDay") LocalDateTime endOfDay);
+
+    boolean existsByUserAndShiftEndTimeBetween(User user, LocalDateTime shiftStart, LocalDateTime localDateTime);
 }
