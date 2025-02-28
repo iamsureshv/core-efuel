@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class FuelTypeCreditInput {
+public class FuelTypeCreditInput extends CreditInput {
     private String fuelType;
     private String fillType;
     private Double amount;

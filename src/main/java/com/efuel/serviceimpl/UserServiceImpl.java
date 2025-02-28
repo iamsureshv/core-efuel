@@ -39,7 +39,10 @@ public class UserServiceImpl implements UserService {
         user.setMobile(request.getMobilNo());
         user.setRole(role);
         user.setCompanyName(request.getCompanyName());
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        log.info("User created with ID: " + savedUser.getId());
+        return savedUser;
     }
+
 
 }

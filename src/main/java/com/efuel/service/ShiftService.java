@@ -8,14 +8,15 @@ import com.efuel.response.PendingLeaveResponse;
 import com.efuel.response.ShiftResponse;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ShiftService {
 
-    ShiftResponse startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
+    String startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
 
-    ShiftResponse endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
+    String endShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception;
 
     void requestLeave(LeaveInput leaveInput) throws Exception;
 
@@ -27,7 +28,7 @@ public interface ShiftService {
 
     List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate, String endDate);
 
-    List<LeaveResponse> getLeaves(Integer userId, LocalDateTime startDate, LocalDateTime endDate, String status);
+    List<LeaveResponse> getLeaves(Integer userId, LocalDate startDate, LocalDate endDate, String status);
 
     void approveLeave(Integer id, Integer adminId, boolean approve, String remarks);
 

@@ -9,7 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class NonFuelTypeInput {
+public class NonFuelTypeInput extends CreditInput {
     private String productCategory;
     private String productName;
     private String productType;

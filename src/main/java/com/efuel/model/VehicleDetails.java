@@ -18,14 +18,8 @@ public class VehicleDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "driver_name")
-    private String driverName;
-
-    @Column(name = "vehicle_number")
-    private Integer vehicleNumber;
-
     @Column(name = "fuel_type")
-    private String fuelType;
+    private FuelType fuelType;
 
     @Column(name = "fill_type")
     private String fillType;

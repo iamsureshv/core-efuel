@@ -24,11 +24,17 @@ public class CreditDetails {
     private String driverName;
 
     @Column(name = "vehicle_number")
-    private Integer vehicleNumber;
+    private String vehicleNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "credit_request_type")
     private CreditRequestType creditRequestType;
+
+    @Column(name = "created_by")
+    private String createdBy;
+
+    @Column(name = "approved_by")
+    private String approvedBy;
 
     @Column(name = "status")
     private String status;
@@ -37,8 +43,16 @@ public class CreditDetails {
     @Basic(optional = true)
     private String reason;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "fill_type")
-    private FillType fillType;
+    @ManyToOne
+    @JoinColumn(name = "customer_id",nullable = false)
+    private Customer customer;
+
+    @ManyToOne
+    @JoinColumn(name = "vehicle_details_id")
+    private VehicleDetails vehicleDetails;
+
+    @ManyToOne
+    @JoinColumn(name = "product_detail_id", referencedColumnName = "id")
+    private ProductDetails productDetails;
 
 }

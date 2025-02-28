@@ -9,7 +9,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CrediInput {
+public class CreditInput {
     private String driverFullName;
     private String vehicleNumber;
+    private String createdBy;
+    private Integer customerId;
 }

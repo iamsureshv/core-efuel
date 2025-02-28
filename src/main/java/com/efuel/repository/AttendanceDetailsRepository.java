@@ -32,4 +32,6 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
     @Modifying
     @Transactional
     void deleteByLeaveId(Integer leaveId);
+
+    Optional<Object> findByLeaveId(Integer leaveId);
 }

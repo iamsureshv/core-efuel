@@ -3,9 +3,10 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
-import com.efuel.model.AttendanceDetails;
-import com.efuel.model.Leaves;
-import com.efuel.response.*;
+import com.efuel.response.AttendanceDetailsResponse;
+import com.efuel.response.LeaveResponse;
+import com.efuel.response.PendingLeaveResponse;
+import com.efuel.response.ShiftResponse;
 import com.efuel.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -47,14 +49,14 @@ public class ShiftController {
                 return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid action type! Use 'START' or 'END'."));
             }
 
-            ShiftResponse response;
+            String response;
             if (EfuelConstants.START.equalsIgnoreCase(shiftRequest.getAction())) {
                 response = shiftService.startShift(shiftRequest, shiftSelfie);
             } else {
                 response = shiftService.endShift(shiftRequest, shiftSelfie);
             }
 
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(Collections.singletonMap("message", response));
         } catch (ResponseStatusException ex) {
             return ResponseEntity.status(ex.getStatusCode())
                     .body(Collections.singletonMap("error", ex.getReason()));
@@ -66,6 +68,7 @@ public class ShiftController {
                     .body(Collections.singletonMap("error", "An unexpected error occurred: " + e.getMessage()));
         }
     }
+
 
 
    /*
@@ -152,8 +155,8 @@ public class ShiftController {
     @GetMapping("leavesByStatus")
     public ResponseEntity<List<LeaveResponse>> getLeavesByStatuses(
             @RequestParam Integer userId,
-            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime startDate,
-            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime endDate,
+            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate endDate,
             @RequestParam String status) {
 
         List<LeaveResponse> leaves = shiftService.getLeaves(userId, startDate, endDate, status);
@@ -164,6 +167,7 @@ public class ShiftController {
         }
         return ResponseEntity.ok(leaves);
     }
+
     /*
     To show the list of attendance, Even for filter by userId, status and month
      */
