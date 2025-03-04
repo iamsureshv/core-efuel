@@ -159,6 +159,8 @@ public class ShiftController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate endDate,
             @RequestParam String status) {
 
+        log.info("Fetching leaves with parameters: userId={}, startDate={}, endDate={}, status={}", userId, startDate, endDate, status);
+
         List<LeaveResponse> leaves = shiftService.getLeaves(userId, startDate, endDate, status);
 
         if (leaves.isEmpty()) {
@@ -167,6 +169,7 @@ public class ShiftController {
         }
         return ResponseEntity.ok(leaves);
     }
+
 
     /*
     To show the list of attendance, Even for filter by userId, status and month
@@ -189,7 +192,7 @@ public class ShiftController {
     public ResponseEntity<?> updateLeave(@RequestParam Integer leaveId, @RequestBody LeaveInput leaveInput) {
         try {
             shiftService.updateByLeaveId(leaveId, leaveInput);
-            return ResponseEntity.ok(Collections.singletonMap("message", "Leave record updated successfully! Leave ID: " + leaveId));
+            return ResponseEntity.ok(Collections.singletonMap("message", "Leave record updated successfully!"));
         } catch (ResponseStatusException e) {
             return ResponseEntity.status(e.getStatusCode())
                     .body(Collections.singletonMap("error", e.getReason()));

@@ -60,6 +60,10 @@ public class User {
 	@JsonManagedReference
 	private List<AttendanceDetails> attendanceDetails;
 
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<CreditDetails> creditDetails;
+
     public User(Integer userId) {
+
     }
 }

@@ -39,9 +39,12 @@ public class CreditDetails {
     @Column(name = "status")
     private String status;
 
-    @Column(name = "reason")
+    @Column(name = "approved_quantity")
+    private Double approvedQuantity;
+
+    @Column(name = "remarks")
     @Basic(optional = true)
-    private String reason;
+    private String remarks;
 
     @ManyToOne
     @JoinColumn(name = "customer_id",nullable = false)
@@ -54,5 +57,9 @@ public class CreditDetails {
     @ManyToOne
     @JoinColumn(name = "product_detail_id", referencedColumnName = "id")
     private ProductDetails productDetails;
+
+    @ManyToOne
+    @JoinColumn(name = "users_detail_id")
+    private User user;
 
 }

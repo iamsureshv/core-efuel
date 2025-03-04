@@ -15,12 +15,14 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
     List<Leaves> findByUserId(@Param("userId") Integer userId);
 
     @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId " +
-            "AND l.startTime = :startDate AND l.endTime = :endDate " +
+            "AND l.startTime >= :startDate " +
+            "AND (l.endTime = :endDate OR l.endTime < :endDate) " +
             "AND l.status = :status")
     List<Leaves> findLeavesByFilters(@Param("userId") Integer userId,
                                      @Param("startDate") LocalDateTime startDate,
                                      @Param("endDate") LocalDateTime endDate,
                                      @Param("status") String status);
+
 
     List<Leaves> findByStatus(String pending);
 

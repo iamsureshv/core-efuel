@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @Table(name = "leaves")
@@ -38,4 +39,7 @@ public class Leaves {
     private User user;
     @Column(name = "remarks")
     private String remarks;
+    @Column(name = "created_date", nullable = false)
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdDate;
 }
