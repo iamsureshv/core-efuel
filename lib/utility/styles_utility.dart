@@ -16,7 +16,7 @@ class AppStyles {
       fontSize: MediaQuery.of(context).size.width * 0.04,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.w600,
-      color: Constant.black,
+      color: Constant.BLACK_PRIMARY,
     );
   }
 
@@ -26,7 +26,7 @@ class AppStyles {
       fontSize: MediaQuery.of(context).size.width * 0.05,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.w600,
-      color: Constant.black,
+      color: Constant.BLACK_PRIMARY,
     );
   }
 
@@ -36,7 +36,7 @@ class AppStyles {
       fontSize: 16,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.w500,
-      color: Constant.black,
+      color: Constant.BLACK_PRIMARY,
     );
   }
 
@@ -56,7 +56,7 @@ class AppStyles {
       fontSize: MediaQuery.of(context).size.width * 0.05,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.bold,
-      color: Constant.black,
+      color: Constant.BLACK_PRIMARY,
     );
   }
 
@@ -66,7 +66,7 @@ class AppStyles {
       fontSize: MediaQuery.of(context).size.width * 0.04,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.w600,
-      color: Constant.black.withOpacity(0.7),
+      color: Constant.BLACK_PRIMARY.withOpacity(0.7),
     );
   }
 
@@ -84,14 +84,14 @@ class AppStyles {
   static TextStyle textHeaderStyle(BuildContext context) {
     return GoogleFonts.outfit(
       fontSize: 24,
-      color: Color(0xFF333333),
+      color: Constant.BLACK_PRIMARY,
       fontWeight: FontWeight.w700,
     );
   }
 
   static TextStyle textStyle(BuildContext context) {
     return GoogleFonts.outfit(
-      color: const Color(0xFF333333),
+      color: Constant.BLACK_PRIMARY,
       fontWeight: FontWeight.w400,
       fontSize: Constant.CONTAINER_SIZE_14,
     );
@@ -103,6 +103,16 @@ class AppStyles {
       color: color,
       fontWeight: fontWeight,
       fontSize: fontSize,
+    );
+  }
+
+  static TextStyle customUnderLinedTextStyle(BuildContext context, Color color,
+      FontWeight fontWeight, double fontSize) {
+    return GoogleFonts.outfit(
+      color: color,
+      fontWeight: fontWeight,
+      fontSize: fontSize,
+      decoration: TextDecoration.underline,
     );
   }
 
@@ -160,8 +170,8 @@ class AppStyles {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Constant.white.withOpacity(Constant.SIZE_01),
-          Constant.white.withOpacity(Constant.SIZE_01)
+          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_01),
+          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_01)
         ],
       ),
       borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_20),
@@ -181,7 +191,7 @@ class AppStyles {
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Constant.white, Constant.white],
+        colors: [Constant.WHITE_PRIMARY, Constant.WHITE_PRIMARY],
       ),
       borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_20),
       boxShadow: [
@@ -204,16 +214,27 @@ class AppStyles {
     );
   }
 
-  static BoxDecoration listCardContainerDecoration(BuildContext context) {
+  static BoxDecoration listCardHeaderContainerDecoration(BuildContext context) {
     return BoxDecoration(
-      color: Constant.white, // Background color passed dynamically
+      color: const Color(0xFFEAF7F1),
       borderRadius: BorderRadius.circular(Constant.SIZE_06), // Rounded corners
       boxShadow: [
         BoxShadow(
-          color: Constant.white.withOpacity(Constant.SIZE_005),
-          // spreadRadius: Constant.SIZE_02,
+          color: Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
           blurRadius: Constant.SIZE_02,
-          // offset: Offset(Constant.SIZE_01, Constant.SIZE_02),
+        ),
+      ],
+    );
+  }
+
+  static BoxDecoration listCardContainerDecoration(BuildContext context) {
+    return BoxDecoration(
+      color: Constant.WHITE_PRIMARY, // Background color passed dynamically
+      borderRadius: BorderRadius.circular(Constant.SIZE_06), // Rounded corners
+      boxShadow: [
+        BoxShadow(
+          color: Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
+          blurRadius: Constant.SIZE_02,
         ),
       ],
     );
@@ -225,11 +246,11 @@ class AppStyles {
     Color shadowColor = Colors.black,
   }) {
     return BoxDecoration(
-      color: Constant.white, // Background color passed dynamically
+      color: Constant.WHITE_PRIMARY, // Background color passed dynamically
       borderRadius: BorderRadius.circular(Constant.SIZE_08), // Rounded corners
       boxShadow: [
         BoxShadow(
-          color: Constant.white, // Shadow color with transparency
+          color: Constant.WHITE_PRIMARY, // Shadow color with transparency
           offset: Offset(0, 2), // Shadow position
           blurRadius: 4, // Shadow blur
         ),
@@ -243,8 +264,8 @@ class AppStyles {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Constant.white.withOpacity(Constant.SIZE_01),
-          Constant.white.withOpacity(Constant.SIZE_01)
+          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_01),
+          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_01)
         ],
       ),
       borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
@@ -283,6 +304,21 @@ class AppStyles {
       backgroundColor: Constant.GREEN_PRIMARY,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Constant.SIZE_05),
+      ),
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_24,
+          vertical: Constant.CONTAINER_SIZE_12),
+    );
+  }
+
+  static ButtonStyle errorOutlineButtonStyle() {
+    return OutlinedButton.styleFrom(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+      ),
+      side: BorderSide(
+        color: Constant.red,
+        //  width: 2.0,
       ),
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_24,

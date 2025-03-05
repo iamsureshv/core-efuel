@@ -35,7 +35,7 @@ class CustomDropdown<T> extends ConsumerWidget {
           padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_02),
           child: Container(
             decoration: BoxDecoration(
-                color: filledColor ?? Constant.white,
+                color: filledColor ?? Constant.WHITE_PRIMARY,
                 borderRadius: BorderRadius.circular(Constant.SIZE_05),
                 boxShadow: [
                   BoxShadow(
@@ -44,7 +44,7 @@ class CustomDropdown<T> extends ConsumerWidget {
                     // offset: Offset(Constant.SIZE_00, Constant.SIZE_02),
                   ),
                 ],
-                border: Border.all(color: Constant.black)),
+                border: Border.all(color: Constant.BLACK_PRIMARY)),
             height: Constant.CONTAINER_SIZE_50,
             child: DropdownButtonHideUnderline(
               child: DropdownButton2<String>(
@@ -90,7 +90,7 @@ class CustomDropdown<T> extends ConsumerWidget {
                     Icons.arrow_drop_down_outlined,
                   ),
                   iconSize: Constant.CONTAINER_SIZE_18,
-                  iconEnabledColor: Constant.black,
+                  iconEnabledColor: Constant.BLACK_PRIMARY,
                   iconDisabledColor: Constant.grey,
                 ),
                 dropdownStyleData: DropdownStyleData(

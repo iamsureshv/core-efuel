@@ -1,10 +1,13 @@
-import 'package:efuelsoft/Screens/Customer_Attedent.dart/credit_management/credit_list_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent.dart/shift_management/onshift_screen.dart';
+import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/dropdown_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,16 +66,22 @@ class _CustomerAttendentDashboardScreenState
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F5F5),
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: Text("LOGO", style: AppStyles.textHeaderStyle(context)),
         centerTitle: true,
         actions: [
-          const CircleAvatar(
-            radius: 16,
-            backgroundImage: NetworkImage(
-              "https://randomuser.me/api/portraits/men/45.jpg",
+          GestureDetector(
+            onTap: () async {
+              await showProfileDialogueBox(context, () async {});
+            },
+            child: const CircleAvatar(
+              radius: 16,
+              backgroundImage: NetworkImage(
+                "https://randomuser.me/api/portraits/men/45.jpg",
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -85,7 +94,7 @@ class _CustomerAttendentDashboardScreenState
       ),
       body: SafeArea(
         child: Container(
-          color: const Color(0xFFF5F5F5),
+          color: Constant.WHITE_SECONDARY,
           height: double.infinity,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -117,7 +126,7 @@ class _CustomerAttendentDashboardScreenState
                       _buildGridItem(
                         context,
                         "Approved Request",
-                        ImageAndSvgUtils.CREDIT_APPROVE_SVG,
+                        ImageAndSvgUtils.CREDIT_APPROVE1_SVG,
                         Color(0xFFCBEAFF),
                         OnShiftScreen(),
                         showBadge: true,
@@ -180,6 +189,135 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
+  Future<void> showProfileDialogueBox(
+    BuildContext context,
+    VoidCallback onConfirm,
+  ) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          surfaceTintColor: Constant.WHITE_PRIMARY,
+          insetPadding: EdgeInsets.all(Constant.SIZE_15),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Container(
+                  width: double.infinity,
+                  color: Constant.transparent,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onTap: () async {
+                          // await showCustomDialogueBox(context, () async {});
+                        },
+                        child: Container(
+                          height: 100,
+                          width: 100,
+                          child: const CircleAvatar(
+                            radius: 16,
+                            backgroundImage: NetworkImage(
+                              "https://randomuser.me/api/portraits/men/45.jpg",
+                            ),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        "Karan Karthick",
+                        style: AppStyles.customTextStyle(context,
+                            Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                      ),
+                      const SizedBox(height: 5.0),
+                      Text(
+                        "Customer Attendant",
+                        style: AppStyles.customTextStyle(context,
+                            const Color(0xFF666666), FontWeight.w400, 16),
+                        textAlign: TextAlign.left,
+                      ),
+                      const SizedBox(height: 5.0),
+                      Text(
+                        "7892741730",
+                        style: AppStyles.customTextStyle(context,
+                            const Color(0xFF666666), FontWeight.w400, 16),
+                        textAlign: TextAlign.left,
+                      ),
+                      const SizedBox(height: 20.0),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  ref.invalidate(getApprovalListProvider);
+
+                                  NavUtil.navigateToWithReplacement(
+                                      context, LoginScreen());
+                                },
+                                style: AppStyles.alertBoxButtonStyle(),
+                                icon: const Icon(
+                                  Icons.logout,
+                                  color: Constant.WHITE_PRIMARY,
+                                ),
+                                label: Text(
+                                  'Logout',
+                                  style: AppStyles.customTextStyle(context,
+                                      Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: GestureDetector(
+                  onTap: () {
+                    Utils.printLog("Bottom cloase button clicked");
+                    NavUtil.onBackPressed(context);
+
+                    // Ensures closing the modal bottom sheet
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 24,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+// }
   Widget _buildGridItem(context, String title, icon, Color color, screen,
       {bool showBadge = false}) {
     return GestureDetector(
@@ -199,7 +337,8 @@ class _CustomerAttendentDashboardScreenState
                 children: [
                   SvgPicture.asset(
                     icon,
-                    color: const Color(0xFF333333),
+                    color: Constant.BLACK_PRIMARY,
+                    // colorFilter:ColorFilter.mode(color, blendMode)
                     width: 38,
                     height: 38,
                   ),
@@ -209,7 +348,7 @@ class _CustomerAttendentDashboardScreenState
                     title,
                     style: AppStyles.customTextStyle(
                         context,
-                        const Color(0xFF333333),
+                        Constant.BLACK_PRIMARY,
                         FontWeight.w500,
                         Constant.CONTAINER_SIZE_14),
                   ),
@@ -256,7 +395,7 @@ class _CustomerAttendentDashboardScreenState
         const SizedBox(width: 5),
         Text(text,
             style: AppStyles.customTextStyle(
-                context, const Color(0xFF333333), FontWeight.w400, 12)),
+                context, Constant.BLACK_PRIMARY, FontWeight.w400, 12)),
       ],
     );
   }
@@ -286,7 +425,7 @@ class _CustomerAttendentDashboardScreenState
             GestureDetector(
               child: const Icon(
                 Icons.chevron_left,
-                color: Color(0xFF333333),
+                color: Constant.BLACK_PRIMARY,
               ),
               onTap: () {
                 setState(() {
@@ -301,7 +440,7 @@ class _CustomerAttendentDashboardScreenState
                 _getMonthName(_focusedDay.month),
                 style: AppStyles.customTextStyle(
                     context,
-                    const Color(0xFF333333),
+                    Constant.BLACK_PRIMARY,
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_14),
               ),
@@ -309,7 +448,7 @@ class _CustomerAttendentDashboardScreenState
             GestureDetector(
               child: const Icon(
                 Icons.chevron_right,
-                color: const Color(0xFF333333),
+                color: Constant.BLACK_PRIMARY,
               ),
               onTap: () {
                 setState(() {
@@ -344,11 +483,11 @@ class _CustomerAttendentDashboardScreenState
         ),
         weekdayStyle: const TextStyle(
             fontWeight: FontWeight.w400,
-            color: Color(0xFF333333),
+            color: Constant.BLACK_PRIMARY,
             fontSize: 10),
         weekendStyle: const TextStyle(
             fontWeight: FontWeight.w400,
-            color: Color(0xFF333333),
+            color: Constant.BLACK_PRIMARY,
             fontSize: 10),
       ),
       calendarStyle: CalendarStyle(
@@ -378,7 +517,7 @@ class _CustomerAttendentDashboardScreenState
         ),
         weekendTextStyle: TextStyle(
           fontFamily: 'outfit',
-          color: const Color(0xFF333333),
+          color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
           fontWeight: FontWeight.w400,
         ),
@@ -390,7 +529,7 @@ class _CustomerAttendentDashboardScreenState
         ),
         defaultTextStyle: TextStyle(
           fontFamily: 'outfit',
-          color: const Color(0xFF333333),
+          color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
           fontWeight: FontWeight.w400,
         ),
@@ -509,11 +648,11 @@ class _CustomerAttendentDashboardScreenState
   //       ),
   //       weekdayStyle: const TextStyle(
   //           fontWeight: FontWeight.w400,
-  //           color: Color(0xFF333333),
+  //           color: Constant.BLACK_PRIMARY,
   //           fontSize: 10),
   //       weekendStyle: const TextStyle(
   //           fontWeight: FontWeight.w400,
-  //           color: Color(0xFF333333),
+  //           color: Constant.BLACK_PRIMARY,
   //           fontSize: 10),
   //     ),
   //     calendarStyle: CalendarStyle(

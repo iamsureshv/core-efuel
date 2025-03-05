@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/model/attendance_model.dart';
-import 'package:efuelsoft/model/leave_request_model.dart';
+import 'package:efuelsoft/model/credit_customer_list_model.dart';
+import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
 import 'package:efuelsoft/model/view_shift_detail_model.dart';
 import 'package:efuelsoft/provider/provider_details.dart';
 import 'package:efuelsoft/service/service.dart';
@@ -11,7 +14,10 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey(debugLabel: "Main Navigator");
@@ -49,10 +55,10 @@ final deleteDoctorProvider =
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
-      throw Exception('Failed to register user');
+      throw ('Failed to register user');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
@@ -67,15 +73,15 @@ final getShiftLitProvider =
       final selectedStatus = ref.watch(selectedStatusProvider);
 
       Utils.printLog("Selected Filter $selectedFilter");
-      String currentYear = DateTime.now().year.toString(); // Get current year
+      String currentYear = DateTime.now().year.toString();
 
       String formattedFilter = "$selectedFilter-$currentYear";
 
       print("Selected Filter $formattedFilter");
 
       var params = {
-        'userId': "4",
-        if (selectedStatus.isNotEmpty) 'status': selectedStatus.toUpperCase(),
+        'userId': NetworkUrl.USER_ID,
+        if (selectedStatus.isNotEmpty) 'status': selectedStatus,
         if (selectedFilter.isNotEmpty) "month": formattedFilter
       };
 
@@ -84,7 +90,9 @@ final getShiftLitProvider =
       // var responseData;
       if (NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<AttendancesModel>(
-            'attendence', (json) => AttendancesModel.fromJson(json));
+            'shift_attendance_list.json',
+            'attendence',
+            (json) => AttendancesModel.fromJson(json));
       } else {
         return await loginService.getShiftDataServices(url);
         // Utils.printLog("Responce Body ::::::::::::: $url");
@@ -92,66 +100,333 @@ final getShiftLitProvider =
       //  responseData;
     } catch (e) {
       Utils.printLog('Error in Shift List: $e');
-      throw Exception('Failed to load shift list');
+      throw ('Failed to load shift list');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+
+final getCreditCustomerListProvider =
+    FutureProvider.family<List<CreditCustomerListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      final selectedFilter = ref.watch(selectedFilterProvider);
+      final selectedStatus = ref.watch(selectedStatusProvider);
+
+      Utils.printLog("Selected Filter $selectedFilter");
+      String currentYear = DateTime.now().year.toString();
+
+      String formattedFilter = "$selectedFilter-$currentYear";
+
+      print("Selected Filter $formattedFilter");
+
+      var params = {
+        'userId': NetworkUrl.USER_ID,
+        if (selectedStatus.isNotEmpty) 'status': selectedStatus,
+        if (selectedFilter.isNotEmpty) "month": formattedFilter
+      };
+
+      String queryString = Uri(queryParameters: params).query;
+      String url = '${NetworkUrl.BASE_URL}efuel/attendance?$queryString';
+      // var responseData;
+      if (!NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<CreditCustomerListModel>(
+            'credit_customer_list.json',
+            'credit_customer_list',
+            (json) => CreditCustomerListModel.fromJson(json));
+      } else {
+        return await loginService.getCreditListServices(url);
+        // Utils.printLog("Responce Body ::::::::::::: $url");
+      }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getApprovalListProvider =
+    FutureProvider.family<List<PendingApprovalListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/getPendingLeaves';
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<PendingApprovalListModel>(
+            'shift_attendance_list.json',
+            'attendence',
+            (json) => PendingApprovalListModel.fromJson(json));
+      } else {
+        return await loginService.getApprovalDataServices(url);
+      }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+// String formatDateTime(String inputDate) {
+//   try {
+//     DateTime parsedDate = DateTime.parse(inputDate.replaceAll("+", " "));
+//     return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
+//   } catch (e) {
+//     return inputDate; // Return original if parsing fails
+//   }
+// }
 
 final viewShiftListProvider =
     FutureProvider.family<List<ViewShiftDataModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
+
+  // Decode the string back to a map
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String rawStartDate = decodedParams['startDate'] ?? '';
+  String rawEndDate = decodedParams['endDate'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  if (rawStartDate.isEmpty || rawEndDate.isEmpty || id.isEmpty) {
+    throw ("Invalid parameters received");
+  }
+
+  // Parse the input date
+  DateTime startDateTime = DateFormat("dd-MM-yyyy HH:mm").parse(rawStartDate);
+
+  DateTime endDateTime = DateFormat("dd-MM-yyyy HH:mm").parse(rawEndDate);
+
+  // Format the date to "dd-MM-yyyy HH:mm"
+  String formattedStartDate =
+      DateFormat("dd-MM-yyyy HH:mm").format(startDateTime);
+  String formattedEndDate = DateFormat("dd-MM-yyyy HH:mm").format(endDateTime);
+
+  Utils.printLog("Formatted StartDate: $formattedStartDate");
+  Utils.printLog("Formatted EndDate: $formattedEndDate");
+
+  // Construct the URL with formatted dates
+  String url =
+      '${NetworkUrl.BASE_URL}efuel/present?startDate=$formattedStartDate&endDate=$formattedEndDate&userId=${NetworkUrl.USER_ID}';
+  Utils.printLog("URL :::::  $url");
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
 
-      String url = '${NetworkUrl.BASE_URL}efuel/shiftAndLeave?id=$params';
-      Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.viewShiftByIdServices(url);
-      Utils.printLog("Responce in Provider:::::: $responseData");
+      Utils.printLog("Response in Provider:::::: $responseData");
       return responseData;
     } catch (e) {
-      Utils.printLog('Error in registrationUserProvider: $e');
-      throw Exception('Failed to register user');
+      Utils.printLog('Error in Provider: $e');
+      throw ('Failed to fetch data');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
-final leaveShiftRequestProvider =
-    FutureProvider.family<LeaveRequestModel, Map<String, dynamic>>(
+final viewLeaveAndPendingListProvider =
+    FutureProvider.family<List<ViewLeaveAndPendingModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
 
-      // var selectedId = params['selectedId'];
-      var body = params['jsonData'] as Map<String, dynamic>;
+      // Decode the string back to a map
+      Map<String, dynamic> decodedParams = jsonDecode(params);
 
-      String fileKeyName = "";
+      String rawStartDate = decodedParams['startDate'] ?? '';
+      String rawEndDate = decodedParams['endDate'] ?? '';
+      String status = decodedParams['status'] ?? '';
 
-      String url = '${NetworkUrl.BASE_URL}efuel/leave';
+      String id = decodedParams['id'] ?? '';
+
+      if (rawStartDate.isEmpty || rawEndDate.isEmpty || id.isEmpty) {
+        throw ("Invalid parameters received");
+      }
+
+      // Parse the input date
+      DateTime startDateTime = DateFormat("dd-MM-yyyy").parse(rawStartDate);
+
+      DateTime endDateTime = DateFormat("dd-MM-yyyy").parse(rawEndDate);
+
+      // Format the date to "dd-MM-yyyy HH:mm"
+      String formattedStartDate =
+          DateFormat("dd-MM-yyyy").format(startDateTime);
+      String formattedEndDate = DateFormat("dd-MM-yyyy").format(endDateTime);
+
+      Utils.printLog("Formatted StartDate: $formattedStartDate");
+      Utils.printLog("Formatted EndDate: $formattedEndDate");
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/leavesByStatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&status=$status';
+
+// Append endDate only if status is FULL_DAY
+      if (formattedStartDate != formattedEndDate) {
+        url += "&endDate=$formattedEndDate";
+      }
+
       Utils.printLog("url ::::::::::::: $url");
-      var responseData = await loginService.applyLeaveRequestServices(
+
+      // String url =
+      //     '${NetworkUrl.BASE_URL}efuel/leavesByStatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&endDate=$formattedEndDate&status=$status';
+      // Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.viewLeaveByIdServices(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to load leaves');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final leaveShiftRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    var body = params['jsonData'] as Map<String, dynamic>;
+
+    try {
+      if (NetworkUrl.STUB_DATA) {
+        await addLeaveRequest(body);
+        SuccessErrorMessageModel params =
+            {'success': "Successfully Added"} as SuccessErrorMessageModel;
+        return params;
+      } else {
+        var loginService = ref.read(loginApiProvider);
+
+        String partUrl = params['url'] ?? '';
+
+        String url = '${NetworkUrl.BASE_URL}$partUrl';
+        Utils.printLog("url ::::::::::::: $url");
+        var responseData = await loginService.applyLeaveRequestServices(
+          url,
+          json.encode(body),
+        );
+
+        return responseData;
+      }
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+// Load JSON from assets and copy it to local storage
+Future<File> loadAndCopyJsonToLocalStorage() async {
+  final directory = await getApplicationDocumentsDirectory();
+  final localFile = File('${directory.path}/attendance.json');
+
+  if (!await localFile.exists()) {
+    // Read JSON from assets
+    String jsonString = await rootBundle.loadString('assets/attendance.json');
+
+    // Write it to a file in local storage
+    await localFile.writeAsString(jsonString);
+  }
+  return localFile;
+}
+
+Future<List<Map<String, dynamic>>> readAttendanceData() async {
+  final file = await loadAndCopyJsonToLocalStorage();
+  String jsonString = await file.readAsString();
+  Map<String, dynamic> jsonData = json.decode(jsonString);
+  return List<Map<String, dynamic>>.from(jsonData['attendence']);
+}
+
+Future<void> addLeaveRequest(Map<String, dynamic> newLeave) async {
+  final file = await loadAndCopyJsonToLocalStorage();
+
+  // Read existing data
+  List<Map<String, dynamic>> attendanceData = await readAttendanceData();
+
+  // Add new leave request
+  attendanceData.add(newLeave);
+
+  // Write updated JSON back to file
+  String updatedJson = json.encode({"attendence": attendanceData});
+  await file.writeAsString(updatedJson);
+}
+
+final creditCustomerRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var body = params['jsonData'] as List<Map<String, dynamic>>;
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.creditCustomerRequestServices(
         url,
         json.encode(body),
       );
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
-      throw Exception('Failed to register user');
+      throw ('Failed to register user');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final updateLeaveRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var body = params['jsonData'] as Map<String, dynamic>;
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.updatePendingLeaveServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
 final deleteShiftProvider =
-    FutureProvider.family<dynamic, Map<String, dynamic>>((ref, params) async {
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -161,21 +436,56 @@ final deleteShiftProvider =
 
       String fileKeyName = "";
 
-      String url = '${NetworkUrl.BASE_URL}efuel/deleteById?id=$selectedId';
+      String url = '${NetworkUrl.BASE_URL}efuel/leave?leaveId=$selectedId';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.deleteIdByIdServices(url);
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
-      throw Exception('Failed to register user');
+      throw ('Failed to register user');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final approveAndLeaveProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var selectedId = params['selectedId'];
+      var status = params['status'];
+      var remarks = params['remarks'];
+
+      String url = '';
+      if (status == "false") {
+        url =
+            '${NetworkUrl.BASE_URL}efuel/leaveApprove?leaveId=$selectedId&adminId=9&approve=$status&remarks=$remarks';
+      } else {
+        url =
+            '${NetworkUrl.BASE_URL}efuel/leaveApprove?leaveId=$selectedId&adminId=9&approve=$status';
+      }
+
+      // String url =
+      //     '${NetworkUrl.BASE_URL}efuel/leaveApprove?leaveId=$selectedId&adminId=9&approve=$status&remarks=$remarks';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.approveAndRejectServices(url);
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
 final addAndCloseShiftProvider =
-    FutureProvider.family<ShiftStartAndEndModel, Map<String, dynamic>>(
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -191,13 +501,15 @@ final addAndCloseShiftProvider =
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.postFormDataServices(
           url, jsonKeyName, json.encode(body), capturedImage, "");
+
+      Utils.printLog("Responce in Provider $responseData");
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
-      throw Exception('Failed to register user');
+      throw ('Failed to register user');
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
@@ -229,3 +541,10 @@ final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
 
 final longitudeProvider = StateProvider<double?>((ref) => null);
 final latitudeProvider = StateProvider<double?>((ref) => null);
+
+//selected Shift details
+
+final selectedShiftStartDateProvider =
+    StateProvider.autoDispose<String>((ref) => '');
+final selectedShiftEndDateProvider =
+    StateProvider.autoDispose<String>((ref) => '');

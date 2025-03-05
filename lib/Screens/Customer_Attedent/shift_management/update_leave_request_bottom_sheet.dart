@@ -1,10 +1,13 @@
+import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
@@ -15,32 +18,54 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
-class LeaveRequestBottomSheet extends ConsumerStatefulWidget {
-  const LeaveRequestBottomSheet({
+class UpdateLeaveRequestBottomSheet extends ConsumerStatefulWidget {
+  const UpdateLeaveRequestBottomSheet({
     super.key,
+    required this.selectedLeaveType,
+    required this.shiftList,
   });
+  final String selectedLeaveType;
+  final ViewLeaveAndPendingModel shiftList;
 
   @override
-  _LeaveRequestBottomSheetState createState() =>
-      _LeaveRequestBottomSheetState();
+  _UpdateLeaveRequestBottomSheetState createState() =>
+      _UpdateLeaveRequestBottomSheetState();
 }
 
-class _LeaveRequestBottomSheetState
-    extends ConsumerState<LeaveRequestBottomSheet> {
+class _UpdateLeaveRequestBottomSheetState
+    extends ConsumerState<UpdateLeaveRequestBottomSheet> {
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
   final TextEditingController _purposeController = TextEditingController();
 
   String currentMonth = '';
   String currentDate = '';
-
-  String? selectedLeaveType;
+  bool _isLoading = false;
+  String selectedLeaveType = '';
   String? selectedHalfDay;
   DateTime? selectedDate;
+  int leaveId = 0;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+
+// Define input and output formats
+    DateFormat inputFormat = DateFormat("dd-MM-yyyy");
+    DateFormat outputFormat = DateFormat("dd-MM-yyyy");
+
+    _fromDateController.text = widget.shiftList.startTime != null
+        ? outputFormat.format(inputFormat.parse(widget.shiftList.startTime!))
+        : "";
+
+    _toDateController.text = widget.shiftList.endTime != null
+        ? outputFormat.format(inputFormat.parse(widget.shiftList.endTime!))
+        : "";
+
+    _purposeController.text = widget.shiftList.purpose ?? "";
+    leaveId = widget.shiftList.leaveId ?? 0;
+
+    selectedLeaveType = widget.selectedLeaveType;
   }
 
   @override
@@ -74,32 +99,27 @@ class _LeaveRequestBottomSheetState
                     ),
                   ),
                   const SizedBox(height: 20),
-                  if (selectedLeaveType == null)
+                  if (selectedLeaveType.isEmpty)
                     Text(
                       "Leave Request",
                       style: AppStyles.customTextStyle(
                         context,
-                        const Color(0xFF333333),
+                        Constant.BLACK_PRIMARY,
                         FontWeight.w600,
                         Constant.CONTAINER_SIZE_20,
                       ),
                     ),
-                  if (selectedLeaveType == null) const SizedBox(height: 10),
-
-                  // Radio Buttons for Leave Type
-                  if (selectedLeaveType == null) _buildRadioOption("Full day"),
-                  if (selectedLeaveType == null)
+                  if (selectedLeaveType.isEmpty) const SizedBox(height: 10),
+                  if (selectedLeaveType.isEmpty) _buildRadioOption("Full day"),
+                  if (selectedLeaveType.isEmpty)
                     _buildRadioOption("Half a Day"),
-
                   const SizedBox(height: 10),
-
-                  // Show Content Based on Selected Leave Type
                   if (selectedLeaveType == "Full day") ...[
                     Text(
                       "Full Day Leave Request",
                       style: AppStyles.customTextStyle(
                         context,
-                        const Color(0xFF333333),
+                        Constant.BLACK_PRIMARY,
                         FontWeight.w600,
                         Constant.CONTAINER_SIZE_20,
                       ),
@@ -117,7 +137,6 @@ class _LeaveRequestBottomSheetState
                                 _buildDateField("To Date", _toDateController)),
                       ],
                     ),
-                    // const SizedBox(height: 10),
                     const SizedBox(height: 10),
                     _buildTextField("Purpose of leave"),
                   ] else if (selectedLeaveType == "Half a Day") ...[
@@ -125,7 +144,7 @@ class _LeaveRequestBottomSheetState
                       "Half a Day Leave Request",
                       style: AppStyles.customTextStyle(
                         context,
-                        const Color(0xFF333333),
+                        Constant.BLACK_PRIMARY,
                         FontWeight.w600,
                         Constant.CONTAINER_SIZE_20,
                       ),
@@ -146,12 +165,10 @@ class _LeaveRequestBottomSheetState
                     const SizedBox(height: 10),
                     _buildTextField("Purpose of leave"),
                   ],
-
                   const SizedBox(height: 10),
-
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedLeaveType == null
+                      backgroundColor: selectedLeaveType.isEmpty
                           ? Colors.grey
                           : Constant.GREEN_PRIMARY,
                       minimumSize: const Size(double.infinity, 50),
@@ -159,10 +176,12 @@ class _LeaveRequestBottomSheetState
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    onPressed: selectedLeaveType == null
+                    onPressed: selectedLeaveType.isEmpty &&
+                            _fromDateController.text.isEmpty &&
+                            _purposeController.text.isEmpty
                         ? () {
                             Fluttertoast.showToast(
-                              msg: "Please select request day",
+                              msg: "Please select mandatory fields",
                               toastLength: Toast.LENGTH_SHORT,
                               gravity: ToastGravity.BOTTOM,
                               backgroundColor: Colors.red,
@@ -170,29 +189,59 @@ class _LeaveRequestBottomSheetState
                             );
                           }
                         : () async {
+                            setState(() {
+                              _isLoading = true;
+                            });
                             try {
                               final params = {
                                 'jsonData': getLeaveJsonData(),
-                                'url': NetworkUrl.shiftLeaveRequestUrl,
+                                'url':
+                                    "${NetworkUrl.updateLeaveRequestUrl}?leaveId=$leaveId",
                               };
                               Utils.printLog("Json Params $params");
 
                               final responseData = await ref.read(
-                                  leaveShiftRequestProvider(params).future);
+                                  updateLeaveRequestProvider(params).future);
 
                               if (responseData != null) {
-                                Utils.printLog(responseData.message!);
+                                String? message =
+                                    responseData.message?.isNotEmpty == true
+                                        ? responseData.message
+                                        : responseData.error;
+
+                                Utils.printLog("Final Message: $message");
+
+                                if (message != null && message.isNotEmpty) {
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((_) {
+                                    Utils.showToasts(
+                                        message, context, ToastGravity.CENTER);
+                                  });
+                                }
+
+                                ref.invalidate(getShiftLitProvider);
+
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+
+                                // ignore: use_build_context_synchronously
+                                NavUtil.onBackPressed(context);
                               }
                             } catch (e) {
+                              setState(() {
+                                _isLoading = false;
+                              });
                               Utils.printLog(
                                   'Error in Deletion button onPressed: $e');
                             }
-                            Navigator.pop(context);
                           },
-                    child: Text("Submit",
+                    child: Text("Update",
                         style: AppStyles.customTextStyle(
                             context,
-                            Constant.white,
+                            Constant.WHITE_PRIMARY,
                             FontWeight.w500,
                             Constant.CONTAINER_SIZE_16)),
                   ),
@@ -200,6 +249,14 @@ class _LeaveRequestBottomSheetState
               ),
             ),
           ),
+          if (_isLoading)
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child:
+                  SizedBox(height: 330, child: Center(child: ColorLoader3())),
+            ),
           Positioned(
             top: -50,
             right: 12,
@@ -209,7 +266,7 @@ class _LeaveRequestBottomSheetState
                   _fromDateController.clear();
                   _toDateController.clear();
                   _purposeController.clear();
-                  selectedLeaveType = null;
+                  selectedLeaveType = '';
                 });
                 Navigator.pop(context);
               },
@@ -248,7 +305,7 @@ class _LeaveRequestBottomSheetState
           label,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF333333),
+            Constant.BLACK_PRIMARY,
             FontWeight.w400,
             Constant.CONTAINER_SIZE_14,
           ),
@@ -266,11 +323,7 @@ class _LeaveRequestBottomSheetState
                 height: 18.8,
                 width: 15,
               ),
-              onPressed: () {
-                setState(() {
-                  // _isPasswordVisible = !_isPasswordVisible;
-                });
-              },
+              onPressed: () => _selectDate(label),
             ),
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -326,7 +379,7 @@ class _LeaveRequestBottomSheetState
           label,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF333333),
+            Constant.BLACK_PRIMARY,
             FontWeight.w400,
             Constant.CONTAINER_SIZE_14,
           ),
@@ -391,16 +444,16 @@ class _LeaveRequestBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      theme: picker.DatePickerTheme(
+      theme: const picker.DatePickerTheme(
         containerHeight: 210.0,
       ),
-      minTime: now.add(Duration(days: 1)), // Restrict to future dates only
-      maxTime: DateTime(2100, 12, 31), // Set a reasonable upper limit
+      minTime: now.add(const Duration(days: 0)),
+      maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
         print('Selected Date: $date');
 
-        String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+        String formattedDate = DateFormat('dd-MM-yyyy').format(date);
 
         if (label == "From Date") {
           setState(() {
@@ -431,7 +484,7 @@ class _LeaveRequestBottomSheetState
           groupValue: selectedLeaveType,
           onChanged: (value) {
             setState(() {
-              selectedLeaveType = value;
+              selectedLeaveType = value!;
             });
           },
         ),
@@ -439,7 +492,7 @@ class _LeaveRequestBottomSheetState
           title,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF333333),
+            Constant.BLACK_PRIMARY,
             FontWeight.w500,
             Constant.CONTAINER_SIZE_16,
           ),
@@ -457,7 +510,7 @@ class _LeaveRequestBottomSheetState
           onChanged: (value) {
             setState(() {
               // Updates only the bottom sheet state
-              selectedHalfDay = value;
+              selectedHalfDay = value!;
               Utils.printLog("Selected Half Day: $selectedHalfDay");
             });
           },
@@ -469,19 +522,27 @@ class _LeaveRequestBottomSheetState
 
   Map<String, dynamic> getLeaveJsonData() {
     String modifiedLeaveType = '';
-    if (selectedHalfDay == "First Half") {
-      modifiedLeaveType = 'FIRST_HALF';
-    } else if (selectedHalfDay == "Second Half") {
-      modifiedLeaveType = 'SECOND_HALF';
+    bool isFullDay = selectedHalfDay == null || selectedHalfDay!.isEmpty;
+
+    if (selectedHalfDay == "First Half" || selectedHalfDay == "Second Half") {
+      modifiedLeaveType = 'HALF_DAY';
     } else {
       modifiedLeaveType = 'FULL_DAY';
     }
+    // String modifiedLeaveType = '';
+    // if (selectedHalfDay == "First Half") {
+    //   modifiedLeaveType = 'HALF_DAY';
+    // } else if (selectedHalfDay == "Second Half") {
+    //   modifiedLeaveType = 'HALF_DAY';
+    // } else {
+    //   modifiedLeaveType = 'FULL_DAY';
+    // }
     final data = {
       "leaveType": modifiedLeaveType,
       "startTime": _fromDateController.text,
-      "endTime": _toDateController.text,
+      if (isFullDay) "endTime": _toDateController.text,
       "purpose": _purposeController.text,
-      "userId": 4
+      "userId": NetworkUrl.USER_ID
     };
     return data;
   }

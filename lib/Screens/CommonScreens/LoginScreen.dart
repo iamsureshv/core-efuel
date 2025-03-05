@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/CommonScreens/ForgotPassword.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent.dart/customer_attendent_dashboard.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -22,6 +23,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController _phoneNumberController = TextEditingController();
+  final TextEditingController _toDateController = TextEditingController();
+
   bool _isPasswordVisible = false;
 
   @override
@@ -30,12 +34,11 @@ class _LoginScreenState extends State<LoginScreen> {
     double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
-      backgroundColor: Color(0xFFF5F5F5),
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 300), // Smooth transition
         curve: Curves.easeInOut, // Smooth animation curve
-        // padding: EdgeInsets.only(
-        //     bottom: keyboardHeight), // Adjust on keyboard open
+
         height: screenHeight,
         child: Stack(
           children: [
@@ -108,6 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 5),
                         TextField(
+                          controller: _phoneNumberController,
                           inputFormatters: [
                             FilteringTextInputFormatter.deny(
                                 StringsUtil.EMOJI_DENY_REGEX)
@@ -236,8 +240,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
 
-                        // const SizedBox(height: 10),
-
                         // Forgot Password Link
                         Align(
                           alignment: Alignment.centerRight,
@@ -267,18 +269,17 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             onPressed: () {
-                              NavUtil.navigateToPushScreen(
-                                  context, CustomerAttendentDashboardScreen());
+                              if (_phoneNumberController.text == "123456") {
+                                NavUtil.navigateToPushScreen(
+                                    context, DashboardScreen());
+                              } else {
+                                NavUtil.navigateToPushScreen(context,
+                                    CustomerAttendentDashboardScreen());
+                              }
                             },
                             child: Text(
-                              "Log in",
+                              "Login",
                               style: AppStyles.whiteSubText(context),
-                              // TextStyle(
-                              //   fontFamily: 'Outfit',
-                              //   fontSize: 16,
-                              //   fontWeight: FontWeight.bold,
-                              //   color: Colors.white,
-                              // ),
                             ),
                           ),
                         ),

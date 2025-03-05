@@ -97,7 +97,7 @@ class ForgetPasswordOtpValidationScreenstate
                                 //  TextStyle(
                                 //   fontFamily: 'Outfit',
                                 //   fontSize: 24,
-                                //   color: Color(0xFF333333),
+                                //   color: Constant.BLACK_PRIMARY,
                                 //   fontWeight: FontWeight.w700,
                                 // ),
                               ),
@@ -112,77 +112,12 @@ class ForgetPasswordOtpValidationScreenstate
                         ),
                         const SizedBox(height: 20),
 
-                        // Mobile Number / Email Field
-                        // Text(
-                        //   "Email",
-                        //   style: AppStyles.textStyle(context),
-                        // ),
-                        // const SizedBox(height: 5),
-
-                        //   Padding(
-                        //   padding: const EdgeInsets.symmetric(
-                        //     horizontal: 25,
-                        //   ),
-                        //   child: PinCodeTextField(
-                        //     appContext: context,
-                        //     pastedTextStyle: TextStyle(
-                        //       color: Colors.green.shade600,
-                        //       fontWeight: FontWeight.bold,
-                        //     ),
-                        //     length: 4,
-                        //     blinkWhenObscuring: true,
-                        //     animationType: AnimationType.fade,
-                        //     pinTheme: PinTheme(
-                        //       shape: PinCodeFieldShape.box,
-                        //       borderRadius:
-                        //           BorderRadius.circular(Constant.SIZE_05),
-                        //       fieldHeight: Constant.CONTAINER_SIZE_50,
-                        //       fieldWidth: Constant.CONTAINER_SIZE_40,
-                        //       activeFillColor: Colors.white,
-                        //       inactiveFillColor: const Color(0xFFEFEDED),
-                        //       inactiveColor:
-                        //           const Color.fromARGB(255, 44, 44, 44),
-                        //       selectedFillColor: Colors.grey,
-                        //     ),
-                        //     cursorColor: Colors.black,
-                        //     animationDuration: const Duration(milliseconds: 120),
-                        //     enableActiveFill: true,
-                        //     errorAnimationController: errorController,
-                        //     controller: _usernameController,
-                        //     keyboardType: TextInputType.number,
-                        //     inputFormatters: [
-                        //       FilteringTextInputFormatter.digitsOnly,
-                        //       LengthLimitingTextInputFormatter(4),
-                        //     ],
-                        //     boxShadows: const [
-                        //       BoxShadow(
-                        //         offset: Offset(0, 1),
-                        //         color: Colors.black12,
-                        //         blurRadius: 10,
-                        //       )
-                        //     ],
-                        //     onCompleted: (v) {
-                        //       debugPrint("Completed");
-                        //     },
-                        //     onChanged: (value) {
-                        //       debugPrint(value);
-                        //       setState(() {
-                        //         currentText = value;
-                        //       });
-                        //     },
-                        //     beforeTextPaste: (text) {
-                        //       debugPrint("Allowing to paste $text");
-                        //       return true;
-                        //     },
-                        //   ),
-                        // ),
-
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 25),
                           child: PinCodeTextField(
                             appContext: context,
-                            pastedTextStyle: TextStyle(
-                              color: Constant.green700,
+                            pastedTextStyle: const TextStyle(
+                              color: Constant.GREEN_PRIMARY,
                               fontWeight: FontWeight.bold,
                             ),
                             length: Constant.MAX_LINE_4,
@@ -195,12 +130,12 @@ class ForgetPasswordOtpValidationScreenstate
                               borderWidth: Constant.SIZE_01,
                               fieldHeight: Constant.PADDING_HEIGHT_50,
                               fieldWidth: Constant.PADDING_HEIGHT_50,
-                              activeFillColor: Constant.white,
-                              inactiveFillColor: Constant.pinBoxinactivefill,
-                              inactiveColor: Constant.pinBox,
+                              activeFillColor: Constant.WHITE_PRIMARY,
+                              inactiveFillColor: Constant.WHITE_PRIMARY,
+                              inactiveColor: Constant.BLACK_SECONDARY,
                               selectedFillColor: Constant.grey,
                             ),
-                            cursorColor: Constant.black,
+                            cursorColor: Constant.BLACK_PRIMARY,
                             animationDuration: Duration(milliseconds: 120),
                             enableActiveFill: true,
                             errorAnimationController: errorController,

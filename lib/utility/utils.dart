@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -107,7 +108,7 @@ class Utils {
                       title,
                       style: GoogleFonts.workSans(
                         fontSize: Constant.CONTAINER_SIZE_18,
-                        color: Color(0xFF333333),
+                        color: Constant.BLACK_PRIMARY,
                         fontWeight: FontWeight.w500,
                       ),
                       textAlign: TextAlign.center,
@@ -153,7 +154,7 @@ class Utils {
         gravity: ToastGravity.CENTER,
         timeInSecForIosWeb: Constant.MAX_LINE_1,
         backgroundColor: Constant.containerColor,
-        textColor: Constant.white,
+        textColor: Constant.WHITE_PRIMARY,
         fontSize: Constant.CONTAINER_SIZE_16);
   }
 
@@ -203,7 +204,7 @@ class Utils {
   //                             child: IconButton(
   //                               icon: const Icon(
   //                                 Icons.photo,
-  //                                 color: Constant.white,
+  //                                 color: Constant.WHITE_PRIMARY,
   //                               ),
   //                               onPressed: () {
   //                                 imgFromGallery(
@@ -237,7 +238,7 @@ class Utils {
   //                             child: IconButton(
   //                               icon: const Icon(
   //                                 Icons.camera,
-  //                                 color: Constant.white,
+  //                                 color: Constant.WHITE_PRIMARY,
   //                               ),
   //                               onPressed: () {
   //                                 imgFromCamera(context, picker, onImagePicked);
@@ -335,11 +336,11 @@ class Utils {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: "Crop Image",
-          toolbarColor: Constant.blue_logo_color,
-          statusBarColor: Constant.blue_logo_color,
-          toolbarWidgetColor: Colors.white,
-          cropFrameColor: Constant.blue_logo_color,
-          activeControlsWidgetColor: Constant.blue_logo_color,
+          toolbarColor: Constant.GREEN_PRIMARY,
+          statusBarColor: Constant.GREEN_PRIMARY,
+          toolbarWidgetColor: Constant.WHITE_PRIMARY,
+          cropFrameColor: Constant.GREEN_PRIMARY,
+          activeControlsWidgetColor: Constant.GREEN_PRIMARY,
           initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: false,
           hideBottomControls: true,
@@ -400,6 +401,44 @@ class Utils {
     );
   }
 
+  // static final Location _location = Location();
+  // static LocationData? _locationData;
+
+  // static Future<void> checkLocationService(BuildContext context) async {
+  //   print("Location service check initiated");
+  //   final parentContext = context;
+
+  //   bool serviceEnabled = await _location.serviceEnabled();
+  //   print("Service enabled: $serviceEnabled");
+
+  //   if (!serviceEnabled) {
+  //     serviceEnabled = await _location.requestService();
+  //     print("Requested service enabled: $serviceEnabled");
+
+  //     // if (!serviceEnabled) {
+  //     // ignore: use_build_context_synchronously
+  //     showLocationAlertBox(parentContext);
+  //     return;
+  //   }
+  //   // }
+
+  //   PermissionStatus permissionGranted = await _location.hasPermission();
+  //   print("Permission status: $permissionGranted");
+
+  //   if (permissionGranted == PermissionStatus.denied) {
+  //     permissionGranted = await _location.requestPermission();
+  //     print("Requested permission status: $permissionGranted");
+
+  //     if (permissionGranted != PermissionStatus.granted) {
+  //       // ignore: use_build_context_synchronously
+  //       showLocationAlertBox(parentContext);
+  //       return;
+  //     }
+  //   }
+
+  //   await getLocationData();
+  // }
+
   static final Location _location = Location();
   static LocationData? _locationData;
 
@@ -423,7 +462,8 @@ class Utils {
     PermissionStatus permissionGranted = await _location.hasPermission();
     print("Permission status: $permissionGranted");
 
-    if (permissionGranted == PermissionStatus.denied) {
+    if (permissionGranted == PermissionStatus.denied ||
+        permissionGranted == PermissionStatus.deniedForever) {
       permissionGranted = await _location.requestPermission();
       print("Requested permission status: $permissionGranted");
 
@@ -453,14 +493,14 @@ class Utils {
   static void showLocationAlertBox(BuildContext parentContext) {
     showDialog(
       context: parentContext,
-      barrierDismissible: false,
+      // barrierDismissible: false,
       builder: (BuildContext context) {
         return WillPopScope(
           onWillPop: () async {
             return false;
           },
           child: Dialog(
-            surfaceTintColor: Constant.white,
+            surfaceTintColor: Constant.WHITE_PRIMARY,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.0)),
             child: Padding(
@@ -473,6 +513,8 @@ class Utils {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        SvgPicture.asset(ImageAndSvgUtils.LOCATION_SVG),
+
                         Padding(
                           padding: const EdgeInsets.only(top: 20.0),
                           child: Text(
@@ -484,32 +526,69 @@ class Utils {
                                 Constant.CONTAINER_SIZE_24),
                           ),
                         ),
-                        SizedBox(height: 20.0),
-                        SvgPicture.asset("Enable Location"
-                            // StringsUtil.LOCATION_ENABLE,
-                            ),
+                        // SizedBox(height: 20.0),
                         SizedBox(height: 20.0),
                         Text(
-                          "We need to know your exact location",
-                          textAlign: TextAlign.center,
-                          style: AppStyles.heading1(context),
-                        ),
+                            "To start your shift, please enable location service on your device. This helps us to verify your location for accurate shift tracking.",
+                            textAlign: TextAlign.center,
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                FontWeight.w400,
+                                Constant.CONTAINER_SIZE_16)),
                         SizedBox(height: 20.0),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Container(
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  onPressed: () async {
-                                    Navigator.pop(context);
-                                    await checkLocationService(parentContext);
-                                  },
-                                  // style: AppStyles.buttonStyle(),
-                                  child: Text('Enable',
-                                      style:
-                                          AppStyles.whiteNormalText(context)),
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  Navigator.pop(context);
+                                },
+                                label: const Text(
+                                  'Cancel',
+                                  style: TextStyle(
+                                    color: Color(0xff06883E),
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                    color: Color(0xff06883E),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        Constant.CONTAINER_SIZE_10),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: Constant.CONTAINER_SIZE_10),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: Constant.SIZE_08),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: () async {
+                                  Navigator.pop(context);
+                                  await checkLocationService(parentContext);
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xff06883E),
+                                  foregroundColor: Constant.WHITE_PRIMARY,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        Constant.CONTAINER_SIZE_10),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: Constant.CONTAINER_SIZE_10),
+                                ),
+                                child: Text(
+                                  'Enable Location',
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.WHITE_PRIMARY,
+                                      FontWeight.w400,
+                                      Constant.CONTAINER_SIZE_14),
                                 ),
                               ),
                             ),
@@ -524,6 +603,33 @@ class Utils {
           ),
         );
       },
+    );
+  }
+
+  static showToasts(String msg, BuildContext context, position,
+      {int durationInSeconds = 4}) {
+    FToast fToast = FToast();
+    fToast.init(context);
+
+    Widget toastContent = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+      decoration: BoxDecoration(
+        color: Constant.BLACK_PRIMARY,
+        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+      ),
+      child: Text(msg,
+          style: AppStyles.whiteNormalText(context),
+          // GoogleFonts.workSans(
+          //     color: Constant.WHITE_PRIMARY, fontSize: Constant.CONTAINER_SIZE_16),
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.clip),
+    );
+
+    fToast.showToast(
+      child: toastContent,
+      gravity: position,
+      fadeDuration: const Duration(milliseconds: 500),
+      toastDuration: Duration(seconds: durationInSeconds),
     );
   }
 
@@ -575,9 +681,9 @@ class Utils {
               children: [
                 for (var i = Constant.MAX_LINE_0; i < options.length; i++)
                   ListTile(
-                    leading: Icon(icons[i], color: Constant.white),
+                    leading: Icon(icons[i], color: Constant.WHITE_PRIMARY),
                     title: Text(options[i],
-                        style: const TextStyle(color: Constant.white)),
+                        style: const TextStyle(color: Constant.WHITE_PRIMARY)),
                     onTap: () {},
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -622,7 +728,7 @@ class Utils {
           title: Text(
             StringsUtil.WARNING,
             style: TextStyle(
-              color: Constant.orange,
+              color: Color(0xFFFFC107),
               fontWeight: FontWeight.bold,
               fontSize: Constant.CONTAINER_SIZE_20,
             ),
@@ -721,7 +827,7 @@ class Utils {
                   style: TextStyle(
                     fontSize: Constant.CONTAINER_SIZE_16,
                     fontWeight: FontWeight.w500,
-                    color: Constant.black,
+                    color: Constant.BLACK_PRIMARY,
                   ),
                 ),
                 TextSpan(
@@ -792,10 +898,10 @@ class Utils {
     );
   }
 
-  static Future<List<T>> loadJsonData<T>(
-      String key, T Function(Map<String, dynamic>) fromJson) async {
+  static Future<List<T>> loadJsonData<T>(String fileName, String key,
+      T Function(Map<String, dynamic>) fromJson) async {
     try {
-      final jsonString = await rootBundle.loadString('assets/stubdata.json');
+      final jsonString = await rootBundle.loadString('assets/$fileName');
       final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
       final jsonList = jsonData[key] as List<dynamic>?;
       if (jsonList != null) {
@@ -911,13 +1017,93 @@ class Utils {
               StringsUtil.EFUELSOFT,
               style: AppStyles.customStyle(
                 Constant.CONTAINER_SIZE_28,
-                Constant.black_colors,
+                Constant.BLACK_PRIMARY,
                 FontWeight.w600,
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  static Future<void> showCustomDialogueBox({
+    required BuildContext context,
+    required String title,
+    required String message,
+    required VoidCallback onConfirm,
+  }) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          surfaceTintColor: Constant.WHITE_PRIMARY,
+          insetPadding: EdgeInsets.all(Constant.SIZE_15),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  title,
+                  style: AppStyles.customTextStyle(
+                      context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                ),
+                const SizedBox(height: 10.0),
+
+                // Message
+                Text(
+                  message,
+                  style: AppStyles.customTextStyle(
+                      context, const Color(0xFF666666), FontWeight.w400, 16),
+                  textAlign: TextAlign.left,
+                ),
+                const SizedBox(height: 20.0),
+
+                // Buttons Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          NavUtil.onBackPressed(context);
+                        },
+                        style: AppStyles.outlineButtonStyle(),
+                        child: Text(
+                          'No',
+                          style: AppStyles.customTextStyle(context,
+                              const Color(0xFF268F5D), FontWeight.w500, 16),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20.0),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context); // Close dialog
+                          onConfirm(); // Execute callback function
+                        },
+                        style: AppStyles.alertBoxButtonStyle(),
+                        child: Text(
+                          'Yes',
+                          style: AppStyles.customTextStyle(context,
+                              Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -933,7 +1119,6 @@ class Utils {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
           ),
-          // title: Text(StringsUtil.WARNING, style: AppStyles.listTitle(context)),
           content: Text(
             StringsUtil.LOG_OUT_TEXT,
             style: TextStyle(
@@ -964,7 +1149,7 @@ class Utils {
                     child: Text(
                       StringsUtil.CANCEL,
                       style: TextStyle(
-                        color: Constant.white,
+                        color: Constant.WHITE_PRIMARY,
                         fontSize: Constant.CONTAINER_SIZE_16,
                       ),
                     ),
@@ -975,8 +1160,9 @@ class Utils {
                   child: TextButton(
                     onPressed: () async {},
                     style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all<Color>(Constant.orange),
+                      backgroundColor: MaterialStateProperty.all<Color>(
+                        Color(0xFFFFC107),
+                      ),
                       shape: MaterialStateProperty.all<RoundedRectangleBorder>(
                         RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(Constant.SIZE_10),
@@ -988,7 +1174,7 @@ class Utils {
                     child: Text(
                       StringsUtil.OK_BUTTON_TEXT,
                       style: TextStyle(
-                        color: Constant.white,
+                        color: Constant.WHITE_PRIMARY,
                         fontSize: Constant.CONTAINER_SIZE_16,
                       ),
                     ),

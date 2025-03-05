@@ -57,7 +57,7 @@ class RoleDropdown<T> extends ConsumerWidget {
                         placeholder,
                         style: AppStyles.customTextStyle(
                             context,
-                            const Color(0xFF333333),
+                            Constant.BLACK_PRIMARY,
                             FontWeight.w400,
                             Constant.CONTAINER_SIZE_14),
                         overflow: TextOverflow.ellipsis,
@@ -72,7 +72,7 @@ class RoleDropdown<T> extends ConsumerWidget {
                             display(role),
                             style: AppStyles.customTextStyle(
                                 context,
-                                const Color(0xFF333333),
+                                Constant.BLACK_PRIMARY,
                                 FontWeight.w400,
                                 Constant.CONTAINER_SIZE_14),
                             overflow: TextOverflow.ellipsis,

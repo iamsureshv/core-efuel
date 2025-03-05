@@ -43,19 +43,12 @@ class Constant {
   static late double SIZE_10 = 10.00;
   static late double SIZE_15 = 15.00;
   static late double SIZE_18 = 18.00;
-  static late double TOPSIZE = 10;
-  static late double PADDING_HEIGHT_10 = 10.0;
   static late double PADDING_HEIGHT_50 = 50.0;
-  static late double TEXT_FIELD_HEIGHT = 50;
-  static late double LABEL_TEXT_SIZE = 14;
-  static late double LABEL_TEXT_SIZE_14 = 14;
   static late double LABEL_TEXT_SIZE_16 = 16;
   static late double LABEL_TEXT_SIZE_18 = 18;
   static late double LABEL_TEXT_SIZE_20 = 20;
   static late double LABEL_TEXT_SIZE_22 = 22;
   static late double LABEL_TEXT_SIZE_24 = 24;
-  static late double CONTAINER_HEGIHT_SIZE_35 = 35;
-  static late double CONTAINER_WIDTH_SIZE = 40;
   static late double CONTAINER_SIZE_10 = 10.0;
   static late double CONTAINER_SIZE_12 = 12.0;
   static late double CONTAINER_SIZE_14 = 14.0;
@@ -65,6 +58,7 @@ class Constant {
   static late double CONTAINER_SIZE_17 = 17.0;
   static late double CONTAINER_SIZE_18 = 18.0;
   static late double CONTAINER_SIZE_20 = 20.0;
+  static late double CONTAINER_SIZE_22 = 22.0;
   static late double CONTAINER_SIZE_24 = 24.0;
   static late double CONTAINER_SIZE_25 = 25.0;
   static late double CONTAINER_SIZE_28 = 28.0;
@@ -101,16 +95,8 @@ class Constant {
   static late double CONTAINER_SIZE_210 = 210.0;
   static late double CONTAINER_SIZE_220 = 220.0;
   static late double CONTAINER_SIZE_230 = 230.0;
-  static late double CONATAINER_SIZE_255 = 255.0;
   static late double CONTAINER_SIZE_330 = 330.0;
-  static late double CONTAINER_SIZE_350 = 350.0;
-  static late double CONATAINER_SIZE_380 = 380.0;
-  static late double CONATAINER_SIZE_300 = 300.0;
   static late double CONATAINER_SIZE_400 = 400.0;
-  static late double CONATAINER_SIZE_450 = 450.0;
-  static late double CONATAINER_SIZE_500 = 500.0;
-  static late double CONATAINER_SIZE_600 = 600.0;
-  static late int CONATAINER_SIZE_1900 = 1900;
 
   //Status Code
   static const STATUS_CODE_200 = "200";
@@ -120,37 +106,18 @@ class Constant {
 
 // Colors Utils
   static const Color red = Colors.red;
-  static const Color black = Colors.black;
   static const Color lightBlue = Colors.lightBlue;
   static const Color transparent = Colors.transparent;
   static const Color grey = Colors.grey;
-  static const Color grey200 = Color(0xFFF5F5F5);
-  static const Color blueGrey = Colors.blueGrey;
-  static const Color lightBlueAccent = Colors.lightBlueAccent;
-  static const Color blueAccent = Colors.blueAccent;
-  static const Color boxShadowColorUnfocused =
-      Color.fromARGB(255, 100, 100, 100);
   static const Color containerColor = Color(0xff1B5694);
-  static const Color orange = Color(0xFFFFC8A2);
   static const Color blue = Color(0xFF509BE4);
-  static const Color grey300 = Color(0xFFE0E0E0);
-  static const Color greydark = Color(0xFF666666);
-  static const Color greycolor = Color(0xFFE7E7E7);
-  static const Color greycolor2 = Color(0xFFF3F3F3);
-  static const Color boxDecoration = Color.fromRGBO(38, 105, 177, 1);
-  static const Color yellowV = Color.fromRGBO(250, 167, 19, 1);
-  static const Color greenV = Color.fromRGBO(59, 165, 93, 1);
-  static const Color green700 = Color(0xFF388E3C);
-  static const Color blue_logo_color = Color(0xFF0068A5);
-  static const Color black_colors = Color(0xFF000000);
-  static const green_color = Color(0xFF4CAF50);
-  static const Color pinBox = Color.fromRGBO(153, 153, 153, 1);
-  static const Color pinBoxinactivefill = Color(0xFFEFEDED);
 
   // Core Color working
   static const Color GREEN_PRIMARY = Color(0xFF268F5D);
-  static const Color white = Color(0xFFFFFFFF);
-
+  static const Color BLACK_PRIMARY = Color(0xFF333333);
+  static const Color BLACK_SECONDARY = Color(0xFF666666);
+  static const Color WHITE_PRIMARY = Color(0xFFFFFFFF);
+  static const Color WHITE_SECONDARY = Color(0xFFF5F5F5);
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;
   static const FontWeight FONT_WEIGHT_200 = FontWeight.w200;

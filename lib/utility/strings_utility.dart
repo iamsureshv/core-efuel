@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-
 class StringsUtil {
   //Efuel
   static String EFUELSOFT = "Efuelsoft";
   static const BACK = 'BACK';
-  static const CONTINUE = 'CONTINUE';
+  static const CONTINUE_LABEL = 'Continue';
   static const ENDTIME = 'End Time';
   static const STAFFTYPE = 'Staff Type';
   static const LOGIN_USER = "loginUser";
@@ -209,6 +207,8 @@ class StringsUtil {
   static const MOBILE_REQUIRED_TXT = "Mobile number is required";
   static const EMAIL_REQUIRED_TXT = "Email is required";
   static const PASSWORD_REQUIRED_TXT = "Password is required";
+  static const PURPOSE_REQUIRED_TXT = "Purpose is required";
+
   static const INVALID_NAME = "Invalid Name";
   static const INVALID_AGE = "Invalid Age";
   static const INVALID_MOBILE_NUM = "Invalid mobile number";
@@ -236,6 +236,13 @@ class StringsUtil {
   static const CREDIT_STATUS_TAB = "Credit Status";
   static const ADVANCE_SALARY_TAB = "Advance Salary";
 
+//Approval Tabs
+  static const CREDIT_TAB = "Credit";
+  static const CREDIT_PAYMENT_TAB = "Credit Payment";
+  static const SALES_CALCULATION_TAB = "Sales Calculation";
+  static const EXPANSE_TAB = "Expanse";
+  static const OTHER_TAB = "Other";
+
   static const NO_DATA_AVAILABLE = "No Data Available";
 
   //Role
@@ -254,6 +261,12 @@ class StringsUtil {
   static const SIGN_UP = "Sign up";
   static const SIGN_IN_BUT = "Sign In";
   static const HAVE_ACCOUNT = "Already Have an Account ?";
+
+
+// Common Text
+
+
+
   static final EMOJI_DENY_REGEX = RegExp(
       r'[\u{1F600}-\u{1F64F}]'
       r'|[\u{1F300}-\u{1F5FF}]'

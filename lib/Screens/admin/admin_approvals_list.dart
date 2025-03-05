@@ -1,25 +1,28 @@
+import 'package:efuelsoft/Screens/admin/view_pending_approval_bottomsheet.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-class CreditScreen extends ConsumerStatefulWidget {
-  const CreditScreen({super.key});
+class AdminApprovalScreen extends ConsumerStatefulWidget {
+  const AdminApprovalScreen({super.key});
 
   @override
-  ConsumerState<CreditScreen> createState() => _CreditScreenState();
+  ConsumerState<AdminApprovalScreen> createState() =>
+      _AdminApprovalScreenState();
 }
 
-class _CreditScreenState extends ConsumerState<CreditScreen> {
+class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   int selectedTabIndex = 0;
   List allOrders = [];
-  bool isLoading = true; // To show a loading indicator
   int offset = 0;
   final int limit = 10;
   bool hasMoreData = true;
@@ -32,10 +35,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   String? selectedLeaveType;
 
   final List<Map<String, String>> customers = [
-    {"name": "Kiran Kumar"},
-    {"name": "Shiva Kumar", "company": "Company Name"},
-    {"name": "Suresh", "company": "Company Name"},
-    {"name": "Shreedhar"},
+    {'status': 'leave', "name": "Kiran Kumar"},
+    {'status': 'leave', "name": "Shiva Kumar", "company": "Company Name"},
+    {'status': 'leave', "name": "Suresh", "company": "Company Name"},
+    {'status': 'credit', "name": "Shreedhar"},
   ];
 
   @override
@@ -51,8 +54,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final shiftListAsync = ref.watch(getApprovalListProvider(""));
+
     return WillPopScope(
       onWillPop: () async {
         //TODO
@@ -68,12 +71,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
       child: Scaffold(
         appBar: AppBar(
           surfaceTintColor: Constant.transparent,
-          backgroundColor: const Color(0xFFF5F5F5),
+          backgroundColor: Constant.WHITE_SECONDARY,
           title: Text(
-            "Credit",
+            "Approval",
             style: AppStyles.customTextStyle(
               context,
-              const Color(0xFF333333),
+              Constant.BLACK_PRIMARY,
               FontWeight.w600,
               Constant.CONTAINER_SIZE_20,
             ),
@@ -86,7 +89,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
         ),
         body: Container(
-          color: const Color(0xFFF5F5F5),
+          color: Constant.WHITE_SECONDARY,
           child: Padding(
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_15),
             child: Column(
@@ -96,92 +99,62 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                   child: _buildTabButtons(),
                 ),
                 SizedBox(height: Constant.CONTAINER_SIZE_15),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                // SingleChildScrollView(
+                //   scrollDirection: Axis.horizontal,
 
-                  // scrollDirection:ScrollDirection.,
-                  child: Row(
-                    children: [
-                      _buildfilterButton("Pending/Approved"),
-                      SizedBox(width: Constant.SIZE_08),
-                      _buildfilterButton("Stock"),
-                      SizedBox(width: Constant.SIZE_08),
-                      _buildfilterButton("Month"),
-                    ],
+                //   // scrollDirection:ScrollDirection.,
+                //   child: Row(
+                //     children: [
+                //       _buildfilterButton("Pending/Approved"),
+                //       SizedBox(width: Constant.SIZE_08),
+                //       _buildfilterButton("Stock"),
+                //       SizedBox(width: Constant.SIZE_08),
+                //       _buildfilterButton("Month"),
+                //     ],
+                //   ),
+                // ),
+                // SizedBox(height: Constant.CONTAINER_SIZE_15),
+                // _buildSearchBar(),
+                SizedBox(height: Constant.CONTAINER_SIZE_15),
+
+                Expanded(
+                  child: shiftListAsync.when(
+                    data: (shiftList) => ListView.builder(
+                      itemCount: shiftList.length,
+                      itemBuilder: (context, index) {
+                        final shift = shiftList[index];
+                        return shiftList.isNotEmpty && shiftList != null
+                            ? _buildCustomerList(shift)
+                            : const Center(child: Text("No shift available"));
+                      },
+                    ),
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (error, stack) => Center(
+                        child: Text(
+                      "$error",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    )),
                   ),
                 ),
-                SizedBox(height: Constant.CONTAINER_SIZE_15),
-                _buildSearchBar(),
-                SizedBox(height: Constant.CONTAINER_SIZE_15),
-                Expanded(
-                  child: customers.isEmpty
-                      ? Center(
-                          child: Text(
-                          StringsUtil.NO_DATA_AVAILABLE,
-                          style: AppStyles.customStyle(
-                              25, Constant.black, FontWeight.w500),
-                        ))
-                      : selectedTabIndex == 0
-                          ? _buildCustomerList()
-                          : selectedTabIndex == 1
-                              ? _buildCreditStatusList()
-                              : _buildAdvanceSalaryList(),
-                  // Expanded(
-                  //     child: ListView.builder(
-                  //       itemCount: customers.length,
-                  //       itemBuilder: (context, index) {
-                  //         final customer = customers[index];
-                  //         return Container(
-                  //           margin: EdgeInsets.only(bottom: height * 0.02),
-                  //           padding: EdgeInsets.all(height * 0.02),
-                  //           decoration:
-                  //               AppStyles.listCardContainerDecoration(
-                  //                   context),
-                  //           child: Row(
-                  //             children: [
-                  //               Expanded(
-                  //                 child: Column(
-                  //                   mainAxisAlignment:
-                  //                       MainAxisAlignment.start,
-                  //                   crossAxisAlignment:
-                  //                       CrossAxisAlignment.start,
-                  //                   children: [
-                  //                     Text(
-                  //                       customer["name"]!,
-                  //                       style: AppStyles.customTextStyle(
-                  //                         context,
-                  //                         const Color(0xFF333333),
-                  //                         FontWeight.w500,
-                  //                         Constant.CONTAINER_SIZE_18,
-                  //                       ),
-                  //                     ),
-                  //                     customer.containsKey("company")
-                  //                         ? Text(
-                  //                             customer["company"]!,
-                  //                             style:
-                  //                                 AppStyles.customTextStyle(
-                  //                               context,
-                  //                               const Color(0xFF666666),
-                  //                               FontWeight.w500,
-                  //                               Constant.CONTAINER_SIZE_14,
-                  //                             ),
-                  //                           )
-                  //                         : Container(),
-                  //                   ],
-                  //                 ),
-                  //               ),
-                  //               const Icon(
-                  //                 Icons.arrow_forward_ios,
-                  //                 size: 16,
-                  //                 color: Color(0xFF666666),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //         );
-                  //       },
-                  //     ),
-                  //   ),
-                ),
+                // Expanded(
+                //   child: customers.isEmpty
+                //       ? Center(
+                //           child: Text(
+                //           StringsUtil.NO_DATA_AVAILABLE,
+                //           style: AppStyles.customStyle(
+                //               25, Constant.black, FontWeight.w500),
+                //         ))
+                //       : selectedTabIndex == 0
+                //           ? _buildCustomerList()
+                //           : selectedTabIndex == 1
+                //               ? _buildCreditStatusList()
+                //               : _buildAdvanceSalaryList(),
+                // ),
               ],
             ),
           ),
@@ -197,12 +170,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildTabButton(StringsUtil.CUSTOMER_LIST_TAB, 0),
+          _buildTabButton(StringsUtil.OTHER_TAB, 0),
           SizedBox(width: Constant.SIZE_08),
-          _buildTabButton(StringsUtil.CREDIT_STATUS_TAB, 1),
-          SizedBox(width: Constant.SIZE_08),
-          _buildTabButton(StringsUtil.ADVANCE_SALARY_TAB, 2),
-          SizedBox(width: Constant.SIZE_08),
+          // _buildTabButton(StringsUtil.CREDIT_PAYMENT_TAB, 1),
+          // SizedBox(width: Constant.SIZE_08),
+          // _buildTabButton(StringsUtil.OTHER_TAB, 2),
+          // SizedBox(width: Constant.SIZE_08),
         ],
       ),
     );
@@ -222,14 +195,14 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF333333) : Colors.grey[300],
+          color: isSelected ? Constant.BLACK_PRIMARY : Colors.grey[300],
           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
         ),
         child: Text(
           title,
           style: AppStyles.customTextStyle(
               context,
-              isSelected ? Constant.white : const Color(0xFF333333),
+              isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
               FontWeight.w400,
               Constant.CONTAINER_SIZE_14),
         ),
@@ -237,52 +210,59 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
-  Widget _buildCustomerList() {
-    return ListView.builder(
-      itemCount: customers.length,
-      itemBuilder: (context, index) {
-        final customer = customers[index];
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(10),
-          decoration: AppStyles.listCardContainerDecoration(context),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      customer["name"]!,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        const Color(0xFF333333),
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_18,
-                      ),
-                    ),
-                    if (customer.containsKey("company"))
-                      Text(
-                        customer["company"]!,
-                        style: AppStyles.customTextStyle(
-                          context,
-                          const Color(0xFF666666),
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_14,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: Color(0xFF666666),
-              ),
-            ],
-          ),
-        );
+  Widget _buildCustomerList(leave) {
+    return GestureDetector(
+      onTap: () {
+        _showFuelTypeBottomSheet(leave);
       },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(10),
+        decoration: AppStyles.listCardContainerDecoration(context),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Leave Request for ${foramtedLeave(leave.type)}",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_18,
+                    ),
+                  ),
+                  Text(
+                    "${leave.employeeName}",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                  Text(
+                    "${leave.startTime}",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      FontWeight.w400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Color(0xFF666666),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -311,7 +291,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     data["name"],
                     style: AppStyles.customTextStyle(
                       context,
-                      const Color(0xFF333333),
+                      Constant.BLACK_PRIMARY,
                       FontWeight.w500,
                       Constant.CONTAINER_SIZE_18,
                     ),
@@ -367,7 +347,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     data["name"]!,
                     style: AppStyles.customTextStyle(
                       context,
-                      const Color(0xFF333333),
+                      Constant.BLACK_PRIMARY,
                       FontWeight.w500,
                       Constant.CONTAINER_SIZE_18,
                     ),
@@ -420,7 +400,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         hintText: "Search Customer Name or Company Name",
         hintStyle: AppStyles.placeholder(context),
         filled: true,
-        fillColor: Constant.white,
+        fillColor: Constant.WHITE_PRIMARY,
         // Default Border
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -450,6 +430,20 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
+  void _showFuelTypeBottomSheet(leave) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return ViewPendingApprovalBottomSheet(leave: leave);
+      },
+    );
+  }
+
   _buildfilterButton(value) {
     return GestureDetector(
       onTap: () {
@@ -473,7 +467,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           children: [
             Text(
               value,
-              style: AppStyles.customTextStyle(context, const Color(0xFF333333),
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   FontWeight.w400, Constant.CONTAINER_SIZE_14),
             ),
             const SizedBox(
@@ -535,7 +529,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           "Credit Status",
                           style: AppStyles.customTextStyle(
                             context,
-                            const Color(0xFF333333),
+                            Constant.BLACK_PRIMARY,
                             FontWeight.w600,
                             Constant.CONTAINER_SIZE_20,
                           ),
@@ -592,7 +586,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                         child: Text("Continue",
                             style: AppStyles.customTextStyle(
                                 context,
-                                Constant.white,
+                                Constant.WHITE_PRIMARY,
                                 FontWeight.w500,
                                 Constant.CONTAINER_SIZE_16)),
                       ),
@@ -654,12 +648,21 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           title,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF333333),
+            Constant.BLACK_PRIMARY,
             FontWeight.w500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),
       ],
     );
+  }
+
+  String foramtedLeave(String type) {
+    if (type == "HALF_DAY") {
+      return "Half Day";
+    } else if (type == "FULL_DAY") {
+      return "Full Day";
+    }
+    return type;
   }
 }

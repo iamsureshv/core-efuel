@@ -1,0 +1,18 @@
+{
+    "credit_customer_list": [
+        {
+            "name": "Kiran Kumar"
+        },
+        {
+            "name": "Shiva Kumar",
+            "company": "Company Name"
+        },
+        {
+            "name": "Suresh",
+            "company": "Company Name"
+        },
+        {
+            "name": "Shreedhar"
+        }
+    ]
+}

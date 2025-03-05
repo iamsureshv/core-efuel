@@ -73,6 +73,43 @@ class ApiCallPresentor {
     }
   }
 
+  Future<dynamic> postDeleteAPIData(String url) async {
+    HttpClientResponse response =
+        await appDataManager.apiHelper.apiDeleteURLRequestHelper(url);
+    Utils.printLog('Presentor Response status code: ${response.statusCode}');
+    var responseBody = await response.transform(utf8.decoder).join();
+    Utils.printLog('Presentor Response body: $responseBody');
+    if (responseBody != null) {
+      // if (responseType == 'json') {
+      //   return json.decode(responseBody) as Map<String, dynamic>;
+      // } else {
+      return responseBody;
+      // }
+    } else {
+      throw Exception("Received null response body");
+    }
+  }
+
+
+
+  
+  Future<dynamic> putUrlAPIData(String url,String requestData) async {
+    HttpClientResponse response =
+        await appDataManager.apiHelper.apiPutURLRequestHelper(url,requestData);
+    Utils.printLog('Presentor Response status code: ${response.statusCode}');
+    var responseBody = await response.transform(utf8.decoder).join();
+    Utils.printLog('Presentor Response body: $responseBody');
+    if (responseBody != null) {
+      // if (responseType == 'json') {
+      //   return json.decode(responseBody) as Map<String, dynamic>;
+      // } else {
+      return responseBody;
+      // }
+    } else {
+      throw Exception("Received null response body");
+    }
+  }
+
   Future<dynamic> postMultipartAPIData(String url, String responseType,
       Map<String, dynamic> params, fileName, filePath) async {
     HttpClientResponse response =
@@ -144,19 +181,15 @@ class ApiCallPresentor {
 
   Future asyncPostFileUploadPresenter(
       String url, keyName, String requestData, File? file, responceType) async {
-    // Future.delayed(Duration(seconds: 12));
     var response = await appDataManager.apiHelper
         .asyncPostFileUploadHelper(url, keyName, requestData, file);
     print("response===${response.statusCode}");
     if (response != null) {
       Utils.printLog("response code ==${response.statusCode}");
-      //Get the response from the server
       var responseData = await response.stream.toBytes();
       var responseString = String.fromCharCodes(responseData);
       Utils.printLog('ResponseString==$responseString');
-      // isViewAttached ? getView().onSuccess(responseString, responceType) : null;
-    } else {
-      // isViewAttached ? getView().onFailure(response.statusCode) : null;
-    }
+      return responseString;
+    } else {}
   }
 }

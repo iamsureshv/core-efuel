@@ -30,7 +30,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         child: Container(
           decoration: const BoxDecoration(
-            color: Constant.white
+            color: Constant.WHITE_PRIMARY
             // gradient: LinearGradient(
             //   begin: Alignment.topLeft,
             //   end: Alignment.bottomRight,

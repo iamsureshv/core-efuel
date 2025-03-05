@@ -116,6 +116,75 @@ class ApiHelper {
     return response;
   }
 
+  //* This Api Helper Method is used to call delete api through URL*//
+
+  Future apiDeleteURLRequestHelper(String url) async {
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = Utils.token; //prefs.getString("token");
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final token = prefs.getString("token");
+
+    // print("Get MethodUser Token== $token");
+
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("get call started==url==$url");
+    HttpClientResponse? response;
+    try {
+      HttpClientRequest request;
+
+      request = await httpClient.deleteUrl(Uri.parse(
+        url,
+      ));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+
+      // if (token != null) {
+      //   request.headers.set('Authorization', "Bearer $token");
+      // }
+      response = await request.close();
+      print("Network call success.");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future apiPutURLRequestHelper(String url, String requestData) async {
+    HttpClient httpClient = HttpClient();
+    Utils.printLog("get call started==url==$url");
+    HttpClientResponse? response;
+    try {
+      HttpClientRequest request;
+
+      request = await httpClient.putUrl(Uri.parse(
+        url,
+      ));
+      request.headers.set('Accept', 'application/json');
+      request.headers.set('Content-type', 'application/json');
+
+      // if (token != null) {
+      //   request.headers.set('Authorization', "Bearer $token");
+      // }
+
+      if (requestData != null && requestData.isNotEmpty) {
+        request.write(requestData);
+      }
+      response = await request.close();
+      print("Network call success.");
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
   Future<HttpClientResponse> apiRequestPost(
       String url, Map<String, dynamic> params) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
