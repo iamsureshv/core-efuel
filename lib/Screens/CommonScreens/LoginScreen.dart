@@ -31,21 +31,19 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     double screenHeight = MediaQuery.of(context).size.height;
-    double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       body: AnimatedContainer(
-        duration: const Duration(milliseconds: 300), // Smooth transition
-        curve: Curves.easeInOut, // Smooth animation curve
-
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
         height: screenHeight,
         child: Stack(
           children: [
-            // Green Background Container (Takes Half Screen Height)
             Container(
               height: screenHeight * 0.5,
-              padding: EdgeInsets.only(bottom: screenHeight * 0.23),
+              width: double.infinity,
+              padding: EdgeInsets.only(top: screenHeight * 0.08),
               decoration: const BoxDecoration(
                 color: Constant.GREEN_PRIMARY,
                 borderRadius: BorderRadius.only(
@@ -53,29 +51,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   bottomRight: Radius.circular(30),
                 ),
               ),
-              child: Center(
-                child: Text(
-                  "Logo",
-                  style: AppStyles.whiteHeadText(context),
-                ),
+              child: Text(
+                "Logo",
+                style: AppStyles.whiteHeadText(context),
+                textAlign: TextAlign.center,
               ),
             ),
-
-            // Positioned White Card in the Center
             Positioned.fill(
               child: Align(
                 alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
+                child: SingleChildScrollView(
+                  // Prevents overflow
+                  // keyboardDismissBehavior:
+                  //     ScrollViewKeyboardDismissBehavior.,
                   child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 35, horizontal: 24),
+                        vertical: 20, horizontal: 24),
                     decoration: AppStyles.loginContainer(context),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min, // Keep height minimal
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Center(

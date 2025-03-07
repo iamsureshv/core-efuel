@@ -23,14 +23,34 @@ class _PreviewNonFuelCreditState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
+      // appBar: AppBar(
+      //   surfaceTintColor: Constant.transparent,
+      //   backgroundColor: Constant.WHITE_SECONDARY,
+      //   leading: IconButton(
+      //     icon: Icon(Icons.arrow_back),
+      //     onPressed: () => Navigator.pop(context),
+      //   ),
+      //   title: Text('Preview'),
+      // ),
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+        title: Text(
+          "Preview",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
+          ),
         ),
-        title: Text('Preview'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,

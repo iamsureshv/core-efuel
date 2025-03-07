@@ -1,13 +1,14 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/preview_credit_request.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class FuelCreditRequestScreen extends StatefulWidget {
+class FuelCreditRequestScreen extends ConsumerStatefulWidget {
   const FuelCreditRequestScreen({super.key});
 
   @override
@@ -15,7 +16,8 @@ class FuelCreditRequestScreen extends StatefulWidget {
       _FuelCreditRequestScreenState();
 }
 
-class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
+class _FuelCreditRequestScreenState
+    extends ConsumerState<FuelCreditRequestScreen> {
   List<Map<String, dynamic>> vehicleList = [];
 
   @override
@@ -57,54 +59,10 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
   }
 
   void submitData() {
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(
-    //     builder: (context) => PreviewScreen(vehicleDetails: vehicleList),
-    //   ),
-    // );
-
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PreviewScreen(vehicleDetails: [
-          {
-            "driverFullName": "Raghu",
-            "vehicleNumber": "TH-01-AB-1234",
-            "createdBy": "Gagan",
-            "customerId": 8,
-            "fuelType": "MS",
-            "fillType": "Jar",
-            "amount": 3500.0,
-            "requestedLiters": 50.0
-          },
-          {
-            "driverFullName": "Ravi",
-            "vehicleNumber": "TH-02-CD-1234",
-            "createdBy": "Yash",
-            "customerId": 8,
-            "fuelType": "HSD",
-            "fillType": "Vehicle",
-            "amount": 3500.0,
-            "requestedLiters": 50.0
-          }
-        ]
-            //  [
-            //   {
-            //     "number": "TN-24-AH1234",
-            //     "fuelType": "MS",
-            //     "fillType": "Vehicle",
-            //     "liters": "5",
-            //     "amount": "500",
-            //   },
-            //   {
-            //     "number": "TN-24-BA1232",
-            //     "fuelType": "MS",
-            //     "fillType": "Vehicle",
-            //     "liters": "Full Tank",
-            //   },
-            // ],
-            ),
+        builder: (context) => PreviewScreen(vehicleDetails: vehicleList),
       ),
     );
 
@@ -113,6 +71,8 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -162,7 +122,7 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Kiran Kumar",
+                selectedCreditCustomer!.name ?? "",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -178,10 +138,7 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
                   itemBuilder: (context, index) {
                     return VehicleForm(
                       vehicleData: vehicleList[index],
-                      onRemove: index == 0
-                          ? null
-                          : () => removeVehicle(
-                              index), // Disable remove for first vehicle
+                      onRemove: index == 0 ? null : () => removeVehicle(index),
                       onUpdate: (updatedData) {
                         setState(() {
                           vehicleList[index] = updatedData;
@@ -195,9 +152,7 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
           ),
         ),
       ),
-
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      // Floating Action Button
       floatingActionButton: SizedBox(
         width: double.infinity,
         child: Padding(
@@ -224,86 +179,6 @@ class _FuelCreditRequestScreenState extends State<FuelCreditRequestScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  showCustomDialogueBox(
-    BuildContext context,
-    VoidCallback onConfirm,
-  ) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          surfaceTintColor: Constant.WHITE_PRIMARY,
-          insetPadding: EdgeInsets.all(Constant.SIZE_15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Container(
-              width: double.infinity,
-              color: Constant.transparent,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Unsaved Changes Detected",
-                    style: AppStyles.customTextStyle(
-                        context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                  ),
-                  const SizedBox(height: 10.0),
-                  Text(
-                    "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?",
-                    style: AppStyles.customTextStyle(
-                        context, const Color(0xFF666666), FontWeight.w400, 16),
-                    textAlign: TextAlign.left,
-                  ),
-                  const SizedBox(height: 20.0),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            NavUtil.onBackPressed(context);
-                          },
-                          style: AppStyles.outlineButtonStyle(),
-                          child: Text(
-                            'No',
-                            style: AppStyles.customTextStyle(context,
-                                const Color(0xFF268F5D), FontWeight.w500, 16),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 20.0),
-                      Expanded(
-                        child: SizedBox(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.pop(context); // Close the dialog
-                              onConfirm(); // Execute callback function
-                            },
-                            style: AppStyles.alertBoxButtonStyle(),
-                            child: Text(
-                              'Yes',
-                              style: AppStyles.customTextStyle(context,
-                                  Constant.WHITE_PRIMARY, FontWeight.w500, 16),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }
@@ -489,7 +364,6 @@ class _VehicleFormState extends State<VehicleForm> {
                     children: [
                       Expanded(
                         child: Container(
-                          // width: 150,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(

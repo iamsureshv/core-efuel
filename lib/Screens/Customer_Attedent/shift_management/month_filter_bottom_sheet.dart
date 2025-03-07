@@ -25,18 +25,21 @@ Future<void> showSelectionBottomSheet({
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
+          double contentHeight = (items.length * 50) + 140;
+          double maxHeight = 400; // Set max height limit
           return Stack(
             clipBehavior: Clip.none,
             children: [
               Container(
+                height: contentHeight > maxHeight ? maxHeight : contentHeight,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.vertical(
                       top: Radius.circular(Constant.CONTAINER_SIZE_16)),
                   color: Constant.WHITE_PRIMARY,
                 ),
-                height: (title == "Status")
-                    ? Constant.CONTAINER_SIZE_330
-                    : Constant.CONATAINER_SIZE_400,
+                // height: (title == "Status")
+                //     ? Constant.CONTAINER_SIZE_330
+                //     : Constant.CONATAINER_SIZE_400,
                 child: Padding(
                   padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                   child: Column(

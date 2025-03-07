@@ -213,7 +213,6 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                     child: shiftListAsync.when(
                       data: (shiftList) {
                         if (shiftList.isEmpty) {
-                          // Show message when no shifts are available
                           return Center(
                             child: Text(
                               "No shifts available",
@@ -226,13 +225,70 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                             ),
                           );
                         }
+
+                        // Group shifts by month-year
+                        final groupedShifts =
+                            <String, List<AttendancesModel>>{};
+
+                        for (var shift in shiftList) {
+                          final dateTime = DateFormat("dd-MM-yyyy HH:mm")
+                              .parse(shift.startDate!);
+
+                          // final dateTime = DateTime.parse(shift.startDate!);
+                          final monthYear = DateFormat("MMMM-yyyy")
+                              .format(dateTime); // Example: October-2025
+
+                          if (!groupedShifts.containsKey(monthYear)) {
+                            groupedShifts[monthYear] = [];
+                          }
+                          groupedShifts[monthYear]!.add(shift);
+                        }
+
+                        final sortedKeys = groupedShifts.keys.toList()
+                          ..sort((a, b) => DateFormat("MMMM-yyyy")
+                              .parse(b)
+                              .compareTo(DateFormat("MMMM-yyyy").parse(a)));
+
                         return ListView.builder(
                           padding: EdgeInsets.only(bottom: height * 0.05),
-                          itemCount: shiftList.length,
+                          itemCount: sortedKeys.length,
                           itemBuilder: (context, index) {
-                            final shift = shiftList[index];
-                            return _buildShiftCard(shift, shift.id!,
-                                shift.startDate!, shift.status!, height);
+                            final monthYear = sortedKeys[index];
+                            final shifts = groupedShifts[monthYear]!;
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: double.infinity,
+                                  decoration: AppStyles
+                                      .listCardHeaderContainerDecoration(
+                                          context),
+                                  margin: const EdgeInsets.only(
+                                    bottom: 10,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    child: Text(
+                                      monthYear,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_400,
+                                        18,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                ...shifts.map((shift) => _buildShiftCard(
+                                    shift,
+                                    shift.id!,
+                                    shift.startDate!,
+                                    shift.status!,
+                                    height)),
+                              ],
+                            );
                           },
                         );
                       },
@@ -250,6 +306,47 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                       ),
                     ),
                   ),
+                  // Expanded(
+                  //   child: shiftListAsync.when(
+                  //     data: (shiftList) {
+                  //       if (shiftList.isEmpty) {
+                  //         // Show message when no shifts are available
+                  //         return Center(
+                  //           child: Text(
+                  //             "No shifts available",
+                  //             style: AppStyles.customTextStyle(
+                  //               context,
+                  //               Constant.BLACK_SECONDARY,
+                  //               FontWeight.w500,
+                  //               Constant.CONTAINER_SIZE_20,
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+                  //       return ListView.builder(
+                  //         padding: EdgeInsets.only(bottom: height * 0.05),
+                  //         itemCount: shiftList.length,
+                  //         itemBuilder: (context, index) {
+                  //           final shift = shiftList[index];
+                  //           return _buildShiftCard(shift, shift.id!,
+                  //               shift.startDate!, shift.status!, height);
+                  //         },
+                  //       );
+                  //     },
+                  //     loading: () => Center(child: ColorLoader3()),
+                  //     error: (error, stack) => Center(
+                  //       child: Text(
+                  //         "$error",
+                  //         style: AppStyles.customTextStyle(
+                  //           context,
+                  //           Constant.BLACK_PRIMARY,
+                  //           FontWeight.w500,
+                  //           Constant.CONTAINER_SIZE_16,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -310,8 +407,8 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
             ),
           );
         },
-        loading: () => null, // Hide button while loading
-        error: (error, stack) => null, // Hide button on error
+        loading: () => null,
+        error: (error, stack) => null,
       ),
     );
   }

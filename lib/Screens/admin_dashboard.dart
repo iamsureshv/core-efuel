@@ -1,5 +1,4 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -38,198 +37,296 @@ class DashboardScreen extends StatelessWidget {
     double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        height: screenHeight,
-        child: Column(
-          children: [
-            SizedBox(
-              height: screenHeight * 0.40,
-              child: Stack(
-                children: [
-                  Container(
-                    height: screenHeight * 0.30,
-                    padding: const EdgeInsets.only(bottom: 70),
-                    decoration: const BoxDecoration(
-                      color: Constant.GREEN_PRIMARY,
-                    ),
-                    child: Center(
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.menu, color: Colors.white),
-                            onPressed: () {},
-                          ),
-                          Expanded(
-                            child: Center(
-                              child: Text(
-                                "Logo",
-                                style: AppStyles.whiteHeadText(context),
-                              ),
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 16,
-                                backgroundImage: NetworkImage(
-                                  "https://randomuser.me/api/portraits/men/45.jpg",
-                                ),
-                              ),
-                              IconButton(
-                                icon: SvgPicture.asset(
-                                  ImageAndSvgUtils.NOTIFICATION_SVG,
-                                  color: Constant.WHITE_PRIMARY,
-                                ),
-                                onPressed: () {},
-                              ),
-                              const SizedBox(width: 10),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: screenHeight * 0.18,
-                    left: 16,
-                    right: 16,
-                    child: _buildRevenueCard(context),
-                  ),
-                ],
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          onPressed: () {},
+        ),
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.GREEN_PRIMARY,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: Text("LOGO", style: AppStyles.whiteHeadText(context)),
+        centerTitle: true,
+        actions: [
+          GestureDetector(
+            onTap: () async {
+              // await showProfileDialogueBox(context, () async {});
+            },
+            child: const CircleAvatar(
+              radius: 16,
+              backgroundImage: NetworkImage(
+                "https://randomuser.me/api/portraits/men/45.jpg",
               ),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // const SizedBox(height: 46),
-                      _buildFeatureButtons(context),
-                      const SizedBox(height: 16),
-                      _buildStockSection("Fuel Stock Levels", [
-                        "MS / Tank 1\n19.12 KL",
-                        "MS / Tank 2\n10 KL",
-                        "XP 95\n5 KL"
-                      ]),
-                      const SizedBox(height: 16),
-                      _buildStockSection(
-                        "Non-fuel Stock",
-                        [
-                          "Motul\n7100 4T Synthetic\n57",
-                          "Castrol\nMagnetic 5W-30\n20"
-                        ],
-                        addButton: true,
+          ),
+          const SizedBox(width: 12),
+          SvgPicture.asset(
+            ImageAndSvgUtils.NOTIFICATION_SVG,
+            color: Colors.black,
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      body: Container(
+        height: screenHeight,
+        color: Constant.WHITE_SECONDARY,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(
+                height: screenHeight * 0.22,
+                child: Stack(
+                  children: [
+                    Container(
+                      height: screenHeight * 0.13,
+                      decoration: const BoxDecoration(
+                        color: Constant.GREEN_PRIMARY,
                       ),
-                    ],
-                  ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      left: 16,
+                      right: 16,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: _buildRevenueCard(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildFeatureButtons(context),
+                    const SizedBox(height: 16),
+                    _buildStockSection(context, "Fuel Stock Levels", [
+                      "MS / Tank 1\n19.12 KL",
+                      "MS / Tank 2\n10 KL",
+                      "XP 95\n5 KL"
+                    ]),
+                    const SizedBox(height: 16),
+                    _buildStockSection(
+                      context,
+                      "Non-fuel Stock",
+                      [
+                        "Motul\n7100 4T Synthetic\n57",
+                        "Castrol\nMagnetic 5W-30\n20"
+                      ],
+                      addButton: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
 
-  Widget _buildRevenueCard(context) {
-    return Container(
-      width: double.infinity,
-      // margin: EdgeInsets.only(top: 50),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: AppStyles.loginContainer(context),
-      child: Column(
-        children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("Month",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.green)),
-              Text("Week"),
-              Text("Day"),
-            ],
-          ),
-          const Divider(),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "₹ Total Revenue",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                  Text(
-                    "756,564",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_24),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "⛽ Total Fuel Sales",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                  Text(
-                    "74.34 KL",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_24),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  "Opening Balance",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14),
+  Widget _buildRevenueCard(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        double cardPadding = constraints.maxWidth < 400 ? 16.0 : 24.0;
+        double textSize = constraints.maxWidth < 400 ? 14.0 : 16.0;
+
+        return Container(
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(horizontal: 10, vertical: cardPadding),
+          padding: EdgeInsets.symmetric(horizontal: cardPadding, vertical: 10),
+          decoration: AppStyles.loginContainer(context),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Month",
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: Colors.green)),
+                    Text("Week"),
+                    Text("Day"),
+                  ],
                 ),
-              ),
-              Text(
-                "₹ 34,500",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_600,
-                    Constant.CONTAINER_SIZE_20),
-              ),
-            ],
+                const Divider(),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "₹ Total Revenue",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_500,
+                              textSize),
+                        ),
+                        Text(
+                          "756,564",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_600,
+                              textSize + 8),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "⛽ Total Fuel Sales",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_500,
+                              textSize),
+                        ),
+                        Text(
+                          "74.34 KL",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_600,
+                              textSize + 8),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "Opening Balance",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            Constant.FONT_WEIGHT_500,
+                            textSize - 2),
+                      ),
+                    ),
+                    Text(
+                      "₹ 34,500",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          textSize + 4),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
+
+  // Widget _buildRevenueCard(context) {
+  //   return Container(
+  //     width: double.infinity,
+  //     // margin: EdgeInsets.only(top: 50),
+  //     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+  //     decoration: AppStyles.loginContainer(context),
+  //     child: Column(
+  //       children: [
+  //         const Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             Text("Month",
+  //                 style: TextStyle(
+  //                     fontWeight: FontWeight.bold, color: Colors.green)),
+  //             Text("Week"),
+  //             Text("Day"),
+  //           ],
+  //         ),
+  //         const Divider(),
+  //         const SizedBox(height: 8),
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Text(
+  //                   "₹ Total Revenue",
+  //                   style: AppStyles.customTextStyle(
+  //                       context,
+  //                       Constant.BLACK_SECONDARY,
+  //                       Constant.FONT_WEIGHT_500,
+  //                       Constant.CONTAINER_SIZE_16),
+  //                 ),
+  //                 Text(
+  //                   "756,564",
+  //                   style: AppStyles.customTextStyle(
+  //                       context,
+  //                       Constant.BLACK_PRIMARY,
+  //                       Constant.FONT_WEIGHT_600,
+  //                       Constant.CONTAINER_SIZE_24),
+  //                 ),
+  //               ],
+  //             ),
+  //             Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Text(
+  //                   "⛽ Total Fuel Sales",
+  //                   style: AppStyles.customTextStyle(
+  //                       context,
+  //                       Constant.BLACK_SECONDARY,
+  //                       Constant.FONT_WEIGHT_500,
+  //                       Constant.CONTAINER_SIZE_16),
+  //                 ),
+  //                 Text(
+  //                   "74.34 KL",
+  //                   style: AppStyles.customTextStyle(
+  //                       context,
+  //                       Constant.BLACK_PRIMARY,
+  //                       Constant.FONT_WEIGHT_600,
+  //                       Constant.CONTAINER_SIZE_24),
+  //                 ),
+  //               ],
+  //             ),
+  //           ],
+  //         ),
+  //         const SizedBox(height: 8),
+  //         Row(
+  //           children: [
+  //             Expanded(
+  //               child: Text(
+  //                 "Opening Balance",
+  //                 style: AppStyles.customTextStyle(
+  //                     context,
+  //                     Constant.BLACK_SECONDARY,
+  //                     Constant.FONT_WEIGHT_500,
+  //                     Constant.CONTAINER_SIZE_14),
+  //               ),
+  //             ),
+  //             Text(
+  //               "₹ 34,500",
+  //               style: AppStyles.customTextStyle(
+  //                   context,
+  //                   Constant.BLACK_PRIMARY,
+  //                   Constant.FONT_WEIGHT_600,
+  //                   Constant.CONTAINER_SIZE_20),
+  //             ),
+  //           ],
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildFeatureButtons(context) {
     return Row(
@@ -246,7 +343,6 @@ class DashboardScreen extends StatelessWidget {
               ),
               child: IconButton(
                   onPressed: () {
-
                     NavUtil.navigateToPushScreen(
                         context, const AdminApprovalScreen());
                   },
@@ -264,7 +360,7 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStockSection(String title, List<String> items,
+  Widget _buildStockSection(context, String title, List<String> items,
       {bool addButton = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -272,18 +368,28 @@ class DashboardScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const Text("View All", style: TextStyle(color: Colors.green)),
+            Text(
+              title,
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_24),
+            ),
+            Text(
+              "View All",
+              style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+            ),
           ],
         ),
         const SizedBox(height: 8),
         SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
           scrollDirection: Axis.horizontal,
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: items.map((item) {
               return Container(
+                height: 100,
+                width: 150,
                 margin: const EdgeInsets.only(right: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -293,8 +399,14 @@ class DashboardScreen extends StatelessWidget {
                     BoxShadow(color: Colors.black12, blurRadius: 4)
                   ],
                 ),
-                child: Text(item,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(
+                  item,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20),
+                ),
               );
             }).toList()
               ..add(
