@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -1099,13 +1102,62 @@ class Utils {
                     ),
                   ],
                 ),
+              
               ],
             ),
           ),
+          
         );
       },
     );
   }
+
+
+static Future<void> showSuccessDialogueBox({
+  required BuildContext context,
+  required String title,
+  required String message,
+  int durationInSeconds = 3, 
+}) async {
+  // Show the dialog
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return Dialog(
+        surfaceTintColor: Constant.WHITE_PRIMARY,
+        insetPadding: EdgeInsets.all(Constant.SIZE_15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SvgPicture.asset(title),
+              const SizedBox(height: 10.0),
+
+              // Message
+              Text(
+                message,
+                style: AppStyles.customTextStyle(
+                    context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20.0),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  // Close the dialog after the specified duration
+  await Future.delayed(Duration(seconds: durationInSeconds));
+
+  // Close the dialog
+  Navigator.of(context, rootNavigator: true).pop();
+}
 
   static Future<bool> logoutDialog(
     BuildContext context,
@@ -1313,6 +1365,77 @@ class Utils {
       print(
           'Failed to send notification: ${response.statusCode} - ${response.body}');
     }
+  }
+
+  static BottomNavigationBar buildBottomNavigationBar(
+      int currentIndex, WidgetRef ref, BuildContext context) {
+    String role = '';
+
+    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+      role = value;
+    });
+
+    return BottomNavigationBar(
+       type: BottomNavigationBarType.fixed,
+      currentIndex: currentIndex,
+      onTap: (index) {
+        if (index == currentIndex) {
+          return;
+        }
+        switch (index) {
+          case 0:
+            ref.read(bottomNavigationProvider.notifier).state =
+                Constant.MAX_LINE_0;
+            Utils.printLog(" Util role  :$role");
+            NavUtil.navigateToWithReplacement(context, DashboardScreen());
+            break;
+          case 1:
+            ref.read(bottomNavigationProvider.notifier).state =
+                Constant.MAX_LINE_1;
+            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            break;
+              case 2:
+            ref.read(bottomNavigationProvider.notifier).state =
+                Constant.MAX_LINE_2;
+            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            break;
+              case 3:
+            ref.read(bottomNavigationProvider.notifier).state =
+                Constant.MAX_LINE_3;
+            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            break;
+              case 4:
+            ref.read(bottomNavigationProvider.notifier).state =
+                Constant.MAX_LINE_4;
+            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            break;
+        }
+      },
+      selectedItemColor: Constant.containerColor,
+      selectedLabelStyle: const TextStyle(color: Constant.containerColor),
+      items:  <BottomNavigationBarItem>[
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(ImageAndSvgUtils.HOME_ICON),
+          label: StringsUtil.HOME_TEXT,
+        ),
+        BottomNavigationBarItem(
+          icon:  SvgPicture.asset(ImageAndSvgUtils.DASHBOARD_ICON), 
+          label: "Dashboard",
+        ),
+         BottomNavigationBarItem(
+          icon:  SvgPicture.asset(ImageAndSvgUtils.EMPLOYEES_ICON),
+          label: "Employee",
+        ),
+         BottomNavigationBarItem(
+          icon: SvgPicture.asset(ImageAndSvgUtils.CREDIT_ICON),
+          label: "Credit",
+        ),
+         BottomNavigationBarItem(
+          icon: Icon(Icons.settings),
+          label: "Purchase",
+        ),
+      ],
+    );
   }
 }
 

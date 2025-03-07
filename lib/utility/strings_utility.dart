@@ -70,7 +70,7 @@ class StringsUtil {
   static const ADMIN = 'Admin';
   static const ROLE = 'ROLE';
   static const ROLE_TEXT = 'Role';
-  static const SUBMIT_TEXT = 'SUBMIT';
+  static const SUBMIT_TEXT = 'Submit';
   static const CLASS_LIST = 'Class List';
   static const STUDENTDS_LIST = 'Students List';
   static const STUDENT_INFO = 'Student Info';
@@ -244,6 +244,7 @@ class StringsUtil {
   static const OTHER_TAB = "Other";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
+  static const APPROVED_REQUEST_TEXT= "Approved Request" ;
 
   //Role
   static const ROLE_ADMIN = 'ROLE_ADMIN';

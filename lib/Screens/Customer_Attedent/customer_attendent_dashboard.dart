@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
@@ -128,7 +129,7 @@ class _CustomerAttendentDashboardScreenState
                         "Approved Request",
                         ImageAndSvgUtils.CREDIT_APPROVE1_SVG,
                         Color(0xFFCBEAFF),
-                        OnShiftScreen(),
+                        ApprovedRequestList(),
                         showBadge: true,
                       ),
                       _buildGridItem(
