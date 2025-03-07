@@ -1431,7 +1431,7 @@ static Future<void> showSuccessDialogueBox({
           label: "Credit",
         ),
          BottomNavigationBarItem(
-          icon: Icon(Icons.settings),
+          icon: SvgPicture.asset(ImageAndSvgUtils.PURCHASE_ICON),
           label: "Purchase",
         ),
       ],

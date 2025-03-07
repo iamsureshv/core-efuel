@@ -25,6 +25,8 @@ Future<void> showCreditStatusAndRequestBottomSheet({
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
+          double contentHeight = (items.length * 50) + 140;
+          double maxHeight = 400; // Set max height limit
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -34,11 +36,7 @@ Future<void> showCreditStatusAndRequestBottomSheet({
                       top: Radius.circular(Constant.CONTAINER_SIZE_16)),
                   color: Constant.WHITE_PRIMARY,
                 ),
-                // constraints:BoxConstraints.expand()
-                height:Constant.CONTAINER_SIZE_230,
-                // height: (title == "Status")
-                //     ? Constant.CONTAINER_SIZE_330
-                //     :(title == "Status")?Constant.CONTAINER_SIZE_330: Constant.CONATAINER_SIZE_400,
+                height: contentHeight > maxHeight ? maxHeight : contentHeight,
                 child: Padding(
                   padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                   child: Column(

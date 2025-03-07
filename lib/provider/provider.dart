@@ -115,24 +115,24 @@ final getCreditCustomerListProvider =
     try {
       var loginService = ref.read(loginApiProvider);
 
-      final selectedFilter = ref.watch(selectedFilterProvider);
-      final selectedStatus = ref.watch(selectedStatusProvider);
+      // final selectedFilter = ref.watch(selectedFilterProvider);
+      // final selectedStatus = ref.watch(selectedStatusProvider);
 
-      Utils.printLog("Selected Filter $selectedFilter");
-      String currentYear = DateTime.now().year.toString();
+      // Utils.printLog("Selected Filter $selectedFilter");
+      // String currentYear = DateTime.now().year.toString();
 
-      String formattedFilter = "$selectedFilter-$currentYear";
+      // String formattedFilter = "$selectedFilter-$currentYear";
 
-      print("Selected Filter $formattedFilter");
+      // print("Selected Filter $formattedFilter");
 
-      var params = {
-        'userId': NetworkUrl.USER_ID,
-        if (selectedStatus.isNotEmpty) 'status': selectedStatus,
-        if (selectedFilter.isNotEmpty) "month": formattedFilter
-      };
+      // var params = {
+      //   'userId': NetworkUrl.USER_ID,
+      //   if (selectedStatus.isNotEmpty) 'status': selectedStatus,
+      //   if (selectedFilter.isNotEmpty) "month": formattedFilter
+      // };
 
-      String queryString = Uri(queryParameters: params).query;
-      String url = '${NetworkUrl.BASE_URL}efuel/attendance?$queryString';
+      // String queryString = Uri(queryParameters: params).query;
+      String url = '${NetworkUrl.BASE_URL}efuel/search';
       // var responseData;
       if (!NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<CreditCustomerListModel>(
@@ -141,12 +141,10 @@ final getCreditCustomerListProvider =
             (json) => CreditCustomerListModel.fromJson(json));
       } else {
         return await loginService.getCreditListServices(url);
-        // Utils.printLog("Responce Body ::::::::::::: $url");
       }
-      //  responseData;
     } catch (e) {
       Utils.printLog('Error in Shift List: $e');
-      throw ('Failed to load shift list');
+      throw ('Failed to load customer list');
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);
@@ -538,6 +536,12 @@ final bottomDrawerProvider = StateProvider<bool>((ref) => false);
 
 final selectedFilterProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
+
+// final selectedCreditCustomerProvider =
+//     StateProvider.autoDispose<CreditCustomerListModel>((ref) => null);
+
+final selectedCreditCustomerProvider =
+    StateProvider<CreditCustomerListModel?>((ref) => null);
 
 final longitudeProvider = StateProvider<double?>((ref) => null);
 final latitudeProvider = StateProvider<double?>((ref) => null);
