@@ -7,8 +7,8 @@
  * */
 
 class NetworkUrl {
-  static const bool STUB_DATA = true;
-  static const String BASE_URL = 'http://192.168.1.9:9091/';
+  static const bool STUB_DATA = false;
+  static const String BASE_URL = 'http://192.168.1.11:9091/';
   static const String USER_ID = "32";
   static const String CUSTOMER_REGISTER = "user/auth/register";
   static const String shiftStartAndEndUrl = "efuel/Shift";

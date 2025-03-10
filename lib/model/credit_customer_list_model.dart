@@ -8,10 +8,10 @@ class CreditCustomerListModel {
       {this.id, this.name, this.companyName, this.phoneNumber});
 
   CreditCustomerListModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    companyName = json['companyName'];
-    phoneNumber = json['phoneNumber'];
+    id = json['id']??0;
+    name = json['name']??"";
+    companyName = json['companyName']??"";
+    phoneNumber = json['phoneNumber']??"";
   }
 
   Map<String, dynamic> toJson() {

@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_customer_list_model.dart';
+import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
@@ -66,6 +68,26 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
+  Future<List<CreditApprovalListModel>> getCreditApprovalDataServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<CreditApprovalListModel> responseData = decodedData
+          .map((item) => CreditApprovalListModel.fromJson(item))
+          .toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
 
   Future<List<AttendancesModel>> getShiftDataServices(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -86,7 +108,7 @@ class LoginService {
     }
   }
 
-  Future<List<CreditCustomerListModel>> getCreditListServices(
+  Future<List<CreditApprovalListModel>> getCreditListServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -95,8 +117,8 @@ class LoginService {
     if (response != null) {
       List<dynamic> decodedData = json.decode(response);
 
-      List<CreditCustomerListModel> responseData = decodedData
-          .map((item) => CreditCustomerListModel.fromJson(item))
+      List<CreditApprovalListModel> responseData = decodedData
+          .map((item) => CreditApprovalListModel.fromJson(item))
           .toList();
 
       Utils.printLog('Parsed JSON: In Services $responseData');
@@ -118,6 +140,28 @@ class LoginService {
       List<ViewShiftDataModel> patientList = decodedData
           .map((item) =>
               ViewShiftDataModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      Utils.printLog(
+          'Parsed JSON: In Services $patientList'); // Debugging print statement
+
+      return patientList;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+   Future<List<GetCreditDetailsModel>> GetCreditDetailsService(String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<GetCreditDetailsModel> patientList = decodedData
+          .map((item) =>
+              GetCreditDetailsModel.fromJson(item as Map<String, dynamic>))
           .toList();
 
       Utils.printLog(

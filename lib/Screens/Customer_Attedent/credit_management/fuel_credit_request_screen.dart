@@ -122,7 +122,7 @@ class _FuelCreditRequestScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                selectedCreditCustomer!.name ?? "",
+                selectedCreditCustomer!.customerName ?? "",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,

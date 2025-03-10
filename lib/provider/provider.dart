@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_customer_list_model.dart';
+import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
@@ -108,7 +110,7 @@ final getShiftLitProvider =
 });
 
 final getCreditCustomerListProvider =
-    FutureProvider.family<List<CreditCustomerListModel>, String>(
+    FutureProvider.family<List<CreditApprovalListModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -134,11 +136,11 @@ final getCreditCustomerListProvider =
       // String queryString = Uri(queryParameters: params).query;
       String url = '${NetworkUrl.BASE_URL}efuel/search';
       // var responseData;
-      if (!NetworkUrl.STUB_DATA) {
-        return Utils.loadJsonData<CreditCustomerListModel>(
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<CreditApprovalListModel>(
             'credit_customer_list.json',
             'credit_customer_list',
-            (json) => CreditCustomerListModel.fromJson(json));
+            (json) => CreditApprovalListModel.fromJson(json));
       } else {
         return await loginService.getCreditListServices(url);
       }
@@ -177,7 +179,32 @@ final getApprovalListProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+final getCreditApprovalListProvider =
+    FutureProvider.family<List<CreditApprovalListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
 
+      String url = '${NetworkUrl.BASE_URL}efuel/search?name=';
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<CreditApprovalListModel>(
+            'shift_attendance_list.json',
+            'attendence',
+            (json) => CreditApprovalListModel.fromJson(json));
+      } else {
+        return await loginService.getCreditApprovalDataServices(url);
+      }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
 // String formatDateTime(String inputDate) {
 //   try {
 //     DateTime parsedDate = DateTime.parse(inputDate.replaceAll("+", " "));
@@ -237,6 +264,47 @@ final viewShiftListProvider =
   }
 });
 
+
+final getCreditDetailsProvider =
+    FutureProvider.family<List<GetCreditDetailsModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  // // Decode the string back to a map
+  // Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  // String rawStartDate = decodedParams['id'] ?? '';
+  // String rawEndDate = decodedParams['creditId'] ?? '';
+  // String id = decodedParams['creditType'] ?? '';
+
+  // if (rawStartDate.isEmpty || rawEndDate.isEmpty || id.isEmpty) {
+  //   throw ("Invalid parameters received");
+  // }
+
+
+
+  // Construct the URL with formatted dates
+  String url =
+      'http://192.168.1.9:9091/efuel/getcreditdetails?userId=5&creditId=&creditType=Fuel';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.GetCreditDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in Provider: $e');
+      throw ('Failed to fetch data');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final viewLeaveAndPendingListProvider =
     FutureProvider.family<List<ViewLeaveAndPendingModel>, String>(
         (ref, params) async {
@@ -272,7 +340,7 @@ final viewLeaveAndPendingListProvider =
       Utils.printLog("Formatted EndDate: $formattedEndDate");
 
       String url =
-          '${NetworkUrl.BASE_URL}efuel/leavesByStatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&status=$status';
+          '${NetworkUrl.BASE_URL}efuel/leavesbystatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&status=$status';
 
 // Append endDate only if status is FULL_DAY
       if (formattedStartDate != formattedEndDate) {
@@ -541,7 +609,7 @@ final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
 //     StateProvider.autoDispose<CreditCustomerListModel>((ref) => null);
 
 final selectedCreditCustomerProvider =
-    StateProvider<CreditCustomerListModel?>((ref) => null);
+    StateProvider<CreditApprovalListModel?>((ref) => null);
 
 final longitudeProvider = StateProvider<double?>((ref) => null);
 final latitudeProvider = StateProvider<double?>((ref) => null);

@@ -536,88 +536,91 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             if (data.isEmpty) {
               return const Center(child: Text("No Data Available"));
             }
-            return ListView.builder(
-              itemCount: data.length,
-              itemBuilder: (context, index) {
-                final item = data[index];
-
-                return GestureDetector(
-                  onTap: () {
-                    showCreditStatusAndRequestBottomSheet(
-                      context: context,
-                      title: "Credit Request",
-                      items: creditRequestList,
-                      selectedValue: selectedCreditRequest,
-                      selectedFilter:
-                          selectedCreditRequest != null ? true : false,
-                      onItemSelected: (value) {
-                        Utils.printLog("Selected Credit Request $value");
-
-                        ref.read(selectedFilterProvider.notifier).state = value;
-                        setState(() {
-                          selectedCreditRequest = value;
-                        });
-                        Utils.printLog(
-                            "selectedCreditRequest $selectedCreditRequest");
-
-                        ref
-                            .read(selectedCreditCustomerProvider.notifier)
-                            .state = item;
-
-                        Future.delayed(Duration(milliseconds: 50), () {
-                          if (selectedCreditRequest == "Fuel") {
-                            NavUtil.navigateToPushScreen(
-                                context, const FuelCreditRequestScreen());
-                          } else {
-                            NavUtil.navigateToPushScreen(context,
-                                const NonFuelCreditRequestScreen()); // Change to a different screen
-                          }
-                        });
-                      },
-                    );
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(10),
-                    decoration: AppStyles.listCardContainerDecoration(context),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.name!,
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_18,
-                                ),
-                              ),
-                              if (item.companyName != null)
+            return Padding(
+              padding:  EdgeInsets.only(top: Constant.SIZE_08),
+              child: ListView.builder(
+                itemCount: data.length,
+                itemBuilder: (context, index) {
+                  final item = data[index];
+              
+                  return GestureDetector(
+                    onTap: () {
+                      showCreditStatusAndRequestBottomSheet(
+                        context: context,
+                        title: "Credit Request",
+                        items: creditRequestList,
+                        selectedValue: selectedCreditRequest,
+                        selectedFilter:
+                            selectedCreditRequest != null ? true : false,
+                        onItemSelected: (value) {
+                          Utils.printLog("Selected Credit Request $value");
+              
+                          ref.read(selectedFilterProvider.notifier).state = value;
+                          setState(() {
+                            selectedCreditRequest = value;
+                          });
+                          Utils.printLog(
+                              "selectedCreditRequest $selectedCreditRequest");
+              
+                          ref
+                              .read(selectedCreditCustomerProvider.notifier)
+                              .state = item;
+              
+                          Future.delayed(Duration(milliseconds: 50), () {
+                            if (selectedCreditRequest == "Fuel") {
+                              NavUtil.navigateToPushScreen(
+                                  context, const FuelCreditRequestScreen());
+                            } else {
+                              NavUtil.navigateToPushScreen(context,
+                                  const NonFuelCreditRequestScreen()); // Change to a different screen
+                            }
+                          });
+                        },
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: AppStyles.listCardContainerDecoration(context),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  item.companyName!,
+                                  item.customerName!,
                                   style: AppStyles.customTextStyle(
                                     context,
-                                    const Color(0xFF666666),
+                                    Constant.BLACK_PRIMARY,
                                     FontWeight.w500,
-                                    Constant.CONTAINER_SIZE_14,
+                                    Constant.CONTAINER_SIZE_18,
                                   ),
                                 ),
-                            ],
+                                if (item.companyName != null)
+                                  Text(
+                                    item.companyName!,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      const Color(0xFF666666),
+                                      FontWeight.w500,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: Color(0xFF666666),
-                        ),
-                      ],
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: Color(0xFF666666),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             );
           },
           loading: () => Center(child: ColorLoader3()),
