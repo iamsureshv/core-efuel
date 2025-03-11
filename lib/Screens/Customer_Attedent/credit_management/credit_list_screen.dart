@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
 class CreditScreen extends ConsumerStatefulWidget {
@@ -35,6 +36,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   bool isFetchingMore = false;
   String searchQuery = '';
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchWord =TextEditingController();
   int totalPages = 0;
   int currentPage = 1;
   int intialTotalPages = 0;
@@ -56,6 +58,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   void initState() {
     super.initState();
+    setState((){
+      selectedStock="";
+    });
   }
 
   final List<String> credit = [
@@ -92,7 +97,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedDataAsync = ref.watch(getCreditCustomerListProvider(""));
+    final searchWord=ref.watch(selectedsearchData);
+    final selectedDataAsync = ref.watch(getCreditCustomerListProvider(searchWord));
 
     return WillPopScope(
       onWillPop: () async {
@@ -732,7 +738,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 alignment: Alignment.centerRight,
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.arrow_forward_ios),
-                onPressed: () {},
+                onPressed: () {
+                      Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
+                },
               ),
             ],
           ),
@@ -898,18 +906,32 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   Widget _buildSearchBar() {
     return TextField(
+      onSubmitted: (value) {
+        Utils.printLog("selectedsearchData ::: $value ");
+          ref.read(selectedsearchData.notifier).state=value;
+          
+        final SEARCHWORD=  ref.watch(selectedsearchData);
+        Utils.printLog("SEARCHWORD  ::::::::: $SEARCHWORD");
+        ref.invalidate(getCreditCustomerListProvider(SEARCHWORD));
+          
+      },
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
       keyboardType: TextInputType.visiblePassword,
+      controller: _searchWord,
       decoration: InputDecoration(
         prefixIcon: IconButton(
           icon: SvgPicture.asset(
             ImageAndSvgUtils.SEARCH_SVG,
             color: const Color(0xFF666666),
           ),
-          onPressed: () {},
+          onPressed: () {
+           
+          
+          },
         ),
+        
 
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,

@@ -1,4 +1,5 @@
 import 'package:dotted_border/dotted_border.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -549,32 +550,33 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                 onPressed: () {
        
 
-                // Validate text fields and images for all vehicles
-                vehicleData.forEach((vehicleNumber, data) {
-                  // Check if any text field or image is empty
-                  if (data['driverFullName'].isEmpty ||
-                      data['fuelType'].isEmpty ||
-                      data['fillType'].isEmpty ||
-                      data['requestedLitres'].isEmpty ||
-                      data['approvedLitres'].isEmpty ||
-                      data['givenLitres'].isEmpty ||
-                      data['driverImage'].isEmpty ||
-                      data['receiptImage'].isEmpty) {
-                    formValid = false;
-                  }
-                });
+                // // Validate text fields and images for all vehicles
+                // vehicleData.forEach((vehicleNumber, data) {
+                //   // Check if any text field or image is empty
+                //   if (data['driverFullName'].isEmpty ||
+                //       data['fuelType'].isEmpty ||
+                //       data['fillType'].isEmpty ||
+                //       data['requestedLitres'].isEmpty ||
+                //       data['approvedLitres'].isEmpty ||
+                //       data['givenLitres'].isEmpty ||
+                //       data['driverImage'].isEmpty ||
+                //       data['receiptImage'].isEmpty) {
+                //     formValid = false;
+                //   }
+                // });
 
-                if (!formValid) {
+                // if (!formValid) {
                
-                  Utils.showToast("Incomplete Form, Please fill in all fields and upload all images before submitting.");
-                } else {
+                //   Utils.showToast("Incomplete Form, Please fill in all fields and upload all images before submitting.");
+                // } else {
                 
-                      Utils.showToast("Confirm Submission, Do you want to submit this data?");
-                }
-                  // Utils.showCustomDialogueBox(context: context, title: "Confirm Submission", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: () {
-                  //   Utils.printLog("Yes pressed");
-                  //   Utils.showSuccessDialogueBox(context: context, title: ImageAndSvgUtils.SUCESS , message:"The fuel has been successfully dispensed on credit");
-                  // });
+                //       Utils.showToast("Confirm Submission, Do you want to submit this data?");
+                // }
+                  Utils.showCustomDialogueBox(context: context, title: "Confirm Submission", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: () {
+                    Utils.printLog("Yes pressed");
+                    Utils.showSuccessDialogueBox(context: context, title: ImageAndSvgUtils.SUCESS , message:"The fuel has been successfully dispensed on credit");
+                    NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
+                  });
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xff06883E),

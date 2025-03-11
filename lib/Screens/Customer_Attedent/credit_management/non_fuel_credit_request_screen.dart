@@ -1,5 +1,7 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/preview_non_fuel_credit_request.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -7,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NonFuelCreditRequestScreen extends StatefulWidget {
+class NonFuelCreditRequestScreen extends ConsumerStatefulWidget {
   const NonFuelCreditRequestScreen({super.key});
 
   @override
@@ -16,7 +18,7 @@ class NonFuelCreditRequestScreen extends StatefulWidget {
 }
 
 class _NonFuelCreditRequestScreenState
-    extends State<NonFuelCreditRequestScreen> {
+    extends ConsumerState<NonFuelCreditRequestScreen> {
   List<Map<String, dynamic>> vehicleList = [];
   final TextEditingController driverController = TextEditingController();
   final TextEditingController vehicleController = TextEditingController();
@@ -92,6 +94,7 @@ class _NonFuelCreditRequestScreenState
 
   @override
   Widget build(BuildContext context) {
+       final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -117,7 +120,7 @@ class _NonFuelCreditRequestScreenState
                     "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?",
                 onConfirm: () {
                   Future.delayed(const Duration(milliseconds: 100), () {
-                    Navigator.of(context);
+                     NavUtil.onBackPressed(context);
                   });
                 });
           },
@@ -139,7 +142,7 @@ class _NonFuelCreditRequestScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Kiran Kumar",
+               selectedCreditCustomer!.customerName.toString(),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,

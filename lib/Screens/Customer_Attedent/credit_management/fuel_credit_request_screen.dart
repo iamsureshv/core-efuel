@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/preview_credit_request.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -97,10 +98,11 @@ class _FuelCreditRequestScreenState
                     "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?",
                 onConfirm: () {
                   Future.delayed(const Duration(milliseconds: 50), () {
-                    Navigator.of(context);
+                   NavUtil.onBackPressed(context);
                   });
                 });
           },
+
         ),
         actions: [
           IconButton(

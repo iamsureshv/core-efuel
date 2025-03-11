@@ -134,7 +134,9 @@ final getCreditCustomerListProvider =
       // };
 
       // String queryString = Uri(queryParameters: params).query;
-      String url = '${NetworkUrl.BASE_URL}efuel/search';
+      final serachWord=ref.watch(selectedsearchData);
+      String url = '${NetworkUrl.BASE_URL}efuel/search=$serachWord';
+      Utils.printLog(" url ::::::::::::: $url");
       // var responseData;
       if (NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<CreditApprovalListModel>(
@@ -161,7 +163,7 @@ final getApprovalListProvider =
     try {
       var loginService = ref.read(loginApiProvider);
 
-      String url = '${NetworkUrl.BASE_URL}efuel/getPendingLeaves';
+      String url = '${NetworkUrl.BASE_URL}efuel/getpendingleaves';
       if (NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<PendingApprovalListModel>(
             'shift_attendance_list.json',
@@ -247,7 +249,14 @@ final viewShiftListProvider =
   String url =
       '${NetworkUrl.BASE_URL}efuel/present?startDate=$formattedStartDate&endDate=$formattedEndDate&userId=${NetworkUrl.USER_ID}';
   Utils.printLog("URL :::::  $url");
-  if (networkConnected) {
+  if(NetworkUrl.STUB_DATA){
+   return Utils.loadJsonData<ViewShiftDataModel>(
+            'stubdata.json',
+            'view_present_shift_list',
+            (json) => ViewShiftDataModel.fromJson(json));
+
+  }else{
+ if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
       Utils.printLog("get call started==url==$url");
@@ -262,6 +271,8 @@ final viewShiftListProvider =
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
+  }
+ 
 });
 
 
@@ -352,9 +363,18 @@ final viewLeaveAndPendingListProvider =
       // String url =
       //     '${NetworkUrl.BASE_URL}efuel/leavesByStatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&endDate=$formattedEndDate&status=$status';
       // Utils.printLog("url ::::::::::::: $url");
-      var responseData = await loginService.viewLeaveByIdServices(url);
+      if(NetworkUrl.STUB_DATA){
+             return Utils.loadJsonData<ViewLeaveAndPendingModel>(
+            'stubdata.json',
+            'pendingList',
+            (json) => ViewLeaveAndPendingModel.fromJson(json));
+           
+      } else{
+           var responseData = await loginService.viewLeaveByIdServices(url);
       Utils.printLog("Responce in Provider:::::: $responseData");
       return responseData;
+      }
+   
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
       throw ('Failed to load leaves');
@@ -604,6 +624,7 @@ final bottomDrawerProvider = StateProvider<bool>((ref) => false);
 
 final selectedFilterProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
+final selectedsearchData = StateProvider.autoDispose<String>((ref) => '');
 
 // final selectedCreditCustomerProvider =
 //     StateProvider.autoDispose<CreditCustomerListModel>((ref) => null);

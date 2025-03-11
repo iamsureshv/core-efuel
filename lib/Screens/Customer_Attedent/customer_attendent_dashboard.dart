@@ -13,6 +13,7 @@ import 'package:efuelsoft/widgets/dropdown_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
@@ -323,7 +324,12 @@ class _CustomerAttendentDashboardScreenState
       {bool showBadge = false}) {
     return GestureDetector(
       onTap: () {
-        NavUtil.navigateToPushScreen(context, screen);
+        if(title=="Approved Request" || title =="Non-fuel Sale"){
+Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
+        }else{
+   NavUtil.navigateToPushScreen(context, screen);
+        }
+     
       },
       child: Container(
         decoration: BoxDecoration(

@@ -1,9 +1,15 @@
 // import 'package:flutter/material.dart';
 
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class PreviewNonFuelCreditScreen extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>> vehicleDetails;
@@ -22,6 +28,8 @@ class _PreviewNonFuelCreditState
   @override
   @override
   Widget build(BuildContext context) {
+        final selectedCustomer =ref.watch(selectedCreditCustomerProvider);
+    Utils.printLog("selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
     return Scaffold(
       resizeToAvoidBottomInset: false,
       // appBar: AppBar(
@@ -60,7 +68,7 @@ class _PreviewNonFuelCreditState
             Padding(
               padding: EdgeInsets.all(16.0),
               child: Text(
-                "Kiran Kumar",
+               selectedCustomer!.customerName.toString(),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -134,7 +142,69 @@ class _PreviewNonFuelCreditState
                 ),
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () async{
+                await Utils.showCustomDialogueBox(
+                context: context,
+                title: 'Credit Card Request',
+                message: 'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
+                onConfirm: () async {
+                  final networkConnected = await ref
+                      .read(networkProvider.notifier)
+                      .isNetworkAvailable();
+
+
+
+                  if (!networkConnected) {
+                    Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+                    return;
+                  } else {
+                    // try {
+                    //   final params = {
+                    //     'jsonData': widget.vehicleDetails,
+                    //     'url': NetworkUrl.addCreditRequestUrl,
+                    //   };
+                    //   Utils.printLog("Json Params $params");
+
+                    //   final responseData = await ref
+                    //       .read(creditCustomerRequestProvider(params).future);
+
+                    //   if (responseData != null) {
+                    //     String? message =
+                    //         responseData.message?.isNotEmpty == true
+                    //             ? responseData.message
+                    //             : responseData.error;
+
+                    //     Utils.printLog("Final Message: $message");
+
+                    //     if (message != null && message.isNotEmpty) {
+                    //       WidgetsBinding.instance.addPostFrameCallback((_) {
+                    //         Utils.showToast(message);
+                    //       });
+                    //     }
+
+                    //     ref.invalidate(getShiftLitProvider);
+
+                    //     if (mounted) {
+                    //       setState(() {
+                    //         _isLoading = false;
+                    //       });
+                    //     }
+
+                    //     // ignore: use_build_context_synchronously
+                    //     NavUtil.onBackPressed(context);
+                    //   }
+                    // } catch (e) {
+                    //   setState(() {
+                    //     _isLoading = false;
+                    //   });
+                    //   Utils.printLog('Error in Deletion button onPressed: $e');
+                    // }
+                    Utils.showToasts("Credit request has been sent successfully", context, ToastGravity.CENTER);
+                    NavUtil.navigateToWithReplacement(context, CreditScreen());
+                  }
+                },
+              );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xff06883E),
                   foregroundColor: Constant.WHITE_PRIMARY,

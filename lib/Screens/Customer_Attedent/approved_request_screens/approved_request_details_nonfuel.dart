@@ -1,4 +1,5 @@
 import 'package:dotted_border/dotted_border.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -1030,6 +1031,7 @@ class ApprovedRequestDetailsState
                   Utils.showCustomDialogueBox(context: context, title: "Confirm Submission", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: (){
                     Utils.printLog("Yes pressed");
                    Utils. showSuccessDialogueBox(context: context ,title: ImageAndSvgUtils.SUCESS ,message:"Non-fuel has been successfully delivered to the customer" );
+                     NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
                   });
                 },
                 style: ElevatedButton.styleFrom(
