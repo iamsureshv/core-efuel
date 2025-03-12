@@ -20,6 +20,26 @@ class AppStyles {
     );
   }
 
+  static TextStyle dashboardFont(BuildContext context) {
+    return TextStyle(
+      fontFamily: 'Roboto',
+      fontSize: MediaQuery.of(context).size.width * 0.035,
+      fontStyle: FontStyle.normal,
+      fontWeight: FontWeight.w600,
+      color: Constant.BLACK_PRIMARY,
+    );
+  }
+
+  static TextStyle dashboardFontText(BuildContext context) {
+    return TextStyle(
+      fontFamily: 'Roboto',
+      fontSize: MediaQuery.of(context).size.width * 0.035,
+      fontStyle: FontStyle.normal,
+      //fontWeight: FontWeight.bold,
+      color: Constant.WHITE_PRIMARY,
+    );
+  }
+
   static TextStyle broadText(BuildContext context) {
     return TextStyle(
       fontFamily: 'Roboto',
@@ -302,6 +322,18 @@ class AppStyles {
   static ButtonStyle alertBoxButtonStyle() {
     return ElevatedButton.styleFrom(
       backgroundColor: Constant.GREEN_PRIMARY,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+      ),
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_24,
+          vertical: Constant.CONTAINER_SIZE_12),
+    );
+  }
+
+    static ButtonStyle alertDeleteBoxButtonStyle() {
+    return ElevatedButton.styleFrom(
+      backgroundColor: Constant.red,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Constant.SIZE_05),
       ),

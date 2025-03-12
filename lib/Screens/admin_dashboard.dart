@@ -4,6 +4,7 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -11,7 +12,7 @@ class DashboardScreen extends ConsumerStatefulWidget{
   DashboardScreenState createState() => DashboardScreenState();
 }
 class DashboardScreenState extends ConsumerState<DashboardScreen> {
- 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final List<Map<String, dynamic>> featureItems = [
     {
@@ -44,7 +45,13 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: () {},
+          onPressed: () {
+             if (_scaffoldKey.currentState!.isDrawerOpen == false) {
+                _scaffoldKey.currentState!.openDrawer();
+              } else {
+                _scaffoldKey.currentState!.openEndDrawer();
+              }
+          },
         ),
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.GREEN_PRIMARY,
@@ -59,9 +66,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
             },
             child: const CircleAvatar(
               radius: 16,
-              backgroundImage: NetworkImage(
-                "https://randomuser.me/api/portraits/men/45.jpg",
-              ),
+              backgroundImage: AssetImage("assets/Ellipse 15.png"),
             ),
           ),
           const SizedBox(width: 12),
@@ -72,58 +77,62 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
           const SizedBox(width: 12),
         ],
       ),
-      body: Container(
-        height: screenHeight,
-        color: Constant.WHITE_SECONDARY,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(
-                height: screenHeight * 0.22,
-                child: Stack(
-                  children: [
-                    Container(
-                      height: screenHeight * 0.13,
-                      decoration: const BoxDecoration(
-                        color: Constant.GREEN_PRIMARY,
+      body: Scaffold(
+          key: _scaffoldKey,
+            drawer: DrawerScreen(buildRef: ref),
+        body: Container(
+          height: screenHeight,
+          color: Constant.WHITE_SECONDARY,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(
+                  height: screenHeight * 0.22,
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: screenHeight * 0.13,
+                        decoration: const BoxDecoration(
+                          color: Constant.GREEN_PRIMARY,
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      left: 16,
-                      right: 16,
-                      top:2,
-                      child: _buildRevenueCard(context),
-                    ),
-                  ],
+                      Positioned(
+                        bottom: 0,
+                        left: 16,
+                        right: 16,
+                        top:2,
+                        child: _buildRevenueCard(context),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFeatureButtons(context),
-                    const SizedBox(height: 16),
-                    _buildStockSection(context, "Fuel Stock Levels", [
-                      "MS / Tank 1\n19.12 KL",
-                      "MS / Tank 2\n10 KL",
-                      "XP 95\n5 KL"
-                    ]),
-                    const SizedBox(height: 16),
-                    _buildStockSection(
-                      context,
-                      "Non-fuel Stock",
-                      [
-                        "Motul\n7100 4T Synthetic\n57",
-                        "Castrol\nMagnetic 5W-30\n20"
-                      ],
-                      addButton: true,
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFeatureButtons(context),
+                      const SizedBox(height: 16),
+                      _buildStockSection(context, "Fuel Stock Levels", [
+                        "MS / Tank 1\n19.12 KL",
+                        "MS / Tank 2\n10 KL",
+                        "XP 95\n5 KL"
+                      ]),
+                      const SizedBox(height: 16),
+                      _buildStockSection(
+                        context,
+                        "Non-fuel Stock",
+                        [
+                          "Motul\n7100 4T Synthetic\n57",
+                          "Castrol\nMagnetic 5W-30\n20"
+                        ],
+                        addButton: true,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

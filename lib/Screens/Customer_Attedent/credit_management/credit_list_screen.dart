@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_advace_salary_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_pending_approval.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_status_and_request_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/fuel_credit_request_screen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/non_fuel_credit_request_screen.dart';
@@ -82,7 +83,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     "November",
     "December"
   ];
-  String selectedMonthTab = "All"; // Default selection
+  String selectedMonthTab = "All"; 
 
   final List<String> creditRequestList = [
     "Fuel",
@@ -739,8 +740,14 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.arrow_forward_ios),
                 onPressed: () {
-                      Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
-                },
+NavUtil.navigateToPushScreen(
+  context, 
+  CreditPendingApproval(
+    name: data["name"] ?? "Default Name",  
+    date: data["date"] ?? "Default Date",   
+    company: data["companyName"] ?? " Company Name",
+  )
+);                },
               ),
             ],
           ),

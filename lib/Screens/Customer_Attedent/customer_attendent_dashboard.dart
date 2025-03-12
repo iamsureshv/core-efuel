@@ -324,11 +324,11 @@ class _CustomerAttendentDashboardScreenState
       {bool showBadge = false}) {
     return GestureDetector(
       onTap: () {
-        if(title=="Approved Request" || title =="Non-fuel Sale"){
-Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
-        }else{
+//         if(title=="Approved Request" || title =="Non-fuel Sale"){
+// Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
+//         }else{
    NavUtil.navigateToPushScreen(context, screen);
-        }
+        // }
      
       },
       child: Container(

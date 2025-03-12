@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -1092,8 +1093,12 @@ class Utils {
                           Navigator.pop(context); // Close dialog
                           onConfirm(); // Execute callback function
                         },
-                        style: AppStyles.alertBoxButtonStyle(),
-                        child: Text(
+                        style:title =="Confirm Deletion?" ? AppStyles.alertDeleteBoxButtonStyle():AppStyles.alertBoxButtonStyle(),
+                        child: title =="Confirm Deletion?" ?Text(
+                          'Delete',
+                          style: AppStyles.customTextStyle(context,
+                              Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                        ):Text(
                           'Yes',
                           style: AppStyles.customTextStyle(context,
                               Constant.WHITE_PRIMARY, FontWeight.w500, 16),
@@ -1157,6 +1162,7 @@ static Future<void> showSuccessDialogueBox({
 
   // Close the dialog
   Navigator.of(context, rootNavigator: true).pop();
+    NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
 }
 
   static Future<bool> logoutDialog(

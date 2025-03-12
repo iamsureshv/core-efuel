@@ -1925,5 +1925,87 @@
       "latitude": "12.9716",
       "longitude": "77.5946"
   }
+],
+
+
+"Approved_request_list":[
+  {
+      "month": "March-2025",
+      "approvedRequests": [
+          {
+              "customerName": "Biswajitha",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "07-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Biswajitha",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "07-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Suresh",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "07-03-2025",
+              "creditRequestType": "FUEL"
+          },
+          {
+              "customerName": "Suresh",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "07-03-2025",
+              "creditRequestType": "FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedDate": "11-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedDate": "11-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "NON_FUEL"
+          },
+          {
+              "customerName": "Satish",
+              "approvedBy": "Bhuvi",
+              "approvedDate": "06-03-2025",
+              "creditRequestType": "NON_FUEL"
+          }
+      ]
+  }
 ]
+
+
+
 }

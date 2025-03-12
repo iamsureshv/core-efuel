@@ -33,6 +33,11 @@ class ApprovedRequestDetails extends ConsumerStatefulWidget {
 class ApprovedRequestDetailsState
     extends ConsumerState<ApprovedRequestDetails> {
   final TextEditingController _driverFullName = TextEditingController();
+  final TextEditingController _remark = TextEditingController();
+  final TextEditingController _vehiclenum = TextEditingController();
+  final TextEditingController Requested_Quantity = TextEditingController();
+  final TextEditingController Approved_Quantity = TextEditingController();
+  final TextEditingController Given_Quantity = TextEditingController();
   List<Map<String, dynamic>> lubricantData = [
     {
       "category": "Lubricant",
@@ -231,87 +236,90 @@ class ApprovedRequestDetailsState
                                       width: Constant.CONTAINER_SIZE_10,
                                     ),
                                     Expanded(
-                                      child: Column(
-                                        children: [
-                                          Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                "Vechicle Number",
-                                                style:
-                                                    AppStyles.customTextStyle(
-                                                        context,
-                                                        Constant.BLACK_PRIMARY,
-                                                        Constant
-                                                            .FONT_WEIGHT_400,
-                                                        Constant
-                                                            .CONTAINER_SIZE_14),
-                                              )),
-                                          SizedBox(
-                                            height: Constant.SIZE_05,
-                                          ),
-                                          TextField(
-                                            controller: _driverFullName,
-                                            inputFormatters: [
-                                              FilteringTextInputFormatter.deny(
-                                                  StringsUtil.EMOJI_DENY_REGEX)
-                                            ],
-                                            keyboardType:
-                                                TextInputType.visiblePassword,
-                                            decoration: InputDecoration(
-                                              contentPadding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 10,
-                                                      horizontal: 10),
-                                              hintText: "Enter Driver Name",
-                                              hintStyle: AppStyles.placeholder(
-                                                  context),
-                                              filled: true,
-                                              fillColor:
-                                                  Constant.WHITE_SECONDARY,
-                                              // Default Border
-                                              border: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Color(0xFF666666),
-                                                  width:
-                                                      0.3, // Reduce border width here
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Column(
+                                          children: [
+                                            Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: Text(
+                                                  "Vehicle Number",
+                                                  style:
+                                                      AppStyles.customTextStyle(
+                                                          context,
+                                                          Constant.BLACK_PRIMARY,
+                                                          Constant
+                                                              .FONT_WEIGHT_400,
+                                                          Constant
+                                                              .CONTAINER_SIZE_14),
+                                                )),
+                                            SizedBox(
+                                              height: Constant.SIZE_05,
+                                            ),
+                                            TextField(
+                                              controller: _vehiclenum,
+                                              inputFormatters: [
+                                                FilteringTextInputFormatter.deny(
+                                                    StringsUtil.EMOJI_DENY_REGEX)
+                                              ],
+                                              keyboardType:
+                                                  TextInputType.visiblePassword,
+                                              decoration: InputDecoration(
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 10,
+                                                        horizontal: 10),
+                                                hintText: "Enter Vehicle number",
+                                                hintStyle: AppStyles.placeholder(
+                                                    context),
+                                                filled: true,
+                                                fillColor:
+                                                    Constant.WHITE_SECONDARY,
+                                                // Default Border
+                                                border: OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  borderSide: const BorderSide(
+                                                    color: Color(0xFF666666),
+                                                    width:
+                                                        0.3, // Reduce border width here
+                                                  ),
                                                 ),
-                                              ),
-
-                                              // Focused Border (When clicked)
-                                              focusedBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Color(
-                                                      0xFF007A4D), // Green Border when focused
-                                                  width: 1.5,
+                                        
+                                                // Focused Border (When clicked)
+                                                focusedBorder: OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  borderSide: const BorderSide(
+                                                    color: Color(
+                                                        0xFF007A4D), // Green Border when focused
+                                                    width: 1.5,
+                                                  ),
                                                 ),
-                                              ),
-
-                                              enabledBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Color(0xFF666666),
-                                                  width: 0.2, // Reduced width
+                                        
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  borderSide: const BorderSide(
+                                                    color: Color(0xFF666666),
+                                                    width: 0.2, // Reduced width
+                                                  ),
                                                 ),
-                                              ),
-
-                                              // Error Border
-                                              errorBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color:
-                                                      Colors.red, // Error color
-                                                  width: 1.5,
+                                        
+                                                // Error Border
+                                                errorBorder: OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  borderSide: const BorderSide(
+                                                    color:
+                                                        Colors.red, // Error color
+                                                    width: 1.5,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -325,7 +333,7 @@ class ApprovedRequestDetailsState
                           child: Column(
                             children: [
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                padding: EdgeInsets.symmetric(horizontal: 16.0 ,vertical: 8),
                                 child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
@@ -337,169 +345,202 @@ class ApprovedRequestDetailsState
                                           Constant.CONTAINER_SIZE_20),
                                     )),
                               ),
-                              Row(children: [
-                                Expanded(
-                                  child: SizedBox(
-                                   height: Constant.CONTAINER_SIZE_200,
-                                    child: Padding(
-                                       padding: const EdgeInsets.symmetric( vertical:  18.0 ,horizontal: 5),
-                                      child: DottedBorder(
-                                        borderType: BorderType.RRect,
-                                        radius: Radius.circular(
-                                            Constant.CONTAINER_SIZE_10),
-                                        dashPattern: [
-                                          Constant.SIZE_08,
-                                          Constant.CONTAINER_SIZE_12
-                                        ],
-                                        strokeCap: StrokeCap.round,
-                                        color: Constant.BLACK_PRIMARY,
-                                        child: Container(
-                                          height: Constant.CONTAINER_SIZE_330,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_12),
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8.0 , vertical: 5) ,
-                                                child: Text(
-                                                  "Capture Driver Photo",
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                          context,
-                                                          Constant.BLACK_PRIMARY,
-                                                          Constant
-                                                              .FONT_WEIGHT_500,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ),
-                                              // SizedBox(
-                                              //     height: Constant
-                                              //         .SIZE_08),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.only( top:  8.0 ,left: 8,right: 8),
-                                                child: SizedBox(
-                                                  width: Constant
-                                                      .CONTAINER_SIZE_230,
-                                                  child: OutlinedButton(
-                                                    onPressed: () {},
-                                                    style: OutlinedButton
-                                                        .styleFrom(
-                                                      side: BorderSide(
-                                                          color: Constant
-                                                              .GREEN_PRIMARY),
-                                                      shape: RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius
-                                                              .circular(Constant
-                                                                  .CONTAINER_SIZE_12)),
-                                                    ),
-                                                    child:
-                                                         Row(
-                                                           children: [
-                                                            SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-                                                            SizedBox(width: Constant.CONTAINER_SIZE_10,),
-                                                             Text("Capture" ,style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
-                                                           ],
-                                                         ),
+                              Padding(
+                                padding:  EdgeInsets.all(8.0),
+                                child: Row(children: [
+                                  Expanded(
+                                    child: SizedBox(
+                                     height: Constant.CONTAINER_SIZE_200,
+                                      child: Padding(
+                                         padding: const EdgeInsets.symmetric( vertical:  18.0 ,horizontal: 5),
+                                        child: DottedBorder(
+                                          borderType: BorderType.RRect,
+                                          radius: Radius.circular(
+                                              Constant.CONTAINER_SIZE_20),
+                                          dashPattern: [
+                                            Constant.SIZE_08,
+                                            Constant.CONTAINER_SIZE_12
+                                          ],
+                                          strokeCap: StrokeCap.round,
+                                          color: Constant.BLACK_PRIMARY,
+                                          child: Container(
+                                            height: Constant.CONTAINER_SIZE_330,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(
+                                                  Constant.CONTAINER_SIZE_12),
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8.0 , ) ,
+                                                  child: Text(
+                                                    "Capture Driver Photo",
+                                                    style:
+                                                        AppStyles.customTextStyle(
+                                                            context,
+                                                            Constant.BLACK_PRIMARY,
+                                                            Constant
+                                                                .FONT_WEIGHT_500,
+                                                            Constant
+                                                                .CONTAINER_SIZE_14),
+                                                    textAlign: TextAlign.center,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8.0 , vertical: 5) ,
+                                                  child: Text(
+                                                    "Photo",
+                                                    style:
+                                                        AppStyles.customTextStyle(
+                                                            context,
+                                                            Constant.BLACK_PRIMARY,
+                                                            Constant
+                                                                .FONT_WEIGHT_500,
+                                                            Constant
+                                                                .CONTAINER_SIZE_14),
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ),
+                                                // SizedBox(
+                                                //     height: Constant
+                                                //         .SIZE_08),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only( top:  8.0 ,left: 8,right: 8),
+                                                  child: SizedBox(
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_230,
+                                                    child: OutlinedButton(
+                                                      onPressed: () {},
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        side: BorderSide(
+                                                            color: Constant
+                                                                .GREEN_PRIMARY),
+                                                        shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius
+                                                                .circular(Constant
+                                                                    .CONTAINER_SIZE_12)),
+                                                      ),
+                                                      child:
+                                                           Row(
+                                                             children: [
+                                                              SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
+                                                              SizedBox(width: Constant.SIZE_05,),
+                                                               Text("Capture" ,style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
+                                                             ],
+                                                           ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                Expanded(
-                                  child: SizedBox(
-                                    height: Constant.CONTAINER_SIZE_200,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric( vertical:  18.0 ,horizontal: 5),
-                                      child: DottedBorder(
-                                        borderType: BorderType.RRect,
-                                        radius: Radius.circular(
-                                            Constant.CONTAINER_SIZE_10),
-                                        dashPattern: [
-                                          Constant.CONTAINER_SIZE_10,
-                                          Constant.CONTAINER_SIZE_15
-                                        ],
-                                        strokeCap: StrokeCap.round,
-                                        color: Constant.BLACK_PRIMARY,
-                                        child: Container(
-                                          height: Constant.CONTAINER_SIZE_330,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_12),
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8.0 , vertical: 5) ,
-                                                child: Text(
-                                                  "Capture Receipt Photo",
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                          context,
-                                                          Constant.BLACK_PRIMARY,
-                                                          Constant
-                                                              .FONT_WEIGHT_500,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ),
-                                              // SizedBox(
-                                              //     height: Constant
-                                              //         .CONTAINER_SIZE_16),
-                                              Padding(
-                                         
-                                                          padding:
-                                                    const EdgeInsets.only( top:  8.0 ,left: 8,right: 8),
-                                                child: SizedBox(
-                                                  width: Constant
-                                                      .CONTAINER_SIZE_230,
-                                                  child: OutlinedButton(
-                                                    onPressed: () {},
-                                                    style: OutlinedButton
-                                                        .styleFrom(
-                                                      side: BorderSide(
-                                                          color: Constant
-                                                              .GREEN_PRIMARY),
-                                                      shape: RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius
-                                                              .circular(Constant
-                                                                  .CONTAINER_SIZE_12)),
-                                                    ),
-                                                    child:
-                                                         Row(
-                                                           children: [
-                                                                  SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-                                                            // SizedBox(width: Constant.CONTAINER_SIZE_10,),
-                                                             Text("Capture",style:AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
-                                                           ],
-                                                         ),
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: Constant.CONTAINER_SIZE_200,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric( vertical:  18.0 ,horizontal: 5),
+                                        child: DottedBorder(
+                                          borderType: BorderType.RRect,
+                                          radius: Radius.circular(
+                                              Constant.CONTAINER_SIZE_20),
+                                          dashPattern: [
+                                            Constant.CONTAINER_SIZE_10,
+                                            Constant.CONTAINER_SIZE_15
+                                          ],
+                                          strokeCap: StrokeCap.round,
+                                          color: Constant.BLACK_PRIMARY,
+                                          child: Container(
+                                            height: Constant.CONTAINER_SIZE_330,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(
+                                                  Constant.CONTAINER_SIZE_12),
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8.0 ,) ,
+                                                  child: Text(
+                                                    "Capture Receipt",
+                                                    style:
+                                                        AppStyles.customTextStyle(
+                                                            context,
+                                                            Constant.BLACK_PRIMARY,
+                                                            Constant
+                                                                .FONT_WEIGHT_500,
+                                                            Constant
+                                                                .CONTAINER_SIZE_14),
+                                                    textAlign: TextAlign.center,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8.0 , vertical: 5) ,
+                                                  child: Text(
+                                                    "Photo",
+                                                    style:
+                                                        AppStyles.customTextStyle(
+                                                            context,
+                                                            Constant.BLACK_PRIMARY,
+                                                            Constant
+                                                                .FONT_WEIGHT_500,
+                                                            Constant
+                                                                .CONTAINER_SIZE_14),
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ),
+                                                // SizedBox(
+                                                //     height: Constant
+                                                //         .CONTAINER_SIZE_16),
+                                                Padding(
+                                           
+                                                            padding:
+                                                      const EdgeInsets.only( top:  8.0 ,left: 8,right: 8),
+                                                  child: SizedBox(
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_230,
+                                                    child: OutlinedButton(
+                                                      onPressed: () {},
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        side: BorderSide(
+                                                            color: Constant
+                                                                .GREEN_PRIMARY),
+                                                        shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius
+                                                                .circular(Constant
+                                                                    .CONTAINER_SIZE_12)),
+                                                      ),
+                                                      child:
+                                                           Row(
+                                                             children: [
+                                                                    SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
+                                                              SizedBox(width: Constant.SIZE_05,),
+                                                               Text("Capture",style:AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
+                                                             ],
+                                                           ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ]),
+                                ]),
+                              ),
                             ],
                           ),
                         ),
@@ -593,7 +634,7 @@ class ApprovedRequestDetailsState
                                                       ),
                                                       TextField(
                                                         controller:
-                                                            _driverFullName,
+                                                            Requested_Quantity,
                                                         inputFormatters: [
                                                           FilteringTextInputFormatter
                                                               .deny(StringsUtil
@@ -685,7 +726,7 @@ class ApprovedRequestDetailsState
                                                           alignment: Alignment
                                                               .centerLeft,
                                                           child: Text(
-                                                            "Approved Quantitys",
+                                                            "Approved Quantity",
                                                             style: AppStyles.customTextStyle(
                                                                 context,
                                                                 Constant
@@ -700,7 +741,7 @@ class ApprovedRequestDetailsState
                                                       ),
                                                       TextField(
                                                         controller:
-                                                            _driverFullName,
+                                                            Approved_Quantity,
                                                         inputFormatters: [
                                                           FilteringTextInputFormatter
                                                               .deny(StringsUtil
@@ -814,7 +855,7 @@ class ApprovedRequestDetailsState
                                                       ),
                                                       TextField(
                                                         controller:
-                                                            _driverFullName,
+                                                            Given_Quantity,
                                                         inputFormatters: [
                                                           FilteringTextInputFormatter
                                                               .deny(StringsUtil
@@ -936,7 +977,7 @@ class ApprovedRequestDetailsState
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: TextField(
-                                  controller: _driverFullName,
+                                  controller: _remark,
                                   maxLines: Constant.MAX_LINE_3,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.deny(
@@ -946,10 +987,10 @@ class ApprovedRequestDetailsState
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
-                                    hintText: "Enter Driver Name",
+                                    hintText: "Enter Text",
                                     hintStyle: AppStyles.placeholder(context),
                                     filled: true,
-                                    fillColor: Constant.WHITE_SECONDARY,
+                                    fillColor: Constant.WHITE_PRIMARY,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
                                       borderSide: const BorderSide(
@@ -1028,10 +1069,10 @@ class ApprovedRequestDetailsState
               ),
               ElevatedButton(
                 onPressed: () {
-                  Utils.showCustomDialogueBox(context: context, title: "Confirm Submission", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: (){
+                  Utils.showCustomDialogueBox(context: context, title: "Confirm Submission?", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: (){
                     Utils.printLog("Yes pressed");
                    Utils. showSuccessDialogueBox(context: context ,title: ImageAndSvgUtils.SUCESS ,message:"Non-fuel has been successfully delivered to the customer" );
-                     NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
+                    //  NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
                   });
                 },
                 style: ElevatedButton.styleFrom(

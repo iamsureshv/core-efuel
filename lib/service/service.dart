@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_customer_list_model.dart';
@@ -68,6 +69,28 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
+
+Future<List<ApprovedRequestListModel>> getApprovedrequestlistServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<ApprovedRequestListModel> responseData = decodedData
+          .map((item) => ApprovedRequestListModel.fromJson(item))
+          .toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
   Future<List<CreditApprovalListModel>> getCreditApprovalDataServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();

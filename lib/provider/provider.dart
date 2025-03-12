@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_customer_list_model.dart';
@@ -113,6 +114,12 @@ final getCreditCustomerListProvider =
     FutureProvider.family<List<CreditApprovalListModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
+    if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<CreditApprovalListModel>(
+            'credit_customer_list.json',
+            'credit_customer_list',
+            (json) => CreditApprovalListModel.fromJson(json));
+      } else
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
@@ -138,17 +145,40 @@ final getCreditCustomerListProvider =
       String url = '${NetworkUrl.BASE_URL}efuel/search=$serachWord';
       Utils.printLog(" url ::::::::::::: $url");
       // var responseData;
-      if (NetworkUrl.STUB_DATA) {
-        return Utils.loadJsonData<CreditApprovalListModel>(
-            'credit_customer_list.json',
-            'credit_customer_list',
-            (json) => CreditApprovalListModel.fromJson(json));
-      } else {
+    
+      //else {
         return await loginService.getCreditListServices(url);
-      }
+      // }
     } catch (e) {
       Utils.printLog('Error in Shift List: $e');
       throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getApproved_request_list_Provider =
+    FutureProvider.family<List<ApprovedRequestListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/approved';
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<ApprovedRequestListModel>(
+            'stubdata.json',
+            'Approved_request_list',
+            (json) => ApprovedRequestListModel.fromJson(json));
+      } else {
+        return await loginService.getApprovedrequestlistServices(url);
+      }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);

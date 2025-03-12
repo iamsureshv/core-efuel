@@ -1,6 +1,7 @@
 // import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_fuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_fuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_nonfuel.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -17,51 +18,10 @@ class ApprovedRequestList extends ConsumerStatefulWidget {
 }
 
 class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
-  final List<Map<String, dynamic>> monthWiseRequests = [
-    {
-      "month": "October-2024",
-      "requests": [
-        {
-          "name": "Kiran Kumar",
-          "role": "Manager Name",
-          "date": "2024/10/10",
-          "category": "Fuel"
-        },
-         {
-          "name": "Kiran Kumar",
-          "role": "Manager Name",
-          "date": "2024/10/10",
-          "category": "Non-fuel"
-        },
-        {
-          "name": "Shreedhar",
-          "role": "Admin Name",
-          "date": "2024/10/15",
-          "category": "Fuel"
-        }
-      ]
-    },
-    {
-      "month": "November-2024",
-      "requests": [
-        {
-          "name": "Arun Sharma",
-          "role": "Manager Name",
-          "date": "2024/11/05",
-          "category": "Non-fuel"
-        },
-        {
-          "name": "Pooja Patel",
-          "role": "Manager Name",
-          "date": "2024/11/12",
-          "category": "Fuel"
-        }
-      ]
-    }
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final selectedDataAsync = ref.watch(getApproved_request_list_Provider(""));
+
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
@@ -76,37 +36,43 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Padding(
-          padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-          child: ListView.builder(
-            itemCount: monthWiseRequests.length,
-            itemBuilder: (context, monthIndex) {
-              final monthData = monthWiseRequests[monthIndex];
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Month Header
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    color: Constant.GREEN_SECONDARY,
-                    child: Text(
-                      monthData["month"],
-                      style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_18),
-                    ),
-                  ),
-                  // Display Requests for the Month
-                  ...monthData["requests"].map<Widget>((request) {
-                    return RequestCard(
-                      name: request["name"],
-                      role: request["role"],
-                      date: request["date"],
-                      category: request["category"],
-                    );
-                  }).toList(),
-                  SizedBox(height: Constant.SIZE_08,)
-                ],
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+          child: selectedDataAsync.when(
+            data: (data) {
+              return ListView.builder(
+                itemCount: data.length,
+                itemBuilder: (context, monthIndex) {
+                  final monthData = data[monthIndex]; // ApprovedRequestListModel
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Month Header
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        color: Constant.GREEN_SECONDARY,
+                        child: Text(
+                          monthData.month ?? "Unknown Month", // Display the month name
+                          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_18),
+                        ),
+                      ),
+                      // Display Requests for the Month
+                      ...monthData.approvedRequests?.map<Widget>((request) {
+                        return RequestCard(
+                          name: request.customerName ?? "Unknown Customer", // Name from ApprovedRequests model
+                          role: request.approvedBy ?? "Unknown", // Approved By (role) from the model
+                          date: request.approvedDate ?? "Unknown Date", // Approved Date from the model
+                          category: request.creditRequestType == "NON_FUEL" ? "Non-fuel" : "Fuel", // Category based on creditRequestType
+                        );
+                      }).toList() ?? [],
+                      SizedBox(height: Constant.SIZE_08),
+                    ],
+                  );
+                },
               );
             },
+            loading: () => Center(child: CircularProgressIndicator()),
+            error: (error, stackTrace) => Center(child: Text("Error loading data")),
           ),
         ),
       ),

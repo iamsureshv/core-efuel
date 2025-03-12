@@ -41,6 +41,7 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
   TextEditingController _requestedLitres = TextEditingController();
   TextEditingController _approvedLitres = TextEditingController();
   TextEditingController _givenLitres = TextEditingController();
+  TextEditingController _remark = TextEditingController();
     Map<String, List<String>> vehicleImages = {};
 
 //     Future<void> pickImageForVehicle(String vehicleNumber, int imageIndex) async {
@@ -190,17 +191,17 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
 }
 
 
-  Widget _buildCaptureBox(String title , String vehicleNumber , int index) {
+  Widget _buildCaptureBox(String title , String subtitle , String vehicleNumber , int index) {
     return Column(
       children: [
        SizedBox(
-                                    height: Constant.CONTAINER_SIZE_200,
+                                    height: Constant.CONTAINER_SIZE_150,
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric( horizontal:   4.0 ,vertical: 10.0),
+                                      padding: const EdgeInsets.symmetric( horizontal:   10.0 ,vertical: 10.0),
                                       child: DottedBorder(
                                         borderType: BorderType.RRect,
                                         radius: Radius.circular(
-                                            Constant.CONTAINER_SIZE_10),
+                                            Constant.CONTAINER_SIZE_20),
                                         dashPattern: [
                                           Constant.CONTAINER_SIZE_10,
                                           Constant.CONTAINER_SIZE_15
@@ -220,23 +221,39 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                                             children: [
                                               Padding(
                                                padding: const EdgeInsets.symmetric(horizontal: 4.0 , vertical: 5) ,
-                                                child: Text(
-                                                  title,
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                          context,
-                                                          Constant.BLACK_PRIMARY,
-                                                          Constant
-                                                              .FONT_WEIGHT_500,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14),
-                                                  textAlign: TextAlign.center,
+                                                child: Column(
+                                                  children: [
+                                                    Text(
+                                                      title,
+                                                      style:
+                                                          AppStyles.customTextStyle(
+                                                              context,
+                                                              Constant.BLACK_PRIMARY,
+                                                              Constant
+                                                                  .FONT_WEIGHT_500,
+                                                              Constant
+                                                                  .CONTAINER_SIZE_14),
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                    Text(
+                                                      subtitle,
+                                                      style:
+                                                          AppStyles.customTextStyle(
+                                                              context,
+                                                              Constant.BLACK_PRIMARY,
+                                                              Constant
+                                                                  .FONT_WEIGHT_500,
+                                                              Constant
+                                                                  .CONTAINER_SIZE_14),
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                           
                                               Padding(
                                                 padding:
-                                                  const EdgeInsets.only( top:  8.0 ,left: 8,right: 8),
+                                                  const EdgeInsets.only( top:  8.0 ,left: 10,right: 10),
                                                 child: SizedBox(
                                                   // width: Constant
                                                   //     .CONTAINER_SIZE_230,
@@ -412,17 +429,17 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                                                 children: [
                                                   Expanded(child: _buildTextField(context , _approvedLitres ,  "Approved Litres",)),
                                                   SizedBox(width: 8),
-                                                  Expanded(child: _buildTextField(context ,_givenLitres ,  "Given Litres",isInput: true)),
+                                                  Expanded(child: _buildTextField(context ,_givenLitres ,  "Given Litres",)),
                                                 ],
                                               ),
                                               Row(
                                                 children: [
                                                    Expanded(
-                              child: _buildCaptureBox("Capture Driver Photo" ,request['vehicleNumber'],0),
+                              child: _buildCaptureBox("Capture Driver " , "Photo",request['vehicleNumber'],0),
                             ),
                                           
                                                    Expanded(
-                              child: _buildCaptureBox("Capture Receipt Photo",request['vehicleNumber'],1),
+                              child: _buildCaptureBox("Capture Receipt" ,"Photo",request['vehicleNumber'],1),
                             ),
                                                 ],
                                               ),
@@ -457,7 +474,7 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: TextField(
-                                  controller: _driverFullName,
+                                  controller: _remark,
                                   maxLines: Constant.MAX_LINE_3,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.deny(
@@ -471,7 +488,7 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                                     hintText: "Enter Text",
                                     hintStyle: AppStyles.placeholder(context),
                                     filled: true,
-                                    fillColor: Constant.WHITE_SECONDARY,
+                                     fillColor: Constant.WHITE_PRIMARY,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
                                       borderSide: const BorderSide(
@@ -547,7 +564,7 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                 ),
               ),
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async{
        
 
                 // // Validate text fields and images for all vehicles
@@ -572,11 +589,12 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<ApprovedRequestFuelD
                 
                 //       Utils.showToast("Confirm Submission, Do you want to submit this data?");
                 // }
-                  Utils.showCustomDialogueBox(context: context, title: "Confirm Submission", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: () {
+                await  Utils.showCustomDialogueBox(context: context, title: "Confirm Submission?", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: () {
                     Utils.printLog("Yes pressed");
                     Utils.showSuccessDialogueBox(context: context, title: ImageAndSvgUtils.SUCESS , message:"The fuel has been successfully dispensed on credit");
-                    NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
+                
                   });
+                      // NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xff06883E),
