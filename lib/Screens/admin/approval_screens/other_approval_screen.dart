@@ -72,25 +72,7 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
         return true;
       },
       child: Scaffold(
-        // appBar: AppBar(
-        //   surfaceTintColor: Constant.transparent,
-        //   backgroundColor: Constant.WHITE_SECONDARY,
-        //   title: Text(
-        //     "Approval",
-        //     style: AppStyles.customTextStyle(
-        //       context,
-        //       Constant.BLACK_PRIMARY,
-        //       FontWeight.w600,
-        //       Constant.CONTAINER_SIZE_20,
-        //     ),
-        //   ),
-        //   leading: IconButton(
-        //     icon: const Icon(Icons.arrow_back_ios),
-        //     onPressed: () {
-        //       Navigator.pop(context);
-        //     },
-        //   ),
-        // ),
+       
         body: Container(
           color: Constant.WHITE_SECONDARY,
           child: Padding(
@@ -124,55 +106,8 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
     );
   }
 
-  Widget _buildTabButtons() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _buildTabButton(StringsUtil.OTHER_TAB, 0),
-          SizedBox(width: Constant.SIZE_08),
-          _buildTabButton(StringsUtil.CREDIT_PAYMENT_TAB, 1),
-          // SizedBox(width: Constant.SIZE_08),
-          // _buildTabButton(StringsUtil.OTHER_TAB, 2),
-          // SizedBox(width: Constant.SIZE_08),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildTabButton(String title, int index) {
-    bool isSelected = selectedTabIndex == index;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedTabIndex = index;
-          currentPage = 1;
-          Utils.printLog("selectedTabIndex:: $selectedTabIndex");
-           if (index == 1) {
-        
-        }
-        });
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
-        decoration: BoxDecoration(
-          color: isSelected ? Constant.BLACK_PRIMARY : Colors.grey[300],
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-        ),
-        child: Text(
-          title,
-          style: AppStyles.customTextStyle(
-              context,
-              isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14),
-        ),
-      ),
-    );
-  }
+ 
 
   Widget _buildCustomerList(leave) {
     return GestureDetector(
@@ -261,7 +196,7 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     ),
                   ),
                   Text(
-                    "Credit: ${data["credit"]}",
+                    "${StringsUtil.CREDIT_TAB}: ${data["credit"]}",
                     style: AppStyles.customTextStyle(
                       context,
                       const Color(0xFF666666),
@@ -317,10 +252,10 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     ),
                   ),
                   Text(
-                    "Advance Salary: ${data["salary"]!}",
+                    "${StringsUtil.ADVANCE_SALARY_TAB}: ${data["salary"]!}",
                     style: AppStyles.customTextStyle(
                       context,
-                      const Color(0xFF666666),
+                      Constant.BLACK_SECONDARY,
                       FontWeight.w400,
                       Constant.CONTAINER_SIZE_14,
                     ),
@@ -331,7 +266,7 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                 data["status"]!,
                 style: AppStyles.customTextStyle(
                   context,
-                  data["status"] == "Approved" ? Colors.green : Colors.red,
+                  data["status"] == "Approved" ? Constant.GREEN_PRIMARY : Constant.red,
                   FontWeight.w500,
                   Constant.CONTAINER_SIZE_14,
                 ),
@@ -367,18 +302,18 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
         fillColor: Constant.WHITE_PRIMARY,
         // Default Border
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
           borderSide: const BorderSide(
-            color: Color(0xFF666666),
+            color: Constant.BLACK_SECONDARY,
             width: 0.3,
           ),
         ),
 
-        // Focused Border (When clicked)
+       
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
           borderSide: const BorderSide(
-            color: Color(0xFF007A4D), // Green Border when focused
+            color: Color(0xFF007A4D), 
             width: 1.5,
           ),
         ),
@@ -411,9 +346,9 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
   _buildfilterButton(value) {
     return GestureDetector(
       onTap: () {
-        if (value == "Pending/Approved") {
+        if (value == "${StringsUtil.PENDING}/${StringsUtil.APPROVED_TEXT}") {
           _showLeaveRequestBottomSheet();
-        } else if (value == "Stock") {
+        } else if (value == StringsUtil.STOCK_TEXT) {
         } else {}
         setState(() {
           Utils.printLog("selectedTabIndex:: $value");
@@ -434,12 +369,12 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   FontWeight.w400, Constant.CONTAINER_SIZE_14),
             ),
-            const SizedBox(
-              width: 10,
+             SizedBox(
+              width: Constant.CONTAINER_SIZE_10,
             ),
             SizedBox(
-              height: 20,
-              width: 20,
+              height: Constant.CONTAINER_SIZE_20,
+              width: Constant.CONTAINER_SIZE_20,
               child: SvgPicture.asset(
                 ImageAndSvgUtils.ARROW_DOWN_SVG,
               ),
@@ -453,10 +388,10 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
   void _showLeaveRequestBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Constant.transparent,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape:  RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
       ),
       builder: (BuildContext context) {
         return Padding(
@@ -467,10 +402,10 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
             clipBehavior: Clip.none,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
+                padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
                 decoration: const BoxDecoration(
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  color: Colors.white,
+                  color: Constant.WHITE_PRIMARY,
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -479,18 +414,18 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     children: [
                       Center(
                         child: Container(
-                          width: 50,
-                          height: 5,
+                          width: Constant.CONTAINER_SIZE_50,
+                          height: Constant.SIZE_05,
                           decoration: BoxDecoration(
-                            color: Colors.grey,
-                            borderRadius: BorderRadius.circular(10),
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                       SizedBox(height: Constant.CONTAINER_SIZE_20),
                       if (selectedLeaveType == null)
                         Text(
-                          "Credit Status",
+                          StringsUtil.CREDIT_STATUS,
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -498,20 +433,20 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                             Constant.CONTAINER_SIZE_20,
                           ),
                         ),
-                      const SizedBox(
-                        height: 5,
+                       SizedBox(
+                        height: Constant.SIZE_05,
                       ),
-                      _buildRadioOption("Pending/Approved"),
-                      _buildRadioOption("Reject"),
-                      const SizedBox(
-                        height: 15,
+                      _buildRadioOption("${StringsUtil.PENDING}/${StringsUtil.APPROVED_TEXT}"),
+                      _buildRadioOption(StringsUtil.REJECT),
+                       SizedBox(
+                        height: Constant.CONTAINER_SIZE_15,
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize: const Size(double.infinity, 50),
+                          minimumSize:  Size(double.infinity, Constant.CONTAINER_SIZE_50),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                           ),
                         ),
                         onPressed: selectedLeaveType == null
@@ -520,15 +455,14 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                                   msg: "Please select request day",
                                   toastLength: Toast.LENGTH_SHORT,
                                   gravity: ToastGravity.BOTTOM,
-                                  backgroundColor: Colors.red,
-                                  textColor: Colors.white,
+                                  backgroundColor: Constant.red,
+                                  textColor: Constant.WHITE_PRIMARY,
                                 );
                               }
                             : () async {
-                               
-                                Navigator.pop(context);
+                             NavUtil.onBackPressed(context);
                               },
-                        child: Text("Continue",
+                        child: Text(StringsUtil.CONTINUE_LABEL,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.WHITE_PRIMARY,
@@ -540,29 +474,29 @@ class _AdminApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                 ),
               ),
               Positioned(
-                top: -50,
-                right: 12,
+                top: -Constant.CONTAINER_SIZE_50,
+                right: Constant.CONTAINER_SIZE_12,
                 child: GestureDetector(
                   onTap: () {
                     setState(() {});
                     Navigator.pop(context);
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    padding:  EdgeInsets.all(Constant.SIZE_08),
+                    decoration:  BoxDecoration(
+                      color: Constant.WHITE_PRIMARY,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 5,
+                          color: Constant.BLACK_PRIMARY,
+                          blurRadius: Constant.SIZE_05,
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child:  Icon(
                       Icons.close,
-                      size: 24,
-                      color: Colors.black,
+                      size: Constant.CONTAINER_SIZE_24,
+                      color: Constant.BLACK_PRIMARY,
                     ),
                   ),
                 ),

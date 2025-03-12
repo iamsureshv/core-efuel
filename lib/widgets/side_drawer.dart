@@ -1,4 +1,5 @@
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -46,7 +47,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   Future<void> _getUserProfile() async {
-    final roles = await SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE);
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE);
     final name = await SharedPreferenceUtils.getStringValuesSF("USERNAME");
 
     if (mounted) {
@@ -58,10 +60,22 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   final List<DrawerOption> options = [
-    DrawerOption(label: "shift", svgPath: "assets/shift_man_icon.svg"),
-    DrawerOption(label: "Profile", svgPath: "assets/icons/profile.svg"),
-    DrawerOption(label: "Settings", svgPath: "assets/icons/settings.svg"),
-    DrawerOption(label: "Logout", svgPath: "assets/icons/logout.svg"),
+    DrawerOption(label: "shift", svgPath: "assets/On shift.svg"),
+    DrawerOption(label: "Daily Compliances", svgPath: "assets/Complioance.svg"),
+    DrawerOption(label: "Expense", svgPath: "assets/rupee.svg"),
+    DrawerOption(label: "CSO Report", svgPath: "assets/Report.svg"),
+    DrawerOption(label: "Audit Report", svgPath: "assets/Audit.svg"),
+    DrawerOption(label: "Profit & Loss", svgPath: "assets/profit_loss.svg"),
+    DrawerOption(label: "Competitor", svgPath: "assets/Competitor.svg"),
+    DrawerOption(label: "Announcement", svgPath: "assets/announcement.svg"),
+    DrawerOption(label: "Adavance Salary", svgPath: "assets/Advance Loan.svg"),
+    DrawerOption(label: "Certificate", svgPath: "assets/Certificate.svg"),
+    DrawerOption(label: "GST Report", svgPath: "assets/GST_Report.svg"),
+    DrawerOption(label: "Income Tax", svgPath: "assets/Income Tax.svg"),
+    DrawerOption(
+        label: "Dispensing Unit", svgPath: "assets/dispensing unit.svg"),
+    DrawerOption(label: "Fuel Price", svgPath: "assets/FuelPrice.svg"),
+    DrawerOption(label: "Dealer Margin", svgPath: "assets/Dealer Margin.svg"),
   ];
 
   @override
@@ -69,73 +83,117 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     double width = MediaQuery.of(context).size.width;
 
     return SizedBox(
-      width: width / 1.2,
+      width: width / 1.15,
       child: Drawer(
         child: Container(
-          padding: EdgeInsets.fromLTRB(Constant.SIZE_10, Constant.SIZE_03, Constant.SIZE_03, Constant.SIZE_03),
+          padding: EdgeInsets.fromLTRB(Constant.SIZE_00, Constant.SIZE_03,
+              Constant.SIZE_03, Constant.SIZE_03),
           color: Constant.WHITE_PRIMARY,
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    AvatarScreen(),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
-                    Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            userName.isNotEmpty ? userName : "Suresh Kumar",
-                            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_18),
-                          ),
+              Container(
+                color: Constant.GREEN_SECONDARY,
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      AvatarScreen(),
+                      SizedBox(width: Constant.CONTAINER_SIZE_10),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                userName.isNotEmpty ? userName : "Suresh Kumar",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_18),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Valid until: 10/10/2025",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14),
+                              ),
+                            ),
+                        
+                          ],
                         ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            "Valid until: 10/10/2025",
-                            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                                               Align( alignment: Alignment.centerRight,  child: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS)),
+                         SizedBox(width:Constant.CONTAINER_SIZE_22 ,)
+                    ],
+                  ),
                 ),
               ),
               // Use ListView.builder directly without wrapping it in Expanded
-              ListView.builder(
-                shrinkWrap: true, // Makes ListView take only the necessary space
-                itemCount: options.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    // leading: SvgPicture.asset(
-                    //   options[index].svgPath,
-                   
-                    // ),
-                    title: Column(
-                      children: [
-                        Row(
+              SizedBox(height: Constant.CONTAINER_SIZE_10,),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: ListView.builder(
+                    physics: AlwaysScrollableScrollPhysics(),
+                    shrinkWrap:
+                        true, // Makes ListView take only the necessary space
+                    itemCount: options.length,
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        // leading: SvgPicture.asset(
+                        //   options[index].svgPath,
+                          
+                        // ),
+                        title: Column(
                           children: [
-                            SvgPicture.asset(
-                      options[index].svgPath,
-                   
-                    ),
-                            Text(
-                              options[index].label,
-                              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SvgPicture.asset(
+                                  options[index].svgPath,
+                                ),
+                                SizedBox(width: Constant.CONTAINER_SIZE_16),
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      options[index].label,
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_16),
+                                    ),
+                                  ),
+                                ),
+                                Align(
+                                    alignment: Alignment.centerRight,
+                                    child: SvgPicture.asset(
+                                        ImageAndSvgUtils.ARROW_FORWARD_IOS)),
+                              ],
                             ),
+                            Divider()
                           ],
                         ),
-                        Divider()
-                      ],
-                    ),
-                    onTap: () {
-                      // Handle navigation or action on tap
+                        onTap: () {
+                          // Handle navigation or action on tap
+                        },
+                          
+                        // trailing:Padding(
+                        //   padding: const EdgeInsets.only( bottom: 20.0),
+                        //   child: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                        // )
+                      );
                     },
-                  );
-                },
+                  ),
+                ),
               ),
             ],
           ),

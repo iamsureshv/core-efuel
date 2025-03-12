@@ -176,6 +176,7 @@ class StringsUtil {
   static const PLEASE_FILL_MANDATORY_FIELDS = 'Please fill mandatory fields';
   static const RESEND_TEXT = 'Resend';
   static const PENDING = 'Pending';
+  static const REJECT = 'Reject';
   static const ENTER_NEW_NAME = 'Enter new name';
   static const CHECK_NETWORK = 'Check Network';
   static const CHANGE_PASSWORD = "Change Password";
@@ -229,22 +230,45 @@ class StringsUtil {
   static const ABSENT = 'Absent';
   static const RESET_PASSWORD = "Reset Password";
   static const SUBSCRIBE = "Subscribe";
+  static const EMPLOYEE_NAME="Employee Name";
+  static const EMPLOYEE_TYPE="Employee Type";
+  static const LEAVE_TYPE="Leave Type";
+  static const FROM="From";
+  static const TO="To";
+  static const PURPOSE_OF_LEAVE="Purpose of Leave";
 
   static const NO_CONNECTION_TEXT = "No Connection";
 
   static const CUSTOMER_LIST_TAB = "Customer List";
   static const CREDIT_STATUS_TAB = "Credit Status";
   static const ADVANCE_SALARY_TAB = "Advance Salary";
+  static const APPROVAL_TEXT = "Approval";
+  static const CONFIRM_REJECTION = "Confirm Rejection?";
+  static const CONFIRM_REJECTION_DES = "Are you sure want to reject the request? This action cannot be undone.";
+
+
+
+
+
 
 //Approval Tabs
   static const CREDIT_TAB = "Credit";
   static const CREDIT_PAYMENT_TAB = "Credit Payment";
+  static const CREDIT_STATUS = "Credit Status";
   static const SALES_CALCULATION_TAB = "Sales Calculation";
   static const EXPANSE_TAB = "Expanse";
   static const OTHER_TAB = "Other";
+  static const REMARKS_TEXT="Remarks";
+  static const ENTER_TEXT="Enter Text";
+  static const TOTAL_AMOUNT="Total Amount";
+  static const STOCK_TEXT="Stock";
+  static const VIEW_DETAILS="View Details";
+
+  
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT= "Approved Request" ;
+  static const APPROVED_TEXT= "Approved" ;
 
   //Role
   static const ROLE_ADMIN = 'ROLE_ADMIN';

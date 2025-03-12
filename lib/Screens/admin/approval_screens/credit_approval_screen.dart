@@ -5,7 +5,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/provider/provider.dart'; // Adjust according to your imports
+import 'package:efuelsoft/provider/provider.dart'; 
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -44,7 +44,7 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                     print("Item: ${item.customerName}, ${item.createdBy}, ${item.runtimeType}");
                     
                     return Padding(
-                      padding:  EdgeInsets.symmetric(horizontal:   12.0 ,vertical: 8),
+                      padding:  EdgeInsets.symmetric(horizontal:   Constant.CONTAINER_SIZE_12 ,vertical: Constant.SIZE_08),
                       child: Container(decoration: AppStyles.listCardContainerDecoration(context),
 
                         child: ListTile(
@@ -58,7 +58,7 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                             ],
                           ),
                          trailing: SizedBox(
-                          width: 100,
+                          width: Constant.CONTAINER_SIZE_100,
                            child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                              children: [

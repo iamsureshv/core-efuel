@@ -684,7 +684,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
         return false;
       },
       child: Scaffold(
-      appBar: CustomAppBar(title: "Approval" ,
+      appBar: CustomAppBar(title: StringsUtil.APPROVAL_TEXT ,
       backgroundColor: Constant.WHITE_SECONDARY,
            leading: IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
@@ -736,13 +736,13 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
         });
       },
       child: Padding(
-        padding:  EdgeInsets.symmetric( horizontal:  8.0),
+        padding:  EdgeInsets.symmetric( horizontal:  Constant.SIZE_08),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          padding:  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.black : Constant.WHITE_SECONDARY,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(width: 1, color: Constant.BLACK_PRIMARY)
+            color: isSelected ? Constant.BLACK_PRIMARY : Constant.WHITE_SECONDARY,
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            border: Border.all(width: Constant.SIZE_01, color: Constant.BLACK_PRIMARY)
           ),
           child: Text(
             title,
@@ -771,7 +771,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   // Content for "Leave Requests" tab
   Widget _buildLeaveRequestsContent() {
     return ListView.builder(
-      itemCount: 5, // You can replace this with your actual data
+      itemCount: Constant.MAX_LINE_5,
       itemBuilder: (context, index) {
         return ListTile(
           title: Text('Leave #${index + 1}'),
@@ -784,10 +784,10 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   // Content for "Credit Approvals" tab
   Widget _buildCreditApprovalsContent() {
     return ListView.builder(
-      itemCount: 5, // Replace with actual data for credit approvals
+      itemCount: Constant.MAX_LINE_5, 
       itemBuilder: (context, index) {
         return ListTile(
-          title: Text('Credit  #${index + 1}'),
+          title: Text('${StringsUtil.CREDIT_TAB}  #${index + 1}'),
           subtitle: Text('Details of credit approval #${index + 1}'),
         );
       },
@@ -797,7 +797,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   // Content for "Advance Salary" tab
   Widget _buildAdvanceSalaryContent() {
     return ListView.builder(
-      itemCount: 5, // Replace with actual data for advance salary
+      itemCount: Constant.MAX_LINE_5, 
       itemBuilder: (context, index) {
         return ListTile(
           title: Text('Advance Salary Request #${index + 1}'),

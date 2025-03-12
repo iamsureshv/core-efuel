@@ -44,10 +44,10 @@ class _ViewPendingApprovalBottomSheetState
         clipBehavior: Clip.none,
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              color: Colors.white,
+            padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+            decoration:  BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+              color: Constant.WHITE_PRIMARY,
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -56,15 +56,15 @@ class _ViewPendingApprovalBottomSheetState
                 children: [
                   Center(
                     child: Container(
-                      width: 50,
-                      height: 5,
+                      width: Constant.CONTAINER_SIZE_50,
+                      height: Constant.SIZE_05,
                       decoration: BoxDecoration(
-                        color: Colors.grey,
-                        borderRadius: BorderRadius.circular(10),
+                        color: Constant.BLACK_SECONDARY,
+                        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                   SizedBox(height: Constant.CONTAINER_SIZE_20),
                   Text(
                     "Leave Request",
                     style: AppStyles.customTextStyle(
@@ -74,18 +74,18 @@ class _ViewPendingApprovalBottomSheetState
                       Constant.CONTAINER_SIZE_20,
                     ),
                   ),
-                  const SizedBox(
-                    height: 5,
+                   SizedBox(
+                    height: Constant.SIZE_05,
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Employee Name",
+                      Text(StringsUtil.EMPLOYEE_NAME,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              Constant.BLACK_SECONDARY, FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.employeeName ?? "",
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -95,12 +95,12 @@ class _ViewPendingApprovalBottomSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Employee Type",
+                      Text(StringsUtil.EMPLOYEE_TYPE,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.role ?? "",
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -110,12 +110,12 @@ class _ViewPendingApprovalBottomSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Leave Type",
+                      Text(StringsUtil.LEAVE_TYPE,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.type,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -125,12 +125,12 @@ class _ViewPendingApprovalBottomSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("From",
+                      Text(StringsUtil.FROM,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.startTime ?? "",
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -140,12 +140,12 @@ class _ViewPendingApprovalBottomSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("To",
+                      Text(StringsUtil.TO,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.endTime ?? "",
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -155,20 +155,17 @@ class _ViewPendingApprovalBottomSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Purpose of Leave",
+                      Text(StringsUtil.PURPOSE_OF_LEAVE,
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
+                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.purpose ?? "",
                           style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
-                  // const Divider(
-                  //   color: Color(0xFFC6C6C6),
-                  //   thickness: 0.5,
-                  // ),
-                  const SizedBox(
-                    height: 15,
+                
+                   SizedBox(
+                    height: Constant.CONTAINER_SIZE_15,
                   ),
                   Row(
                     children: [
@@ -182,20 +179,20 @@ class _ViewPendingApprovalBottomSheetState
                           },
                           style: AppStyles.errorOutlineButtonStyle(),
                           child: Text(
-                            'Reject',
+                            StringsUtil.REJECT,
                             style: AppStyles.customTextStyle(
                                 context, Constant.red, FontWeight.w500, 16),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                       SizedBox(width: Constant.CONTAINER_SIZE_10),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Constant.GREEN_PRIMARY,
-                            minimumSize: const Size(double.infinity, 50),
+                            minimumSize:  Size(double.infinity, Constant.CONTAINER_SIZE_50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                             ),
                           ),
                           onPressed: () async {
@@ -229,11 +226,9 @@ class _ViewPendingApprovalBottomSheetState
                                   });
                                   Utils.showToasts(responseData.message!,
                                       context, ToastGravity.CENTER);
-                                  // Utils.showToast(responseData.message!);
                                   ref.invalidate(getApprovalListProvider);
                                   ref.invalidate(getShiftLitProvider);
 
-                                  // ignore: use_build_context_synchronously
                                   NavUtil.onBackPressed(context);
 
                                   Utils.printLog(
@@ -269,29 +264,29 @@ class _ViewPendingApprovalBottomSheetState
           if (_isLoading)
             SizedBox(height: 350, child: Center(child: ColorLoader3())),
           Positioned(
-            top: -50,
-            right: 12,
+            top: -Constant.CONTAINER_SIZE_50,
+            right: Constant.CONTAINER_SIZE_12,
             child: GestureDetector(
               onTap: () {
                 setState(() {});
                 Navigator.pop(context);
               },
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                padding:  EdgeInsets.all(Constant.SIZE_08),
+                decoration:  BoxDecoration(
+                  color: Constant.WHITE_PRIMARY,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 5,
+                      color: Constant.BLACK_PRIMARY,
+                      blurRadius: Constant.SIZE_05,
                     ),
                   ],
                 ),
-                child: const Icon(
+                child:  Icon(
                   Icons.close,
-                  size: 24,
-                  color: Colors.black,
+                  size: Constant.CONTAINER_SIZE_24,
+                  color: Constant.BLACK_PRIMARY,
                 ),
               ),
             ),
@@ -305,8 +300,8 @@ class _ViewPendingApprovalBottomSheetState
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape:  RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_16)),
       ),
       builder: (context) {
         return RejectedPendingApprovalBottomSheet(id: id);

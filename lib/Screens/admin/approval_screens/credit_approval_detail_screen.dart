@@ -284,8 +284,8 @@ class ApprovedRequestFuelDetailsState extends ConsumerState<CreditApprovalDetail
     String params = jsonEncode({
   'startDate': '2025-03-01',
   'endDate': '2025-03-07',
-  'creditId': '12345',  // Ensure creditId is valid
-  'creditType': 'Fuel'  // Ensure creditType is valid
+  'creditId': '12345', 
+  'creditType': 'Fuel'  
 });
 
 final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
@@ -293,7 +293,8 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
     final height = MediaQuery.of(context).size.height;
     Utils.printLog(" params :: $params");
       // final getCreditDetails = ref.watch(getCreditDetailsProvider(params));
-      Utils.printLog("getCreditDetails ::$creditDetailsAsync");
+      // Utils.printLog("getCreditDetails ::$creditDetailsAsync");
+      
     return Scaffold(
       appBar: CustomAppBar(
         title: StringsUtil.APPROVED_REQUEST_TEXT,
@@ -319,10 +320,9 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
             children: [
              Row(
   children: [
-    // Left-aligned text (name, role, date)
     Expanded(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,  // Align everything to the left
+        crossAxisAlignment: CrossAxisAlignment.start,  
         children: [
           Align(
             alignment: Alignment.centerLeft,
@@ -364,10 +364,9 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
       ),
     ),
     
-    // Right-aligned "View Details" button
     TextButton(
       onPressed: () {},
-      child: Text("View Details"  ,style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
+      child: Text(StringsUtil.VIEW_DETAILS  ,style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),),
     ),
   ],
 ),
@@ -394,104 +393,105 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                                   color: Constant.WHITE_PRIMARY,
                                   child: Theme(
                                      data: Theme.of(context)
-                                  .copyWith(dividerColor: Colors.transparent),
-                                    child: ExpansionTile(
-                                            key: Key(request['vehicleNumber']),
-                                            initiallyExpanded:
-                                      selectedVehicle == request['vehicleNumber'],
-                                  onExpansionChanged: (isExpanded) {
-                                    setState(() {
-                                      selectedVehicle =
-                                          isExpanded ? request['vehicleNumber'] : null;
-                                    });
-                                  },
-                                      title: Text("${index + 1}. ${request['vehicleNumber']}", style: TextStyle(fontWeight: FontWeight.bold)),
-                                      children: [
-                                        Text("Fuel Type :"),
-                                        Text("Fill Type :"),
-                                        Text("Request Litres :"),
-                                        Text("Amount :"),
-                                        TextField(
-                                                        controller:
-                                                            _driverFullName,
-                                                        inputFormatters: [
-                                                          FilteringTextInputFormatter
-                                                              .deny(StringsUtil
-                                                                  .EMOJI_DENY_REGEX)
-                                                        ],
-                                                        keyboardType:
-                                                            TextInputType
-                                                                .visiblePassword,
-                                                        decoration:
-                                                            InputDecoration(
-                                                          contentPadding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 10,
-                                                                  horizontal: 10),
-                                                          hintText:
-                                                              "Enter Given Quantity",
-                                                          hintStyle: AppStyles
-                                                              .placeholder(
-                                                                  context),
-                                                          filled: true,
-                                                          fillColor: Constant
-                                                              .WHITE_SECONDARY,
-                                                          border:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.3,
+                                  .copyWith(dividerColor: Constant.transparent),
+                                    child: Padding(
+                                      padding:  EdgeInsets.all(Constant.SIZE_08),
+                                      child: ExpansionTile(
+                                              key: Key(request['vehicleNumber']),
+                                              initiallyExpanded:
+                                        selectedVehicle == request['vehicleNumber'],
+                                                                        onExpansionChanged: (isExpanded) {
+                                      setState(() {
+                                        selectedVehicle =
+                                            isExpanded ? request['vehicleNumber'] : null;
+                                      });
+                                                                        },
+                                        title: Text("${index + 1}. ${request['vehicleNumber']}", style: TextStyle(fontWeight: FontWeight.bold)),
+                                        children: [
+                                          Align( alignment: Alignment.centerLeft,  child: Text("Fuel Type :")),
+                                          SizedBox(height: Constant.SIZE_05,),
+                                          Align(alignment: Alignment.centerLeft, child: Text("Fill Type :"  ,style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),)),  SizedBox(height: Constant.SIZE_05,),
+                                          Align( alignment: Alignment.centerLeft, child: Text("Request Litres :",style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),)),  SizedBox(height: Constant.SIZE_05,),
+                                          Align( alignment: Alignment.centerLeft,  child: Text("Amount :",style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),)),  SizedBox(height: Constant.SIZE_05,),
+                                          TextField(
+                                                          controller:
+                                                              _driverFullName,
+                                                          inputFormatters: [
+                                                            FilteringTextInputFormatter
+                                                                .deny(StringsUtil
+                                                                    .EMOJI_DENY_REGEX)
+                                                          ],
+                                                          keyboardType:
+                                                              TextInputType
+                                                                  .visiblePassword,
+                                                          decoration:
+                                                              InputDecoration(
+                                                            contentPadding:
+                                                                 EdgeInsets
+                                                                    .symmetric(
+                                                                    vertical: Constant.CONTAINER_SIZE_10,
+                                                                    horizontal: Constant.CONTAINER_SIZE_10),
+                                                            hintText:
+                                                                "Enter Given Quantity",
+                                                            hintStyle: AppStyles
+                                                                .placeholder(
+                                                                    context),
+                                                            filled: true,
+                                                            fillColor: Constant
+                                                                .WHITE_SECONDARY,
+                                                            border:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(Constant.CONTAINER_SIZE_10),
+                                                              borderSide:
+                                                                   BorderSide(
+                                                                color:Constant.BLACK_SECONDARY ,
+                                                                width: 0.3,
+                                                              ),
                                                             ),
-                                                          ),
-                                
-                                                          // Focused Border (When clicked)
-                                                          focusedBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF007A4D),
-                                                              width: 1.5,
+                                                                      
+                                                            // Focused Border (When clicked)
+                                                            focusedBorder:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(Constant.CONTAINER_SIZE_10),
+                                                              borderSide:
+                                                                  const BorderSide(
+                                                                color: Constant.GREEN_PRIMARY,
+                                                                width: 1.5,
+                                                              ),
                                                             ),
-                                                          ),
-                                
-                                                          enabledBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.2,
+                                                                      
+                                                            enabledBorder:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(Constant.CONTAINER_SIZE_10),
+                                                              borderSide:
+                                                                   BorderSide(
+                                                                color:Constant.BLACK_SECONDARY ,
+                                                                width: 0.2,
+                                                              ),
                                                             ),
-                                                          ),
-                                
-                                                          // Error Border
-                                                          errorBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Colors.red,
-                                                              width: 1.5,
+                                                                      
+                                                            // Error Border
+                                                            errorBorder:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(Constant.CONTAINER_SIZE_10),
+                                                              borderSide:
+                                                                   BorderSide(
+                                                                color: Constant.red,
+                                                                width: 1.5,
+                                                              ),
                                                             ),
                                                           ),
                                                         ),
-                                                      ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 );
@@ -505,9 +505,9 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
+                                  padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_12),
                                   child: Text(
-                                    "Remarks",
+                                   StringsUtil.REMARKS_TEXT,
                                     style: AppStyles.customTextStyle(
                                         context,
                                         Constant.BLACK_PRIMARY,
@@ -517,7 +517,7 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.all(8.0),
+                                padding:  EdgeInsets.all(Constant.SIZE_08),
                                 child: TextField(
                                   controller: _driverFullName,
                                   maxLines: Constant.MAX_LINE_3,
@@ -528,42 +528,40 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                                   keyboardType: TextInputType.visiblePassword,
                                   maxLength:500,
                                   decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    hintText: "Enter Text",
+                                    contentPadding:  EdgeInsets.symmetric(
+                                        vertical: Constant.CONTAINER_SIZE_10, horizontal: Constant.CONTAINER_SIZE_10),
+                                    hintText: StringsUtil.ENTER_TEXT,
                                     hintStyle: AppStyles.placeholder(context),
                                     filled: true,
-                                    fillColor: Constant.WHITE_SECONDARY,
+                                    fillColor: Constant.WHITE_PRIMARY,
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                                       borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
+                                        color: Constant.BLACK_SECONDARY,
                                         width: 0.3,
                                       ),
                                     ),
 
-                                    // Focused Border (When clicked)
                                     focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF007A4D),
+                                      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                                      borderSide:  BorderSide(
+                                        color: Constant.GREEN_PRIMARY,
                                         width: 1.5,
                                       ),
                                     ),
 
                                     enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                                       borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
+                                        color: Constant.BLACK_SECONDARY,
                                         width: 0.2,
                                       ),
                                     ),
 
-                                    // Error Border
                                     errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                                       borderSide: const BorderSide(
-                                        color: Colors.red,
+                                        color: Constant.red,
                                         width: 1.5,
                                       ),
                                     ),
@@ -599,7 +597,7 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
               Expanded(
                 child: Consumer(
                   builder: (context, ref, child) {
-                    return Text('Total Amount:₹',
+                    return Text('${StringsUtil.TOTAL_AMOUNT}:₹',
                         style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -612,9 +610,7 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                 onPressed: () {
        
 
-                // Validate text fields and images for all vehicles
                 vehicleData.forEach((vehicleNumber, data) {
-                  // Check if any text field or image is empty
                   if (data['driverFullName'].isEmpty ||
                       data['fuelType'].isEmpty ||
                       data['fillType'].isEmpty ||
@@ -640,7 +636,7 @@ final creditDetailsAsync = ref.watch(getCreditDetailsProvider(params));
                   // });
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff06883E),
+                  backgroundColor: Constant.GREEN_PRIMARY,
                   foregroundColor: Constant.WHITE_PRIMARY,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),

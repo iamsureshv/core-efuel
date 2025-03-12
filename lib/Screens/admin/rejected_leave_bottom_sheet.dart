@@ -43,10 +43,10 @@ class _RejectedPendingApprovalBottomSheetState
         clipBehavior: Clip.none,
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              color: Colors.white,
+            padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+            decoration:  BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+              color: Constant.WHITE_PRIMARY,
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -57,7 +57,7 @@ class _RejectedPendingApprovalBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "Confirm Rejection?",
+                        StringsUtil.CONFIRM_REJECTION,
                         style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
@@ -67,20 +67,19 @@ class _RejectedPendingApprovalBottomSheetState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                   SizedBox(height: Constant.SIZE_08),
                   Text(
-                    "Are you sure want to reject the request? This action cannot be undone.",
+                    StringsUtil.CONFIRM_REJECTION_DES,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
                       FontWeight.w400,
                       Constant.CONTAINER_SIZE_16,
                     ),
-                    // style: TextStyle(fontSize: 14, color: Colors.black54),
                   ),
-                  const SizedBox(height: 16),
+                   SizedBox(height: Constant.CONTAINER_SIZE_16),
                   Text(
-                    "Remarks",
+                   StringsUtil.REMARKS_TEXT,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -88,18 +87,18 @@ class _RejectedPendingApprovalBottomSheetState
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                   SizedBox(height: Constant.SIZE_08),
                   TextField(
                     controller: _remarksController,
-                    maxLines: 3,
+                    maxLines: Constant.MAX_LINE_3,
                     maxLength: 200,
                     decoration: InputDecoration(
-                      hintText: "Enter Text",
+                      hintText: StringsUtil.ENTER_TEXT,
                       hintStyle: AppStyles.placeholder(context),
                       border: const OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                   SizedBox(height: Constant.CONTAINER_SIZE_16),
                   Row(
                     children: [
                       Expanded(
@@ -109,20 +108,20 @@ class _RejectedPendingApprovalBottomSheetState
                           },
                           style: AppStyles.outlineButtonStyle(),
                           child: Text(
-                            'Cancel',
+                            StringsUtil.CANCEL,
                             style: AppStyles.customTextStyle(context,
-                                Constant.GREEN_PRIMARY, FontWeight.w500, 16),
+                                Constant.GREEN_PRIMARY, FontWeight.w500, Constant.CONTAINER_SIZE_16),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                       SizedBox(width: Constant.CONTAINER_SIZE_10),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF44336),
-                            minimumSize: const Size(double.infinity, 50),
+                            backgroundColor: Constant.red,
+                            minimumSize:  Size(double.infinity, Constant.CONTAINER_SIZE_50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                             ),
                           ),
                           onPressed: () async {
@@ -157,15 +156,13 @@ class _RejectedPendingApprovalBottomSheetState
                                       _isLoading = false;
                                     });
 
-                                    // Utils.showToasts(responseData.message!,context,FL);
+                               
                                     ref.invalidate(getApprovalListProvider);
 
                                     ref.invalidate(getShiftLitProvider);
-                                    // ignore: use_build_context_synchronously
+                                
                                     NavUtil.onBackPressed(context);
 
-                                    // Utils.printLog(
-                                    //     "Success Deleted ${responseData['message']}");
                                   } else {
                                     setState(() {
                                       _isLoading = false;
@@ -183,7 +180,7 @@ class _RejectedPendingApprovalBottomSheetState
                               Utils.showToast("Please enter remarks");
                             }
                           },
-                          child: Text("Reject",
+                          child: Text(StringsUtil.REJECT,
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.WHITE_PRIMARY,
@@ -193,7 +190,7 @@ class _RejectedPendingApprovalBottomSheetState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                   SizedBox(height: Constant.CONTAINER_SIZE_16),
                 ],
               ),
             ),
@@ -201,29 +198,29 @@ class _RejectedPendingApprovalBottomSheetState
           if (_isLoading)
             SizedBox(height: 350, child: Center(child: ColorLoader3())),
           Positioned(
-            top: -50,
-            right: 12,
+            top: -Constant.CONTAINER_SIZE_50,
+            right: Constant.CONTAINER_SIZE_12,
             child: GestureDetector(
               onTap: () {
                 setState(() {});
                 Navigator.pop(context);
               },
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                padding:  EdgeInsets.all(Constant.SIZE_08),
+                decoration:  BoxDecoration(
+                  color: Constant.WHITE_PRIMARY,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 5,
+                      color: Constant.BLACK_PRIMARY,
+                      blurRadius: Constant.SIZE_05,
                     ),
                   ],
                 ),
-                child: const Icon(
+                child:  Icon(
                   Icons.close,
-                  size: 24,
-                  color: Colors.black,
+                  size: Constant.CONTAINER_SIZE_24,
+                  color: Constant.BLACK_PRIMARY,
                 ),
               ),
             ),
