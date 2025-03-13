@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
-import 'package:efuelsoft/model/credit_customer_list_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
@@ -70,7 +70,7 @@ class LoginService {
     }
   }
 
-Future<List<ApprovedRequestListModel>> getApprovedrequestlistServices(
+  Future<List<ApprovedRequestListModel>> getApprovedrequestlistServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -131,6 +131,37 @@ Future<List<ApprovedRequestListModel>> getApprovedrequestlistServices(
     }
   }
 
+  // Future<DropdownData> getAllDropdownServices(String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+
+  //   var response = await presenter.getAPIData(partUrl);
+
+  //   if (response != null) {
+  //     final data = json.decode(response);
+  //     var dropdownData = DropdownData.fromJson(data);
+
+  //     return dropdownData;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
+// }
+
+  // Future<DropdownData> getAllDropdownServices(String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+
+  //   var response = await presenter.getAPIData(partUrl);
+
+  //   if (response != null) {
+  //     final data = json.decode(response);
+  //     var state = DropdownData.fromJson(data);
+
+  //     return state;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
+
   Future<List<CreditApprovalListModel>> getCreditListServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -174,7 +205,8 @@ Future<List<ApprovedRequestListModel>> getApprovedrequestlistServices(
     }
   }
 
-   Future<List<GetCreditDetailsModel>> GetCreditDetailsService(String partUrl) async {
+  Future<List<GetCreditDetailsModel>> GetCreditDetailsService(
+      String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);

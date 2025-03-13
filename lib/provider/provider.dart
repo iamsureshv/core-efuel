@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
-import 'package:efuelsoft/model/credit_customer_list_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
@@ -142,7 +141,7 @@ final getCreditCustomerListProvider =
 
       // String queryString = Uri(queryParameters: params).query;
       final serachWord=ref.watch(selectedsearchData);
-      String url = '${NetworkUrl.BASE_URL}efuel/search=$serachWord';
+      String url = '${NetworkUrl.BASE_URL}efuel/search?name=$serachWord';
       Utils.printLog(" url ::::::::::::: $url");
       // var responseData;
     

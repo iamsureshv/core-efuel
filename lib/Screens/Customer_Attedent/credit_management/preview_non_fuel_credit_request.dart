@@ -28,19 +28,12 @@ class _PreviewNonFuelCreditState
   @override
   @override
   Widget build(BuildContext context) {
-        final selectedCustomer =ref.watch(selectedCreditCustomerProvider);
-    Utils.printLog("selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
+    final selectedCustomer = ref.watch(selectedCreditCustomerProvider);
+    Utils.printLog(
+        "selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      // appBar: AppBar(
-      //   surfaceTintColor: Constant.transparent,
-      //   backgroundColor: Constant.WHITE_SECONDARY,
-      //   leading: IconButton(
-      //     icon: Icon(Icons.arrow_back),
-      //     onPressed: () => Navigator.pop(context),
-      //   ),
-      //   title: Text('Preview'),
-      // ),
+
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -68,7 +61,7 @@ class _PreviewNonFuelCreditState
             Padding(
               padding: EdgeInsets.all(16.0),
               child: Text(
-               selectedCustomer!.customerName.toString(),
+                selectedCustomer!.customerName.toString(),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -142,68 +135,71 @@ class _PreviewNonFuelCreditState
                 ),
               ),
               ElevatedButton(
-                onPressed: () async{
-                await Utils.showCustomDialogueBox(
-                context: context,
-                title: 'Credit Card Request',
-                message: 'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
-                onConfirm: () async {
-                  final networkConnected = await ref
-                      .read(networkProvider.notifier)
-                      .isNetworkAvailable();
+                onPressed: () async {
+                  await Utils.showCustomDialogueBox(
+                    context: context,
+                    title: 'Credit Card Request',
+                    message:
+                        'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
+                    onConfirm: () async {
+                      final networkConnected = await ref
+                          .read(networkProvider.notifier)
+                          .isNetworkAvailable();
 
+                      if (!networkConnected) {
+                        Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+                        return;
+                      } else {
+                        // try {
+                        //   final params = {
+                        //     'jsonData': widget.vehicleDetails,
+                        //     'url': NetworkUrl.addCreditRequestUrl,
+                        //   };
+                        //   Utils.printLog("Json Params $params");
 
+                        //   final responseData = await ref
+                        //       .read(creditCustomerRequestProvider(params).future);
 
-                  if (!networkConnected) {
-                    Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-                    return;
-                  } else {
-                    // try {
-                    //   final params = {
-                    //     'jsonData': widget.vehicleDetails,
-                    //     'url': NetworkUrl.addCreditRequestUrl,
-                    //   };
-                    //   Utils.printLog("Json Params $params");
+                        //   if (responseData != null) {
+                        //     String? message =
+                        //         responseData.message?.isNotEmpty == true
+                        //             ? responseData.message
+                        //             : responseData.error;
 
-                    //   final responseData = await ref
-                    //       .read(creditCustomerRequestProvider(params).future);
+                        //     Utils.printLog("Final Message: $message");
 
-                    //   if (responseData != null) {
-                    //     String? message =
-                    //         responseData.message?.isNotEmpty == true
-                    //             ? responseData.message
-                    //             : responseData.error;
+                        //     if (message != null && message.isNotEmpty) {
+                        //       WidgetsBinding.instance.addPostFrameCallback((_) {
+                        //         Utils.showToast(message);
+                        //       });
+                        //     }
 
-                    //     Utils.printLog("Final Message: $message");
+                        //     ref.invalidate(getShiftLitProvider);
 
-                    //     if (message != null && message.isNotEmpty) {
-                    //       WidgetsBinding.instance.addPostFrameCallback((_) {
-                    //         Utils.showToast(message);
-                    //       });
-                    //     }
+                        //     if (mounted) {
+                        //       setState(() {
+                        //         _isLoading = false;
+                        //       });
+                        //     }
 
-                    //     ref.invalidate(getShiftLitProvider);
-
-                    //     if (mounted) {
-                    //       setState(() {
-                    //         _isLoading = false;
-                    //       });
-                    //     }
-
-                    //     // ignore: use_build_context_synchronously
-                    //     NavUtil.onBackPressed(context);
-                    //   }
-                    // } catch (e) {
-                    //   setState(() {
-                    //     _isLoading = false;
-                    //   });
-                    //   Utils.printLog('Error in Deletion button onPressed: $e');
-                    // }
-                    Utils.showToasts("Credit request has been sent successfully", context, ToastGravity.CENTER);
-                    NavUtil.navigateToWithReplacement(context, CreditScreen());
-                  }
-                },
-              );
+                        //     // ignore: use_build_context_synchronously
+                        //     NavUtil.onBackPressed(context);
+                        //   }
+                        // } catch (e) {
+                        //   setState(() {
+                        //     _isLoading = false;
+                        //   });
+                        //   Utils.printLog('Error in Deletion button onPressed: $e');
+                        // }
+                        Utils.showToasts(
+                            "Credit request has been sent successfully",
+                            context,
+                            ToastGravity.CENTER);
+                        NavUtil.navigateToWithReplacement(
+                            context, CreditScreen());
+                      }
+                    },
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xff06883E),

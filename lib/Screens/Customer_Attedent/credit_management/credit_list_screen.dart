@@ -17,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
 class CreditScreen extends ConsumerStatefulWidget {
@@ -37,7 +36,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   bool isFetchingMore = false;
   String searchQuery = '';
   final ScrollController _scrollController = ScrollController();
-  final TextEditingController _searchWord =TextEditingController();
+  final TextEditingController _searchWord = TextEditingController();
   int totalPages = 0;
   int currentPage = 1;
   int intialTotalPages = 0;
@@ -59,9 +58,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   void initState() {
     super.initState();
-    setState((){
-      selectedStock="";
-    });
+    // setState(() {
+    //   selectedStock = "";
+    // });
   }
 
   final List<String> credit = [
@@ -83,7 +82,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     "November",
     "December"
   ];
-  String selectedMonthTab = "All"; 
+  String selectedMonthTab = "All";
 
   final List<String> creditRequestList = [
     "Fuel",
@@ -98,8 +97,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final searchWord=ref.watch(selectedsearchData);
-    final selectedDataAsync = ref.watch(getCreditCustomerListProvider(searchWord));
+    final searchWord = ref.watch(selectedsearchData);
+    final selectedDataAsync =
+        ref.watch(getCreditCustomerListProvider(searchWord));
 
     return WillPopScope(
       onWillPop: () async {
@@ -346,7 +346,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 if (selectedTabIndex != 2)
                   SizedBox(height: Constant.CONTAINER_SIZE_10),
                 if (selectedTabIndex != 2) _buildSearchBar(),
-               
+
                 Expanded(
                   child: customers.isEmpty
                       ? Center(
@@ -431,17 +431,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     onTap: () {
                       setState(() {
                         if (title == "Stock") {
-                          // setState(() {
                           selectedStock = null;
-                          // });
                         } else if (title == 'Month') {
-                          // setState(() {
                           selectedMonth = null;
-                          // });
                         } else {
-                          // setState(() {
                           selectedCreditStatus = null;
-                          // });
                         }
                       });
                     },
@@ -544,12 +538,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               return const Center(child: Text("No Data Available"));
             }
             return Padding(
-              padding:  EdgeInsets.only(top: Constant.SIZE_08),
+              padding: EdgeInsets.only(top: Constant.SIZE_08),
               child: ListView.builder(
                 itemCount: data.length,
                 itemBuilder: (context, index) {
                   final item = data[index];
-              
+
                   return GestureDetector(
                     onTap: () {
                       showCreditStatusAndRequestBottomSheet(
@@ -561,18 +555,19 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                             selectedCreditRequest != null ? true : false,
                         onItemSelected: (value) {
                           Utils.printLog("Selected Credit Request $value");
-              
-                          ref.read(selectedFilterProvider.notifier).state = value;
+
+                          ref.read(selectedFilterProvider.notifier).state =
+                              value;
                           setState(() {
                             selectedCreditRequest = value;
                           });
                           Utils.printLog(
                               "selectedCreditRequest $selectedCreditRequest");
-              
+
                           ref
                               .read(selectedCreditCustomerProvider.notifier)
                               .state = item;
-              
+
                           Future.delayed(Duration(milliseconds: 50), () {
                             if (selectedCreditRequest == "Fuel") {
                               NavUtil.navigateToPushScreen(
@@ -588,7 +583,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(10),
-                      decoration: AppStyles.listCardContainerDecoration(context),
+                      decoration:
+                          AppStyles.listCardContainerDecoration(context),
                       child: Row(
                         children: [
                           Expanded(
@@ -633,7 +629,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           loading: () => Center(child: ColorLoader3()),
           error: (err, stack) => Center(child: Text("$err")),
         );
-    
   }
 
   Widget _buildCreditStatusList() {
@@ -740,14 +735,14 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.arrow_forward_ios),
                 onPressed: () {
-NavUtil.navigateToPushScreen(
-  context, 
-  CreditPendingApproval(
-    name: data["name"] ?? "Default Name",  
-    date: data["date"] ?? "Default Date",   
-    company: data["companyName"] ?? " Company Name",
-  )
-);                },
+                  NavUtil.navigateToPushScreen(
+                      context,
+                      CreditPendingApproval(
+                        name: data["name"] ?? "Default Name",
+                        date: data["date"] ?? "Default Date",
+                        company: data["companyName"] ?? " Company Name",
+                      ));
+                },
               ),
             ],
           ),
@@ -915,12 +910,11 @@ NavUtil.navigateToPushScreen(
     return TextField(
       onSubmitted: (value) {
         Utils.printLog("selectedsearchData ::: $value ");
-          ref.read(selectedsearchData.notifier).state=value;
-          
-        final SEARCHWORD=  ref.watch(selectedsearchData);
+        ref.read(selectedsearchData.notifier).state = value;
+
+        final SEARCHWORD = ref.watch(selectedsearchData);
         Utils.printLog("SEARCHWORD  ::::::::: $SEARCHWORD");
         ref.invalidate(getCreditCustomerListProvider(SEARCHWORD));
-          
       },
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
@@ -933,12 +927,8 @@ NavUtil.navigateToPushScreen(
             ImageAndSvgUtils.SEARCH_SVG,
             color: const Color(0xFF666666),
           ),
-          onPressed: () {
-           
-          
-          },
+          onPressed: () {},
         ),
-        
 
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,

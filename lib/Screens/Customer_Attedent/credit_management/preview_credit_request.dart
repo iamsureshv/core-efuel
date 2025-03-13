@@ -1,6 +1,7 @@
 // import 'package:flutter/material.dart';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -14,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class PreviewScreen extends ConsumerStatefulWidget {
-  final List<Map<String, dynamic>> vehicleDetails;
+  final List<FuelCreditVehicleListModel> vehicleDetails;
 
   const PreviewScreen({Key? key, required this.vehicleDetails})
       : super(key: key);
@@ -28,8 +29,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
-    final selectedCustomer =ref.watch(selectedCreditCustomerProvider);
-    Utils.printLog("selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
+    final selectedCustomer = ref.watch(selectedCreditCustomerProvider);
+    Utils.printLog(
+        "selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
@@ -74,9 +76,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                     key: Key(selectedVehicle.toString()),
                     itemCount: widget.vehicleDetails.length,
                     itemBuilder: (context, index) {
-                      Map<String, dynamic> vehicle =
+                      FuelCreditVehicleListModel vehicle =
                           widget.vehicleDetails[index];
-                      String vehicleNumber = vehicle['vehicleNumber'];
+                      String vehicleNumber = vehicle.vehicleNumber;
 
                       return Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -99,11 +101,11 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                     Constant.CONTAINER_SIZE_18),
                               ),
                               children: [
-                                _buildRow("Fuel Type", vehicle['fuelType']),
-                                _buildRow("Fill Type", vehicle['fillType']),
-                                _buildRow("Liters", vehicle['requestedLiters']),
-                                if (vehicle.containsKey('amount'))
-                                  _buildRow("Amount", vehicle['amount']),
+                                _buildRow("Fuel Type", vehicle.fuelType),
+                                _buildRow("Fill Type", vehicle.fillType),
+                                _buildRow("Liters", vehicle.requestedLiters),
+                                if (vehicle.amount != null)
+                                  _buildRow("Amount", vehicle.amount),
                               ],
                               onExpansionChanged: (isExpanded) {
                                 setState(() {
@@ -148,67 +150,71 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
       floatingActionButton: SizedBox(
         width: double.infinity,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_15),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_15,
+              vertical: Constant.SIZE_08),
           child: ElevatedButton(
             onPressed: () async {
               await Utils.showCustomDialogueBox(
                 context: context,
                 title: 'Credit Card Request',
-                message: 'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
+                message:
+                    'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
                 onConfirm: () async {
                   final networkConnected = await ref
                       .read(networkProvider.notifier)
                       .isNetworkAvailable();
 
-
-
                   if (!networkConnected) {
                     Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
                     return;
                   } else {
-                    // try {
-                    //   final params = {
-                    //     'jsonData': widget.vehicleDetails,
-                    //     'url': NetworkUrl.addCreditRequestUrl,
-                    //   };
-                    //   Utils.printLog("Json Params $params");
+                    try {
+                      final params = {
+                        'jsonData': widget.vehicleDetails,
+                        'url': NetworkUrl.addCreditRequestUrl,
+                      };
+                      Utils.printLog("Json Params $params");
 
-                    //   final responseData = await ref
-                    //       .read(creditCustomerRequestProvider(params).future);
+                      final responseData = await ref
+                          .read(creditCustomerRequestProvider(params).future);
 
-                    //   if (responseData != null) {
-                    //     String? message =
-                    //         responseData.message?.isNotEmpty == true
-                    //             ? responseData.message
-                    //             : responseData.error;
+                      if (responseData != null) {
+                        String? message =
+                            responseData.message?.isNotEmpty == true
+                                ? responseData.message
+                                : responseData.error;
 
-                    //     Utils.printLog("Final Message: $message");
+                        Utils.printLog("Final Message: $message");
 
-                    //     if (message != null && message.isNotEmpty) {
-                    //       WidgetsBinding.instance.addPostFrameCallback((_) {
-                    //         Utils.showToast(message);
-                    //       });
-                    //     }
+                        if (message != null && message.isNotEmpty) {
+                          Utils.showToasts(
+                              message,
+                              // ignore: use_build_context_synchronously
+                              context,
+                              ToastGravity.CENTER);
+                          NavUtil.navigateToWithReplacement(
+                              // ignore: use_build_context_synchronously
+                              context,
+                              const CreditScreen());
+                        }
 
-                    //     ref.invalidate(getShiftLitProvider);
+                        ref.invalidate(getShiftLitProvider);
 
-                    //     if (mounted) {
-                    //       setState(() {
-                    //         _isLoading = false;
-                    //       });
-                    //     }
-
-                    //     // ignore: use_build_context_synchronously
-                    //     NavUtil.onBackPressed(context);
-                    //   }
-                    // } catch (e) {
-                    //   setState(() {
-                    //     _isLoading = false;
-                    //   });
-                    //   Utils.printLog('Error in Deletion button onPressed: $e');
-                    // }
-                    Utils.showToasts("Credit request has been sent successfully", context, ToastGravity.CENTER);
-                    NavUtil.navigateToWithReplacement(context, CreditScreen());
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                      }
+                    } catch (e) {
+                      setState(() {
+                        _isLoading = false;
+                      });
+                      Utils.printLog('Error in Deletion button onPressed: $e');
+                    }
+                    // Utils.showToasts("Credit request has been sent successfully", context, ToastGravity.CENTER);
+                    // NavUtil.navigateToWithReplacement(context, CreditScreen());
                   }
                 },
               );
