@@ -20,9 +20,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/efuel")
@@ -37,7 +37,7 @@ public class ShiftController {
     In this end-point, when shift starts employee will take the selfie and he will upload and during this i am storing the location
     also in the database. I this api only it will handle the situation of both shift start and shift end.
      */
-    @PostMapping(value = "/Shift", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE})
+    @PostMapping(value = "/shift", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE})
     public ResponseEntity<?> handleShift(
             @RequestPart("shift") String shiftRequestInput,
             @RequestPart(value = "shiftSelfie", required = false) MultipartFile shiftSelfie) {
@@ -93,7 +93,7 @@ public class ShiftController {
     }
 
 
-    @PutMapping("/leaveApprove")
+    @PutMapping("/leaveapprove")
     public ResponseEntity<?> approveLeave(@RequestParam Integer leaveId, @RequestParam Integer adminId, @RequestParam boolean approve, @RequestParam(required = false) String remarks) {
         try {
             shiftService.approveLeave(leaveId, adminId, approve, remarks);
@@ -152,7 +152,7 @@ public class ShiftController {
     /*
     Fetch the leave details by userId,startDate,endDate and status
     */
-    @GetMapping("leavesByStatus")
+    @GetMapping("leavesbystatus")
     public ResponseEntity<List<LeaveResponse>> getLeavesByStatuses(
             @RequestParam Integer userId,
             @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate startDate,
@@ -188,7 +188,7 @@ public class ShiftController {
         }
     }
 
-    @PutMapping("/UpdateLeave")
+    @PutMapping("/updateleave")
     public ResponseEntity<?> updateLeave(@RequestParam Integer leaveId, @RequestBody LeaveInput leaveInput) {
         try {
             shiftService.updateByLeaveId(leaveId, leaveInput);
@@ -202,9 +202,22 @@ public class ShiftController {
         }
     }
 
-    @GetMapping("/getPendingLeaves")
+    @GetMapping("/getpendingleaves")
     public ResponseEntity<List<PendingLeaveResponse>> getPendingLeaveRequests() {
         List<PendingLeaveResponse> pendingLeaveRequests = shiftService.getPendingLeaveRequests();
         return ResponseEntity.ok(pendingLeaveRequests);
     }
+
+    @GetMapping("/dropdown")
+    public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key) {
+        try {
+            Map<String, String> values = shiftService.getValuesByKey(key);
+            System.out.println("Retrieved values: " + values);
+            return ResponseEntity.ok(values);
+        } catch (RuntimeException e) {
+            System.out.println("Error: " + e.getMessage());
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
 }

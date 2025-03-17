@@ -5,13 +5,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 public class NonFuelTypeInput extends CreditInput {
-    private String productCategory;
-    private String productName;
-    private String productType;
-    private Integer uomQuantity;
+    private List<ProductInput> products;
+
 }

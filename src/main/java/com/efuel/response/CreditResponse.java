@@ -1,9 +1,9 @@
 package com.efuel.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.*;
+
+import java.util.Date;
 
 @Getter
 @Setter
@@ -13,5 +13,8 @@ public class CreditResponse {
     private String driverFullName;
     private String vehicleNumber;
     private String createdBy;
-    private Integer customerId;
+    private String customerName;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
+    private Date createdDate;
 }

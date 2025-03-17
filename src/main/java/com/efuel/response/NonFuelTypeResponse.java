@@ -13,5 +13,5 @@ public class NonFuelTypeResponse extends CreditResponse {
     private String productCategory;
     private String productName;
     private String productType;
-    private Integer uomQuantity;
+    private Double uomQuantity;
 }

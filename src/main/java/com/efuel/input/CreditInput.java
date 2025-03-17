@@ -14,4 +14,6 @@ public class CreditInput {
     private String vehicleNumber;
     private String createdBy;
     private Integer customerId;
+    private String createdByEmailId;
+
 }

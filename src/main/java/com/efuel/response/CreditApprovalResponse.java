@@ -13,8 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreditApprovalResponse {
-    private Integer customerId;
-    private Integer creditId;
     private List<CreditApproveInput> approvals;
     private String remarks;
 }

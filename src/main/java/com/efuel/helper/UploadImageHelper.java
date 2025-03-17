@@ -44,15 +44,11 @@ public class UploadImageHelper {
             byte[] fileData = file.getBytes();
 
             try {
-                // Encoding the image to Base64
                 String base64Image = Base64.getEncoder().encodeToString(fileData);
                 log.info("Base64 Encoded Image: {}", base64Image);
-
-                // Encrypting the image
                 byte[] encryptedData = ImageEncryptionUtil.encrypt(base64Image.getBytes(StandardCharsets.UTF_8), key);
                 log.info("Encrypted Data Length: {}", encryptedData.length);
 
-                // Writing the encrypted image to the disk
                 Files.write(path, encryptedData);
 
                 log.info("Encoded and encrypted data for file: {}", file.getOriginalFilename());
@@ -63,8 +59,6 @@ public class UploadImageHelper {
                 failedFileNames.add(file.getOriginalFilename());
             }
         }
-
-        // If no files were successfully uploaded
         if (uploadedFileNames.isEmpty()) {
             return new MultipleImageResponse(EfuelConstants.ERROR, "Image upload failed for the following files: " + String.join(", ", failedFileNames), Collections.emptyList());
         }

@@ -1,24 +1,41 @@
 package com.efuel.service;
 
 
-import com.efuel.input.CreditApproveInput;
-import com.efuel.input.FuelTypeCreditInput;
-import com.efuel.input.NonFuelTypeInput;
-import com.efuel.response.CreditApprovalResponse;
-import com.efuel.response.FuelTypeCreditResponse;
-import com.efuel.response.NonFuelTypeResponse;
+import com.efuel.input.*;
+import com.efuel.model.Customer;
+import com.efuel.response.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public interface CreditService {
 
-    String initiateCreditForFuel(FuelTypeCreditInput request);
+    String initiateCreditForFuel(List<FuelTypeCreditInput> request);
 
-    String initiateCreditForNonFuel(NonFuelTypeInput request);
+    String initiateCreditForNonFuel(List<NonFuelTypeInput> request);
 
-    FuelTypeCreditResponse getCreditDetailsForFuel(Integer userId, Integer creditId);
+    CreditApprovalResponse approveCredit(Integer customerId, List<CreditApproveInput> approvals, String remarks, boolean approve, Integer approverId);
 
-    NonFuelTypeResponse getCreditDetailsForNonFuel(Integer userId, Integer creditId);
+    List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType);
 
-    CreditApprovalResponse approveCredit(Integer customerId, Integer creditId, List<CreditApproveInput> approvals, String remarks, boolean approve, Integer approverId);
+
+    List<CustomerResponse> getAllCustomers();
+
+    List<CustomerResponse> searchCustomersByNameOrCompanyName(String name);
+
+    Customer addCustomerAndVehicles(Integer userId ,CustomerVehicleInput request) throws Exception;
+
+    List<ApprovedMonthResponse> getApprovedRequests();
+
+    String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, MultipartFile driverPhoto, MultipartFile receiptPhoto) throws IOException, Exception;
+
+    List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId) throws Exception;
+
+    List<CreditCompleteResponseNonFuel> fetchApprovedNonFuelCreditDetails(Integer customerId) throws Exception;
+
+   List< Map<String, Object>> getCreditDetailsAfterApproveByUserOrCustomer(Integer userId, Integer customerId, String creditReqType);
+
+    void deleteCreditsByCustomerAndDate(Integer customerId, String createdDate);
 }

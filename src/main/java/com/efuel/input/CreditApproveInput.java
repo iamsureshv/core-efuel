@@ -1,5 +1,6 @@
 package com.efuel.input;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,8 +10,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditApproveInput {
-    private Integer customerId;
     private Integer creditId;
     private Double approveQuantity;
+    private Double approveLitres;
 }

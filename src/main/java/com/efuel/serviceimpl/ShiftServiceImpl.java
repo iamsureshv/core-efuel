@@ -5,10 +5,7 @@ import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
 import com.efuel.model.*;
-import com.efuel.repository.AttendanceDetailsRepository;
-import com.efuel.repository.LeaveRepository;
-import com.efuel.repository.ShiftRepository;
-import com.efuel.repository.UserRepository;
+import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ShiftService;
 import jakarta.transaction.Transactional;
@@ -27,7 +24,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
-import java.time.chrono.ChronoLocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -45,6 +41,7 @@ public class ShiftServiceImpl implements ShiftService {
     private final LeaveRepository leaveRepository;
     private final ShiftRepository shiftRepository;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
+    private final DropDownRepository dropDownRepository;
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
     public String startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
@@ -611,6 +608,8 @@ public class ShiftServiceImpl implements ShiftService {
                         .build())
                 .collect(Collectors.toList());
     }
+
+
     private ShiftResponse createShiftResponse(Shift shift) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -637,4 +636,32 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
+    @Override
+    public List<Dropdown> getDropDownValues(String keys) {
+        return List.of();
+    }
+
+    public Map<String, String> getValuesByKey(String key) {
+        Map<String, String> result = new HashMap<>();
+
+        if (key == null || key.isEmpty()) {
+            List<Dropdown> dropdowns = dropDownRepository.findAll();
+            for (Dropdown dropdown : dropdowns) {
+                result.put(dropdown.getKey(), dropdown.getValue().replace("\n", "").replace("\r", "").trim());
+            }
+        } else {
+            Optional<Dropdown> optionalDropdown = dropDownRepository.findByKey(key);
+            if (optionalDropdown.isPresent()) {
+                String values = optionalDropdown.get().getValue();
+                values = values.replace("\n", "").replace("\r", "").trim();
+                System.out.println("Found dropdown: " + values);
+                result.put("key", key);
+                result.put("values", values);
+            } else {
+                throw new RuntimeException("Key not found");
+            }
+        }
+
+        return result;
+    }
 }

@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "product_details")
+@Table(name = "products")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -30,9 +30,15 @@ public class ProductDetails {
     private Double price;
 
     @Column(name = "uom_quantity")
-    private Integer uomQuantity;
+    private Double uomQuantity;
 
     @Column(name = "product_name")
     private String productName;
+
+    @Column(name = "approved_quantity")
+    private Double approvedQuantity;
+
+    @Column(name = "given_quantity")
+    private  Double givenQuantity;
 
 }

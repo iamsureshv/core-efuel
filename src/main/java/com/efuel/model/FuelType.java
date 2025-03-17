@@ -4,5 +4,8 @@ public enum FuelType {
     MS,
     HSD,
     XP95,
-    XG
+    XG,
+    CNG,
+    LPG,
+    Others
 }

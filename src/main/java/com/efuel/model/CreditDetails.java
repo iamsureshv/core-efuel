@@ -1,17 +1,21 @@
 package com.efuel.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
-@Table(name = "credit_details")
+@Table(name = "credits")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,8 +43,15 @@ public class CreditDetails {
     @Column(name = "status")
     private String status;
 
-    @Column(name = "approved_quantity")
-    private Double approvedQuantity;
+    @Column(name = "driver_photo")
+    private String driverPhoto;
+
+    @Column(name = "receipt_photo")
+    private String receiptPhoto;
+
+    @Column(name = "created_date")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdDate;
 
     @Column(name = "remarks")
     @Basic(optional = true)
@@ -51,11 +62,11 @@ public class CreditDetails {
     private Customer customer;
 
     @ManyToOne
-    @JoinColumn(name = "vehicle_details_id")
+    @JoinColumn(name = "vehicles_id")
     private VehicleDetails vehicleDetails;
 
-    @ManyToOne
-    @JoinColumn(name = "product_detail_id", referencedColumnName = "id")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "products_id", referencedColumnName = "id")
     private ProductDetails productDetails;
 
     @ManyToOne

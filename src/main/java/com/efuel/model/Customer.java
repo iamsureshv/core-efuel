@@ -1,5 +1,6 @@
 package com.efuel.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -40,5 +42,28 @@ public class Customer {
 
     @Column(name = "status")
     private String status;
+
+    @Column(name = "credit_limit_amount")
+    private Double limitAmount;
+
+    @Column(name = "repayment_term")
+    private String repaymentTerm;
+
+    @Column(name = "credit_start_date")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
+
+    @Column(name = "credit_end_date")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate endDate;
+
+    @Column(name = "interest_rate")
+    private Double interestRate;
+
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VehicleDetails> vehicles;
+
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<CreditDetails> creditDetails;
 
 }

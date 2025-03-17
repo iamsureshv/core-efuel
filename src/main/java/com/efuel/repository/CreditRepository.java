@@ -3,12 +3,38 @@ package com.efuel.repository;
 import com.efuel.model.CreditDetails;
 import com.efuel.model.CreditRequestType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
-    Optional<CreditDetails> findByIdAndCreditRequestType(Integer id, CreditRequestType creditRequestType);
+    List<CreditDetails> findByCustomerId(Integer customerId);
+
+    List<CreditDetails> findByUserId(Integer userId);
+
+    List<CreditDetails> findByStatus(String approved);
+
+    List<CreditDetails> findByCustomerIdAndCreditRequestType(Integer customerId, CreditRequestType creditRequestType);
+
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId AND cd.creditRequestType = :creditRequestType AND cd.status = 'approved'")
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypeAndStatus(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
+
+    @Query("SELECT cd FROM CreditDetails cd LEFT JOIN FETCH cd.productDetails WHERE cd.customer.id = :customerId AND cd.creditRequestType = :creditRequestType")
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypes(Integer customerId, CreditRequestType creditRequestType);
+
+    List<CreditDetails> findByUserIdAndCreditRequestType(Integer userId, CreditRequestType creditRequestType);
+
+    List<CreditDetails> findByCustomerIdAndCreatedDate(Integer customerId, LocalDateTime date);
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.createdDate BETWEEN :startDate AND :endDate")
+    List<CreditDetails> findByCustomerIdAndCreatedDateRange(
+            @Param("customerId") Integer customerId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
 }

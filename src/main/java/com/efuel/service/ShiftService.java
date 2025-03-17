@@ -2,6 +2,7 @@ package com.efuel.service;
 
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
+import com.efuel.model.Dropdown;
 import com.efuel.response.AttendanceDetailsResponse;
 import com.efuel.response.LeaveResponse;
 import com.efuel.response.PendingLeaveResponse;
@@ -9,8 +10,8 @@ import com.efuel.response.ShiftResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public interface ShiftService {
 
@@ -35,4 +36,8 @@ public interface ShiftService {
     void updateByLeaveId(Integer leaveId, LeaveInput leaveInput);
 
     List<PendingLeaveResponse> getPendingLeaveRequests();
+
+    List<Dropdown> getDropDownValues(String keys);
+
+    Map<String, String> getValuesByKey(String key);
 }
