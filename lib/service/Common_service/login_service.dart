@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/model/forgot_password_generator_otp_value.dart';
 import 'package:efuelsoft/model/login_model.dart';
 import 'package:efuelsoft/network/ApiCallPresentor.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 
 /**
  * class LoginService
@@ -19,11 +19,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
  */
 
 class LoginService {
-  Future<Login> loginUser(String partUrl, Map<String, dynamic> requestData, String requestType) async {
+  Future<Login> loginUser(String partUrl, Map<String, dynamic> requestData,
+      String requestType) async {
     print("requestData::::::: $requestData");
     await Future.delayed(const Duration(seconds: 2));
     ApiCallPresentor presenter = ApiCallPresentor();
-    var response = await presenter.postApiData(partUrl, requestData, StringsUtil.LOGIN_USER);
+    var response = await presenter.postApiData(
+        partUrl, requestData, StringsUtil.LOGIN_USER);
     if (response!.statusCode == 200) {
       var jsonResponse = json.decode(response.body);
       var responseData = Login.fromJson(jsonResponse);
@@ -33,10 +35,6 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
-
-
-
-
 
   Future<ForgotPasswordOtpGeneratorModel> forgotPasswordOtpValidation(
       String partUrl,
@@ -56,8 +54,7 @@ class LoginService {
     }
   }
 
-
-    Future<ForgotPasswordOtpGeneratorModel> forgotPassword(
+  Future<ForgotPasswordOtpGeneratorModel> forgotPassword(
       String partUrl, String requestType) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     var response = await presenter.asyncPasswordPostFileUpload(
@@ -79,14 +76,26 @@ class LoginService {
       throw Exception('Failed to register user');
     }
   }
+
+  Future<DropdownData> getAllDropdownServices(String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      final data = json.decode(response);
+      var dropdownData = DropdownData.fromJson(data);
+
+      return dropdownData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+  // getAllDropdownServices(String url) {}
 }
+
 /***
  * Integration with Flutter Riverpod:
 * - The loginApiProvider is a provider from flutter_riverpod, allowing the LoginService to be used in a reactive state management context within a Flutter application.
 */
 final loginApiProvider = Provider<LoginService>((ref) => LoginService());
-
-
-
-
-

@@ -1,13 +1,17 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/preview_credit_request.dart';
+import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
+import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 class FuelCreditRequestScreen extends ConsumerStatefulWidget {
   const FuelCreditRequestScreen({super.key});
@@ -19,55 +23,104 @@ class FuelCreditRequestScreen extends ConsumerStatefulWidget {
 
 class _FuelCreditRequestScreenState
     extends ConsumerState<FuelCreditRequestScreen> {
-  List<Map<String, dynamic>> vehicleList = [];
+  final Uuid uuid = Uuid(); // UUID generator
+
+  List<FuelCreditVehicleListModel> vehicleList = [];
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   vehicleList.add(FuelCreditVehicleListModel(
+  //     id: //i want to pass unique ID,
+  //     driverFullName: "",
+  //     vehicleNumber: "",
+  //     fuelType: null,
+  //     fillType: null,
+  //     createdBy: "",
+  //     createdByEmailId: "",
+  //     customerId: "",
+  //     requestedLiters: "",
+  //     fullTank: false,
+  //     amount: null,
+  //   ));
+  // }
+
+  // void addVehicle() {
+  //   setState(() {
+  //     vehicleList.add(FuelCreditVehicleListModel{
+  //       "driverFullName": "",
+  //       "vehicleNumber": "",
+  //       "fuelType": null,
+  //       "fillType": null,
+  //       "createdBy": "",
+  //       "createdByEmailId": "",
+  //       "customerId": "",
+  //       "requestedLiters": "",
+  //       "fullTank": false,
+  //       "amount": null
+  //     });
+  //   });
+  // }
+
+  // void removeVehicle(int index) {
+  //   if (index > 0) {
+  //     setState(() {
+  //       vehicleList.removeAt(index);
+  //     });
+  //   }
+  // }
 
   @override
   void initState() {
     super.initState();
-    // Ensure the first vehicle is always present
-    vehicleList.add({
-      "driverFullName": "",
-      "vehicleNumber": "",
-      "fuelType": null,
-      "fillType": null,
-      "requestedLiters": "",
-      "fullTank": false,
-      "amount": null,
-    });
+    vehicleList.add(FuelCreditVehicleListModel(
+      id: uuid.v4(), // Generate unique ID
+      driverFullName: "",
+      vehicleNumber: "",
+      fuelType: null,
+      fillType: null,
+      createdBy: "",
+      createdByEmailId: "",
+      customerId: "",
+      requestedLiters: "",
+      fullTank: false,
+      amount: null,
+    ));
   }
 
   void addVehicle() {
     setState(() {
-      vehicleList.add({
-        "driverFullName": "",
-        "vehicleNumber": "",
-        "fuelType": null,
-        "fillType": null,
-        "requestedLiters": "",
-        "fullTank": false,
-        "amount": null
-      });
+      vehicleList.add(FuelCreditVehicleListModel(
+        id: uuid.v4(), // Generate unique ID
+        driverFullName: "",
+        vehicleNumber: "",
+        fuelType: null,
+        fillType: null,
+        createdBy: "",
+        createdByEmailId: "",
+        customerId: "",
+        requestedLiters: "",
+        fullTank: false,
+        amount: null,
+      ));
     });
   }
 
-  void removeVehicle(int index) {
-    if (index > 0) {
-      // Prevent removing the first vehicle
-      setState(() {
-        vehicleList.removeAt(index);
-      });
-    }
+  void removeVehicle(String id) {
+    setState(() {
+      vehicleList.removeWhere((vehicle) => vehicle.id.toString() == id);
+    });
   }
+// }
 
-  void submitData() {
+  void submitVehicleData() {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => PreviewScreen(vehicleDetails: vehicleList),
       ),
     );
-
-    print("Sending to API: $vehicleList");
+    Utils.printLog("Sending to API Vehicle List: $vehicleList");
   }
 
   @override
@@ -98,11 +151,10 @@ class _FuelCreditRequestScreenState
                     "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?",
                 onConfirm: () {
                   Future.delayed(const Duration(milliseconds: 50), () {
-                   NavUtil.onBackPressed(context);
+                    NavUtil.onBackPressed(context);
                   });
                 });
           },
-
         ),
         actions: [
           IconButton(
@@ -139,8 +191,11 @@ class _FuelCreditRequestScreenState
                   padding: const EdgeInsets.only(bottom: 50),
                   itemBuilder: (context, index) {
                     return VehicleForm(
+                      index: index,
                       vehicleData: vehicleList[index],
-                      onRemove: index == 0 ? null : () => removeVehicle(index),
+                      onRemove: index == 0
+                          ? null
+                          : () => removeVehicle(vehicleList[index].id),
                       onUpdate: (updatedData) {
                         setState(() {
                           vehicleList[index] = updatedData;
@@ -162,9 +217,9 @@ class _FuelCreditRequestScreenState
               horizontal: Constant.CONTAINER_SIZE_15,
               vertical: Constant.CONTAINER_SIZE_10),
           child: ElevatedButton(
-            onPressed: submitData,
+            onPressed: submitVehicleData,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
+              backgroundColor: Constant.GREEN_PRIMARY,
               foregroundColor: Constant.WHITE_PRIMARY,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
@@ -185,13 +240,15 @@ class _FuelCreditRequestScreenState
   }
 }
 
-class VehicleForm extends StatefulWidget {
-  final Map<String, dynamic> vehicleData;
-  final VoidCallback? onRemove; // Nullable to disable removal for first item
-  final Function(Map<String, dynamic>) onUpdate;
+class VehicleForm extends ConsumerStatefulWidget {
+  final FuelCreditVehicleListModel vehicleData;
+  final VoidCallback? onRemove;
+  final int index;
+  final Function(FuelCreditVehicleListModel) onUpdate;
 
   const VehicleForm({
     super.key,
+    required this.index,
     required this.vehicleData,
     required this.onRemove,
     required this.onUpdate,
@@ -201,7 +258,7 @@ class VehicleForm extends StatefulWidget {
   _VehicleFormState createState() => _VehicleFormState();
 }
 
-class _VehicleFormState extends State<VehicleForm> {
+class _VehicleFormState extends ConsumerState<VehicleForm> {
   late TextEditingController driverController;
   late TextEditingController vehicleController;
   late TextEditingController litresController;
@@ -213,30 +270,39 @@ class _VehicleFormState extends State<VehicleForm> {
   void initState() {
     super.initState();
     driverController =
-        TextEditingController(text: widget.vehicleData["driverFullName"]);
+        TextEditingController(text: widget.vehicleData.driverFullName);
     vehicleController =
-        TextEditingController(text: widget.vehicleData["vehicleNumber"]);
+        TextEditingController(text: widget.vehicleData.vehicleNumber);
     litresController =
-        TextEditingController(text: widget.vehicleData["requestedLiters"]);
-    fuelType = widget.vehicleData["fuelType"];
-    fillType = widget.vehicleData["fillType"];
-    fullTank = widget.vehicleData["fullTank"];
+        TextEditingController(text: widget.vehicleData.requestedLiters);
+    fuelType = widget.vehicleData.fuelType;
+    fillType = widget.vehicleData.fillType;
+    fullTank = widget.vehicleData.fullTank;
   }
 
   void updateVehicleData() {
-    widget.onUpdate({
-      "driverFullName": driverController.text,
-      "vehicleNumber": vehicleController.text,
-      "fuelType": fuelType,
-      "fillType": fillType,
-      "requestedLiters": litresController.text,
-      "fullTank": fullTank,
-      "amount": 100
-    });
+    final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
+
+    widget.onUpdate(FuelCreditVehicleListModel(
+        id: widget.vehicleData.id,
+        driverFullName: driverController.text,
+        vehicleNumber: vehicleController.text,
+        fuelType: fuelType,
+        fillType: fillType,
+        createdBy: selectedCreditCustomer!.createdBy ?? "",
+        createdByEmailId: selectedCreditCustomer.createdByEmailId ?? "",
+        customerId: selectedCreditCustomer.id.toString(),
+        requestedLiters: litresController.text,
+        fullTank: fullTank,
+        amount: 100));
   }
 
   @override
   Widget build(BuildContext context) {
+    final validationState =
+        ref.watch(fuelAndNonFuelNotifierProvider)[widget.vehicleData.id] ??
+            ValidationState();
+
     return Container(
       decoration: AppStyles.decoration(context),
       margin: const EdgeInsets.symmetric(vertical: 5),
@@ -268,17 +334,29 @@ class _VehicleFormState extends State<VehicleForm> {
             Row(
               children: [
                 Expanded(
-                  child: buildTextField(context,
-                      controller: driverController,
-                      label: "Driver Full Name*",
-                      hintText: "Enter Text"),
+                  child: buildTextField(
+                    context,
+                    "Driver Full Name*",
+                    "Enter Text",
+                    driverController,
+                    validationState.driverFullNameError,
+                    onChanged: (value) => ref
+                        .watch(fuelAndNonFuelNotifierProvider.notifier)
+                        .setDriverName(widget.vehicleData.id, value),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: buildTextField(context,
-                      controller: vehicleController,
-                      label: "Vehicle Number*",
-                      hintText: "Enter Number"),
+                  child: buildTextField(
+                    context,
+                    "Vehicle Number*",
+                    "Enter Number",
+                    vehicleController,
+                    validationState.vehicleNumberError,
+                    onChanged: (value) => ref
+                        .read(fuelAndNonFuelNotifierProvider.notifier)
+                        .setVehicleNumber(widget.vehicleData.id, value),
+                  ),
                 ),
               ],
             ),
@@ -286,22 +364,30 @@ class _VehicleFormState extends State<VehicleForm> {
             Row(
               children: [
                 Expanded(
-                  child: buildDropdownField(context,
-                      items: ["Diesel", "Petrol"],
-                      label: "Fuel Type*", onChanged: (val) {
-                    setState(() => fuelType = val);
-                    updateVehicleData();
-                  }),
+                  child: buildDropdownField(
+                    context,
+                    label: "Fuel Type*",
+                    selectedValue: fuelType ?? "",
+                    selecedType: "fuel_type",
+                    onSelected: (val) {
+                      setState(() => fuelType = val);
+                      updateVehicleData();
+                    },
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: buildDropdownField(context,
-                      items: ["Full", "Half"],
-                      label: "Fill Type*", onChanged: (val) {
-                    setState(() => fillType = val);
-                    updateVehicleData();
-                  }),
-                )
+                  child: buildDropdownField(
+                    context,
+                    label: "Fill Type*",
+                    selectedValue: fillType ?? "",
+                    selecedType: "fill_type",
+                    onSelected: (val) {
+                      setState(() => fillType = val);
+                      updateVehicleData();
+                    },
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -310,10 +396,16 @@ class _VehicleFormState extends State<VehicleForm> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: buildTextField(context,
-                      controller: litresController,
-                      label: "Litres*",
-                      hintText: "Enter Number"),
+                  child: buildTextField(
+                    context,
+                    "Litres *",
+                    "Enter Number",
+                    litresController,
+                    validationState.litersError,
+                    onChanged: (value) => ref
+                        .read(fuelAndNonFuelNotifierProvider.notifier)
+                        .setLiters(widget.vehicleData.id, value),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -395,10 +487,14 @@ class _VehicleFormState extends State<VehicleForm> {
     );
   }
 
-  Widget buildTextField(BuildContext context,
-      {required String label,
-      required String hintText,
-      required TextEditingController controller}) {
+  Widget buildTextField(
+    BuildContext context,
+    String label,
+    String hintText,
+    TextEditingController controller,
+    String? errorText, {
+    required Function(String) onChanged,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -417,8 +513,7 @@ class _VehicleFormState extends State<VehicleForm> {
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
           ],
-          keyboardType:
-              TextInputType.visiblePassword, // Removes language switcher
+          keyboardType: TextInputType.visiblePassword,
           decoration: InputDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -434,6 +529,7 @@ class _VehicleFormState extends State<VehicleForm> {
                 width: 0.3, // Reduce border width here
               ),
             ),
+            errorText: errorText,
 
             // Focused Border (When clicked)
             focusedBorder: OutlineInputBorder(
@@ -461,6 +557,7 @@ class _VehicleFormState extends State<VehicleForm> {
               ),
             ),
           ),
+          onChanged: onChanged,
         ),
       ],
     );
@@ -468,8 +565,9 @@ class _VehicleFormState extends State<VehicleForm> {
 
   Widget buildDropdownField(BuildContext context,
       {required String label,
-      required List<String> items,
-      required Null Function(dynamic val) onChanged}) {
+      required String selectedValue,
+      required String selecedType,
+      required Function(String) onSelected}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -483,59 +581,40 @@ class _VehicleFormState extends State<VehicleForm> {
           ),
         ),
         const SizedBox(height: 5),
-        DropdownButtonFormField<String>(
-          items: items.map((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(
-                value,
-                style: AppStyles.customTextStyle(
+        GestureDetector(
+          onTap: () {
+            showCommonDropdownBottomSheet(
+              ref: ref,
+              context: context,
+              title: label,
+              selectedType: selecedType,
+              onSelected: onSelected,
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: Color(0xFF666666),
+                width: 0.3,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedValue.isEmpty ? "Please Select" : selectedValue,
+                  style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
                     FontWeight.w500,
-                    Constant.CONTAINER_SIZE_14),
-              ),
-            );
-          }).toList(),
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: "Please Select",
-            hintStyle: AppStyles.placeholder(context),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+              ],
             ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
-              ),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
         ),
       ],

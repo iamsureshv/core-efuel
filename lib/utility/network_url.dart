@@ -13,10 +13,6 @@ class NetworkUrl {
   static const String CUSTOMER_REGISTER = "user/auth/register";
   static const String shiftStartAndEndUrl = "efuel/Shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
-  static const String updateLeaveRequestUrl = "efuel/UpdateLeave";
-  static const String addCreditRequestUrl = "efuel/FuelCredit";
-
-
-  
-
+  static const String updateLeaveRequestUrl = "efuel/updateleave";
+  static const String addCreditRequestUrl = "efuel/fuelcredit";
 }

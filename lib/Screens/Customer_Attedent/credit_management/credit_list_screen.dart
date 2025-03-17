@@ -18,7 +18,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
 class CreditScreen extends ConsumerStatefulWidget {
@@ -60,9 +59,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   void initState() {
     super.initState();
+
     setState(() {
       selectedStock = "";
     });
+
   }
 
   final List<String> credit = [
@@ -433,17 +434,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     onTap: () {
                       setState(() {
                         if (title == "Stock") {
-                          // setState(() {
                           selectedStock = null;
-                          // });
                         } else if (title == 'Month') {
-                          // setState(() {
                           selectedMonth = null;
-                          // });
                         } else {
-                          // setState(() {
                           selectedCreditStatus = null;
-                          // });
                         }
                       });
                     },
@@ -743,6 +738,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.arrow_forward_ios),
                 onPressed: () {
+
                   if (data["type"] == "Non-Fuel") {
                     NavUtil.navigateToPushScreen(
                         context,
@@ -760,6 +756,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           company: data["companyName"] ?? " Company Name",
                         ));
                   }
+
                 },
               ),
             ],

@@ -5,6 +5,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_
 // import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fule_sale_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -15,7 +16,6 @@ import 'package:efuelsoft/widgets/dropdown_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
@@ -62,6 +62,9 @@ class _CustomerAttendentDashboardScreenState
   void initState() {
     // TODO: implement initState
     super.initState();
+    Future.microtask(() {
+      ref.read(dropdownProvider.notifier).fetchDropdownData();
+    });
   }
 
   @override
@@ -272,8 +275,11 @@ class _CustomerAttendentDashboardScreenState
                                 ),
                                 label: Text(
                                   'Logout',
-                                  style: AppStyles.customTextStyle(context,
-                                      Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.WHITE_PRIMARY,
+                                      FontWeight.w500,
+                                      16),
                                 ),
                               ),
                             ),
@@ -329,9 +335,8 @@ class _CustomerAttendentDashboardScreenState
 //         if(title=="Approved Request" || title =="Non-fuel Sale"){
 // Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
 //         }else{
-   NavUtil.navigateToPushScreen(context, screen);
+        NavUtil.navigateToPushScreen(context, screen);
         // }
-     
       },
       child: Container(
         decoration: BoxDecoration(
