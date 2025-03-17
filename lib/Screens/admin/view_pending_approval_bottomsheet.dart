@@ -247,7 +247,7 @@ class _ViewPendingApprovalBottomSheetState
                               }
                             }
                           },
-                          child: Text("Approve",
+                          child: Text(StringsUtil.APPROVED_TEXT,
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.WHITE_PRIMARY,

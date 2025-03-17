@@ -1,6 +1,8 @@
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
+// import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fule_sale_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -138,7 +140,7 @@ class _CustomerAttendentDashboardScreenState
                           "Non-fuel Sale",
                           ImageAndSvgUtils.STORES_SVG,
                           Color(0xFFFFE1CB),
-                          OnShiftScreen()),
+                          NonFuelSaleList()),
                     ],
                   ),
                 ),

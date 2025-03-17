@@ -142,7 +142,7 @@ final getCreditCustomerListProvider =
 
       // String queryString = Uri(queryParameters: params).query;
       final serachWord=ref.watch(selectedsearchData);
-      String url = '${NetworkUrl.BASE_URL}efuel/search=$serachWord';
+      String url = '${NetworkUrl.BASE_URL}efuel/search?name=$serachWord';
       Utils.printLog(" url ::::::::::::: $url");
       // var responseData;
     

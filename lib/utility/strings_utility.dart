@@ -269,6 +269,7 @@ class StringsUtil {
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT= "Approved Request" ;
   static const APPROVED_TEXT= "Approved" ;
+  static const APPROVE_TEXT= "Approve" ;
 
   //Role
   static const ROLE_ADMIN = 'ROLE_ADMIN';

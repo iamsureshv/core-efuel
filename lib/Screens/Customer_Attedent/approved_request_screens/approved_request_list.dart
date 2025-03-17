@@ -1,4 +1,3 @@
-// import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_fuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_fuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_nonfuel.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -8,11 +7,14 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ApprovedRequestList extends ConsumerStatefulWidget {
+  const ApprovedRequestList({super.key});
+
   @override
   ApprovedRequestListState createState() => ApprovedRequestListState();
 }
@@ -42,7 +44,7 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
               return ListView.builder(
                 itemCount: data.length,
                 itemBuilder: (context, monthIndex) {
-                  final monthData = data[monthIndex]; // ApprovedRequestListModel
+                  final monthData = data[monthIndex];
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -52,17 +54,17 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
                         padding: const EdgeInsets.all(12),
                         color: Constant.GREEN_SECONDARY,
                         child: Text(
-                          monthData.month ?? "Unknown Month", // Display the month name
+                          monthData.month ?? "", 
                           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_18),
                         ),
                       ),
                       // Display Requests for the Month
                       ...monthData.approvedRequests?.map<Widget>((request) {
                         return RequestCard(
-                          name: request.customerName ?? "Unknown Customer", // Name from ApprovedRequests model
-                          role: request.approvedBy ?? "Unknown", // Approved By (role) from the model
-                          date: request.approvedDate ?? "Unknown Date", // Approved Date from the model
-                          category: request.creditRequestType == "NON_FUEL" ? "Non-fuel" : "Fuel", // Category based on creditRequestType
+                          name: request.customerName ?? "", 
+                          role: request.approvedBy ?? "", 
+                          date: request.approvedDate ?? "", 
+                          category: request.creditRequestType == "NON_FUEL" ? "Non-fuel" : "Fuel", 
                         );
                       }).toList() ?? [],
                       SizedBox(height: Constant.SIZE_08),
@@ -71,7 +73,7 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
                 },
               );
             },
-            loading: () => Center(child: CircularProgressIndicator()),
+            loading: () => Center(child: ColorLoader3()),
             error: (error, stackTrace) => Center(child: Text("Error loading data")),
           ),
         ),

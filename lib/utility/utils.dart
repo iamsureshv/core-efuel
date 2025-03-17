@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -1036,6 +1037,7 @@ class Utils {
     required String title,
     required String message,
     required VoidCallback onConfirm,
+    
   }) async {
     showDialog(
       context: context,
@@ -1123,6 +1125,7 @@ static Future<void> showSuccessDialogueBox({
   required String title,
   required String message,
   int durationInSeconds = 3, 
+    String buttonLabel = 'Yes',
 }) async {
   // Show the dialog
   showDialog(
@@ -1139,7 +1142,7 @@ static Future<void> showSuccessDialogueBox({
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SvgPicture.asset(title),
+             buttonLabel== "nonfuelsale"?SvgPicture.asset(title ,color: Constant.BLACK_SECONDARY): SvgPicture.asset(title),
               const SizedBox(height: 10.0),
 
               // Message
@@ -1162,7 +1165,12 @@ static Future<void> showSuccessDialogueBox({
 
   // Close the dialog
   Navigator.of(context, rootNavigator: true).pop();
-    NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
+  if( buttonLabel == "nonfuelsale"){
+NavUtil.navigateToWithReplacement(context, NonFuelSaleList());
+  }else{
+ NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
+  }
+   
 }
 
   static Future<bool> logoutDialog(

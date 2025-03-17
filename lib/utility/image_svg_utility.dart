@@ -34,4 +34,5 @@ class ImageAndSvgUtils {
   static const CREDIT_ICON="assets/credit_icon.svg";
   static const EMPLOYEES_ICON="assets/employe.svg";
   static const PURCHASE_ICON="assets/Purchase.svg";
+  static const CANCEL_ICON="assets/cancel.svg";
 }
