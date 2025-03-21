@@ -7,6 +7,9 @@ import com.efuel.response.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 
@@ -18,7 +21,7 @@ public interface CreditService {
 
     CreditApprovalResponse approveCredit(Integer customerId, List<CreditApproveInput> approvals, String remarks, boolean approve, Integer approverId);
 
-    List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType);
+    List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, LocalDateTime createdDate, Integer creditId);
 
 
     List<CustomerResponse> getAllCustomers();
@@ -29,7 +32,7 @@ public interface CreditService {
 
     List<ApprovedMonthResponse> getApprovedRequests();
 
-    String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, MultipartFile driverPhoto, MultipartFile receiptPhoto) throws IOException, Exception;
+    String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, List<MultipartFile> driverPhoto, List<MultipartFile> receiptPhoto) throws IOException, Exception;
 
     List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId) throws Exception;
 
@@ -37,5 +40,17 @@ public interface CreditService {
 
    List< Map<String, Object>> getCreditDetailsAfterApproveByUserOrCustomer(Integer userId, Integer customerId, String creditReqType);
 
-    void deleteCreditsByCustomerAndDate(Integer customerId, String createdDate);
+    List<CustomerResponse> searchCustomersByFilters(String creditReqType, String month, String status);
+
+    void deleteCreditsByCustomerAndIds(Integer customerId, List<CreditApproveInput> creditInputs);
+
+    void updateCreditsByCustomer(Integer customerId, List<FuelTypeCreditInput> creditUpdateInputs);
+
+    void updateCreditsByCustomerForNonFuel(Integer customerId, List<NonFuelTypeInput> creditUpdateInputs);
+
+    void CreateAdvanceSalary(AdvanceSalaryInput advanceSalaryInput);
+
+    String getRejectedRemarkByCreditId(Integer creditId, Integer customerId);
+
+    List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId, String status, YearMonth month);
 }

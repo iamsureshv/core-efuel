@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -39,6 +40,7 @@ public class CreditServiceImpl implements CreditService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final UploadImageHelper uploadImageHelper;
+    private final AdvanceSalaryRepository advanceSalaryRepository;
     @Value("${shift.upload.path}")
     private String uploadPath;
 
@@ -176,6 +178,9 @@ public class CreditServiceImpl implements CreditService {
 
         User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException("Approver not found"));
+        if (!approve && (remarks == null || remarks.isEmpty())) {
+            throw new RuntimeException("Remarks are mandatory for rejection.");
+        }
 
         for (CreditApproveInput approval : approvals) {
             CreditDetails creditDetails = creditRepository.findById(approval.getCreditId())
@@ -184,7 +189,6 @@ public class CreditServiceImpl implements CreditService {
             if (!creditDetails.getCustomer().getId().equals(customer.getId())) {
                 throw new RuntimeException("Customer and credit do not match.");
             }
-
             if (creditDetails.getCreatedBy().equals("customer_attendant") && (approver.getRole().getId() != 1 && approver.getRole().getId() != 3)) {
                 throw new RuntimeException("Only Manager or Admin can approve credits created by Customer Attendant.");
             } else if (creditDetails.getCreatedBy().equals("manager") && approver.getRole().getId() != 3) {
@@ -192,27 +196,9 @@ public class CreditServiceImpl implements CreditService {
             } else if (creditDetails.getCreatedBy().equals("admin")) {
                 throw new RuntimeException("Credits created by Admin do not need approval.");
             }
-
-            // Validate non-fuel type with requested litres
-            if (creditDetails.getCreditRequestType() == CreditRequestType.NON_FUEL && approval.getApproveLitres() != null) {
-                throw new RuntimeException("Non-fuel credit request should not have requested litres.");
-            }
-
             if (approve) {
                 creditDetails.setStatus("Approved");
-                creditDetails.setRemarks(null);
-
-                // Handle non-fuel types with products
-                if (creditDetails.getCreditRequestType() == CreditRequestType.NON_FUEL) {
-                    ProductDetails productDetails = creditDetails.getProductDetails();
-                    if (productDetails != null) {
-                        if (approval.getApproveQuantity() != null && approval.getApproveQuantity() > productDetails.getUomQuantity()) {
-                            throw new RuntimeException("Approved quantity cannot be greater than requested quantity.");
-                        }
-                        productDetails.setApprovedQuantity(approval.getApproveQuantity());
-                        productRepository.save(productDetails);
-                    }
-                }
+                creditDetails.setRemarks(remarks);
                 if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
                     VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                     if (vehicleDetails != null) {
@@ -223,12 +209,19 @@ public class CreditServiceImpl implements CreditService {
                         vehicleRepository.save(vehicleDetails);
                     }
                 }
+                if (creditDetails.getCreditRequestType() == CreditRequestType.NON_FUEL) {
+                    ProductDetails productDetails = creditDetails.getProductDetails();
+                    if (productDetails != null) {
+                        if (approval.getApproveQuantity() != null && approval.getApproveQuantity() > productDetails.getUomQuantity()) {
+                            throw new RuntimeException("Approved quantity cannot be greater than requested quantity.");
+                        }
+                        productDetails.setApprovedQuantity(approval.getApproveQuantity());
+                        productRepository.save(productDetails);
+                    }
+                }
 
                 creditDetails.setApprovedBy(approver.getFullName());
             } else {
-                if (remarks == null || remarks.isEmpty()) {
-                    throw new RuntimeException("Remarks are mandatory for rejection.");
-                }
                 creditDetails.setStatus("Rejected");
                 creditDetails.setRemarks(remarks);
                 creditDetails.setApprovedBy(approver.getFullName());
@@ -244,45 +237,66 @@ public class CreditServiceImpl implements CreditService {
         return response;
     }
 
-
-    public List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType) {
-        if (userId == null && customerId == null) {
-            throw new IllegalArgumentException("Either userId or customerId must be provided");
+    public List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, LocalDateTime createdDateTime, Integer creditId) {
+        if (customerId == null) {
+            throw new IllegalArgumentException("customerId is mandatory.");
         }
 
-        if (userId != null) {
-            userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        }
+        log.info("Fetching CreditDetails for customerId: {}, creditReqType: {}, createdDateTime: {}, creditId: {}", customerId, creditReqType, createdDateTime, creditId);
 
+        // Step 1: Fetch records from the database
         List<CreditDetails> creditDetailsList;
-
-        if (customerId != null) {
-            creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
-                    customerId, CreditRequestType.valueOf(creditReqType));
+        if (creditReqType == null || creditReqType.trim().isEmpty()) {
+            creditDetailsList = creditRepository.findByCustomerId(customerId);
         } else {
-            creditDetailsList = creditRepository.findByUserIdAndCreditRequestType(
-                    userId, CreditRequestType.valueOf(creditReqType));
+            try {
+                CreditRequestType reqType = CreditRequestType.valueOf(creditReqType.toUpperCase());
+                creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(customerId, reqType);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid creditReqType provided.");
+            }
         }
-        boolean hasApproved = creditDetailsList.stream()
-                .anyMatch(cd -> "Approved".equalsIgnoreCase(cd.getStatus()));
+        log.info("Fetched {} records from the database.", creditDetailsList.size());
 
-        boolean hasPending = creditDetailsList.stream()
-                .anyMatch(cd -> "Pending".equalsIgnoreCase(cd.getStatus()));
-
-        if (hasApproved && !hasPending) {
-            throw new IllegalStateException("Approved Credit request found for the given criteria.");
-        }
         creditDetailsList = creditDetailsList.stream()
                 .filter(cd -> "Pending".equalsIgnoreCase(cd.getStatus()))
                 .collect(Collectors.toList());
+        log.info("Records after 'Pending' status filter: {}", creditDetailsList.size());
 
+        if (createdDateTime != null) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> {
+                        LocalDateTime createdDate = cd.getCreatedDate().toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime();
+
+                        return createdDate.getYear() == createdDateTime.getYear() &&
+                                createdDate.getMonthValue() == createdDateTime.getMonthValue() &&
+                                createdDate.getDayOfMonth() == createdDateTime.getDayOfMonth() &&
+                                createdDate.getHour() == createdDateTime.getHour() &&
+                                createdDate.getMinute() == createdDateTime.getMinute();
+                    })
+                    .collect(Collectors.toList());
+
+            log.info("Records after 'createdDateTime' range filter: {}", creditDetailsList.size());
+        }
+
+        if (creditId != null) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getId().equals(creditId))
+                    .collect(Collectors.toList());
+            log.info("Records after 'creditId' filter: {}", creditDetailsList.size());
+        }
+
+        // Step 5: Handle case where no data is found
         if (creditDetailsList.isEmpty()) {
             throw new ResourceNotFoundException("No data found for the given criteria.");
         }
 
-
+        // Step 6: Group and map records to the response
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
-                .collect(Collectors.groupingBy(cd -> cd.getCreditRequestType().name()));
+                .collect(Collectors.groupingBy(cd -> cd.getCreatedBy() + "|" + cd.getCreditRequestType().name()));
+        log.info("Grouped records into {} groups.", groupedCreditDetailsMap.size());
 
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToCombinedResponse)
@@ -292,10 +306,12 @@ public class CreditServiceImpl implements CreditService {
 
     private Map<String, Object> mapToCombinedResponse(List<CreditDetails> creditDetailsList) {
         Map<String, Object> responseMap = new LinkedHashMap<>();
+        log.info("Processing group with {} records", creditDetailsList.size());
 
         if (!creditDetailsList.isEmpty()) {
             CreditDetails sample = creditDetailsList.get(0);
 
+            // Add existing fields
             responseMap.put("customer_name", sample.getCustomer().getName());
             responseMap.put("created_by", sample.getCreatedBy());
 
@@ -305,34 +321,47 @@ public class CreditServiceImpl implements CreditService {
                     .toLocalDateTime();
             responseMap.put("created_date", createdDate.format(formatter));
 
-            if (sample.getCreditRequestType() == CreditRequestType.FUEL) {
-                List<Map<String, Object>> vehicleDetailsList = new ArrayList<>();
-                for (CreditDetails creditDetail : creditDetailsList) {
-                    if (creditDetail.getCreditRequestType() == CreditRequestType.FUEL &&
-                            creditDetail.getVehicleDetails() != null) {
+            // Ensure existing details remain intact
+            creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.NON_FUEL)
+                    .findFirst()
+                    .ifPresent(nonFuelDetails -> {
+                        responseMap.put("driver_name", nonFuelDetails.getDriverName());
+                        responseMap.put("vehicle_number", nonFuelDetails.getVehicleNumber());
+                    });
+
+            List<Map<String, Object>> vehicleDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.FUEL && cd.getVehicleDetails() != null)
+                    .map(cd -> {
                         Map<String, Object> vehicleDetailMap = new LinkedHashMap<>();
-                        vehicleDetailMap.put("driver_name", creditDetail.getDriverName());
-                        vehicleDetailMap.put("vehicle_number", creditDetail.getVehicleNumber());
-                        vehicleDetailMap.put("fuel_type", creditDetail.getVehicleDetails().getFuelType());
-                        vehicleDetailMap.put("fill_type", creditDetail.getVehicleDetails().getFillType());
-                        vehicleDetailMap.put("requested_litres", creditDetail.getVehicleDetails().getRequestedLitres());
-                        vehicleDetailsList.add(vehicleDetailMap);
-                    }
-                }
+                        vehicleDetailMap.put("driver_name", cd.getDriverName());
+                        vehicleDetailMap.put("vehicle_number", cd.getVehicleNumber());
+                        vehicleDetailMap.put("fuel_type", cd.getVehicleDetails().getFuelType());
+                        vehicleDetailMap.put("fill_type", cd.getVehicleDetails().getFillType());
+                        vehicleDetailMap.put("credit_id", cd.getId());
+                        vehicleDetailMap.put("requested_litres", cd.getVehicleDetails().getRequestedLitres());
+                        return vehicleDetailMap;
+                    })
+                    .collect(Collectors.toList());
+
+            if (!vehicleDetailsList.isEmpty()) {
                 responseMap.put("vehicleDetails", vehicleDetailsList);
-            } else if (sample.getCreditRequestType() == CreditRequestType.NON_FUEL) {
-                List<Map<String, Object>> productDetailsList = new ArrayList<>();
-                for (CreditDetails creditDetail : creditDetailsList) {
-                    if (creditDetail.getCreditRequestType() == CreditRequestType.NON_FUEL &&
-                            creditDetail.getProductDetails() != null) {
+            }
+
+            List<Map<String, Object>> productDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.NON_FUEL && cd.getProductDetails() != null)
+                    .map(cd -> {
                         Map<String, Object> productDetailMap = new LinkedHashMap<>();
-                        productDetailMap.put("product_category", creditDetail.getProductDetails().getProductCategory());
-                        productDetailMap.put("product_type", creditDetail.getProductDetails().getProductType());
-                        productDetailMap.put("product_name", creditDetail.getProductDetails().getProductName());
-                        productDetailMap.put("requested_quantity", creditDetail.getProductDetails().getUomQuantity());
-                        productDetailsList.add(productDetailMap);
-                    }
-                }
+                        productDetailMap.put("product_category", cd.getProductDetails().getProductCategory());
+                        productDetailMap.put("product_type", cd.getProductDetails().getProductType());
+                        productDetailMap.put("product_name", cd.getProductDetails().getProductName());
+                        productDetailMap.put("credit_id", cd.getId());
+                        productDetailMap.put("requested_quantity", cd.getProductDetails().getUomQuantity());
+                        return productDetailMap;
+                    })
+                    .collect(Collectors.toList());
+
+            if (!productDetailsList.isEmpty()) {
                 responseMap.put("productDetails", productDetailsList);
             }
         }
@@ -460,13 +489,24 @@ public class CreditServiceImpl implements CreditService {
 
     @Transactional
     public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
-                                         MultipartFile driverPhoto, MultipartFile receiptPhoto) throws Exception {
+                                         List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos) throws Exception {
         log.info("Received customerId: {}", customerId);
 
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
         if (creditDetailsList.isEmpty()) {
             throw new ResourceNotFoundException("Credit request not found for customerId: " + customerId);
         }
+
+        List<CreditDetails> fuelCredits = creditDetailsList.stream()
+                .filter(cd -> cd.getCreditRequestType() == CreditRequestType.FUEL)
+                .collect(Collectors.toList());
+
+        if ((driverPhotos != null && driverPhotos.size() != fuelCredits.size()) ||
+                (receiptPhotos != null && receiptPhotos.size() != fuelCredits.size())) {
+            throw new IllegalArgumentException("The number of driver photos or receipt photos must match the number of fuel credits.");
+        }
+
+        int photoIndex = 0;
 
         for (CreditCompleteInput creditCompleteInput : inputList) {
             CreditDetails creditDetails = creditDetailsList.stream()
@@ -482,30 +522,41 @@ public class CreditServiceImpl implements CreditService {
                 throw new IllegalStateException("CreditDetails customer is null for customerId: " + customerId);
             }
 
-            log.info("Found Approved CreditDetails: {}", creditDetails);
+            log.info("Processing CreditDetails: {}", creditDetails);
 
             if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                 if (vehicleDetails != null) {
                     vehicleDetails.setGivenLitres(creditCompleteInput.getGivenLitres());
+                    vehicleDetails.setDriverPhoto(creditCompleteInput.getDriverPhoto());
+                    vehicleDetails.setReceiptPhoto(creditCompleteInput.getReceiptPhoto());
                     vehicleRepository.save(vehicleDetails);
                 }
+
+
+                if (driverPhotos != null && driverPhotos.size() > photoIndex) {
+                    String driverPhotoFileName = saveFile(driverPhotos.get(photoIndex));
+                    creditDetails.setDriverPhoto(driverPhotoFileName); // Set the file name
+                }
+                if (receiptPhotos != null && receiptPhotos.size() > photoIndex) {
+                    String receiptPhotoFileName = saveFile(receiptPhotos.get(photoIndex));
+                    creditDetails.setReceiptPhoto(receiptPhotoFileName); // Set the file name
+                }
+                photoIndex++;
             } else {
                 ProductDetails productDetails = creditDetails.getProductDetails();
                 if (productDetails != null) {
                     productDetails.setGivenQuantity(creditCompleteInput.getGivenQuantity());
                     productRepository.save(productDetails);
                 }
-            }
-
-            if (driverPhoto != null && !driverPhoto.isEmpty()) {
-                String driverPhotoFileName = saveFile(driverPhoto);
-                creditDetails.setDriverPhoto(driverPhotoFileName);
-            }
-
-            if (receiptPhoto != null && !receiptPhoto.isEmpty()) {
-                String receiptPhotoFileName = saveFile(receiptPhoto);
-                creditDetails.setReceiptPhoto(receiptPhotoFileName);
+                if (driverPhotos != null && !driverPhotos.isEmpty() && creditDetails.getDriverPhoto() == null) {
+                    String driverPhotoFileName = saveFile(driverPhotos.get(0));
+                    creditDetails.setDriverPhoto(driverPhotoFileName);
+                }
+                if (receiptPhotos != null && !receiptPhotos.isEmpty() && creditDetails.getReceiptPhoto() == null) {
+                    String receiptPhotoFileName = saveFile(receiptPhotos.get(0));
+                    creditDetails.setReceiptPhoto(receiptPhotoFileName);
+                }
             }
 
             creditRepository.save(creditDetails);
@@ -513,6 +564,7 @@ public class CreditServiceImpl implements CreditService {
 
         return "Credit request completed successfully.";
     }
+
 
     @Override
     public List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId) throws Exception {
@@ -690,6 +742,55 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
+    public List<CustomerResponse> searchCustomersByFilters(String creditReqType, String month, String status) {
+        List<CustomerResponse> allCustomers = getAllCustomers();
+
+
+        if (month != null && !month.trim().isEmpty()) {
+            allCustomers = allCustomers.stream()
+                    .filter(c -> {
+                        if (c.getCreatedDate() != null) {
+                            String formattedMonth = c.getCreatedDate().getMonth().name() + "-" + c.getCreatedDate().getYear();
+                            return formattedMonth.equalsIgnoreCase(month);
+                        }
+                        return false;
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        return allCustomers;
+    }
+
+
+    @Override
+    @Transactional
+    public void deleteCreditsByCustomerAndIds(Integer customerId, List<CreditApproveInput> creditInputs) {
+        // Input validation
+        if (customerId == null || creditInputs == null || creditInputs.isEmpty()) {
+            throw new IllegalArgumentException("Customer ID and credit inputs must be provided.");
+        }
+        List<Integer> ids = creditInputs.stream()
+                .map(CreditApproveInput::getCreditId)
+                .collect(Collectors.toList());
+        log.info("Credit IDs to delete: {}", ids);
+        List<CreditDetails> creditDetailsList = creditRepository.findAllById(ids);
+        List<CreditDetails> invalidCredits = creditDetailsList.stream()
+                .filter(cd -> !cd.getCustomer().getId().equals(customerId))
+                .collect(Collectors.toList());
+
+        if (!invalidCredits.isEmpty()) {
+            throw new RuntimeException("Some credit IDs do not belong to the specified customer.");
+        }
+        if (creditDetailsList.isEmpty() || creditDetailsList.size() != ids.size()) {
+            throw new ResourceNotFoundException("Some credit IDs do not exist.");
+        }
+        creditRepository.deleteAll(creditDetailsList);
+        log.info("Successfully deleted credit details for customerId: {}", customerId);
+    }
+
+
+
+    @Override
     public List<CustomerResponse> searchCustomersByNameOrCompanyName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name must not be null or empty.");
@@ -752,125 +853,340 @@ public class CreditServiceImpl implements CreditService {
         );
     }
 
+
     @Override
     public List<Map<String, Object>> getCreditDetailsAfterApproveByUserOrCustomer(
             Integer userId, Integer customerId, String creditReqType) {
-        if (userId == null && customerId == null) {
-            throw new IllegalArgumentException("Either userId or customerId must be provided.");
+        if (customerId == null || creditReqType == null || creditReqType.trim().isEmpty()) {
+            throw new IllegalArgumentException("customerId and creditReqType are mandatory.");
         }
-
+        User user = null;
         if (userId != null) {
-            userRepository.findById(userId)
+            user = userRepository.findById(userId)
                     .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         }
-
-        List<CreditDetails> creditDetailsList;
-        if (customerId != null) {
-            creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
-                    customerId, CreditRequestType.valueOf(creditReqType));
-        } else {
-            creditDetailsList = creditRepository.findByUserIdAndCreditRequestType(
-                    userId, CreditRequestType.valueOf(creditReqType));
-        }
-
+        List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
+                customerId, CreditRequestType.valueOf(creditReqType));
         creditDetailsList = creditDetailsList.stream()
                 .filter(cd -> "Approved".equalsIgnoreCase(cd.getStatus()))
                 .collect(Collectors.toList());
+        if (userId != null) {
+            String userFullName = user.getFullName();
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreatedBy() != null && cd.getCreatedBy().equals(userFullName))
+                    .collect(Collectors.toList());
+        }
 
         if (creditDetailsList.isEmpty()) {
-            throw new ResourceNotFoundException("Approved Credit details not found for the given criteria.");
+            throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
         }
-
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
-                .collect(Collectors.groupingBy(cd -> cd.getCreditRequestType().name()));
+                .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
+                        cd.getCreatedBy() + "|" +
+                        cd.getApprovedBy() + "|" +
+                        cd.getCreatedDate().toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))
+                ));
         return groupedCreditDetailsMap.values().stream()
-                .map(this::mapToApprovedCombinedResponse)
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("No data found!"));
-    }
-
-    public void deleteCreditsByCustomerAndDate(Integer customerId, String createdDate) {
-        try {
-            // Parse the input date
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-            LocalDateTime date = LocalDateTime.parse(createdDate, formatter);
-
-            LocalDateTime startOfMinute = date.withSecond(0).withNano(0);
-            LocalDateTime endOfMinute = date.withSecond(59).withNano(999_999_999);
-
-            List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreatedDateRange(
-                    customerId, startOfMinute, endOfMinute);
-
-            if (creditDetailsList.isEmpty()) {
-                throw new ResourceNotFoundException("No credit details found for the provided customer ID and date range.");
-            }
-            creditRepository.deleteAll(creditDetailsList);
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error deleting credit details.", e);
-        }
+                .map(this::mapToConsolidatedResponse)
+                .collect(Collectors.toList());
     }
 
 
-    private List<Map<String, Object>> mapToApprovedCombinedResponse(List<CreditDetails> creditDetailsList) {
-        List<Map<String, Object>> responseList = new ArrayList<>();
+    private Map<String, Object> mapToConsolidatedResponse(List<CreditDetails> creditDetailsList) {
+        Map<String, Object> responseMap = new LinkedHashMap<>();
 
         if (!creditDetailsList.isEmpty()) {
             CreditDetails sample = creditDetailsList.get(0);
-            Map<String, Object> customerDetailsMap = new LinkedHashMap<>();
+            responseMap.put("customer_name", sample.getCustomer().getName());
+            responseMap.put("created_by", sample.getCreatedBy());
+            responseMap.put("approved_by", sample.getApprovedBy());
+
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
             LocalDateTime createdDate = sample.getCreatedDate().toInstant()
                     .atZone(ZoneId.systemDefault())
                     .toLocalDateTime();
+            responseMap.put("created_date", createdDate.format(formatter));
 
-            customerDetailsMap.put("customer_name", sample.getCustomer().getName());
-            customerDetailsMap.put("created_by", sample.getCreatedBy());
-            customerDetailsMap.put("approved_by", sample.getApprovedBy());
-            customerDetailsMap.put("created_date", createdDate.format(formatter));
 
-            Set<Map<String, Object>> vehicleDetailsSet = new HashSet<>();
-            for (CreditDetails creditDetail : creditDetailsList) {
-                if (creditDetail.getCreditRequestType() == CreditRequestType.FUEL &&
-                        creditDetail.getVehicleDetails() != null) {
-                    Map<String, Object> vehicleDetailMap = new LinkedHashMap<>();
-                    vehicleDetailMap.put("driver_name", creditDetail.getDriverName());
-                    vehicleDetailMap.put("vehicle_number", creditDetail.getVehicleNumber());
-                    vehicleDetailMap.put("fuel_type", creditDetail.getVehicleDetails().getFuelType());
-                    vehicleDetailMap.put("fill_type", creditDetail.getVehicleDetails().getFillType());
-                    vehicleDetailMap.put("requested_litres", creditDetail.getVehicleDetails().getRequestedLitres());
-                    vehicleDetailMap.put("approved_litres", creditDetail.getVehicleDetails().getApprovedLitres());
+            creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.NON_FUEL)
+                    .findFirst()
+                    .ifPresent(nonFuelDetails -> {
+                        responseMap.put("driver_name", nonFuelDetails.getDriverName());
+                        responseMap.put("vehicle_number", nonFuelDetails.getVehicleNumber());
+                    });
+            List<Map<String, Object>> vehicleDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.FUEL && cd.getVehicleDetails() != null)
+                    .map(cd -> {
+                        Map<String, Object> vehicleDetailMap = new LinkedHashMap<>();
+                        vehicleDetailMap.put("driver_name", cd.getDriverName());
+                        vehicleDetailMap.put("vehicle_number", cd.getVehicleNumber());
+                        vehicleDetailMap.put("fuel_type", cd.getVehicleDetails().getFuelType());
+                        vehicleDetailMap.put("fill_type", cd.getVehicleDetails().getFillType());
+                        vehicleDetailMap.put("requested_litres", cd.getVehicleDetails().getRequestedLitres());
+                        vehicleDetailMap.put("approved_litres", cd.getVehicleDetails().getApprovedLitres());
+                        return vehicleDetailMap;
+                    })
+                    .collect(Collectors.toList());
 
-                    vehicleDetailsSet.add(vehicleDetailMap);
-                }
-            }
-            List<Map<String, Object>> vehicleDetailsList = new ArrayList<>(vehicleDetailsSet);
             if (!vehicleDetailsList.isEmpty()) {
-                customerDetailsMap.put("vehicleDetails", vehicleDetailsList);
+                responseMap.put("vehicleDetails", vehicleDetailsList);
             }
+            List<Map<String, Object>> productDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType() == CreditRequestType.NON_FUEL && cd.getProductDetails() != null)
+                    .map(cd -> {
+                        Map<String, Object> productDetailMap = new LinkedHashMap<>();
+                        productDetailMap.put("product_category", cd.getProductDetails().getProductCategory());
+                        productDetailMap.put("product_type", cd.getProductDetails().getProductType());
+                        productDetailMap.put("product_name", cd.getProductDetails().getProductName());
+                        productDetailMap.put("requested_quantity", cd.getProductDetails().getUomQuantity());
+                        productDetailMap.put("approved_quantity", cd.getProductDetails().getApprovedQuantity());
+                        return productDetailMap;
+                    })
+                    .collect(Collectors.toList());
 
-            Set<Map<String, Object>> productDetailsSet = new HashSet<>();
-            for (CreditDetails creditDetail : creditDetailsList) {
-                if (creditDetail.getCreditRequestType() == CreditRequestType.NON_FUEL &&
-                        creditDetail.getProductDetails() != null) {
-                    Map<String, Object> productDetailMap = new LinkedHashMap<>();
-                    productDetailMap.put("product_category", creditDetail.getProductDetails().getProductCategory());
-                    productDetailMap.put("product_type", creditDetail.getProductDetails().getProductType());
-                    productDetailMap.put("product_name", creditDetail.getProductDetails().getProductName());
-                    productDetailMap.put("requested_quantity", creditDetail.getProductDetails().getUomQuantity());
-                    productDetailMap.put("approved_quantity", creditDetail.getProductDetails().getApprovedQuantity());
-
-                    productDetailsSet.add(productDetailMap);
-                }
-            }
-            List<Map<String, Object>> productDetailsList = new ArrayList<>(productDetailsSet);
             if (!productDetailsList.isEmpty()) {
-                customerDetailsMap.put("productDetails", productDetailsList);
+                responseMap.put("productDetails", productDetailsList);
             }
-
-            responseList.add(customerDetailsMap);
         }
 
-        return responseList;
+        return responseMap;
+    }
+
+
+    @Transactional
+    public void updateCreditsByCustomer(Integer customerId, List<FuelTypeCreditInput> creditUpdateInputs) {
+        if (customerId == null || creditUpdateInputs == null || creditUpdateInputs.isEmpty()) {
+            throw new IllegalArgumentException("Customer ID and update details must be provided.");
+        }
+
+        for (FuelTypeCreditInput creditUpdateInput : creditUpdateInputs) {
+            Integer creditId = creditUpdateInput.getCreditId();
+            if (creditId == null) {
+                throw new IllegalArgumentException("Credit ID must be provided for each update.");
+            }
+            CreditDetails creditDetails = creditRepository.findByIdAndCustomerId(creditId, customerId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Credit not found for the provided credit ID and customer ID."));
+            if (!"Pending".equalsIgnoreCase(creditDetails.getStatus())) {
+                throw new RuntimeException("Only credits with Pending status can be updated.");
+            }
+            if (creditUpdateInput.getDriverFullName() != null) {
+                creditDetails.setDriverName(creditUpdateInput.getDriverFullName());
+            }if(creditUpdateInput.getVehicleNumber()!=null){
+                creditDetails.setVehicleNumber(creditUpdateInput.getVehicleNumber());
+            }
+            if (creditUpdateInput.getCreatedBy() != null) {
+                User user = userRepository.findByFullName(creditUpdateInput.getCreatedBy())
+                        .orElseThrow(() -> new IllegalArgumentException("The provided creator name does not match any user."));
+                creditDetails.setCreatedBy(user.getFullName());
+            }
+
+
+            VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
+            if (vehicleDetails == null) {
+                throw new RuntimeException("Vehicle details not found for credit ID: " + creditId);
+            }
+            if (creditUpdateInput.getFuelType() != null) {
+                vehicleDetails.setFuelType(FuelType.valueOf(creditUpdateInput.getFuelType()));
+            }
+            if (creditUpdateInput.getFillType() != null) {
+                vehicleDetails.setFillType(creditUpdateInput.getFillType());
+            }
+            if (creditUpdateInput.getRequestedLiters() != null) {
+                vehicleDetails.setRequestedLitres(creditUpdateInput.getRequestedLiters());
+            }
+            if(creditUpdateInput.getAmount()!=null){
+                vehicleDetails.setAmount(creditUpdateInput.getAmount());
+            }
+            creditRepository.save(creditDetails);
+            vehicleRepository.save(vehicleDetails);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void updateCreditsByCustomerForNonFuel(Integer customerId, List<NonFuelTypeInput> creditUpdateInputs) {
+        if (customerId == null || creditUpdateInputs == null || creditUpdateInputs.isEmpty()) {
+            throw new IllegalArgumentException("Customer ID and update details must be provided.");
+        }
+
+        for (NonFuelTypeInput nonFuelTypeInput : creditUpdateInputs) {
+            if (nonFuelTypeInput.getProducts() != null && !nonFuelTypeInput.getProducts().isEmpty()) {
+                for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
+                    Integer creditId = productInput.getCreditId();
+                    if (creditId == null) {
+                        throw new IllegalArgumentException("Credit ID must be provided for each product.");
+                    }
+                    CreditDetails creditDetails = creditRepository.findByIdAndCustomerId(creditId, customerId)
+                            .orElseThrow(() -> new ResourceNotFoundException("Credit not found for the provided credit ID and customer ID."));
+                    if (!"Pending".equalsIgnoreCase(creditDetails.getStatus())) {
+                        throw new RuntimeException("Only credits with Pending status can be updated.");
+                    }
+
+                    ProductDetails productDetails = creditDetails.getProductDetails();
+                    if (productDetails == null) {
+                        productDetails = new ProductDetails();
+                    }
+
+                    productDetails.setProductCategory(productInput.getProductCategory());
+                    productDetails.setProductName(productInput.getProductName());
+                    productDetails.setProductType(productInput.getProductType());
+                    productDetails.setUomQuantity(productInput.getUomQuantity());
+                    creditDetails.setProductDetails(productDetails);
+                    creditRepository.save(creditDetails);
+                }
+            }
+            if (nonFuelTypeInput.getDriverFullName() != null) {
+                for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
+                    Integer creditId = productInput.getCreditId();
+                    CreditDetails creditDetailsForDriver = creditRepository.findByIdAndCustomerId(creditId, customerId)
+                            .orElseThrow(() -> new ResourceNotFoundException("Credit not found for provided credit ID."));
+                    creditDetailsForDriver.setDriverName(nonFuelTypeInput.getDriverFullName());
+                    creditRepository.save(creditDetailsForDriver);
+                }
+            }
+            if (nonFuelTypeInput.getVehicleNumber() != null) {
+                for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
+                    Integer creditId = productInput.getCreditId();
+                    CreditDetails creditDetailsForVehicle = creditRepository.findByIdAndCustomerId(creditId, customerId)
+                            .orElseThrow(() -> new ResourceNotFoundException("Credit not found for provided credit ID."));
+                    creditDetailsForVehicle.setVehicleNumber(nonFuelTypeInput.getVehicleNumber());
+                    creditRepository.save(creditDetailsForVehicle);
+                }
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void CreateAdvanceSalary(AdvanceSalaryInput advanceSalaryInput) {
+        User user = userRepository.findById(advanceSalaryInput.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found for the given ID."));
+
+        if (user.getRole() == null ||
+                (!Roles.CUSTOMER_ATTENDANT.equals(user.getRole().getRoleName()) &&
+                        !Roles.MANAGER.equals(user.getRole().getRoleName()))) {
+            throw new IllegalArgumentException("Only Customer Attendant or Manager can request advance salary.");
+        }
+
+        if (advanceSalaryInput.getRequestedDate() == null) {
+            throw new IllegalArgumentException("Requested date cannot be null.");
+        }
+
+        boolean exists = advanceSalaryRepository.existsByUserIdAndDate(advanceSalaryInput.getUserId(), advanceSalaryInput.getRequestedDate());
+        if (exists) {
+            throw new IllegalStateException("Advance salary request already exists for the same date.");
+        }
+
+        try {
+            CreditDetails creditDetails = creditRepository.findTopByCreatedByOrderByCreatedDateDesc(user.getFullName())
+                    .orElse(null);
+
+            AdvanceSalary advanceSalary = new AdvanceSalary();
+            advanceSalary.setDate(advanceSalaryInput.getRequestedDate());
+            advanceSalary.setPurpose(advanceSalaryInput.getPurpose());
+            advanceSalary.setRequestedAmount(advanceSalaryInput.getRequestedAmount());
+            advanceSalary.setUser(user);
+
+            System.out.println("AdvanceSalary Entity: " + advanceSalary);
+
+            advanceSalaryRepository.save(advanceSalary);
+            System.out.println("AdvanceSalary saved successfully!");
+        } catch (Exception e) {
+            System.err.println("Error occurred while saving AdvanceSalary: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("An error occurred while saving the advance salary request.");
+        }
+    }
+
+
+    public String getRejectedRemarkByCreditId(Integer creditId, Integer customerId) {
+        CreditDetails creditDetails = creditRepository.findById(creditId)
+                .orElseThrow(() -> new ResourceNotFoundException("Credit not found with id: " + creditId));
+        if (!"Rejected".equalsIgnoreCase(creditDetails.getStatus())) {
+            throw new IllegalStateException("Remark can only be viewed for credits in 'Rejected' status");
+        }
+        if (customerId != null && !creditDetails.getCustomer().getId().equals(customerId)) {
+            throw new IllegalArgumentException("Credit does not belong to the specified customer");
+        }
+        return creditDetails.getRemarks();
+    }
+
+    public List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId, String statusGroup, YearMonth month) {
+        List<CreditDetails> creditDetailsList;
+        if (customerId != null) {
+            creditDetailsList = creditRepository.findByCustomerIdOrderByCreatedDateDesc(customerId);
+            log.info("Fetched {} records for customer ID {}.", creditDetailsList.size(), customerId);
+        } else {
+            creditDetailsList = creditRepository.findAllOrderByCreatedDateDesc();
+            log.info("Fetched {} records for all customers.", creditDetailsList.size());
+        }
+        if (creditReqType != null && !creditReqType.trim().isEmpty()) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getCreditRequestType().name().equalsIgnoreCase(creditReqType))
+                    .collect(Collectors.toList());
+            log.info("Records after 'creditReqType' filter: {}", creditDetailsList.size());
+        }
+        if (creditId != null) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getId().equals(creditId))
+                    .collect(Collectors.toList());
+            log.info("Records after 'creditId' filter: {}", creditDetailsList.size());
+        }
+        if (statusGroup != null && !statusGroup.trim().isEmpty()) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> {
+                        if ("Pending/Approved".equalsIgnoreCase(statusGroup)) {
+                            return "Pending".equalsIgnoreCase(cd.getStatus()) || "Approved".equalsIgnoreCase(cd.getStatus());
+                        } else if ("Rejected".equalsIgnoreCase(statusGroup)) {
+                            return "Rejected".equalsIgnoreCase(cd.getStatus());
+                        }
+                        return false;
+                    })
+                    .collect(Collectors.toList());
+            log.info("Records after 'statusGroup' filter: {}", creditDetailsList.size());
+        }
+        if (month != null) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> {
+                        LocalDateTime createdDate = cd.getCreatedDate().toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime();
+                        return createdDate.getYear() == month.getYear() &&
+                                createdDate.getMonthValue() == month.getMonthValue();
+                    })
+                    .collect(Collectors.toList());
+            log.info("Records after 'month' filter: {}", creditDetailsList.size());
+        }
+
+        if (creditDetailsList.isEmpty()) {
+            throw new ResourceNotFoundException("No data found for the given criteria.");
+        }
+        return creditDetailsList.stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private Map<String, Object> mapToResponse(CreditDetails creditDetails) {
+        Map<String, Object> responseMap = new LinkedHashMap<>();
+
+        responseMap.put("customer_id", creditDetails.getCustomer().getId());
+        responseMap.put("customer_name", creditDetails.getCustomer().getName());
+        responseMap.put("created_by", creditDetails.getCreatedBy());
+        responseMap.put("company_name",creditDetails.getCustomer().getCompanyName());
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        LocalDateTime createdDate = creditDetails.getCreatedDate().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime();
+        responseMap.put("created_date", createdDate.format(formatter));
+        responseMap.put("credit_req_type", creditDetails.getCreditRequestType().name());
+        responseMap.put("credit_id", creditDetails.getId());
+        responseMap.put("status", creditDetails.getStatus());
+
+        return responseMap;
     }
 
 }

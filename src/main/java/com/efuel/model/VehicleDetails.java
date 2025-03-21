@@ -21,6 +21,7 @@ public class VehicleDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+
     @Column(name = "fuel_type")
     private FuelType fuelType;
 
@@ -32,6 +33,9 @@ public class VehicleDetails {
 
     @Column(name = "driver_photo")
     private String driverPhoto;
+
+    @Column(name = "receipt_photo")
+    private String receiptPhoto;
 
     @Column(name = "approved_litres")
     private Double approvedLitres;

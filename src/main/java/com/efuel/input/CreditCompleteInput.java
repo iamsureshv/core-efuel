@@ -1,6 +1,5 @@
 package com.efuel.input;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,4 +15,6 @@ public class CreditCompleteInput {
     private Integer creditId;
     private Double givenQuantity;
     private Double givenLitres;
+    private String driverPhoto;
+    private String receiptPhoto;
 }

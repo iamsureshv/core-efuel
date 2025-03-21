@@ -25,15 +25,11 @@ public class AdvanceSalary {
     @Column(name = "purpose")
     private String purpose;
 
-    @Column(name = "requested_amount")
+    @Column(name = "requested_amount", nullable = true)
     private Double requestedAmount;
+
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
-    @ManyToOne
-    @JoinColumn(name = "credit_id", nullable = false)
-    private CreditDetails creditDetails;
-
 }

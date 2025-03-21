@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.CreditDetails;
 import com.efuel.model.CreditRequestType;
+import com.efuel.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,4 +38,26 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("customerId") Integer customerId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
+    Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
+
+    Optional<CreditDetails> findByCreatedBy(String createdBy);
+
+
+    Optional<CreditDetails> findByCreatedByAndUserId(String createdBy, Integer userId);
+
+    Optional<CreditDetails> findTopByCreatedByOrderByCreatedDateDesc(String fullName);
+
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypeOrderByCreatedDateDesc(Integer customerId, CreditRequestType creditRequestType);
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId ORDER BY cd.createdDate DESC")
+    List<CreditDetails> findByCustomerIdOrderByCreatedDateDesc(Integer customerId);
+
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId AND (:creditReqType IS NULL OR cd.creditRequestType = :creditReqType) AND (:createdDateTime IS NULL OR cd.createdDate BETWEEN :createdDateTimeStart AND :createdDateTimeEnd)")
+    List<CreditDetails> findByCustomerIdAndFilters(
+            @Param("customerId") Integer customerId,
+            @Param("creditReqType") CreditRequestType creditReqType,
+            @Param("createdDateTimeStart") LocalDateTime createdDateTimeStart,
+            @Param("createdDateTimeEnd") LocalDateTime createdDateTimeEnd);
+
+    @Query("SELECT c FROM CreditDetails c ORDER BY c.createdDate DESC")
+    List<CreditDetails> findAllOrderByCreatedDateDesc();
 }
