@@ -7,9 +7,9 @@ import com.efuel.response.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +32,7 @@ public interface CreditService {
 
     List<ApprovedMonthResponse> getApprovedRequests();
 
-    String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, List<MultipartFile> driverPhoto, List<MultipartFile> receiptPhoto) throws IOException, Exception;
+    String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, List<MultipartFile> driverPhoto, List<MultipartFile> receiptPhoto,String remarks) throws IOException, Exception;
 
     List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId) throws Exception;
 
@@ -50,7 +50,22 @@ public interface CreditService {
 
     void CreateAdvanceSalary(AdvanceSalaryInput advanceSalaryInput);
 
-    String getRejectedRemarkByCreditId(Integer creditId, Integer customerId);
 
     List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId, String status, YearMonth month);
+
+    List<Map<String, Object>> getCreditsAndAdvanceSalary();
+
+    List<Map<String, Object>> getAdvanceSalary(Integer requestId);
+
+    Map<String, Object> updateAdvanceSalaryStatus(Integer requestId, Boolean isApproved, Double approvedAmount, String remarks,Integer approverUserId);
+
+    void deleteAdvanceSalary(Integer advanceSalaryId);
+
+    Map<String, Object> updateAdvanceSalary(Integer advanceSalaryId, AdvanceSalaryInput input);
+
+    String getRejectedRemarkByCreditIds(List<Integer> creditIds, Integer customerId);
+
+    List<AdvanceSalaryResponse> getAdvanceSalaryList();
+
+    String getRejectedRemarksByAdvanceSalaryId(Integer advanceSalaryId);
 }

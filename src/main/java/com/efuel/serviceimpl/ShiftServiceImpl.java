@@ -20,10 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.YearMonth;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -57,6 +54,20 @@ public class ShiftServiceImpl implements ShiftService {
         String expectedMonth = shiftRequest.getShiftStart().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         if (!expectedMonth.equalsIgnoreCase(shiftRequest.getMonth().split("-")[0])) {
             throw new IllegalArgumentException("Enter correct month. The month should be: " + expectedMonth);
+        }
+        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
+                .orElse(null);
+
+        if (lastShift != null && lastShift.getShiftEndTime() != null) {
+            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
+
+            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
+            if (gapInSeconds < 8 * 3600) {
+                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
+                        + (gapInSeconds / 3600) + " hours, "
+                        + ((gapInSeconds % 3600) / 60) + " minutes, "
+                        + (gapInSeconds % 60) + " seconds.");
+            }
         }
 
         LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();

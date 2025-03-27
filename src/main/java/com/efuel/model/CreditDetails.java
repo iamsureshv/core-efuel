@@ -57,6 +57,11 @@ public class CreditDetails {
     @Basic(optional = true)
     private String remarks;
 
+
+    @Column(name = "given_remarks")
+    @Basic(optional = true)
+    private String givenRemarks;
+
     @ManyToOne
     @JoinColumn(name = "customer_id",nullable = false)
     private Customer customer;

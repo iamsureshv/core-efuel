@@ -17,10 +17,8 @@ public class RetrieveImageHelper {
 
     public byte[] getDecryptedImage(String filePath) throws Exception {
         try {
-            // Log the absolute file path before reading
             log.info("Attempting to read file: {}", Paths.get(filePath).toAbsolutePath());
 
-            // Check if the file exists before reading
             if (!Files.exists(Paths.get(filePath))) {
                 log.error("File not found: {}", Paths.get(filePath).toAbsolutePath());
                 throw new Exception("File not found: " + Paths.get(filePath).toAbsolutePath());

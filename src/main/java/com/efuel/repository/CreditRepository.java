@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     List<CreditDetails> findByUserId(Integer userId);
 
+    @Query("SELECT DISTINCT c FROM CreditDetails c WHERE c.status = 'Approved'")
     List<CreditDetails> findByStatus(String approved);
 
     List<CreditDetails> findByCustomerIdAndCreditRequestType(Integer customerId, CreditRequestType creditRequestType);
@@ -38,6 +40,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("customerId") Integer customerId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
+
     Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
 
     Optional<CreditDetails> findByCreatedBy(String createdBy);
@@ -48,6 +51,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     Optional<CreditDetails> findTopByCreatedByOrderByCreatedDateDesc(String fullName);
 
     List<CreditDetails> findByCustomerIdAndCreditRequestTypeOrderByCreatedDateDesc(Integer customerId, CreditRequestType creditRequestType);
+
     @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId ORDER BY cd.createdDate DESC")
     List<CreditDetails> findByCustomerIdOrderByCreatedDateDesc(Integer customerId);
 
@@ -60,4 +64,11 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     @Query("SELECT c FROM CreditDetails c ORDER BY c.createdDate DESC")
     List<CreditDetails> findAllOrderByCreatedDateDesc();
+
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.createdDate = :createdDate AND (c.customer.id = :customerId OR :customerId IS NULL) AND c.status = 'Rejected'")
+    List<CreditDetails> findAllRejectedByDateAndCustomerId(
+            @Param("createdDate") Date createdDate,
+            @Param("customerId") Integer customerId
+    );
 }

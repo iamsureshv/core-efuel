@@ -36,4 +36,6 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
                                                  @Param("endOfDay") LocalDateTime endOfDay);
 
     boolean existsByUserAndShiftEndTimeBetween(User user, LocalDateTime shiftStart, LocalDateTime localDateTime);
+
+    Optional<Shift> findTopByUserIdOrderByShiftStartTimeDesc(Integer userId);
 }

@@ -59,6 +59,4 @@ public class VehicleDetails {
     @JoinColumn(name = "customer_id")
     @JsonIgnore
     private Customer customer;
-
-
 }

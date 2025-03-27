@@ -28,8 +28,13 @@ public class AdvanceSalary {
     @Column(name = "requested_amount", nullable = true)
     private Double requestedAmount;
 
-
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "remarks")
+    private String remarks;
 }
