@@ -18,5 +18,7 @@ public class ApprovedResponse {
     private String status;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private Date createdDate;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    private Date approvedDate;
     private String creditRequestType;
 }

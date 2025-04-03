@@ -39,5 +39,5 @@ public interface ShiftService {
 
     List<Dropdown> getDropDownValues(String keys);
 
-    Map<String, String> getValuesByKey(String key);
+    Map<String, Object> getValuesByKey(String key);
 }

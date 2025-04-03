@@ -652,13 +652,14 @@ public class ShiftServiceImpl implements ShiftService {
         return List.of();
     }
 
-    public Map<String, String> getValuesByKey(String key) {
-        Map<String, String> result = new HashMap<>();
+    public Map<String, Object> getValuesByKey(String key) {
+        Map<String, Object> result = new LinkedHashMap<>();
 
         if (key == null || key.isEmpty()) {
             List<Dropdown> dropdowns = dropDownRepository.findAll();
             for (Dropdown dropdown : dropdowns) {
-                result.put(dropdown.getKey(), dropdown.getValue().replace("\n", "").replace("\r", "").trim());
+                String camelCaseKey = convertToCamelCase(dropdown.getKey());
+                result.put(camelCaseKey, dropdown.getValue().replace("\n", "").replace("\r", "").trim());
             }
         } else {
             Optional<Dropdown> optionalDropdown = dropDownRepository.findByKey(key);
@@ -666,7 +667,7 @@ public class ShiftServiceImpl implements ShiftService {
                 String values = optionalDropdown.get().getValue();
                 values = values.replace("\n", "").replace("\r", "").trim();
                 System.out.println("Found dropdown: " + values);
-                result.put("key", key);
+                result.put("key", convertToCamelCase(key));
                 result.put("values", values);
             } else {
                 throw new RuntimeException("Key not found");
@@ -675,4 +676,13 @@ public class ShiftServiceImpl implements ShiftService {
 
         return result;
     }
+    private String convertToCamelCase(String input) {
+        String[] parts = input.split("_");
+        StringBuilder camelCaseString = new StringBuilder(parts[0].toLowerCase());
+        for (int i = 1; i < parts.length; i++) {
+            camelCaseString.append(parts[i].substring(0, 1).toUpperCase()).append(parts[i].substring(1).toLowerCase());
+        }
+        return camelCaseString.toString();
+    }
+
 }

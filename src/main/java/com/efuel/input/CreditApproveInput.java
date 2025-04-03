@@ -13,6 +13,8 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditApproveInput {
     private Integer creditId;
+    private Integer productId;
+    private Integer vehicleId;
     private Double approveQuantity;
     private Double approveLitres;
 }

@@ -16,5 +16,6 @@ public class ProductInput {
     private String productName;
     private String productType;
     private Double uomQuantity;
+    private Double price;
     private Integer creditId;
 }

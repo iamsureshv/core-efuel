@@ -31,5 +31,5 @@ public class ProductsDetails {
     private String quantity;
 
     @Column(name = "price")
-    private Double price;
+    private String price;
 }

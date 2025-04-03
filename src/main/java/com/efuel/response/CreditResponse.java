@@ -14,7 +14,8 @@ public class CreditResponse {
     private String vehicleNumber;
     private String createdBy;
     private String customerName;
-
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
+    private Date approvedDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private Date createdDate;
 }

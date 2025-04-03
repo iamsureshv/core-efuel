@@ -258,5 +258,15 @@ public class EfuelUtil {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
         return istDateTime.format(formatter);
     }
+    public static LocalDateTime changeCurrentTimeToLocalDateTimeFromGmtToIST() {
+        // Get the current time in GMT (UTC)
+        LocalDateTime gmtTime = LocalDateTime.now(ZoneOffset.UTC);
+
+        // Convert GMT time to IST (Asia/Kolkata)
+        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+        LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
+
+        return istTime;
+    }
 
 }

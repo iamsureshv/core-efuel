@@ -20,6 +20,8 @@ public class CreditCompletedDetailResponse {
     private String createdBy;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private Date createdDate;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
+    private Date approvedDate;
     private Double amount;
     private List<VehicleDetailResponse> vehicleDetails;
 }

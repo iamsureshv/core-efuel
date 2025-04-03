@@ -1,11 +1,11 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -53,9 +53,32 @@ public class CreditDetails {
     @Temporal(TemporalType.TIMESTAMP)
     private Date createdDate;
 
+    @Column(name = "approved_date")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date approvedDate;
+
     @Column(name = "remarks")
     @Basic(optional = true)
     private String remarks;
+
+
+    @Column(name = "created_time", updatable = false)
+    private LocalDateTime createdTime;
+
+    @Column(name = "updated_time")
+    private LocalDateTime updatedTime;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
 
 
     @Column(name = "given_remarks")

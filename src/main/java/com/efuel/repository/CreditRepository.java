@@ -28,8 +28,8 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId AND cd.creditRequestType = :creditRequestType AND cd.status = 'approved'")
     List<CreditDetails> findByCustomerIdAndCreditRequestTypeAndStatus(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
 
-    @Query("SELECT cd FROM CreditDetails cd LEFT JOIN FETCH cd.productDetails WHERE cd.customer.id = :customerId AND cd.creditRequestType = :creditRequestType")
-    List<CreditDetails> findByCustomerIdAndCreditRequestTypes(Integer customerId, CreditRequestType creditRequestType);
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.creditRequestType = :creditRequestType")
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypes(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
 
     List<CreditDetails> findByUserIdAndCreditRequestType(Integer userId, CreditRequestType creditRequestType);
 
@@ -37,10 +37,10 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.createdDate BETWEEN :startDate AND :endDate")
     List<CreditDetails> findByCustomerIdAndCreatedDateRange(
+
             @Param("customerId") Integer customerId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
-
     Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
 
     Optional<CreditDetails> findByCreatedBy(String createdBy);

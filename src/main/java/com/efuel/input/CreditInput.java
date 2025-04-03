@@ -18,5 +18,6 @@ public class CreditInput {
     private String createdBy;
     private Integer customerId;
     private String createdByEmailId;
+    private Double totalAmount;
 
 }

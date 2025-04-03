@@ -211,11 +211,11 @@ public class ShiftController {
     @GetMapping("/dropdown")
     public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key) {
         try {
-            Map<String, String> values = shiftService.getValuesByKey(key);
-            System.out.println("Retrieved values: " + values);
+            Map<String, Object> values = shiftService.getValuesByKey(key);
+            log.info("Retrieved values: " + values);
             return ResponseEntity.ok(values);
         } catch (RuntimeException e) {
-            System.out.println("Error: " + e.getMessage());
+            log.info("Error: " + e.getMessage());
             return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
         }
     }
