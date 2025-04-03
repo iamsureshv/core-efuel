@@ -29,11 +29,7 @@ class ApiCallPresentor {
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
     if (responseBody != null) {
-      // if (responseType == 'json') {
-      //   return json.decode(responseBody) as Map<String, dynamic>;
-      // } else {
       return responseBody;
-      // }
     } else {
       throw Exception("Received null response body");
     }
@@ -73,29 +69,22 @@ class ApiCallPresentor {
     }
   }
 
-  Future<dynamic> postDeleteAPIData(String url) async {
-    HttpClientResponse response =
-        await appDataManager.apiHelper.apiDeleteURLRequestHelper(url);
+  Future<dynamic> postDeleteAPIData(String url, requestData) async {
+    HttpClientResponse response = await appDataManager.apiHelper
+        .apiDeleteURLRequestHelper(url, requestData);
     Utils.printLog('Presentor Response status code: ${response.statusCode}');
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
     if (responseBody != null) {
-      // if (responseType == 'json') {
-      //   return json.decode(responseBody) as Map<String, dynamic>;
-      // } else {
       return responseBody;
-      // }
     } else {
       throw Exception("Received null response body");
     }
   }
 
-
-
-  
-  Future<dynamic> putUrlAPIData(String url,String requestData) async {
+  Future<dynamic> putUrlAPIData(String url, String requestData) async {
     HttpClientResponse response =
-        await appDataManager.apiHelper.apiPutURLRequestHelper(url,requestData);
+        await appDataManager.apiHelper.apiPutURLRequestHelper(url, requestData);
     Utils.printLog('Presentor Response status code: ${response.statusCode}');
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
@@ -183,6 +172,53 @@ class ApiCallPresentor {
       String url, keyName, String requestData, File? file, responceType) async {
     var response = await appDataManager.apiHelper
         .asyncPostFileUploadHelper(url, keyName, requestData, file);
+    print("response===${response.statusCode}");
+    if (response != null) {
+      Utils.printLog("response code ==${response.statusCode}");
+      var responseData = await response.stream.toBytes();
+      var responseString = String.fromCharCodes(responseData);
+      Utils.printLog('ResponseString==$responseString');
+      return responseString;
+    } else {}
+  }
+
+  Future asyncPostMultipleFileUploadPresenter(
+    String url,
+    keyName,
+    String requestData,
+    customerId,
+    File? driverImage,
+    File? receiptImage,
+  ) async {
+    var response = await appDataManager.apiHelper
+        .asyncPostMultipleFileUploadHelper(
+            url, keyName, requestData, customerId, driverImage, receiptImage);
+    print("response===${response.statusCode}");
+    if (response != null) {
+      Utils.printLog("response code ==${response.statusCode}");
+      var responseData = await response.stream.toBytes();
+      var responseString = String.fromCharCodes(responseData);
+      Utils.printLog('ResponseString==$responseString');
+      return responseString;
+    } else {}
+  }
+
+  Future asyncPostMultipleBaseUploadPresenter(
+      String url,
+      keyName,
+      String requestData,
+      customerId,
+      File? driverImage,
+      File? receiptImage,
+      String remarks) async {
+    var response = await appDataManager.apiHelper.asyncPostMultipleUploadHelper(
+        url,
+        keyName,
+        requestData,
+        customerId,
+        driverImage,
+        receiptImage,
+        remarks);
     print("response===${response.statusCode}");
     if (response != null) {
       Utils.printLog("response code ==${response.statusCode}");

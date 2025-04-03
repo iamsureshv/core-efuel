@@ -4,8 +4,10 @@ class CreditApprovalListModel {
   String? companyName;
   String? createdDate;
   String? createdBy;
+  int? creditId;
   String? createdByEmailId;
   String? creditReqType;
+  String? status;
 
   CreditApprovalListModel(
       {this.id,
@@ -13,8 +15,10 @@ class CreditApprovalListModel {
       this.companyName,
       this.createdDate,
       this.createdBy,
+      this.creditId,
       this.createdByEmailId,
-      this.creditReqType});
+      this.creditReqType,
+      this.status});
 
   CreditApprovalListModel.fromJson(Map<String, dynamic> json) {
     id = json["id"] ?? 0;
@@ -22,8 +26,10 @@ class CreditApprovalListModel {
     companyName = json["companyName"] ?? "";
     createdDate = json["createdDate"] ?? "";
     createdBy = json["createdBy"] ?? "";
+    creditId = json["creditId"] ?? 0;
     createdByEmailId = json["createdByEmailId"] ?? "";
     creditReqType = json["creditReqType"] ?? "";
+    status = json["status"] ?? "";
   }
 
   Map<String, dynamic> toJson() {
@@ -33,8 +39,11 @@ class CreditApprovalListModel {
     _data["companyName"] = companyName;
     _data["createdDate"] = createdDate;
     _data["createdBy"] = createdBy;
+    _data["creditId"] = creditId;
     _data["createdByEmailId"] = createdByEmailId;
     _data["creditReqType"] = creditReqType;
+    _data["status"] = status;
+
     return _data;
   }
 }

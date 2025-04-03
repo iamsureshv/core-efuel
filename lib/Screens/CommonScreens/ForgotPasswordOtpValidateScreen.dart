@@ -69,7 +69,12 @@ class ForgetPasswordOtpValidationScreenstate
               child: Center(
                 child: Text(
                   "Logo",
-                  style: AppStyles.whiteHeadText(context),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    FontWeight.w700,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
                 ),
               ),
             ),
@@ -93,7 +98,12 @@ class ForgetPasswordOtpValidationScreenstate
                             children: [
                               Text(
                                 "Verify Your Email",
-                                style: AppStyles.textHeaderStyle(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w700,
+                                  Constant.CONTAINER_SIZE_24,
+                                ),
                                 //  TextStyle(
                                 //   fontFamily: 'Outfit',
                                 //   fontSize: 24,
@@ -104,7 +114,12 @@ class ForgetPasswordOtpValidationScreenstate
                               SizedBox(height: 5),
                               Text(
                                 "We have sent a 4-digit OTP to your XXXXweq@gmail.com",
-                                style: AppStyles.placeholder(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFFC6C6C6),
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -185,7 +200,13 @@ class ForgetPasswordOtpValidationScreenstate
                             },
                             child: Text(
                               "Submit",
-                              style: AppStyles.whiteSubText(context),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                              // style: AppStyles.whiteSubText(context),
                               // TextStyle(
                               //   fontFamily: 'Outfit',
                               //   fontSize: 16,
@@ -208,7 +229,12 @@ class ForgetPasswordOtpValidationScreenstate
                             },
                             child: Text(
                               "Back",
-                              style: AppStyles.forgotPasswordText(context),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF007A4D),
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_14),
+                              // style: AppStyles.forgotPasswordText(context),
                             ),
                           ),
                         ),
@@ -239,11 +265,19 @@ class ForgetPasswordOtpValidationScreenstate
         text: TextSpan(
           children: [
             TextSpan(
-                text: "Didn't receive the OTP? ",
-                style: AppStyles.textStyle(context)),
+              text: "Didn't receive the OTP? ",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
             TextSpan(
               text: "Resend OTP",
-              style: AppStyles.forgotPasswordText(context),
+              style: AppStyles.customTextStyle(context, const Color(0xFF007A4D),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),
+              // style: AppStyles.forgotPasswordText(context),
               recognizer: tapGestureRecognizer,
             ),
           ],

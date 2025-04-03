@@ -1,7 +1,8 @@
-// import 'package:flutter/material.dart';
-
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
+import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -16,8 +17,9 @@ import 'package:fluttertoast/fluttertoast.dart';
 
 class PreviewScreen extends ConsumerStatefulWidget {
   final List<FuelCreditVehicleListModel> vehicleDetails;
-
-  const PreviewScreen({Key? key, required this.vehicleDetails})
+  final bool isEdit;
+  const PreviewScreen(
+      {Key? key, required this.vehicleDetails, required this.isEdit})
       : super(key: key);
 
   @override
@@ -25,13 +27,16 @@ class PreviewScreen extends ConsumerStatefulWidget {
 }
 
 class _PreviewScreenState extends ConsumerState<PreviewScreen> {
-  String? selectedVehicle; // Track expanded vehicle using its unique number
+  String? selectedVehicle;
   bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
-    final selectedCustomer = ref.watch(selectedCreditCustomerProvider);
-    Utils.printLog(
-        "selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
+    final isEdit = widget.isEdit;
+
+    final selectedCredit = isEdit
+        ? ref.watch(selectedCreditListProvider)
+        : ref.watch(selectedCreditCustomerProvider);
+
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
@@ -62,7 +67,10 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                 Padding(
                   padding: EdgeInsets.all(16.0),
                   child: Text(
-                    selectedCustomer!.customerName.toString(),
+                    _getSelectedCustomerName(selectedCredit, isEdit),
+
+                    // selectedCredit
+                    // selectedCustomer!.customerName.toString(),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -103,7 +111,10 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                               children: [
                                 _buildRow("Fuel Type", vehicle.fuelType),
                                 _buildRow("Fill Type", vehicle.fillType),
-                                _buildRow("Liters", vehicle.requestedLiters),
+                                (vehicle.fullTank)
+                                    ? _buildRow("Liters", "Full Tank")
+                                    : _buildRow(
+                                        "Liters", vehicle.requestedLiters),
                                 if (vehicle.amount != null)
                                   _buildRow("Amount", vehicle.amount),
                               ],
@@ -155,11 +166,14 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               vertical: Constant.SIZE_08),
           child: ElevatedButton(
             onPressed: () async {
+              final selectedCreditCustomer =
+                  ref.watch(selectedCreditListProvider);
+
               await Utils.showCustomDialogueBox(
                 context: context,
                 title: 'Credit Card Request',
                 message:
-                    'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
+                    'Are you sure want to sent request to ${_getSelectedCustomerName(selectedCredit, isEdit)}?',
                 onConfirm: () async {
                   final networkConnected = await ref
                       .read(networkProvider.notifier)
@@ -170,14 +184,32 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                     return;
                   } else {
                     try {
+                      setState(() {
+                        _isLoading = true;
+                      });
                       final params = {
-                        'jsonData': widget.vehicleDetails,
-                        'url': NetworkUrl.addCreditRequestUrl,
+                        'jsonData': widget.isEdit
+                            ? widget.vehicleDetails
+                                .map((e) => e.toJson())
+                                .toList()
+                            : widget.vehicleDetails
+                                .map((e) => e.toMap())
+                                .toList(),
+                        'url': widget.isEdit
+                            ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${selectedCreditCustomer!.customerId}"
+                            : NetworkUrl.addCreditRequestUrl,
                       };
                       Utils.printLog("Json Params $params");
 
-                      final responseData = await ref
-                          .read(creditCustomerRequestProvider(params).future);
+                      final SuccessErrorMessageModel responseData;
+
+                      if (widget.isEdit) {
+                        responseData = await ref.read(
+                            updateCreditCustomerRequestProvider(params).future);
+                      } else {
+                        responseData = await ref
+                            .read(creditCustomerRequestProvider(params).future);
+                      }
 
                       if (responseData != null) {
                         String? message =
@@ -193,18 +225,21 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                               // ignore: use_build_context_synchronously
                               context,
                               ToastGravity.CENTER);
+                          setState(() {
+                            _isLoading = false;
+                          });
+                          ref.invalidate(getCreditListProvider);
+                          ref.invalidate(getFuelCreditDetailsProvider);
                           NavUtil.navigateToWithReplacement(
                               // ignore: use_build_context_synchronously
                               context,
                               const CreditScreen());
-                        }
-
-                        ref.invalidate(getShiftLitProvider);
-
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
+                        } else {
+                          if (mounted) {
+                            setState(() {
+                              _isLoading = false;
+                            });
+                          }
                         }
                       }
                     } catch (e) {
@@ -238,6 +273,15 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
         ),
       ),
     );
+  }
+
+  /// Retrieves the selected customer name based on the edit mode.
+  String _getSelectedCustomerName(Object? selectedCredit, bool isEdit) {
+    if (isEdit) {
+      return (selectedCredit as GetCreditListModel?)?.customerName ?? "";
+    } else {
+      return (selectedCredit as CreditApprovalListModel?)?.customerName ?? "";
+    }
   }
 
   Widget _buildRow(String label, dynamic value) {

@@ -1,10 +1,10 @@
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 class NextScreen extends StatefulWidget {
   final List<Map<String, dynamic>> saleItemsJson;
@@ -42,13 +42,12 @@ class _NextScreenState extends State<NextScreen> {
                   return buildPreviewCard(item, index);
                 }).toList(),
                 SizedBox(height: 20),
-             
               ],
             ),
           ),
         ),
       ),
-      bottomNavigationBar:    Padding(
+      bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(8.0),
         child: buildSubmitButton(),
       ),
@@ -81,25 +80,32 @@ class _NextScreenState extends State<NextScreen> {
             /// Category & Brand Dropdowns
             Row(
               children: [
-                Expanded(child: buildDropdown("Product Category*", item['selectedCategory'])),
+                Expanded(
+                    child: buildDropdown(
+                        "Product Category*", item['selectedCategory'])),
                 SizedBox(width: 8),
                 Expanded(child: buildDropdown("Brand*", item['selectedBrand'])),
               ],
             ),
             SizedBox(height: 10),
+
             /// Product Type & UOM/Qty
             Row(
               children: [
-                Expanded(child: buildDropdown("Product Type*", item['selectedProductType'])),
+                Expanded(
+                    child: buildDropdown(
+                        "Product Type*", item['selectedProductType'])),
                 SizedBox(width: 8),
                 Expanded(child: buildTextField("UOM / Qty*", item['uom'])),
               ],
             ),
             SizedBox(height: 10),
-           
+
             Row(
               children: [
-                Expanded(child: buildDropdown("Payment Type*", item['selectedPaymentType'])),
+                Expanded(
+                    child: buildDropdown(
+                        "Payment Type*", item['selectedPaymentType'])),
                 SizedBox(width: 8),
                 Expanded(child: buildTotalField()),
               ],
@@ -125,7 +131,8 @@ class _NextScreenState extends State<NextScreen> {
             borderRadius: BorderRadius.circular(10),
             color: Colors.grey.shade100, // Light background
           ),
-          child: Text(selectedValue ?? "Please Select", style: TextStyle(color: Colors.black87)),
+          child: Text(selectedValue ?? "Please Select",
+              style: TextStyle(color: Colors.black87)),
         ),
       ],
     );
@@ -146,7 +153,8 @@ class _NextScreenState extends State<NextScreen> {
             borderRadius: BorderRadius.circular(10),
             color: Colors.grey.shade100,
           ),
-          child: Text(value ?? "Enter Number", style: TextStyle(color: Colors.black87)),
+          child: Text(value ?? "Enter Number",
+              style: TextStyle(color: Colors.black87)),
         ),
       ],
     );
@@ -189,10 +197,18 @@ class _NextScreenState extends State<NextScreen> {
           // ScaffoldMessenger.of(context).showSnackBar(
           //     SnackBar(content: Text("Preview Submitted Successfully!")));
 
-          Utils.showCustomDialogueBox(context: context, title: "Confirm Submission?", message: "Do you want to submit this data? Make sure all fields are filled accurately before proceeding", onConfirm: (){
-                               Utils. showSuccessDialogueBox(context: context ,title: ImageAndSvgUtils.SUCESS ,message:"The non-fuel item has been issued successfully" , buttonLabel: "nonfuelsale");
-
-          });
+          Utils.showCustomDialogueBox(
+              context: context,
+              title: "Confirm Submission?",
+              message:
+                  "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+              onConfirm: () {
+                Utils.showSuccessDialogueBox(
+                    context: context,
+                    title: ImageAndSvgUtils.SUCESS,
+                    message: "The non-fuel item has been issued successfully",
+                    buttonLabel: "nonfuelsale");
+              });
         },
         child: Text(
           "Submit",

@@ -1,11 +1,19 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_advace_salary_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_pending_approval_nonfuel.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_pending_approved_fuel.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_status_and_request_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/non_fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_advance_salary_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/create_advace_salary_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_pending_advance_salary_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/non_fuel_credit_request_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/credit_pending_approval_nonfuel.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_fuel_credit.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_pending_fuel_credit.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_rejected_credit_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
+import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -13,11 +21,13 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/filter_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
 class CreditScreen extends ConsumerStatefulWidget {
@@ -35,7 +45,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   final int limit = 10;
   bool hasMoreData = true;
   bool isFetchingMore = false;
-  String searchQuery = '';
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchWord = TextEditingController();
   int totalPages = 0;
@@ -59,11 +68,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   void initState() {
     super.initState();
-
-    setState(() {
-      selectedStock = "";
-    });
-
   }
 
   final List<String> credit = [
@@ -89,7 +93,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   final List<String> creditRequestList = [
     "Fuel",
-    "Non-fuel",
+    "Non Fuel",
   ];
 
   @override
@@ -101,8 +105,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   Widget build(BuildContext context) {
     final searchWord = ref.watch(selectedsearchData);
-    final selectedDataAsync =
-        ref.watch(getCreditCustomerListProvider(searchWord));
 
     return WillPopScope(
       onWillPop: () async {
@@ -124,7 +126,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
             onPressed: () {
-              Navigator.pop(context);
+              NavUtil.navigateToPushScreen(
+                  context, CustomerAttendentDashboardScreen());
             },
           ),
         ),
@@ -265,89 +268,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 //     ),
                 //   ],
                 // ),
-                if (selectedTabIndex == 1)
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            height: Constant.CONTAINER_SIZE_40,
-                            // margin: EdgeInsets.only(
-                            //     bottom: Constant.CONTAINER_SIZE_10),
-                            child: _buildSelectionField(
-                              context: context,
-                              title: selectedMonth == "Pending/Approved"
-                                  ? "Pending/Approved"
-                                  : "Rejected",
-                              items: credit,
-                              selectedValue: selectedCreditStatus,
-                              selectedFilter:
-                                  selectedCreditStatus != null ? true : false,
-                              onItemSelected: (value) {
-                                Utils.printLog("Selected Month $value");
-                                ref
-                                    .read(selectedFilterProvider.notifier)
-                                    .state = value;
-                                setState(() {
-                                  selectedCreditStatus = value;
-                                });
-                              },
-                            ),
-                          ),
 
-                          SizedBox(width: Constant.SIZE_08),
-
-                          SizedBox(
-                            height: Constant.CONTAINER_SIZE_40,
-                            child: _buildSelectionField(
-                              context: context,
-                              title: "Stock",
-                              items: creditRequestList,
-                              selectedValue: selectedStock,
-                              selectedFilter:
-                                  selectedStock != null ? true : false,
-                              onItemSelected: (value) {
-                                Utils.printLog("Selected Stock $value");
-                                // ref
-                                //     .read(selectedFilterProvider.notifier)
-                                //     .state = value;
-                                setState(() {
-                                  selectedStock = value;
-                                });
-                              },
-                            ),
-                          ),
-                          // _buildfilterButton("Stock"),
-                          SizedBox(width: Constant.SIZE_08),
-                          SizedBox(
-                            height: Constant.CONTAINER_SIZE_40,
-                            child: _buildSelectionField(
-                              context: context,
-                              title: "Month",
-                              items: months,
-                              selectedValue: selectedMonth,
-                              selectedFilter:
-                                  selectedMonth != null ? true : false,
-                              onItemSelected: (value) {
-                                Utils.printLog("Selected Month $value");
-                                ref
-                                    .read(selectedFilterProvider.notifier)
-                                    .state = value;
-                                setState(() {
-                                  selectedMonth = value;
-                                });
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (selectedTabIndex != 2)
-                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+                if (selectedTabIndex != 2) SizedBox(height: Constant.SIZE_05),
                 if (selectedTabIndex != 2) _buildSearchBar(),
 
                 Expanded(
@@ -355,8 +277,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       ? Center(
                           child: Text(
                           StringsUtil.NO_DATA_AVAILABLE,
-                          style: AppStyles.customStyle(
-                              25, Constant.BLACK_PRIMARY, FontWeight.w500),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w600,
+                            Constant.CONTAINER_SIZE_28,
+                          ),
                         ))
                       : selectedTabIndex == 0
                           ? _buildCustomerList()
@@ -435,10 +361,17 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       setState(() {
                         if (title == "Stock") {
                           selectedStock = null;
+                          ref.read(selectedCreditStockProvider.notifier).state =
+                              '';
                         } else if (title == 'Month') {
                           selectedMonth = null;
+                          ref.read(selectedCreditMonthProvider.notifier).state =
+                              '';
                         } else {
                           selectedCreditStatus = null;
+                          ref
+                              .read(selectedCreditRequestTypeProvider.notifier)
+                              .state = '';
                         }
                       });
                     },
@@ -475,7 +408,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         return Padding(
           padding:
               EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: const CreateAdvanceSalaryBottomSheet(),
+          child: CreateAdvanceSalaryBottomSheet(isEdit: false),
         );
       },
     );
@@ -503,9 +436,20 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
+        if (index == 1) {
+          ref.invalidate(getCreditListProvider);
+        } else if (index == 0) {
+          ref.invalidate(getCreditCustomerListProvider);
+        } else if (index == 2) {
+          ref.invalidate(getAdvanceSalaryListProvider);
+        }
+
+        ref.invalidate(selectedsearchData);
+        ref.invalidate(searchQueryProvider);
         setState(() {
           selectedTabIndex = index;
-
+          _searchWord.text = '';
+          FocusScope.of(context).unfocus();
           currentPage = 1;
           Utils.printLog("selectedTabIndex:: $selectedTabIndex");
         });
@@ -535,53 +479,74 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   }
 
   Widget _buildCustomerList() {
+    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+
     return ref.watch(getCreditCustomerListProvider("")).when(
           data: (data) {
             if (data.isEmpty) {
               return const Center(child: Text("No Data Available"));
             }
+            final filteredData = data.where((item) {
+              return (item.createdBy?.toLowerCase().contains(searchQuery) ??
+                      false) ||
+                  (item.customerName?.toLowerCase().contains(searchQuery) ??
+                      false);
+            }).toList();
             return Padding(
               padding: EdgeInsets.only(top: Constant.SIZE_08),
               child: ListView.builder(
-                itemCount: data.length,
+                itemCount: filteredData.length,
                 itemBuilder: (context, index) {
-                  final item = data[index];
+                  final item = filteredData[index];
 
                   return GestureDetector(
                     onTap: () {
-                      showCreditStatusAndRequestBottomSheet(
-                        context: context,
-                        title: "Credit Request",
-                        items: creditRequestList,
-                        selectedValue: selectedCreditRequest,
-                        selectedFilter:
-                            selectedCreditRequest != null ? true : false,
-                        onItemSelected: (value) {
-                          Utils.printLog("Selected Credit Request $value");
+                      if (item.createdByEmailId == "No credits created" ||
+                          item.createdByEmailId == "User not found") {
+                        Utils.showToasts("No credits created for this users",
+                            context, ToastGravity.CENTER);
+                      } else {
+                        showCreditStatusAndRequestBottomSheet(
+                          context: context,
+                          title: "Credit Request",
+                          items: creditRequestList,
+                          selectedValue: selectedCreditRequest,
+                          selectedFilter:
+                              selectedCreditRequest != null ? true : false,
+                          onItemSelected: (value) {
+                            Utils.printLog("Selected Credit Request $value");
 
-                          ref.read(selectedFilterProvider.notifier).state =
-                              value;
-                          setState(() {
-                            selectedCreditRequest = value;
-                          });
-                          Utils.printLog(
-                              "selectedCreditRequest $selectedCreditRequest");
+                            // ref.read(selectedFilterProvider.notifier).state =
+                            //     value;
+                            setState(() {
+                              selectedCreditRequest = value;
+                            });
+                            Utils.printLog(
+                                "selectedCreditRequest $selectedCreditRequest");
+                            ref.invalidate(fuelAndNonFuelProvider);
 
-                          ref
-                              .read(selectedCreditCustomerProvider.notifier)
-                              .state = item;
+                            ref
+                                .read(selectedCreditCustomerProvider.notifier)
+                                .state = item;
 
-                          Future.delayed(Duration(milliseconds: 50), () {
-                            if (selectedCreditRequest == "Fuel") {
-                              NavUtil.navigateToPushScreen(
-                                  context, const FuelCreditRequestScreen());
-                            } else {
-                              NavUtil.navigateToPushScreen(context,
-                                  const NonFuelCreditRequestScreen()); // Change to a different screen
-                            }
-                          });
-                        },
-                      );
+                            Future.delayed(const Duration(milliseconds: 50),
+                                () {
+                              if (selectedCreditRequest == "Fuel") {
+                                NavUtil.navigateToPushScreen(
+                                    context,
+                                    const FuelCreditRequestScreen(
+                                        isEdit: false));
+                              } else {
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  const NonFuelCreditRequestScreen(
+                                      isEdit: false),
+                                );
+                              }
+                            });
+                          },
+                        );
+                      }
                     },
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -629,234 +594,618 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               ),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(child: Text("$err")),
+          loading: () => Center(
+            child: ColorLoader3(),
+          ),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
         );
   }
 
   Widget _buildCreditStatusList() {
-    List<Map<String, String>> creditStatusData = [
-      {"name": "John Doe", "date": "27-03-2025 10:30", "type": "Fuel"},
-      {"name": "Jane Smith", "date": "27-04-2025 10:30", "type": "Non-Fuel"},
-      {"name": "Mike Johnson", "date": "15-03-2025 09:15", "type": "Fuel"},
-    ];
+    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+    final selectedFilters = ref.watch(originalFiltersProvider);
 
-    // Convert string dates to DateTime objects and group by "MMM-yyyy"
-    Map<String, List<Map<String, String>>> groupedData = {};
+    Utils.printLog("Selected Filter $selectedFilters");
+    Utils.printLog("Search Filter $searchQuery");
 
-    for (var item in creditStatusData) {
-      DateTime date = DateFormat("dd-MM-yyyy HH:mm").parse(item["date"]!);
-      String monthYear =
-          DateFormat("MMMM-yyyy").format(date); // e.g., "March-2025"
-
-      if (!groupedData.containsKey(monthYear)) {
-        groupedData[monthYear] = [];
-      }
-      groupedData[monthYear]!.add(item);
-    }
-
-    return ListView(
-      children: groupedData.entries.expand((entry) {
-        return [
-          Container(
-            decoration: AppStyles.listCardHeaderContainerDecoration(context),
-            margin: const EdgeInsets.symmetric(
-              vertical: 10,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              child: Text(
-                entry.key,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400,
-                  18,
-                ),
-              ),
-            ),
-          ),
-          ...entry.value
-              .map((data) => _buildCreditStatusListItem(data))
-              .toList(),
-        ];
-      }).toList(),
-    );
-  }
-
-  Widget _buildCreditStatusListItem(Map<String, String> data) {
-    return Container(
-      margin: const EdgeInsets.only(
-        bottom: 10,
-      ),
-      padding: const EdgeInsets.all(10),
-      decoration: AppStyles.listCardContainerDecoration(
-          context), // Pass context if needed
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data["name"]!,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Colors.black,
-                    FontWeight.w500,
-                    18,
-                  ),
-                ),
-                Text(
-                  "${data["date"]!}",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    const Color(0xFF666666),
-                    FontWeight.w400,
-                    14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                data["type"]!,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_14,
-                ),
-              ),
-              IconButton(
-                alignment: Alignment.centerRight,
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.arrow_forward_ios),
-                onPressed: () {
-
-                  if (data["type"] == "Non-Fuel") {
-                    NavUtil.navigateToPushScreen(
-                        context,
-                        CreditPendingApproval(
-                          name: data["name"] ?? "Default Name",
-                          date: data["date"] ?? "Default Date",
-                          company: data["companyName"] ?? " Company Name",
-                        ));
-                  } else {
-                    NavUtil.navigateToPushScreen(
-                        context,
-                        CreditPendingApprovedFuel(
-                          name: data["name"] ?? "Default Name",
-                          date: data["date"] ?? "Default Date",
-                          company: data["companyName"] ?? " Company Name",
-                        ));
-                  }
-
-                },
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAdvanceSalaryList() {
-    List<Map<String, String>> advanceSalaryList = [
-      {
-        "name": "Employee A",
-        "date": "27-03-2025 10:30",
-        "month": "March",
-        "purpose": "To Fuel Buses",
-        "salary": "₹20,000",
-        "status": "Approved"
-      },
-      {
-        "name": "Employee B",
-        "date": "27-04-2025 10:30",
-        "salary": "₹25,000",
-        "month": "April",
-        "purpose": "To Fuel Containers",
-        "status": "Pending"
-      },
-      {
-        "name": "Employee C",
-        "date": "15-03-2025 09:15",
-        "salary": "₹18,000",
-        "month": "March",
-        "purpose": "To Fuel Car",
-        "status": "Approved"
-      },
-      {
-        "name": "Employee D",
-        "date": "15-05-2025 09:15",
-        "salary": "₹18,000",
-        "month": "May",
-        "purpose": "To Fuel Tank",
-        "status": "Rejected"
-      },
-    ];
-
-    // Convert string dates to DateTime objects and group by "MMM-yyyy"
-    Map<String, List<Map<String, String>>> groupedData = {};
-
-    for (var item in advanceSalaryList) {
-      DateTime date = DateFormat("dd-MM-yyyy HH:mm").parse(item["date"]!);
-      String monthYear =
-          DateFormat("MMMM-yyyy").format(date); // e.g., "March-2025"
-
-      if (!groupedData.containsKey(monthYear)) {
-        groupedData[monthYear] = [];
-      }
-      groupedData[monthYear]!.add(item);
-    }
-
-    return ListView(
-      children: groupedData.entries.expand((entry) {
-        return [
-          GestureDetector(
-            onTap: () {
-              // leaveBottomSheet(context, ref, shiftList, id, shiftList.startDate,
-              //     shiftList.endDate, status);
-            },
-            child: Container(
-              decoration: AppStyles.listCardHeaderContainerDecoration(context),
-              margin: const EdgeInsets.symmetric(
-                vertical: 10,
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+    return ref.watch(getCreditListProvider("")).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return Center(
                 child: Text(
-                  entry.key,
+                  "No Data Available",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    18,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
+              );
+            }
+
+            final filteredData = (searchQuery.isEmpty &&
+                    selectedFilters.isEmpty)
+                ? data
+                : data.where((item) {
+                    final matchesSearch = searchQuery.isEmpty ||
+                        (item.createdBy?.toLowerCase().contains(searchQuery) ??
+                            false) ||
+                        (item.customerName
+                                ?.toLowerCase()
+                                .contains(searchQuery) ??
+                            false);
+
+                    if (selectedFilters.isEmpty) {
+                      return matchesSearch; // Only filter by searchQuery
+                    }
+
+                    if (item.createdDate == null) return false;
+
+                    try {
+                      DateTime date = DateFormat("dd-MM-yyyy HH:mm")
+                          .parse(item.createdDate!.trim());
+                      String monthYear = DateFormat("MMMM-yyyy").format(date);
+
+                      final matchesFilters =
+                          selectedFilters.entries.every((filter) {
+                        final key = filter.key;
+                        final value = filter.value.trim();
+
+                        if (key == "Credit Status") {
+                          return value.split('/').contains(item.status);
+                        } else if (key == "Stock") {
+                          return item.creditReqType == value;
+                        } else if (key == "Month") {
+                          return monthYear == value;
+                        }
+                        return true;
+                      });
+
+                      return matchesSearch && matchesFilters;
+                    } catch (e) {
+                      Utils.printLog("Error parsing date: $e");
+                      return false;
+                    }
+                  }).toList();
+
+            // **Check if filteredData is empty**
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
+            }
+
+            Map<String, List<GetCreditListModel>> groupedData = {};
+
+            for (var item in filteredData) {
+              if (item.createdDate != null && item.createdDate!.isNotEmpty) {
+                try {
+                  DateTime date =
+                      DateFormat("dd-MM-yyyy HH:mm").parse(item.createdDate!);
+                  String monthYear = DateFormat("MMMM-yyyy").format(date);
+
+                  if (!groupedData.containsKey(monthYear)) {
+                    groupedData[monthYear] = [];
+                  }
+                  groupedData[monthYear]!.add(item);
+                } catch (e) {
+                  Utils.printLog(
+                      "Date parsing error: ${item.createdDate} - $e");
+                }
+              }
+            }
+
+            var sortedKeys = groupedData.keys.toList()
+              ..sort((a, b) {
+                DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
+                DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
+                return dateB.compareTo(dateA); // Newest month first
+              });
+
+            return ListView(
+              padding: EdgeInsets.only(top: Constant.SIZE_08),
+              children: sortedKeys.expand((monthYear) {
+                groupedData[monthYear]!.sort((a, b) {
+                  DateTime dateA =
+                      DateFormat("dd-MM-yyyy HH:mm").parse(a.createdDate!);
+                  DateTime dateB =
+                      DateFormat("dd-MM-yyyy HH:mm").parse(b.createdDate!);
+                  return dateB.compareTo(dateA); // Newest entries first
+                });
+
+                return [
+                  Container(
+                    decoration:
+                        AppStyles.listCardHeaderContainerDecoration(context),
+                    margin: const EdgeInsets.symmetric(vertical: 10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10, horizontal: 10),
+                      child: Text(
+                        monthYear,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          18,
+                        ),
+                      ),
+                    ),
+                  ),
+                  ...groupedData[monthYear]!.map((item) {
+                    return GestureDetector(
+                      onTap: () {
+                        ref.invalidate(fuelAndNonFuelProvider);
+                        ref.read(selectedCreditListProvider.notifier).state =
+                            item;
+
+                        switch (item.status) {
+                          case "Rejected":
+                            Utils.printLog("I'm in Rejected;");
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(
+                                        Constant.CONTAINER_SIZE_20)),
+                              ),
+                              backgroundColor: Constant.WHITE_SECONDARY,
+                              builder: (context) {
+                                return ViewRejectedCreditBottomSheet(
+                                    shiftList: item);
+                              },
+                            );
+                            break;
+
+                          case "Approved":
+                          case "Completed":
+                            switch (item.creditReqType) {
+                              case "Non Fuel":
+                                Utils.printLog(
+                                    "I'm in Approved/Completed Non Fuel;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  ViewApprovedNonFuelCreditApproval(
+                                    id: item.customerId ?? 0,
+                                    creditId: 0,
+                                    status: item.status!,
+                                    creditIds: item.creditIds!,
+                                    name: item.customerName ?? "Default Name",
+                                    date: item.createdDate ?? "Default Date",
+                                    company: item.companyName ?? "Company Name",
+                                  ),
+                                );
+                                break;
+
+                              case "Fuel":
+                                Utils.printLog(
+                                    "I'm in Approved/Completed Fuel;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  ViewApprovedCreditFuel(
+                                    id: item.customerId!,
+                                    creditIds: item.creditIds!,
+                                    name: item.customerName!,
+                                    date: item.createdDate!,
+                                    company: item.companyName!,
+                                  ),
+                                );
+                                break;
+                            }
+                            break;
+
+                          default:
+                            switch (item.creditReqType) {
+                              case "Non Fuel":
+                                Utils.printLog("I'm in Pending Non Fuel;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  CreditPendingApproval(
+                                    id: item.customerId ?? 0,
+                                    creditId: 0,
+                                    name: item.customerName ?? "Default Name",
+                                    date: item.createdDate ?? "Default Date",
+                                    company: item.companyName ?? "Company Name",
+                                  ),
+                                );
+                                break;
+
+                              case "Fuel":
+                                Utils.printLog("I'm in Pending Fuel;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  CreditPendingApprovedFuel(
+                                    id: item.customerId ?? 0,
+                                    creditId: 0,
+                                    name: item.customerName ?? "Default Name",
+                                    date: item.createdDate ?? "Default Date",
+                                    company: item.companyName ?? "Company Name",
+                                  ),
+                                );
+                                break;
+
+                              default:
+                                Utils.printLog("I'm in Final Else;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  ViewApprovedCreditFuel(
+                                    id: item.customerId!,
+                                    creditIds: item.creditIds!,
+                                    name: item.customerName!,
+                                    date: item.createdDate!,
+                                    company: item.companyName!,
+                                  ),
+                                );
+                                break;
+                            }
+                        }
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(10),
+                        decoration:
+                            AppStyles.listCardContainerDecoration(context),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.customerName!,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w500,
+                                      Constant.CONTAINER_SIZE_18,
+                                    ),
+                                  ),
+                                  if (item.companyName != null)
+                                    Text(
+                                      item.companyName!,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF666666),
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                  if (item.status != null)
+                                    Text(
+                                      item.status!,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        handleColors(item.status!),
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (item.creditReqType != null)
+                              Text(
+                                item.creditReqType!,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF666666),
+                                  FontWeight.w500,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              ),
+                            const SizedBox(width: 20),
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: Color(0xFF666666),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ];
+              }).toList(),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (err, stack) => Center(
+              child: Text(
+            "$err",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          )),
+        );
+  }
+
+  handleColors(String status) {
+    switch (status) {
+      case "Ongoing":
+        return Constant.BLACK_PRIMARY;
+      case "Present" || "Approved":
+        return const Color(0xFF268F5D);
+      case "Pending":
+        return const Color(0xFFFFC107);
+      case "Approve":
+        return const Color(0xFF268F5D);
+      case "Leave":
+        return const Color(0xFFF44336);
+      case "Rejected":
+        return const Color(0xFFF44336);
+      case "Requested For Leave":
+        return const Color(0xFFFFC107);
+      default:
+        return Constant.BLACK_PRIMARY;
+    }
+  }
+
+  Widget _buildAdvanceSalaryList() {
+    return ref.watch(getAdvanceSalaryListProvider("")).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return Center(
+                  child: Text(
+                "No Data Available",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ));
+            }
+
+            Map<String, List<AdvanceSalaryListModel>> groupedData = {};
+
+            for (var item in data) {
+              if (item.requestedDate != null &&
+                  item.requestedDate!.isNotEmpty) {
+                try {
+                  // Parse the requestedDate to a DateTime object
+                  DateTime date =
+                      DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+
+                  // Extract the month and year from the DateTime object
+                  String itemMonth = DateFormat("MMMM").format(date);
+                  int itemYear = date.year;
+
+                  // Get the current year
+                  int currentYear = DateTime.now().year;
+
+                  
+
+                  // Determine if the item should be included based on the selected month
+                  if (selectedMonthTab == "All" ||
+                      (itemMonth == selectedMonthTab &&
+                          itemYear == currentYear)) {
+                    String monthYear = "$itemMonth-$itemYear";
+                    if (!groupedData.containsKey(monthYear)) {
+                      groupedData[monthYear] = [];
+                    }
+                    groupedData[monthYear]!.add(item);
+                  }
+                } catch (e) {
+                  Utils.printLog(
+                      "Date parsing error: ${item.requestedDate} - $e");
+                }
+              }
+            }
+            // for (var item in data) {
+            //   if (item.requestedDate != null &&
+            //       item.requestedDate!.isNotEmpty) {
+            //     try {
+            //       DateTime date =
+            //           DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+            //       String monthYear = DateFormat("MMMM-yyyy").format(date);
+
+            //       String formattedMonth =
+            //           "$selectedMonth-${DateTime.now().year}";
+            //       Utils.printLog("Formatted Month $formattedMonth");
+            //       // Filter based on selected month
+            //       if (selectedMonthTab == "All" ||
+            //           formattedMonth == monthYear) {
+            //         if (!groupedData.containsKey(monthYear)) {
+            //           groupedData[monthYear] = [];
+            //         }
+            //         groupedData[monthYear]!.add(item);
+            //       }
+            //     } catch (e) {
+            //       Utils.printLog(
+            //           "Date parsing error: ${item.requestedDate} - $e");
+            //     }
+            //   }
+            // }
+
+            var sortedKeys = groupedData.keys.toList()
+              ..sort((a, b) {
+                DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
+                DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
+                return dateB.compareTo(dateA);
+              });
+
+            return groupedData.isEmpty
+                ? Text(
+                    'No data found',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w400,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  )
+                : ListView(
+                    padding: EdgeInsets.only(top: Constant.SIZE_08),
+                    children: sortedKeys.expand((monthYear) {
+                      // Sort items within the month by createdDate in descending order
+                      groupedData[monthYear]!.sort((a, b) {
+                        DateTime dateA = DateFormat("dd-MM-yyyy HH:mm")
+                            .parse(a.requestedDate!);
+                        DateTime dateB = DateFormat("dd-MM-yyyy HH:mm")
+                            .parse(b.requestedDate!);
+                        return dateB.compareTo(dateA);
+                      });
+
+                      return [
+                        Container(
+                          decoration:
+                              AppStyles.listCardHeaderContainerDecoration(
+                                  context),
+                          margin: EdgeInsets.symmetric(
+                              vertical: Constant.CONTAINER_SIZE_10),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                                vertical: Constant.CONTAINER_SIZE_10,
+                                horizontal: Constant.CONTAINER_SIZE_10),
+                            child: Text(
+                              monthYear,
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_18,
+                              ),
+                            ),
+                          ),
+                        ),
+                        ...groupedData[monthYear]!.map((item) {
+                          return GestureDetector(
+                            onTap: () {
+                              ref.invalidate(fuelAndNonFuelProvider);
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(
+                                        Constant.CONTAINER_SIZE_20),
+                                  ),
+                                ),
+                                backgroundColor: Constant.WHITE_SECONDARY,
+                                builder: (context) {
+                                  return ViewPendingAdvanceSalaryBottomSheet(
+                                    data: item,
+                                  );
+                                },
+                              );
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(10),
+                              decoration: AppStyles.listCardContainerDecoration(
+                                  context),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.purpose!,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            FontWeight.w500,
+                                            Constant.CONTAINER_SIZE_18,
+                                          ),
+                                        ),
+                                        if (item.requestedDate != null)
+                                          Text(
+                                            item.requestedDate!,
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              const Color(0xFF666666),
+                                              FontWeight.w500,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          ),
+                                        if (item.status != null)
+                                          Text(
+                                            item.status!,
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              handleColors(item.status!),
+                                              FontWeight.w500,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (item.requestedAmount != null)
+                                    Text(
+                                      item.requestedAmount.toString(),
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF666666),
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                  const SizedBox(width: 20),
+                                  const Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 16,
+                                    color: Color(0xFF666666),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ];
+                    }).toList(),
+                  );
+          },
+          loading: () => Center(
+            child: ColorLoader3(),
+          ),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
               ),
             ),
           ),
-          ...entry.value.map((data) => _buildListItem(data)).toList(),
-        ];
-      }).toList(),
-    );
+        );
   }
 
-  void leaveBottomSheet(BuildContext context, shiftList) {
+  void viewAdvanceSalary(BuildContext context, shiftList) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+          top: Radius.circular(Constant.CONTAINER_SIZE_20),
+        ),
       ),
       backgroundColor: Constant.WHITE_SECONDARY,
       builder: (context) {
@@ -867,75 +1216,25 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
-  Widget _buildListItem(Map<String, String> data) {
-    return GestureDetector(
-      onTap: () {
-        leaveBottomSheet(context, data);
-        // leaveBottomSheet();
-      },
-      child: Container(
-        margin: const EdgeInsets.only(
-          bottom: 10,
-        ),
-        padding: const EdgeInsets.all(10),
-        decoration: AppStyles.listCardContainerDecoration(
-            context), // Pass context if needed
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data["name"]!,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Colors.black,
-                    FontWeight.w500,
-                    18,
-                  ),
-                ),
-                Text(
-                  "Advance Salary: ${data["salary"]!}",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    const Color(0xFF666666),
-                    FontWeight.w400,
-                    14,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              data["status"]!,
-              style: AppStyles.customTextStyle(
-                context,
-                data["status"] == "Approved" ? Colors.green : Colors.red,
-                FontWeight.w400,
-                14,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  final searchQueryProvider = StateProvider<String>((ref) => '');
 
   Widget _buildSearchBar() {
     return TextField(
-      onSubmitted: (value) {
-        Utils.printLog("selectedsearchData ::: $value ");
-        ref.read(selectedsearchData.notifier).state = value;
-
-        final SEARCHWORD = ref.watch(selectedsearchData);
-        Utils.printLog("SEARCHWORD  ::::::::: $SEARCHWORD");
-        ref.invalidate(getCreditCustomerListProvider(SEARCHWORD));
-      },
+      // onSubmitted: (value) {
+      //   Utils.printLog("selectedsearchData ::: $value ");
+      //   ref.read(selectedsearchData.notifier).state = value;
+      //   final String searchedWord = ref.watch(selectedsearchData);
+      //   Utils.printLog("SEARCHWORD  ::::::::: $searchedWord");
+      //   ref.invalidate(getCreditCustomerListProvider(searchedWord));
+      // },
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
       keyboardType: TextInputType.visiblePassword,
       controller: _searchWord,
+      onChanged: (value) {
+        ref.read(searchQueryProvider.notifier).state = value;
+      },
       decoration: InputDecoration(
         prefixIcon: IconButton(
           icon: SvgPicture.asset(
@@ -944,12 +1243,67 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
           onPressed: () {},
         ),
+        // suffixIcon: IconButton(
+        //   icon: SvgPicture.asset(
+        //     ImageAndSvgUtils.FILTER_SVG,
+        //     color: const Color(0xFF666666),
+        //   ),
+        //   onPressed: () {
+        //     showModalBottomSheet(
+        //       context: context,
+        //       isScrollControlled: true,
+        //       shape: const RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.vertical(
+        //           top: Radius.circular(16),
+        //         ),
+        //       ),
+        //       builder: (context) => FilterBottomSheet(),
+        //     );
+        //   },
+        // ),
+
+        suffixIcon: selectedTabIndex == 1
+            ? IconButton(
+                icon: SvgPicture.asset(
+                  ImageAndSvgUtils.FILTER_SVG,
+                  color: const Color(0xFF666666),
+                ),
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                    ),
+                    builder: (context) => FilterBottomSheet(),
+                  );
+                },
+              )
+            : (_searchWord.text.isNotEmpty)
+                ? IconButton(
+                    icon: SvgPicture.asset(
+                      ImageAndSvgUtils.CLOSE_SVG,
+                      color: const Color(0xFF666666),
+                    ),
+                    onPressed: () {
+                      _searchWord.clear();
+                      ref.invalidate(searchQueryProvider);
+                    },
+                  )
+                : const SizedBox(),
 
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,
         ),
         hintText: "Search by Customer Name",
-        hintStyle: AppStyles.placeholder(context),
+        hintStyle: AppStyles.customTextStyle(
+          context,
+          const Color(0xFFC6C6C6),
+          Constant.FONT_WEIGHT_400,
+          Constant.CONTAINER_SIZE_14,
+        ),
         filled: true,
         fillColor: Constant.WHITE_PRIMARY,
         // Default Border

@@ -1,3 +1,87 @@
+// class FuelCreditVehicleListModel {
+//   String id;
+//   String driverFullName;
+//   String vehicleNumber;
+//   String? fuelType;
+//   String? fillType;
+//   String createdBy;
+//   String createdByEmailId;
+//   String customerId;
+//   String requestedLiters;
+//   bool fullTank;
+
+//   int? creditId;
+//   double? amount;
+
+//   FuelCreditVehicleListModel({
+//     required this.id,
+//     required this.driverFullName,
+//     required this.vehicleNumber,
+//     this.fuelType,
+//     this.fillType,
+//     required this.createdBy,
+//     required this.createdByEmailId,
+//     required this.customerId,
+//     required this.requestedLiters,
+//     required this.fullTank,
+//     required this.creditId,
+//     this.amount,
+//   });
+
+//   // Factory method to create a Vehicle from a Map
+//   factory FuelCreditVehicleListModel.fromMap(Map<String, dynamic> map) {
+//     return FuelCreditVehicleListModel(
+//       id: map["id"] ?? "",
+//       driverFullName: map["driverFullName"] ?? "",
+//       vehicleNumber: map["vehicleNumber"] ?? "",
+//       fuelType: map["fuelType"],
+//       fillType: map["fillType"],
+//       creditId: map["creditId"] ?? 0,
+//       createdBy: map["createdBy"] ?? "",
+//       createdByEmailId: map["createdByEmailId"] ?? "",
+//       customerId: map["customerId"] ?? "",
+//       requestedLiters: map["requestedLiters"] ?? "",
+//       fullTank: map["fullTank"] ?? false,
+//       amount: map["amount"] != null ? (map["amount"] as num).toDouble() : null,
+//     );
+//   }
+
+//   // Convert a Vehicle to a Map
+//   Map<String, dynamic> toJson() {
+//     return {
+//       "driverFullName": driverFullName,
+//       "vehicleNumber": vehicleNumber,
+//       "fuelType": fuelType,
+//       "fillType": fillType,
+//       "creditId": creditId,
+//       "createdBy": createdBy,
+//       "createdByEmailId": createdByEmailId,
+//       "customerId": customerId,
+//       "requestedLiters": requestedLiters,
+//       "amount": amount,
+//     };
+//   }
+
+//   // Convert a Vehicle to a Map
+//   Map<String, dynamic> toMap() {
+//     return {
+//       "driverFullName": driverFullName,
+//       "vehicleNumber": vehicleNumber,
+//       "fuelType": fuelType,
+//       "fillType": fillType,
+//       "createdBy": createdBy,
+//       "createdByEmailId": createdByEmailId,
+//       "customerId": customerId,
+//       "requestedLiters": requestedLiters,
+//       "amount": amount,
+//     };
+//   }
+
+//   @override
+//   String toString() {
+//     return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType, createdBy: $createdBy, createdByEmailId: $createdByEmailId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, amount: $amount)';
+//   }
+// }
 class FuelCreditVehicleListModel {
   String id;
   String driverFullName;
@@ -9,7 +93,8 @@ class FuelCreditVehicleListModel {
   String customerId;
   String requestedLiters;
   bool fullTank;
-  double? amount;
+  int? creditId;
+  String? amount;
 
   FuelCreditVehicleListModel({
     required this.id,
@@ -22,6 +107,7 @@ class FuelCreditVehicleListModel {
     required this.customerId,
     required this.requestedLiters,
     required this.fullTank,
+    required this.creditId,
     this.amount,
   });
 
@@ -33,18 +119,40 @@ class FuelCreditVehicleListModel {
       vehicleNumber: map["vehicleNumber"] ?? "",
       fuelType: map["fuelType"],
       fillType: map["fillType"],
+      creditId: map["creditId"] ?? 0,
       createdBy: map["createdBy"] ?? "",
       createdByEmailId: map["createdByEmailId"] ?? "",
       customerId: map["customerId"] ?? "",
       requestedLiters: map["requestedLiters"] ?? "",
       fullTank: map["fullTank"] ?? false,
-      amount: map["amount"] != null ? (map["amount"] as num).toDouble() : null,
+      amount: map["amount"] ?? 0.0,
+
+      // amount: map["amount"] != null ? (map["amount"] as num).toDouble() : null,
     );
+  }
+
+  // Convert a Vehicle to a Map
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "driverFullName": driverFullName,
+      "vehicleNumber": vehicleNumber,
+      "fuelType": fuelType,
+      "fillType": fillType,
+      "creditId": creditId,
+      "createdBy": createdBy,
+      "createdByEmailId": createdByEmailId,
+      "customerId": customerId,
+      "requestedLiters": requestedLiters,
+      "fullTank": fullTank,
+      "amount": amount,
+    };
   }
 
   // Convert a Vehicle to a Map
   Map<String, dynamic> toMap() {
     return {
+      // "id": id,
       "driverFullName": driverFullName,
       "vehicleNumber": vehicleNumber,
       "fuelType": fuelType,
@@ -56,6 +164,37 @@ class FuelCreditVehicleListModel {
       "fullTank": fullTank,
       "amount": amount,
     };
+  }
+
+  // CopyWith method to create a modified copy of the object
+  FuelCreditVehicleListModel copyWith({
+    String? id,
+    String? driverFullName,
+    String? vehicleNumber,
+    String? fuelType,
+    String? fillType,
+    String? createdBy,
+    String? createdByEmailId,
+    String? customerId,
+    String? requestedLiters,
+    bool? fullTank,
+    int? creditId,
+    String? amount,
+  }) {
+    return FuelCreditVehicleListModel(
+      id: id ?? this.id,
+      driverFullName: driverFullName ?? this.driverFullName,
+      vehicleNumber: vehicleNumber ?? this.vehicleNumber,
+      fuelType: fuelType ?? this.fuelType,
+      fillType: fillType ?? this.fillType,
+      createdBy: createdBy ?? this.createdBy,
+      createdByEmailId: createdByEmailId ?? this.createdByEmailId,
+      customerId: customerId ?? this.customerId,
+      requestedLiters: requestedLiters ?? this.requestedLiters,
+      fullTank: fullTank ?? this.fullTank,
+      creditId: creditId ?? this.creditId,
+      amount: amount ?? this.amount,
+    );
   }
 
   @override

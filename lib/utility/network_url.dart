@@ -8,11 +8,19 @@
 
 class NetworkUrl {
   static const bool STUB_DATA = false;
-  static const String BASE_URL = 'http://192.168.1.11:9091/';
+  static const String BASE_URL = 'http://192.168.1.16:9091/';
   static const String USER_ID = "32";
-  static const String CUSTOMER_REGISTER = "user/auth/register";
-  static const String shiftStartAndEndUrl = "efuel/Shift";
+  static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
   static const String updateLeaveRequestUrl = "efuel/updateleave";
   static const String addCreditRequestUrl = "efuel/fuelcredit";
+  static const String updateNonFuelCreditRequestUrl =
+      "efuel/updatecreditsfornonfuel";
+  static const String updateFuelCreditRequestUrl = "efuel/updatecreditsforfuel";
+  static const String addNonFuelCreditRequestUrl = "efuel/nonfuelcredit";
+  static const String creditApproveUrl = "efuel/creditapprove";
+  static const String rejectedCreditUrl = "efuel/rejectedremarks";
+  static const String creditCompleteUrl = "efuel/complete";
+  static const String createAdvancesalaryUrl = "efuel/advancesalary";
+  static const String updateAdvancesalaryUrl = "efuel/updateadvancesalary";
 }

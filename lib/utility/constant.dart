@@ -105,7 +105,7 @@ class Constant {
   static const STATUS_CODE_409 = "409";
 
 // Colors Utils
-  static const Color red = Colors.red;
+  static const Color RED_PRIMARY = Color(0xffF44336);
   static const Color lightBlue = Colors.lightBlue;
   static const Color transparent = Colors.transparent;
   static const Color grey = Colors.grey;
@@ -119,7 +119,7 @@ class Constant {
   static const Color BLACK_SECONDARY = Color(0xFF666666);
   static const Color WHITE_PRIMARY = Color(0xFFFFFFFF);
   static const Color WHITE_SECONDARY = Color(0xFFF5F5F5);
-  
+
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;
   static const FontWeight FONT_WEIGHT_200 = FontWeight.w200;

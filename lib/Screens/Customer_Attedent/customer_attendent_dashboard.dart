@@ -77,7 +77,15 @@ class _CustomerAttendentDashboardScreenState
         backgroundColor: Constant.WHITE_SECONDARY,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text("LOGO", style: AppStyles.textHeaderStyle(context)),
+        title: Text(
+          "HOME",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w700,
+            Constant.CONTAINER_SIZE_24,
+          ),
+        ),
         centerTitle: true,
         actions: [
           GestureDetector(
@@ -163,7 +171,7 @@ class _CustomerAttendentDashboardScreenState
                   ),
                 ),
                 Container(
-                  decoration: AppStyles.decoration(context),
+                  decoration: AppStyles.listCardContainerDecoration(context),
                   margin: const EdgeInsets.symmetric(
                       horizontal: 16.0, vertical: 10),
                   padding:
@@ -335,6 +343,15 @@ class _CustomerAttendentDashboardScreenState
 //         if(title=="Approved Request" || title =="Non-fuel Sale"){
 // Utils.showToasts("The feature is under development.", context, ToastGravity.CENTER);
 //         }else{
+        ref.invalidate(selectedCreditRequestTypeProvider);
+        ref.invalidate(selectedCreditStockProvider);
+        ref.invalidate(selectedCreditMonthProvider);
+        ref.invalidate(selectedFilterProvider);
+        ref.invalidate(selectedStatusProvider);
+        ref.invalidate(selectedsearchData);
+        ref.invalidate(selectedPendingCreditProvider);
+        ref.invalidate(selectedCreditCustomerProvider);
+
         NavUtil.navigateToPushScreen(context, screen);
         // }
       },

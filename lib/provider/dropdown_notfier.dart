@@ -14,7 +14,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
 
     // if (networkConnected) {
     try {
-      var loginService = ref.read(loginApiProvider); // Read LoginService
+      var loginService = ref.read(loginApiProvider);
 
       String url = '${NetworkUrl.BASE_URL}efuel/dropdown';
       Utils.printLog("URL ::::::::::::: $url");
@@ -28,65 +28,30 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     //   throw (StringsUtil.NO_CONNECTION_TEXT);
     // }
   }
+
+  Future<void> updateDropdowns(String category) async {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      String url = '${NetworkUrl.BASE_URL}efuel/products?category=$category';
+      Utils.printLog(" url ::::::::::::: $url");
+      final data = await loginService.getAllDropdownServices(url);
+      Utils.printLog("${data.productType} Original  Data  ${data.toString()}");
+
+      state = DropdownData(
+        fillType: state?.fillType ?? [],
+        fuelType: state?.fuelType ?? [],
+        status: state?.status ?? [],
+        productCategory: state?.productCategory ?? [],
+        productType: data.productType,
+        productName: data.productName,
+      );
+    } catch (e) {
+      Utils.printLog("Error fetching dropdown data: $e");
+    }
+  }
 }
 
 // Riverpod Provider for DropdownNotifier
 final dropdownProvider = StateNotifierProvider<DropdownNotifier, DropdownData?>(
   (ref) => DropdownNotifier(ref),
 );
-// class DropdownNotifier extends StateNotifier<DropdownData?> {
-//   final Ref ref; // Store ref as an instance variable
-
-//   DropdownNotifier(this.ref) : super(null);
-
-//   Future<void> fetchDropdownData() async {
-//     final networkConnected = ref.watch(networkProvider); // Read network state
-//     if (networkConnected) {
-//       try {
-//         var loginService = ref.read(loginApiProvider); // Read login service
-
-//         String url = '${NetworkUrl.BASE_URL}efuel/dropdown';
-//         Utils.printLog("URL ::::::::::::: $url");
-
-//         state = await loginService.getAllDropdownServices(url);
-//       } catch (e) {
-//         Utils.printLog('Error in Shift List: $e');
-//         throw ('Failed to load customer list');
-//       }
-//     } else {
-//       throw (StringsUtil.NO_CONNECTION_TEXT);
-//     }
-//   }
-// }
-
-// // Riverpod Provider
-// final dropdownProvider = StateNotifierProvider<DropdownNotifier, DropdownData?>(
-//   (ref) => DropdownNotifier(ref),
-// );
-// class DropdownNotifier extends StateNotifier<DropdownData?> {
-//   DropdownNotifier(ref) : super(null);
-
-//   Future<void> fetchDropdownData() async {
-//     final networkConnected = ref.watch(networkProvider);
-//     if (networkConnected) {
-//       try {
-//         var loginService = ref.read(loginApiProvider);
-
-//         String url = '${NetworkUrl.BASE_URL}efuel/dropdown';
-//         Utils.printLog(" url ::::::::::::: $url");
-
-//         state = await loginService.getAllDropdownServices(url);
-//       } catch (e) {
-//         Utils.printLog('Error in Shift List: $e');
-//         throw ('Failed to load customer list');
-//       }
-//     } else {
-//       throw (StringsUtil.NO_CONNECTION_TEXT);
-//     }
-//   }
-// }
-
-// // Riverpod Provider
-// final dropdownProvider = StateNotifierProvider<DropdownNotifier, DropdownData?>(
-//   (ref) => DropdownNotifier(ref),
-// );

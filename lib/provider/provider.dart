@@ -1,14 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/model/advance_and_credit_list_model.dart';
 import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
+import 'package:efuelsoft/model/get_credit_list_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
+import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
+import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
 import 'package:efuelsoft/model/view_shift_detail_model.dart';
 import 'package:efuelsoft/provider/provider_details.dart';
 import 'package:efuelsoft/service/service.dart';
@@ -109,45 +116,178 @@ final getShiftLitProvider =
   }
 });
 
+final getCreditListProvider =
+    FutureProvider.family<List<GetCreditListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<GetCreditListModel>('credit_customer_list.json',
+        'credit_customer_list', (json) => GetCreditListModel.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      // final selectedcreditRequest =
+      //     ref.watch(selectedCreditRequestTypeProvider);
+      // print("Selected Status Filter Key $selectedcreditRequest");
+
+      // final selectedMonth = ref.watch(selectedCreditMonthProvider);
+      // final selectedStock = ref.watch(selectedCreditStockProvider);
+      // Utils.printLog("Selected Filter $selectedMonth");
+      // String currentYear = DateTime.now().year.toString();
+      // String formattedFilter = "$selectedMonth-$currentYear";
+      // print("Selected Filter $selectedcreditRequest");
+      // var params = {
+      //    if (selectedcreditRequest.isNotEmpty)
+      //     'status': selectedcreditRequest.replaceAll('/', '%'),
+      //   if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
+      //   if (selectedMonth.isNotEmpty) "month": formattedFilter
+      // };
+      // Utils.printLog(" Before Qury String  ::::::::::::: $params");
+
+      // String queryString = Uri(queryParameters: params).query;
+      // Utils.printLog(" Before Qury String  ::::::::::::: $queryString");
+
+      //  String url = '${NetworkUrl.BASE_URL}efuel/getcreditlist?$queryString';
+      // Utils.printLog(" url ::::::::::::: $url");
+
+//       var params = {
+//         if (selectedcreditRequest.isNotEmpty)
+//           'status':
+//               selectedcreditRequest, // Keep it as is, without replacing '/'
+//         if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
+//         if (selectedMonth.isNotEmpty) "month": formattedFilter
+//       };
+
+//       Utils.printLog(" Before Query String  ::::::::::::: $params");
+
+// // Manually create the query string to prevent additional encoding
+//       String queryString =
+//           params.entries.map((e) => '${e.key}=${e.value}').join('&');
+
+//       Utils.printLog(" After Query String  ::::::::::::: $queryString");
+
+      String url = '${NetworkUrl.BASE_URL}efuel/getcreditlist?';
+      Utils.printLog(" URL ::::::::::::: $url");
+
+      return await loginService.getCreditListServices(url);
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getAdvanceSalaryListProvider =
+    FutureProvider.family<List<AdvanceSalaryListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<AdvanceSalaryListModel>(
+        'advance_salary_list.json',
+        'advance_salary_list',
+        (json) => AdvanceSalaryListModel.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/listofadvancesalary';
+      Utils.printLog(" url ::::::::::::: $url");
+
+      return await loginService.getAdvanceSalaryListServices(url);
+    } catch (e) {
+      Utils.printLog('Error in Advance Salary List: $e');
+      throw ('Failed to load advance salary list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getProductPriceListProvider =
+    FutureProvider.family<List<PriceDetailsModel>, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<PriceDetailsModel>('advance_salary_list.json',
+        'advance_salary_list', (json) => PriceDetailsModel.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/pricedetails?reqType=$params';
+      Utils.printLog(" url ::::::::::::: $url");
+
+      return await loginService.getProductPriceListServices(url);
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getProductTypeListProvider =
+    FutureProvider.family<List<PriceDetailsModel>, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<PriceDetailsModel>('advance_salary_list.json',
+        'advance_salary_list', (json) => PriceDetailsModel.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/pricedetails?reqType=$params';
+      Utils.printLog(" url ::::::::::::: $url");
+
+      return await loginService.getProductPriceListServices(url);
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getCreditCustomerListProvider =
     FutureProvider.family<List<CreditApprovalListModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
-    if (NetworkUrl.STUB_DATA) {
-        return Utils.loadJsonData<CreditApprovalListModel>(
-            'credit_customer_list.json',
-            'credit_customer_list',
-            (json) => CreditApprovalListModel.fromJson(json));
-      } else
-  if (networkConnected) {
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<CreditApprovalListModel>(
+        'credit_customer_list.json',
+        'credit_customer_list',
+        (json) => CreditApprovalListModel.fromJson(json));
+  } else if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
 
-      // final selectedFilter = ref.watch(selectedFilterProvider);
-      // final selectedStatus = ref.watch(selectedStatusProvider);
+      final selectedcreditRequest =
+          ref.watch(selectedCreditRequestTypeProvider);
 
-      // Utils.printLog("Selected Filter $selectedFilter");
-      // String currentYear = DateTime.now().year.toString();
+      final selectedMonth = ref.watch(selectedCreditMonthProvider);
+      final selectedStock = ref.watch(selectedCreditStockProvider);
+      Utils.printLog("Selected Filter $selectedMonth");
+      String currentYear = DateTime.now().year.toString();
+      String formattedFilter = "$selectedMonth-$currentYear";
+      print("Selected Filter $formattedFilter");
+      var params = {
+        if (selectedcreditRequest.isNotEmpty) 'status': selectedcreditRequest,
+        if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
+        if (selectedMonth.isNotEmpty) "month": formattedFilter
+      };
+      Utils.printLog(" Paramd ::::::::::::: $params");
 
-      // String formattedFilter = "$selectedFilter-$currentYear";
-
-      // print("Selected Filter $formattedFilter");
-
-      // var params = {
-      //   'userId': NetworkUrl.USER_ID,
-      //   if (selectedStatus.isNotEmpty) 'status': selectedStatus,
-      //   if (selectedFilter.isNotEmpty) "month": formattedFilter
-      // };
-
-      // String queryString = Uri(queryParameters: params).query;
-      final serachWord=ref.watch(selectedsearchData);
-      String url = '${NetworkUrl.BASE_URL}efuel/search?name=$serachWord';
+      String queryString = Uri(queryParameters: params).query;
+      final serachWord = ref.watch(selectedsearchData);
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/search?name=$serachWord&$queryString';
       Utils.printLog(" url ::::::::::::: $url");
-      // var responseData;
-    
-      //else {
-        return await loginService.getCreditListServices(url);
-      // }
+
+      return await loginService.getCreditCustomerListServices(url);
     } catch (e) {
       Utils.printLog('Error in Shift List: $e');
       throw ('Failed to load customer list');
@@ -216,9 +356,9 @@ final getCreditApprovalListProvider =
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
-      var loginService = ref.read(loginApiProvider);
+      var loginService = ref.watch(loginApiProvider);
 
-      String url = '${NetworkUrl.BASE_URL}efuel/search?name=';
+      String url = '${NetworkUrl.BASE_URL}efuel/search?status=Pending';
       if (NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<CreditApprovalListModel>(
             'shift_attendance_list.json',
@@ -226,6 +366,33 @@ final getCreditApprovalListProvider =
             (json) => CreditApprovalListModel.fromJson(json));
       } else {
         return await loginService.getCreditApprovalDataServices(url);
+      }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getCreditAndSalaryApprovalListProvider =
+    FutureProvider.family<List<AdvanceAndCreditListModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+
+      String url = '${NetworkUrl.BASE_URL}efuel/creditsalary';
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<AdvanceAndCreditListModel>(
+            'credit_and_advance_salary_list.json',
+            'credit_customer_list',
+            (json) => AdvanceAndCreditListModel.fromJson(json));
+      } else {
+        return await loginService.getCreditAndSalaryApprovalDataServices(url);
       }
       //  responseData;
     } catch (e) {
@@ -278,32 +445,27 @@ final viewShiftListProvider =
   String url =
       '${NetworkUrl.BASE_URL}efuel/present?startDate=$formattedStartDate&endDate=$formattedEndDate&userId=${NetworkUrl.USER_ID}';
   Utils.printLog("URL :::::  $url");
-  if(NetworkUrl.STUB_DATA){
-   return Utils.loadJsonData<ViewShiftDataModel>(
-            'stubdata.json',
-            'view_present_shift_list',
-            (json) => ViewShiftDataModel.fromJson(json));
-
-  }else{
- if (networkConnected) {
-    try {
-      var loginService = ref.read(loginApiProvider);
-      Utils.printLog("get call started==url==$url");
-
-      var responseData = await loginService.viewShiftByIdServices(url);
-      Utils.printLog("Response in Provider:::::: $responseData");
-      return responseData;
-    } catch (e) {
-      Utils.printLog('Error in Provider: $e');
-      throw ('Failed to fetch data');
-    }
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<ViewShiftDataModel>('stubdata.json',
+        'view_present_shift_list', (json) => ViewShiftDataModel.fromJson(json));
   } else {
-    throw (StringsUtil.NO_CONNECTION_TEXT);
-  }
-  }
- 
-});
+    if (networkConnected) {
+      try {
+        var loginService = ref.read(loginApiProvider);
+        Utils.printLog("get call started==url==$url");
 
+        var responseData = await loginService.viewShiftByIdServices(url);
+        Utils.printLog("Response in Provider:::::: $responseData");
+        return responseData;
+      } catch (e) {
+        Utils.printLog('Error in Provider: $e');
+        throw ('Failed to fetch data');
+      }
+    } else {
+      throw (StringsUtil.NO_CONNECTION_TEXT);
+    }
+  }
+});
 
 final getCreditDetailsProvider =
     FutureProvider.family<List<GetCreditDetailsModel>, String>(
@@ -321,12 +483,9 @@ final getCreditDetailsProvider =
   //   throw ("Invalid parameters received");
   // }
 
-
-
   // Construct the URL with formatted dates
   String url =
-      'http://192.168.1.9:9091/efuel/getcreditdetails?userId=5&creditId=&creditType=Fuel';
-
+      '${NetworkUrl.BASE_URL}efuel/getcreditdetails?userId=5&creditId=&creditType=Fuel';
   Utils.printLog("URL getcreditdetails :::::  $url");
   if (networkConnected) {
     try {
@@ -339,6 +498,209 @@ final getCreditDetailsProvider =
     } catch (e) {
       Utils.printLog('Error in Provider: $e');
       throw ('Failed to fetch data');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getApprovedFuelCreditDetailsProvider =
+    FutureProvider.family<List<ViewFuelCreditApprovedModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+  String createdDate = decodedParams['createdDate'] ?? '';
+  List<int> creditIds =
+      List<int>.from(decodedParams['creditIds'] ?? []); // Extract list
+
+  Utils.printLog("Selected Credit $creditIds");
+
+  // Convert list into a query parameter
+  String creditIdsQuery = creditIds.map((id) => '$id').join(',');
+  Utils.printLog("Selected Credits $creditIdsQuery");
+
+  String url =
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditIds=$creditIdsQuery';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData =
+          await loginService.getFuelApprovedCreditDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getFuelCreditDetailsProvider =
+    FutureProvider.family<List<ViewFuelCreditPendingApprovalModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String creditId = decodedParams['creditId'] ?? '';
+  String date = decodedParams['createdDate'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  String url = '';
+
+  if (creditId.isNotEmpty) {
+    url =
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditId=$creditId&creditReqType=$requestType&createdDate=$date';
+  } else {
+    url =
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+  }
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData =
+          await loginService.getFuelPendingCreditDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getNonFuelApprovedCreditDetailsProvider =
+    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+  String date = decodedParams['createdDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+  Utils.printLog("URL Get Credit Details :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+      var responseData =
+          await loginService.getNonFuelPendingCreditDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getNonFuelCreditDetailsProvider =
+    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String creditId = decodedParams['creditId'] ?? '';
+  String date = decodedParams['createdDate'] ?? '';
+  // String name =
+  String name = decodedParams['name'] ?? '';
+
+  List<int> creditIds =
+      List<int>.from(decodedParams['creditIds'] ?? []); // Extract list
+
+  Utils.printLog("Selected Credit $creditIds");
+  Utils.printLog("Selected Name $name");
+
+  // Convert list into a query parameter
+  String creditIdsQuery = creditIds.map((id) => '$id').join(',');
+  Utils.printLog("Selected Credits $creditIdsQuery");
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  String url = "";
+  if (name.toString() == "Completed") {
+    url =
+        '${NetworkUrl.BASE_URL}efuel/nonfuelcreditapproveddetails?customerId=$id&creditIds=$creditIdsQuery';
+  } else {
+    url =
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+  }
+  Utils.printLog("URL Get Credit Details :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+      var responseData =
+          await loginService.getNonFuelPendingCreditDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final viewRejectedCredittProvider =
+    FutureProvider.family<SuccessErrorMessageModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      // Decode the string back to a map
+      Map<String, dynamic> decodedParams = jsonDecode(params);
+
+      String partUrl = decodedParams['partUrl'] ?? '';
+      int customerId = decodedParams['customerId'];
+
+      List<int> creditIds =
+          List<int>.from(decodedParams['creditIds'] ?? []); // Extract list
+
+      Utils.printLog("Selected Credit $creditIds");
+
+      // Convert list into a query parameter
+      String creditIdsQuery = creditIds.map((id) => '$id').join(',');
+      Utils.printLog("Selected Credits $creditIdsQuery");
+
+      String url =
+          '${NetworkUrl.BASE_URL}$partUrl?creditIds=$creditIdsQuery&customerId=$customerId';
+
+      Utils.printLog("url ::::::::::::: $url");
+
+      var responseData = await loginService.viewRejectedCreditServices(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to load leaves');
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);
@@ -392,18 +754,14 @@ final viewLeaveAndPendingListProvider =
       // String url =
       //     '${NetworkUrl.BASE_URL}efuel/leavesByStatus?startDate=$formattedStartDate&userId=${NetworkUrl.USER_ID}&endDate=$formattedEndDate&status=$status';
       // Utils.printLog("url ::::::::::::: $url");
-      if(NetworkUrl.STUB_DATA){
-             return Utils.loadJsonData<ViewLeaveAndPendingModel>(
-            'stubdata.json',
-            'pendingList',
-            (json) => ViewLeaveAndPendingModel.fromJson(json));
-           
-      } else{
-           var responseData = await loginService.viewLeaveByIdServices(url);
-      Utils.printLog("Responce in Provider:::::: $responseData");
-      return responseData;
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonData<ViewLeaveAndPendingModel>('stubdata.json',
+            'pendingList', (json) => ViewLeaveAndPendingModel.fromJson(json));
+      } else {
+        var responseData = await loginService.viewLeaveByIdServices(url);
+        Utils.printLog("Responce in Provider:::::: $responseData");
+        return responseData;
       }
-   
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
       throw ('Failed to load leaves');
@@ -485,6 +843,64 @@ Future<void> addLeaveRequest(Map<String, dynamic> newLeave) async {
   await file.writeAsString(updatedJson);
 }
 
+final creditNonFuelCustomerRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      var body = (params['jsonData'] as List<Map<String, dynamic>>);
+      // var body = (params['jsonData'] as List<NonFuelVehicleListModel>)
+      //     .map((e) => e.toJson())
+      //     .toList();
+
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.creditCustomerRequestServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final updateCreditCustomerRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var body = (params['jsonData'] as List<Map<String, dynamic>>);
+
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.updatefuelAndNonFuelServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final creditCustomerRequestProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -493,7 +909,8 @@ final creditCustomerRequestProvider =
     try {
       var loginService = ref.read(loginApiProvider);
 
-      var body = params['jsonData'] as List<Map<String, dynamic>>;
+      var body = (params['jsonData'] as List<Map<String, dynamic>>);
+
       String partUrl = params['url'] ?? '';
 
       String url = '${NetworkUrl.BASE_URL}$partUrl';
@@ -539,6 +956,104 @@ final updateLeaveRequestProvider =
   }
 });
 
+final updateAdvanceSalaryProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var body = params['jsonData'] as Map<String, dynamic>;
+
+      String partUrl = params['url'] ?? '';
+      int advanceSalaryId = params['advanceSalaryId'] ?? 0;
+
+      String url =
+          '${NetworkUrl.BASE_URL}$partUrl?advanceSalaryId=$advanceSalaryId';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.updatefuelAndNonFuelServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final createAdvanceSalaryProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    var body = params['jsonData'] as Map<String, dynamic>;
+
+    try {
+      if (NetworkUrl.STUB_DATA) {
+        await addLeaveRequest(body);
+        SuccessErrorMessageModel params =
+            {'success': "Successfully Added"} as SuccessErrorMessageModel;
+        return params;
+      } else {
+        var loginService = ref.read(loginApiProvider);
+
+        String partUrl = params['url'] ?? '';
+
+        String url = '${NetworkUrl.BASE_URL}$partUrl';
+        Utils.printLog("url ::::::::::::: $url");
+        var responseData = await loginService.applyLeaveRequestServices(
+          url,
+          json.encode(body),
+        );
+
+        return responseData;
+      }
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final approveCreditRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      var body = (params['jsonData'] as List<Map<String, dynamic>>)
+          .map((map) =>
+              map.map((key, value) => MapEntry(key, (value as int?) ?? 0)))
+          .toList();
+
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      Utils.printLog("Json Body ::::::::::::: ${json.encode(body)}");
+
+      var responseData = await loginService.updatePendingLeaveServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final deleteShiftProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -553,7 +1068,91 @@ final deleteShiftProvider =
 
       String url = '${NetworkUrl.BASE_URL}efuel/leave?leaveId=$selectedId';
       Utils.printLog("url ::::::::::::: $url");
-      var responseData = await loginService.deleteIdByIdServices(url);
+      var responseData = await loginService.deleteIdByIdServices(url, "");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final deleteAdvanceSalaryProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var selectedId = params['userId'];
+
+      // String fileKeyName = "";
+
+      // http://localhost:9091/efuel/deleteadvancesalary?advanceSalaryId=2
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/deleteadvancesalary?advanceSalaryId=$selectedId';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.deleteIdByIdServices(url, "");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final deletePendingApprovalProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      var selectedId = params['selectedId'];
+      var body = (params['requestData'] as List<Map<String, dynamic>>)
+          .map((map) =>
+              map.map((key, value) => MapEntry(key, (value as int?) ?? 0)))
+          .toList();
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/deletecredits?customerId=$selectedId';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.deleteIdByIdServices(url, body);
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final approveAdvanceSalaryProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var selectedUserId = params['selectedId'];
+      var isApproved = params['status'];
+      var remarks = params['remarks'];
+      var adminId = params['userId'];
+      var approvedAmount = params['approvedAmount'];
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/approveadvancesalary?requestId=$selectedUserId&isApproved=$isApproved&approvedAmount=$approvedAmount&remarks=$remarks&approverUserId=$adminId';
+
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData =
+          await loginService.creditCustomerRequestServices(url, "");
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
@@ -584,9 +1183,6 @@ final approveAndLeaveProvider =
         url =
             '${NetworkUrl.BASE_URL}efuel/leaveApprove?leaveId=$selectedId&adminId=9&approve=$status';
       }
-
-      // String url =
-      //     '${NetworkUrl.BASE_URL}efuel/leaveApprove?leaveId=$selectedId&adminId=9&approve=$status&remarks=$remarks';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.approveAndRejectServices(url);
       return responseData;
@@ -598,6 +1194,223 @@ final approveAndLeaveProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+
+final rejectApprovalProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var selectedCustomerId = params['selectedId'];
+      var body = (params['request'] as List<Map<String, dynamic>>)
+          .map((map) =>
+              map.map((key, value) => MapEntry(key, (value as int?) ?? 0)))
+          .toList();
+      var remarks = params['remarks'];
+
+      String url = '';
+
+      url =
+          '${NetworkUrl.BASE_URL}efuel/creditapprove?customerId=$selectedCustomerId&remarks=$remarks&approve=false&approverId=21';
+
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.rejectPendingApproveServices(
+          url, jsonEncode(body));
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final updatePendingCreditProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+  try {
+    var loginService = ref.read(loginApiProvider);
+
+    // ✅ Correct key name for customerId
+    String customerId = params['customerId']?.toString() ?? "0";
+
+    // int customerId =
+    //     params['customerId'] as int? ?? 0; // Provide a default value
+
+    String partUrl = params['url'] as String? ?? "";
+    String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+
+    // ✅ Fix: Ensure jsonData is correctly typed as a List
+    List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
+
+    // ✅ Ensure File values are not null
+    File? driverImage = params['selectedDriverImage'] as File ?? File("");
+    File? receiptImage = params['selectedReceptImage'] as File ?? File("");
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+    Utils.printLog("URL ::::::::::::: $url");
+
+    var responseData = await loginService.postMultipleImageFormDataServices(
+      url,
+      jsonKeyName,
+      json.encode(body),
+      customerId,
+      driverImage!,
+      receiptImage!,
+    );
+
+    Utils.printLog("Response in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in updatePendingCreditProvider: $e');
+    throw ('Failed to update credit');
+  }
+});
+
+// final updatePendingFuelCreditProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//         (ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+//   try {
+//     var loginService = ref.read(loginApiProvider);
+
+//     // ✅ Correct key name for customerId
+//     String customerId = params['customerId']?.toString() ?? "0";
+
+//     // int customerId =
+//     //     params['customerId'] as int? ?? 0; // Provide a default value
+
+//     String partUrl = params['url'] as String? ?? "";
+//     String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+
+//     // ✅ Fix: Ensure jsonData is correctly typed as a List
+//     List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+//         .map((e) => e as Map<String, dynamic>)
+//         .toList();
+
+//     // ✅ Ensure File values are not null
+//     File? driverImage = params['selectedDriverImage'] as File ?? File("");
+//     File? receiptImage = params['selectedReceptImage'] as File ?? File("");
+
+//     String url = '${NetworkUrl.BASE_URL}$partUrl';
+//     Utils.printLog("URL ::::::::::::: $url");
+
+//     var responseData = await loginService.postMultipleImageFormDataServices(
+//       url,
+//       jsonKeyName,
+//       json.encode(body),
+//       customerId,
+//       driverImage!,
+//       receiptImage!,
+//     );
+
+//     Utils.printLog("Response in Provider $responseData");
+//     return responseData;
+//   } catch (e) {
+//     Utils.printLog('Error in updatePendingCreditProvider: $e');
+//     throw ('Failed to update credit');
+//   }
+// });
+
+final updatePendingFuelCreditProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+  try {
+    var loginService = ref.read(loginApiProvider);
+
+    // ✅ Correct key name for customerId
+    String customerId = params['customerId']?.toString() ?? "0";
+    String partUrl = params['url'] as String? ?? "";
+    String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+
+    // ✅ Fix: Ensure jsonData is correctly typed as a List
+    List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
+
+    String remarks = params['remarks'] as String? ?? "";
+
+    // ✅ Ensure File values are properly checked
+    // File? driverImage = params['selectedDriverImage'] is File
+    //     ? params['selectedDriverImage'] as File
+    //     : null;
+
+    // File? receiptImage = params['selectedReceptImage'] is File
+    //     ? params['selectedReceptImage'] as File
+    //     : null;
+
+    // Use an empty file as default if null (avoid passing null to API)
+    File? driverImage = File("");
+    File? receiptImage = File("");
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+    Utils.printLog("URL ::::::::::::: $url");
+
+    var responseData = await loginService.postMultipleBaseFormDataServices(
+      url,
+      jsonKeyName,
+      json.encode(body),
+      customerId,
+      driverImage,
+      receiptImage,
+      remarks,
+    );
+
+    Utils.printLog("Response in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in updatePendingCreditProvider: $e');
+    throw ('Failed to update credit');
+  }
+});
+
+// final updatePendingCreditProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//         (ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   if (networkConnected) {
+//     try {
+//       var loginService = ref.read(loginApiProvider);
+//       String partUrl = params['url'];
+//       int customerId = params['customerId'];
+//       String jsonKeyName = params['jsonKeyName'];
+//       var body = params['jsonData'] as Map<String, dynamic>;
+//       File driverImage = params['selectedDriverImage'];
+//       File receiptImage = params['selectedReceptImage'];
+
+//       String url = '${NetworkUrl.BASE_URL}$partUrl';
+//       Utils.printLog("url ::::::::::::: $url");
+//       var responseData = await loginService.postMultipleImageFormDataServices(
+//           url,
+//           jsonKeyName,
+//           customerId,
+//           json.encode(body),
+//           driverImage,
+//           receiptImage);
+
+//       Utils.printLog("Responce in Provider $responseData");
+//       return responseData;
+//     } catch (e) {
+//       Utils.printLog('Error in registrationUserProvider: $e');
+//       throw ('Failed to register user');
+//     }
+//   } else {
+//     throw (StringsUtil.NO_CONNECTION_TEXT);
+//   }
+// });
 
 final addAndCloseShiftProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -651,21 +1464,38 @@ final bottomNavigationProvider = StateProvider<int>((ref) => 0);
 
 final bottomDrawerProvider = StateProvider<bool>((ref) => false);
 
+final selectedCreditRequestTypeProvider =
+    StateProvider.autoDispose<String>((ref) => '');
+final selectedCreditMonthProvider =
+    StateProvider.autoDispose<String>((ref) => '');
+final selectedCreditStockProvider =
+    StateProvider.autoDispose<String>((ref) => '');
+
 final selectedFilterProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedsearchData = StateProvider.autoDispose<String>((ref) => '');
 
-// final selectedCreditCustomerProvider =
-//     StateProvider.autoDispose<CreditCustomerListModel>((ref) => null);
+final selectedPendingCreditProvider =
+    StateProvider<List<ViewFuelCreditPendingApprovalModel>?>((ref) => null);
+
+final selectedPendingNonFuelCreditProvider =
+    StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
 
 final selectedCreditCustomerProvider =
     StateProvider<CreditApprovalListModel?>((ref) => null);
 
+final selectedAdvanceSalaryProvider =
+    StateProvider<AdvanceSalaryListModel?>((ref) => null);
+
+final selectedCreditListProvider =
+    StateProvider<GetCreditListModel?>((ref) => null);
+
 final longitudeProvider = StateProvider<double?>((ref) => null);
 final latitudeProvider = StateProvider<double?>((ref) => null);
 
-//selected Shift details
+final searchQueryProvider = StateProvider<String>((ref) => '');
 
+//selected Shift details
 final selectedShiftStartDateProvider =
     StateProvider.autoDispose<String>((ref) => '');
 final selectedShiftEndDateProvider =

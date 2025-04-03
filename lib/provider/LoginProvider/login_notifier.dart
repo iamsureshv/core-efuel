@@ -42,7 +42,7 @@ class LoginState extends ChangeNotifier {
     notifyListeners();
   }
 
-    // Email validation
+  // Email validation
   void setEmail(String value) {
     _email = value;
     _validateEmail();
@@ -74,7 +74,6 @@ class LoginState extends ChangeNotifier {
   void _validateName() {
     if (_name.isEmpty) {
       _nameError = "Name is required";
-      // StringsUtil.NAME_REQUIRED_TXT;
     } else {
       _nameError = null;
     }

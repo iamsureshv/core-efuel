@@ -328,7 +328,12 @@ class _UpdateLeaveRequestBottomSheetState
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             // Default Border
@@ -396,7 +401,12 @@ class _UpdateLeaveRequestBottomSheetState
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "Enter Purpose",
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             // Default Border

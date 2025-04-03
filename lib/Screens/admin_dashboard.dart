@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -8,9 +9,11 @@ import 'package:efuelsoft/widgets/side_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-class DashboardScreen extends ConsumerStatefulWidget{
+
+class DashboardScreen extends ConsumerStatefulWidget {
   DashboardScreenState createState() => DashboardScreenState();
 }
+
 class DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -46,18 +49,26 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
         leading: IconButton(
           icon: const Icon(Icons.menu, color: Colors.white),
           onPressed: () {
-             if (_scaffoldKey.currentState!.isDrawerOpen == false) {
-                _scaffoldKey.currentState!.openDrawer();
-              } else {
-                _scaffoldKey.currentState!.openEndDrawer();
-              }
+            if (_scaffoldKey.currentState!.isDrawerOpen == false) {
+              _scaffoldKey.currentState!.openDrawer();
+            } else {
+              _scaffoldKey.currentState!.openEndDrawer();
+            }
           },
         ),
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.GREEN_PRIMARY,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text("LOGO", style: AppStyles.whiteHeadText(context)),
+        title: Text(
+          "LOGO",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w700,
+            Constant.CONTAINER_SIZE_18,
+          ),
+        ),
         centerTitle: true,
         actions: [
           GestureDetector(
@@ -78,8 +89,8 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
       body: Scaffold(
-          key: _scaffoldKey,
-            drawer: DrawerScreen(buildRef: ref),
+        key: _scaffoldKey,
+        drawer: DrawerScreen(buildRef: ref),
         body: Container(
           height: screenHeight,
           color: Constant.WHITE_SECONDARY,
@@ -100,7 +111,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                         bottom: 0,
                         left: 16,
                         right: 16,
-                        top:2,
+                        top: 2,
                         child: _buildRevenueCard(context),
                       ),
                     ],
@@ -136,7 +147,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Utils.buildBottomNavigationBar(0,ref,context),
+      bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
     );
   }
 
@@ -161,7 +172,8 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                       children: [
                         Text("Month",
                             style: TextStyle(
-                                fontWeight: FontWeight.bold, color: Colors.green)),
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green)),
                         Text("Week"),
                         Text("Day"),
                       ],
@@ -263,6 +275,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
               child: IconButton(
                   onPressed: () {
+                    ref.invalidate(getCreditAndSalaryApprovalListProvider);
                     NavUtil.navigateToPushScreen(
                         context, const AdminApprovalScreen());
                   },

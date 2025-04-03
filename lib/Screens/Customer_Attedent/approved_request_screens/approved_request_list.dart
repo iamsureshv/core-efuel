@@ -39,14 +39,32 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
         color: Constant.WHITE_SECONDARY,
         child: Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-          child: selectedDataAsync.when(
+          child: 
+          selectedDataAsync.when(
             data: (data) {
+              debugPrint("fuelCreditDetails data: $data");
+
+              if (data == null || data.isEmpty) {
+                debugPrint("No Data Available condition met!");
+                return Center(
+                  child: Text(
+                    "No Data Available",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                );
+              }
+
+              debugPrint("Data found, displaying UI...");
+
               return ListView.builder(
                 itemCount: data.length,
                 itemBuilder: (context, monthIndex) {
-
                   final monthData = data[monthIndex];
-
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,31 +75,28 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
                         padding: const EdgeInsets.all(12),
                         color: Constant.GREEN_SECONDARY,
                         child: Text(
-
-                          monthData.month ??
-                              "Unknown Month", 
+                          monthData.month ?? "Unknown Month",
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,
                               Constant.FONT_WEIGHT_400,
                               Constant.CONTAINER_SIZE_18),
-
                         ),
                       ),
                       // Display Requests for the Month
                       ...monthData.approvedRequests?.map<Widget>((request) {
-
                             return RequestCard(
-                              name: request.customerName ??
-                                  "Unknown Customer", // Name from ApprovedRequests model
-                              role: request.approvedBy ??
-                                  "Unknown", // Approved By (role) from the model
-                              date: request.approvedDate ??
-                                  "Unknown Date", // Approved Date from the model
-                              category: request.creditRequestType == "NON_FUEL"
-                                  ? "Non-fuel"
-                                  : "Fuel", // Category based on creditRequestType
-                            );
+                                creditId: request.creditId ?? 0,
+                                customerId: request.customerId ?? 0,
+                                name:
+                                    request.customerName ?? "Unknown Customer",
+                                role: request.approvedBy ?? "Unknown",
+                                date: request.approvedDate ?? "Unknown Date",
+                                category:
+                                    request.creditRequestType == "NON_FUEL"
+                                        ? "Non-fuel"
+                                        : "Fuel",
+                                status: request.customerName ?? "");
                           }).toList() ??
                           [],
 
@@ -92,7 +107,6 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
               );
             },
             loading: () => Center(child: ColorLoader3()),
-
             error: (error, stackTrace) => Center(
               child: Text(
                 "Error loading data",
@@ -104,7 +118,6 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
                 ),
               ),
             ),
-
           ),
         ),
       ),
@@ -113,22 +126,28 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
 }
 
 // Widget for Each Request Card
-class RequestCard extends StatelessWidget {
+class RequestCard extends ConsumerWidget {
+  final int creditId;
+  final int customerId;
   final String name;
   final String role;
   final String date;
   final String category;
+  final String status;
 
   const RequestCard({
+    required this.creditId,
+    required this.customerId,
     required this.name,
     required this.role,
     required this.date,
     required this.category,
+    required this.status,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
       child: Container(
@@ -185,18 +204,26 @@ class RequestCard extends StatelessWidget {
           ),
           onTap: () {
             if (category == "Non-fuel") {
+              ref.invalidate(getNonFuelCreditDetailsProvider);
+
               NavUtil.navigateToPushScreen(
                   context,
                   ApprovedRequestDetails(
+                    creditId: creditId,
+                    customerId: customerId,
                     name: name,
                     role: role,
                     date: date,
                     category: category,
+                    status: status,
                   ));
             } else {
+              ref.invalidate(getFuelCreditDetailsProvider);
               NavUtil.navigateToPushScreen(
                   context,
                   ApprovedRequestFuelDetails(
+                    creditId: creditId,
+                    customerId: customerId,
                     name: name,
                     role: role,
                     date: date,

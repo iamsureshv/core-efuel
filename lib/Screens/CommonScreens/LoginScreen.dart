@@ -53,7 +53,12 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               child: Text(
                 "Logo",
-                style: AppStyles.whiteHeadText(context),
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.WHITE_PRIMARY,
+                  FontWeight.w700,
+                  Constant.CONTAINER_SIZE_18,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -81,7 +86,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Text(
                                 "Welcome",
-                                style: AppStyles.textHeaderStyle(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w700,
+                                  Constant.CONTAINER_SIZE_24,
+                                ),
                               ),
                               SizedBox(height: 5),
                               SizedBox(
@@ -105,7 +115,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Mobile Number / Email Field
                         Text(
                           "Mobile Number / Email",
-                          style: AppStyles.textStyle(context),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         TextField(
@@ -120,7 +135,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             hintText: "Enter Mobile Number",
-                            hintStyle: AppStyles.placeholder(context),
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                             // Default Border
@@ -165,7 +185,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Password Field
                         Text(
                           "Password",
-                          style: AppStyles.textStyle(context),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         TextField(
@@ -182,7 +207,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             hintText: "Enter Password",
-                            hintStyle: AppStyles.placeholder(context),
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
 
@@ -248,7 +278,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                             child: Text(
                               "Forgot Password?",
-                              style: AppStyles.forgotPasswordText(context),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF007A4D),
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_14),
+                              // style: AppStyles.forgotPasswordText(context),
                             ),
                           ),
                         ),
@@ -277,7 +312,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                             child: Text(
                               "Login",
-                              style: AppStyles.whiteSubText(context),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                              // style: AppStyles.whiteSubText(context),
                             ),
                           ),
                         ),

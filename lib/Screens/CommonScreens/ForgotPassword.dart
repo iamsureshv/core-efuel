@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/CommonScreens/ForgotPasswordOtpValidateScreen.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -51,7 +52,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
               child: Center(
                 child: Text(
                   "Logo",
-                  style: AppStyles.whiteHeadText(context),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    FontWeight.w700,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
                 ),
               ),
             ),
@@ -75,7 +81,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                             children: [
                               Text(
                                 "Forgot password",
-                                style: AppStyles.textHeaderStyle(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w700,
+                                  Constant.CONTAINER_SIZE_24,
+                                ),
                                 //  TextStyle(
                                 //   fontFamily: 'Outfit',
                                 //   fontSize: 24,
@@ -86,7 +97,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                               SizedBox(height: 5),
                               Text(
                                 "Sends an OTP to the company email entered for password recovery",
-                                style: AppStyles.placeholder(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFFC6C6C6),
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -97,7 +113,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                         // Mobile Number / Email Field
                         Text(
                           "Email",
-                          style: AppStyles.textStyle(context),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         TextField(
@@ -111,7 +132,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             hintText: "Enter Your Email ID",
-                            hintStyle: AppStyles.placeholder(context),
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                             // Default Border
@@ -171,7 +197,12 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                             },
                             child: Text(
                               "Send Otp",
-                              style: AppStyles.whiteSubText(context),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
                               // TextStyle(
                               //   fontFamily: 'Outfit',
                               //   fontSize: 16,
@@ -192,7 +223,11 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
                             },
                             child: Text(
                               "Back",
-                              style: AppStyles.forgotPasswordText(context),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF007A4D),
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_14),
                             ),
                           ),
                         ),

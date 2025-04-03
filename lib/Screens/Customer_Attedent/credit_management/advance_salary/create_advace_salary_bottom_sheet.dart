@@ -1,4 +1,7 @@
+import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/ShiftLeaveRequestProvider/shift_leave_request_provider.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -18,11 +21,11 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
 class CreateAdvanceSalaryBottomSheet extends ConsumerStatefulWidget {
-  const CreateAdvanceSalaryBottomSheet({
-    super.key,
-    // required this.selectedLeaveType,
-  });
-  // final String selectedLeaveType;
+  CreateAdvanceSalaryBottomSheet(
+      {super.key, required this.isEdit, this.selectedAdvanceSalaryData});
+
+  final bool isEdit;
+  final AdvanceSalaryListModel? selectedAdvanceSalaryData;
 
   @override
   _CreateAdvanceSalaryBottomSheetState createState() =>
@@ -32,21 +35,31 @@ class CreateAdvanceSalaryBottomSheet extends ConsumerStatefulWidget {
 class _CreateAdvanceSalaryBottomSheetState
     extends ConsumerState<CreateAdvanceSalaryBottomSheet> {
   final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
+  // final TextEditingController _toDateController = TextEditingController();
+  final TextEditingController _advanceAmountController =
+      TextEditingController();
   final TextEditingController _purposeController = TextEditingController();
 
   String currentMonth = '';
   String currentDate = '';
   bool _isLoading = false;
-  // String selectedLeaveType = '';
   String? selectedHalfDay;
   DateTime? selectedDate;
+
+  int selectedAdvanceSalaryId = 0;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
-    // selectedLeaveType = widget.selectedLeaveType;
+    if (widget.isEdit) {
+      selectedAdvanceSalaryId = widget.selectedAdvanceSalaryData!.id ?? 0;
+      _fromDateController.text =
+          widget.selectedAdvanceSalaryData!.requestedDate ?? "";
+      _advanceAmountController.text =
+          widget.selectedAdvanceSalaryData!.requestedAmount.toString() ?? "";
+      _purposeController.text = widget.selectedAdvanceSalaryData!.purpose ?? "";
+    }
   }
 
   @override
@@ -80,7 +93,9 @@ class _CreateAdvanceSalaryBottomSheetState
                 const SizedBox(height: 20),
                 // if (selectedLeaveType.isEmpty)
                 Text(
-                  "Create Advance Salary",
+                  widget.isEdit
+                      ? "Update Advance Salary"
+                      : "Create Advance Salary",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
@@ -100,6 +115,7 @@ class _CreateAdvanceSalaryBottomSheetState
                       child: _buildTextField(
                         "Advance Amount Request",
                         "Enter Number",
+                        _advanceAmountController,
                         leaveRequestState.purposeError,
                         onChanged: (value) => ref
                             .read(shiftLeaveRequestProvider)
@@ -112,6 +128,7 @@ class _CreateAdvanceSalaryBottomSheetState
                 _buildTextField(
                   "Purpose",
                   "Enter Text",
+                  _purposeController,
                   leaveRequestState.purposeError,
                   onChanged: (value) =>
                       ref.read(shiftLeaveRequestProvider).setPurpose(value),
@@ -144,25 +161,99 @@ class _CreateAdvanceSalaryBottomSheetState
                           ),
                         ),
                         onPressed: () async {
-                          // NavUtil.onBackPressed(context);
                           if (_fromDateController.text != null &&
                               _fromDateController.text.isNotEmpty &&
                               _purposeController.text != null &&
                               _purposeController.text.isNotEmpty) {
+                            FocusScope.of(context).unfocus();
                             await Utils.showCustomDialogueBox(
                                 context: context,
                                 title: "Confirm Submission?",
                                 message:
                                     "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                                onConfirm: () {
-                                  Utils.showToasts(
-                                      "Advance loan details submitted successfully",
-                                      context,
-                                      ToastGravity.CENTER);
-                                  setState(() {
-                                    _isLoading = true;
-                                  });
-                                  NavUtil.onBackPressed(context);
+                                onConfirm: () async {
+                                  FocusScope.of(context).unfocus();
+
+                                  if (_fromDateController.text != null &&
+                                      _fromDateController.text.isNotEmpty &&
+                                      _purposeController.text != null &&
+                                      _purposeController.text.isNotEmpty) {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                    try {
+                                      final params = {
+                                        'jsonData': getLeaveJsonData(),
+                                        'advanceSalaryId':
+                                            selectedAdvanceSalaryId,
+                                        'url': widget.isEdit
+                                            ? NetworkUrl.updateAdvancesalaryUrl
+                                            : NetworkUrl.createAdvancesalaryUrl,
+                                      };
+                                      Utils.printLog("Json Params $params");
+
+                                      final SuccessErrorMessageModel
+                                          responseData;
+
+                                      if (widget.isEdit) {
+                                        responseData = await ref.read(
+                                            updateAdvanceSalaryProvider(params)
+                                                .future);
+                                      } else {
+                                        responseData = await ref.read(
+                                            createAdvanceSalaryProvider(params)
+                                                .future);
+                                      }
+
+                                      if (responseData != null) {
+                                        String? message =
+                                            responseData.message?.isNotEmpty ==
+                                                    true
+                                                ? responseData.message
+                                                : responseData.error;
+
+                                        Utils.printLog(
+                                            "Final Message: $message");
+
+                                        ref.invalidate(
+                                            getAdvanceSalaryListProvider);
+
+                                        if (message != null &&
+                                            message.isNotEmpty) {
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback((_) {
+                                            Utils.showToasts(message, context,
+                                                ToastGravity.CENTER);
+                                          });
+                                        }
+
+                                        // ref.invalidate(getShiftLitProvider);
+
+                                        if (mounted) {
+                                          setState(() {
+                                            _isLoading = false;
+                                          });
+                                        }
+
+                                        // ignore: use_build_context_synchronously
+                                        NavUtil.onBackPressed(context);
+                                      }
+                                    } catch (e) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                      Utils.printLog(
+                                          'Error in Deletion button onPressed: $e');
+                                    }
+                                  } else {
+                                    Fluttertoast.showToast(
+                                      msg: "Please select mandatory fields",
+                                      toastLength: Toast.LENGTH_SHORT,
+                                      gravity: ToastGravity.BOTTOM,
+                                      backgroundColor: Colors.red,
+                                      textColor: Colors.white,
+                                    );
+                                  }
                                 });
                           } else {
                             Fluttertoast.showToast(
@@ -174,7 +265,7 @@ class _CreateAdvanceSalaryBottomSheetState
                             );
                           }
                         },
-                        child: Text("Submit",
+                        child: Text(widget.isEdit ? "Update" : "Submit",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.WHITE_PRIMARY,
@@ -203,8 +294,8 @@ class _CreateAdvanceSalaryBottomSheetState
               Utils.printLog("Bottom cloase button clicked");
               setState(() {
                 _fromDateController.clear();
-                _toDateController.clear();
                 _purposeController.clear();
+                _advanceAmountController.clear();
               });
               Navigator.of(context, rootNavigator: true)
                   .pop(); // Ensures closing the modal bottom sheet
@@ -266,7 +357,12 @@ class _CreateAdvanceSalaryBottomSheetState
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             // Default Border
@@ -312,10 +408,12 @@ class _CreateAdvanceSalaryBottomSheetState
   Widget _buildTextField(
     String label,
     String placeholder,
+    TextEditingController controller,
     String? errorText, {
-    // bool isReadOnly = false,
     required Function(String) onChanged,
   }) {
+    bool isNumericField = label == "Advance Amount Request";
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -330,16 +428,30 @@ class _CreateAdvanceSalaryBottomSheetState
         ),
         const SizedBox(height: 5),
         TextField(
-          controller: _purposeController,
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-          ],
-          keyboardType: TextInputType.visiblePassword,
+          controller: controller,
+          inputFormatters: isNumericField
+              ? [FilteringTextInputFormatter.digitsOnly] // Allow only numbers
+              : [
+                  FilteringTextInputFormatter.deny(
+                      StringsUtil.EMOJI_DENY_REGEX) // Default filter
+                ],
+          keyboardType: isNumericField
+              ? TextInputType.number // Number keyboard for numeric input
+              : TextInputType.text, // Default keyboard for other inputs
+          // inputFormatters: [
+          //   FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
+          // ],
+          // keyboardType: TextInputType.visiblePassword,
           decoration: InputDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: placeholder,
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             errorText: errorText,
@@ -347,7 +459,7 @@ class _CreateAdvanceSalaryBottomSheetState
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
                 color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
+                width: 0.3,
               ),
             ),
             focusedBorder: OutlineInputBorder(
@@ -391,39 +503,9 @@ class _CreateAdvanceSalaryBottomSheetState
 
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
 
-        if (label == "From Date") {
-          if (_toDateController.text.isNotEmpty) {
-            DateTime toDate =
-                DateFormat('dd-MM-yyyy').parse(_toDateController.text);
-            if (date.isAfter(toDate)) {
-              Fluttertoast.showToast(
-                  msg: "From Date cannot be after To Date",
-                  backgroundColor: Colors.red);
-              return;
-            }
-          }
-          setState(() {
-            _fromDateController.text = formattedDate;
-          });
-        } else if (label == "To Date") {
-          if (_fromDateController.text.isNotEmpty) {
-            DateTime fromDate =
-                DateFormat('dd-MM-yyyy').parse(_fromDateController.text);
-            if (date.isBefore(fromDate)) {
-              Fluttertoast.showToast(
-                  msg: "To Date cannot be before From Date",
-                  backgroundColor: Colors.red);
-              return;
-            }
-          }
-          setState(() {
-            _toDateController.text = formattedDate;
-          });
-        } else if (label == "Date") {
-          setState(() {
-            _fromDateController.text = formattedDate;
-          });
-        }
+        setState(() {
+          _fromDateController.text = formattedDate;
+        });
       },
       currentTime: now,
       locale: picker.LocaleType.en,
@@ -431,21 +513,11 @@ class _CreateAdvanceSalaryBottomSheetState
   }
 
   Map<String, dynamic> getLeaveJsonData() {
-    String modifiedLeaveType = '';
-    bool isFullDay = selectedHalfDay == null || selectedHalfDay!.isEmpty;
-
-    if (selectedHalfDay == "First Half" || selectedHalfDay == "Second Half") {
-      modifiedLeaveType = 'HALF_DAY';
-    } else {
-      modifiedLeaveType = 'FULL_DAY';
-    }
-
     final data = {
-      "leaveType": modifiedLeaveType,
-      "startTime": _fromDateController.text,
-      if (isFullDay) "endTime": _toDateController.text,
+      "requestedDate": _fromDateController.text,
       "purpose": _purposeController.text,
-      "userId": NetworkUrl.USER_ID
+      "requestedAmount": _advanceAmountController.text,
+      "userId": 1
     };
 
     return data;
@@ -455,7 +527,6 @@ class _CreateAdvanceSalaryBottomSheetState
   void dispose() {
     // TODO: implement dispose
     _fromDateController.dispose();
-    _toDateController.dispose();
     _purposeController.dispose();
     super.dispose();
   }

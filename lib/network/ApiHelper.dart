@@ -67,7 +67,9 @@ class ApiHelper {
       request = await httpClient.postUrl(Uri.parse(url));
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
-      request.write(requestBody);
+      if (requestBody != null && requestBody.isNotEmpty) {
+        request.write(requestBody);
+      }
 
       response = await request.close();
       print("Network call success.");
@@ -118,14 +120,7 @@ class ApiHelper {
 
   //* This Api Helper Method is used to call delete api through URL*//
 
-  Future apiDeleteURLRequestHelper(String url) async {
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = Utils.token; //prefs.getString("token");
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = prefs.getString("token");
-
-    // print("Get MethodUser Token== $token");
-
+  Future apiDeleteURLRequestHelper(String url, requestData) async {
     HttpClient httpClient = HttpClient();
     Utils.printLog("get call started==url==$url");
     HttpClientResponse? response;
@@ -138,9 +133,12 @@ class ApiHelper {
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
 
-      // if (token != null) {
-      //   request.headers.set('Authorization', "Bearer $token");
-      // }
+      if (requestData != null && requestData.isNotEmpty) {
+        String encodedParams = json.encode(requestData);
+
+        Utils.printLog("Request Data $encodedParams");
+        request.write(encodedParams);
+      }
       response = await request.close();
       print("Network call success.");
     } on TimeoutException catch (_) {
@@ -155,7 +153,9 @@ class ApiHelper {
 
   Future apiPutURLRequestHelper(String url, String requestData) async {
     HttpClient httpClient = HttpClient();
-    Utils.printLog("get call started==url==$url");
+    Utils.printLog("Put call started==url==$url");
+    Utils.printLog("Put call started==Body==$requestData");
+
     HttpClientResponse? response;
     try {
       HttpClientRequest request;
@@ -300,6 +300,125 @@ class ApiHelper {
       } else {
         request.fields['shiftSelfie'] = '';
       }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPostMultipleFileUploadHelper(
+      String url,
+      String keyName,
+      String requestData,
+      customerId,
+      File? driverPhoto,
+      File? receiptPhoto) async {
+    var response;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+      // Add text fields
+      Utils.printLog("Data : ${requestData}");
+      Utils.printLog("Key Name : ${keyName}");
+      request.fields[keyName] = requestData;
+      // request.fields["customerId"] = customerId;
+      request.fields["customerId"] = customerId.toString();
+
+      // Add token to request headers
+      request.headers['Content-Type'] = 'multipart/form-data';
+
+      // request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = 'application/json';
+      if (driverPhoto != null) {
+        // Create multipart using filepath, string or bytes
+        var pic =
+            await http.MultipartFile.fromPath("driverPhotos", driverPhoto.path);
+        // Add multipart to request
+        request.files.add(pic);
+      } else {
+        request.fields['driverPhotos'] = '';
+      }
+
+      if (receiptPhoto != null) {
+        // Create multipart using filepath, string or bytes
+        var pic = await http.MultipartFile.fromPath(
+            "receiptPhotos", receiptPhoto.path);
+        // Add multipart to request
+        request.files.add(pic);
+      } else {
+        request.fields['receiptPhotos'] = '';
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPostMultipleUploadHelper(
+      String url,
+      String keyName,
+      String requestData,
+      customerId,
+      File? driverPhoto,
+      File? receiptPhoto,
+      String remarks) async {
+    var response;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+      // Add text fields
+      Utils.printLog("Data : ${requestData}");
+      Utils.printLog("Key Name : ${keyName}");
+      Utils.printLog("Customer ID : ${customerId}");
+
+      request.fields[keyName] = requestData;
+      // request.fields["customerId"] = customerId;
+      request.fields["customerId"] = customerId.toString();
+
+      if (remarks != null && remarks.isNotEmpty) {
+        request.fields["remarks"] = customerId.toString();
+      }
+      // Add token to request headers
+      // request.headers['Content-Type'] = 'multipart/form-data';
+
+      request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = '*/*';
+
+      // if (driverPhoto != null) {
+      //   // Create multipart using filepath, string or bytes
+      //   var pic =
+      //       await http.MultipartFile.fromPath("driverPhoto", driverPhoto.path);
+      //   // Add multipart to request
+      //   request.files.add(pic);
+      // } else {
+      //   request.fields['driverPhoto'] = '';
+      // }
+
+      // if (receiptPhoto != null) {
+      //   // Create multipart using filepath, string or bytes
+      //   var pic = await http.MultipartFile.fromPath(
+      //       "receiptPhoto", receiptPhoto.path);
+      //   // Add multipart to request
+      //   request.files.add(pic);
+      // } else {
+      //   request.fields['receiptPhoto'] = '';
+      // }
 
       response = await request.send();
       print(response);

@@ -1,0 +1,101 @@
+{
+    "credit_customer_list": [
+        {
+            "customerName": "Suresh",
+            "customerId": 1,
+            "createdBy": "Ravi",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Suresh",
+            "customerId": 1,
+            "createdBy": "Ravi",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Sanskriti",
+            "customerId": 18,
+            "createdBy": "Archana",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Sanskriti",
+            "customerId": 18,
+            "createdBy": "Archana",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Sankar",
+            "customerId": 17,
+            "createdBy": "Archana",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Sankar",
+            "customerId": 17,
+            "createdBy": "Archana",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Romesh",
+            "customerId": 15,
+            "createdBy": "Yash",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Romesh",
+            "customerId": 15,
+            "createdBy": "Yash",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Ramesh",
+            "customerId": 9,
+            "createdBy": "Yash",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Ramesh",
+            "customerId": 9,
+            "createdBy": "Yash",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Ramesh",
+            "customerId": 9,
+            "createdBy": "Sanjay",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Ramesh",
+            "customerId": 9,
+            "createdBy": "Sanjay",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "customerName": "Ramesh",
+            "customerId": 9,
+            "createdBy": "Sanjay",
+            "date": "25-03-2025",
+            "creditRequestedType": "NON_FUEL"
+        },
+        {
+            "requestedByUserId": 1,
+            "requestedByUser": "Kavita",
+            "requestedAmount": 10000.0,
+            "date": "20-03-2025"
+        }
+    ]
+}

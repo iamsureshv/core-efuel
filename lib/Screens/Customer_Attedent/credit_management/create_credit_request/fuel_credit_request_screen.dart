@@ -1,5 +1,8 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/preview_credit_request.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/preview_fuel_credit_request.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
+import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -11,10 +14,13 @@ import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:uuid/uuid.dart';
 
 class FuelCreditRequestScreen extends ConsumerStatefulWidget {
-  const FuelCreditRequestScreen({super.key});
+  const FuelCreditRequestScreen({super.key, required this.isEdit});
+
+  final bool isEdit;
 
   @override
   _FuelCreditRequestScreenState createState() =>
@@ -23,80 +29,74 @@ class FuelCreditRequestScreen extends ConsumerStatefulWidget {
 
 class _FuelCreditRequestScreenState
     extends ConsumerState<FuelCreditRequestScreen> {
-  final Uuid uuid = Uuid(); // UUID generator
+  final Uuid uuid = const Uuid();
 
   List<FuelCreditVehicleListModel> vehicleList = [];
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   vehicleList.add(FuelCreditVehicleListModel(
-  //     id: //i want to pass unique ID,
-  //     driverFullName: "",
-  //     vehicleNumber: "",
-  //     fuelType: null,
-  //     fillType: null,
-  //     createdBy: "",
-  //     createdByEmailId: "",
-  //     customerId: "",
-  //     requestedLiters: "",
-  //     fullTank: false,
-  //     amount: null,
-  //   ));
-  // }
-
-  // void addVehicle() {
-  //   setState(() {
-  //     vehicleList.add(FuelCreditVehicleListModel{
-  //       "driverFullName": "",
-  //       "vehicleNumber": "",
-  //       "fuelType": null,
-  //       "fillType": null,
-  //       "createdBy": "",
-  //       "createdByEmailId": "",
-  //       "customerId": "",
-  //       "requestedLiters": "",
-  //       "fullTank": false,
-  //       "amount": null
-  //     });
-  //   });
-  // }
-
-  // void removeVehicle(int index) {
-  //   if (index > 0) {
-  //     setState(() {
-  //       vehicleList.removeAt(index);
-  //     });
-  //   }
-  // }
 
   @override
   void initState() {
     super.initState();
-    vehicleList.add(FuelCreditVehicleListModel(
-      id: uuid.v4(), // Generate unique ID
-      driverFullName: "",
-      vehicleNumber: "",
-      fuelType: null,
-      fillType: null,
-      createdBy: "",
-      createdByEmailId: "",
-      customerId: "",
-      requestedLiters: "",
-      fullTank: false,
-      amount: null,
-    ));
-  }
 
-  void addVehicle() {
-    setState(() {
+    if (widget.isEdit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        getEditableVehicleList(); // Fetch data only once
+      });
+    } else {
       vehicleList.add(FuelCreditVehicleListModel(
-        id: uuid.v4(), // Generate unique ID
+        id: uuid.v4(),
         driverFullName: "",
         vehicleNumber: "",
         fuelType: null,
         fillType: null,
         createdBy: "",
+        creditId: null,
+        createdByEmailId: "",
+        customerId: "",
+        requestedLiters: "",
+        fullTank: false,
+        amount: null,
+      ));
+    }
+  }
+
+  void getEditableVehicleList() {
+    final editableVehicle = ref.read(selectedPendingCreditProvider);
+    final selectedCreditCustomer = ref.read(selectedCreditListProvider);
+
+    if (editableVehicle != null && editableVehicle.isNotEmpty) {
+      setState(() {
+        vehicleList = editableVehicle.first.vehicleDetails?.map((item) {
+              return FuelCreditVehicleListModel(
+                id: item.creditId.toString(),
+                driverFullName: item.driverName ?? "",
+                vehicleNumber: item.vehicleNumber ?? "",
+                fuelType: item.fuelType,
+                fillType: item.fillType,
+                creditId: item.creditId,
+                createdBy: selectedCreditCustomer?.createdBy ?? "",
+                createdByEmailId:
+                    selectedCreditCustomer?.createdByEmailId ?? "",
+                customerId: selectedCreditCustomer?.customerId.toString() ?? "",
+                requestedLiters: item.requestedLitres?.toString() ?? "",
+                fullTank: false,
+                amount: null,
+              );
+            }).toList() ??
+            [];
+      });
+    }
+  }
+
+  void addVehicle() {
+    setState(() {
+      vehicleList.add(FuelCreditVehicleListModel(
+        id: uuid.v4(),
+        driverFullName: "",
+        vehicleNumber: "",
+        fuelType: null,
+        fillType: null,
+        createdBy: "",
+        creditId: null,
         createdByEmailId: "",
         customerId: "",
         requestedLiters: "",
@@ -111,21 +111,51 @@ class _FuelCreditRequestScreenState
       vehicleList.removeWhere((vehicle) => vehicle.id.toString() == id);
     });
   }
-// }
 
   void submitVehicleData() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PreviewScreen(vehicleDetails: vehicleList),
-      ),
-    );
-    Utils.printLog("Sending to API Vehicle List: $vehicleList");
+    bool isValid = true;
+
+    for (var vehicle in vehicleList) {
+      if (vehicle.driverFullName.isEmpty ||
+          vehicle.vehicleNumber.isEmpty ||
+          vehicle.fuelType == null ||
+          vehicle.fillType == null) {
+        isValid = false;
+        break;
+      }
+    }
+
+    if (isValid) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PreviewScreen(
+            vehicleDetails: List.from(vehicleList),
+            isEdit: widget.isEdit,
+          ),
+        ),
+      );
+
+      Utils.printLog("Sending to API Vehicle List: $vehicleList");
+    } else {
+      Utils.showToasts(
+          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
+    ref.listen(selectedPendingCreditProvider, (previous, next) {
+      if (widget.isEdit && next != null) {
+        setState(() {
+          getEditableVehicleList();
+        });
+      }
+    });
+    final isEdit = widget.isEdit;
+    final selectedCredit = isEdit
+        ? ref.watch(selectedCreditListProvider)
+        : ref.watch(selectedCreditCustomerProvider);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -145,24 +175,25 @@ class _FuelCreditRequestScreenState
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             Utils.showCustomDialogueBox(
-                context: context,
-                title: "Unsaved Changes Detected",
-                message:
-                    "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?",
-                onConfirm: () {
-                  Future.delayed(const Duration(milliseconds: 50), () {
-                    NavUtil.onBackPressed(context);
-                  });
+              context: context,
+              title: StringsUtil.UNDO_HEADER,
+              message: StringsUtil.UNDO_MESSAGE,
+              onConfirm: () {
+                Future.delayed(const Duration(milliseconds: 50), () {
+                  NavUtil.onBackPressed(context);
                 });
+              },
+            );
           },
         ),
         actions: [
-          IconButton(
-            icon: Icon(Icons.add,
-                color: Constant.GREEN_PRIMARY,
-                size: Constant.CONTAINER_SIZE_30),
-            onPressed: addVehicle,
-          ),
+          if (!widget.isEdit)
+            IconButton(
+              icon: Icon(Icons.add,
+                  color: Constant.GREEN_PRIMARY,
+                  size: Constant.CONTAINER_SIZE_30),
+              onPressed: addVehicle,
+            ),
         ],
       ),
       body: Container(
@@ -176,7 +207,7 @@ class _FuelCreditRequestScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                selectedCreditCustomer!.customerName ?? "",
+                _getSelectedCustomerName(selectedCredit, isEdit),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -193,6 +224,7 @@ class _FuelCreditRequestScreenState
                     return VehicleForm(
                       index: index,
                       vehicleData: vehicleList[index],
+                      isEdit: widget.isEdit,
                       onRemove: index == 0
                           ? null
                           : () => removeVehicle(vehicleList[index].id),
@@ -200,6 +232,7 @@ class _FuelCreditRequestScreenState
                         setState(() {
                           vehicleList[index] = updatedData;
                         });
+                        Utils.printLog("Updated Vehicle List: $vehicleList");
                       },
                     );
                   },
@@ -240,8 +273,18 @@ class _FuelCreditRequestScreenState
   }
 }
 
+/// Retrieves the selected customer name based on the edit mode.
+String _getSelectedCustomerName(Object? selectedCredit, bool isEdit) {
+  if (isEdit) {
+    return (selectedCredit as GetCreditListModel?)?.customerName ?? "";
+  } else {
+    return (selectedCredit as CreditApprovalListModel?)?.customerName ?? "";
+  }
+}
+
 class VehicleForm extends ConsumerStatefulWidget {
   final FuelCreditVehicleListModel vehicleData;
+  final bool isEdit;
   final VoidCallback? onRemove;
   final int index;
   final Function(FuelCreditVehicleListModel) onUpdate;
@@ -250,6 +293,7 @@ class VehicleForm extends ConsumerStatefulWidget {
     super.key,
     required this.index,
     required this.vehicleData,
+    required this.isEdit,
     required this.onRemove,
     required this.onUpdate,
   });
@@ -271,40 +315,103 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     super.initState();
     driverController =
         TextEditingController(text: widget.vehicleData.driverFullName);
-    vehicleController =
-        TextEditingController(text: widget.vehicleData.vehicleNumber);
+    vehicleController = TextEditingController(
+        text: widget.vehicleData.vehicleNumber.toUpperCase());
     litresController =
         TextEditingController(text: widget.vehicleData.requestedLiters);
     fuelType = widget.vehicleData.fuelType;
     fillType = widget.vehicleData.fillType;
     fullTank = widget.vehicleData.fullTank;
+
+    // Add listeners to update vehicle data
+    driverController.addListener(updateVehicleData);
+    vehicleController.addListener(updateVehicleData);
+    litresController.addListener(updateVehicleData);
+  }
+
+  @override
+  void dispose() {
+    driverController.dispose();
+    vehicleController.dispose();
+    litresController.dispose();
+    super.dispose();
   }
 
   void updateVehicleData() {
-    final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
+    if (widget.isEdit) {
+      final selectedCreditCustomer = ref.watch(selectedCreditListProvider);
+      Utils.printLog("I Am In Edit");
+      widget.onUpdate(
+        FuelCreditVehicleListModel(
+            id: widget.vehicleData.creditId.toString(),
+            driverFullName: driverController.text,
+            vehicleNumber: vehicleController.text.toUpperCase(),
+            creditId: widget.vehicleData.creditId,
+            fuelType: fuelType,
+            fillType: fillType,
+            createdBy: selectedCreditCustomer?.createdBy ?? "",
+            createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
+            customerId: selectedCreditCustomer?.customerId.toString() ?? "",
+            requestedLiters: litresController.text,
+            fullTank: fullTank,
+            amount: calculateAmount().toStringAsFixed(2)),
+      );
+    } else {
+      final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
+      Utils.printLog("I Am In Create ${selectedCreditCustomer?.createdBy}");
 
-    widget.onUpdate(FuelCreditVehicleListModel(
-        id: widget.vehicleData.id,
-        driverFullName: driverController.text,
-        vehicleNumber: vehicleController.text,
-        fuelType: fuelType,
-        fillType: fillType,
-        createdBy: selectedCreditCustomer!.createdBy ?? "",
-        createdByEmailId: selectedCreditCustomer.createdByEmailId ?? "",
-        customerId: selectedCreditCustomer.id.toString(),
-        requestedLiters: litresController.text,
-        fullTank: fullTank,
-        amount: 100));
+      widget.onUpdate(
+        FuelCreditVehicleListModel(
+            id: widget.vehicleData.id,
+            driverFullName: driverController.text,
+            vehicleNumber: vehicleController.text.toUpperCase(),
+            fuelType: fuelType,
+            fillType: fillType,
+            creditId: widget.vehicleData.creditId,
+            createdBy: selectedCreditCustomer?.createdBy ?? "",
+            createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
+            customerId: selectedCreditCustomer?.id.toString() ?? "",
+            requestedLiters: litresController.text,
+            fullTank: fullTank,
+            amount: calculateAmount().toStringAsFixed(2)),
+      );
+    }
+  }
+
+  double getFuelPrice() {
+    final productPrices = ref.watch(getProductPriceListProvider("Fuel"));
+
+    if (fuelType == null) return 0.0;
+
+    return productPrices.maybeWhen(
+      data: (prices) {
+        if (prices.isEmpty) return 0.0;
+
+        final fuelData = prices.firstWhere(
+          (element) => element.fuelType == fuelType,
+          orElse: () =>
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+        );
+
+        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+      },
+      orElse: () => 0.0,
+    );
+  }
+
+  double calculateAmount() {
+    double litres = double.tryParse(litresController.text) ?? 0.0;
+    double pricePerLitre = getFuelPrice();
+    return litres * pricePerLitre;
   }
 
   @override
   Widget build(BuildContext context) {
     final validationState =
-        ref.watch(fuelAndNonFuelNotifierProvider)[widget.vehicleData.id] ??
-            ValidationState();
-
+        ref.watch(fuelAndNonFuelProvider)[widget.vehicleData.id] ??
+            FuelAndNonFuelState();
     return Container(
-      decoration: AppStyles.decoration(context),
+      decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -341,7 +448,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     driverController,
                     validationState.driverFullNameError,
                     onChanged: (value) => ref
-                        .watch(fuelAndNonFuelNotifierProvider.notifier)
+                        .read(fuelAndNonFuelProvider.notifier)
                         .setDriverName(widget.vehicleData.id, value),
                   ),
                 ),
@@ -354,8 +461,11 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     vehicleController,
                     validationState.vehicleNumberError,
                     onChanged: (value) => ref
-                        .read(fuelAndNonFuelNotifierProvider.notifier)
-                        .setVehicleNumber(widget.vehicleData.id, value),
+                        .read(fuelAndNonFuelProvider.notifier)
+                        .setVehicleNumber(
+                          widget.vehicleData.id,
+                          value.toUpperCase(),
+                        ),
                   ),
                 ),
               ],
@@ -403,8 +513,9 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     litresController,
                     validationState.litersError,
                     onChanged: (value) => ref
-                        .read(fuelAndNonFuelNotifierProvider.notifier)
+                        .read(fuelAndNonFuelProvider.notifier)
                         .setLiters(widget.vehicleData.id, value),
+                    enabled: !fullTank,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -419,10 +530,23 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           value: fullTank,
                           activeColor: Constant.BLACK_PRIMARY,
                           visualDensity: VisualDensity.comfortable,
-                          onChanged: (value) {
-                            setState(() => fullTank = value ?? false);
-                            updateVehicleData();
-                          },
+                          onChanged: litresController.text.isNotEmpty
+                              ? null
+                              : (value) {
+                                  setState(() {
+                                    fullTank = value ?? false;
+                                    if (fullTank) {
+                                      litresController.clear();
+                                    
+                                      ref
+                                          .read(fuelAndNonFuelProvider.notifier)
+                                          .setLiters(widget.vehicleData.id, "h",
+                                              fullTank: true);
+                                     
+                                    }
+                                    updateVehicleData();
+                                  });
+                                },
                         ),
                         Text(
                           "Full Tank",
@@ -458,15 +582,16 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 8),
+                          alignment: Alignment.topLeft,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: Colors.grey),
                             color: Colors.grey[200],
                           ),
                           child: Text(
-                            "",
+                            "₹ ${calculateAmount().toStringAsFixed(2)}",
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,
@@ -494,7 +619,11 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     TextEditingController controller,
     String? errorText, {
     required Function(String) onChanged,
+    bool enabled = true, // Add this parameter
+    bool autoCaptialTrue = true,
   }) {
+    bool isNumericField = label == "Litres *";
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -508,56 +637,81 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
           ),
         ),
         const SizedBox(height: 5),
-        TextField(
-          controller: controller,
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-          ],
-          keyboardType: TextInputType.visiblePassword,
-          decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: hintText,
-            hintStyle: AppStyles.placeholder(context),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
+        SizedBox(
+          height: 45,
+          child: TextField(
+            controller: controller,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
             ),
-            errorText: errorText,
+            textCapitalization: TextCapitalization.characters,
+            enabled: enabled,
 
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
+            inputFormatters: isNumericField
+                ? [FilteringTextInputFormatter.digitsOnly] // Allow only numbers
+                : [
+                    FilteringTextInputFormatter.deny(
+                        StringsUtil.EMOJI_DENY_REGEX) // Default filter
+                  ],
+            keyboardType: isNumericField
+                ? TextInputType.number // Number keyboard for numeric input
+                : TextInputType.text, // Default keyboard for other inputs
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+              hintText: hintText,
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
               ),
-            ),
 
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3, // Reduce border width here
+                ),
               ),
-            ),
+              errorText: errorText,
+              errorStyle: const TextStyle(
+                color: Colors.transparent,
+                fontSize: 0,
+              ),
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D), // Green Border when focused
+                  width: 1.5,
+                ),
+              ),
 
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2, // Reduced width
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red, // Error color
+                  width: 1.5,
+                ),
               ),
             ),
+            onChanged: onChanged,
           ),
-          onChanged: onChanged,
         ),
       ],
     );
@@ -583,16 +737,30 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         const SizedBox(height: 5),
         GestureDetector(
           onTap: () {
-            showCommonDropdownBottomSheet(
-              ref: ref,
+            // showCommonDropdownBottomSheet(
+            //   ref: ref,
+            //   context: context,
+            //   title: label,
+            //   selectedType: selecedType,
+            //   onSelected: onSelected,
+            // );
+            showModalBottomSheet(
+              backgroundColor: Constant.WHITE_PRIMARY,
               context: context,
-              title: label,
-              selectedType: selecedType,
-              onSelected: onSelected,
+              isScrollControlled: false,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+              builder: (context) => CommonDropdownBottomSheet(
+                selectedType: selecedType,
+                title: label,
+                onSelected: onSelected,
+              ),
             );
+            // }
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(

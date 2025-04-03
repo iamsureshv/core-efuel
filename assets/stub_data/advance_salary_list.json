@@ -1,0 +1,54 @@
+{
+    "advance_salary_list": [
+        {
+            "id": 3,
+            "userName": "Kavita",
+            "userId": 1,
+            "requestedAmount": 10000.0,
+            "requestedDate": "01-01-2025 10:02",
+            "purpose": "Medical Expenses",
+            "status": null,
+            "remarks": null
+        },
+        {
+            "id": 4,
+            "userName": "Kavita",
+            "userId": 1,
+            "requestedAmount": 10001.0,
+            "requestedDate": "01-02-2025 10:02",
+            "purpose": "for marrage",
+            "status": null,
+            "remarks": null
+        },
+        {
+            "id": 5,
+            "userName": "Kavita",
+            "userId": 1,
+            "requestedAmount": 202.0,
+            "requestedDate": "01-03-2025 10:02",
+            "purpose": "SPECIAL",
+            "status": null,
+            "remarks": null
+        },
+        {
+            "id": 1,
+            "userName": "Kavita",
+            "userId": 1,
+            "requestedAmount": 700.0,
+            "requestedDate": "01-04-2025 10:02",
+            "purpose": "Medical Expenses",
+            "status": "Approved",
+            "remarks": null
+        },
+        {
+            "id": 6,
+            "userName": "Kavita",
+            "userId": 1,
+            "requestedAmount": 10000.0,
+            "requestedDate": "01-05-2025 10:02",
+            "purpose": "Medical Expenses",
+            "status": "Rejected",
+            "remarks": "Insufficient balance"
+        }
+    ]
+}

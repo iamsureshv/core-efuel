@@ -26,7 +26,7 @@ Future<void> showCreditStatusAndRequestBottomSheet({
       return StatefulBuilder(
         builder: (context, setState) {
           double contentHeight = (items.length * 50) + 140;
-          double maxHeight = 400; // Set max height limit
+          double maxHeight = 400;
           return Stack(
             clipBehavior: Clip.none,
             children: [

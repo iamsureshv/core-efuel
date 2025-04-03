@@ -195,7 +195,7 @@ class _ViewLeavePendingBottomSheetState
                                   },
                                   child: SvgPicture.asset(
                                       ImageAndSvgUtils.TRASH_BIN_SVG,
-                                      color: Constant.red),
+                                      color: Constant.RED_PRIMARY),
                                 ),
                             ],
                           ),

@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -52,7 +53,12 @@ class _ForgetPasswordResetScreenState
               child: Center(
                 child: Text(
                   "Logo",
-                  style: AppStyles.whiteHeadText(context),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    FontWeight.w700,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
                 ),
               ),
             ),
@@ -76,7 +82,12 @@ class _ForgetPasswordResetScreenState
                             children: [
                               Text(
                                 "Reset Password",
-                                style: AppStyles.textHeaderStyle(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w700,
+                                  Constant.CONTAINER_SIZE_24,
+                                ),
                                 //  TextStyle(
                                 //   fontFamily: 'Outfit',
                                 //   fontSize: 24,
@@ -87,7 +98,12 @@ class _ForgetPasswordResetScreenState
                               SizedBox(height: 5),
                               Text(
                                 "Submits the new password",
-                                style: AppStyles.placeholder(context),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFFC6C6C6),
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -98,7 +114,12 @@ class _ForgetPasswordResetScreenState
                         // Mobile Number / Email Field
                         Text(
                           "Enter Password",
-                          style: AppStyles.textStyle(context),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         TextField(
@@ -112,7 +133,12 @@ class _ForgetPasswordResetScreenState
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             hintText: "Enter New Password",
-                            hintStyle: AppStyles.placeholder(context),
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                             // Default Border
@@ -157,7 +183,12 @@ class _ForgetPasswordResetScreenState
                         // Password Field
                         Text(
                           "Confirm Password",
-                          style: AppStyles.textStyle(context),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         TextField(
@@ -174,7 +205,12 @@ class _ForgetPasswordResetScreenState
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             hintText: "Repeat Password Again",
-                            hintStyle: AppStyles.placeholder(context),
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
 
@@ -249,7 +285,13 @@ class _ForgetPasswordResetScreenState
                             },
                             child: Text(
                               "Submit",
-                              style: AppStyles.whiteSubText(context),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                              // style: AppStyles.whiteSubText(context),
                               // TextStyle(
                               //   fontFamily: 'Outfit',
                               //   fontSize: 16,
@@ -271,4 +313,3 @@ class _ForgetPasswordResetScreenState
     );
   }
 }
- 

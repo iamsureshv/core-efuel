@@ -433,6 +433,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         );
       },
       child: Container(
+        height: 30,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
             vertical: Constant.CONTAINER_SIZE_10),
@@ -465,14 +466,22 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                           selectedStatus = null;
                         });
                       } else {
-                        setState(() {
-                          selectedMonth = null;
+                        setState(
+                          () {
+                            selectedMonth = null;
 
-                          ref.read(selectedFilterProvider.notifier).state = '';
-                        });
+                            ref.read(selectedFilterProvider.notifier).state =
+                                '';
+                          },
+                        );
                       }
                     },
-                    child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG))
+                    child: SizedBox(
+                      height: 10,
+                      width: 10,
+                      child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
+                    ),
+                  )
                 : GestureDetector(
                     onTap: () {
                       showSelectionBottomSheet(
@@ -484,7 +493,12 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                         onItemSelected: onItemSelected,
                       );
                     },
-                    child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG))
+                    child: SizedBox(
+                      height: 10,
+                      width: 10,
+                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                    ),
+                  )
           ],
         ),
       ),
@@ -551,7 +565,9 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       },
       child: Container(
         margin: EdgeInsets.only(bottom: height * 0.02),
-        padding: EdgeInsets.all(height * 0.02),
+        // padding: EdgeInsets.all(height * 0.02),
+        padding: EdgeInsets.all(16),
+
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

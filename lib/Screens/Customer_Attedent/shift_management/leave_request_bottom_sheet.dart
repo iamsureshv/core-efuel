@@ -227,8 +227,11 @@ class _LeaveRequestBottomSheetState
                     }
                   },
                   child: Text("Submit",
-                      style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                          FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.WHITE_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16)),
                 ),
               ],
             ),
@@ -313,7 +316,12 @@ class _LeaveRequestBottomSheetState
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             // Default Border
@@ -385,7 +393,12 @@ class _LeaveRequestBottomSheetState
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "Enter Purpose",
-            hintStyle: AppStyles.placeholder(context),
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
             filled: true,
             fillColor: Colors.white,
             errorText: errorText,

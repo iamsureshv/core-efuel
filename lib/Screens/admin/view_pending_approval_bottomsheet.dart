@@ -6,6 +6,7 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,9 +45,10 @@ class _ViewPendingApprovalBottomSheetState
         clipBehavior: Clip.none,
         children: [
           Container(
-            padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
-            decoration:  BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(Constant.CONTAINER_SIZE_20)),
               color: Constant.WHITE_PRIMARY,
             ),
             child: SingleChildScrollView(
@@ -60,11 +62,12 @@ class _ViewPendingApprovalBottomSheetState
                       height: Constant.SIZE_05,
                       decoration: BoxDecoration(
                         color: Constant.BLACK_SECONDARY,
-                        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                        borderRadius:
+                            BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                       ),
                     ),
                   ),
-                   SizedBox(height: Constant.CONTAINER_SIZE_20),
+                  SizedBox(height: Constant.CONTAINER_SIZE_20),
                   Text(
                     "Leave Request",
                     style: AppStyles.customTextStyle(
@@ -74,33 +77,42 @@ class _ViewPendingApprovalBottomSheetState
                       Constant.CONTAINER_SIZE_20,
                     ),
                   ),
-                   SizedBox(
+                  SizedBox(
                     height: Constant.SIZE_05,
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.EMPLOYEE_NAME,
-                          style: AppStyles.customTextStyle(context,
-                              Constant.BLACK_SECONDARY, FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.employeeName ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
-                  const Divider(
-                    color: Color(0xFFC6C6C6),
-                    thickness: 0.5,
-                  ),
+                  const DividerWidget(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.EMPLOYEE_TYPE,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF666666),
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.role ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -111,11 +123,17 @@ class _ViewPendingApprovalBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.LEAVE_TYPE,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF666666),
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.type,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -126,11 +144,17 @@ class _ViewPendingApprovalBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.FROM,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF666666),
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.startTime ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -141,11 +165,17 @@ class _ViewPendingApprovalBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.TO,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF666666),
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.endTime ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
                   const Divider(
@@ -156,15 +186,20 @@ class _ViewPendingApprovalBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(StringsUtil.PURPOSE_OF_LEAVE,
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF666666),
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14)),
                       Text(widget.leave.purpose ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF000000),
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16)),
                     ],
                   ),
-                
-                   SizedBox(
+                  SizedBox(
                     height: Constant.CONTAINER_SIZE_15,
                   ),
                   Row(
@@ -181,18 +216,20 @@ class _ViewPendingApprovalBottomSheetState
                           child: Text(
                             StringsUtil.REJECT,
                             style: AppStyles.customTextStyle(
-                                context, Constant.red, FontWeight.w500, 16),
+                                context, Constant.RED_PRIMARY, FontWeight.w500, 16),
                           ),
                         ),
                       ),
-                       SizedBox(width: Constant.CONTAINER_SIZE_10),
+                      SizedBox(width: Constant.CONTAINER_SIZE_10),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Constant.GREEN_PRIMARY,
-                            minimumSize:  Size(double.infinity, Constant.CONTAINER_SIZE_50),
+                            minimumSize: Size(
+                                double.infinity, Constant.CONTAINER_SIZE_50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                              borderRadius: BorderRadius.circular(
+                                  Constant.CONTAINER_SIZE_10),
                             ),
                           ),
                           onPressed: () async {
@@ -272,8 +309,8 @@ class _ViewPendingApprovalBottomSheetState
                 Navigator.pop(context);
               },
               child: Container(
-                padding:  EdgeInsets.all(Constant.SIZE_08),
-                decoration:  BoxDecoration(
+                padding: EdgeInsets.all(Constant.SIZE_08),
+                decoration: BoxDecoration(
                   color: Constant.WHITE_PRIMARY,
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -283,7 +320,7 @@ class _ViewPendingApprovalBottomSheetState
                     ),
                   ],
                 ),
-                child:  Icon(
+                child: Icon(
                   Icons.close,
                   size: Constant.CONTAINER_SIZE_24,
                   color: Constant.BLACK_PRIMARY,
@@ -300,8 +337,9 @@ class _ViewPendingApprovalBottomSheetState
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape:  RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Constant.CONTAINER_SIZE_16)),
       ),
       builder: (context) {
         return RejectedPendingApprovalBottomSheet(id: id);
