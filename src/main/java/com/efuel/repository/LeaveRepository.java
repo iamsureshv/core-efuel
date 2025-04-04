@@ -1,0 +1,30 @@
+package com.efuel.repository;
+
+import com.efuel.model.Leaves;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
+    @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId")
+    List<Leaves> findByUserId(@Param("userId") Integer userId);
+
+    @Query("SELECT l FROM Leaves l WHERE l.user.id = :userId " +
+            "AND l.startTime >= :startDate " +
+            "AND (l.endTime = :endDate OR l.endTime < :endDate) " +
+            "AND l.status = :status")
+    List<Leaves> findLeavesByFilters(@Param("userId") Integer userId,
+                                     @Param("startDate") LocalDateTime startDate,
+                                     @Param("endDate") LocalDateTime endDate,
+                                     @Param("status") String status);
+
+
+    List<Leaves> findByStatus(String pending);
+
+    List<Leaves> findByUserIdAndStartTimeBetween(Integer userId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
+}

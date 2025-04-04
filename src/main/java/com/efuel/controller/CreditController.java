@@ -1,0 +1,534 @@
+package com.efuel.controller;
+
+import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
+import com.efuel.constants.EfuelConstants;
+import com.efuel.input.*;
+import com.efuel.model.Customer;
+import com.efuel.response.*;
+import com.efuel.service.CreditService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.text.ParseException;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/efuel")
+@RequiredArgsConstructor
+@Slf4j
+public class CreditController {
+
+    private final CreditService creditService;
+
+    @GetMapping("/pricedetails")
+    public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType) {
+        if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
+            List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails();
+            return new ResponseEntity<>(fuelDetails, HttpStatus.OK);
+        } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
+            List<Map<String, Object>> productDetails = creditService.getAllProductDetails();
+            return new ResponseEntity<>(productDetails, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(EfuelConstants.INVALID_REQUEST_TYPE, HttpStatus.BAD_REQUEST);
+        }
+    }
+    /*
+   In this API  CA has to create the credits for manager/owner and he has to approve.During credit creation he used the
+   details of company name, vehicle details and fuel details.
+    */
+    @PostMapping("/fuelcredit")
+    public ResponseEntity<?> initiateCreditForFuel(@RequestBody List<FuelTypeCreditInput> requests) {
+        try {
+            creditService.initiateCreditForFuel(requests);
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
+        } catch (RuntimeException e) {
+            if (e.getMessage().contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            } else if (e.getMessage().contains(EfuelConstants.INVALID_FUEL_TYPE) || e.getMessage().contains(EfuelConstants.INVALID_FILL_TYPE)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERROR_CREDIT_INITIATING));
+            }
+        }
+    }
+
+
+
+    @PostMapping("/nonfuelcredit")
+    public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
+        try {
+            creditService.initiateCreditForNonFuel(requests);
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
+        } catch (RuntimeException e) {
+            if (e.getMessage().contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            } else if (e.getMessage().contains(EfuelConstants.INVALID_FUEL_TYPE) || e.getMessage().contains(EfuelConstants.INVALID_FILL_TYPE)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERROR_CREDIT_INITIATING));
+            }
+        }
+    }
+
+    @GetMapping("/getcreditdetails")
+    public ResponseEntity<?> getCreditDetails(@RequestParam(required = false) Integer userId,
+                                              @RequestParam(required = false) Integer customerId,
+                                              @RequestParam(required = false) String creditReqType,
+                                              @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime createdDate,
+                                              @RequestParam(required = false) Integer creditId) {
+        try {
+            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsByUserOrCustomer(userId, customerId, creditReqType, createdDate,creditId);
+            return ResponseEntity.ok(creditDetails);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.NO_DATA_FOUND));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.UNEXPECTED_ERORR_OCCURED));
+        }
+    }
+
+    @PutMapping("/creditapprove")
+    public ResponseEntity<?> approveCredit(@RequestParam(required = false) Integer customerId,
+                                           @RequestBody(required = false) List<CreditApproveInput> approvals,
+                                           @RequestParam(required = false) String remarks,
+                                           @RequestParam boolean approve,
+                                           @RequestParam Integer approverId) {
+        try {
+            System.out.println("Approvals received: " + approvals);
+            creditService.approveCredit(customerId, approvals, remarks, approve, approverId);
+            String successMessage = approve ? EfuelConstants.CREDIT_APPROVED : EfuelConstants.CREDIT_REJECTED;
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
+        } catch (RuntimeException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put(EfuelConstants.MESSAGE, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+
+    @DeleteMapping("/deletecredits")
+    public ResponseEntity<Map<String, String>> deleteCreditsByCustomerAndIds(
+            @RequestParam("customerId") Integer customerId,
+            @RequestBody List<CreditApproveInput> creditInputs) {
+        try {
+            log.info("Received request to delete credits for customerId: {}, with inputs: {}", customerId, creditInputs);
+            creditService.deleteCreditsByCustomerAndIds(customerId, creditInputs);
+            Map<String, String> response = new HashMap<>();
+            response.put(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_DETAILS_DELETED);
+            return ResponseEntity.ok(response);
+
+        } catch (ResourceNotFoundException e) {
+            log.error("Resource not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid input: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+
+        } catch (RuntimeException e) {
+            log.error("Error deleting credits: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERORR_DELETING_CREDITS));
+        }
+    }
+
+
+
+    @GetMapping("/search")
+    public ResponseEntity<?> searchCustomers(@RequestParam(required = false) String name,
+                                             @RequestParam(required = false) String creditReqType,
+                                             @RequestParam(required = false) String month,
+                                             @RequestParam(required = false) String status) {
+        try {
+            List<CustomerResponse> customers;
+            if ((name == null || name.trim().isEmpty()) &&
+                    (creditReqType == null || creditReqType.trim().isEmpty()) &&
+                    (month == null || month.trim().isEmpty()) &&
+                    (status == null || status.trim().isEmpty())) {
+                customers = creditService.getAllCustomers();
+            } else if (name != null && !name.trim().isEmpty()) {
+                customers = creditService.searchCustomersByNameOrCompanyName(name);
+            } else {
+                customers = creditService.searchCustomersByFilters(creditReqType, month, status);
+            }
+            return ResponseEntity.ok(customers);
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid Input: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+        } catch (EntityNotFoundException e) {
+            log.warn("Customer Not Found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE,EfuelConstants.NO_CUSTOMER_FOUND));
+        } catch (Exception e) {
+            log.error("Unexpected error: ", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.UNEXPECTED_ERORR_OCCURED));
+        }
+    }
+
+    @GetMapping("/getcreditlist")
+    public ResponseEntity<?> getCreditDetails(
+            @RequestParam(required = false) Integer customerId,
+            @RequestParam(required = false) String creditReqType,
+            @RequestParam(required = false) Integer creditId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String month) {
+
+        try {
+            YearMonth parsedMonth = null;
+
+            if (month != null) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy").withLocale(Locale.ENGLISH);
+                try {
+                    parsedMonth = YearMonth.parse(month, formatter);
+                    log.info("Parsed month: {}", parsedMonth);
+                } catch (DateTimeParseException e) {
+                    log.error("Invalid month format received: {}", month);
+                    return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.INVALID_MONTH_FORMATE));
+                }
+            }
+
+            List<Map<String, Object>> creditDetails = creditService.getCreditDetails(customerId, creditReqType, creditId, status, parsedMonth);
+            log.info("Credit details fetched successfully. Total records: {}", creditDetails.size());
+
+            return ResponseEntity.ok(creditDetails);
+
+        } catch (IllegalArgumentException e) {
+            log.error("Bad request: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage() != null ? e.getMessage() : "Invalid request parameters."));
+        } catch (ResourceNotFoundException e) {
+            log.warn("No data found for given criteria.");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.NO_DATA_FOUND));
+        } catch (RuntimeException e) {
+            log.error("Unexpected error occurred: ", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred. Please try again."));
+        }
+    }
+
+    @PostMapping("/add")
+    public ResponseEntity<?> addCustomerAndVehicles(
+            @RequestParam("userId") Integer userId,
+            @RequestPart(value = "customerDetail", required = true) String customerDetailInput,
+            @RequestPart(value = "identityProofFile", required = false) MultipartFile identityProofFile,
+            @RequestPart(value = "blankChequeFile", required = false) MultipartFile blankChequeFile,
+            @RequestPart(value = "vehicles", required = false) String vehiclesJson) {
+
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.READ_ENUMS_USING_TO_STRING, true);
+            JavaTimeModule javaTimeModule = new JavaTimeModule();
+            javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")));
+            objectMapper.registerModule(javaTimeModule);
+            CustomerVehicleInput request = objectMapper.readValue(customerDetailInput, CustomerVehicleInput.class);
+            request.setIdentityProofFile(identityProofFile);
+            request.setBlankChequeFile(blankChequeFile);
+
+            if (vehiclesJson != null && !vehiclesJson.isEmpty()) {
+                List<VehicleInput> vehicleInputs = objectMapper.readValue(vehiclesJson, new TypeReference<List<VehicleInput>>() {});
+                request.setVehicles(vehicleInputs);
+            }
+            Customer savedCustomer = creditService.addCustomerAndVehicles(userId, request);
+            String successMessage = "Credit customer " + savedCustomer.getName() + "  and their vehicles were added successfully.";
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            log.error("Error adding customer and vehicles", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
+
+
+    @GetMapping("/approved")
+    public ResponseEntity<List<ApprovedMonthResponse>> getApprovedRequests() {
+        List<ApprovedMonthResponse> approvedRequests = creditService.getApprovedRequests();
+        return ResponseEntity.ok(approvedRequests);
+    }
+
+    @CrossOrigin(origins = "*")
+    @PostMapping(value = "/complete", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> completeCreditRequests(
+            @RequestParam Integer customerId,
+            @RequestPart(value = "creditData") String creditData,
+            @RequestPart(value = "driverPhotos", required = false) List<MultipartFile> driverPhotos,
+
+            @RequestPart(value = "receiptPhotos", required = false) List<MultipartFile> receiptPhotos,
+            @RequestParam(required = false) String remarks) {
+
+
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            List<CreditCompleteInput> inputList = Arrays.asList(
+                    objectMapper.readValue(creditData, CreditCompleteInput[].class)
+            );
+
+            log.debug("Parsed input list: {}", inputList);
+            String response = creditService.completeCreditRequests(
+                    customerId, inputList, driverPhotos, receiptPhotos, remarks
+            );
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, response));
+
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            log.error("Error processing credit request", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
+
+
+
+    @GetMapping("/rejectedremarks")
+    public ResponseEntity<?> getRejectedRemarks(
+            @RequestParam(required = false) Integer customerId,
+            @RequestParam(required = false) List<Integer> creditIds,
+            @RequestParam(required = false) Integer advanceSalaryId
+    ) {
+        try {
+            if (advanceSalaryId != null && (creditIds == null || creditIds.isEmpty())) {
+                String advanceSalaryRemarks = creditService.getRejectedRemarksByAdvanceSalaryId(advanceSalaryId);
+                return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.ADVANCE_SALARY_REMARK, advanceSalaryRemarks));
+            } else if (creditIds != null && !creditIds.isEmpty() && advanceSalaryId == null) {
+                String creditRemarks = creditService.getRejectedRemarkByCreditIds(creditIds, customerId);
+                return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.CREDIT_REMARK, creditRemarks));
+            } else {
+                throw new IllegalArgumentException(EfuelConstants.PROVIDE);
+            }
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            log.error("Unexpected error while fetching remarks: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.FETCHING_ERROR_OCCURED));
+        }
+    }
+
+
+
+
+    @GetMapping("/fuelcreditapproveddetails")
+    public ResponseEntity<?> getFuelCreditApprovedDetails(
+            @RequestParam Integer customerId,
+            @RequestParam(required = false) List<Integer> creditIds) {
+        try {
+            List<CreditCompletedDetailResponse> response = creditService.fetchApprovedFuelCreditDetails(customerId, creditIds);
+            return ResponseEntity.ok(response);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+        }
+    }
+
+
+
+    @GetMapping("/nonfuelcreditapproveddetails")
+    public ResponseEntity<?> getNonFuelCreditApprovedDetails(@RequestParam Integer customerId,
+                                                             @RequestParam(required = false) List<Integer> creditIds) {
+        try {
+            List<CreditCompleteResponseNonFuel> response = creditService.fetchApprovedNonFuelCreditDetails(customerId, creditIds);
+            return ResponseEntity.ok(response);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+        }
+    }
+
+
+
+    @GetMapping("/getcreditdetailsafterapprove")
+    public ResponseEntity<?> getCreditDetailsAfterApprove(
+            @RequestParam(required = false) Integer userId,
+            @RequestParam(required = false) Integer customerId,
+            @RequestParam String creditReqType,
+            @RequestParam(required = false) String approvedDate // New filter
+    ) {
+        try {
+            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsAfterApproveByUserOrCustomer(
+                    userId, customerId, creditReqType, approvedDate);
+            return ResponseEntity.ok(creditDetails);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+        }
+    }
+
+    @PutMapping("/updatecreditsforfuel")
+    public ResponseEntity<?> updateCreditsByCustomer(
+            @RequestParam("customerId") Integer customerId,
+            @RequestBody List<FuelTypeCreditInput> creditUpdateInputs) {
+        try {
+            creditService.updateCreditsByCustomer(customerId, creditUpdateInputs);
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_UPDATED));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "Error updating credit details."));
+        }
+    }
+
+    @PutMapping("/updatecreditsfornonfuel")
+    public ResponseEntity<?> updateCreditsByCustomerForNonFuel(
+            @RequestParam("customerId") Integer customerId,
+            @RequestBody List<NonFuelTypeInput> creditUpdateInputs) {
+        try {
+            creditService.updateCreditsByCustomerForNonFuel(customerId, creditUpdateInputs);
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_UPDATED));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "Error updating credit details."));
+        }
+    }
+
+    @PostMapping("/advancesalary")
+    public ResponseEntity<Map<String, String>> createAdvanceSalary(@RequestBody AdvanceSalaryInput advanceSalaryInput) {
+        try {
+            creditService.CreateAdvanceSalary(advanceSalaryInput);
+            Map<String, String> response = new HashMap<>();
+            response.put(EfuelConstants.MESSAGE, EfuelConstants.ADVANCE_SALARY_CREATED);
+
+            return ResponseEntity.ok(response);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+        }
+    }
+
+
+    @GetMapping("/creditsalary")
+    public ResponseEntity<List<Map<String, Object>>> getCreditsAndAdvanceSalary() {
+        List<Map<String, Object>> response = creditService.getCreditsAndAdvanceSalary();
+        return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping("/getadvancesalary")
+    public ResponseEntity<List<Map<String, Object>>> getAdvanceSalary(@RequestParam Integer requestId) {
+        List<Map<String, Object>> response = creditService.getAdvanceSalary(requestId);
+        return ResponseEntity.ok(response);
+    }
+
+
+    @PostMapping("/approveadvancesalary")
+    public ResponseEntity<?> updateAdvanceSalaryStatus(@RequestParam Integer requestId,
+                                                       @RequestParam Boolean isApproved,
+                                                       @RequestParam(required = false) Double approvedAmount,
+                                                       @RequestParam(required = false) String remarks,
+                                                       @RequestParam Integer approverUserId) {
+        try {
+            Map<String, Object> response = creditService.updateAdvanceSalaryStatus(requestId, isApproved, approvedAmount, remarks, approverUserId);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/deleteadvancesalary")
+    public ResponseEntity<?> deleteAdvanceSalary(@RequestParam Integer advanceSalaryId) {
+        try {
+            creditService.deleteAdvanceSalary(advanceSalaryId);
+            Map<String, String> response = new HashMap<>();
+            response.put(EfuelConstants.MESSAGE, EfuelConstants.ADVANCE_SALARY_DELETE);
+            return ResponseEntity.ok(response);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.UNEXPECTED_ERORR_OCCURED));
+        }
+    }
+
+
+
+    @PutMapping("/updateadvancesalary")
+    public ResponseEntity<?> updateAdvanceSalary( @RequestParam Integer advanceSalaryId ,@RequestBody AdvanceSalaryInput input) {
+        try {
+            Map<String, Object> response = creditService.updateAdvanceSalary(advanceSalaryId ,input);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
+
+    /**
+     * Get the list of all advance salaries
+     * Handles empty database, invalid data, and returns custom response fields.
+     */
+    @GetMapping("/listofadvancesalary")
+    public ResponseEntity<?> getAdvanceSalaries() {
+        try {
+            List<AdvanceSalaryResponse> response = creditService.getAdvanceSalaryList();
+            if (response.isEmpty()) {
+                Map<String, String> noContentMessage = new HashMap<>();
+                noContentMessage.put("message", "No advance salary records found.");
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).body(noContentMessage);
+            }
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while fetching data.");
+        }
+    }
+
+
+    @GetMapping("/products")
+    public ResponseEntity<?> getProductsByCategory(@RequestParam String category) {
+        try {
+            Map<String, String> productDetails = creditService.getProductsByCategory(category);
+            return ResponseEntity.ok(productDetails);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
+
+
+
+}

@@ -1,0 +1,44 @@
+package com.efuel.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "products")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class ProductDetails {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_category")
+    private String productCategory;
+
+    @Column(name = "brand")
+    private String brand;
+
+    @Column(name = "product_type")
+    private  String productType;
+
+    @Column(name = "price")
+    private Double price;
+
+    @Column(name = "uom_quantity")
+    private Double uomQuantity;
+
+    @Column(name = "product_name")
+    private String productName;
+
+    @Column(name = "approved_quantity")
+    private Double approvedQuantity;
+
+    @Column(name = "given_quantity")
+    private  Double givenQuantity;
+
+}

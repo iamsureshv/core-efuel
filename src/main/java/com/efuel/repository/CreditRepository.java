@@ -1,0 +1,80 @@
+package com.efuel.repository;
+
+import com.efuel.model.CreditDetails;
+import com.efuel.model.CreditRequestType;
+import com.efuel.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
+
+    List<CreditDetails> findByCustomerId(Integer customerId);
+
+    List<CreditDetails> findByUserId(Integer userId);
+
+    @Query("SELECT DISTINCT c FROM CreditDetails c WHERE c.status = 'Approved'")
+    List<CreditDetails> findByStatus(String approved);
+
+    List<CreditDetails> findByCustomerIdAndCreditRequestType(Integer customerId, CreditRequestType creditRequestType);
+
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId AND cd.creditRequestType = :creditRequestType AND cd.status = 'approved'")
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypeAndStatus(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.creditRequestType = :creditRequestType")
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypes(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.creditRequestType = :creditReqType AND c.status = 'Pending'")
+    List<CreditDetails> findPendingCreditsByCustomerIdAndType(@Param("customerId") Integer customerId, @Param("creditReqType") CreditRequestType creditReqType);
+
+    List<CreditDetails> findByUserIdAndCreditRequestType(Integer userId, CreditRequestType creditRequestType);
+
+    List<CreditDetails> findByCustomerIdAndCreatedDate(Integer customerId, LocalDateTime date);
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.createdDate BETWEEN :startDate AND :endDate")
+    List<CreditDetails> findByCustomerIdAndCreatedDateRange(
+
+            @Param("customerId") Integer customerId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
+
+    Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
+
+    Optional<CreditDetails> findByCreatedBy(String createdBy);
+
+
+    Optional<CreditDetails> findByCreatedByAndUserId(String createdBy, Integer userId);
+
+    Optional<CreditDetails> findTopByCreatedByOrderByCreatedDateDesc(String fullName);
+
+    List<CreditDetails> findByCustomerIdAndCreditRequestTypeOrderByCreatedDateDesc(Integer customerId, CreditRequestType creditRequestType);
+
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId ORDER BY cd.createdDate DESC")
+    List<CreditDetails> findByCustomerIdOrderByCreatedDateDesc(Integer customerId);
+
+    @Query("SELECT cd FROM CreditDetails cd WHERE cd.customer.id = :customerId AND (:creditReqType IS NULL OR cd.creditRequestType = :creditReqType) AND (:createdDateTime IS NULL OR cd.createdDate BETWEEN :createdDateTimeStart AND :createdDateTimeEnd)")
+    List<CreditDetails> findByCustomerIdAndFilters(
+            @Param("customerId") Integer customerId,
+            @Param("creditReqType") CreditRequestType creditReqType,
+            @Param("createdDateTimeStart") LocalDateTime createdDateTimeStart,
+            @Param("createdDateTimeEnd") LocalDateTime createdDateTimeEnd);
+
+    @Query("SELECT c FROM CreditDetails c ORDER BY c.createdDate DESC")
+    List<CreditDetails> findAllOrderByCreatedDateDesc();
+
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.createdDate = :createdDate AND (c.customer.id = :customerId OR :customerId IS NULL) AND c.status = 'Rejected'")
+    List<CreditDetails> findAllRejectedByDateAndCustomerId(
+            @Param("createdDate") Date createdDate,
+            @Param("customerId") Integer customerId
+    );
+
+    List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
+}
