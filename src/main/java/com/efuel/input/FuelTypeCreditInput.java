@@ -16,6 +16,7 @@ public class FuelTypeCreditInput extends CreditInput {
     private String fillType;
     private Double price;
     private Double requestedLiters;
+    private String recipientName;
 
 }
 

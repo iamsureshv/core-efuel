@@ -31,6 +31,9 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.creditRequestType = :creditRequestType")
     List<CreditDetails> findByCustomerIdAndCreditRequestTypes(@Param("customerId") Integer customerId, @Param("creditRequestType") CreditRequestType creditRequestType);
 
+    @Query("SELECT c FROM CreditDetails c WHERE c.customer.id = :customerId AND c.creditRequestType = :creditReqType AND c.status = 'Pending'")
+    List<CreditDetails> findPendingCreditsByCustomerIdAndType(@Param("customerId") Integer customerId, @Param("creditReqType") CreditRequestType creditReqType);
+
     List<CreditDetails> findByUserIdAndCreditRequestType(Integer userId, CreditRequestType creditRequestType);
 
     List<CreditDetails> findByCustomerIdAndCreatedDate(Integer customerId, LocalDateTime date);
@@ -41,6 +44,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("customerId") Integer customerId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
+
     Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
 
     Optional<CreditDetails> findByCreatedBy(String createdBy);
@@ -71,4 +75,6 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("createdDate") Date createdDate,
             @Param("customerId") Integer customerId
     );
+
+    List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
 }

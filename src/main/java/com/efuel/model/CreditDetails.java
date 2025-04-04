@@ -27,6 +27,9 @@ public class CreditDetails {
     @Column(name = "driver_name")
     private String driverName;
 
+    @Column(name = "recipient_name")
+    private String recipientName;
+
     @Column(name = "vehicle_number")
     private String vehicleNumber;
 
@@ -58,27 +61,14 @@ public class CreditDetails {
     @Temporal(TemporalType.TIMESTAMP)
     private Date approvedDate;
 
+    @Column(name = "completed_date")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")
+    private LocalDateTime completedDate;
+
+
     @Column(name = "remarks")
     @Basic(optional = true)
     private String remarks;
-
-
-    @Column(name = "created_time", updatable = false)
-    private LocalDateTime createdTime;
-
-    @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
-
-    @PrePersist
-    protected void onCreate() {
-        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
 
 
     @Column(name = "given_remarks")

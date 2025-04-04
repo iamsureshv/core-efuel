@@ -34,6 +34,12 @@ public class EfuelConstants {
 	public static final String NAME_NOT_NULL ="Name must not be null or empty." ;
 	public static final String REQUESTED_BY ="requestedBy" ;
 	public static final String REQUESTED_BY_USER_ID ="requestedByUserId" ;
+	public static final String DRIVER_NAME_REQUIRED ="Driver name required" ;
+	public static final String VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR ="vehicle number not allowed for jar" ;
+	public static final String RECIPIENT_NAME ="recipientName";
+
+	public static String RECIPIENT_NAME_REQUIRED =" recipient name required" ;
+	public static String VEHICLE_NUMBER_REQUIRED ="Vehicle number required" ;
 	public static String ADVANCE_SALARY_NOT_REJECTED = "Advance salary is not rejected for ID: ";
 	public static String ADVANCE_SALARY_NOT_FOUND ="Advance salary not found for ID: " ;
 	public static String ADVANCE_SALARY_ID_MANDATORY ="Advance salary ID must be provided." ;
