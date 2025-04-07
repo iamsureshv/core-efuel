@@ -1,0 +1,10 @@
+{
+    "drop_down_lists": {
+        "status": "Approved,Rejected,Pending",
+        "fillType": "Jar,Vehicle",
+        "productCategory": "Lubricant,Battery,Tyre",
+        "productType": "Servo,Exide,MRF",
+        "productName": "4T,2T,Break Oil,Gear Oil,Super PumpSet,IT500,IT500-SLK,IT750,IT900,IMST1000,IHST1000,ZAPPER FY,ZAPPER FS1,Steel Muscle S1M4,ZLX,ZVTS",
+        "fuelType": "MS,    HSD,    XP95,    XG,    CNG,    Others"
+    }
+}

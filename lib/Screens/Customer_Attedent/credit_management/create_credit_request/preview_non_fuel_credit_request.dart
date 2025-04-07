@@ -20,11 +20,13 @@ import 'package:fluttertoast/fluttertoast.dart';
 class PreviewNonFuelCreditScreen extends ConsumerStatefulWidget {
   final NonFuelVehicleListModel vehicleDetails;
   final List<Product> lubricants;
+  final double total;
   final isEdit;
   const PreviewNonFuelCreditScreen(
       {Key? key,
       required this.vehicleDetails,
       required this.lubricants,
+      required this.total,
       required this.isEdit})
       : super(key: key);
 
@@ -44,9 +46,6 @@ class _PreviewNonFuelCreditState
     final selectedCredit = isEdit
         ? ref.watch(selectedPendingNonFuelCreditProvider)
         : ref.watch(selectedCreditCustomerProvider);
-    // final selectedCustomer = ref.watch(selectedCreditCustomerProvider);
-    // Utils.printLog(
-    //     "selectedCustomer : ${selectedCustomer!.createdBy.toString()}");
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -80,8 +79,6 @@ class _PreviewNonFuelCreditState
                   padding: const EdgeInsets.all(16.0),
                   child: Text(
                     _getSelectedCustomerName(selectedCredit, isEdit),
-
-                    // selectedCustomer.customerName.toString(),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -165,8 +162,7 @@ class _PreviewNonFuelCreditState
               Expanded(
                 child: Consumer(
                   builder: (context, ref, child) {
-                    // final totalPrice = ref.watch(totalPriceProvider);
-                    return Text('Total Amount: 40000',
+                    return Text('Total Amount: ${widget.total.toString()}',
                         style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -177,8 +173,8 @@ class _PreviewNonFuelCreditState
               ),
               ElevatedButton(
                 onPressed: () async {
-                     final selectedCreditCustomer =
-                  ref.watch(selectedCreditListProvider);
+                  final selectedCreditCustomer =
+                      ref.watch(selectedCreditListProvider);
                   await Utils.showCustomDialogueBox(
                     context: context,
                     title: 'Credit Card Request',

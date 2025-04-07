@@ -1,5 +1,4 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/create_advace_salary_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_pending_advance_salary_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
@@ -311,88 +310,88 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
-  Widget _buildSelectionField({
-    required BuildContext context,
-    required String title,
-    required List<String> items,
-    required String? selectedValue,
-    required bool? selectedFilter,
-    required Function(String) onItemSelected,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        showSelectionBottomSheet(
-          context: context,
-          title: title,
-          items: items,
-          selectedFilter: selectedFilter,
-          selectedValue: selectedValue,
-          onItemSelected: onItemSelected,
-        );
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
-        decoration: BoxDecoration(
-          color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
-              : Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(selectedValue ?? title,
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14),
-                textAlign: TextAlign.left,
-                overflow: TextOverflow.ellipsis),
-            const SizedBox(
-              width: 10,
-            ),
-            selectedFilter!
-                ? GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (title == "Stock") {
-                          selectedStock = null;
-                          ref.read(selectedCreditStockProvider.notifier).state =
-                              '';
-                        } else if (title == 'Month') {
-                          selectedMonth = null;
-                          ref.read(selectedCreditMonthProvider.notifier).state =
-                              '';
-                        } else {
-                          selectedCreditStatus = null;
-                          ref
-                              .read(selectedCreditRequestTypeProvider.notifier)
-                              .state = '';
-                        }
-                      });
-                    },
-                    child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG))
-                : GestureDetector(
-                    onTap: () {
-                      showSelectionBottomSheet(
-                        context: context,
-                        title: title,
-                        items: items,
-                        selectedFilter: selectedFilter,
-                        selectedValue: selectedValue,
-                        onItemSelected: onItemSelected,
-                      );
-                    },
-                    child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG))
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildSelectionField({
+  //   required BuildContext context,
+  //   required String title,
+  //   required List<String> items,
+  //   required String? selectedValue,
+  //   required bool? selectedFilter,
+  //   required Function(String) onItemSelected,
+  // }) {
+  //   return GestureDetector(
+  //     onTap: () {
+  //       showSelectionBottomSheet(
+  //         context: context,
+  //         title: title,
+  //         items: items,
+  //         selectedFilter: selectedFilter,
+  //         selectedValue: selectedValue,
+  //         onItemSelected: onItemSelected,
+  //       );
+  //     },
+  //     child: Container(
+  //       padding: EdgeInsets.symmetric(
+  //           horizontal: Constant.CONTAINER_SIZE_12,
+  //           vertical: Constant.CONTAINER_SIZE_10),
+  //       decoration: BoxDecoration(
+  //         color: selectedValue != null
+  //             ? const Color(0xFFEAF7F1)
+  //             : Constant.WHITE_PRIMARY,
+  //         borderRadius: BorderRadius.circular(8),
+  //         border: Border.all(color: Colors.grey.shade300),
+  //       ),
+  //       child: Row(
+  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //         children: [
+  //           Text(selectedValue ?? title,
+  //               style: AppStyles.customTextStyle(
+  //                   context,
+  //                   Constant.BLACK_PRIMARY,
+  //                   Constant.FONT_WEIGHT_400,
+  //                   Constant.CONTAINER_SIZE_14),
+  //               textAlign: TextAlign.left,
+  //               overflow: TextOverflow.ellipsis),
+  //           const SizedBox(
+  //             width: 10,
+  //           ),
+  //           selectedFilter!
+  //               ? GestureDetector(
+  //                   onTap: () {
+  //                     setState(() {
+  //                       if (title == "Stock") {
+  //                         selectedStock = null;
+  //                         ref.read(selectedCreditStockProvider.notifier).state =
+  //                             '';
+  //                       } else if (title == 'Month') {
+  //                         selectedMonth = null;
+  //                         ref.read(selectedCreditMonthProvider.notifier).state =
+  //                             '';
+  //                       } else {
+  //                         selectedCreditStatus = null;
+  //                         ref
+  //                             .read(selectedCreditRequestTypeProvider.notifier)
+  //                             .state = '';
+  //                       }
+  //                     });
+  //                   },
+  //                   child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG))
+  //               : GestureDetector(
+  //                   onTap: () {
+  //                     showSelectionBottomSheet(
+  //                       context: context,
+  //                       title: title,
+  //                       items: items,
+  //                       selectedFilter: selectedFilter,
+  //                       selectedValue: selectedValue,
+  //                       onItemSelected: onItemSelected,
+  //                     );
+  //                   },
+  //                   child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG))
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   void _showLeaveRequestBottomSheet() {
     showModalBottomSheet(
@@ -492,6 +491,19 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                   (item.customerName?.toLowerCase().contains(searchQuery) ??
                       false);
             }).toList();
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
+            }
             return Padding(
               padding: EdgeInsets.only(top: Constant.SIZE_08),
               child: ListView.builder(
@@ -979,66 +991,50 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               ));
             }
 
-            Map<String, List<AdvanceSalaryListModel>> groupedData = {};
+            // Define the current year
+            int currentYear = DateTime.now().year;
 
-            for (var item in data) {
-              if (item.requestedDate != null &&
-                  item.requestedDate!.isNotEmpty) {
-                try {
-                  // Parse the requestedDate to a DateTime object
-                  DateTime date =
-                      DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
-
-                  // Extract the month and year from the DateTime object
-                  String itemMonth = DateFormat("MMMM").format(date);
-                  int itemYear = date.year;
-
-                  // Get the current year
-                  int currentYear = DateTime.now().year;
-
-                  
-
-                  // Determine if the item should be included based on the selected month
-                  if (selectedMonthTab == "All" ||
-                      (itemMonth == selectedMonthTab &&
-                          itemYear == currentYear)) {
-                    String monthYear = "$itemMonth-$itemYear";
-                    if (!groupedData.containsKey(monthYear)) {
-                      groupedData[monthYear] = [];
-                    }
-                    groupedData[monthYear]!.add(item);
-                  }
-                } catch (e) {
-                  Utils.printLog(
-                      "Date parsing error: ${item.requestedDate} - $e");
+            // Step 1: Filter the data
+            List<AdvanceSalaryListModel> filteredData = data.where((item) {
+              if (item.requestedDate == null || item.requestedDate!.isEmpty) {
+                return false;
+              }
+              try {
+                DateTime date =
+                    DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+                String itemMonth = DateFormat("MMMM").format(date);
+                int itemYear = date.year;
+                if (selectedMonth == "All") {
+                  return true;
                 }
+                // Include items that match the selected month and current year
+                return itemMonth == selectedMonth && itemYear == currentYear;
+              } catch (e) {
+                Utils.printLog(
+                    "Date parsing error: ${item.requestedDate} - $e");
+                return false;
+              }
+            }).toList();
+
+            // Step 2: Group the filtered data by 'Month-Year'
+            Map<String, List<AdvanceSalaryListModel>> groupedData = {};
+            for (var item in filteredData) {
+              try {
+                DateTime date =
+                    DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+                String itemMonth = DateFormat("MMMM").format(date);
+                int itemYear = date.year;
+                String key = "$itemMonth-$itemYear";
+
+                if (!groupedData.containsKey(key)) {
+                  groupedData[key] = [];
+                }
+                groupedData[key]!.add(item);
+              } catch (e) {
+                Utils.printLog(
+                    "Date parsing error: ${item.requestedDate} - $e");
               }
             }
-            // for (var item in data) {
-            //   if (item.requestedDate != null &&
-            //       item.requestedDate!.isNotEmpty) {
-            //     try {
-            //       DateTime date =
-            //           DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
-            //       String monthYear = DateFormat("MMMM-yyyy").format(date);
-
-            //       String formattedMonth =
-            //           "$selectedMonth-${DateTime.now().year}";
-            //       Utils.printLog("Formatted Month $formattedMonth");
-            //       // Filter based on selected month
-            //       if (selectedMonthTab == "All" ||
-            //           formattedMonth == monthYear) {
-            //         if (!groupedData.containsKey(monthYear)) {
-            //           groupedData[monthYear] = [];
-            //         }
-            //         groupedData[monthYear]!.add(item);
-            //       }
-            //     } catch (e) {
-            //       Utils.printLog(
-            //           "Date parsing error: ${item.requestedDate} - $e");
-            //     }
-            //   }
-            // }
 
             var sortedKeys = groupedData.keys.toList()
               ..sort((a, b) {
@@ -1048,13 +1044,15 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               });
 
             return groupedData.isEmpty
-                ? Text(
-                    'No data found',
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
-                      Constant.CONTAINER_SIZE_16,
+                ? Center(
+                    child: Text(
+                      'No data found for this $selectedMonth month',
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   )
                 : ListView(
@@ -1196,24 +1194,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             ),
           ),
         );
-  }
-
-  void viewAdvanceSalary(BuildContext context, shiftList) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Constant.CONTAINER_SIZE_20),
-        ),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      builder: (context) {
-        return ViewAdvanceSalaryBottomSheet(
-          shiftList: shiftList,
-        );
-      },
-    );
   }
 
   final searchQueryProvider = StateProvider<String>((ref) => '');

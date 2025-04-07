@@ -1,17 +1,17 @@
 class NonFuelVehicleListModel {
   String driverFullName;
   String vehicleNumber;
-  String createdBy;
-  String createdByEmailId;
+  String? createdBy;
+  String? createdByEmailId;
   int? customerId;
   List<Product> products;
 
   NonFuelVehicleListModel({
     required this.driverFullName,
     required this.vehicleNumber,
-    required this.createdBy,
-    required this.createdByEmailId,
-    required this.customerId,
+    this.createdBy,
+    this.createdByEmailId,
+    this.customerId,
     required this.products,
   });
 
@@ -46,6 +46,17 @@ class NonFuelVehicleListModel {
         "customerId": customerId,
         "products": products.map((p) => p.toJson()).toList(),
       };
+
+  // Map<String, dynamic> toNonFuleSaleCreateJson() => {
+  //       // "driverFullName": driverFullName,
+  //       // "vehicleNumber": vehicleNumber,
+  //       // "createdBy": createdBy,
+  //       // "createdByEmailId": createdByEmailId,
+  //       // "customerId": customerId,
+  //       "products": products.map((p) => p.toJson()).toList(),
+  //     };
+
+  // [{"driverFullName":"","vehicleNumber":"","createdBy":null,"createdByEmailId":null,"customerId":null,"products":[{"productCategory":"Lubricant","productName":"2T","price":3000.0,"productType":"Servo","uomQuantity":10.0}]}];
 }
 
 // ✅ Also add fromJson to Product class
@@ -55,7 +66,8 @@ class Product {
   String productName;
   String productType;
   double? uomQuantity;
-  String amount;
+  String? paymentType;
+  double price;
 
   Product({
     this.creditId,
@@ -63,7 +75,8 @@ class Product {
     required this.productName,
     required this.productType,
     required this.uomQuantity,
-    required this.amount,
+    this.paymentType,
+    required this.price,
   });
 
   // ✅ Add this fromJson constructor
@@ -71,8 +84,9 @@ class Product {
     return Product(
       productCategory: json['productCategory'] ?? '',
       productName: json['productName'] ?? '',
-      amount: json['amount'] ?? '',
+      price: json['price'] ?? 0.0,
       productType: json['productType'] ?? '',
+      paymentType: json['paymentType'] ?? '',
       uomQuantity: (json['uomQuantity'] as num?)?.toDouble() ?? 0.0,
     );
   }
@@ -80,16 +94,21 @@ class Product {
   Map<String, dynamic> toJson() => {
         "productCategory": productCategory,
         "productName": productName,
-        "amount": amount,
+        "price": price,
         "productType": productType,
         "uomQuantity": uomQuantity,
       };
+
+
+
+
+
 
   Map<String, dynamic> updateToJson() => {
         "creditId": creditId,
         "productCategory": productCategory,
         "productName": productName,
-        "amount": amount,
+        "price": price,
         "productType": productType,
         "uomQuantity": uomQuantity,
       };

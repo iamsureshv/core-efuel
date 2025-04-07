@@ -94,7 +94,7 @@ class FuelCreditVehicleListModel {
   String requestedLiters;
   bool fullTank;
   int? creditId;
-  String? amount;
+  double? price;
 
   FuelCreditVehicleListModel({
     required this.id,
@@ -108,7 +108,7 @@ class FuelCreditVehicleListModel {
     required this.requestedLiters,
     required this.fullTank,
     required this.creditId,
-    this.amount,
+    this.price,
   });
 
   // Factory method to create a Vehicle from a Map
@@ -125,9 +125,7 @@ class FuelCreditVehicleListModel {
       customerId: map["customerId"] ?? "",
       requestedLiters: map["requestedLiters"] ?? "",
       fullTank: map["fullTank"] ?? false,
-      amount: map["amount"] ?? 0.0,
-
-      // amount: map["amount"] != null ? (map["amount"] as num).toDouble() : null,
+      price: map["price"] ?? 0.0,
     );
   }
 
@@ -145,7 +143,7 @@ class FuelCreditVehicleListModel {
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
-      "amount": amount,
+      "price": price,
     };
   }
 
@@ -162,7 +160,7 @@ class FuelCreditVehicleListModel {
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
-      "amount": amount,
+      "price": price,
     };
   }
 
@@ -179,7 +177,7 @@ class FuelCreditVehicleListModel {
     String? requestedLiters,
     bool? fullTank,
     int? creditId,
-    String? amount,
+    double? price,
   }) {
     return FuelCreditVehicleListModel(
       id: id ?? this.id,
@@ -193,12 +191,12 @@ class FuelCreditVehicleListModel {
       requestedLiters: requestedLiters ?? this.requestedLiters,
       fullTank: fullTank ?? this.fullTank,
       creditId: creditId ?? this.creditId,
-      amount: amount ?? this.amount,
+      price: price ?? this.price,
     );
   }
 
   @override
   String toString() {
-    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType, createdBy: $createdBy, createdByEmailId: $createdByEmailId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, amount: $amount)';
+    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType, createdBy: $createdBy, createdByEmailId: $createdByEmailId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price)';
   }
 }

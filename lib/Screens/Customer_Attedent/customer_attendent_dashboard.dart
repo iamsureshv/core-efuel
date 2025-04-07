@@ -351,6 +351,7 @@ class _CustomerAttendentDashboardScreenState
         ref.invalidate(selectedsearchData);
         ref.invalidate(selectedPendingCreditProvider);
         ref.invalidate(selectedCreditCustomerProvider);
+        ref.invalidate(getApproved_request_list_Provider);
 
         NavUtil.navigateToPushScreen(context, screen);
         // }

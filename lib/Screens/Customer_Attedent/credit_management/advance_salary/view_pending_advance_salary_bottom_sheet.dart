@@ -41,15 +41,6 @@ class ViewPendingAdvanceSalaryBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    // var params = jsonEncode({
-    //   // 'id': widget.id.toString(),
-    //   // 'startDate': widget.startDate.toString(),
-    //   // 'endDate': widget.endDate.toString(),
-    //   // 'status': widget.status,
-    // });
-    // Utils.printLog("Params : $params");
-    // final shiftListAsync = ref.watch(viewLeaveAndPendingListProvider(params));
-
     return Stack(
       children: [
         Container(
@@ -60,229 +51,292 @@ class ViewPendingAdvanceSalaryBottomSheetState
             child: Stack(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 50,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: Colors.grey,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text("October",
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    const Color(0xFF000000),
-                                    FontWeight.w600,
-                                    20)),
-                          ),
-                          // if (widget.data["status"]! == "Pending")
-                          if (widget.data.status == "Pending")
-                            GestureDetector(
-                              onTap: () async {
-                                await showCustomDialogueBox(context, () async {
-                                  final networkConnected = await ref
-                                      .read(networkProvider.notifier)
-                                      .isNetworkAvailable();
-
-                                  if (!networkConnected) {
-                                    Utils.printLog(
-                                        StringsUtil.NO_CONNECTION_TEXT);
-                                    return;
-                                  } else {
-                                    try {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                      final params = {
-                                        'userId': widget.data.id,
-                                      };
-                                      Utils.printLog("Json Params rdc $params");
-
-                                      final responseData = await ref.read(
-                                          deleteAdvanceSalaryProvider(params)
-                                              .future);
-
-                                      if (responseData != null) {
-                                        String? message =
-                                            responseData.message?.isNotEmpty ==
-                                                    true
-                                                ? responseData.message
-                                                : responseData.error;
-
-                                        Utils.printLog(
-                                            "Final Message: $message");
-
-                                        if (message != null &&
-                                            message.isNotEmpty) {
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                            Utils.showToasts(message, context,
-                                                ToastGravity.CENTER);
-                                          });
-                                        }
-
-                                        ref.invalidate(getAdvanceSalaryListProvider);
-
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        }
-
-                                        // ignore: use_build_context_synchronously
-                                        NavUtil.onBackPressed(context);
-
-                                        // if (responseData != null) {
-                                        //   Utils.showToasts(message, context,
-                                        //       ToastGravity.CENTER);
-                                        //   // });
-                                        //   // Utils.showToast(
-                                        //   //     responseData.message!);
-                                        //   ref.invalidate(getShiftLitProvider);
-
-                                        //   // ignore: use_build_context_synchronously
-                                        //   NavUtil.onBackPressed(context);
-                                      } else {
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                      }
-                                    } catch (e) {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                      Utils.printLog(
-                                          'Error in Deletion button onPressed: $e');
-                                    }
-                                  }
-                                });
-                              },
-                              child: SvgPicture.asset(
-                                  ImageAndSvgUtils.TRASH_BIN_SVG,
-                                  color: Constant.RED_PRIMARY),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      // Half-Day Radio Buttons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text("Date of Request",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  const Color(0xFF666666),
-                                  FontWeight.w400,
-                                  14)),
-                          Text(widget.data.requestedDate ?? "",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  const Color(0xFF000000),
-                                  FontWeight.w500,
-                                  16)),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-
-                      const Divider(
-                        color: Color(0xFFC6C6C6),
-                        thickness: 0.5,
-                      ),
-                      const SizedBox(height: 5),
-                      // const SizedBox(height: 20),
-                      // Half-Day Radio Buttons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text("Requested Amount",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  const Color(0xFF666666),
-                                  FontWeight.w400,
-                                  14)),
-                          Text(widget.data.requestedAmount.toString(),
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  const Color(0xFF000000),
-                                  FontWeight.w500,
-                                  16)),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-
-                      const Divider(
-                        color: Color(0xFFC6C6C6),
-                        thickness: 0.5,
-                      ),
-                      const SizedBox(height: 5),
-
-                      Text("Purpose",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      const SizedBox(height: 10),
-
-                      Text(widget.data.purpose ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
-
-                      const SizedBox(height: 20),
-                      if (widget.data.status == "Pending")
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              ref
-                                  .read(selectedAdvanceSalaryProvider.notifier)
-                                  .state = widget.data;
-                              NavUtil.onBackPressed(context);
-                              showModalBottomSheet(
-                                context: context,
-                                backgroundColor: Colors.transparent,
-                                isScrollControlled: true,
-                                useSafeArea: true,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(
-                                        Constant.CONTAINER_SIZE_20),
+                    padding: const EdgeInsets.all(20),
+                    child: (widget.data.remarks == null ||
+                            widget.data.remarks!.isEmpty)
+                        ? Container(
+                            width: double.infinity,
+                            height: 280,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Center(
+                                  child: Container(
+                                    width: 50,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
                                 ),
-                                builder: (BuildContext context) {
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                        bottom: MediaQuery.of(context)
-                                            .viewInsets
-                                            .bottom),
-                                    child: CreateAdvanceSalaryBottomSheet(
-                                        isEdit: true,
-                                        selectedAdvanceSalaryData: widget.data),
-                                  );
-                                },
-                              );
-                            },
-                            style: AppStyles.outlineButtonStyle(),
-                            icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-                            label: Text(
-                              'Edit',
-                              style: AppStyles.customTextStyle(context,
-                                  const Color(0xFF268F5D), FontWeight.w500, 16),
+                                const SizedBox(height: 20),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text("October",
+                                          style: AppStyles.customTextStyle(
+                                              context,
+                                              const Color(0xFF000000),
+                                              FontWeight.w600,
+                                              20)),
+                                    ),
+                                    // if (widget.data["status"]! == "Pending")
+                                    if (widget.data.status == "Pending")
+                                      GestureDetector(
+                                        onTap: () async {
+                                          await showCustomDialogueBox(context,
+                                              () async {
+                                            final networkConnected = await ref
+                                                .read(networkProvider.notifier)
+                                                .isNetworkAvailable();
+
+                                            if (!networkConnected) {
+                                              Utils.printLog(StringsUtil
+                                                  .NO_CONNECTION_TEXT);
+                                              return;
+                                            } else {
+                                              try {
+                                                setState(() {
+                                                  _isLoading = true;
+                                                });
+                                                final params = {
+                                                  'userId': widget.data.id,
+                                                };
+                                                Utils.printLog(
+                                                    "Json Params rdc $params");
+
+                                                final responseData = await ref.read(
+                                                    deleteAdvanceSalaryProvider(
+                                                            params)
+                                                        .future);
+
+                                                if (responseData != null) {
+                                                  String? message = responseData
+                                                              .message
+                                                              ?.isNotEmpty ==
+                                                          true
+                                                      ? responseData.message
+                                                      : responseData.error;
+
+                                                  Utils.printLog(
+                                                      "Final Message: $message");
+
+                                                  if (message != null &&
+                                                      message.isNotEmpty) {
+                                                    WidgetsBinding.instance
+                                                        .addPostFrameCallback(
+                                                            (_) {
+                                                      Utils.showToasts(
+                                                          message,
+                                                          context,
+                                                          ToastGravity.CENTER);
+                                                    });
+                                                  }
+
+                                                  ref.invalidate(
+                                                      getAdvanceSalaryListProvider);
+
+                                                  if (mounted) {
+                                                    setState(() {
+                                                      _isLoading = false;
+                                                    });
+                                                  }
+
+                                                  // ignore: use_build_context_synchronously
+                                                  NavUtil.onBackPressed(
+                                                      context);
+
+                                                  // if (responseData != null) {
+                                                  //   Utils.showToasts(message, context,
+                                                  //       ToastGravity.CENTER);
+                                                  //   // });
+                                                  //   // Utils.showToast(
+                                                  //   //     responseData.message!);
+                                                  //   ref.invalidate(getShiftLitProvider);
+
+                                                  //   // ignore: use_build_context_synchronously
+                                                  //   NavUtil.onBackPressed(context);
+                                                } else {
+                                                  setState(() {
+                                                    _isLoading = false;
+                                                  });
+                                                }
+                                              } catch (e) {
+                                                setState(() {
+                                                  _isLoading = false;
+                                                });
+                                                Utils.printLog(
+                                                    'Error in Deletion button onPressed: $e');
+                                              }
+                                            }
+                                          });
+                                        },
+                                        child: SvgPicture.asset(
+                                            ImageAndSvgUtils.TRASH_BIN_SVG,
+                                            color: Constant.RED_PRIMARY),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
+                                // Half-Day Radio Buttons
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Date of Request",
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF666666),
+                                            FontWeight.w400,
+                                            14)),
+                                    Text(widget.data.requestedDate ?? "",
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF000000),
+                                            FontWeight.w500,
+                                            16)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+
+                                const Divider(
+                                  color: Color(0xFFC6C6C6),
+                                  thickness: 0.5,
+                                ),
+                                const SizedBox(height: 5),
+                                // const SizedBox(height: 20),
+                                // Half-Day Radio Buttons
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Requested Amount",
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF666666),
+                                            FontWeight.w400,
+                                            14)),
+                                    Text(widget.data.requestedAmount.toString(),
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF000000),
+                                            FontWeight.w500,
+                                            16)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+
+                                const Divider(
+                                  color: Color(0xFFC6C6C6),
+                                  thickness: 0.5,
+                                ),
+                                const SizedBox(height: 5),
+
+                                Text("Purpose",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF666666),
+                                        FontWeight.w400,
+                                        14)),
+                                const SizedBox(height: 10),
+
+                                Text(widget.data.purpose ?? "",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF000000),
+                                        FontWeight.w500,
+                                        16)),
+
+                                const SizedBox(height: 20),
+                                if (widget.data.status == "Pending")
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: OutlinedButton.icon(
+                                      onPressed: () {
+                                        ref
+                                            .read(selectedAdvanceSalaryProvider
+                                                .notifier)
+                                            .state = widget.data;
+                                        NavUtil.onBackPressed(context);
+                                        showModalBottomSheet(
+                                          context: context,
+                                          backgroundColor: Colors.transparent,
+                                          isScrollControlled: true,
+                                          useSafeArea: true,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.vertical(
+                                              top: Radius.circular(
+                                                  Constant.CONTAINER_SIZE_20),
+                                            ),
+                                          ),
+                                          builder: (BuildContext context) {
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                  bottom: MediaQuery.of(context)
+                                                      .viewInsets
+                                                      .bottom),
+                                              child:
+                                                  CreateAdvanceSalaryBottomSheet(
+                                                      isEdit: true,
+                                                      selectedAdvanceSalaryData:
+                                                          widget.data),
+                                            );
+                                          },
+                                        );
+                                      },
+                                      style: AppStyles.outlineButtonStyle(),
+                                      icon: SvgPicture.asset(
+                                          ImageAndSvgUtils.EDIT_SVG),
+                                      label: Text(
+                                        'Edit',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF268F5D),
+                                            FontWeight.w500,
+                                            16),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                          )
+                        : Container(
+                            width: double.infinity,
+                            height: 100,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Center(
+                                  child: Container(
+                                    width: 50,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                Text("Remarks",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF666666),
+                                        FontWeight.w400,
+                                        14)),
+                                const SizedBox(height: 10),
+                                Text(widget.data.remarks ?? "",
+                                    // "Lorem ipsum dolor sit amet consectetur. Quisque feugiat dignissim ultrices quis pharetra. Libero elementum diam sed faucibus nam nisl. Velit amet ipsum morbi eu. Vitae dictumst sed ornare pharetra mi nulla neque. Rhoncus diam tortor sed euismod at dignissim tortor.",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF000000),
+                                        FontWeight.w500,
+                                        16)),
+                              ],
+                            ),
+                          )),
                 if (_isLoading)
                   SizedBox(height: 350, child: Center(child: ColorLoader3())),
                 Positioned(
@@ -324,7 +378,7 @@ class ViewPendingAdvanceSalaryBottomSheetState
 
 Future<void> showCustomDialogueBox(
   BuildContext context,
-  VoidCallback onConfirm, // Accept callback function
+  VoidCallback onConfirm,
 ) async {
   showDialog(
     context: context,

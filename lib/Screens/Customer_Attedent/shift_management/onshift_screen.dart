@@ -45,7 +45,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   }
 
   loadStatus() async {
-    final jsonString = await rootBundle.loadString('assets/shift_status.json');
+    final jsonString = await rootBundle.loadString('assets/stub_data/shift_status.json');
     Utils.printLog("Status List $jsonString");
     final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
     final jsonList = List<String>.from(jsonData["shift_status"]);

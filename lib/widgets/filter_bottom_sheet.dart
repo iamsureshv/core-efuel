@@ -69,15 +69,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               children: [
                 _buildFilterCategories(context, ref),
                 const VerticalDivider(width: 1, color: Colors.black26),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                    return FadeTransition(opacity: animation, child: child);
-                  },
-                  child: _buildFilterOptions(
-                      context, ref, selectedCategory, selectedFilters),
-                ),
+                _buildFilterOptions(
+                    context, ref, selectedCategory, selectedFilters),
               ],
             ),
           ),
@@ -215,7 +208,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
           ],
           // Month selection
           Expanded(

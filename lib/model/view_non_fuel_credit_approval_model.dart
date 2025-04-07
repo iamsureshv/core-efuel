@@ -1,73 +1,3 @@
-// class ViewNonFuelCreditPendingApprovalModel {
-//   String? customerName;
-//   String? createdBy;
-//   String? createdDate;
-//   List<ProductDetails>? productDetails;
-
-//   ViewNonFuelCreditPendingApprovalModel(
-//       {this.customerName,
-//       this.createdBy,
-//       this.createdDate,
-//       this.productDetails});
-
-//   ViewNonFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
-//     customerName = json['customer_name'] ?? "";
-//     createdBy = json['created_by'] ?? "";
-//     createdDate = json['created_date'] ?? "";
-//     if (json['productDetails'] != null) {
-//       productDetails = <ProductDetails>[];
-//       json['productDetails'].forEach((v) {
-//         productDetails!.add(new ProductDetails.fromJson(v));
-//       });
-//     }
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['customer_name'] = this.customerName;
-//     data['created_by'] = this.createdBy;
-//     data['created_date'] = this.createdDate;
-//     if (this.productDetails != null) {
-//       data['productDetails'] =
-//           this.productDetails!.map((v) => v.toJson()).toList();
-//     }
-//     return data;
-//   }
-// }
-
-// class ProductDetails {
-//   String? productCategory;
-//   String? productType;
-//   String? productName;
-//   int? creditId;
-//   double? requestedQuantity;
-
-//   ProductDetails(
-//       {this.productCategory,
-//       this.productType,
-//       this.productName,
-//       this.creditId,
-//       this.requestedQuantity});
-
-//   ProductDetails.fromJson(Map<String, dynamic> json) {
-//     productCategory = json['product_category'] ?? "";
-//     productType = json['product_type'] ?? "";
-//     productName = json['product_name'] ?? "";
-//     creditId = json['credit_id'];
-//     requestedQuantity = json['requested_quantity'] ?? 0.0;
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['product_category'] = this.productCategory;
-//     data['product_type'] = this.productType;
-//     data['product_name'] = this.productName;
-//     data['credit_id'] = this.creditId;
-//     data['requested_quantity'] = this.requestedQuantity;
-//     return data;
-//   }
-// }
-
 class ViewNonFuelCreditPendingApprovalModel {
   String? customerName;
   int? customerId;
@@ -93,7 +23,7 @@ class ViewNonFuelCreditPendingApprovalModel {
       this.productDetails});
 
   ViewNonFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
-    customerName = json['customer_name'] ?? "";
+    customerName = json['customerName'] ?? "";
     customerId = json['customerId'] ?? 0;
     createdBy = json['createdBy'] ?? '';
     approvedBy = json['approvedBy'] ?? "";
@@ -101,7 +31,6 @@ class ViewNonFuelCreditPendingApprovalModel {
     driverName = json['driverName'] ?? "";
     driverPhoto = json['driverPhoto'] ?? "";
     receiptPhoto = json['receiptPhoto'] ?? "";
-
     vehicleNumber = json['vehicleNumber'] ?? "";
     if (json['productDetails'] != null) {
       productDetails = <ProductDetails>[];
@@ -119,10 +48,6 @@ class ViewNonFuelCreditPendingApprovalModel {
     data['approvedBy'] = this.approvedBy;
     data['createdDate'] = this.createdDate;
     data['driverName'] = this.driverName;
-    // data['driverName'] = this.driverName;
-
-    // data['driverName'] = this.driverName;
-
     data['vehicleNumber'] = this.vehicleNumber;
     if (this.productDetails != null) {
       data['productDetails'] =

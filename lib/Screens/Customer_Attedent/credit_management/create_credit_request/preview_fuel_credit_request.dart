@@ -115,8 +115,8 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                     ? _buildRow("Liters", "Full Tank")
                                     : _buildRow(
                                         "Liters", vehicle.requestedLiters),
-                                if (vehicle.amount != null)
-                                  _buildRow("Amount", vehicle.amount),
+                                if (vehicle.price != null)
+                                  _buildRow("Amount", vehicle.price),
                               ],
                               onExpansionChanged: (isExpanded) {
                                 setState(() {

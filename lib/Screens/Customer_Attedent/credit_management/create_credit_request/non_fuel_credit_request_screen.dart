@@ -42,7 +42,7 @@ class _NonFuelCreditRequestScreenState
         productName: "",
         productType: "",
         uomQuantity: null,
-        amount: "0.0"));
+        price: 0.0));
   }
 
   void addProduct() {
@@ -53,7 +53,7 @@ class _NonFuelCreditRequestScreenState
         productName: "",
         productType: "",
         uomQuantity: null,
-        amount: "0.0",
+        price: 0.0,
       ));
     });
   }
@@ -75,33 +75,6 @@ class _NonFuelCreditRequestScreenState
     }
   }
 
-  // void getEditableVehicleList() {
-  //   final editableVehicle = ref.watch(selectedPendingNonFuelCreditProvider);
-  //   Utils.printLog("Vehicle List: $editableVehicle");
-
-  //   if (editableVehicle != null) {
-  //     setState(() {
-  //       productList = editableVehicle.first.productDetails?.map((item) {
-
-  //           // final vehicle = editableVehicle.first;
-
-  //   // Set the text of the controllers to the existing values
-  //   driverController.text = item.d ?? "";
-  //   vehicleController.text = vehicle.vehicleNumber ?? "";
-  //             return Product(
-  //               creditId: item.creditId.toString(),
-  //               productCategory: item.productCategory ?? "",
-  //               productName: item.productName ?? "",
-  //               productType: item.productType ?? "",
-  //               uomQuantity: null,
-  //               amount: item.amount.toString() ?? "0.0",
-  //             );
-  //           }).toList() ??
-  //           [];
-  //     });
-  //   }
-  // }
-
   void getEditableVehicleList() {
     final editableVehicle = ref.watch(selectedPendingNonFuelCreditProvider);
     Utils.printLog("Vehicle List: $editableVehicle");
@@ -109,7 +82,6 @@ class _NonFuelCreditRequestScreenState
     if (editableVehicle != null && editableVehicle.isNotEmpty) {
       final vehicle = editableVehicle.first;
 
-      // Set the text of the controllers to the existing values
       driverController.text = vehicle.driverName ?? "";
       vehicleController.text = vehicle.vehicleNumber ?? "";
 
@@ -121,7 +93,7 @@ class _NonFuelCreditRequestScreenState
                 productName: item.productName ?? "",
                 productType: item.productType ?? "",
                 uomQuantity: item.requestedQuantity,
-                amount: item.amount.toString(),
+                price: item.amount ?? 0.0,
               );
             }).toList() ??
             [];
@@ -131,7 +103,7 @@ class _NonFuelCreditRequestScreenState
 
   double calculateTotalAmount() {
     return productList.fold(0.0, (sum, product) {
-      return sum + (double.tryParse(product.amount) ?? 0.0);
+      return sum + product.price ?? 0.0;
     });
   }
 
@@ -181,6 +153,8 @@ class _NonFuelCreditRequestScreenState
           isEdit: widget.isEdit,
           vehicleDetails: requestData,
           lubricants: requestData.products,
+          total:
+              double.tryParse(calculateTotalAmount().toStringAsFixed(2)) ?? 0.0,
         ),
       ),
     );
@@ -535,13 +509,19 @@ class _ProductFormState extends ConsumerState<ProductForm> {
             firstCredit.productDetails!.isNotEmpty) {
           final creditId = firstCredit.productDetails!.first.creditId;
 
-          widget.onUpdate(Product(
+          widget.onUpdate(
+            Product(
               creditId: creditId.toString(),
               productCategory: productCategory ?? "",
               productName: productName ?? "",
               productType: productType ?? "",
               uomQuantity: double.tryParse(uomController.text) ?? 0.0,
-              amount: calculateAmount().toStringAsFixed(2)));
+              price: double.parse(
+                calculateAmount().toStringAsFixed(2),
+              ),
+            ),
+          );
+          // amount: calculateAmount().toStringAsFixed(2)));
         }
       }
     } else {
@@ -552,7 +532,10 @@ class _ProductFormState extends ConsumerState<ProductForm> {
           productName: productName ?? "",
           productType: productType ?? "",
           uomQuantity: double.tryParse(uomController.text) ?? 0.0,
-          amount: calculateAmount().toStringAsFixed(2),
+          price: double.parse(
+            calculateAmount().toStringAsFixed(2),
+          ),
+          // price: calculateAmount().toStringAsFixed(2),
         ),
       );
     }
@@ -563,6 +546,8 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     uomController.dispose();
     super.dispose();
   }
+
+ String screenName = "Non-fuel";
 
   @override
   Widget build(BuildContext context) {
@@ -589,10 +574,11 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                             selecedType: "product_category",
                             onSelected: (val) {
                               setState(() => productCategory = val);
-                              ref
-                                  .read(dropdownProvider.notifier)
-                                  .updateDropdowns(val);
-
+                              if (screenName == "Non-fuel") {
+                                ref
+                                    .read(dropdownProvider.notifier)
+                                    .updateDropdowns(val);
+                              }
                               updateProduct();
                             },
                           ),

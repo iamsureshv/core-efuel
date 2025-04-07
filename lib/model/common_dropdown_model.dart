@@ -5,6 +5,8 @@ class DropdownData {
   final List<String> productType;
   final List<String> productName;
   final List<String> productCategory;
+  final List<String> paymentType;
+  final List<String> brand;
 
   DropdownData({
     required this.fillType,
@@ -13,6 +15,8 @@ class DropdownData {
     required this.productType,
     required this.productName,
     required this.productCategory,
+    required this.paymentType,
+    required this.brand,
   });
 
   factory DropdownData.fromJson(Map<String, dynamic> json) {
@@ -38,6 +42,12 @@ class DropdownData {
           .split(',')
           .map((e) => e.trim())
           .toList(),
+      paymentType: json['paymentType']
+          .toString()
+          .split(',')
+          .map((e) => e.trim())
+          .toList(),
+      brand: json['brand'].toString().split(',').map((e) => e.trim()).toList(),
     );
   }
 

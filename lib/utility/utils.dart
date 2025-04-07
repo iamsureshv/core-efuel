@@ -402,11 +402,6 @@ class Utils {
     );
   }
 
-
-
-
-  
-
   /**
    * Static method to build a buildBottomDrawer widget
    * bottom sheet will return
@@ -696,10 +691,11 @@ class Utils {
     }
   }
 
-  static Future<T> loadJsonDataobject<T>(
+  static Future<T> loadJsonDataobject<T>(String fileName, String key,
       T Function(Map<String, dynamic>) fromJson) async {
     try {
-      final jsonString = await rootBundle.loadString('assets/vault.json');
+      final jsonString =
+          await rootBundle.loadString('assets/stub_data/$fileName');
       final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
       return fromJson(jsonData);
     } catch (e) {
@@ -1258,6 +1254,10 @@ class Utils {
         return dropdownData.productType;
       case 'product_name':
         return dropdownData.productName;
+      case 'paymentType':
+        return dropdownData.paymentType;
+      case 'brand':
+        return dropdownData.brand;
       //TODO More Dropdown types will come
       default:
         return [];

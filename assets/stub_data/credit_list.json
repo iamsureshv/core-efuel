@@ -1,0 +1,115 @@
+{
+    "credit_list": [
+        {
+            "companyName": "Microsoft",
+            "createdBy": "Gagan",
+            "createdDate": "03-04-2025 11:00",
+            "creditReqType": "Fuel",
+            "customerName": "Biswajitha",
+            "customerId": 4,
+            "status": "Approved",
+            "creditIds": [
+                14
+            ]
+        },
+        {
+            "companyName": "Gagana Enterprises",
+            "createdBy": "Sangeeta",
+            "createdDate": "02-04-2025 15:45",
+            "creditReqType": "Non Fuel",
+            "customerName": "Akash",
+            "customerId": 12,
+            "status": "Completed",
+            "creditIds": [
+                13
+            ]
+        },
+        {
+            "companyName": "Schider Electronic",
+            "createdBy": "Archana",
+            "createdDate": "02-04-2025 15:41",
+            "creditReqType": "Non Fuel",
+            "customerName": "Satish",
+            "customerId": 2,
+            "status": "Completed",
+            "creditIds": [
+                12
+            ]
+        },
+        {
+            "companyName": "Capgemin",
+            "createdBy": "Sangeeta",
+            "createdDate": "02-04-2025 15:35",
+            "creditReqType": "Non Fuel",
+            "customerName": "Suresh",
+            "customerId": 1,
+            "status": "Completed",
+            "creditIds": [
+                11
+            ]
+        },
+        {
+            "companyName": "Capgemin",
+            "createdBy": "Sangeeta",
+            "createdDate": "02-04-2025 14:44",
+            "creditReqType": "Fuel",
+            "customerName": "Suresh",
+            "customerId": 1,
+            "status": "Pending",
+            "creditIds": [
+                10
+            ]
+        },
+        {
+            "companyName": "Microsoft",
+            "createdBy": "Gagan",
+            "createdDate": "02-04-2025 14:44",
+            "creditReqType": "Non Fuel",
+            "customerName": "Biswajitha",
+            "customerId": 4,
+            "status": "Completed",
+            "creditIds": [
+                9,
+                8,
+                7
+            ]
+        },
+        {
+            "companyName": "Schider Electronic",
+            "createdBy": "Archana",
+            "createdDate": "02-04-2025 14:41",
+            "creditReqType": "Fuel",
+            "customerName": "Satish",
+            "customerId": 2,
+            "status": "Pending",
+            "creditIds": [
+                6,
+                5
+            ]
+        },
+        {
+            "companyName": "Gagana Enterprises",
+            "createdBy": "Sangeeta",
+            "createdDate": "02-04-2025 14:35",
+            "creditReqType": "Fuel",
+            "customerName": "Akash",
+            "customerId": 12,
+            "status": "Pending",
+            "creditIds": [
+                2
+            ]
+        },
+        {
+            "companyName": "Abhi Enterprises",
+            "createdBy": "Sangeeta",
+            "createdDate": "02-04-2025 14:35",
+            "creditReqType": "Fuel",
+            "customerName": "Abhishek",
+            "customerId": 14,
+            "status": "Completed",
+            "creditIds": [
+                1
+            ]
+        }
+    ]
+}

@@ -109,6 +109,17 @@ class FuelApprovedRequestFuelDetailsState
                                         Constant.CONTAINER_SIZE_24),
                                   ),
                                 ),
+                                // Align(
+                                //   alignment: Alignment.centerLeft,
+                                //   child: Text(
+                                //     data.first.createdBy ?? "",
+                                //     style: AppStyles.customTextStyle(
+                                //         context,
+                                //         Constant.BLACK_PRIMARY,
+                                //         Constant.FONT_WEIGHT_600,
+                                //         Constant.CONTAINER_SIZE_24),
+                                //   ),
+                                // ),
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
@@ -198,26 +209,24 @@ class FuelApprovedRequestFuelDetailsState
                                         ),
                                         children: [
                                           buildRowsKeyValue(
-                                              "Fuel Type :", request.fuelType),
+                                              "Fuel Type ", request.fuelType),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
                                           buildRowsKeyValue(
-                                              "Fill Type :", request.fillType),
+                                              "Fill Type ", request.fillType),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
                                           buildRowsKeyValue(
-                                              "Request Litres : ",
+                                              "Request Litres ",
                                               request.requestedLitres
                                                   .toString()),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
-                                          buildRowsKeyValue(
-                                              "Amount : ",
-                                              request.requestedLitres
-                                                  .toString()),
+                                          buildRowsKeyValue("Amount ",
+                                              request.price.toString()),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
@@ -244,9 +253,7 @@ class FuelApprovedRequestFuelDetailsState
                                                 FilteringTextInputFormatter
                                                     .deny(StringsUtil
                                                         .EMOJI_DENY_REGEX)
-                                                        
                                               ],
-
                                               style: AppStyles.customTextStyle(
                                                 context,
                                                 Constant.BLACK_PRIMARY,

@@ -125,6 +125,20 @@ class ApprovedRequestDetailsState
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Utils.showCustomDialogueBox(
+                  context: context,
+                  title: StringsUtil.UNDO_HEADER,
+                  message: StringsUtil.UNDO_MESSAGE,
+                  onConfirm: () {
+                    NavUtil.onBackPressed(context);
+                  });
+            },
+            icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+          ),
+        ],
       ),
       body: Container(
         width: double.infinity,

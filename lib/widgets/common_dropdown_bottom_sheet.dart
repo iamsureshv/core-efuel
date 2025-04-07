@@ -6,6 +6,7 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/custom_radio_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,8 +51,11 @@ class _CommonDropdownBottomSheetState
   Widget build(BuildContext context) {
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
     final dropdownData = ref.watch(dropdownProvider);
+    Utils.printLog("$dropdownData");
     List<String> dropdownItems =
         Utils.getDropdownItems(widget.selectedType, dropdownData);
+    Utils.printLog("$dropdownItems");
+
     final filteredData = dropdownItems
         .where((item) => item.toLowerCase().contains(searchQuery))
         .toList();
@@ -143,7 +147,7 @@ class _CommonDropdownBottomSheetState
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                      color: Color(0xFF007A4D), // Green Border when focused
+                      color: Color(0xFF007A4D),
                       width: 1.5,
                     ),
                   ),
@@ -152,47 +156,11 @@ class _CommonDropdownBottomSheetState
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
                       color: Color(0xFF666666),
-                      width: 0.2, // Reduced width
+                      width: 0.2,
                     ),
                   ),
                 ),
               ),
-            // TextField(
-            //   controller: _searchWord,
-            //   inputFormatters: [
-            //     FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            //   ],
-            //   keyboardType: TextInputType.visiblePassword,
-            //   onChanged: (value) {
-            //     ref.watch(searchQueryProvider.notifier).state = value;
-            //   },
-            //   decoration: InputDecoration(
-            //     prefixIcon: IconButton(
-            //       icon: SvgPicture.asset(ImageAndSvgUtils.SEARCH_SVG,
-            //           color: Color(0xFF666666)),
-            //       onPressed: () {},
-            //     ),
-            //     suffixIcon: _searchWord.text.isNotEmpty
-            //         ? IconButton(
-            //             icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG,
-            //                 color: const Color(0xFF666666)),
-            //             onPressed: () {
-            //               _searchWord.clear();
-            //               ref.invalidate(searchQueryProvider);
-            //             },
-            //           )
-            //         : const SizedBox(),
-            //     hintText: "Search by Name",
-            //     filled: true,
-            //     fillColor: Constant.WHITE_PRIMARY,
-            //     border: OutlineInputBorder(
-            //       borderRadius: BorderRadius.circular(10),
-            //       borderSide:
-            //           const BorderSide(color: Color(0xFF666666), width: 0.3),
-            //     ),
-            //   ),
-            // ),
-
             if (widget.title == "Product Name*")
               SizedBox(height: Constant.SIZE_08),
             Expanded(
@@ -212,26 +180,138 @@ class _CommonDropdownBottomSheetState
                       itemCount: filteredData.length,
                       itemBuilder: (context, index) {
                         final item = filteredData[index];
-                        return RadioListTile<String>(
-                          title: Text(
-                            item,
-                            style: AppStyles.customTextStyle(
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              tempSelectedValue = item;
+                            });
+                          },
+                          child: ListTile(
+                            title: Text(
+                              item,
+                              style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
                                 FontWeight.w400,
-                                Constant.CONTAINER_SIZE_16),
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                            leading: CustomRadioButton(
+                              value: item,
+                              groupValue: tempSelectedValue!,
+                              onChanged: (value) {
+                                setState(() {
+                                  tempSelectedValue = value!;
+                                });
+                              },
+                              borderWidth: 1.5,
+                              size: 24.0,
+                              selectedColor: Constant.GREEN_PRIMARY,
+                              unselectedColor: Constant.BLACK_PRIMARY,
+                            ),
+                            dense: true,
                           ),
-                          activeColor: Constant.GREEN_PRIMARY,
-                          value: item,
-                          groupValue: tempSelectedValue,
-                          onChanged: (value) {
-                            setState(() {
-                              tempSelectedValue = value;
-                            });
-                          },
                         );
                       },
                     ),
+
+              // : ListView.builder(
+              //     itemCount: filteredData.length,
+              //     itemBuilder: (context, index) {
+              //       final item = filteredData[index];
+              //       return ListTile(
+              //         title: Text(
+              //           item,
+              //           style: AppStyles.customTextStyle(
+              //             context,
+              //             Constant.BLACK_PRIMARY,
+              //             FontWeight.w400,
+              //             Constant.CONTAINER_SIZE_16,
+              //           ),
+              //         ),
+              //         leading: CustomRadioButton(
+              //           value: item,
+              //           groupValue: tempSelectedValue!,
+              //           onChanged: (value) {
+              //             setState(() {
+              //               tempSelectedValue = value!;
+              //             });
+              //           },
+              //           borderWidth: 1.5,
+              //           size: 24.0,
+              //           selectedColor: Constant.GREEN_PRIMARY,
+              //           unselectedColor: Constant.BLACK_PRIMARY,
+              //         ),
+              //         dense: true,
+              //       );
+              //     },
+              //   ),
+
+              // : ListView.builder(
+              //     itemCount: filteredData.length,
+              //     itemBuilder: (context, index) {
+              //       final item = filteredData[index];
+              //       return ListTile(
+              //         title: Text(
+              //           item,
+              //           style: AppStyles.customTextStyle(
+              //             context,
+              //             Constant.BLACK_PRIMARY,
+              //             FontWeight.w400,
+              //             Constant.CONTAINER_SIZE_16,
+              //           ),
+              //         ),
+              //         leading: Transform.scale(
+              //           scale: 1.3,
+              //           child: Radio<String>(
+              //             value: item,
+              //             groupValue: tempSelectedValue,
+              //             onChanged: (value) {
+              //               setState(() {
+              //                 tempSelectedValue = value;
+              //               });
+              //             },
+              //             fillColor:
+              //                 MaterialStateProperty.resolveWith<Color>(
+              //               (Set<MaterialState> states) {
+              //                 if (states.contains(MaterialState.selected)) {
+              //                   return Constant.GREEN_PRIMARY;
+              //                 }
+              //                 return Constant.BLACK_PRIMARY;
+              //               },
+              //             ),
+              //           ),
+              //         ),
+              //         dense: true,
+              //       );
+              //     },
+              //   ),
+
+              // : ListView.builder(
+              //     itemCount: filteredData.length,
+              //     itemBuilder: (context, index) {
+              //       final item = filteredData[index];
+              //       return RadioListTile<String>(
+              //         title: Text(
+              //           item,
+              //           style: AppStyles.customTextStyle(
+              //               context,
+              //               Constant.BLACK_PRIMARY,
+              //               FontWeight.w400,
+              //               Constant.CONTAINER_SIZE_16),
+              //         ),
+              //         dense: true,
+              //         activeColor: Constant.GREEN_PRIMARY,
+              //         value: item,
+              //         groupValue: tempSelectedValue,
+              //         onChanged: (value) {
+              //           setState(() {
+              //             tempSelectedValue = value;
+              //           });
+              //         },
+              //       );
+              //     },
+              //   ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_12),
             SizedBox(

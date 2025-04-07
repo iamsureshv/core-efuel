@@ -10,15 +10,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 class NonFuelSaleList extends ConsumerStatefulWidget {
+  const NonFuelSaleList({super.key});
+
   NonFuelSaleListState createState() => NonFuelSaleListState();
 }
 
 class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
-  String selectedMonth = "All"; 
+  String selectedMonth = "All";
 
   final List<String> months = [
-    "January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
   ];
 
   final Map<String, List<Map<String, String>>> nonFuelSalesData = {
@@ -40,7 +52,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
     // Filter sales data based on selected month
     Map<String, List<Map<String, String>>> filteredData = {};
     if (selectedMonth == "All") {
-      filteredData = nonFuelSalesData; 
+      filteredData = nonFuelSalesData;
     } else {
       if (nonFuelSalesData.containsKey(selectedMonth)) {
         filteredData[selectedMonth] = nonFuelSalesData[selectedMonth]!;
@@ -48,7 +60,6 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
     }
 
     return Scaffold(
-      // appBar: CustomAppBar(title: Text("Non-fuel Sale")),
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () {
@@ -56,14 +67,13 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title:"Non-fuel Sale",
+        title: "Non-fuel Sale",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Column(
           children: [
-            //  Month Selection Tabs
             Row(
               children: [
                 Expanded(
@@ -75,18 +85,22 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                       itemCount: months.length + 1,
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        bool isAllSelected = index == 0 && selectedMonth == "All";
-                        bool isSelected = index > 0 && selectedMonth == months[index - 1];
+                        bool isAllSelected =
+                            index == 0 && selectedMonth == "All";
+                        bool isSelected =
+                            index > 0 && selectedMonth == months[index - 1];
 
                         return GestureDetector(
                           onTap: () {
                             setState(() {
-                              selectedMonth = index == 0 ? "All" : months[index - 1];
+                              selectedMonth =
+                                  index == 0 ? "All" : months[index - 1];
                             });
                           },
                           child: Container(
                             height: Constant.CONTAINER_SIZE_40,
-                            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                            margin: const EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 10),
                             decoration: BoxDecoration(
                               border: Border(
                                 bottom: BorderSide(
@@ -118,82 +132,98 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                 ),
               ],
             ),
-
-            // 🔹 Sales List with Month Headers
             Expanded(
-              child: ListView.builder(
-                itemCount: filteredData.keys.length,
-                itemBuilder: (context, monthIndex) {
-                  String month = filteredData.keys.elementAt(monthIndex);
-                  List<Map<String, String>> salesList = filteredData[month]!;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // ✅ **Month-Year Header**
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        color: Constant.GREEN_SECONDARY,
-                        child: Text(
-                          "$month",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_18,
-                          ),
-                        ),
-                      ),
-
-                      // ✅ **Sales List**
-                      ...salesList.map((sale) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(vertical: 4.0, horizontal: Constant.SIZE_08),
-                          child: GestureDetector(
-                            onTap: () {
-                                NavUtil.navigateToPushScreen(context,SalesDetailsScreen() );
-                            },
-                            child: Card(
-                              color: Constant.WHITE_PRIMARY,
-                              child: ListTile(
-                                title: Text(
-                                  sale['date']!,
+              child: (filteredData.isEmpty)
+                  ? const Center(
+                      child: Text("No Data Found"),
+                    )
+                  : ListView.builder(
+                      itemCount: filteredData.keys.length,
+                      padding: EdgeInsets.only(
+                          top: Constant.SIZE_08, left: 5, right: 5),
+                      itemBuilder: (context, monthIndex) {
+                        String month = filteredData.keys.elementAt(monthIndex);
+                        List<Map<String, String>> salesList =
+                            filteredData[month]!;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              decoration:
+                                  AppStyles.listCardHeaderContainerDecoration(
+                                      context),
+                              margin: EdgeInsets.symmetric(
+                                  vertical: Constant.SIZE_05, horizontal: 8),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: Constant.CONTAINER_SIZE_10,
+                                    horizontal: Constant.CONTAINER_SIZE_20),
+                                child: Text(
+                                  "$month",
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_16,
+                                    Constant.FONT_WEIGHT_600,
+                                    Constant.CONTAINER_SIZE_18,
                                   ),
                                 ),
-                                trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
                               ),
                             ),
-                          ),
+
+                            // ✅ **Sales List**
+                            ...salesList.map((sale) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 4.0,
+                                    horizontal: Constant.SIZE_08),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    NavUtil.navigateToPushScreen(
+                                        context, SalesDetailsScreen());
+                                  },
+                                  child: Container(
+                                    decoration:
+                                        AppStyles.listCardContainerDecoration(
+                                            context),
+                                    // color: Constant.WHITE_PRIMARY,
+                                    child: ListTile(
+                                      title: Text(
+                                        sale['date']!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_16,
+                                        ),
+                                      ),
+                                      trailing: SvgPicture.asset(
+                                          ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ],
                         );
-                      }).toList(),
-                    ],
-                  );
-                },
-              ),
+                      },
+                    ),
             ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-                ),
-                foregroundColor: Constant.WHITE_PRIMARY,
-                onPressed: (){
-NavUtil.navigateToPushScreen(context, NonFuelSaleScreen());
-                },
-                child: const Icon(Icons.add,
-                    size: 24, weight: 26, opticalSize: 29),
-              ),
+        backgroundColor: Constant.GREEN_PRIMARY,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+        ),
+        foregroundColor: Constant.WHITE_PRIMARY,
+        onPressed: () {
+          NavUtil.navigateToPushScreen(
+              context, NonFuelSaleScreen(isEdit: false));
+        },
+        child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
+      ),
     );
-    
   }
 }

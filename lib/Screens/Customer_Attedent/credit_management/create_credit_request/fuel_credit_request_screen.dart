@@ -54,7 +54,7 @@ class _FuelCreditRequestScreenState
         customerId: "",
         requestedLiters: "",
         fullTank: false,
-        amount: null,
+        price: null,
       ));
     }
   }
@@ -79,7 +79,7 @@ class _FuelCreditRequestScreenState
                 customerId: selectedCreditCustomer?.customerId.toString() ?? "",
                 requestedLiters: item.requestedLitres?.toString() ?? "",
                 fullTank: false,
-                amount: null,
+                price: null,
               );
             }).toList() ??
             [];
@@ -101,7 +101,7 @@ class _FuelCreditRequestScreenState
         customerId: "",
         requestedLiters: "",
         fullTank: false,
-        amount: null,
+        price: null,
       ));
     });
   }
@@ -343,18 +343,22 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       Utils.printLog("I Am In Edit");
       widget.onUpdate(
         FuelCreditVehicleListModel(
-            id: widget.vehicleData.creditId.toString(),
-            driverFullName: driverController.text,
-            vehicleNumber: vehicleController.text.toUpperCase(),
-            creditId: widget.vehicleData.creditId,
-            fuelType: fuelType,
-            fillType: fillType,
-            createdBy: selectedCreditCustomer?.createdBy ?? "",
-            createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
-            customerId: selectedCreditCustomer?.customerId.toString() ?? "",
-            requestedLiters: litresController.text,
-            fullTank: fullTank,
-            amount: calculateAmount().toStringAsFixed(2)),
+          id: widget.vehicleData.creditId.toString(),
+          driverFullName: driverController.text,
+          vehicleNumber: vehicleController.text.toUpperCase(),
+          creditId: widget.vehicleData.creditId,
+          fuelType: fuelType,
+          fillType: fillType,
+          createdBy: selectedCreditCustomer?.createdBy ?? "",
+          createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
+          customerId: selectedCreditCustomer?.customerId.toString() ?? "",
+          requestedLiters: litresController.text,
+          fullTank: fullTank,
+          price: double.parse(
+            calculateAmount().toStringAsFixed(2),
+          ),
+        ),
+        // price: calculateAmount()),
       );
     } else {
       final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
@@ -362,18 +366,21 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
 
       widget.onUpdate(
         FuelCreditVehicleListModel(
-            id: widget.vehicleData.id,
-            driverFullName: driverController.text,
-            vehicleNumber: vehicleController.text.toUpperCase(),
-            fuelType: fuelType,
-            fillType: fillType,
-            creditId: widget.vehicleData.creditId,
-            createdBy: selectedCreditCustomer?.createdBy ?? "",
-            createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
-            customerId: selectedCreditCustomer?.id.toString() ?? "",
-            requestedLiters: litresController.text,
-            fullTank: fullTank,
-            amount: calculateAmount().toStringAsFixed(2)),
+          id: widget.vehicleData.id,
+          driverFullName: driverController.text,
+          vehicleNumber: vehicleController.text.toUpperCase(),
+          fuelType: fuelType,
+          fillType: fillType,
+          creditId: widget.vehicleData.creditId,
+          createdBy: selectedCreditCustomer?.createdBy ?? "",
+          createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
+          customerId: selectedCreditCustomer?.id.toString() ?? "",
+          requestedLiters: litresController.text,
+          fullTank: fullTank,
+          price: double.parse(
+            calculateAmount().toStringAsFixed(2),
+          ),
+        ),
       );
     }
   }
@@ -441,38 +448,18 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
             Row(
               children: [
                 Expanded(
-                  child: buildTextField(
+                  child: buildDropdownField(
                     context,
-                    "Driver Full Name*",
-                    "Enter Text",
-                    driverController,
-                    validationState.driverFullNameError,
-                    onChanged: (value) => ref
-                        .read(fuelAndNonFuelProvider.notifier)
-                        .setDriverName(widget.vehicleData.id, value),
+                    label: "Fill Type*",
+                    selectedValue: fillType ?? "",
+                    selecedType: "fill_type",
+                    onSelected: (val) {
+                      setState(() => fillType = val);
+                      updateVehicleData();
+                    },
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: buildTextField(
-                    context,
-                    "Vehicle Number*",
-                    "Enter Number",
-                    vehicleController,
-                    validationState.vehicleNumberError,
-                    onChanged: (value) => ref
-                        .read(fuelAndNonFuelProvider.notifier)
-                        .setVehicleNumber(
-                          widget.vehicleData.id,
-                          value.toUpperCase(),
-                        ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
                 Expanded(
                   child: buildDropdownField(
                     context,
@@ -485,84 +472,120 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     },
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: buildDropdownField(
-                    context,
-                    label: "Fill Type*",
-                    selectedValue: fillType ?? "",
-                    selecedType: "fill_type",
-                    onSelected: (val) {
-                      setState(() => fillType = val);
-                      updateVehicleData();
-                    },
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 10),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: buildTextField(
                     context,
-                    "Litres *",
-                    "Enter Number",
-                    litresController,
-                    validationState.litersError,
+                    "Driver Full Name*",
+                    "Enter Text",
+                    driverController,
+                    validationState.driverFullNameError,
                     onChanged: (value) => ref
                         .read(fuelAndNonFuelProvider.notifier)
-                        .setLiters(widget.vehicleData.id, value),
-                    enabled: !fullTank,
+                        .setDriverName(widget.vehicleData.id, value),
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Checkbox(
-                          value: fullTank,
-                          activeColor: Constant.BLACK_PRIMARY,
-                          visualDensity: VisualDensity.comfortable,
-                          onChanged: litresController.text.isNotEmpty
-                              ? null
-                              : (value) {
-                                  setState(() {
-                                    fullTank = value ?? false;
-                                    if (fullTank) {
-                                      litresController.clear();
-                                    
-                                      ref
-                                          .read(fuelAndNonFuelProvider.notifier)
-                                          .setLiters(widget.vehicleData.id, "h",
-                                              fullTank: true);
-                                     
-                                    }
-                                    updateVehicleData();
-                                  });
-                                },
+                (fillType != "Jar")
+                    ? Expanded(
+                        child: buildTextField(
+                          context,
+                          "Vehicle Number*",
+                          "Enter Number",
+                          vehicleController,
+                          validationState.vehicleNumberError,
+                          onChanged: (value) => ref
+                              .read(fuelAndNonFuelProvider.notifier)
+                              .setVehicleNumber(
+                                widget.vehicleData.id,
+                                value.toUpperCase(),
+                              ),
                         ),
-                        Text(
-                          "Full Tank",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w400,
-                            Constant.CONTAINER_SIZE_14,
-                          ),
+                      )
+                    : Expanded(
+                        child: buildTextField(
+                          context,
+                          "Litres *",
+                          "Enter Number",
+                          litresController,
+                          validationState.litersError,
+                          onChanged: (value) => ref
+                              .read(fuelAndNonFuelProvider.notifier)
+                              .setLiters(widget.vehicleData.id, value),
+                          enabled: !fullTank,
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               ],
             ),
+            const SizedBox(height: 10),
+            if (fillType != "Jar")
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: buildTextField(
+                      context,
+                      "Litres *",
+                      "Enter Number",
+                      litresController,
+                      validationState.litersError,
+                      onChanged: (value) => ref
+                          .read(fuelAndNonFuelProvider.notifier)
+                          .setLiters(widget.vehicleData.id, value),
+                      enabled: !fullTank,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Checkbox(
+                            value: fullTank,
+                            activeColor: Constant.BLACK_PRIMARY,
+                            visualDensity: VisualDensity.comfortable,
+                            onChanged: litresController.text.isNotEmpty
+                                ? null
+                                : (value) {
+                                    setState(() {
+                                      fullTank = value ?? false;
+                                      if (fullTank) {
+                                        litresController.clear();
+
+                                        ref
+                                            .read(
+                                                fuelAndNonFuelProvider.notifier)
+                                            .setLiters(
+                                                widget.vehicleData.id, "h",
+                                                fullTank: true);
+                                      }
+                                      updateVehicleData();
+                                    });
+                                  },
+                          ),
+                          Text(
+                            "Full Tank",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             const SizedBox(height: 10),
             if (!fullTank)
               Column(

@@ -1,255 +1,665 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/preview_nonfuel_sale_screen.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
+import 'package:efuelsoft/model/non_fuel_sale_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'dart:convert'; // For JSON encoding
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:uuid/uuid.dart';
 
-class NonFuelSaleScreen extends StatefulWidget {
+class NonFuelSaleScreen extends ConsumerStatefulWidget {
+  const NonFuelSaleScreen({super.key, required this.isEdit});
+  final bool isEdit;
   @override
   _NonFuelSaleScreenState createState() => _NonFuelSaleScreenState();
 }
 
-class _NonFuelSaleScreenState extends State<NonFuelSaleScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
+  final TextEditingController driverController = TextEditingController();
+  final TextEditingController vehicleController = TextEditingController();
+  List<NonFuleSaleModel> productList = [];
+  final Uuid uuid = const Uuid();
 
-  List<SaleItem> saleItems = [SaleItem()]; // Initially one card
+  @override
+  void initState() {
+    super.initState();
 
-  List<String> categories = ["Lubricants", "Car Accessories", "Beverages"];
-  List<String> brands = ["Shell", "BP", "Total", "Castrol"];
-  List<String> productTypes = ["Engine Oil", "Coolant", "Windshield Washer"];
-  List<String> paymentTypes = ["Cash", "Card", "Mobile Payment"];
+    productList.add(NonFuleSaleModel(
+      id: uuid.v4(),
+      productCategory: "",
+      brand: "",
+      productType: "",
+      uomQty: null,
+      paymentType: "",
+      total: 0.0,
+    ));
+  }
+
+  void addProduct() {
+    setState(() {
+      productList.add(NonFuleSaleModel(
+        id: uuid.v4(),
+        productCategory: "",
+        brand: "",
+        productType: "",
+        uomQty: null,
+        paymentType: "",
+        total: 0.0,
+      ));
+    });
+  }
+
+  void removeProduct(int index) {
+    if (productList.length > 1) {
+      setState(() {
+        productList.removeAt(index);
+      });
+    }
+  }
+
+  double calculateTotalAmount() {
+    return productList.fold(0.0, (sum, product) {
+      return sum + product.total! ?? 0.0;
+    });
+  }
+
+  bool _isLoading = false;
+
+  Future<void> submitData() async {
+    final List<Map<String, dynamic>> jsonData = productList
+        .map((product) => product.toCreateNonFuelSaleJson())
+        .toList();
+
+    await Utils.showCustomDialogueBox(
+      context: context,
+      title: 'Confirm Submission?',
+      message:
+          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+      onConfirm: () async {
+        final networkConnected =
+            await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+        if (!networkConnected) {
+          Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+          return;
+        } else {
+          try {
+            setState(() {
+              _isLoading = true;
+            });
+
+            final params = {
+              'jsonData': jsonData,
+              'url': NetworkUrl.createNonFuelSaleUrl,
+            };
+
+            Utils.printLog("Json Params $params");
+            final SuccessErrorMessageModel responseData;
+            if (widget.isEdit) {
+              responseData = await ref
+                  .read(updateCreditCustomerRequestProvider(params).future);
+            } else {
+              responseData = await ref
+                  .read(creditNonFuelCustomerRequestProvider(params).future);
+            }
+
+            if (responseData != null) {
+              String? message = responseData.message?.isNotEmpty == true
+                  ? responseData.message
+                  : responseData.error;
+
+              Utils.printLog("Final Message: $message");
+
+              if (message != null && message.isNotEmpty) {
+                Utils.showToasts(
+                    message,
+                    // ignore: use_build_context_synchronously
+                    context,
+                    ToastGravity.CENTER);
+                setState(() {
+                  _isLoading = false;
+                });
+                ref.invalidate(getCreditListProvider);
+                ref.invalidate(getNonFuelCreditDetailsProvider);
+
+                NavUtil.navigateToWithReplacement(
+                    // ignore: use_build_context_synchronously
+                    context,
+                    NonFuelSaleList());
+              }
+
+              if (mounted) {
+                setState(() {
+                  _isLoading = false;
+                });
+              }
+            }
+          } catch (e) {
+            setState(() {
+              _isLoading = false;
+            });
+            Utils.printLog('Error in Deletion button onPressed: $e');
+          }
+        }
+      },
+    );
+  }
+
+  String calculateAmount = "";
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text("Sell Non-Fuel Sale"),
-      //   leading: IconButton(
-      //     icon: Icon(Icons.arrow_back),
-      //     onPressed: () => Navigator.pop(context),
-      //   ),
-      //   backgroundColor: Constant.WHITE_SECONDARY,
-      //   actions: [
-      //     IconButton(
-      //       icon: SvgPicture.asset("assets/add_icon.svg"),
-      //       onPressed: () => setState(() => saleItems.add(SaleItem())), // Add new sale card
-      //     )
-      //   ],
-      // ),
-      appBar: CustomAppBar(title: Text("Sell Non-Fuel Sale"),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppBar(
+        surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
+        title: Text(
+          "Sell Non-fuel Sale",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () async {
+            await Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () {
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    NavUtil.onBackPressed(context);
+                  });
+                });
+          },
+        ),
         actions: [
-          IconButton(
-            icon: SvgPicture.asset("assets/add_icon.svg"),
-            onPressed: () => setState(() => saleItems.add(SaleItem())), // Add new sale card
-          )
-        ],),
+          if (!widget.isEdit)
+            IconButton(
+              icon: Icon(Icons.add,
+                  color: Constant.GREEN_PRIMARY,
+                  size: Constant.CONTAINER_SIZE_30),
+              onPressed: addProduct,
+            ),
+        ],
+      ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              children: saleItems
-                  .asMap()
-                  .entries
-                  .map((entry) => buildSaleCard(entry.key, entry.value))
-                  .toList(),
+          padding: const EdgeInsets.all(16),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product List
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: productList.length,
+                      padding: const EdgeInsets.only(bottom: 40),
+                      itemBuilder: (context, index) {
+                        return ProductForm(
+                          product: productList[index],
+                          // isEdit: isEdit,
+                          onRemove:
+                              index == 0 ? null : () => removeProduct(index),
+                          onUpdate: (updatedProduct) {
+                            setState(() {
+                              productList[index] = updatedProduct;
+                            });
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              if (_isLoading)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: SizedBox(child: Center(child: ColorLoader3())),
+                ),
+            ],
+          ),
+        ),
+      ),
+      // Floating Action Button
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+
+      floatingActionButton: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_15,
+              vertical: Constant.CONTAINER_SIZE_10),
+          child: ElevatedButton(
+            onPressed: submitData,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              foregroundColor: Constant.WHITE_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              ),
+              padding: EdgeInsets.symmetric(
+                vertical: Constant.CONTAINER_SIZE_15,
+              ),
+            ),
+            child: Text(
+              'Continue',
+              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: buildSubmitButton(),
-      ),
+    );
+  }
+}
+
+// Product Form Widget
+class ProductForm extends ConsumerStatefulWidget {
+  final NonFuleSaleModel product;
+  // final bool isEdit;
+
+  final VoidCallback? onRemove;
+  final Function(NonFuleSaleModel) onUpdate;
+
+  const ProductForm({
+    Key? key,
+    required this.product,
+    // required this.isEdit,
+    required this.onRemove,
+    required this.onUpdate,
+  }) : super(key: key);
+
+  @override
+  _ProductFormState createState() => _ProductFormState();
+}
+
+class _ProductFormState extends ConsumerState<ProductForm> {
+  late TextEditingController uomController;
+  String? productCategory;
+  String? brand;
+  String? productType;
+  String? paymentType;
+  final Uuid uuid = const Uuid();
+
+  @override
+  void initState() {
+    super.initState();
+    uomController =
+        TextEditingController(text: widget.product.uomQty?.toString() ?? "");
+    productCategory = widget.product.productCategory;
+    brand = widget.product.brand;
+    productType = widget.product.productType;
+    paymentType = widget.product.paymentType;
+    uomController.addListener(() {
+      updateProduct();
+    });
+  }
+
+  void updateProduct() {
+    widget.onUpdate(
+      NonFuleSaleModel(
+          id: uuid.v4(),
+          productCategory: productCategory ?? "",
+          brand: brand ?? "",
+          productType: productType ?? "",
+          paymentType: paymentType,
+          uomQty: double.tryParse(uomController.text) ?? 0.0,
+          total: 200),
     );
   }
 
-  /// Widget for each Sale Item Card
-  Widget buildSaleCard(int index, SaleItem saleItem) {
-    return Card(
-      margin: EdgeInsets.only(bottom: 10),
-      color: Colors.white,
+  @override
+  void dispose() {
+    uomController.dispose();
+    super.dispose();
+  }
+
+  String screenName = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: AppStyles.listCardContainerDecoration(context),
+      margin: const EdgeInsets.symmetric(vertical: 5),
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 15),
+            padding: const EdgeInsets.all(16),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: Constant.CONTAINER_SIZE_20,),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: buildDropdown("Product Category*", categories, saleItem.selectedCategory,
-                          (value) => setState(() => saleItem.selectedCategory = value)),
+                    if (widget.onRemove != null) const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: buildDropdownField(
+                            context,
+                            label: "Product Category*",
+                            selectedValue: productCategory ?? "",
+                            selecedType: "product_category",
+                            onSelected: (val) {
+                              setState(() => productCategory = val);
+                              updateProduct();
+
+                              if (screenName == "Non-fuel") {
+                                ref
+                                    .read(dropdownProvider.notifier)
+                                    .updateDropdowns(val);
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: buildDropdownField(
+                            context,
+                            label: "Brand*",
+                            selectedValue: brand ?? "",
+                            selecedType: "brand",
+                            onSelected: (val) {
+                              setState(() => brand = val);
+                              updateProduct();
+                            },
+                            isDisabled: productCategory == null ||
+                                productCategory!.isEmpty,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: buildDropdown("Brand*", brands, saleItem.selectedBrand,
-                          (value) => setState(() => saleItem.selectedBrand = value)),
+                    const SizedBox(height: 5),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: buildDropdownField(
+                            context,
+                            label: "Product Type*",
+                            selectedValue: productType ?? "",
+                            selecedType: "product_type",
+                            onSelected: (val) {
+                              setState(() => productType = val);
+                              updateProduct();
+                            },
+                            isDisabled: productCategory == null ||
+                                productCategory!.isEmpty,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: buildTextField(
+                              controller: uomController,
+                              label: "UOM/Qty*",
+                              hintText: "Enter Number"),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: buildDropdownField(
+                            context,
+                            label: "Payment Type*",
+                            selectedValue: paymentType ?? "",
+                            selecedType: "paymentType",
+                            onSelected: (val) {
+                              setState(() => paymentType = val);
+                              updateProduct();
+                            },
+                            isDisabled: productCategory == null ||
+                                productCategory!.isEmpty,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Amount*",
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 8),
+                                alignment: Alignment.topLeft,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Colors.grey),
+                                  color: Colors.grey[200],
+                                ),
+                                child: Text(
+                                  "",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    FontWeight.w400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildDropdown("Product Type*", productTypes, saleItem.selectedProductType,
-                          (value) => setState(() => saleItem.selectedProductType = value)),
-                    ),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: buildTextField("UOM / Qty*", saleItem.uomController),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildDropdown("Payment Type*", paymentTypes, saleItem.selectedPaymentType,
-                          (value) => setState(() => saleItem.selectedPaymentType = value)),
-                    ),
-                    SizedBox(width: 4),
-                    Expanded(child: buildTotalField()),
-                  ],
-                ),
-                SizedBox(height: 10),
               ],
             ),
           ),
-          // Delete Button placed inside the Stack
           Positioned(
-            top: 5,
-            right: 5,
-            child: index > 0
-                ? IconButton(
-                    icon:SvgPicture.asset(ImageAndSvgUtils.CANCEL_ICON),
-                    onPressed: () => setState(() => saleItems.removeAt(index)),
+            child: widget.onRemove != null
+                ? Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.close, color: Colors.grey),
+                      onPressed: widget.onRemove,
+                    ),
                   )
                 : Container(),
-          ),
+          )
         ],
       ),
     );
   }
 
-  /// Dropdown Widget
-  Widget buildDropdown(String label, List<String> items, String? selectedValue,
-      Function(String?) onChanged) {
+  Widget buildDropdownField(BuildContext context,
+      {required String label,
+      required String selectedValue,
+      required String selecedType,
+      required Function(String) onSelected,
+      bool isDisabled = false}) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Align( alignment: Alignment.centerLeft, child: Text(label)),
-        SizedBox(height: Constant.SIZE_05),
-        DropdownButtonFormField<String>(
-          value: selectedValue,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          hint: Text("Please Select"),
-          items: items.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-          onChanged: onChanged,
-          validator: (value) => value == null ? "Please select $label" : null,
-        ),
-      ],
-    );
-  }
-
-  /// Text Field for UOM / Quantity
-  Widget buildTextField(String label, TextEditingController controller) {
-    return Column(
-      children: [
-        Align( alignment: Alignment.centerLeft,  child: Text(label)),
-        SizedBox(height: Constant.SIZE_05),
-        TextFormField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          validator: (value) => value!.isEmpty ? "Enter a valid number" : null,
-        ),
-      ],
-    );
-  }
-
-  /// Read-only Total Field
-  Widget buildTotalField() {
-    return Column(
-      children: [
-        Align( alignment: Alignment.centerLeft,  child: Text("Total*")),
-        SizedBox(height: Constant.SIZE_05),
-        TextFormField(
-          readOnly: true,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-            hintText: "Automatically Calculated",
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
           ),
         ),
-      ],
-    );
-  }
-
-  /// Submit Button
-  Widget buildSubmitButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.symmetric(vertical: 14),
-          backgroundColor: Constant.GREEN_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        onPressed: () {
-          if (_formKey.currentState!.validate()) {
-            // Convert SaleItems data to JSON
-            List<Map<String, dynamic>> saleItemsJson = saleItems.map((item) => item.toJson()).toList();
-            
-            // Navigate to next screen and send the JSON data
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NextScreen(saleItemsJson: saleItemsJson),
+        const SizedBox(height: 5),
+        GestureDetector(
+          onTap: isDisabled
+              ? () {
+                  Utils.showToasts("Please select Product Category first.",
+                      context, ToastGravity.CENTER);
+                }
+              : () {
+                  ref.invalidate(searchQueryProvider);
+                  showModalBottomSheet(
+                    backgroundColor: Constant.WHITE_PRIMARY,
+                    context: context,
+                    isScrollControlled: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                    builder: (context) => CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      onSelected: onSelected,
+                    ),
+                  );
+                },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDisabled ? Colors.grey : const Color(0xFF666666),
+                width: 0.3,
               ),
-            );
-          }
-        },
-        child: Text(
-          "Submit",
-          style: TextStyle(fontSize: 18, color: Colors.white),
+              color: isDisabled ? Colors.grey[200] : Colors.white,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedValue.isEmpty ? "Please Select" : selectedValue,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down,
+                    color: isDisabled ? Colors.grey : Colors.black),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
-}
 
-class SaleItem {
-  String? selectedCategory;
-  String? selectedBrand;
-  String? selectedProductType;
-  String? selectedPaymentType;
-  TextEditingController uomController = TextEditingController();
+  Widget buildTextField(
+      {required String label,
+      required String hintText,
+      required TextEditingController controller}) {
+    bool isNumericField = label == "UOM/Qty*";
 
-  // Convert SaleItem to JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'selectedCategory': selectedCategory,
-      'selectedBrand': selectedBrand,
-      'selectedProductType': selectedProductType,
-      'selectedPaymentType': selectedPaymentType,
-      'uom': uomController.text,
-    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 45,
+          child: TextField(
+            controller: controller,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            textCapitalization: TextCapitalization.characters,
+
+            inputFormatters: isNumericField
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : [
+                    FilteringTextInputFormatter.deny(
+                        StringsUtil.EMOJI_DENY_REGEX)
+                  ],
+            keyboardType: isNumericField
+                ? TextInputType.number // Number keyboard for numeric input
+                : TextInputType.text, // Default keyboard for other inputs
+            decoration: InputDecoration(
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+              hintText: hintText,
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3,
+                ),
+              ),
+
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D),
+                  width: 1.5,
+                ),
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2,
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -121,8 +121,8 @@ final getCreditListProvider =
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
-    return Utils.loadJsonData<GetCreditListModel>('credit_customer_list.json',
-        'credit_customer_list', (json) => GetCreditListModel.fromJson(json));
+    return Utils.loadJsonData<GetCreditListModel>('credit_list.json',
+        'credit_list', (json) => GetCreditListModel.fromJson(json));
   } else if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
@@ -851,9 +851,6 @@ final creditNonFuelCustomerRequestProvider =
     try {
       var loginService = ref.read(loginApiProvider);
       var body = (params['jsonData'] as List<Map<String, dynamic>>);
-      // var body = (params['jsonData'] as List<NonFuelVehicleListModel>)
-      //     .map((e) => e.toJson())
-      //     .toList();
 
       String partUrl = params['url'] ?? '';
 
@@ -1479,6 +1476,9 @@ final selectedPendingCreditProvider =
     StateProvider<List<ViewFuelCreditPendingApprovalModel>?>((ref) => null);
 
 final selectedPendingNonFuelCreditProvider =
+    StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
+
+final selectedNonFuelSaleProvider =
     StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
 
 final selectedCreditCustomerProvider =
