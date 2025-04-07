@@ -82,6 +82,18 @@ class Utils {
     print(message);
   }
 
+    /**
+   * it will return current platform devices
+   * */
+  static bool get isiOSDevice {
+    if (Platform.isIOS) {
+      return true;
+    } else if (Platform.isAndroid) {
+      return false;
+    }
+    return false;
+  }
+
   /**
    * it will display the toast
    * */
