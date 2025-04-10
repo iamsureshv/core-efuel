@@ -56,32 +56,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         
     }
 
-//    public List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, String soldDate) {
-//        try {
-//            if (userId == null && soldDate == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            List<NonFuelSale> sales = nonFuelSaleRepository.getByUserIdAndSoldDate(userId, soldDate);
-//
-//            Map<String, List<NonFuelSaleItemResponse>> groupedMap = sales.stream()
-//                    .collect(Collectors.groupingBy(
-//                            NonFuelSale::getProductCategory,
-//                            Collectors.mapping(sale -> new NonFuelSaleItemResponse(
-//                                    sale.getProductType(),
-//                                    sale.getUomQty(),
-//                                    sale.getPaymentType(),
-//                                    sale.getTotal()
-//                            ), Collectors.toList())
-//                    ));
-//
-//            return groupedMap.entrySet().stream()
-//                    .map(entry -> new CategoryWiseNonFuelSaleResponse(entry.getKey(), entry.getValue()))
-//                    .collect(Collectors.toList());
-//        } catch (Exception e) {
-//            log.error("error on getting non-fuel sale list: {}", e.getMessage());
-//            throw e;
-//        }
-
 
     public List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, String soldDate) {
         try {
