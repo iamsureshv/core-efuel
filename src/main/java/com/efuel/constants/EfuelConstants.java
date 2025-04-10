@@ -37,6 +37,9 @@ public class EfuelConstants {
 	public static final String DRIVER_NAME_REQUIRED ="Driver name required" ;
 	public static final String VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR ="vehicle number not allowed for jar" ;
 	public static final String RECIPIENT_NAME ="recipientName";
+	public static final String NON_FUEL_SALE_CREATED_SUCCESSFULLY = "Non-fuel sale created successfully";
+	public static final String NEED_ALL_DETAILS = "Please provide all the required details";
+	public static final Object ALL_DATE = "all_date_with_month";
 
 	public static String RECIPIENT_NAME_REQUIRED =" recipient name required" ;
 	public static String VEHICLE_NUMBER_REQUIRED ="Vehicle number required" ;
