@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
+import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -17,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -47,7 +49,7 @@ class ApprovedRequestFuelDetailsState
     extends ConsumerState<ApprovedRequestFuelDetails> {
   Map<String, Map<String, dynamic>> vehicleData = {};
   bool formValid = false;
-  TextEditingController _remark = TextEditingController();
+  final TextEditingController _remark = TextEditingController();
   Map<String, TextEditingController> givenLitersControllers = {};
   Map<String, TextEditingController> driverFullNameControllers = {};
   Map<String, TextEditingController> fuelTypeControllers = {};
@@ -71,8 +73,8 @@ class ApprovedRequestFuelDetailsState
           'requestedLitres': '',
           'approvedLitres': '',
           'givenLitres': '',
-          'driverImage': null, // Change from "" to null
-          'receiptImage': null, // Change from "" to null
+          'driverImage': null,
+          'receiptImage': null,
         };
       }
 
@@ -86,12 +88,13 @@ class ApprovedRequestFuelDetailsState
         vehicleData[vehicleNumber]!['receiptImage'] = imageFile;
       }
 
-      setState(() {}); // 🔹 Trigger UI Update
+      setState(() {});
     }
   }
 
   Widget _buildTextField(
     BuildContext context,
+    request,
     TextEditingController controller,
     String label, {
     bool isReadOnly = false,
@@ -129,6 +132,12 @@ class ApprovedRequestFuelDetailsState
               FontWeight.w400,
               Constant.CONTAINER_SIZE_14,
             ),
+            onSubmitted: (value) {
+              setState(() {
+                isGivenLitersSubmitted[request.creditId.toString()] =
+                    value.trim().isNotEmpty;
+              });
+            },
             readOnly: isReadOnly,
             decoration: InputDecoration(
               contentPadding:
@@ -344,6 +353,8 @@ class ApprovedRequestFuelDetailsState
     }
   }
 
+  Map<String, bool> isGivenLitersSubmitted = {};
+
   bool isEdit = false;
   @override
   Widget build(BuildContext context) {
@@ -462,34 +473,37 @@ class ApprovedRequestFuelDetailsState
                               itemBuilder: (context, index) {
                                 var request = data.first.vehicleDetails![index];
                                 givenLitersControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController());
+                                  request.creditId.toString(),
+                                  () => TextEditingController(),
+                                );
                                 driverFullNameControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController(
-                                        text: request.driverName ?? ""));
+                                  request.creditId.toString(),
+                                  () => TextEditingController(
+                                      text: request.driverName ?? ""),
+                                );
                                 fuelTypeControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController(
-                                        text: request.fuelType ?? ""));
-
+                                  request.creditId.toString(),
+                                  () => TextEditingController(
+                                      text: request.fuelType ?? ""),
+                                );
                                 fillTypeControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController(
-                                        text: request.fillType ?? ""));
-
+                                  request.creditId.toString(),
+                                  () => TextEditingController(
+                                      text: request.fillType ?? ""),
+                                );
                                 requestedLitersControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController(
-                                        text: request.requestedLitres
-                                                .toString() ??
-                                            ""));
+                                  request.creditId.toString(),
+                                  () => TextEditingController(
+                                      text:
+                                          request.requestedLitres.toString() ??
+                                              ""),
+                                );
                                 approvedLitersControllers.putIfAbsent(
-                                    request.creditId.toString(),
-                                    () => TextEditingController(
-                                        text:
-                                            request.approvedLitres.toString() ??
-                                                ""));
+                                  request.creditId.toString(),
+                                  () => TextEditingController(
+                                      text: request.approvedLitres.toString() ??
+                                          ""),
+                                );
 
                                 return Container(
                                   decoration:
@@ -511,14 +525,31 @@ class ApprovedRequestFuelDetailsState
                                               : null;
                                         });
                                       },
-                                      title: Text(
-                                        "${index + 1}. ${request.vehicleNumber}",
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_600,
-                                          Constant.CONTAINER_SIZE_18,
-                                        ),
+                                      title: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              "${index + 1}. ${request.vehicleNumber?.trim().isNotEmpty == true ? request.vehicleNumber : request.fillType}",
+                                              style: AppStyles.customTextStyle(
+                                                context,
+                                                Constant.BLACK_PRIMARY,
+                                                Constant.FONT_WEIGHT_600,
+                                                Constant.CONTAINER_SIZE_18,
+                                              ),
+                                            ),
+                                          ),
+                                          if (isGivenLitersSubmitted[request
+                                                  .creditId
+                                                  .toString()] ==
+                                              true)
+                                            const Icon(
+                                              Icons.check_circle,
+                                              color: Constant.GREEN_PRIMARY,
+                                              size: 30,
+                                            )
+                                        ],
                                       ),
                                       children: [
                                         Padding(
@@ -529,9 +560,11 @@ class ApprovedRequestFuelDetailsState
                                             children: [
                                               Row(
                                                 children: [
+                                                  // if (request.fillType == "JAR")
                                                   Expanded(
                                                     child: _buildTextField(
                                                         context,
+                                                        request,
                                                         driverFullNameControllers
                                                             .putIfAbsent(
                                                                 request.creditId
@@ -539,12 +572,17 @@ class ApprovedRequestFuelDetailsState
                                                                 () =>
                                                                     TextEditingController()),
                                                         isReadOnly: true,
-                                                        "Driver Full Name"),
+                                                        request.fillType!
+                                                                    .trim() ==
+                                                                "JAR"
+                                                            ? "Recipient Name"
+                                                            : "Driver Full Name"),
                                                   ),
                                                   const SizedBox(width: 8),
                                                   Expanded(
                                                     child: _buildTextField(
                                                       context,
+                                                      request,
                                                       fuelTypeControllers
                                                           .putIfAbsent(
                                                               request.creditId
@@ -562,6 +600,7 @@ class ApprovedRequestFuelDetailsState
                                                   Expanded(
                                                       child: _buildTextField(
                                                     context,
+                                                    request,
                                                     fillTypeControllers.putIfAbsent(
                                                         request.creditId
                                                             .toString(),
@@ -574,12 +613,15 @@ class ApprovedRequestFuelDetailsState
                                                   Expanded(
                                                     child: _buildTextField(
                                                       context,
+                                                      request,
                                                       requestedLitersControllers
                                                           .putIfAbsent(
                                                               request.creditId
                                                                   .toString(),
                                                               () =>
                                                                   TextEditingController()),
+                                                      keyboardType:
+                                                          TextInputType.number,
                                                       isReadOnly: !isEdit
                                                           ? true
                                                           : false,
@@ -593,12 +635,15 @@ class ApprovedRequestFuelDetailsState
                                                   Expanded(
                                                     child: _buildTextField(
                                                       context,
+                                                      request,
                                                       approvedLitersControllers
                                                           .putIfAbsent(
                                                               request.creditId
                                                                   .toString(),
                                                               () =>
                                                                   TextEditingController()),
+                                                      keyboardType:
+                                                          TextInputType.number,
                                                       isReadOnly: true,
                                                       "Approved Litres",
                                                     ),
@@ -608,6 +653,7 @@ class ApprovedRequestFuelDetailsState
                                                       ? Expanded(
                                                           child: _buildTextField(
                                                               context,
+                                                              request,
                                                               givenLitersControllers
                                                                   .putIfAbsent(
                                                                       request
@@ -775,11 +821,22 @@ class ApprovedRequestFuelDetailsState
         margin: const EdgeInsets.all(0),
         color: Constant.WHITE_PRIMARY,
         height: Constant.CONTAINER_SIZE_50,
-        child: !isEdit
-            ? Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_16),
-                child: Row(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+          child: isEdit
+              ? ElevatedButton(
+                  onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
+                  style: _buttonStyle(),
+                  child: Text(
+                    StringsUtil.UPDATE_TEXT,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16),
+                  ),
+                )
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -795,146 +852,9 @@ class ApprovedRequestFuelDetailsState
                       ),
                     ),
                     ElevatedButton(
-                      onPressed: () async {
-                        Utils.showCustomDialogueBox(
-                          context: context,
-                          title: "Confirm Submission?",
-                          message:
-                              "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                          onConfirm: () {
-                            Utils.printLog("Yes pressed");
-
-                            setState(() {
-                              _isLoading = true;
-                            });
-
-                            fuelCreditDetails.when(
-                              data: (data) async {
-                                if (data == null ||
-                                    data.first.vehicleDetails == null) {
-                                  return;
-                                }
-                                List<Map<String, dynamic>> requestData =
-                                    await Future.wait(
-                                  data.first.vehicleDetails!
-                                      .map((request) async {
-                                    var driverImage =
-                                        vehicleData[request.creditId.toString()]
-                                            ?['driverImage'];
-                                    var receiptImage =
-                                        vehicleData[request.creditId.toString()]
-                                            ?['receiptImage'];
-
-                                    File? driverImageFile =
-                                        (driverImage is String)
-                                            ? File(driverImage)
-                                            : driverImage as File?;
-                                    File? receiptImageFile =
-                                        (receiptImage is String)
-                                            ? File(receiptImage)
-                                            : receiptImage as File?;
-
-                                    String driverPhotoBase64 =
-                                        await encodeImageToBase64(
-                                            driverImageFile);
-                                    String receiptPhotoBase64 =
-                                        await encodeImageToBase64(
-                                            receiptImageFile);
-
-                                    var givenLitresController =
-                                        givenLitersControllers[
-                                            request.creditId.toString()];
-                                    String givenLitresText =
-                                        givenLitresController?.text ?? "";
-
-                                    return {
-                                      "creditId": request.creditId,
-                                      "vehicleId": request.vehicleId,
-                                      "givenLitres":
-                                          double.tryParse(givenLitresText),
-                                      "driverPhoto": driverPhotoBase64,
-                                      "receiptPhoto": receiptPhotoBase64,
-                                    };
-                                  }).toList(),
-                                );
-
-                                final params = {
-                                  'jsonData': requestData,
-                                  'jsonKeyName': 'creditData',
-                                  'customerId': widget.customerId,
-                                  'remarks': _remark.text,
-                                  'url': NetworkUrl.creditCompleteUrl,
-                                };
-
-                                String formattedParams =
-                                    const JsonEncoder.withIndent("  ")
-                                        .convert(params);
-                                writeLogToFile(formattedParams);
-
-                                Utils.printLog("Json Params: $formattedParams");
-//
-                                final responseData = await ref.read(
-                                    updatePendingFuelCreditProvider(params)
-                                        .future);
-
-                                if (responseData != null) {
-                                  String? message =
-                                      responseData.message?.isNotEmpty == true
-                                          ? responseData.message
-                                          : responseData.error ??
-                                              "Unknown error";
-
-                                  Utils.printLog("Final Message: $message");
-
-                                  if (message != null && message.isNotEmpty) {
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                      ref.invalidate(
-                                          getApproved_request_list_Provider);
-                                      ref.invalidate(
-                                          getCreditApprovalListProvider);
-                                      await Utils.showSuccessDialogueBox(
-                                        // ignore: use_build_context_synchronously
-                                        context: context,
-                                        title: ImageAndSvgUtils.SUCESS,
-                                        message: message,
-                                        buttonLabel: "Non_Fuel",
-                                      );
-
-                                      // ignore: use_build_context_synchronously
-                                      NavUtil.onBackPressed(context);
-
-                                      NavUtil.navigateToWithReplacement(
-                                          // ignore: use_build_context_synchronously
-                                          context,
-                                          const ApprovedRequestList());
-                                    }
-                                  }
-                                  // }
-                                } else {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-                              },
-                              loading: () => const Center(
-                                  child: CircularProgressIndicator()),
-                              error: (err, stack) =>
-                                  Center(child: Text("$err")),
-                            );
-                          },
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xff06883E),
-                        foregroundColor: Constant.WHITE_PRIMARY,
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                        ),
-                      ),
+                      onPressed: () =>
+                          _onSubmit(context, ref, fuelCreditDetails),
+                      style: _buttonStyle(),
                       child: Text(
                         StringsUtil.SUBMIT_TEXT,
                         style: AppStyles.customTextStyle(
@@ -946,155 +866,183 @@ class ApprovedRequestFuelDetailsState
                     ),
                   ],
                 ),
-              )
-            : Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_16),
-                child: ElevatedButton(
-                  onPressed: () async {
-                    Utils.showCustomDialogueBox(
-                      context: context,
-                      title: "Confirm Submission?",
-                      message:
-                          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                      onConfirm: () {
-                        Utils.printLog("Yes pressed");
-
-                        setState(() {
-                          _isLoading = true;
-                        });
-
-                        fuelCreditDetails.when(
-                          data: (data) async {
-                            if (data == null ||
-                                data.first.vehicleDetails == null) {
-                              return;
-                            }
-                            List<Map<String, dynamic>> requestData =
-                                await Future.wait(
-                              data.first.vehicleDetails!.map((request) async {
-                                var driverImage =
-                                    vehicleData[request.creditId.toString()]
-                                        ?['driverImage'];
-                                var receiptImage =
-                                    vehicleData[request.creditId.toString()]
-                                        ?['receiptImage'];
-
-                                File? driverImageFile = (driverImage is String)
-                                    ? File(driverImage)
-                                    : driverImage as File?;
-                                File? receiptImageFile =
-                                    (receiptImage is String)
-                                        ? File(receiptImage)
-                                        : receiptImage as File?;
-
-                                String driverPhotoBase64 =
-                                    await encodeImageToBase64(driverImageFile);
-                                String receiptPhotoBase64 =
-                                    await encodeImageToBase64(receiptImageFile);
-
-                                var givenLitresController =
-                                    givenLitersControllers[
-                                        request.creditId.toString()];
-                                String givenLitresText =
-                                    givenLitresController?.text ?? "";
-
-                                return {
-                                  "creditId": request.creditId,
-                                  "vehicleId": request.vehicleId,
-                                  "givenLitres":
-                                      double.tryParse(givenLitresText),
-                                  "driverPhoto": driverPhotoBase64,
-                                  "receiptPhoto": receiptPhotoBase64,
-                                };
-                              }).toList(),
-                            );
-
-                            final params = {
-                              'jsonData': requestData,
-                              'jsonKeyName': 'creditData',
-                              'customerId': widget.customerId,
-                              'remarks': _remark.text,
-                              'url': NetworkUrl.creditCompleteUrl,
-                            };
-
-                            String formattedParams =
-                                const JsonEncoder.withIndent("  ")
-                                    .convert(params);
-                            writeLogToFile(formattedParams);
-
-                            Utils.printLog("Json Params: $formattedParams");
-                            //
-                            final responseData = await ref.read(
-                                updatePendingFuelCreditProvider(params).future);
-
-                            if (responseData != null) {
-                              String? message =
-                                  responseData.message?.isNotEmpty == true
-                                      ? responseData.message
-                                      : responseData.error ?? "Unknown error";
-
-                              Utils.printLog("Final Message: $message");
-
-                              if (message != null && message.isNotEmpty) {
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                  ref.invalidate(
-                                      getApproved_request_list_Provider);
-                                  ref.invalidate(getCreditApprovalListProvider);
-                                  await Utils.showSuccessDialogueBox(
-                                    // ignore: use_build_context_synchronously
-                                    context: context,
-                                    title: ImageAndSvgUtils.SUCESS,
-                                    message: message,
-                                    buttonLabel: "Non_Fuel",
-                                  );
-
-                                  // ignore: use_build_context_synchronously
-                                  NavUtil.onBackPressed(context);
-
-                                  NavUtil.navigateToWithReplacement(
-                                      // ignore: use_build_context_synchronously
-                                      context,
-                                      const ApprovedRequestList());
-                                }
-                              }
-                              // }
-                            } else {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                            }
-                          },
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
-                          error: (err, stack) => Center(child: Text("$err")),
-                        );
-                      },
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff06883E),
-                    foregroundColor: Constant.WHITE_PRIMARY,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                    ),
-                  ),
-                  child: Text(
-                    StringsUtil.UPDATE_TEXT,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                ),
-              ),
+        ),
       ),
     );
+  }
+
+  ButtonStyle _buttonStyle() {
+    return ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xff06883E),
+      foregroundColor: Constant.WHITE_PRIMARY,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+      ),
+    );
+  }
+
+  void _onSubmit(BuildContext context, WidgetRef ref,
+      AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails) {
+    fuelCreditDetails.when(
+      data: (data) async {
+        if (data == null || data.first.vehicleDetails == null) return;
+
+        bool hasValidationError = false;
+        List<Map<String, dynamic>> requestData = [];
+
+        for (var request in data.first.vehicleDetails!) {
+          var creditId = request.creditId.toString();
+          var driverImage = vehicleData[creditId]?['driverImage'];
+          var receiptImage = vehicleData[creditId]?['receiptImage'];
+
+          File? driverImageFile = (driverImage is String)
+              ? File(driverImage)
+              : driverImage as File?;
+          File? receiptImageFile = (receiptImage is String)
+              ? File(receiptImage)
+              : receiptImage as File?;
+
+          String driverPhotoBase64 = await encodeImageToBase64(driverImageFile);
+          String receiptPhotoBase64 =
+              await encodeImageToBase64(receiptImageFile);
+
+          String givenLitresText =
+              givenLitersControllers[creditId]?.text.trim() ?? "";
+          String approvedLitresText =
+              approvedLitersControllers[creditId]?.text.trim() ?? "";
+          String? requestedLitresText = isEdit
+              ? requestedLitersControllers[creditId]?.text.trim() ?? ""
+              : null;
+
+          double? approvedLitres = double.tryParse(approvedLitresText);
+
+          double? givenLitres = double.tryParse(givenLitresText);
+          double? requestedLitres =
+              isEdit ? double.tryParse(requestedLitresText ?? "") : null;
+
+          // ✅ VALIDATION
+          if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Given litres must be greater than 0 for vehicle ${request.vehicleId}",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Requested litres cannot be empty",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          if (isEdit && requestedLitres! > approvedLitres!) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Requested litres litres cannot exceed approved litres",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          requestData.add({
+            "creditId": request.creditId,
+            "vehicleId": request.vehicleId,
+            if (isEdit) "requestedLiters": requestedLitres,
+            "givenLitres": givenLitres,
+            "driverPhoto": driverPhotoBase64,
+            "receiptPhoto": receiptPhotoBase64,
+          });
+        }
+
+        if (hasValidationError) {
+          setState(() {
+            _isLoading = false;
+          });
+          return;
+        }
+
+        Utils.showCustomDialogueBox(
+          // ignore: use_build_context_synchronously
+          context: context,
+          title: "Confirm Submission?",
+          message:
+              "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+          onConfirm: () => _submitFuelCreditData(
+            context,
+            ref,
+            fuelCreditDetails,
+            requestData,
+          ),
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Center(child: Text("$err")),
+    );
+  }
+
+  Future<void> _submitFuelCreditData(BuildContext context, WidgetRef ref,
+      fuelCreditDetails, List<Map<String, dynamic>> requestData) async {
+    Utils.printLog("Yes pressed");
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final params = {
+      'jsonData': requestData,
+      'jsonKeyName': 'creditData',
+      'customerId': widget.customerId,
+      'remarks': _remark.text.trim(),
+      'url': NetworkUrl.creditCompleteUrl,
+    };
+
+    String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
+    writeLogToFile(formattedParams);
+    Utils.printLog("Json Params: $formattedParams");
+
+    final responseData =
+        await ref.read(updatePendingFuelCreditProvider(params).future);
+
+    if (responseData != null) {
+      String? message = responseData.message?.isNotEmpty == true
+          ? responseData.message
+          : responseData.error ?? "Unknown error";
+
+      Utils.printLog("Final Message: $message");
+
+      if (message!.isNotEmpty && mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        ref.invalidate(getApproved_request_list_Provider);
+        ref.invalidate(getCreditApprovalListProvider);
+        await Utils.showSuccessDialogueBox(
+          // ignore: use_build_context_synchronously
+          context: context,
+          title: ImageAndSvgUtils.SUCESS,
+          message: message,
+          buttonLabel: "Non_Fuel",
+        );
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
+        NavUtil.navigateToWithReplacement(
+          // ignore: use_build_context_synchronously
+          context,
+          const ApprovedRequestList(),
+        );
+      }
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   Future<String> encodeImageToBase64(File? file) async {
@@ -1103,11 +1051,11 @@ class ApprovedRequestFuelDetailsState
     Uint8List imageBytes = await file.readAsBytes();
     String base64String = base64Encode(imageBytes);
 
-    print("Original Image Size: ${getFileSizeInKB(file)} KB");
-    print(
+    Utils.printLog("Original Image Size: ${getFileSizeInKB(file)} KB");
+    Utils.printLog(
         "Base64 Encoded Size: ${(base64String.length * 3 / 4 / 1024).round()} KB");
 
-    return base64String; // Return correctly formatted string
+    return base64String;
   }
 
   int getFileSizeInKB(File file) {

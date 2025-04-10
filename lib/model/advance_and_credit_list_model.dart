@@ -8,7 +8,7 @@ class AdvanceAndCreditListModel {
   int? requestedId;
   String? requestedByUser;
   double? requestedAmount;
-  String? date;
+  String? createdDate;
 
   AdvanceAndCreditListModel({
     this.customerName,
@@ -20,7 +20,7 @@ class AdvanceAndCreditListModel {
     this.requestedId,
     this.requestedByUser,
     this.requestedAmount,
-    this.date,
+    this.createdDate,
   });
 
   factory AdvanceAndCreditListModel.fromJson(Map<String, dynamic> json) {
@@ -36,7 +36,7 @@ class AdvanceAndCreditListModel {
       requestedAmount: (json['requestedAmount'] != null)
           ? double.tryParse(json['requestedAmount'].toString())
           : null,
-      date: json['date'],
+      createdDate: json['createdDate'] ?? "",
     );
   }
 
@@ -51,7 +51,7 @@ class AdvanceAndCreditListModel {
       "requestedId": requestedId,
       "requestedByUser": requestedByUser,
       "requestedAmount": requestedAmount,
-      "date": date,
+      "createdDate": createdDate,
     };
   }
 

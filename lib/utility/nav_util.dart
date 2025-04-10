@@ -20,15 +20,6 @@ class NavUtil {
    * */
   static void navigateToPushScreen(BuildContext context, screen) {
     Navigator.of(context).push(createRoute(screen));
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (context) => screen),
-    // );
-  }
-
-  Future<dynamic> navigateTo(String routeName, {Object? arguments}) {
-    return navigatorKey.currentState!
-        .pushNamed(routeName, arguments: arguments);
   }
 
   /**
@@ -37,12 +28,13 @@ class NavUtil {
    *   */
   static void navigateToWithReplacement(
       BuildContext context, StatefulWidget statefulWidget) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => statefulWidget,
-      ),
-    );
+    // Navigator.pushReplacement(
+    //   context,
+    //   MaterialPageRoute(
+    //     builder: (context) => statefulWidget,
+    //   ),
+    // );
+    Navigator.of(context).pushReplacement(createRoute(statefulWidget));
   }
 
   /**
@@ -57,13 +49,13 @@ class NavUtil {
    * date - 18-06-2024
    * return navigation
    **/
-  static void navigationToWithReplacement(
-      BuildContext context, StatefulWidget statefulWidget) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => statefulWidget,
-      ),
-    );
-  }
+  // static void navigationToWithReplacement(
+  //     BuildContext context, StatefulWidget statefulWidget) {
+  //   Navigator.pushReplacement(
+  //     context,
+  //     MaterialPageRoute(
+  //       builder: (context) => statefulWidget,
+  //     ),
+  //   );
+  // }
 }

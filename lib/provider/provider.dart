@@ -6,8 +6,11 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
+import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
@@ -16,6 +19,7 @@ import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
+import 'package:efuelsoft/model/view_non_fuel_sale_model.dart';
 import 'package:efuelsoft/model/view_shift_detail_model.dart';
 import 'package:efuelsoft/provider/provider_details.dart';
 import 'package:efuelsoft/service/service.dart';
@@ -585,6 +589,110 @@ final getFuelCreditDetailsProvider =
   }
 });
 
+final getNonFuelSaleListProvider =
+    FutureProvider.family<NonFuleSaleListModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String year = decodedParams['year'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$id';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      if (NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonDataobject<NonFuleSaleListModel>('stubdata.json',
+            'pendingList', (json) => NonFuleSaleListModel.fromJson(json));
+      } else {
+        var responseData = await loginService.getNonFuelSaleListService(url);
+        Utils.printLog("Responce in Provider:::::: $responseData");
+        return responseData;
+      }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getDensityListProvider =
+    FutureProvider.family<NonFuleSaleListModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String year = decodedParams['year'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$id';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      if (!NetworkUrl.STUB_DATA) {
+        return Utils.loadJsonDataobject<NonFuleSaleListModel>(
+            'density_list.json',
+            'all_date_with_month',
+            (json) => NonFuleSaleListModel.fromJson(json));
+      } else {
+        var responseData = await loginService.getNonFuelSaleListService(url);
+        Utils.printLog("Responce in Provider:::::: $responseData");
+        return responseData;
+      }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getNonFuelSaleProvider =
+    FutureProvider.family<List<ViewNonFuleSaleModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String soldDate = decodedParams['soldDate'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String userId = decodedParams['userId'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?userId=$userId&soldDate=$soldDate';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getNonFuelSaleDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getNonFuelApprovedCreditDetailsProvider =
     FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
@@ -701,6 +809,51 @@ final viewRejectedCredittProvider =
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
       throw ('Failed to load leaves');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getFuelStockLevelsProvider =
+    FutureProvider.family<FuelStockLevels, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/stock/getAllStock?petrolPumpId=2';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.getStockLevelServices(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to load fuel stock levels');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getNonFuelStockLevelsProvider =
+    FutureProvider.family<ViewNonFuleStockLevelModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/stock/getAllNonFuelStock?petrolPumpId=2';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.getNonFuelStockLevelServices(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to load non-fuel stock levels');
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);

@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
 import 'package:efuelsoft/model/non_fuel_sale_model.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -37,7 +38,8 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     productList.add(NonFuleSaleModel(
       id: uuid.v4(),
       productCategory: "",
-      brand: "",
+      userId: 33,
+      productName: "",
       productType: "",
       uomQty: null,
       paymentType: "",
@@ -49,8 +51,9 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     setState(() {
       productList.add(NonFuleSaleModel(
         id: uuid.v4(),
+        userId: 33,
         productCategory: "",
-        brand: "",
+        productName: "",
         productType: "",
         uomQty: null,
         paymentType: "",
@@ -76,6 +79,21 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
   bool _isLoading = false;
 
   Future<void> submitData() async {
+    for (var i = 0; i < productList.length; i++) {
+      final product = productList[i];
+      if (product.productCategory!.isEmpty ||
+          product.productName!.isEmpty ||
+          product.productType!.isEmpty ||
+          product.paymentType!.isEmpty ||
+          product.total == 0.0) {
+        // Show error and return early
+        Utils.showToasts("Please fill all mandatory fields correctly", context,
+            ToastGravity.CENTER);
+
+        return;
+      }
+    }
+
     final List<Map<String, dynamic>> jsonData = productList
         .map((product) => product.toCreateNonFuelSaleJson())
         .toList();
@@ -129,9 +147,10 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
                 setState(() {
                   _isLoading = false;
                 });
-                ref.invalidate(getCreditListProvider);
-                ref.invalidate(getNonFuelCreditDetailsProvider);
+                ref.invalidate(getNonFuelSaleListProvider);
 
+                // ignore: use_build_context_synchronously
+                // NavUtil.onBackPressed(context);
                 NavUtil.navigateToWithReplacement(
                     // ignore: use_build_context_synchronously
                     context,
@@ -274,7 +293,6 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
 // Product Form Widget
 class ProductForm extends ConsumerStatefulWidget {
   final NonFuleSaleModel product;
-  // final bool isEdit;
 
   final VoidCallback? onRemove;
   final Function(NonFuleSaleModel) onUpdate;
@@ -282,7 +300,6 @@ class ProductForm extends ConsumerStatefulWidget {
   const ProductForm({
     Key? key,
     required this.product,
-    // required this.isEdit,
     required this.onRemove,
     required this.onUpdate,
   }) : super(key: key);
@@ -294,7 +311,7 @@ class ProductForm extends ConsumerStatefulWidget {
 class _ProductFormState extends ConsumerState<ProductForm> {
   late TextEditingController uomController;
   String? productCategory;
-  String? brand;
+  String? productName;
   String? productType;
   String? paymentType;
   final Uuid uuid = const Uuid();
@@ -305,7 +322,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     uomController =
         TextEditingController(text: widget.product.uomQty?.toString() ?? "");
     productCategory = widget.product.productCategory;
-    brand = widget.product.brand;
+    productName = widget.product.productName;
     productType = widget.product.productType;
     paymentType = widget.product.paymentType;
     uomController.addListener(() {
@@ -313,16 +330,50 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     });
   }
 
+  double getFuelPrice() {
+    final productPrices = ref.watch(getProductPriceListProvider("Non-Fuel"));
+
+    if (productCategory == null) return 0.0;
+
+    return productPrices.maybeWhen(
+      data: (prices) {
+        if (prices.isEmpty) return 0.0;
+
+        final fuelData = prices.firstWhere(
+          (element) =>
+              element.productCategory == productCategory &&
+              element.productName == productName &&
+              element.productType == productType,
+          orElse: () => PriceDetailsModel(
+              quantity: "1L", productCategory: "", price: "0.0"),
+        );
+
+        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+      },
+      orElse: () => 0.0,
+    );
+  }
+
+  double calculateAmount() {
+    double litres = double.tryParse(uomController.text) ?? 0.0;
+    double pricePerLitre = getFuelPrice();
+    return litres * pricePerLitre;
+  }
+
   void updateProduct() {
     widget.onUpdate(
       NonFuleSaleModel(
-          id: uuid.v4(),
-          productCategory: productCategory ?? "",
-          brand: brand ?? "",
-          productType: productType ?? "",
-          paymentType: paymentType,
-          uomQty: double.tryParse(uomController.text) ?? 0.0,
-          total: 200),
+        id: uuid.v4(),
+        userId: 33,
+        productCategory: productCategory ?? "",
+        productName: productName ?? "",
+        productType: productType ?? "",
+        paymentType: paymentType,
+        uomQty: double.tryParse(uomController.text) ?? 0.0,
+        total: double.parse(
+          calculateAmount().toStringAsFixed(2),
+        ),
+      ),
     );
   }
 
@@ -361,11 +412,11 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                               setState(() => productCategory = val);
                               updateProduct();
 
-                              if (screenName == "Non-fuel") {
-                                ref
-                                    .read(dropdownProvider.notifier)
-                                    .updateDropdowns(val);
-                              }
+                              // if (screenName == "Non-fuel") {
+                              ref
+                                  .read(dropdownProvider.notifier)
+                                  .updateDropdowns(val);
+                              // }
                             },
                           ),
                         ),
@@ -373,11 +424,11 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                         Expanded(
                           child: buildDropdownField(
                             context,
-                            label: "Brand*",
-                            selectedValue: brand ?? "",
-                            selecedType: "brand",
+                            label: "Product Type*",
+                            selectedValue: productType ?? "",
+                            selecedType: "product_type",
                             onSelected: (val) {
-                              setState(() => brand = val);
+                              setState(() => productType = val);
                               updateProduct();
                             },
                             isDisabled: productCategory == null ||
@@ -394,11 +445,11 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                         Expanded(
                           child: buildDropdownField(
                             context,
-                            label: "Product Type*",
-                            selectedValue: productType ?? "",
-                            selecedType: "product_type",
+                            label: "Product name*",
+                            selectedValue: productName ?? "",
+                            selecedType: "product_name",
                             onSelected: (val) {
-                              setState(() => productType = val);
+                              setState(() => productName = val);
                               updateProduct();
                             },
                             isDisabled: productCategory == null ||
@@ -458,7 +509,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                                   color: Colors.grey[200],
                                 ),
                                 child: Text(
-                                  "",
+                                  calculateAmount().toStringAsFixed(2),
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,

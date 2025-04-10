@@ -1,7 +1,8 @@
 class NonFuleSaleModel {
   String? id;
+  int? userId;
   String? productCategory;
-  String? brand;
+  String? productName;
   String? productType;
   double? uomQty;
   String? paymentType;
@@ -9,8 +10,9 @@ class NonFuleSaleModel {
 
   NonFuleSaleModel(
       {this.id,
+      this.userId,
       this.productCategory,
-      this.brand,
+      this.productName,
       this.productType,
       this.uomQty,
       this.paymentType,
@@ -18,8 +20,9 @@ class NonFuleSaleModel {
 
   NonFuleSaleModel.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? "";
+    userId = json['userId'] ?? 0;
     productCategory = json['productCategory'] ?? "";
-    brand = json['brand'] ?? "";
+    productName = json['productName'] ?? "";
     productType = json['productType'] ?? "";
     uomQty = json['uomQty'] ?? 0.0;
     paymentType = json['paymentType'] ?? "";
@@ -29,7 +32,8 @@ class NonFuleSaleModel {
   Map<String, dynamic> toCreateNonFuelSaleJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['productCategory'] = this.productCategory;
-    data['brand'] = this.brand;
+    data['userId'] = this.userId;
+    data['productName'] = this.productName;
     data['productType'] = this.productType;
     data['uomQty'] = this.uomQty;
     data['paymentType'] = this.paymentType;

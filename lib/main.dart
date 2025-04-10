@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -49,14 +50,10 @@ void initializeNotifications() async {
         } else {
           permissionStatus = await Permission.storage.request().isGranted;
         }
-
         debugPrint('permission : $permissionStatus');
-
         final file = File(filePath);
         if (await file.exists() && permissionStatus) {
           Utils.printLog("File exists, attempting to open.");
-          // var result = await OpenFile.open(filePath);
-          // Utils.printLog("OpenFile result: ${result.message}");
         } else {
           Utils.printLog("File does not exist at path: $filePath");
         }
@@ -70,13 +67,12 @@ void initializeNotifications() async {
 @pragma('vm:entry-point')
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-    if (Utils.isiOSDevice) {
+  if (Utils.isiOSDevice) {
     await Firebase.initializeApp();
   } else {
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
   }
- // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   HttpOverrides.global = MyHttpOverrides();
   FirebaseMessaging.instance.requestPermission();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -172,7 +168,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => LoginScreen(),
+              builder: (_) => const StockLevelsScreen(),
             );
           case '/main':
             return MaterialPageRoute(

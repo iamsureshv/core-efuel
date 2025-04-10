@@ -116,10 +116,10 @@ class _CreateAdvanceSalaryBottomSheetState
                         "Advance Amount Request",
                         "Enter Number",
                         _advanceAmountController,
-                        leaveRequestState.purposeError,
+                        leaveRequestState.advanceAmountError,
                         onChanged: (value) => ref
                             .read(shiftLeaveRequestProvider)
-                            .setPurpose(value),
+                            .setAdvanceAmount(value),
                       ),
                     ),
                   ],
@@ -165,6 +165,8 @@ class _CreateAdvanceSalaryBottomSheetState
                               _fromDateController.text.isNotEmpty &&
                               _purposeController.text != null &&
                               _purposeController.text.isNotEmpty) {
+
+                                
                             FocusScope.of(context).unfocus();
                             await Utils.showCustomDialogueBox(
                                 context: context,
@@ -176,6 +178,7 @@ class _CreateAdvanceSalaryBottomSheetState
 
                                   if (_fromDateController.text != null &&
                                       _fromDateController.text.isNotEmpty &&
+                                      // _advanceAmountController
                                       _purposeController.text != null &&
                                       _purposeController.text.isNotEmpty) {
                                     setState(() {

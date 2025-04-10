@@ -71,20 +71,6 @@ class FuelAndNonFuelNotifier
     };
   }
 
-  // void setLiters(String vehicleId, String liters) {
-  // void setLiters(String vehicleId, String liters, {bool fullTank = false}) {
-  //   state = {
-  //     ...state,
-  //     vehicleId: state[vehicleId]?.copyWith(
-  //           liters: liters,
-  //           litersError: liters.isEmpty ? "Liters is required" : null,
-  //         ) ??
-  //         FuelAndNonFuelState(
-  //             liters: liters,
-  //             litersError: liters.isEmpty ? "Liters is required" : null),
-  //   };
-  // }
-
   void setLiters(String vehicleId, String liters, {bool fullTank = false}) {
     state = {
       ...state,

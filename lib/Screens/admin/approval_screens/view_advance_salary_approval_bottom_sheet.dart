@@ -214,6 +214,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
                         child: OutlinedButton(
                           onPressed: () {
                             NavUtil.onBackPressed(context);
+
                             showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -227,7 +228,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
                                     id: 0, requestData: widget.requestData);
                               },
                             );
-
+                            // }
                             // showRejectionBottomSheet(
                             //     context, widget.leave.leaveId);
                           },
@@ -252,64 +253,71 @@ class ViewAdvanceSalaryApprovalBottomSheetState
                             ),
                           ),
                           onPressed: () async {
-                            setState(() {
-                              _isLoading = true;
-                            });
-                            final networkConnected = await ref
-                                .read(networkProvider.notifier)
-                                .isNetworkAvailable();
-
-                            if (!networkConnected) {
-                              Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-                              return;
+                            if (_remarksController.text.trim().isEmpty) {
+                              Utils.showToasts("Please fill approve amount",
+                                  context, ToastGravity.CENTER);
                             } else {
-                              try {
-                                final params = {
-                                  'selectedId': widget.requestData.requestedId,
-                                  'userId': 21,
-                                  'status': "true",
-                                  'remarks': _remarksController.text,
-                                  'approvedAmount': _remarksController.text,
-                                };
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              final networkConnected = await ref
+                                  .read(networkProvider.notifier)
+                                  .isNetworkAvailable();
 
-                                Utils.printLog("Json Params $params");
+                              if (!networkConnected) {
+                                Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+                                return;
+                              } else {
+                                try {
+                                  final params = {
+                                    'selectedId':
+                                        widget.requestData.requestedId,
+                                    'userId': 21,
+                                    'status': "true",
+                                    'remarks': _remarksController.text,
+                                    'approvedAmount': _remarksController.text,
+                                  };
 
-                                final responseData = await ref.read(
-                                    approveAdvanceSalaryProvider(params)
-                                        .future);
+                                  Utils.printLog("Json Params $params");
 
-                                if (responseData != null) {
-                                  String? message =
-                                      responseData.message?.isNotEmpty == true
-                                          ? responseData.message
-                                          : responseData.error;
+                                  final responseData = await ref.read(
+                                      approveAdvanceSalaryProvider(params)
+                                          .future);
 
-                                  Utils.printLog("Final Message: $message");
+                                  if (responseData != null) {
+                                    String? message =
+                                        responseData.message?.isNotEmpty == true
+                                            ? responseData.message
+                                            : responseData.error;
+
+                                    Utils.printLog("Final Message: $message");
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                    Utils.showToasts(
+                                        message!, context, ToastGravity.CENTER);
+
+                                    ref.invalidate(
+                                        getCreditAndSalaryApprovalListProvider);
+                                    ref.invalidate(
+                                        getAdvanceSalaryListProvider);
+
+                                    NavUtil.onBackPressed(context);
+
+                                    Utils.printLog(
+                                        "Success Approved ${responseData}");
+                                  } else {
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                  }
+                                } catch (e) {
                                   setState(() {
                                     _isLoading = false;
                                   });
-                                  Utils.showToasts(
-                                      message!, context, ToastGravity.CENTER);
-
-                                  ref.invalidate(
-                                      getCreditAndSalaryApprovalListProvider);
-                                  ref.invalidate(getAdvanceSalaryListProvider);
-
-                                  NavUtil.onBackPressed(context);
-
                                   Utils.printLog(
-                                      "Success Approved ${responseData}");
-                                } else {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
+                                      'Error in Deletion button onPressed: $e');
                                 }
-                              } catch (e) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                                Utils.printLog(
-                                    'Error in Deletion button onPressed: $e');
                               }
                             }
                           },

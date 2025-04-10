@@ -10,9 +10,6 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
   DropdownNotifier(this.ref) : super(null);
 
   Future<void> fetchDropdownData() async {
-    // final networkConnected = ref.watch(networkProvider);
-
-    // if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
 
@@ -30,9 +27,6 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
       Utils.printLog('Error in fetching dropdown data: $e');
       throw ('Failed to load dropdown data');
     }
-    // } else {
-    //   throw (StringsUtil.NO_CONNECTION_TEXT);
-    // }
   }
 
   Future<void> updateDropdowns(String category) async {

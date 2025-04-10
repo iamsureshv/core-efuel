@@ -1,4 +1,6 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
+import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -276,8 +278,19 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
               child: IconButton(
                   onPressed: () {
                     ref.invalidate(getCreditAndSalaryApprovalListProvider);
-                    NavUtil.navigateToPushScreen(
-                        context, const AdminApprovalScreen());
+
+                    if (feature['label']! == "Density") {
+                      //
+                      NavUtil.navigateToPushScreen(
+                          context, const RegisteredDensityList());
+                    } else if (feature['label']! == "d") {
+                      //
+                      NavUtil.navigateToPushScreen(
+                          context, const EmployeesScreen());
+                    } else {
+                      NavUtil.navigateToPushScreen(
+                          context, const AdminApprovalScreen());
+                    }
                   },
                   icon: SvgPicture.asset(feature['icon']!)),
             ),

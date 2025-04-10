@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -82,7 +84,7 @@ class Utils {
     print(message);
   }
 
-    /**
+  /**
    * it will return current platform devices
    * */
   static bool get isiOSDevice {
@@ -1306,12 +1308,12 @@ class Utils {
           case 2:
             ref.read(bottomNavigationProvider.notifier).state =
                 Constant.MAX_LINE_2;
-            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            NavUtil.navigateToWithReplacement(context, EmployeesScreen());
             break;
           case 3:
             ref.read(bottomNavigationProvider.notifier).state =
                 Constant.MAX_LINE_3;
-            NavUtil.navigateToWithReplacement(context, CreditScreen());
+            NavUtil.navigateToWithReplacement(context, AdminCreditListScreen());
             break;
           case 4:
             ref.read(bottomNavigationProvider.notifier).state =

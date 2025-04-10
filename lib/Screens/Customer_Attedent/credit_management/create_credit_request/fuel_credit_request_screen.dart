@@ -117,7 +117,6 @@ class _FuelCreditRequestScreenState
 
     for (var vehicle in vehicleList) {
       if (vehicle.driverFullName.isEmpty ||
-          vehicle.vehicleNumber.isEmpty ||
           vehicle.fuelType == null ||
           vehicle.fillType == null) {
         isValid = false;
@@ -611,7 +610,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: Colors.grey),
-                            color: Colors.grey[200],
+                            color: Constant.WHITE_SECONDARY,
                           ),
                           child: Text(
                             "₹ ${calculateAmount().toStringAsFixed(2)}",

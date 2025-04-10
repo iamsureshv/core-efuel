@@ -18,19 +18,23 @@ class ShiftLeaveRequestState extends ChangeNotifier {
   String _fromDate = '';
   String _toDate = '';
   String _purpose = '';
+  String _advanceAmount = '';
 
   String get fromDate => _fromDate;
   String get toDate => _toDate;
   String get purpose => _purpose;
+  String get advanceAmount => _advanceAmount;
 
   // Error messages
   String? _fromDateError;
   String? _toDateError;
   String? _purposeError;
+  String? _advanceAmountError;
 
   String? get fromDateError => _fromDateError;
   String? get toDateError => _toDateError;
   String? get purposeError => _purposeError;
+  String? get advanceAmountError => _advanceAmountError;
 
   void setFromDate(String value) {
     _fromDate = value;
@@ -78,6 +82,21 @@ class ShiftLeaveRequestState extends ChangeNotifier {
     // } else {
     //   _purposeError = null;
     // }
+  }
+
+  void setAdvanceAmount(String value) {
+    _advanceAmount = value;
+    _validateAdvanceAmount();
+    notifyListeners();
+  }
+
+  void _validateAdvanceAmount() {
+    if (_advanceAmount.isEmpty) {
+      _advanceAmountError = "Advance amount is required";
+      // StringsUtil.NAME_REQUIRED_TXT;
+    } else {
+      _advanceAmountError = null;
+    }
   }
 
   bool get isValid {

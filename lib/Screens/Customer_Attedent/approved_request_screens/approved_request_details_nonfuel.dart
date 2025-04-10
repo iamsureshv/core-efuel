@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
+import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -17,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -95,6 +97,8 @@ class ApprovedRequestDetailsState
     }
   }
 
+  bool isEdit = false;
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
@@ -126,18 +130,15 @@ class ApprovedRequestDetailsState
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              Utils.showCustomDialogueBox(
-                  context: context,
-                  title: StringsUtil.UNDO_HEADER,
-                  message: StringsUtil.UNDO_MESSAGE,
-                  onConfirm: () {
-                    NavUtil.onBackPressed(context);
-                  });
-            },
-            icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-          ),
+          if (!isEdit)
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  isEdit = true;
+                });
+              },
+              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+            ),
         ],
       ),
       body: Container(
@@ -151,12 +152,6 @@ class ApprovedRequestDetailsState
             children: [
               fuelCreditDetails.when(
                 data: (data) {
-                  // if (data == null ||
-                  //     data.isEmpty ||
-                  //     data.first.productDetails == null) {
-                  //   return const Center(child: Text("No Data Available"));
-                  // }
-
                   debugPrint("fuelCreditDetails data: $data");
 
                   if (data == null ||
@@ -176,11 +171,6 @@ class ApprovedRequestDetailsState
                   }
 
                   debugPrint("Data found, displaying UI...");
-                  // if (data == null ||
-                  //     data.isEmpty ||
-                  //     (data.first.productDetails?.isEmpty ?? true)) {
-                  //   return const Center(child: Text("No Data Available"));
-                  // }
 
                   _driverFullName.text = data.first.driverName ?? "";
                   _vehiclenum.text = data.first.vehicleNumber ?? "";
@@ -275,6 +265,12 @@ class ApprovedRequestDetailsState
                                             keyboardType:
                                                 TextInputType.visiblePassword,
                                             readOnly: true,
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              FontWeight.w400,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
                                             decoration: InputDecoration(
                                               contentPadding:
                                                   const EdgeInsets.symmetric(
@@ -367,6 +363,12 @@ class ApprovedRequestDetailsState
                                                         .EMOJI_DENY_REGEX)
                                               ],
                                               readOnly: true,
+                                              style: AppStyles.customTextStyle(
+                                                context,
+                                                Constant.BLACK_PRIMARY,
+                                                FontWeight.w400,
+                                                Constant.CONTAINER_SIZE_14,
+                                              ),
                                               keyboardType:
                                                   TextInputType.visiblePassword,
                                               decoration: InputDecoration(
@@ -444,402 +446,411 @@ class ApprovedRequestDetailsState
                         const SizedBox(
                           height: 10,
                         ),
-                        Container(
-                          decoration:
-                              AppStyles.listCardContainerDecoration(context),
-                          // color: Constant.WHITE_PRIMARY,
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16.0, vertical: 8),
-                                child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      "Photo ",
-                                      style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          FontWeight.w600,
-                                          Constant.CONTAINER_SIZE_20),
-                                    )),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Row(children: [
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: Constant.CONTAINER_SIZE_200,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 18.0, horizontal: 5),
-                                        child: DottedBorder(
-                                          borderType: BorderType.RRect,
-                                          radius: Radius.circular(
-                                              Constant.CONTAINER_SIZE_20),
-                                          dashPattern: [
-                                            Constant.CONTAINER_SIZE_10,
-                                            Constant.CONTAINER_SIZE_10
-                                          ],
-                                          strokeCap: StrokeCap.round,
-                                          color: Constant.BLACK_PRIMARY,
-                                          child: Container(
-                                            height: Constant.CONTAINER_SIZE_330,
-                                            width: double.infinity,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(Constant
-                                                      .CONTAINER_SIZE_12),
-                                            ),
-                                            child: selectedDriverImage != null
-                                                ? ClipRRect(
-                                                    borderRadius: BorderRadius
-                                                        .circular(Constant
-                                                            .CONTAINER_SIZE_20),
-                                                    child: Stack(
-                                                      children: [
-                                                        Image.file(
-                                                          selectedDriverImage!,
-                                                          fit: BoxFit.cover,
-                                                          width:
-                                                              double.infinity,
-                                                        ),
-                                                        Positioned(
-                                                          top: 5,
-                                                          right: 5,
-                                                          child:
-                                                              GestureDetector(
-                                                            onTap: () {
-                                                              setState(() {
-                                                                selectedDriverImage =
-                                                                    null;
-                                                              });
+                        if (!isEdit)
+                          Container(
+                            decoration:
+                                AppStyles.listCardContainerDecoration(context),
+                            // color: Constant.WHITE_PRIMARY,
+                            child: Column(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16.0, vertical: 8),
+                                  child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        "Photo ",
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            FontWeight.w600,
+                                            Constant.CONTAINER_SIZE_20),
+                                      )),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(8.0),
+                                  child: Row(children: [
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: Constant.CONTAINER_SIZE_200,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 18.0, horizontal: 5),
+                                          child: DottedBorder(
+                                            borderType: BorderType.RRect,
+                                            radius: Radius.circular(
+                                                Constant.CONTAINER_SIZE_20),
+                                            dashPattern: [
+                                              Constant.CONTAINER_SIZE_10,
+                                              Constant.CONTAINER_SIZE_10
+                                            ],
+                                            strokeCap: StrokeCap.round,
+                                            color: Constant.BLACK_PRIMARY,
+                                            child: Container(
+                                              height:
+                                                  Constant.CONTAINER_SIZE_330,
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                        Constant
+                                                            .CONTAINER_SIZE_12),
+                                              ),
+                                              child: selectedDriverImage != null
+                                                  ? ClipRRect(
+                                                      borderRadius: BorderRadius
+                                                          .circular(Constant
+                                                              .CONTAINER_SIZE_20),
+                                                      child: Stack(
+                                                        children: [
+                                                          Image.file(
+                                                            selectedDriverImage!,
+                                                            fit: BoxFit.cover,
+                                                            width:
+                                                                double.infinity,
+                                                          ),
+                                                          Positioned(
+                                                            top: 5,
+                                                            right: 5,
+                                                            child:
+                                                                GestureDetector(
+                                                              onTap: () {
+                                                                setState(() {
+                                                                  selectedDriverImage =
+                                                                      null;
+                                                                });
 
-                                                              Utils.printLog(
-                                                                  "Bottom sheet closed");
-                                                            },
-                                                            child: Container(
-                                                              decoration:
-                                                                  const BoxDecoration(
-                                                                color: Colors
-                                                                    .white,
-                                                                shape: BoxShape
-                                                                    .circle,
-                                                                boxShadow: [
-                                                                  BoxShadow(
-                                                                    color: Colors
-                                                                        .black26,
-                                                                    blurRadius:
-                                                                        5,
+                                                                Utils.printLog(
+                                                                    "Bottom sheet closed");
+                                                              },
+                                                              child: Container(
+                                                                decoration:
+                                                                    const BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                  boxShadow: [
+                                                                    BoxShadow(
+                                                                      color: Colors
+                                                                          .black26,
+                                                                      blurRadius:
+                                                                          5,
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                child:
+                                                                    const Icon(
+                                                                  Icons.close,
+                                                                  size: 24,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  : Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            horizontal: 8.0,
+                                                          ),
+                                                          child: Text(
+                                                            "Capture Driver",
+                                                            style: AppStyles.customTextStyle(
+                                                                context,
+                                                                Constant
+                                                                    .BLACK_PRIMARY,
+                                                                Constant
+                                                                    .FONT_WEIGHT_500,
+                                                                Constant
+                                                                    .CONTAINER_SIZE_14),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      8.0,
+                                                                  vertical: 5),
+                                                          child: Text(
+                                                            "Photo",
+                                                            style: AppStyles.customTextStyle(
+                                                                context,
+                                                                Constant
+                                                                    .BLACK_PRIMARY,
+                                                                Constant
+                                                                    .FONT_WEIGHT_500,
+                                                                Constant
+                                                                    .CONTAINER_SIZE_14),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  top: 8.0,
+                                                                  left: 8,
+                                                                  right: 8),
+                                                          child: SizedBox(
+                                                            width: Constant
+                                                                .CONTAINER_SIZE_230,
+                                                            child:
+                                                                OutlinedButton(
+                                                              onPressed: () {
+                                                                pickImageForVehicle(
+                                                                  "Driver",
+                                                                );
+                                                              },
+                                                              style:
+                                                                  OutlinedButton
+                                                                      .styleFrom(
+                                                                side: const BorderSide(
+                                                                    color: Constant
+                                                                        .GREEN_PRIMARY),
+                                                                shape: RoundedRectangleBorder(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            Constant.CONTAINER_SIZE_12)),
+                                                              ),
+                                                              child: Row(
+                                                                children: [
+                                                                  SvgPicture.asset(
+                                                                      ImageAndSvgUtils
+                                                                          .CAMERA_SVG),
+                                                                  SizedBox(
+                                                                    width: Constant
+                                                                        .SIZE_05,
+                                                                  ),
+                                                                  Text(
+                                                                    "Capture",
+                                                                    style: AppStyles.customTextStyle(
+                                                                        context,
+                                                                        Constant
+                                                                            .GREEN_PRIMARY,
+                                                                        Constant
+                                                                            .FONT_WEIGHT_500,
+                                                                        Constant
+                                                                            .CONTAINER_SIZE_14),
                                                                   ),
                                                                 ],
-                                                              ),
-                                                              child: const Icon(
-                                                                Icons.close,
-                                                                size: 24,
-                                                                color: Colors
-                                                                    .black,
                                                               ),
                                                             ),
                                                           ),
                                                         ),
                                                       ],
                                                     ),
-                                                  )
-                                                : Column(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          horizontal: 8.0,
-                                                        ),
-                                                        child: Text(
-                                                          "Capture Driver",
-                                                          style: AppStyles.customTextStyle(
-                                                              context,
-                                                              Constant
-                                                                  .BLACK_PRIMARY,
-                                                              Constant
-                                                                  .FONT_WEIGHT_500,
-                                                              Constant
-                                                                  .CONTAINER_SIZE_14),
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                      ),
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 8.0,
-                                                                vertical: 5),
-                                                        child: Text(
-                                                          "Photo",
-                                                          style: AppStyles.customTextStyle(
-                                                              context,
-                                                              Constant
-                                                                  .BLACK_PRIMARY,
-                                                              Constant
-                                                                  .FONT_WEIGHT_500,
-                                                              Constant
-                                                                  .CONTAINER_SIZE_14),
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                      ),
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                top: 8.0,
-                                                                left: 8,
-                                                                right: 8),
-                                                        child: SizedBox(
-                                                          width: Constant
-                                                              .CONTAINER_SIZE_230,
-                                                          child: OutlinedButton(
-                                                            onPressed: () {
-                                                              pickImageForVehicle(
-                                                                "Driver",
-                                                              );
-                                                            },
-                                                            style:
-                                                                OutlinedButton
-                                                                    .styleFrom(
-                                                              side: const BorderSide(
-                                                                  color: Constant
-                                                                      .GREEN_PRIMARY),
-                                                              shape: RoundedRectangleBorder(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Constant
-                                                                              .CONTAINER_SIZE_12)),
-                                                            ),
-                                                            child: Row(
-                                                              children: [
-                                                                SvgPicture.asset(
-                                                                    ImageAndSvgUtils
-                                                                        .CAMERA_SVG),
-                                                                SizedBox(
-                                                                  width: Constant
-                                                                      .SIZE_05,
-                                                                ),
-                                                                Text(
-                                                                  "Capture",
-                                                                  style: AppStyles.customTextStyle(
-                                                                      context,
-                                                                      Constant
-                                                                          .GREEN_PRIMARY,
-                                                                      Constant
-                                                                          .FONT_WEIGHT_500,
-                                                                      Constant
-                                                                          .CONTAINER_SIZE_14),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: Constant.CONTAINER_SIZE_200,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 18.0, horizontal: 5),
-                                        child: DottedBorder(
-                                          borderType: BorderType.RRect,
-                                          radius: Radius.circular(
-                                              Constant.CONTAINER_SIZE_20),
-                                          dashPattern: [
-                                            Constant.CONTAINER_SIZE_10,
-                                            Constant.CONTAINER_SIZE_10
-                                          ],
-                                          strokeCap: StrokeCap.round,
-                                          color: Constant.BLACK_PRIMARY,
-                                          child: Container(
-                                            height: Constant.CONTAINER_SIZE_330,
-                                            width: double.infinity,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(Constant
-                                                      .CONTAINER_SIZE_12),
-                                            ),
-                                            child: selectedReceptImage != null
-                                                ? ClipRRect(
-                                                    borderRadius: BorderRadius
-                                                        .circular(Constant
-                                                            .CONTAINER_SIZE_20),
-                                                    child: Stack(
-                                                      children: [
-                                                        Image.file(
-                                                          selectedReceptImage!,
-                                                          fit: BoxFit.cover,
-                                                          width:
-                                                              double.infinity,
-                                                        ),
-                                                        Positioned(
-                                                          top: 5,
-                                                          right: 5,
-                                                          child:
-                                                              GestureDetector(
-                                                            onTap: () {
-                                                              setState(() {
-                                                                selectedReceptImage =
-                                                                    null;
-                                                              });
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: Constant.CONTAINER_SIZE_200,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 18.0, horizontal: 5),
+                                          child: DottedBorder(
+                                            borderType: BorderType.RRect,
+                                            radius: Radius.circular(
+                                                Constant.CONTAINER_SIZE_20),
+                                            dashPattern: [
+                                              Constant.CONTAINER_SIZE_10,
+                                              Constant.CONTAINER_SIZE_10
+                                            ],
+                                            strokeCap: StrokeCap.round,
+                                            color: Constant.BLACK_PRIMARY,
+                                            child: Container(
+                                              height:
+                                                  Constant.CONTAINER_SIZE_330,
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                        Constant
+                                                            .CONTAINER_SIZE_12),
+                                              ),
+                                              child: selectedReceptImage != null
+                                                  ? ClipRRect(
+                                                      borderRadius: BorderRadius
+                                                          .circular(Constant
+                                                              .CONTAINER_SIZE_20),
+                                                      child: Stack(
+                                                        children: [
+                                                          Image.file(
+                                                            selectedReceptImage!,
+                                                            fit: BoxFit.cover,
+                                                            width:
+                                                                double.infinity,
+                                                          ),
+                                                          Positioned(
+                                                            top: 5,
+                                                            right: 5,
+                                                            child:
+                                                                GestureDetector(
+                                                              onTap: () {
+                                                                setState(() {
+                                                                  selectedReceptImage =
+                                                                      null;
+                                                                });
 
-                                                              Utils.printLog(
-                                                                  "Bottom sheet closed");
-                                                            },
-                                                            child: Container(
-                                                              decoration:
-                                                                  const BoxDecoration(
-                                                                color: Colors
-                                                                    .white,
-                                                                shape: BoxShape
-                                                                    .circle,
-                                                                boxShadow: [
-                                                                  BoxShadow(
-                                                                    color: Colors
-                                                                        .black26,
-                                                                    blurRadius:
-                                                                        5,
+                                                                Utils.printLog(
+                                                                    "Bottom sheet closed");
+                                                              },
+                                                              child: Container(
+                                                                decoration:
+                                                                    const BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                  boxShadow: [
+                                                                    BoxShadow(
+                                                                      color: Colors
+                                                                          .black26,
+                                                                      blurRadius:
+                                                                          5,
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                child:
+                                                                    const Icon(
+                                                                  Icons.close,
+                                                                  size: 24,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  : Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            horizontal: 8.0,
+                                                          ),
+                                                          child: Text(
+                                                            "Capture Receipt",
+                                                            style: AppStyles.customTextStyle(
+                                                                context,
+                                                                Constant
+                                                                    .BLACK_PRIMARY,
+                                                                Constant
+                                                                    .FONT_WEIGHT_500,
+                                                                Constant
+                                                                    .CONTAINER_SIZE_14),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      8.0,
+                                                                  vertical: 5),
+                                                          child: Text(
+                                                            "Photo",
+                                                            style: AppStyles.customTextStyle(
+                                                                context,
+                                                                Constant
+                                                                    .BLACK_PRIMARY,
+                                                                Constant
+                                                                    .FONT_WEIGHT_500,
+                                                                Constant
+                                                                    .CONTAINER_SIZE_14),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  top: 8.0,
+                                                                  left: 8,
+                                                                  right: 8),
+                                                          child: SizedBox(
+                                                            width: Constant
+                                                                .CONTAINER_SIZE_230,
+                                                            child:
+                                                                OutlinedButton(
+                                                              onPressed: () {
+                                                                pickImageForVehicle(
+                                                                  "Receipt",
+                                                                );
+                                                              },
+                                                              style:
+                                                                  OutlinedButton
+                                                                      .styleFrom(
+                                                                side: BorderSide(
+                                                                    color: Constant
+                                                                        .GREEN_PRIMARY),
+                                                                shape: RoundedRectangleBorder(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            Constant.CONTAINER_SIZE_12)),
+                                                              ),
+                                                              child: Row(
+                                                                children: [
+                                                                  SvgPicture.asset(
+                                                                      ImageAndSvgUtils
+                                                                          .CAMERA_SVG),
+                                                                  SizedBox(
+                                                                    width: Constant
+                                                                        .SIZE_05,
+                                                                  ),
+                                                                  Text(
+                                                                    "Capture",
+                                                                    style: AppStyles.customTextStyle(
+                                                                        context,
+                                                                        Constant
+                                                                            .GREEN_PRIMARY,
+                                                                        Constant
+                                                                            .FONT_WEIGHT_500,
+                                                                        Constant
+                                                                            .CONTAINER_SIZE_14),
                                                                   ),
                                                                 ],
-                                                              ),
-                                                              child: const Icon(
-                                                                Icons.close,
-                                                                size: 24,
-                                                                color: Colors
-                                                                    .black,
                                                               ),
                                                             ),
                                                           ),
                                                         ),
                                                       ],
                                                     ),
-                                                  )
-                                                : Column(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          horizontal: 8.0,
-                                                        ),
-                                                        child: Text(
-                                                          "Capture Receipt",
-                                                          style: AppStyles.customTextStyle(
-                                                              context,
-                                                              Constant
-                                                                  .BLACK_PRIMARY,
-                                                              Constant
-                                                                  .FONT_WEIGHT_500,
-                                                              Constant
-                                                                  .CONTAINER_SIZE_14),
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                      ),
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 8.0,
-                                                                vertical: 5),
-                                                        child: Text(
-                                                          "Photo",
-                                                          style: AppStyles.customTextStyle(
-                                                              context,
-                                                              Constant
-                                                                  .BLACK_PRIMARY,
-                                                              Constant
-                                                                  .FONT_WEIGHT_500,
-                                                              Constant
-                                                                  .CONTAINER_SIZE_14),
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                      ),
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                top: 8.0,
-                                                                left: 8,
-                                                                right: 8),
-                                                        child: SizedBox(
-                                                          width: Constant
-                                                              .CONTAINER_SIZE_230,
-                                                          child: OutlinedButton(
-                                                            onPressed: () {
-                                                              pickImageForVehicle(
-                                                                "Receipt",
-                                                              );
-                                                            },
-                                                            style:
-                                                                OutlinedButton
-                                                                    .styleFrom(
-                                                              side: BorderSide(
-                                                                  color: Constant
-                                                                      .GREEN_PRIMARY),
-                                                              shape: RoundedRectangleBorder(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Constant
-                                                                              .CONTAINER_SIZE_12)),
-                                                            ),
-                                                            child: Row(
-                                                              children: [
-                                                                SvgPicture.asset(
-                                                                    ImageAndSvgUtils
-                                                                        .CAMERA_SVG),
-                                                                SizedBox(
-                                                                  width: Constant
-                                                                      .SIZE_05,
-                                                                ),
-                                                                Text(
-                                                                  "Capture",
-                                                                  style: AppStyles.customTextStyle(
-                                                                      context,
-                                                                      Constant
-                                                                          .GREEN_PRIMARY,
-                                                                      Constant
-                                                                          .FONT_WEIGHT_500,
-                                                                      Constant
-                                                                          .CONTAINER_SIZE_14),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ]),
-                              ),
-                            ],
+                                  ]),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
                         SizedBox(
                           height: Constant.CONTAINER_SIZE_10,
                         ),
@@ -951,17 +962,32 @@ class ApprovedRequestDetailsState
                                                             Constant.SIZE_05,
                                                       ),
                                                       TextField(
+                                                        // readOnly: true,
+                                                        readOnly: !isEdit
+                                                            ? true
+                                                            : false,
                                                         controller:
                                                             requestedLitersControllers[
                                                                 lubticantData
                                                                     .creditId
                                                                     .toString()],
-                                                        // Requested_Quantity,
                                                         inputFormatters: [
+                                                          FilteringTextInputFormatter
+                                                              .digitsOnly,
                                                           FilteringTextInputFormatter
                                                               .deny(StringsUtil
                                                                   .EMOJI_DENY_REGEX)
                                                         ],
+                                                        style: AppStyles
+                                                            .customTextStyle(
+                                                          context,
+                                                          Constant
+                                                              .BLACK_PRIMARY,
+                                                          FontWeight.w400,
+                                                          Constant
+                                                              .CONTAINER_SIZE_14,
+                                                        ),
+
                                                         keyboardType:
                                                             TextInputType
                                                                 .visiblePassword,
@@ -1075,17 +1101,26 @@ class ApprovedRequestDetailsState
                                                             Constant.SIZE_05,
                                                       ),
                                                       TextField(
+                                                        readOnly: true,
                                                         controller:
                                                             approvedLitersControllers[
                                                                 lubticantData
                                                                     .creditId
                                                                     .toString()],
-                                                        // Approved_Quantity,
                                                         inputFormatters: [
                                                           FilteringTextInputFormatter
                                                               .deny(StringsUtil
                                                                   .EMOJI_DENY_REGEX)
                                                         ],
+                                                        style: AppStyles
+                                                            .customTextStyle(
+                                                          context,
+                                                          Constant
+                                                              .BLACK_PRIMARY,
+                                                          FontWeight.w400,
+                                                          Constant
+                                                              .CONTAINER_SIZE_14,
+                                                        ),
                                                         keyboardType:
                                                             TextInputType
                                                                 .visiblePassword,
@@ -1137,8 +1172,8 @@ class ApprovedRequestDetailsState
                                                             borderSide:
                                                                 const BorderSide(
                                                               color: Color(
-                                                                  0xFF007A4D), // Green Border when focused
-                                                              width: 1.5,
+                                                                  0xFF666666),
+                                                              width: 0.2,
                                                             ),
                                                           ),
 
@@ -1152,8 +1187,7 @@ class ApprovedRequestDetailsState
                                                                 const BorderSide(
                                                               color: Color(
                                                                   0xFF666666),
-                                                              width:
-                                                                  0.2, // Reduced width
+                                                              width: 0.2,
                                                             ),
                                                           ),
 
@@ -1179,169 +1213,180 @@ class ApprovedRequestDetailsState
                                               ],
                                             ),
                                           ),
-                                          Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Column(
-                                                    children: [
-                                                      Align(
-                                                        alignment: Alignment
-                                                            .centerLeft,
-                                                        child: Text(
-                                                          "Given Quantity",
-                                                          style: AppStyles
-                                                              .customTextStyle(
-                                                            context,
-                                                            Constant
-                                                                .BLACK_PRIMARY,
-                                                            Constant
-                                                                .FONT_WEIGHT_400,
-                                                            Constant
-                                                                .CONTAINER_SIZE_14,
+                                          if (!isEdit)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      children: [
+                                                        Align(
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          child: Text(
+                                                            "Given Quantity",
+                                                            style: AppStyles
+                                                                .customTextStyle(
+                                                              context,
+                                                              Constant
+                                                                  .BLACK_PRIMARY,
+                                                              Constant
+                                                                  .FONT_WEIGHT_400,
+                                                              Constant
+                                                                  .CONTAINER_SIZE_14,
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                      SizedBox(
-                                                          height:
-                                                              Constant.SIZE_05),
-                                                      ValueListenableBuilder<
-                                                          TextEditingValue>(
-                                                        valueListenable:
-                                                            givenLitersControllers[
-                                                                lubticantData
-                                                                    .creditId
-                                                                    .toString()]!,
-                                                        builder: (context,
-                                                            value, child) {
-                                                          double givenQuantity =
-                                                              double.tryParse(value
-                                                                      .text) ??
-                                                                  0.0;
-                                                          double
-                                                              approvedQuantity =
-                                                              double.tryParse(approvedLitersControllers[lubticantData
-                                                                              .creditId
-                                                                              .toString()]
-                                                                          ?.text ??
-                                                                      "0.0") ??
-                                                                  0.0;
+                                                        SizedBox(
+                                                            height: Constant
+                                                                .SIZE_05),
+                                                        ValueListenableBuilder<
+                                                            TextEditingValue>(
+                                                          valueListenable:
+                                                              givenLitersControllers[
+                                                                  lubticantData
+                                                                      .creditId
+                                                                      .toString()]!,
+                                                          builder: (context,
+                                                              value, child) {
+                                                            double
+                                                                givenQuantity =
+                                                                double.tryParse(
+                                                                        value
+                                                                            .text) ??
+                                                                    0.0;
+                                                            double
+                                                                approvedQuantity =
+                                                                double.tryParse(
+                                                                        approvedLitersControllers[lubticantData.creditId.toString()]?.text ??
+                                                                            "0.0") ??
+                                                                    0.0;
 
-                                                          String? errorText;
-                                                          if (givenQuantity >
-                                                              approvedQuantity) {
-                                                            errorText =
-                                                                "Given quantity must be less than approved quantity";
-                                                          }
+                                                            String? errorText;
+                                                            if (givenQuantity >
+                                                                approvedQuantity) {
+                                                              errorText =
+                                                                  "Given quantity must be less than approved quantity";
+                                                            }
 
-                                                          return TextField(
-                                                            controller:
-                                                                givenLitersControllers[
-                                                                    lubticantData
-                                                                        .creditId
-                                                                        .toString()],
-                                                            inputFormatters: [
-                                                              FilteringTextInputFormatter
-                                                                  .deny(StringsUtil
-                                                                      .EMOJI_DENY_REGEX)
-                                                            ],
-                                                            keyboardType:
-                                                                TextInputType
-                                                                    .number, // Restrict to numbers
-                                                            decoration:
-                                                                InputDecoration(
-                                                              contentPadding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      vertical:
-                                                                          10,
-                                                                      horizontal:
-                                                                          10),
-                                                              hintText:
-                                                                  "Enter Given Quantity",
-                                                              hintStyle: AppStyles
+                                                            return TextField(
+                                                              controller: givenLitersControllers[
+                                                                  lubticantData
+                                                                      .creditId
+                                                                      .toString()],
+                                                              inputFormatters: [
+                                                                FilteringTextInputFormatter
+                                                                    .deny(StringsUtil
+                                                                        .EMOJI_DENY_REGEX)
+                                                              ],
+                                                              style: AppStyles
                                                                   .customTextStyle(
                                                                 context,
-                                                                const Color(
-                                                                    0xFFC6C6C6),
                                                                 Constant
-                                                                    .FONT_WEIGHT_400,
+                                                                    .BLACK_PRIMARY,
+                                                                FontWeight.w400,
                                                                 Constant
                                                                     .CONTAINER_SIZE_14,
                                                               ),
-                                                              filled: true,
-                                                              fillColor: Constant
-                                                                  .WHITE_SECONDARY,
-                                                              border:
-                                                                  OutlineInputBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
+
+                                                              keyboardType:
+                                                                  TextInputType
+                                                                      .number, // Restrict to numbers
+                                                              decoration:
+                                                                  InputDecoration(
+                                                                contentPadding:
+                                                                    const EdgeInsets
+                                                                        .symmetric(
+                                                                        vertical:
+                                                                            10,
+                                                                        horizontal:
                                                                             10),
-                                                                borderSide:
-                                                                    const BorderSide(
-                                                                  color: Color(
-                                                                      0xFF666666),
-                                                                  width: 0.3,
+                                                                hintText:
+                                                                    "Enter Given Quantity",
+                                                                hintStyle: AppStyles
+                                                                    .customTextStyle(
+                                                                  context,
+                                                                  const Color(
+                                                                      0xFFC6C6C6),
+                                                                  Constant
+                                                                      .FONT_WEIGHT_400,
+                                                                  Constant
+                                                                      .CONTAINER_SIZE_14,
                                                                 ),
-                                                              ),
-                                                              focusedBorder:
-                                                                  OutlineInputBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            10),
-                                                                borderSide:
-                                                                    const BorderSide(
-                                                                  color: Color(
-                                                                      0xFF007A4D),
-                                                                  width: 1.5,
+                                                                filled: true,
+                                                                fillColor: Constant
+                                                                    .WHITE_SECONDARY,
+                                                                border:
+                                                                    OutlineInputBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  borderSide:
+                                                                      const BorderSide(
+                                                                    color: Color(
+                                                                        0xFF666666),
+                                                                    width: 0.3,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                              enabledBorder:
-                                                                  OutlineInputBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            10),
-                                                                borderSide:
-                                                                    const BorderSide(
-                                                                  color: Color(
-                                                                      0xFF666666),
-                                                                  width: 0.2,
+                                                                focusedBorder:
+                                                                    OutlineInputBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  borderSide:
+                                                                      const BorderSide(
+                                                                    color: Color(
+                                                                        0xFF007A4D),
+                                                                    width: 1.5,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                              errorBorder:
-                                                                  OutlineInputBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            10),
-                                                                borderSide:
-                                                                    const BorderSide(
-                                                                  color: Colors
-                                                                      .red,
-                                                                  width: 1.5,
+                                                                enabledBorder:
+                                                                    OutlineInputBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  borderSide:
+                                                                      const BorderSide(
+                                                                    color: Color(
+                                                                        0xFF666666),
+                                                                    width: 0.2,
+                                                                  ),
                                                                 ),
+                                                                errorBorder:
+                                                                    OutlineInputBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  borderSide:
+                                                                      const BorderSide(
+                                                                    color: Colors
+                                                                        .red,
+                                                                    width: 1.5,
+                                                                  ),
+                                                                ),
+                                                                errorText:
+                                                                    errorText,
                                                               ),
-                                                              errorText:
-                                                                  errorText,
-                                                            ),
-                                                          );
-                                                        },
-                                                      ),
-                                                    ],
+                                                            );
+                                                          },
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
-                                                ),
-                                                SizedBox(
-                                                  width: Constant
-                                                      .CONTAINER_SIZE_10,
-                                                ),
-                                                Expanded(child: Container())
-                                              ],
+                                                  SizedBox(
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_10,
+                                                  ),
+                                                  Expanded(child: Container())
+                                                ],
+                                              ),
                                             ),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -1382,6 +1427,12 @@ class ApprovedRequestDetailsState
                                     FilteringTextInputFormatter.deny(
                                         StringsUtil.EMOJI_DENY_REGEX)
                                   ],
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    FontWeight.w400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
                                   keyboardType: TextInputType.visiblePassword,
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(
@@ -1441,10 +1492,8 @@ class ApprovedRequestDetailsState
                     ),
                   );
                 },
-                loading: () => Expanded(
-                  child: Center(
-                    child: ColorLoader3(),
-                  ),
+                loading: () => Center(
+                  child: ColorLoader3(),
                 ),
                 error: (err, stack) => Center(
                   child: Text("$err"),
@@ -1466,134 +1515,231 @@ class ApprovedRequestDetailsState
         ),
       ),
       bottomNavigationBar: Container(
-        margin: EdgeInsets.all(Constant.SIZE_00),
+        margin: const EdgeInsets.all(0),
         color: Constant.WHITE_PRIMARY,
+        height: Constant.CONTAINER_SIZE_50,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Consumer(
-                  builder: (context, ref, child) {
-                    return Text('Total Amount:₹',
+          child: isEdit
+              ? ElevatedButton(
+                  onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
+                  style: _buttonStyle(),
+                  child: Text(
+                    StringsUtil.UPDATE_TEXT,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16),
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Consumer(
+                        builder: (context, ref, child) {
+                          return Text('Total Amount:₹',
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_16));
+                        },
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () =>
+                          _onSubmit(context, ref, fuelCreditDetails),
+                      style: _buttonStyle(),
+                      child: Text(
+                        StringsUtil.SUBMIT_TEXT,
                         style: AppStyles.customTextStyle(
                             context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_500,
-                            Constant.CONTAINER_SIZE_16));
-                  },
+                            Constant.WHITE_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_16),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  Utils.showCustomDialogueBox(
-                    context: context,
-                    title: "Confirm Submission?",
-                    message:
-                        "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                    onConfirm: () {
-                      Utils.printLog("Yes pressed");
-
-                      setState(() {
-                        _isLoading = true;
-                      });
-                      fuelCreditDetails.when(
-                        data: (data) async {
-                          if (data == null ||
-                              data.first.productDetails == null) {
-                            return;
-                          }
-                          List<Map<String, dynamic>> requestData =
-                              data.first.productDetails!.map((request) {
-                            Utils.printLog("Request ${request.creditId}");
-                            return {
-                              "creditId": request.creditId,
-                              "productId": request.productId,
-                              "givenQuantity": double.tryParse(
-                                  givenLitersControllers[
-                                          request.creditId.toString()]!
-                                      .text),
-                            };
-                          }).toList();
-
-                          final params = {
-                            'jsonData': requestData,
-                            'jsonKeyName': 'creditData',
-                            'customerId': widget.customerId,
-                            'selectedDriverImage': selectedDriverImage,
-                            'selectedReceptImage': selectedReceptImage,
-                            'url': NetworkUrl.creditCompleteUrl,
-                          };
-
-                          Utils.printLog("Json Params: $params");
-
-                          final responseData = await ref
-                              .read(updatePendingCreditProvider(params).future);
-
-                          if (responseData != null) {
-                            String? message =
-                                responseData.message?.isNotEmpty == true
-                                    ? responseData.message
-                                    : responseData.error ?? "Unknown error";
-
-                            Utils.printLog("Final Message: $message");
-
-                            if (message != null && message.isNotEmpty) {
-                              if (mounted) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                                ref.invalidate(
-                                    getApproved_request_list_Provider);
-                                ref.invalidate(getCreditApprovalListProvider);
-                                await Utils.showSuccessDialogueBox(
-                                  // ignore: use_build_context_synchronously
-                                  context: context,
-                                  title: ImageAndSvgUtils.SUCESS,
-                                  message: message,
-                                  buttonLabel: "Non_Fuel",
-                                );
-
-                                // ignore: use_build_context_synchronously
-                                NavUtil.onBackPressed(context);
-
-                                NavUtil.navigateToWithReplacement(
-                                    // ignore: use_build_context_synchronously
-                                    context,
-                                    const ApprovedRequestList());
-                              }
-                            }
-                          }
-                        },
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (err, stack) => Center(child: Text("$err")),
-                      );
-                    },
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff06883E),
-                  foregroundColor: Constant.WHITE_PRIMARY,
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                  ),
-                ),
-                child: Text(
-                  StringsUtil.SUBMIT_TEXT,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
+  }
+
+  ButtonStyle _buttonStyle() {
+    return ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xff06883E),
+      foregroundColor: Constant.WHITE_PRIMARY,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+      ),
+    );
+  }
+
+  void _onSubmit(
+      BuildContext context,
+      WidgetRef ref,
+      AsyncValue<List<ViewNonFuelCreditPendingApprovalModel>>
+          fuelCreditDetails) {
+    fuelCreditDetails.when(
+      data: (data) async {
+        if (data == null || data.first.productDetails == null) return;
+
+        bool hasValidationError = false;
+        List<Map<String, dynamic>> requestData = [];
+
+        for (var request in data.first.productDetails!) {
+          var creditId = request.creditId.toString();
+
+          String givenLitresText =
+              givenLitersControllers[creditId]?.text.trim() ?? "";
+          String approvedLitresText =
+              approvedLitersControllers[creditId]?.text.trim() ?? "";
+          String? requestedLitresText = isEdit
+              ? requestedLitersControllers[creditId]?.text.trim() ?? ""
+              : null;
+
+          double? approvedLitres = double.tryParse(approvedLitresText);
+
+          double? givenLitres = double.tryParse(givenLitresText);
+          double? requestedLitres =
+              isEdit ? double.tryParse(requestedLitresText ?? "") : null;
+
+          // ✅ VALIDATION
+          if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Given litres cannot be empty or 0 ",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Requested litres cannot be empty",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          if (isEdit && requestedLitres! > approvedLitres!) {
+            hasValidationError = true;
+            Utils.showToasts(
+                "Requested litres litres cannot exceed approved litres",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
+            break;
+          }
+
+          requestData.add({
+            "creditId": request.creditId,
+            "productId": request.productId,
+            if (isEdit) "requestedLiters": requestedLitres,
+            "givenQuantity": givenLitres,
+          });
+        }
+
+        if (hasValidationError) {
+          setState(() {
+            _isLoading = false;
+          });
+          return;
+        }
+
+        Utils.showCustomDialogueBox(
+          // ignore: use_build_context_synchronously
+          context: context,
+          title: "Confirm Submission?",
+          message:
+              "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+          onConfirm: () => _submitFuelCreditData(
+            context,
+            ref,
+            fuelCreditDetails,
+            requestData,
+          ),
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Center(child: Text("$err")),
+    );
+  }
+
+  Future<void> _submitFuelCreditData(BuildContext context, WidgetRef ref,
+      fuelCreditDetails, List<Map<String, dynamic>> requestData) async {
+    Utils.printLog("Yes pressed");
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // final params = {
+    //   'jsonData': requestData,
+    //   'jsonKeyName': 'creditData',
+    //   'customerId': widget.customerId,
+    //   'remarks': _remark.text.trim(),
+    //   'url': NetworkUrl.creditCompleteUrl,
+    // };
+
+    final params = {
+      'jsonData': requestData,
+      'jsonKeyName': 'creditData',
+      'customerId': widget.customerId,
+      'selectedDriverImage': selectedDriverImage,
+      'selectedReceptImage': selectedReceptImage,
+      'url': NetworkUrl.creditCompleteUrl,
+    };
+
+    Utils.printLog("Json Params: $params");
+
+    String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
+    // writeLogToFile(formattedParams);
+    Utils.printLog("Json Params: $formattedParams");
+
+    final responseData =
+        await ref.read(updatePendingCreditProvider(params).future);
+    // final responseData =
+    //     await ref.read(updatePendingFuelCreditProvider(params).future);
+
+    if (responseData != null) {
+      String? message = responseData.message?.isNotEmpty == true
+          ? responseData.message
+          : responseData.error ?? "Unknown error";
+
+      Utils.printLog("Final Message: $message");
+
+      if (message!.isNotEmpty && mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        ref.invalidate(getApproved_request_list_Provider);
+        ref.invalidate(getCreditApprovalListProvider);
+        await Utils.showSuccessDialogueBox(
+          // ignore: use_build_context_synchronously
+          context: context,
+          title: ImageAndSvgUtils.SUCESS,
+          message: message,
+          buttonLabel: "Non_Fuel",
+        );
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
+        NavUtil.navigateToWithReplacement(
+          // ignore: use_build_context_synchronously
+          context,
+          const ApprovedRequestList(),
+        );
+      }
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 }

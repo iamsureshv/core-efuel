@@ -200,7 +200,7 @@ class FuelApprovedRequestFuelDetailsState
                                           });
                                         },
                                         title: Text(
-                                          "${index + 1}. ${request.vehicleNumber}",
+                                          "${index + 1}. ${request.vehicleNumber!.isNotEmpty ? request.vehicleNumber : request.recipientName}",
                                           style: AppStyles.customTextStyle(
                                               context,
                                               Constant.BLACK_PRIMARY,
@@ -474,8 +474,9 @@ class FuelApprovedRequestFuelDetailsState
 
                     creditDetailsAsync.when(
                       data: (data) async {
-                        if (data == null || data.first.vehicleDetails == null)
+                        if (data == null || data.first.vehicleDetails == null) {
                           return;
+                        }
 
                         // Creating requestData from vehicleDetails
                         List<Map<String, dynamic>> requestData =
@@ -517,94 +518,114 @@ class FuelApprovedRequestFuelDetailsState
                   onPressed: () async {
                     FocusScope.of(context).unfocus();
 
-                    Utils.showCustomDialogueBox(
-                        context: context,
-                        title: "Confirm Approval?",
-                        message:
-                            "Are you sure you want to approve this? This action cannot be undone.",
-                        onConfirm: () {
-                          setState(() {
-                            _isLoading = true;
-                          });
-                          creditDetailsAsync.when(
-                            data: (data) async {
-                              if (data == null ||
-                                  data.first.vehicleDetails == null) return;
+                    final data = creditDetailsAsync.valueOrNull;
+                    if (data == null || data.first.vehicleDetails == null)
+                      return;
 
-                              // Creating requestData from vehicleDetails
-                              List<Map<String, dynamic>> requestData =
-                                  data.first.vehicleDetails!.map((request) {
-                                return {
-                                  "creditId": request.creditId,
-                                  "vehicleId": request.vehicleId,
-                                  "approveLitres": int.tryParse(
-                                          quantityControllers[request.creditId]
-                                                  ?.text ??
-                                              '0') ??
-                                      0,
-                                };
-                              }).toList();
+                    // ❗ Validate all quantities
+                    for (final request in data.first.vehicleDetails!) {
+                      final quantityText =
+                          quantityControllers[request.creditId]?.text ?? '0';
+                      final quantity = int.tryParse(quantityText) ?? 0;
 
-                              // Preparing API parameters
-                              final params = {
-                                'jsonData': requestData,
-                                'url':
-                                    "${NetworkUrl.creditApproveUrl}?customerId=${widget.id}&approve=true&approverId=21",
-                              };
-
-                              Utils.printLog("Json Params: $params");
-
-                              // Making API request
-                              final responseData = await ref.read(
-                                  approveCreditRequestProvider(params).future);
-
-                              if (responseData != null) {
-                                String? message =
-                                    responseData.message?.isNotEmpty == true
-                                        ? responseData.message
-                                        : responseData.error;
-
-                                Utils.printLog("Final Message: $message");
-
-                                if (message != null && message.isNotEmpty) {
-                                  // WidgetsBinding.instance
-                                  //     .addPostFrameCallback((_) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                  // ignore: use_build_context_synchronously
-                                  NavUtil.onBackPressed(context);
-                                  ref.invalidate(getCreditApprovalListProvider);
-                                  ref.invalidate(
-                                      getCreditAndSalaryApprovalListProvider);
-                                  ref.invalidate(
-                                      getApproved_request_list_Provider);
-
-                                  Utils.showToasts(
-                                      message, context, ToastGravity.CENTER);
-                                }
-
-                                ref.invalidate(getShiftLitProvider);
-
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-                              }
-                            },
-                            loading: () => const Center(
-                                child: CircularProgressIndicator()),
-                            error: (err, stack) => Center(child: Text("$err")),
-                          );
-                        });
-                  },
-                  child: Text(StringsUtil.APPROVED_TEXT,
-                      style: AppStyles.customTextStyle(
+                      if (quantity <= 0) {
+                        Utils.showToasts(
+                          "Please enter a valid quantity for all items.",
                           context,
-                          Constant.WHITE_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16)),
+                          ToastGravity.CENTER,
+                        );
+                        return; // Stop further execution
+                      }
+                    }
+
+                    // ✅ All quantities valid, show confirmation dialog
+                    Utils.showCustomDialogueBox(
+                      context: context,
+                      title: "Confirm Approval?",
+                      message:
+                          "Are you sure you want to approve this? This action cannot be undone.",
+                      onConfirm: () {
+                        setState(() {
+                          _isLoading = true;
+                        });
+
+                        creditDetailsAsync.when(
+                          data: (data) async {
+                            if (data == null ||
+                                data.first.vehicleDetails == null) return;
+
+                            List<Map<String, dynamic>> requestData =
+                                data.first.vehicleDetails!.map((request) {
+                              return {
+                                "creditId": request.creditId,
+                                "vehicleId": request.vehicleId,
+                                "approveLitres": int.tryParse(
+                                        quantityControllers[request.creditId]
+                                                ?.text ??
+                                            '0') ??
+                                    0,
+                              };
+                            }).toList();
+
+                            final params = {
+                              'jsonData': requestData,
+                              'url':
+                                  "${NetworkUrl.creditApproveUrl}?customerId=${widget.id}&approve=true&approverId=21",
+                            };
+
+                            Utils.printLog("Json Params: $params");
+
+                            final responseData = await ref.read(
+                                approveCreditRequestProvider(params).future);
+
+                            if (responseData != null) {
+                              String? message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
+
+                              Utils.printLog("Final Message: $message");
+
+                              if (message != null && message.isNotEmpty) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+
+                                NavUtil.onBackPressed(context);
+                                ref.invalidate(getCreditApprovalListProvider);
+                                ref.invalidate(
+                                    getCreditAndSalaryApprovalListProvider);
+                                ref.invalidate(
+                                    getApproved_request_list_Provider);
+
+                                Utils.showToasts(
+                                    message, context, ToastGravity.CENTER);
+                              }
+
+                              ref.invalidate(getShiftLitProvider);
+
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                            }
+                          },
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
+                          error: (err, stack) => Center(child: Text("$err")),
+                        );
+                      },
+                    );
+                  },
+                  child: Text(
+                    StringsUtil.APPROVED_TEXT,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16),
+                  ),
                 ),
               ),
             ],

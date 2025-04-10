@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_fuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_details_nonfuel.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -28,7 +29,9 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () {
-            NavUtil.onBackPressed(context);
+            NavUtil.navigateToWithReplacement(
+                context, CustomerAttendentDashboardScreen());
+            // NavUtil.onBackPressed(context);
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -39,8 +42,7 @@ class ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
         color: Constant.WHITE_SECONDARY,
         child: Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-          child: 
-          selectedDataAsync.when(
+          child: selectedDataAsync.when(
             data: (data) {
               debugPrint("fuelCreditDetails data: $data");
 

@@ -38,6 +38,7 @@ class ViewFuelCreditPendingApprovalModel {
 class VehicleDetails {
   String? driverName;
   String? vehicleNumber;
+  String? recipientName;
   String? fuelType;
   String? fillType;
   int? creditId;
@@ -49,6 +50,7 @@ class VehicleDetails {
   VehicleDetails(
       {this.driverName,
       this.vehicleNumber,
+      this.recipientName,
       this.fuelType,
       this.fillType,
       this.creditId,
@@ -60,6 +62,7 @@ class VehicleDetails {
   VehicleDetails.fromJson(Map<String, dynamic> json) {
     driverName = json['driverName'] ?? "";
     vehicleNumber = json['vehicleNumber'] ?? "";
+    recipientName = json['recipientName'] ?? "";
     fuelType = json['fuelType'] ?? "";
     fillType = json['fillType'] ?? "";
     creditId = json['creditId'] ?? 0;
@@ -73,6 +76,7 @@ class VehicleDetails {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['driverName'] = this.driverName;
     data['vehicleNumber'] = this.vehicleNumber;
+    data['recipientName'] = this.recipientName;
     data['fuelType'] = this.fuelType;
     data['fillType'] = this.fillType;
     data['creditId'] = this.creditId;

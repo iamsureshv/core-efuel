@@ -65,12 +65,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(16.0),
                   child: Text(
                     _getSelectedCustomerName(selectedCredit, isEdit),
-
-                    // selectedCredit
-                    // selectedCustomer!.customerName.toString(),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -101,7 +98,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                               initiallyExpanded:
                                   selectedVehicle == vehicleNumber,
                               title: Text(
-                                'Vehicle: $vehicleNumber',
+                                "${index + 1}. ${vehicle.vehicleNumber?.trim().isNotEmpty == true ? vehicle.vehicleNumber : vehicle.driverFullName}",
+
+                                // "${index + 1}. ${vehicleNumber != null || vehicleNumber.isNotEmpty ? vehicleNumber : vehicle.driverFullName}",
                                 style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
@@ -115,7 +114,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                     ? _buildRow("Liters", "Full Tank")
                                     : _buildRow(
                                         "Liters", vehicle.requestedLiters),
-                                if (vehicle.price != null)
+                                if (vehicle.price != null && !vehicle.fullTank)
                                   _buildRow("Amount", vehicle.price),
                               ],
                               onExpansionChanged: (isExpanded) {
@@ -131,19 +130,6 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                     },
                   ),
                 ),
-                // Padding(
-                //   padding: const EdgeInsets.all(16.0),
-                //   child: ElevatedButton(
-                //     style: ElevatedButton.styleFrom(
-                //       backgroundColor: Colors.green,
-                //       minimumSize: const Size(double.infinity, 50),
-                //     ),
-                //     onPressed: () {
-                //       // Handle continue action
-                //     },
-                //     child: const Text("Continue"),
-                //   ),
-                // ),
               ],
             ),
             if (_isLoading)
@@ -187,13 +173,33 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                       setState(() {
                         _isLoading = true;
                       });
+                      // final params = {
+                      //   'jsonData': widget.isEdit
+                      //       ? widget.vehicleDetails
+                      //           .map((e) => e.toJson())
+                      //           .toList()
+                      //       : widget.vehicleDetails
+                      //           .map((e) => e.toMap())
+                      //           .toList(),
+                      //   'url': widget.isEdit
+                      //       ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${selectedCreditCustomer!.customerId}"
+                      //       : NetworkUrl.addCreditRequestUrl,
+                      // };
+
+                      final isJar = widget.vehicleDetails
+                          .any((e) => e.fillType?.toLowerCase() == 'jar');
+
                       final params = {
                         'jsonData': widget.isEdit
                             ? widget.vehicleDetails
-                                .map((e) => e.toJson())
+                                .map((e) => e.fillType?.toLowerCase() == 'jar'
+                                    ? e.toJarJson()
+                                    : e.toJson())
                                 .toList()
                             : widget.vehicleDetails
-                                .map((e) => e.toMap())
+                                .map((e) => e.fillType?.toLowerCase() == 'jar'
+                                    ? e.toJarMap()
+                                    : e.toMap())
                                 .toList(),
                         'url': widget.isEdit
                             ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${selectedCreditCustomer!.customerId}"

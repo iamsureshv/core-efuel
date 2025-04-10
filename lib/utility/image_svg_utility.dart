@@ -27,6 +27,7 @@ class ImageAndSvgUtils {
   static const SALES_SVG = "assets/svgs/sales.svg";
   static const STOCK_SVG = "assets/svgs/stock.svg";
   static const ARROW_BACKWORD_IOS = "assets/svgs/backword_ios_arrow.svg";
+  static const DOWNLOAD_IOS = "assets/svgs/download.svg";
   static const ARROW_FORWARD_IOS = "assets/svgs/forward_arrow.svg";
   static const SUCESS = "assets/svgs/success.svg";
   static const HOME_ICON = "assets/svgs/home.svg";

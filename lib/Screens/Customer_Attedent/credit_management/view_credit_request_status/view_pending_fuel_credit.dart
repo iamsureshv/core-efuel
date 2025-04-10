@@ -91,82 +91,104 @@ class CreditPendingApprovedFuelState
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
             onPressed: () {
-              Utils.showCustomDialogueBox(
-                context: context,
-                title: "Confirm Deletion?",
-                message:
-                    "Are you sure you want to delete this? This action cannot be undone.",
-                onConfirm: () async {
-                  Utils.printLog("Delete button clicked");
+              creditDetials.when(
+                data: (data) {
+                  if (data == null || data.isEmpty) {
+                    return Utils.showToasts("No credits available for delete",
+                        context, ToastGravity.CENTER);
+                  }
+                  return Utils.showCustomDialogueBox(
+                    context: context,
+                    title: "Confirm Deletion?",
+                    message:
+                        "Are you sure you want to delete this? This action cannot be undone.",
+                    onConfirm: () async {
+                      Utils.printLog("Delete button clicked");
 
-                  creditDetials.when(
-                    data: (data) async {
-                      if (data == null || data.first.vehicleDetails == null) {
-                        return;
-                      }
-                      Utils.printLog("Credit List $data");
-                      // Creating requestData from vehicleDetails
-                      List<Map<String, dynamic>> requestData =
-                          data.first.vehicleDetails!.map((request) {
-                        return {
-                          "creditId": request.creditId,
-                        };
-                      }).toList();
-
-                      try {
-                        setState(() {
-                          _isLoading = true;
-                        });
-                        final params = {
-                          'selectedId': widget.id,
-                          'requestData': requestData,
-                        };
-                        Utils.printLog("Json Params $params");
-
-                        final responseData = await ref
-                            .read(deletePendingApprovalProvider(params).future);
-
-                        if (responseData != null) {
-                          String? message =
-                              responseData.message?.isNotEmpty == true
-                                  ? responseData.message
-                                  : responseData.error;
-
-                          Utils.printLog("Final Message: $message");
-
-                          if (message != null && message.isNotEmpty) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              Utils.showToasts(
-                                  message, context, ToastGravity.CENTER);
-                            });
-                            ref.invalidate(getCreditListProvider);
+                      creditDetials.when(
+                        data: (data) async {
+                          if (data == null ||
+                              data.first.vehicleDetails == null) {
+                            return;
                           }
+                          Utils.printLog("Credit List $data");
+                          // Creating requestData from vehicleDetails
+                          List<Map<String, dynamic>> requestData =
+                              data.first.vehicleDetails!.map((request) {
+                            return {
+                              "creditId": request.creditId,
+                            };
+                          }).toList();
 
-                          if (mounted) {
+                          try {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                            final params = {
+                              'selectedId': widget.id,
+                              'requestData': requestData,
+                            };
+                            Utils.printLog("Json Params $params");
+
+                            final responseData = await ref.read(
+                                deletePendingApprovalProvider(params).future);
+
+                            if (responseData != null) {
+                              String? message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
+
+                              Utils.printLog("Final Message: $message");
+
+                              if (message != null && message.isNotEmpty) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  Utils.showToasts(
+                                      message, context, ToastGravity.CENTER);
+                                });
+                                ref.invalidate(getCreditListProvider);
+                              }
+
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                              // ignore: use_build_context_synchronously
+                              NavUtil.onBackPressed(context);
+                            } else {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                            }
+                          } catch (e) {
                             setState(() {
                               _isLoading = false;
                             });
+                            Utils.printLog(
+                                'Error in Deletion button onPressed: $e');
                           }
-                          // ignore: use_build_context_synchronously
-                          NavUtil.onBackPressed(context);
-                        } else {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                        }
-                      } catch (e) {
-                        setState(() {
-                          _isLoading = false;
-                        });
-                        Utils.printLog(
-                            'Error in Deletion button onPressed: $e');
-                      }
+                        },
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
+                        error: (err, stack) => Center(child: Text("$err")),
+                      );
                     },
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (err, stack) => Center(child: Text("$err")),
                   );
                 },
+                loading: () => Center(child: ColorLoader3()),
+                error: (err, stack) => Center(
+                  child: Text(
+                    "$err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
               );
             },
           ),
@@ -178,17 +200,18 @@ class CreditPendingApprovedFuelState
           children: [
             creditDetials.when(
               data: (data) {
-                if (data == null) {
+                if (data == null || data.isEmpty) {
                   return Center(
-                      child: Text(
-                    "No Data Available",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
+                    child: Text(
+                      "No Data Available",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
-                  ));
+                  );
                 }
                 return Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -259,7 +282,9 @@ class CreditPendingApprovedFuelState
                                   });
                                 },
                                 title: Text(
-                                  "${index + 1}. ${item.vehicleNumber}",
+                                  "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.driverName}",
+
+                                  // "${index + 1}. ${item.vehicleNumber}",
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
@@ -324,6 +349,12 @@ class CreditPendingApprovedFuelState
                 onPressed: () {
                   creditDetials.when(
                     data: (data) {
+                      if (data == null || data.isEmpty) {
+                        return Utils.showToasts(
+                            "No credits available for update",
+                            context,
+                            ToastGravity.CENTER);
+                      }
                       ref.read(selectedPendingCreditProvider.notifier).state =
                           data;
                       NavUtil.navigateToPushScreen(

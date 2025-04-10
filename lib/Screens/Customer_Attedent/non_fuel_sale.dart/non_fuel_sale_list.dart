@@ -1,10 +1,15 @@
+import 'dart:convert';
+
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelSale_data.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -33,37 +38,22 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
     "December"
   ];
 
-  final Map<String, List<Map<String, String>>> nonFuelSalesData = {
-    "October": [
-      {"date": "10/10/2024", "details": "Sale details for 10th October"},
-      {"date": "09/10/2024", "details": "Sale details for 9th October"},
-    ],
-    "September": [
-      {"date": "25/09/2024", "details": "Sale details for 25th September"},
-      {"date": "20/09/2024", "details": "Sale details for 20th September"},
-    ],
-    "August": [
-      {"date": "15/08/2024", "details": "Sale details for 15th August"},
-    ]
-  };
-
   @override
   Widget build(BuildContext context) {
-    // Filter sales data based on selected month
-    Map<String, List<Map<String, String>>> filteredData = {};
-    if (selectedMonth == "All") {
-      filteredData = nonFuelSalesData;
-    } else {
-      if (nonFuelSalesData.containsKey(selectedMonth)) {
-        filteredData[selectedMonth] = nonFuelSalesData[selectedMonth]!;
-      }
-    }
+    var params = jsonEncode({
+      'year': "2025",
+      'id': "33",
+      'partUrl': "efuel/nonFuelSale/dates",
+    });
+
+    final nonFuelSaleDetails = ref.watch(getNonFuelSaleListProvider(params));
 
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () {
-            NavUtil.onBackPressed(context);
+            NavUtil.navigateToWithReplacement(
+                context, CustomerAttendentDashboardScreen());
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -105,8 +95,8 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                               border: Border(
                                 bottom: BorderSide(
                                   color: isAllSelected || isSelected
-                                      ? Colors.green
-                                      : Colors.transparent,
+                                      ? Constant.GREEN_PRIMARY
+                                      : Constant.transparent,
                                   width: 1,
                                 ),
                               ),
@@ -133,81 +123,124 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
               ],
             ),
             Expanded(
-              child: (filteredData.isEmpty)
-                  ? const Center(
-                      child: Text("No Data Found"),
-                    )
-                  : ListView.builder(
-                      itemCount: filteredData.keys.length,
-                      padding: EdgeInsets.only(
-                          top: Constant.SIZE_08, left: 5, right: 5),
-                      itemBuilder: (context, monthIndex) {
-                        String month = filteredData.keys.elementAt(monthIndex);
-                        List<Map<String, String>> salesList =
-                            filteredData[month]!;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: double.infinity,
-                              decoration:
-                                  AppStyles.listCardHeaderContainerDecoration(
-                                      context),
-                              margin: EdgeInsets.symmetric(
-                                  vertical: Constant.SIZE_05, horizontal: 8),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: Constant.CONTAINER_SIZE_10,
-                                    horizontal: Constant.CONTAINER_SIZE_20),
-                                child: Text(
-                                  "$month",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_600,
-                                    Constant.CONTAINER_SIZE_18,
+              child: nonFuelSaleDetails.when(
+                data: (data) {
+                  debugPrint("fuelCreditDetails data: $data");
+
+                  Map<String, List<Map<String, String>>> fullList = {};
+
+                  if (data.allDateWithMonth != null) {
+                    var monthItem = data.allDateWithMonth!;
+                    if (monthItem.month != null && monthItem.dateList != null) {
+                      fullList[monthItem.month!] =
+                          monthItem.dateList!.map((dateObj) {
+                        return {"date": dateObj.date ?? ""};
+                      }).toList();
+                    }
+                  }
+
+                  Map<String, List<Map<String, String>>> filteredData = {};
+                  if (selectedMonth == "All") {
+                    filteredData = fullList;
+                  } else {
+                    String formattedMonth = "$selectedMonth 2025";
+                    if (fullList.containsKey(formattedMonth)) {
+                      filteredData[formattedMonth] = fullList[formattedMonth]!;
+                    }
+                  }
+
+                  if (filteredData.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Data Found",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_18),
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: filteredData.keys.length,
+                    padding: EdgeInsets.only(
+                        top: Constant.SIZE_08, left: 5, right: 5),
+                    itemBuilder: (context, monthIndex) {
+                      String month = filteredData.keys.elementAt(monthIndex);
+                      List<Map<String, String>> salesList =
+                          filteredData[month]!;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            decoration:
+                                AppStyles.listCardHeaderContainerDecoration(
+                                    context),
+                            padding: const EdgeInsets.all(12),
+                            margin: EdgeInsets.symmetric(
+                                vertical: Constant.SIZE_05, horizontal: 8),
+                            child: Text(
+                              month,
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_18,
+                              ),
+                            ),
+                          ),
+                          ...salesList.map((sale) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 4.0, horizontal: Constant.SIZE_08),
+                              child: GestureDetector(
+                                onTap: () {
+                                  ref.invalidate(getNonFuelSaleProvider);
+                                  NavUtil.navigateToPushScreen(context,
+                                      SalesDetailsScreen(date: sale['date']!));
+                                },
+                                child: Container(
+                                  decoration:
+                                      AppStyles.listCardContainerDecoration(
+                                          context),
+                                  child: ListTile(
+                                    title: Text(
+                                      sale['date']!,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_16,
+                                      ),
+                                    ),
+                                    trailing: SvgPicture.asset(
+                                        ImageAndSvgUtils.ARROW_FORWARD_IOS),
                                   ),
                                 ),
                               ),
-                            ),
-
-                            // ✅ **Sales List**
-                            ...salesList.map((sale) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 4.0,
-                                    horizontal: Constant.SIZE_08),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    NavUtil.navigateToPushScreen(
-                                        context, SalesDetailsScreen());
-                                  },
-                                  child: Container(
-                                    decoration:
-                                        AppStyles.listCardContainerDecoration(
-                                            context),
-                                    // color: Constant.WHITE_PRIMARY,
-                                    child: ListTile(
-                                      title: Text(
-                                        sale['date']!,
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_500,
-                                          Constant.CONTAINER_SIZE_16,
-                                        ),
-                                      ),
-                                      trailing: SvgPicture.asset(
-                                          ImageAndSvgUtils.ARROW_FORWARD_IOS),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ],
-                        );
-                      },
+                            );
+                          }).toList(),
+                        ],
+                      );
+                    },
+                  );
+                },
+                loading: () => Center(child: ColorLoader3()),
+                error: (error, stackTrace) => Center(
+                  child: Text(
+                    "Error loading data",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
                     ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -220,7 +253,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
           NavUtil.navigateToPushScreen(
-              context, NonFuelSaleScreen(isEdit: false));
+              context, const NonFuelSaleScreen(isEdit: false));
         },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),

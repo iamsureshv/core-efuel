@@ -32,10 +32,17 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                 print("Loaded Data: ${creditList.toString()}");
 
                 // Check if creditList is empty
-                if (creditList.isEmpty) {
+
+                final creditRequestList = creditList
+                    .where((item) =>
+                        item.creditRequestedType?.toUpperCase() == "FUEL" ||
+                        item.creditRequestedType?.toUpperCase() == "NON_FUEL")
+                    .toList();
+
+                if (creditRequestList.isEmpty) {
                   return Center(
                     child: Text(
-                      'No credit approval data available.',
+                      'No credit requests available.',
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
@@ -47,14 +54,12 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                 }
 
                 return ListView.builder(
-                  itemCount: creditList.length,
+                  itemCount: creditRequestList.length,
                   itemBuilder: (context, index) {
-                    final item = creditList[index];
+                    final item = creditRequestList[index];
 
                     return Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: Constant.CONTAINER_SIZE_12,
-                          vertical: Constant.SIZE_08),
+                      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
                       child: Container(
                         decoration:
                             AppStyles.listCardContainerDecoration(context),
@@ -112,7 +117,7 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  item.date ?? '',
+                                  item.createdDate ?? '',
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_SECONDARY,
@@ -182,7 +187,7 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                                 ),
                                 builder: (context) {
                                   return ViewAdvanceSalaryApprovalBottomSheet(
-                                       requestData: item);
+                                      requestData: item);
                                 },
                               );
                               // }

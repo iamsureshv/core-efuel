@@ -147,12 +147,41 @@ class FuelCreditVehicleListModel {
     };
   }
 
+  Map<String, dynamic> toJarJson() {
+    return {
+      "id": id,
+      "recipientName": driverFullName,
+      "fuelType": fuelType,
+      "fillType": fillType,
+      "creditId": creditId,
+      "createdBy": createdBy,
+      "createdByEmailId": createdByEmailId,
+      "customerId": customerId,
+      "requestedLiters": requestedLiters,
+      "fullTank": fullTank,
+      "price": price,
+    };
+  }
+
   // Convert a Vehicle to a Map
   Map<String, dynamic> toMap() {
     return {
-      // "id": id,
       "driverFullName": driverFullName,
       "vehicleNumber": vehicleNumber,
+      "fuelType": fuelType,
+      "fillType": fillType,
+      "createdBy": createdBy,
+      "createdByEmailId": createdByEmailId,
+      "customerId": customerId,
+      "requestedLiters": requestedLiters,
+      "fullTank": fullTank,
+      "price": price,
+    };
+  }
+
+  Map<String, dynamic> toJarMap() {
+    return {
+      "recipientName": driverFullName,
       "fuelType": fuelType,
       "fillType": fillType,
       "createdBy": createdBy,

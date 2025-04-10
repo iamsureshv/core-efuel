@@ -9,7 +9,6 @@ import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credi
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_pending_fuel_credit.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_rejected_credit_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
@@ -53,7 +52,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   String? selectedStatus;
   String? selectedCreditStatus;
   String? selectedStock;
-  String? selectedMonth;
+  String selectedMonth = "All";
 
   String? selectedCreditRequest;
 
@@ -88,7 +87,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     "November",
     "December"
   ];
-  String selectedMonthTab = "All";
+  // String selectedMonthTab = "All";
 
   final List<String> creditRequestList = [
     "Fuel",
@@ -243,7 +242,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 //                           ? Colors.green
                 //                           : Colors.transparent,
                 //                       width: 3,
-                //                     ),
+                //   floa                  ),
                 //                   ),
                 //                 ),
                 //                 child: Center(
