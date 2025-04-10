@@ -43,7 +43,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
             }
 
         }catch (Exception e){
-            log.error("error on registering petrol pump: {}", e.getMessage());
+            log.error("Error on registering petrol pump: {}", e.getMessage());
             throw e;
         }
     }

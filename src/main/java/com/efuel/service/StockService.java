@@ -1,12 +1,13 @@
 package com.efuel.service;
 
 import com.efuel.input.FuelStockInput;
+import com.efuel.input.NonFuelStockInput;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
 @Service
-public interface FuelStockService {
+public interface StockService {
 
     Map<String, Object> getFuelStock(Integer petrolPumpId);
 
@@ -17,4 +18,10 @@ public interface FuelStockService {
     Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput);
 
     Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput);
+
+    Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput);
+
+    Map<String, Object> updateNonFuelStock(NonFuelStockInput nonFuelStockInput);
+
+    Map<String, Object> inactiveNonFuelStock(NonFuelStockInput NonFuelStockInput);
 }

@@ -3,9 +3,7 @@ package com.efuel.model;
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
@@ -14,6 +12,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter
+@Setter
 public class NonFuelStock {
 
     @Id
@@ -40,6 +40,9 @@ public class NonFuelStock {
 
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
+
+    @Column(name = "status")
+    private String status;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)

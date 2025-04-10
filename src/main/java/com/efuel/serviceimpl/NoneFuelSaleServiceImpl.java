@@ -50,7 +50,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             nonFuelSaleRepository.saveAll(nonFuelSaleList);
             return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
         }catch (Exception e){
-            log.error("error on creating non-fuel sale: {}", e.getMessage());
+            log.error("Error on creating non-fuel sale: {}", e.getMessage());
             throw e;
         }
         
@@ -169,7 +169,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
             return response;
         } catch (Exception e) {
-            log.error("error on getting non-fuel sold list: {}", e.getMessage());
+            log.error("Error on getting non-fuel sold list: {}", e.getMessage());
             throw e;
         }
     }
