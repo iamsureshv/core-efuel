@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -97,22 +98,56 @@ public class FuelStockServiceImpl implements FuelStockService {
             if (isValidInput(fuelStockInput)){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            FuelStock oldFuelStock = fuelStockRepository.findByFuelType(fuelStockInput.getFuelType());
-            if (oldFuelStock == null){
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
                         .stockLevel(fuelStockInput.getStockLevel())
                         .tankCapacity(fuelStockInput.getTankCapacity())
                         .petrolPumpId(fuelStockInput.getPetrolPumpId())
+                        .tankNumber(fuelStockInput.getTankNumber())
+                        .status(EfuelConstants.STATUS_ACTIVE)
                         .build();
                 fuelStockRepository.save(newFuelStock);
                 return Map.of(EfuelConstants.MESSAGE,"fuel stock added successfully");
-            }else {
-                throw new RuntimeException("The "+ fuelStockInput.getFuelType() + " fuel stock is already available, please add a new fuel type");
-            }
         } catch (Exception e) {
+            log.error("Error on adding stock for non fuel {} :", e.getMessage());
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput) {
+        try {
+            if (fuelStockInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
+            Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
+            Optional.ofNullable(fuelStockInput.getStockLevel()).ifPresent(fuelStock::setStockLevel);
+            Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
+            Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
+            fuelStockRepository.save(fuelStock);
+            return Map.of(EfuelConstants.MESSAGE,"fuel stock updated successfully");
+        }catch (Exception e){
+            log.error("Error on updating stock for non fuel {} :", e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput) {
+        try {
+            if (fuelStockInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            FuelStock oldFuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("fuel stock not found"));
+            oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+            fuelStockRepository.save(oldFuelStock);
+            return Map.of(EfuelConstants.MESSAGE, "stock removed successfully");
+        }catch (Exception e){
+            log.error("Error on removing stock for fuel {} :", e.getMessage());
+            throw new RuntimeException(e);
+        }
+
     }
 
     private static boolean isValidInput(FuelStockInput fuelStockInput) {

@@ -13,4 +13,8 @@ public interface FuelStockService {
     Map<String, Object> getAllNonFuelStock(Integer petrolPumpId);
 
     Map<String, Object> createFuelStock(FuelStockInput fuelStockInput);
+
+    Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput);
+
+    Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput);
 }

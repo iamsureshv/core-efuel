@@ -63,4 +63,35 @@ public class StockController {
         }
     }
 
+
+    @PostMapping("/updateFuelStock")
+    public ResponseEntity<?> updateFuelStock(@RequestBody FuelStockInput fuelStockInput){
+        try {
+            Map<String, Object> response = fuelStockService.updateFuelStock(fuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @PostMapping("/removeFuelStock")
+    public ResponseEntity<?> removeFuelStock(@RequestBody FuelStockInput fuelStockInput){
+        try {
+            Map<String, Object> response = fuelStockService.inactiveFuelStock(fuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 }

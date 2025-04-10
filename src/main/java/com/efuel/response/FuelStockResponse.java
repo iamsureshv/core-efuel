@@ -21,5 +21,7 @@ public class FuelStockResponse {
 
     private Integer petrolPumpId;
 
+    private Integer tank;
+
     private  String uom;
 }

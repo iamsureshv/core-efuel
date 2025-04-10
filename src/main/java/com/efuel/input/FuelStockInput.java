@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class FuelStockInput {
 
+    private Integer id;
+
     private String fuelType;
 
     private Double tankCapacity;
@@ -18,4 +20,6 @@ public class FuelStockInput {
     private Double stockLevel;
 
     private Integer petrolPumpId;
+
+    private Integer tankNumber;
 }
