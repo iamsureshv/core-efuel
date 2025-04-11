@@ -80,22 +80,6 @@ public class StockController {
         }
     }
 
-    @PostMapping("/removeFuelStock")
-    public ResponseEntity<?> removeFuelStock(@RequestBody FuelStockInput fuelStockInput){
-        try {
-            Map<String, Object> response = stockService.inactiveFuelStock(fuelStockInput);
-            return ResponseEntity.ok(response);
-
-        }catch (RuntimeException e){
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }
-        }
-    }
-
-
     @PostMapping("/addNonFuelStock")
     public ResponseEntity<?> addNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
         try {
@@ -126,10 +110,10 @@ public class StockController {
         }
     }
 
-    @PostMapping("/removeNonFuelStock")
-    public ResponseEntity<?> removeNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
+    @DeleteMapping("/removeStock")
+    public ResponseEntity<?> removeNonFuelStock(@RequestParam Integer id, @RequestParam String stockType){
         try {
-            Map<String, Object> response = stockService.inactiveNonFuelStock(nonFuelStockInput);
+            Map<String, Object> response = stockService.inActiveStock(id,stockType);
             return ResponseEntity.ok(response);
 
         }catch (RuntimeException e){
@@ -140,6 +124,5 @@ public class StockController {
             }
         }
     }
-
 
 }

@@ -135,22 +135,22 @@ public class StockServiceImpl implements StockService {
         }
     }
 
-    @Override
-    public Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput) {
-        try {
-            if (fuelStockInput.getId() == null){
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
-            FuelStock oldFuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("fuel stock not found"));
-            oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
-            fuelStockRepository.save(oldFuelStock);
-            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
-        }catch (Exception e){
-            log.error("Error on removing stock for fuel {} :", e.getMessage());
-            throw new RuntimeException(e);
-        }
-
-    }
+//    @Override
+//    public Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput) {
+//        try {
+//            if (fuelStockInput.getId() == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            FuelStock oldFuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+//            oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+//            fuelStockRepository.save(oldFuelStock);
+//            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+//        }catch (Exception e){
+//            log.error("Error on removing stock for fuel {} :", e.getMessage());
+//            throw new RuntimeException(e);
+//        }
+//
+//    }
 
     @Override
     public Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput) {
@@ -205,20 +205,45 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
-    public Map<String, Object> inactiveNonFuelStock(NonFuelStockInput nonFuelStockInput) {
+    public Map<String, Object> inActiveStock(Integer id, String stockType) {
         try {
-            if (nonFuelStockInput.getId() == null){
+            if (id == null || stockType == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(nonFuelStockInput.getId()).orElseThrow(() -> new RuntimeException("fuel stock not found"));
-            oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
-            nonFuelStockRepository.save(oldNonFuelStock);
-            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+            if (stockType.equalsIgnoreCase(EfuelConstants.FUEL)){
+                FuelStock oldFuelStock = fuelStockRepository.findById(id).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+                oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+                fuelStockRepository.save(oldFuelStock);
+                return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+            }
+            if (stockType.equalsIgnoreCase(EfuelConstants.NON_FUEL)){
+                NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(id).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+                oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+                nonFuelStockRepository.save(oldNonFuelStock);
+                return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+            }
+            throw new RuntimeException("please provide valid stock type");
         }catch (Exception e){
-            log.error("Error on removing stock for non fuel {} :", e.getMessage());
+            log.error("Error on removing stock {} :", e.getMessage());
             throw new RuntimeException(e);
         }
     }
+
+//    @Override
+//    public Map<String, Object> inactiveNonFuelStock(NonFuelStockInput nonFuelStockInput) {
+//        try {
+//            if (nonFuelStockInput.getId() == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(nonFuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+//            oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+//            nonFuelStockRepository.save(oldNonFuelStock);
+//            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+//        }catch (Exception e){
+//            log.error("Error on removing stock for non fuel {} :", e.getMessage());
+//            throw new RuntimeException(e);
+//        }
+//    }
 
     private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
         return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;

@@ -17,11 +17,13 @@ public interface StockService {
 
     Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput);
 
-    Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput);
+//    Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput);
 
     Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput);
 
     Map<String, Object> updateNonFuelStock(NonFuelStockInput nonFuelStockInput);
 
-    Map<String, Object> inactiveNonFuelStock(NonFuelStockInput NonFuelStockInput);
+//    Map<String, Object> inactiveNonFuelStock(NonFuelStockInput NonFuelStockInput);
+
+    Map<String, Object> inActiveStock(Integer id, String stockType);
 }
