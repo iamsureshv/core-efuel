@@ -1,20 +1,25 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AddUserInput;
+import com.efuel.input.DispensingUnitInput;
+import com.efuel.input.NozzleInput;
 import com.efuel.model.*;
-import com.efuel.repository.PetrolPumpEmployeeRepository;
-import com.efuel.repository.PetrolPumpRepository;
-import com.efuel.repository.RoleRepository;
-import com.efuel.repository.UserRepository;
+import com.efuel.repository.*;
 import com.efuel.response.EmployeeResponse;
+import com.efuel.response.MultipleImageResponse;
 import com.efuel.service.UserService;
+import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -22,10 +27,14 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PetrolPumpEmployeeRepository petrolPumpEmployeeRepository;
     private final PetrolPumpRepository petrolPumpRepository;
+    private final DispensingUnitRepository dispensingUnitRepository;
+    private final NozzleRepository nozzleRepository;
+    private final UploadImageHelper uploadImageHelper;
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -98,6 +107,40 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public Map<String, Object> addDispensingUnit(String dispensingUnitData, List<MultipartFile> files) throws Exception {
+       try {
+           if (dispensingUnitData ==  null || files == null){
+               throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+           }
+
+           DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
+           System.err.println(input);
+           if (input == null){
+               throw new RuntimeException("parsing error");
+           }
+           MultipleImageResponse response = uploadImageHelper.uploadImages(files);
+           DispensingUnit newDispensingUnit = new DispensingUnit();
+           newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
+           newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
+           newDispensingUnit.setDispensingUnitImage(response.getFileNames().get(0));
+           DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
+           List<Nozzle> nozzles = new ArrayList<>();
+           for(NozzleInput nozzleInput : input.getNozzleInputs()){
+               Nozzle nozzle = new Nozzle();
+               nozzle.setDispensingUnitId(saveDispensingUnit.getId());
+               nozzle.setNozzleNumber(nozzleInput.getNozzleNumber());
+               nozzle.setFuelType(nozzleInput.getFuelType());
+               nozzles.add(nozzle);
+           }
+           List<Nozzle> saveNozzle = nozzleRepository.saveAll(nozzles);
+           return Map.of(EfuelConstants.MESSAGE,"Dispensing unit added successfully.");
+       }catch (Exception e){
+           log.error("Error on adding dispensing unit: {}", e.getMessage(), e);
+           throw e;
+       }
+    }
 
 
 }

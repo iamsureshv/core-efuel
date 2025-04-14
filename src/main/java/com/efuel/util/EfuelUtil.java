@@ -282,4 +282,14 @@ public class EfuelUtil {
         return istTime.toLocalDate().format(formatter);
     }
 
+    public static <T> T convertToJson(String jsonString, Class<T> cls) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.readValue(jsonString, cls);
+        } catch (IOException err) {
+            err.printStackTrace();
+            return null;
+        }
+    }
+
 }

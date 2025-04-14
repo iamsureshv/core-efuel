@@ -2,6 +2,7 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.AddUserInput;
+import com.efuel.input.DispensingUnitInput;
 import com.efuel.input.PetrolPumpRequest;
 import com.efuel.model.User;
 import com.efuel.service.PetrolPumpService;
@@ -11,9 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -69,6 +72,20 @@ public class UserController {
     public ResponseEntity<?> registerPetrolPump(@RequestBody PetrolPumpRequest request){
         try {
             Map<String, Object> response = petrolPumpService.registerPetrolPump(request);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @PostMapping("/addDispensingUnit")
+    public ResponseEntity<?> addDispensingUnit(@RequestPart String dispensingUnitInputData, @RequestPart List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,files);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
