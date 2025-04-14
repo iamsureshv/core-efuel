@@ -83,9 +83,25 @@ public class UserController {
     }
 
     @PostMapping("/addDispensingUnit")
-    public ResponseEntity<?> addDispensingUnit(@RequestPart String dispensingUnitInputData, @RequestPart List<MultipartFile> files) throws Exception {
+    public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
         try {
             Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @GetMapping("/getAllDispensingUnit")
+    public ResponseEntity<?> getAllDispensingUnit(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String, Object> response = userService.getAllDispensingUnit(petrolPumpId);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

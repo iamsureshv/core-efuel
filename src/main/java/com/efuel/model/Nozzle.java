@@ -25,6 +25,10 @@ public class Nozzle {
     private String fuelType;
     @Column(name = "dispensing_unit_id")
     private Integer dispensingUnitId;
+    @Column(name = "opening_nozzle")
+    private Double openingNozzle;
+    @Column(name = "closing_nozzle")
+    private Double closingNozzle;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)

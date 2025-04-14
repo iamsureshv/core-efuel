@@ -13,7 +13,10 @@ import java.util.Map;
 public interface UserService {
 
     User createUser(AddUserInput request);
+
     Map<String, Object> getAllEmployee(Integer petrolPumpId);
 
     Map<String, Object> addDispensingUnit(String dispensingUnitData, List<MultipartFile> file) throws Exception;
+
+    Map<String, Object> getAllDispensingUnit(Integer petrolPumpId);
 }

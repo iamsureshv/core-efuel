@@ -1,14 +1,17 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AddUserInput;
 import com.efuel.input.DispensingUnitInput;
 import com.efuel.input.NozzleInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
+import com.efuel.response.DispensingUnitResponse;
 import com.efuel.response.EmployeeResponse;
 import com.efuel.response.MultipleImageResponse;
+import com.efuel.response.NozzleResponse;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
@@ -16,18 +19,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    @Value("${shift.upload.path}")
+    private String imagePath;
+
+    private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PetrolPumpEmployeeRepository petrolPumpEmployeeRepository;
@@ -114,7 +120,6 @@ public class UserServiceImpl implements UserService {
            if (dispensingUnitData ==  null || files == null){
                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
            }
-
            DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
            System.err.println(input);
            if (input == null){
@@ -137,10 +142,64 @@ public class UserServiceImpl implements UserService {
            List<Nozzle> saveNozzle = nozzleRepository.saveAll(nozzles);
            return Map.of(EfuelConstants.MESSAGE,"Dispensing unit added successfully.");
        }catch (Exception e){
-           log.error("Error on adding dispensing unit: {}", e.getMessage(), e);
+           log.error("Error on adding dispensing unit: {}", e.getMessage());
            throw e;
        }
     }
+
+    @Override
+    public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<Object[]> rows = dispensingUnitRepository.findDispensingUnitWithNozzles(petrolPumpId);
+            if (rows.isEmpty()) {
+                throw new RuntimeException("No Dispensing unit data available, please add to see.");
+            }
+
+            Map<Integer, DispensingUnitResponse> unitMap = new LinkedHashMap<>();
+
+            for (Object[] row : rows) {
+                Integer unitId = (Integer) row[0];
+                String unitSerialNo = (String) row[1];
+                String unitImage = (String) row[2];
+
+                Integer nozzleId = (Integer) row[3];
+                Integer nozzleNumber = (Integer) row[4];
+                String fuelType = (String) row[5];
+
+                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> {
+                    String base64Image = null;
+                    try {
+                        String filePath = imagePath + "/" + unitImage;
+                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
+                        base64Image = Base64.getEncoder().encodeToString(imageBytes);
+                    } catch (Exception e) {
+                        log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
+                    }
+
+                    return new DispensingUnitResponse(id, unitSerialNo, base64Image, new ArrayList<>());
+                });
+
+                if (nozzleId != null) {
+                    response.getNozzleResponses().add(new NozzleResponse(nozzleId, nozzleNumber, fuelType));
+                }
+            }
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "All dispensing unit data",
+                    EfuelConstants.DISPENSING_UNIT, new ArrayList<>(unitMap.values()),
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
+        } catch (Exception e) {
+            log.error("Error on getting dispensing unit data: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
 
 }
