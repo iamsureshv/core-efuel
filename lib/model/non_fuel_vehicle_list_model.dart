@@ -46,17 +46,6 @@ class NonFuelVehicleListModel {
         "customerId": customerId,
         "products": products.map((p) => p.toJson()).toList(),
       };
-
-  // Map<String, dynamic> toNonFuleSaleCreateJson() => {
-  //       // "driverFullName": driverFullName,
-  //       // "vehicleNumber": vehicleNumber,
-  //       // "createdBy": createdBy,
-  //       // "createdByEmailId": createdByEmailId,
-  //       // "customerId": customerId,
-  //       "products": products.map((p) => p.toJson()).toList(),
-  //     };
-
-  // [{"driverFullName":"","vehicleNumber":"","createdBy":null,"createdByEmailId":null,"customerId":null,"products":[{"productCategory":"Lubricant","productName":"2T","price":3000.0,"productType":"Servo","uomQuantity":10.0}]}];
 }
 
 // ✅ Also add fromJson to Product class
@@ -98,11 +87,6 @@ class Product {
         "productType": productType,
         "uomQuantity": uomQuantity,
       };
-
-
-
-
-
 
   Map<String, dynamic> updateToJson() => {
         "creditId": creditId,

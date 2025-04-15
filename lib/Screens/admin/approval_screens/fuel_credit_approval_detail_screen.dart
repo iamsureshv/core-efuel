@@ -64,13 +64,7 @@ class FuelApprovedRequestFuelDetailsState
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
-            // Utils.showCustomDialogueBox(
-            //     context: context,
-            //  title: StringsUtil.UNDO_HEADER,
-            //     message: StringsUtil.UNDO_MESSAGE,
-            //    onConfirm: () {
             NavUtil.onBackPressed(context);
-            // });
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -109,17 +103,6 @@ class FuelApprovedRequestFuelDetailsState
                                         Constant.CONTAINER_SIZE_24),
                                   ),
                                 ),
-                                // Align(
-                                //   alignment: Alignment.centerLeft,
-                                //   child: Text(
-                                //     data.first.createdBy ?? "",
-                                //     style: AppStyles.customTextStyle(
-                                //         context,
-                                //         Constant.BLACK_PRIMARY,
-                                //         Constant.FONT_WEIGHT_600,
-                                //         Constant.CONTAINER_SIZE_24),
-                                //   ),
-                                // ),
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
@@ -183,8 +166,8 @@ class FuelApprovedRequestFuelDetailsState
                                     decoration:
                                         AppStyles.listCardContainerDecoration(
                                             context),
-                                    margin: EdgeInsets.symmetric(vertical: 8),
-                                    //  color: Constant.WHITE_PRIMARY,
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 8),
                                     child: Theme(
                                       data: Theme.of(context).copyWith(
                                           dividerColor: Constant.transparent),
@@ -469,9 +452,7 @@ class FuelApprovedRequestFuelDetailsState
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    // NavUtil.onBackPressed(context);
                     FocusScope.of(context).unfocus();
-
                     creditDetailsAsync.when(
                       data: (data) async {
                         if (data == null || data.first.vehicleDetails == null) {
@@ -519,10 +500,9 @@ class FuelApprovedRequestFuelDetailsState
                     FocusScope.of(context).unfocus();
 
                     final data = creditDetailsAsync.valueOrNull;
-                    if (data == null || data.first.vehicleDetails == null)
+                    if (data == null || data.first.vehicleDetails == null) {
                       return;
-
-                    // ❗ Validate all quantities
+                    }
                     for (final request in data.first.vehicleDetails!) {
                       final quantityText =
                           quantityControllers[request.creditId]?.text ?? '0';
@@ -530,7 +510,7 @@ class FuelApprovedRequestFuelDetailsState
 
                       if (quantity <= 0) {
                         Utils.showToasts(
-                          "Please enter a valid quantity for all items.",
+                          "Please enter a valid liters for all items.",
                           context,
                           ToastGravity.CENTER,
                         );

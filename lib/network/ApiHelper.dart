@@ -328,33 +328,26 @@ class ApiHelper {
       // Add text fields
       Utils.printLog("Data : ${requestData}");
       Utils.printLog("Key Name : ${keyName}");
-      request.fields[keyName] = requestData;
-      // request.fields["customerId"] = customerId;
-      request.fields["customerId"] = customerId.toString();
+      Utils.printLog("Customer ID  : ${customerId}");
 
-      // Add token to request headers
+      request.fields[keyName] = requestData;
+      request.fields["customerId"] = customerId;
+
       request.headers['Content-Type'] = 'multipart/form-data';
 
-      // request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
-      if (driverPhoto != null) {
-        // Create multipart using filepath, string or bytes
+      if (driverPhoto != null && driverPhoto.path.isNotEmpty) {
         var pic =
             await http.MultipartFile.fromPath("driverPhotos", driverPhoto.path);
-        // Add multipart to request
         request.files.add(pic);
-      } else {
-        request.fields['driverPhotos'] = '';
       }
 
-      if (receiptPhoto != null) {
+      if (receiptPhoto != null && receiptPhoto.path.isNotEmpty) {
         // Create multipart using filepath, string or bytes
         var pic = await http.MultipartFile.fromPath(
             "receiptPhotos", receiptPhoto.path);
         // Add multipart to request
         request.files.add(pic);
-      } else {
-        request.fields['receiptPhotos'] = '';
       }
 
       response = await request.send();

@@ -202,7 +202,8 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                               Constant.CONTAINER_SIZE_16),
                         ),
                         const SizedBox(height: 16),
-                        _buildTotalAmountCard(),
+                        _buildTotalAmountCard(
+                            calculatePrice(data.first.productDetails!)),
                         const SizedBox(height: 16),
                         _buildVehicleDetailsCard(data),
                         const SizedBox(height: 8),
@@ -275,9 +276,6 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
               backgroundColor: Colors.transparent, // Removes background color
               shadowColor: Colors.transparent, // Removes elevation shadow
               foregroundColor: Colors.transparent,
-              // highlightElevation: 0
-              // backgroundColor: Constant.WHITE_SECONDARY,
-              // foregroundColor: Constant.WHITE_SECONDARY,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -306,7 +304,17 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
     );
   }
 
-  Widget _buildTotalAmountCard() {
+  double calculatePrice(List<ProductDetails> products) {
+    double total = 0.0;
+
+    for (var product in products) {
+      total += product.price ?? 0;
+    }
+
+    return total;
+  }
+
+  Widget _buildTotalAmountCard(double totalAmount) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -330,8 +338,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                "1000",
-                // "₹ ${creditData["totalAmount"] as String}",
+                totalAmount.toString(),
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

@@ -36,4 +36,7 @@ class ImageAndSvgUtils {
   static const EMPLOYEES_ICON = "assets/svgs/employe.svg";
   static const PURCHASE_ICON = "assets/svgs/Purchase.svg";
   static const CANCEL_ICON = "assets/svgs/cancel.svg";
+  static const PETROL_PUMP = "assets/svgs/petrol_pump.svg";
+
+  
 }

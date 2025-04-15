@@ -504,6 +504,26 @@ class NonFuelApprovedRequestFuelDetailsState
                   onPressed: () async {
                     FocusScope.of(context).unfocus();
 
+                    final data = creditDetailsAsync.valueOrNull;
+                    if (data == null || data.first.productDetails == null) {
+                      return;
+                    }
+
+                    for (final request in data.first.productDetails!) {
+                      final quantityText =
+                          quantityControllers[request.creditId]?.text ?? '0';
+                      final quantity = int.tryParse(quantityText) ?? 0;
+
+                      if (quantity <= 0) {
+                        Utils.showToasts(
+                          "Please enter a valid quantity for all items.",
+                          context,
+                          ToastGravity.CENTER,
+                        );
+                        return; // Stop further execution
+                      }
+                    }
+
                     Utils.showCustomDialogueBox(
                         context: context,
                         title: "Confirm Approval?",

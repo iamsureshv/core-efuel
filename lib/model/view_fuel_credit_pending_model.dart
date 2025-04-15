@@ -39,11 +39,13 @@ class VehicleDetails {
   String? driverName;
   String? vehicleNumber;
   String? recipientName;
+  double? totalAmount;
   String? fuelType;
   String? fillType;
   int? creditId;
   int? vehicleId;
   double? price;
+  
   double? requestedLitres;
   double? approvedLitres;
 
@@ -51,6 +53,7 @@ class VehicleDetails {
       {this.driverName,
       this.vehicleNumber,
       this.recipientName,
+      this.totalAmount,
       this.fuelType,
       this.fillType,
       this.creditId,
@@ -68,6 +71,7 @@ class VehicleDetails {
     creditId = json['creditId'] ?? 0;
     vehicleId = json['vehicleId'] ?? 0;
     price = json['price'] ?? 0.0;
+    totalAmount = json['totalAmount'] ?? 0.0;
     requestedLitres = json['requestedLitres'] ?? 0.0;
     approvedLitres = json['approvedLitres'] ?? 0.0;
   }
@@ -82,6 +86,7 @@ class VehicleDetails {
     data['creditId'] = this.creditId;
     data['vehicleId'] = this.vehicleId;
     data['price'] = this.price;
+    data['totalAmount'] = this.totalAmount;
     data['requestedLitres'] = this.requestedLitres;
     data['approvedLitres'] = this.approvedLitres;
 

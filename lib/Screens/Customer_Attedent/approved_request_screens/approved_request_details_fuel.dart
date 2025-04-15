@@ -138,6 +138,26 @@ class ApprovedRequestFuelDetailsState
                     value.trim().isNotEmpty;
               });
             },
+            onChanged: (value) {
+              setState(() {
+                final creditId = request.creditId.toString();
+                final approvedText =
+                    approvedLitersControllers[creditId]?.text ?? "0";
+
+                final approved = double.tryParse(approvedText) ?? 0;
+                final requested = double.tryParse(value.trim()) ?? 0;
+                if (!isEdit) {
+                  if (requested >= approved) {
+                    Utils.showToasts(
+                      "Requested Litres must be less than Approved Litres",
+                      context,
+                      ToastGravity.CENTER,
+                    );
+                    controller.clear();
+                  }
+                }
+              });
+            },
             readOnly: isReadOnly,
             decoration: InputDecoration(
               contentPadding:
@@ -389,6 +409,9 @@ class ApprovedRequestFuelDetailsState
             IconButton(
               onPressed: () {
                 setState(() {
+                  for (var controller in requestedLitersControllers.values) {
+                    controller.clear();
+                  }
                   isEdit = true;
                 });
               },
@@ -472,6 +495,7 @@ class ApprovedRequestFuelDetailsState
                               shrinkWrap: true,
                               itemBuilder: (context, index) {
                                 var request = data.first.vehicleDetails![index];
+
                                 givenLitersControllers.putIfAbsent(
                                   request.creditId.toString(),
                                   () => TextEditingController(),
@@ -479,7 +503,9 @@ class ApprovedRequestFuelDetailsState
                                 driverFullNameControllers.putIfAbsent(
                                   request.creditId.toString(),
                                   () => TextEditingController(
-                                      text: request.driverName ?? ""),
+                                      text: request.vehicleNumber!.isNotEmpty
+                                          ? request.vehicleNumber
+                                          : request.recipientName),
                                 );
                                 fuelTypeControllers.putIfAbsent(
                                   request.creditId.toString(),
@@ -531,7 +557,9 @@ class ApprovedRequestFuelDetailsState
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              "${index + 1}. ${request.vehicleNumber?.trim().isNotEmpty == true ? request.vehicleNumber : request.fillType}",
+                                              "${index + 1}. ${request.vehicleNumber!.isNotEmpty ? request.vehicleNumber : request.recipientName}",
+
+                                              // "${index + 1}. ${request.vehicleNumber?.trim().isNotEmpty == true ? request.vehicleNumber : request.fillType}",
                                               style: AppStyles.customTextStyle(
                                                 context,
                                                 Constant.BLACK_PRIMARY,
@@ -842,12 +870,32 @@ class ApprovedRequestFuelDetailsState
                     Expanded(
                       child: Consumer(
                         builder: (context, ref, child) {
-                          return Text('Total Amount:₹',
+                          return fuelCreditDetails.when(
+                            data: (data) {
+                              final vehicleAmountMap =
+                                  calculateTotalAmountPerVehicle(data);
+                              double totalAmount = vehicleAmountMap.values
+                                  .fold(0.0, (sum, amount) => sum + amount);
+
+                              return Text(
+                                'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16),
+                              );
+                            },
+                            loading: () => Container(),
+                            error: (err, stack) => Text(
+                              "0.0",
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
                                   Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_16));
+                                  Constant.CONTAINER_SIZE_16),
+                            ),
+                          );
                         },
                       ),
                     ),
@@ -869,6 +917,26 @@ class ApprovedRequestFuelDetailsState
         ),
       ),
     );
+  }
+
+  Map<int, double> calculateTotalAmountPerVehicle(
+      List<ViewFuelCreditPendingApprovalModel> models) {
+    Map<int, double> vehicleAmountMap = {};
+
+    for (var model in models) {
+      for (var vehicle in model.vehicleDetails ?? []) {
+        int id = vehicle.vehicleId ?? 0;
+        double amount = vehicle.price ?? 0.0;
+
+        if (vehicleAmountMap.containsKey(id)) {
+          vehicleAmountMap[id] = vehicleAmountMap[id]! + amount;
+        } else {
+          vehicleAmountMap[id] = amount;
+        }
+      }
+    }
+
+    return vehicleAmountMap;
   }
 
   ButtonStyle _buttonStyle() {
@@ -924,7 +992,7 @@ class ApprovedRequestFuelDetailsState
           if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
             hasValidationError = true;
             Utils.showToasts(
-                "Given litres must be greater than 0 for vehicle ${request.vehicleId}",
+                "Given litres cannot be empty",
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
@@ -951,14 +1019,21 @@ class ApprovedRequestFuelDetailsState
             break;
           }
 
-          requestData.add({
-            "creditId": request.creditId,
-            "vehicleId": request.vehicleId,
-            if (isEdit) "requestedLiters": requestedLitres,
-            "givenLitres": givenLitres,
-            "driverPhoto": driverPhotoBase64,
-            "receiptPhoto": receiptPhotoBase64,
-          });
+          if (isEdit) {
+            requestData.add({
+              "creditId": request.creditId,
+              "vehicleId": request.vehicleId,
+              "requestedLitres": requestedLitres,
+            });
+          } else {
+            requestData.add({
+              "creditId": request.creditId,
+              "vehicleId": request.vehicleId,
+              "givenLitres": givenLitres,
+              "driverPhoto": driverPhotoBase64,
+              "receiptPhoto": receiptPhotoBase64,
+            });
+          }
         }
 
         if (hasValidationError) {

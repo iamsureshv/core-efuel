@@ -1,6 +1,8 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -41,6 +43,15 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
       'color': Color(0xFFFFE1CB)
     },
   ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    Future.microtask(() {
+      ref.read(dropdownProvider.notifier).fetchDropdownData();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,13 +316,11 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ref.invalidate(getCreditAndSalaryApprovalListProvider);
 
                     if (feature['label']! == "Density") {
-                      //
                       NavUtil.navigateToPushScreen(
                           context, const RegisteredDensityList());
-                    } else if (feature['label']! == "d") {
-                      //
+                    } else if (feature['label']! == "Stock") {
                       NavUtil.navigateToPushScreen(
-                          context, const EmployeesScreen());
+                          context, const StockLevelsScreen());
                     } else {
                       NavUtil.navigateToPushScreen(
                           context, const AdminApprovalScreen());

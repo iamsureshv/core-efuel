@@ -68,7 +68,10 @@ class _FuelCreditRequestScreenState
         vehicleList = editableVehicle.first.vehicleDetails?.map((item) {
               return FuelCreditVehicleListModel(
                 id: item.creditId.toString(),
-                driverFullName: item.driverName ?? "",
+                driverFullName: (item.driverName?.trim().isNotEmpty ?? false)
+                    ? item.driverName!
+                    : (item.recipientName ?? ''),
+                // driverFullName: item.driverName ?? item.recipientName ?? '',
                 vehicleNumber: item.vehicleNumber ?? "",
                 fuelType: item.fuelType,
                 fillType: item.fillType,
@@ -479,7 +482,9 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                 Expanded(
                   child: buildTextField(
                     context,
-                    "Driver Full Name*",
+                    (fillType?.toLowerCase() == "jar")
+                        ? "Recipient Name*"
+                        : "Driver Full Name*",
                     "Enter Text",
                     driverController,
                     validationState.driverFullNameError,
@@ -489,7 +494,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                (fillType != "Jar")
+                (fillType?.toLowerCase() != "jar")
                     ? Expanded(
                         child: buildTextField(
                           context,
@@ -521,7 +526,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
               ],
             ),
             const SizedBox(height: 10),
-            if (fillType != "Jar")
+            if (fillType?.toLowerCase() != "jar")
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -641,7 +646,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     TextEditingController controller,
     String? errorText, {
     required Function(String) onChanged,
-    bool enabled = true, // Add this parameter
+    bool enabled = true,
     bool autoCaptialTrue = true,
   }) {
     bool isNumericField = label == "Litres *";
@@ -759,13 +764,6 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         const SizedBox(height: 5),
         GestureDetector(
           onTap: () {
-            // showCommonDropdownBottomSheet(
-            //   ref: ref,
-            //   context: context,
-            //   title: label,
-            //   selectedType: selecedType,
-            //   onSelected: onSelected,
-            // );
             showModalBottomSheet(
               backgroundColor: Constant.WHITE_PRIMARY,
               context: context,

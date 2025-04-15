@@ -409,14 +409,17 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                             selectedValue: productCategory ?? "",
                             selecedType: "product_category",
                             onSelected: (val) {
-                              setState(() => productCategory = val);
+                              setState(() {
+                                productCategory = val;
+                                productName = '';
+                                productType = '';
+                              });
+                              // setState(() => productCategory = val);
                               updateProduct();
 
-                              // if (screenName == "Non-fuel") {
                               ref
                                   .read(dropdownProvider.notifier)
                                   .updateDropdowns(val);
-                              // }
                             },
                           ),
                         ),

@@ -134,6 +134,9 @@ class ApprovedRequestDetailsState
             IconButton(
               onPressed: () {
                 setState(() {
+                  for (var controller in requestedLitersControllers.values) {
+                    controller.clear();
+                  }
                   isEdit = true;
                 });
               },
@@ -1539,12 +1542,32 @@ class ApprovedRequestDetailsState
                     Expanded(
                       child: Consumer(
                         builder: (context, ref, child) {
-                          return Text('Total Amount:₹',
+                          return fuelCreditDetails.when(
+                            data: (data) {
+                              final vehicleAmountMap =
+                                  calculateTotalAmountPerVehicle(data);
+                              double totalAmount = vehicleAmountMap.values
+                                  .fold(0.0, (sum, amount) => sum + amount);
+
+                              return Text(
+                                'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16),
+                              );
+                            },
+                            loading: () => Container(),
+                            error: (err, stack) => Text(
+                              "0.0",
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
                                   Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_16));
+                                  Constant.CONTAINER_SIZE_16),
+                            ),
+                          );
                         },
                       ),
                     ),
@@ -1566,6 +1589,26 @@ class ApprovedRequestDetailsState
         ),
       ),
     );
+  }
+
+  Map<int, double> calculateTotalAmountPerVehicle(
+      List<ViewNonFuelCreditPendingApprovalModel> models) {
+    Map<int, double> vehicleAmountMap = {};
+
+    for (var model in models) {
+      for (var vehicle in model.productDetails ?? []) {
+        int id = vehicle.vehicleId ?? 0;
+        double amount = vehicle.price ?? 0.0;
+
+        if (vehicleAmountMap.containsKey(id)) {
+          vehicleAmountMap[id] = vehicleAmountMap[id]! + amount;
+        } else {
+          vehicleAmountMap[id] = amount;
+        }
+      }
+    }
+
+    return vehicleAmountMap;
   }
 
   ButtonStyle _buttonStyle() {
@@ -1611,7 +1654,7 @@ class ApprovedRequestDetailsState
           if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
             hasValidationError = true;
             Utils.showToasts(
-                "Given litres cannot be empty or 0 ",
+                "Given litres cannot be empty ",
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
@@ -1628,22 +1671,30 @@ class ApprovedRequestDetailsState
             break;
           }
 
-          if (isEdit && requestedLitres! > approvedLitres!) {
-            hasValidationError = true;
-            Utils.showToasts(
-                "Requested litres litres cannot exceed approved litres",
-                // ignore: use_build_context_synchronously
-                context,
-                ToastGravity.CENTER);
-            break;
-          }
+          // if (isEdit && requestedLitres! > approvedLitres!) {
+          //   hasValidationError = true;
+          //   Utils.showToasts(
+          //       "Requested litres litres cannot exceed approved litres",
+          //       // ignore: use_build_context_synchronously
+          //       context,
+          //       ToastGravity.CENTER);
+          //   break;
+          // }
 
-          requestData.add({
-            "creditId": request.creditId,
-            "productId": request.productId,
-            if (isEdit) "requestedLiters": requestedLitres,
-            "givenQuantity": givenLitres,
-          });
+          if (isEdit) {
+            requestData.add({
+              "creditId": request.creditId,
+              "productId": request.productId,
+              "requestedQuantity": requestedLitres,
+            });
+          } else {
+            requestData.add({
+              "creditId": request.creditId,
+              "productId": request.productId,
+              if (isEdit) "requestedQuantity": requestedLitres,
+              "givenQuantity": givenLitres,
+            });
+          }
         }
 
         if (hasValidationError) {
@@ -1680,33 +1731,31 @@ class ApprovedRequestDetailsState
       _isLoading = true;
     });
 
-    // final params = {
-    //   'jsonData': requestData,
-    //   'jsonKeyName': 'creditData',
-    //   'customerId': widget.customerId,
-    //   'remarks': _remark.text.trim(),
-    //   'url': NetworkUrl.creditCompleteUrl,
-    // };
+    final emptyFile = File("");
 
-    final params = {
-      'jsonData': requestData,
-      'jsonKeyName': 'creditData',
-      'customerId': widget.customerId,
-      'selectedDriverImage': selectedDriverImage,
-      'selectedReceptImage': selectedReceptImage,
-      'url': NetworkUrl.creditCompleteUrl,
-    };
+    Map<String, dynamic> params = {};
+    if (isEdit) {
+      params = {
+        'jsonData': requestData,
+        'jsonKeyName': 'creditData',
+        'customerId': widget.customerId,
+        'url': NetworkUrl.creditCompleteUrl,
+      };
+    } else {
+      params = {
+        'jsonData': requestData,
+        'jsonKeyName': 'creditData',
+        'customerId': widget.customerId,
+        'selectedDriverImage': selectedDriverImage ?? emptyFile,
+        'selectedReceptImage': selectedReceptImage ?? emptyFile,
+        'url': NetworkUrl.creditCompleteUrl,
+      };
+    }
 
     Utils.printLog("Json Params: $params");
 
-    String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
-    // writeLogToFile(formattedParams);
-    Utils.printLog("Json Params: $formattedParams");
-
     final responseData =
         await ref.read(updatePendingCreditProvider(params).future);
-    // final responseData =
-    //     await ref.read(updatePendingFuelCreditProvider(params).future);
 
     if (responseData != null) {
       String? message = responseData.message?.isNotEmpty == true
