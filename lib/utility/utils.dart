@@ -1279,73 +1279,88 @@ class Utils {
   }
 
   static BottomNavigationBar buildBottomNavigationBar(
-      int currentIndex, WidgetRef ref, BuildContext context) {
-    String role = '';
+    int currentIndex, WidgetRef ref, BuildContext context) {
+  String role = '';
 
-    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
-      role = value;
-    });
+  SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+    role = value;
+  });
 
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      currentIndex: currentIndex,
-      onTap: (index) {
-        if (index == currentIndex) {
-          return;
-        }
-        switch (index) {
-          case 0:
-            ref.read(bottomNavigationProvider.notifier).state =
-                Constant.MAX_LINE_0;
-            Utils.printLog(" Util role  :$role");
-            NavUtil.navigateToWithReplacement(context, DashboardScreen());
-            break;
-          case 1:
-            ref.read(bottomNavigationProvider.notifier).state =
-                Constant.MAX_LINE_1;
-            NavUtil.navigateToWithReplacement(context, CreditScreen());
-            break;
-          case 2:
-            ref.read(bottomNavigationProvider.notifier).state =
-                Constant.MAX_LINE_2;
-            NavUtil.navigateToWithReplacement(context, EmployeesScreen());
-            break;
-          case 3:
-            ref.read(bottomNavigationProvider.notifier).state =
-                Constant.MAX_LINE_3;
-            NavUtil.navigateToWithReplacement(context, AdminCreditListScreen());
-            break;
-          case 4:
-            ref.read(bottomNavigationProvider.notifier).state =
-                Constant.MAX_LINE_4;
-            NavUtil.navigateToWithReplacement(context, CreditScreen());
-            break;
-        }
-      },
-      selectedItemColor: Constant.containerColor,
-      selectedLabelStyle: const TextStyle(color: Constant.containerColor),
-      items: <BottomNavigationBarItem>[
-        BottomNavigationBarItem(
-          icon: SvgPicture.asset(ImageAndSvgUtils.HOME_ICON),
-          label: StringsUtil.HOME_TEXT,
+  Color selectedColor = Constant.GREEN_PRIMARY;
+  Color unselectedColor = Constant.BLACK_SECONDARY; 
+
+  return BottomNavigationBar(
+    type: BottomNavigationBarType.fixed,
+    currentIndex: currentIndex,
+    backgroundColor:Constant.WHITE_SECONDARY,
+    onTap: (index) {
+      if (index == currentIndex) {
+        return;
+      }
+      ref.read(bottomNavigationProvider.notifier).state = index;
+
+      switch (index) {
+        case 0:
+          Utils.printLog(" Util role  :$role");
+          NavUtil.navigateToPushScreen(context, DashboardScreen());
+          break;
+        case 1:
+          NavUtil.navigateToPushScreen(context, DashboardScreen());
+          break;
+        case 2:
+          NavUtil.navigateToPushScreen(context, EmployeesScreen());
+          break;
+        case 3:
+          NavUtil.navigateToPushScreen(context, AdminCreditListScreen());
+          break;
+        case 4:
+          NavUtil.navigateToPushScreen(context, DashboardScreen());
+          break;
+      }
+    },
+    selectedItemColor: selectedColor,
+    unselectedItemColor: unselectedColor,
+    selectedLabelStyle: AppStyles.customTextStyle(context, selectedColor, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
+    unselectedLabelStyle: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
+
+    items: <BottomNavigationBarItem>[
+      BottomNavigationBarItem(
+        icon: SvgPicture.asset(
+          ImageAndSvgUtils.HOME_ICON,
+          color: currentIndex == 0 ? selectedColor : unselectedColor,
         ),
-        BottomNavigationBarItem(
-          icon: SvgPicture.asset(ImageAndSvgUtils.DASHBOARD_ICON),
-          label: "Dashboard",
+        label: StringsUtil.HOME_TEXT,
+      ),
+      BottomNavigationBarItem(
+        icon: SvgPicture.asset(
+          ImageAndSvgUtils.DASHBOARD_ICON,
+          color: currentIndex == 1 ? selectedColor : unselectedColor,
         ),
-        BottomNavigationBarItem(
-          icon: SvgPicture.asset(ImageAndSvgUtils.EMPLOYEES_ICON),
-          label: "Employee",
+        label: "Dashboard",
+      ),
+      BottomNavigationBarItem(
+        icon: SvgPicture.asset(
+          ImageAndSvgUtils.EMPLOYEES_ICON,
+          color: currentIndex == 2 ? selectedColor : unselectedColor,
         ),
-        BottomNavigationBarItem(
-          icon: SvgPicture.asset(ImageAndSvgUtils.CREDIT_ICON),
-          label: "Credit",
+        label: "Employee",
+      ),
+      BottomNavigationBarItem(
+        icon: SvgPicture.asset(
+          ImageAndSvgUtils.CREDIT_ICON,
+          color: currentIndex == 3 ? selectedColor : unselectedColor,
         ),
-        BottomNavigationBarItem(
-          icon: SvgPicture.asset(ImageAndSvgUtils.PURCHASE_ICON),
-          label: "Purchase",
+        label: "Credit",
+      ),
+      BottomNavigationBarItem(
+        icon: SvgPicture.asset(
+          ImageAndSvgUtils.PURCHASE_ICON,
+          color: currentIndex == 4 ? selectedColor : unselectedColor,
         ),
-      ],
-    );
-  }
+        label: "Purchase",
+      ),
+    ],
+  );
+}
+
 }

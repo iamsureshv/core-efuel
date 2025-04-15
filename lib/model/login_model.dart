@@ -1,65 +1,37 @@
+
 class Login {
-  String? message;
-  Value? value;
+    String? token;
+    int? userId;
+    String? message;
+    String? email;
+    String? name;
+    int? petrolpumpId;
+    dynamic profilePicture;
+    String? role;
 
-  Login({this.message, this.value});
+    Login({this.token, this.userId, this.message, this.email, this.name, this.petrolpumpId, this.profilePicture, this.role});
 
-  Login.fromJson(Map<String, dynamic> json) {
-    message = json['message'] ?? "";
-    value = json['value'] != null ? new Value.fromJson(json['value']) : null;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['message'] = this.message;
-    if (this.value != null) {
-      data['value'] = this.value!.toJson();
+    Login.fromJson(Map<String, dynamic> json) {
+        token = json["token"];
+        userId = json["userId"];
+        message = json["message"];
+        email = json["email"];
+        name = json["name"];
+        petrolpumpId = json["petrolpumpId"];
+        profilePicture = json["profilePicture"];
+        role = json["role"];
     }
-    return data;
-  }
-}
 
-class Value {
-  int? id;
-  String? name;
-  String? age;
-  String? mobile;
-  String? email;
-  String? password;
-  String? deviceId;
-  String? status;
-
-  Value(
-      {this.id,
-      this.name,
-      this.age,
-      this.mobile,
-      this.email,
-      this.password,
-      this.deviceId,
-      this.status});
-
-  Value.fromJson(Map<String, dynamic> json) {
-    id = json['id'] ?? 0;
-    name = json['name'] ?? "";
-    age = json['age'] ?? "";
-    mobile = json['mobile'] ?? "";
-    email = json['email'] ?? "";
-    password = json['password'] ?? "";
-    deviceId = json['deviceId'] ?? "";
-    status = json['status'] ?? "";
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    data['age'] = this.age;
-    data['mobile'] = this.mobile;
-    data['email'] = this.email;
-    data['password'] = this.password;
-    data['deviceId'] = this.deviceId;
-    data['status'] = this.status;
-    return data;
-  }
+    Map<String, dynamic> toJson() {
+        final Map<String, dynamic> _data = <String, dynamic>{};
+        _data["token"] = token;
+        _data["userId"] = userId;
+        _data["message"] = message;
+        _data["email"] = email;
+        _data["name"] = name;
+        _data["petrolpumpId"] = petrolpumpId;
+        _data["profilePicture"] = profilePicture;
+        _data["role"] = role;
+        return _data;
+    }
 }

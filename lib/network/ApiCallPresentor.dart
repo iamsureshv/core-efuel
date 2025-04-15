@@ -148,6 +148,7 @@ class ApiCallPresentor {
       Utils.printLog('Error in postRequest: $e');
       rethrow;
     }
+    return null;
   }
 
   Future asyncPasswordPostFileUpload(

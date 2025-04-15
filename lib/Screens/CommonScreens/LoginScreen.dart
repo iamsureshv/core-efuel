@@ -2,13 +2,17 @@ import 'package:efuelsoft/Screens/CommonScreens/ForgotPassword.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/setup/initials_setup.dart';
+import 'package:efuelsoft/provider/LoginProvider/login_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 /**
@@ -18,15 +22,16 @@ import 'package:flutter_svg/svg.dart';
  * This is the second screen after successful registration of user. Which will validate the credentials of registered user .
  */
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
-
+  bool _isloading=false;
   bool _isPasswordVisible = false;
 
   @override
@@ -131,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 StringsUtil.EMOJI_DENY_REGEX)
                           ],
                           keyboardType: TextInputType
-                              .visiblePassword, // Removes language switcher
+                              .visiblePassword, 
                           decoration: InputDecoration(
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
@@ -199,6 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             FilteringTextInputFormatter.deny(
                                 StringsUtil.EMOJI_DENY_REGEX)
                           ],
+                          controller: _passwordController,
                           keyboardType: TextInputType
                               .visiblePassword, // Removes language switcher
                           enableSuggestions: false, // Disable suggestions
@@ -302,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            onPressed: () {
+                            onPressed: ()async {
                               // showModalBottomSheet(
                               //   context: context,
                               //   backgroundColor: Constant.WHITE_PRIMARY,
@@ -312,16 +318,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               //         top: Radius.circular(24)),
                               //   ),
                               //   builder: (context) =>
-                              //       const PasswordResetSheet(),
-                              // );
+                              // //       const PasswordResetSheet(),
+                              // // );
 
-                              if (_phoneNumberController.text == "123456") {
-                                NavUtil.navigateToPushScreen(
-                                    context, DashboardScreen());
-                              } else {
-                                NavUtil.navigateToPushScreen(context,
-                                    CustomerAttendentDashboardScreen());
-                              }
+                              // if (_phoneNumberController.text == "123456") {
+                              //     await SharedPreferenceUtils.saveDataInSF('ROLE', StringsUtil.ADMIN);
+                              //   NavUtil.navigateToPushScreen(
+                              //       context, DashboardScreen());
+                              // } else {
+                              //      await SharedPreferenceUtils.saveDataInSF('ROLE',"CUSTOMERATTEDANT");
+                              //   NavUtil.navigateToPushScreen(context,
+                              //       CustomerAttendentDashboardScreen());
+                              // }
+                              _handleLogin();
                             },
                             child: Text(
                               "Login",
@@ -344,6 +353,40 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+    
+  }
+
+
+  Future<void> _handleLogin() async {
+    FocusScope.of(context).unfocus();
+    try {
+      final responseData = await ref.read(loginDetailProvider(LoginUser(
+        email: _phoneNumberController.text,
+        password: _passwordController.text,
+      )).future);
+      Utils.printLog("responseData: $responseData");
+      if (responseData != null &&
+          responseData.token != null &&
+          responseData.token!.isNotEmpty) {
+        // await _saveUserData(responseData);
+        // for (String role in responseData.roles!) {
+        //   Utils.navigateToDashboard(role, context);
+        // }
+               NavUtil.navigateToPushScreen(
+                                    context, DashboardScreen());
+        Utils.showToast(responseData.message!);
+      } else {
+        Utils.showToast(responseData?.message ?? "Login failed");
+      }
+    } catch (e) {
+      FocusScope.of(context).unfocus();
+      Utils.printLog('Error in Login: $e');
+      Utils.showToast(e.toString());
+    } finally {
+      setState(() {
+        // _isLoading = false;
+      });
+    }
   }
 }
 

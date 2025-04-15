@@ -1,5 +1,6 @@
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:flutter/material.dart';
@@ -70,6 +71,7 @@ class _AdminCreditListScreenState extends State<AdminCreditListScreen> {
           onPressed: () {
             // NavUtil.navigateToPushScreen(
             //     context, AdminD());
+            NavUtil.onBackPressed(context);
           },
         ),
         actions: [

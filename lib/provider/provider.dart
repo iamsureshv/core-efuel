@@ -29,6 +29,7 @@ import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -1611,6 +1612,7 @@ final alertMessageProvider = StateProvider<String?>((ref) => null);
 final authProvider = StateProvider<bool>((ref) => false);
 
 final bottomNavigationProvider = StateProvider<int>((ref) => 0);
+final intialsetupindex = StateProvider<int>((ref) => 0);
 
 final bottomDrawerProvider = StateProvider<bool>((ref) => false);
 
@@ -1653,3 +1655,6 @@ final selectedShiftStartDateProvider =
     StateProvider.autoDispose<String>((ref) => '');
 final selectedShiftEndDateProvider =
     StateProvider.autoDispose<String>((ref) => '');
+    final locationDataProvider = StateProvider<List<Placemark>?>((ref) => null);
+// final longitudeProvider = StateProvider<double?>((ref) => null);
+// final latitudeProvider = StateProvider<double?>((ref) => null);

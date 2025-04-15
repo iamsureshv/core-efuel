@@ -115,10 +115,13 @@ class Constant {
   // Core Color working
   static const Color GREEN_PRIMARY = Color(0xFF268F5D);
   static const Color GREEN_SECONDARY = Color(0xFFEAF7F1);
+  static const Color TINT_COLOR = Color(0xFF59C290);
   static const Color BLACK_PRIMARY = Color(0xFF333333);
   static const Color BLACK_SECONDARY = Color(0xFF666666);
   static const Color WHITE_PRIMARY = Color(0xFFFFFFFF);
   static const Color WHITE_SECONDARY = Color(0xFFF5F5F5);
+  static const Color WHITE_SECONDARY_2 = Color(0xFFE8E8E8);
+  static const Color GREYISH_BLUE = Color(0xFFC6C6C6);
 
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;

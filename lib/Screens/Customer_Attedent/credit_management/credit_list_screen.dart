@@ -9,6 +9,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credi
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_pending_fuel_credit.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_rejected_credit_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
@@ -16,6 +17,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -53,7 +55,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   String? selectedCreditStatus;
   String? selectedStock;
   String selectedMonth = "All";
-
+  String? role;
   String? selectedCreditRequest;
 
   final List<Map<String, String>> customers = [
@@ -103,7 +105,13 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   Widget build(BuildContext context) {
     final searchWord = ref.watch(selectedsearchData);
-
+        SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+      role = value;
+      Utils.printLog('role ${role}');
+      setState(() {
+        role = value;
+      });
+    });
     return WillPopScope(
       onWillPop: () async {
         return false;
@@ -123,9 +131,18 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () {
-              NavUtil.navigateToPushScreen(
-                  context, CustomerAttendentDashboardScreen());
+            onPressed: () async{
+       
+//     if(role == StringsUtil.ADMIN){
+// NavUtil.navigateToWithReplacement(context, DashboardScreen());
+//     }else{
+//      NavUtil.navigateToPushScreen(
+//                   context, CustomerAttendentDashboardScreen());
+//     }
+
+NavUtil.onBackPressed(context);
+         
+            
             },
           ),
         ),

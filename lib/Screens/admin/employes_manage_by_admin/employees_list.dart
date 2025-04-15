@@ -1,11 +1,15 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 class Employee {
@@ -22,14 +26,14 @@ class Employee {
   });
 }
 
-class EmployeesScreen extends StatefulWidget {
+class EmployeesScreen extends ConsumerStatefulWidget {
   const EmployeesScreen({super.key});
 
   @override
-  State<EmployeesScreen> createState() => _EmployeesScreenState();
+  _EmployeesScreenState createState() => _EmployeesScreenState();
 }
 
-class _EmployeesScreenState extends State<EmployeesScreen> {
+class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   final List<Employee> allEmployees = [
     Employee(
         name: 'Ravi Kumar',
@@ -64,20 +68,36 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   ];
 
   String searchQuery = '';
-  String selectedStatus = 'All';
-  String selectedDesignation = 'All';
+  String? selectedStatus;
+  String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
   // String? selectedMonth;
   // String? selectedStatus;
   @override
   Widget build(BuildContext context) {
+    // List<Employee> filteredEmployees = allEmployees.where((employee) {
+    //   final matchesSearch =
+    //       employee.name.toLowerCase().contains(searchQuery.toLowerCase());
+    //   final matchesStatus =
+    //       selectedStatus == 'All' || employee.status == selectedStatus;
+    //   final matchesDesignation = selectedDesignation == 'All' ||
+    //       employee.designation == selectedDesignation;
+    //   return matchesSearch && matchesStatus && matchesDesignation;
+    // }).toList();
+
+    bool isFilterMatch(String? selectedValue, String actualValue) {
+      return selectedValue == null ||
+          selectedValue == 'All' ||
+          selectedValue == actualValue;
+    }
+
     List<Employee> filteredEmployees = allEmployees.where((employee) {
       final matchesSearch =
           employee.name.toLowerCase().contains(searchQuery.toLowerCase());
-      final matchesStatus =
-          selectedStatus == 'All' || employee.status == selectedStatus;
-      final matchesDesignation = selectedDesignation == 'All' ||
-          employee.designation == selectedDesignation;
+      final matchesStatus = isFilterMatch(selectedStatus, employee.status);
+      final matchesDesignation =
+          isFilterMatch(selectedDesignation, employee.designation);
+
       return matchesSearch && matchesStatus && matchesDesignation;
     }).toList();
 
@@ -106,7 +126,9 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         ),
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () {},
+          onPressed: () {
+           NavUtil.navigateToWithReplacement(context, DashboardScreen());
+          },
         ),
         actions: [
           IconButton(
@@ -125,7 +147,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 children: [
                   _buildSearchBar(),
                   const SizedBox(height: 12),
-
                   Row(
                     children: [
                       Expanded(
@@ -176,29 +197,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       ),
                     ],
                   ),
-                  // Row(
-                  //   children: [
-                  //     Expanded(
-                  //       child: _buildDropdown(
-                  //         'Status',
-                  //         ['All', 'In Shift', 'Off Shift'],
-                  //         selectedStatus,
-                  //         (val) =>
-                  //             setState(() => selectedStatus = val ?? 'All'),
-                  //       ),
-                  //     ),
-                  //     const SizedBox(width: 8),
-                  //     Expanded(
-                  //       child: _buildDropdown(
-                  //         'Designation',
-                  //         ['All', 'Manager', 'Customer Attendant'],
-                  //         selectedDesignation,
-                  //         (val) => setState(
-                  //             () => selectedDesignation = val ?? 'All'),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
                 ],
               ),
             ),
@@ -218,9 +216,13 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {},
+        onPressed: () {
+          NavUtil.navigateToPushScreen(context,AddEmployeeScreen()
+);
+        },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),
+     bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
     );
   }
 
@@ -250,7 +252,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             vertical: Constant.CONTAINER_SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
+              ? Constant.WHITE_PRIMARY
               : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
@@ -269,26 +271,30 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   overflow: TextOverflow.ellipsis),
             ),
             selectedFilter!
-                ? GestureDetector(
-                    onTap: () {
-                      if (title == "Select Status") {
-                        setState(() {
-                          selectedStatus = 'All';
-                        });
-                      } else {
-                        setState(
-                          () {
-                            selectedDesignation = 'All';
-                          },
-                        );
-                      }
-                    },
-                    child: SizedBox(
-                      height: 10,
-                      width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
-                    ),
-                  )
+    ? GestureDetector(
+        onTap: () {
+          if (title == "Select Status") {
+            setState(() {
+              selectedStatus = null;
+            });
+          } else {
+            setState(() {
+              selectedDesignation = null;
+            });
+          }
+        },
+        child: Container(
+          alignment: Alignment.center, 
+        
+          color: Colors.transparent,  
+          child: SvgPicture.asset(
+            ImageAndSvgUtils.CLOSE_SVG,
+            height: 13,
+            width: 13,
+          ),
+        ),
+      )
+
                 : GestureDetector(
                     onTap: () {
                       showSelectionBottomSheet(
@@ -367,7 +373,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         hintText: "Search by Customer Name",
         hintStyle: AppStyles.customTextStyle(
           context,
-          const Color(0xFFC6C6C6),
+          Constant.BLACK_SECONDARY,
           Constant.FONT_WEIGHT_400,
           Constant.CONTAINER_SIZE_14,
         ),
@@ -395,7 +401,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(
             color: Color(0xFF666666),
-            width: 0.2, // Reduced width
+            width: 0.2,
           ),
         ),
       ),
@@ -429,8 +435,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
 
   Widget _buildEmployeeCard(Employee employee) {
     return Container(
-      // margin: const EdgeInsets.only(bottom: 10),
-      // padding: const EdgeInsets.all(10),
       decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: ListTile(
@@ -448,7 +452,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           employee.designation,
           style: AppStyles.customTextStyle(
             context,
-            Constant.BLACK_PRIMARY,
+            Constant.BLACK_SECONDARY,
             FontWeight.w500,
             Constant.CONTAINER_SIZE_14,
           ),
@@ -460,8 +464,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: employee.status == 'In Shift'
-                    ? Colors.green.shade100
-                    : Colors.grey.shade300,
+                    ? Constant.TINT_COLOR
+                    : Constant.WHITE_SECONDARY_2,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -470,7 +474,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   context,
                   employee.status == 'In Shift'
                       ? Constant.WHITE_PRIMARY
-                      : Colors.grey,
+                      : Constant.BLACK_PRIMARY,
                   FontWeight.w500,
                   Constant.CONTAINER_SIZE_14,
                 ),
@@ -483,7 +487,11 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_ios, size: 16)
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Constant.BLACK_SECONDARY,
+            )
           ],
         ),
       ),

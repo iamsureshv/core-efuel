@@ -60,22 +60,22 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   final List<DrawerOption> options = [
-    DrawerOption(label: "shift", svgPath: "assets/On shift.svg"),
-    DrawerOption(label: "Daily Compliances", svgPath: "assets/Complioance.svg"),
-    DrawerOption(label: "Expense", svgPath: "assets/rupee.svg"),
-    DrawerOption(label: "CSO Report", svgPath: "assets/Report.svg"),
-    DrawerOption(label: "Audit Report", svgPath: "assets/Audit.svg"),
-    DrawerOption(label: "Profit & Loss", svgPath: "assets/profit_loss.svg"),
-    DrawerOption(label: "Competitor", svgPath: "assets/Competitor.svg"),
-    DrawerOption(label: "Announcement", svgPath: "assets/announcement.svg"),
-    DrawerOption(label: "Adavance Salary", svgPath: "assets/Advance Loan.svg"),
-    DrawerOption(label: "Certificate", svgPath: "assets/Certificate.svg"),
-    DrawerOption(label: "GST Report", svgPath: "assets/GST_Report.svg"),
-    DrawerOption(label: "Income Tax", svgPath: "assets/Income Tax.svg"),
+    DrawerOption(label: "shift", svgPath: "assets/svgs/On shift.svg"),
+    DrawerOption(label: "Daily Compliances", svgPath: "assets/svgs/Complioance.svg"),
+    DrawerOption(label: "Expense", svgPath: "assets/svgs/rupee.svg"),
+    DrawerOption(label: "CSO Report", svgPath: "assets/svgs/Report.svg"),
+    DrawerOption(label: "Audit Report", svgPath: "assets/svgs/Audit.svg"),
+    DrawerOption(label: "Profit & Loss", svgPath: "assets/svgs/profit_loss.svg"),
+    DrawerOption(label: "Competitor", svgPath: "assets/svgs/Competitor.svg"),
+    DrawerOption(label: "Announcement", svgPath: "assets/svgs/announcement.svg"),
+    DrawerOption(label: "Adavance Salary", svgPath: "assets/svgs/Advance Loan.svg"),
+    DrawerOption(label: "Certificate", svgPath: "assets/svgs/Certificate.svg"),
+    DrawerOption(label: "GST Report", svgPath: "assets/svgs/GST_Report.svg"),
+    DrawerOption(label: "Income Tax", svgPath: "assets/svgs/Income Tax.svg"),
     DrawerOption(
-        label: "Dispensing Unit", svgPath: "assets/dispensing unit.svg"),
-    DrawerOption(label: "Fuel Price", svgPath: "assets/FuelPrice.svg"),
-    DrawerOption(label: "Dealer Margin", svgPath: "assets/Dealer Margin.svg"),
+        label: "Dispensing Unit", svgPath: "assets/svgs/dispensing unit.svg"),
+    DrawerOption(label: "Fuel Price", svgPath: "assets/svgs/FuelPrice.svg"),
+    DrawerOption(label: "Dealer Margin", svgPath: "assets/svgs/Dealer Margin.svg"),
   ];
 
   @override
