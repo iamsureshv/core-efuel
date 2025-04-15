@@ -41,34 +41,38 @@ class ViewFuelCreditApprovedModel {
 
 class VehicleDetails {
   String? vehicleNumber;
+  String? recipientName;
   String? fuelType;
   String? fillType;
   double? requestedLitres;
   double? approvedLitres;
   double? givenLitres;
-  double? amount;
+  double? price;
   String? driverPhoto;
   String? receiptPhoto;
 
   VehicleDetails(
       {this.vehicleNumber,
+      this.recipientName,
       this.fuelType,
       this.fillType,
       this.requestedLitres,
       this.approvedLitres,
       this.givenLitres,
-      this.amount,
+      this.price,
       this.driverPhoto,
       this.receiptPhoto});
 
   VehicleDetails.fromJson(Map<String, dynamic> json) {
     vehicleNumber = json['vehicleNumber'] ?? "";
+    recipientName = json['recipientName'] ?? "";
+
     fuelType = json['fuelType'] ?? "";
     fillType = json['fillType'] ?? "";
     requestedLitres = json['requestedLitres'] ?? 0.0;
     approvedLitres = json['approvedLitres'] ?? 0.0;
     givenLitres = json['givenLitres'] ?? 0.0;
-    amount = json['amount'] ?? 0.0;
+    price = json['price'] ?? 0.0;
     driverPhoto = json['driverPhoto'] ?? "";
     receiptPhoto = json['receiptPhoto'] ?? "";
   }
@@ -76,12 +80,13 @@ class VehicleDetails {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['vehicleNumber'] = this.vehicleNumber;
+    data['recipientName'] = this.recipientName;
     data['fuelType'] = this.fuelType;
     data['fillType'] = this.fillType;
     data['requestedLitres'] = this.requestedLitres;
     data['approvedLitres'] = this.approvedLitres;
     data['givenLitres'] = this.givenLitres;
-    data['amount'] = this.amount;
+    data['price'] = this.price;
     data['driverPhoto'] = this.driverPhoto;
     data['receiptPhoto'] = this.receiptPhoto;
     return data;

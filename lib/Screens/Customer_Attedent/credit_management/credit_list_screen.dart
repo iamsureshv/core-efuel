@@ -6,6 +6,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_cre
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/credit_pending_approval_nonfuel.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_fuel_credit.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_completed_fuel_credit.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_pending_fuel_credit.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_rejected_credit_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
@@ -789,7 +790,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                             break;
 
                           case "Approved":
-                          case "Completed":
                             switch (item.creditReqType) {
                               case "Non Fuel":
                                 Utils.printLog(
@@ -819,6 +819,44 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     name: item.customerName!,
                                     date: item.createdDate!,
                                     company: item.companyName!,
+                                    status: item.status!,
+                                  ),
+                                );
+                                break;
+                            }
+                            break;
+
+                          case "Completed":
+                            switch (item.creditReqType) {
+                              case "Non Fuel":
+                                Utils.printLog(
+                                    "I'm in Approved/Completed Non Fuel;");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  ViewApprovedNonFuelCreditApproval(
+                                    id: item.customerId ?? 0,
+                                    creditId: 0,
+                                    status: item.status!,
+                                    creditIds: item.creditIds!,
+                                    name: item.customerName ?? "Default Name",
+                                    date: item.createdDate ?? "Default Date",
+                                    company: item.companyName ?? "Company Name",
+                                  ),
+                                );
+                                break;
+
+                              case "Fuel":
+                                Utils.printLog(
+                                    "I'm in Completed Fuel Credit");
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  ViewCompletedCreditFuel(
+                                    id: item.customerId!,
+                                    creditIds: item.creditIds!,
+                                    name: item.customerName!,
+                                    date: item.createdDate!,
+                                    company: item.companyName!,
+                                    status: item.status!,
                                   ),
                                 );
                                 break;
@@ -860,12 +898,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   ViewApprovedCreditFuel(
-                                    id: item.customerId!,
-                                    creditIds: item.creditIds!,
-                                    name: item.customerName!,
-                                    date: item.createdDate!,
-                                    company: item.companyName!,
-                                  ),
+                                      id: item.customerId!,
+                                      creditIds: item.creditIds!,
+                                      name: item.customerName!,
+                                      date: item.createdDate!,
+                                      company: item.companyName!,
+                                      status: item.status!),
                                 );
                                 break;
                             }

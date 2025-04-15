@@ -6,10 +6,12 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 enum StockTab { currentStock, stockVariation }
 
@@ -22,7 +24,7 @@ class StockLevelsScreen extends ConsumerStatefulWidget {
 
 class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
   StockTab selectedTab = StockTab.currentStock;
-
+  bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,9 +126,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
           showModalBottomSheet(
             context: context,
             backgroundColor: Colors.transparent,
-
             isScrollControlled: true,
-            // isDismissible: false,
             useSafeArea: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(
@@ -138,6 +138,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
                     bottom: MediaQuery.of(context).viewInsets.bottom),
                 child: const AddStockLevelBottomSheet(
                   selectedLeaveType: '',
+                  isEdit: false,
                 ),
               );
             },
@@ -148,7 +149,9 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
     );
   }
 
-  Widget _buildCurrentStockTab(WidgetRef ref) {
+  Widget _buildCurrentStockTab(
+    WidgetRef ref,
+  ) {
     final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
 
     return fuelStockLevel.when(
@@ -182,9 +185,95 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
                     title: stock.fuelType ?? "N/A",
                     capacity: "Tank ${stock.id ?? "-"}",
                     value:
-                        "${(stock.stockLevel ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
+                        "${(stock.currentStock ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
                     quantity:
                         "${(stock.tankCapacity ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
+                    onEdit: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: Colors.transparent,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+                        ),
+                        builder: (BuildContext context) {
+                          return Padding(
+                            padding: EdgeInsets.only(
+                                bottom:
+                                    MediaQuery.of(context).viewInsets.bottom),
+                            child: AddStockLevelBottomSheet(
+                              selectedLeaveType: 'Fuel Stock',
+                              isEdit: true,
+                              fuelStock: stock,
+                            ),
+                          );
+                        },
+                      );
+                      // Handle edit logic
+                    },
+                    onRemove: () {
+                      Utils.showCustomDialogueBox(
+                          context: context,
+                          title: "Confirm Deletion?",
+                          message:
+                              "Are you sure you want to delete this? This action cannot be undone.",
+                          onConfirm: () async {
+                            Utils.printLog("Delete button clicked");
+
+                            try {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              final params = {
+                                "id": stock.id,
+                                "fuelType": "Fuel"
+                              };
+                              Utils.printLog("Json Params $params");
+
+                              final responseData = await ref
+                                  .read(deleteApiProvider(params).future);
+
+                              if (responseData != null) {
+                                String? message =
+                                    responseData.message?.isNotEmpty == true
+                                        ? responseData.message
+                                        : responseData.error;
+
+                                Utils.printLog("Final Message: $message");
+
+                                if (message != null && message.isNotEmpty) {
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((_) {
+                                    Utils.showToasts(
+                                        message, context, ToastGravity.CENTER);
+                                    ref.invalidate(getFuelStockLevelsProvider);
+                                  });
+                                }
+
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+                                // // ignore: use_build_context_synchronously
+                                // NavUtil.onBackPressed(context);
+                              } else {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                            } catch (e) {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                              Utils.printLog(
+                                  'Error in Deletion button onPressed: $e');
+                            }
+                            // },
+                          });
+                    },
                   );
                 }).toList(),
               ),
@@ -210,13 +299,18 @@ class FuelCard extends StatelessWidget {
   final String capacity;
   final String value;
   final String quantity;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
 
-  const FuelCard(
-      {super.key,
-      required this.title,
-      required this.capacity,
-      required this.quantity,
-      required this.value});
+  const FuelCard({
+    super.key,
+    required this.title,
+    required this.capacity,
+    required this.quantity,
+    required this.value,
+    required this.onEdit,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -282,10 +376,29 @@ class FuelCard extends StatelessWidget {
               ],
             ),
           ),
-          const Positioned(
-            top: 10,
+          Positioned(
             right: 10,
-            child: Icon(Icons.more_vert, size: 18),
+            top: 4,
+            child: PopupMenuButton<String>(
+              icon: const Icon(Icons.more_horiz, size: 18),
+              onSelected: (String result) {
+                if (result == 'edit') {
+                  onEdit();
+                } else if (result == 'remove') {
+                  onRemove();
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Text('Edit'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'remove',
+                  child: Text('Remove'),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -304,7 +417,7 @@ class NonFuelStockGroupedView extends ConsumerStatefulWidget {
 class _NonFuelStockGroupedViewState
     extends ConsumerState<NonFuelStockGroupedView> {
   int selectedCategoryIndex = 0;
-
+  bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
     final nonFuelStocksAsync = ref.watch(getNonFuelStockLevelsProvider(""));
@@ -398,6 +511,97 @@ class _NonFuelStockGroupedViewState
                             quantity: product.quantity ?? 0,
                             price:
                                 "₹ ${product.price?.toStringAsFixed(0) ?? '0'}",
+                            onEdit: () {
+                              showModalBottomSheet(
+                                context: context,
+                                backgroundColor: Colors.transparent,
+                                isScrollControlled: true,
+                                useSafeArea: true,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(
+                                          Constant.CONTAINER_SIZE_20)),
+                                ),
+                                builder: (BuildContext context) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(context)
+                                            .viewInsets
+                                            .bottom),
+                                    child:  AddStockLevelBottomSheet(
+                                      selectedLeaveType: 'Fuel Stock',
+                                      isEdit: true,
+                                      nonFuelStock : product
+                                    ),
+                                  );
+                                },
+                              );
+                              // Handle edit logic
+                            },
+                            onRemove: () {
+                              Utils.showCustomDialogueBox(
+                                context: context,
+                                title: "Confirm Deletion?",
+                                message:
+                                    "Are you sure you want to delete this? This action cannot be undone.",
+                                onConfirm: () async {
+                                  Utils.printLog("Delete button clicked");
+
+                                  try {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                    final params = {
+                                      "id": product.id!,
+                                      "fuelType": "Non-fuel"
+                                    };
+                                    Utils.printLog("Json Params $params");
+
+                                    final responseData = await ref
+                                        .read(deleteApiProvider(params).future);
+
+                                    if (responseData != null) {
+                                      String? message =
+                                          responseData.message?.isNotEmpty ==
+                                                  true
+                                              ? responseData.message
+                                              : responseData.error;
+
+                                      Utils.printLog("Final Message: $message");
+
+                                      if (message != null &&
+                                          message.isNotEmpty) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          Utils.showToasts(message, context,
+                                              ToastGravity.CENTER);
+                                          ref.invalidate(
+                                              getNonFuelStockLevelsProvider);
+                                        });
+                                      }
+
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+                                      // // ignore: use_build_context_synchronously
+                                      // NavUtil.onBackPressed(context);
+                                    } else {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
+                                  } catch (e) {
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                    Utils.printLog(
+                                        'Error in Deletion button onPressed: $e');
+                                  }
+                                },
+                              );
+                            },
                           );
                         }).toList(),
                       ),
@@ -425,6 +629,8 @@ class NonFuelCard extends StatelessWidget {
   final String subtitle;
   final int quantity;
   final String price;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
 
   const NonFuelCard({
     super.key,
@@ -432,6 +638,8 @@ class NonFuelCard extends StatelessWidget {
     required this.subtitle,
     required this.quantity,
     required this.price,
+    required this.onEdit,
+    required this.onRemove,
   });
 
   @override
@@ -493,11 +701,36 @@ class NonFuelCard extends StatelessWidget {
               ],
             ),
           ),
-          const Positioned(
-            top: 10,
+
+          Positioned(
             right: 10,
-            child: Icon(Icons.more_vert, size: 18),
+            top: 4,
+            child: PopupMenuButton<String>(
+              icon: const Icon(Icons.more_horiz, size: 18),
+              onSelected: (String result) {
+                if (result == 'edit') {
+                  onEdit();
+                } else if (result == 'remove') {
+                  onRemove();
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Text('Edit'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'remove',
+                  child: Text('Remove'),
+                ),
+              ],
+            ),
           ),
+          // const Positioned(
+          //   top: 10,
+          //   right: 10,
+          //   child: Icon(Icons.more_vert, size: 18),
+          // ),
         ],
       ),
     );

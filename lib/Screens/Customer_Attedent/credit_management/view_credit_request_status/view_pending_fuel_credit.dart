@@ -64,9 +64,20 @@ class CreditPendingApprovedFuelState
       'id': widget.id.toString(),
       'creditId': '',
       'createdDate': _formatApiDate(widget.date),
-      'partUrl': "efuel/getcreditdetails?",
+      'partUrl':"efuel/getcreditdetails?",
       'creditReqType': "FUEL"
     });
+
+
+    //    var params = jsonEncode({
+    //   'createdDate': _formatApiDate(widget.date),
+    //   'id': widget.customerId.toString(),
+    //   'partUrl': "efuel/getcreditdetailsafterapprove?",
+    //   'creditReqType': "FUEL"
+    // });
+    // Utils.printLog("Params : $params");
+
+    final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
     final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
     return Scaffold(
       appBar: AppBar(
@@ -112,7 +123,6 @@ class CreditPendingApprovedFuelState
                             return;
                           }
                           Utils.printLog("Credit List $data");
-                          // Creating requestData from vehicleDetails
                           List<Map<String, dynamic>> requestData =
                               data.first.vehicleDetails!.map((request) {
                             return {
@@ -282,7 +292,7 @@ class CreditPendingApprovedFuelState
                                   });
                                 },
                                 title: Text(
-                                  "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.driverName}",
+                                  "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
 
                                   // "${index + 1}. ${item.vehicleNumber}",
                                   style: AppStyles.customTextStyle(
@@ -293,7 +303,10 @@ class CreditPendingApprovedFuelState
                                 ),
                                 children: [
                                   buildRowsKeyValue(
-                                      "Driver Full Name", item.driverName),
+                                      "Driver Full Name",
+                                      item.driverName?.trim().isNotEmpty == true
+                                          ? item.driverName
+                                          : item.recipientName),
                                   const Padding(
                                     padding:
                                         EdgeInsets.symmetric(horizontal: 8.0),

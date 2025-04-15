@@ -13,6 +13,7 @@ import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
+import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
@@ -443,6 +444,35 @@ class LoginService {
       throw 'Failed to load data';
     }
   }
+
+  Future<SaleCalculationListModel> getSaleCalculationListService(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        SaleCalculationListModel parsedModel =
+            SaleCalculationListModel.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
   // Future<ViewNonFuleSaleModel> getNonFuelSaleDetailsService(
   //     String partUrl) async {
   //   ApiCallPresentor presenter = ApiCallPresentor();
@@ -553,8 +583,8 @@ class LoginService {
     }
   }
 
-  
-  Future<ViewNonFuleStockLevelModel> getNonFuelStockLevelServices(String partUrl) async {
+  Future<ViewNonFuleStockLevelModel> getNonFuelStockLevelServices(
+      String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
@@ -568,7 +598,6 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
-
 
   Future<SuccessErrorMessageModel> applyLeaveRequestServices(
       String partUrl, requestData) async {

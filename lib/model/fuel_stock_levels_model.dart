@@ -29,31 +29,34 @@ class FuelStockList {
   int? id;
   String? fuelType;
   double? tankCapacity;
-  double? stockLevel;
+  double? currentStock;
   int? petrolPumpId;
   String? createdTime;
   String? updatedTime;
   String? uom;
+  int? tank;
 
   FuelStockList(
       {this.id,
       this.fuelType,
       this.tankCapacity,
-      this.stockLevel,
+      this.currentStock,
       this.petrolPumpId,
       this.createdTime,
       this.updatedTime,
-      this.uom});
+      this.uom,
+      this.tank});
 
   FuelStockList.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? 1;
     fuelType = json['fuelType'] ?? "";
     tankCapacity = json['tankCapacity'] ?? 0.0;
-    stockLevel = json['stockLevel'] ?? 0.0;
+    currentStock = json['currentStock'] ?? 0.0;
     petrolPumpId = json['petrolPumpId'] ?? 0;
     createdTime = json['createdTime'] ?? "";
     updatedTime = json['updatedTime'] ?? "";
     uom = json['uom'] ?? "";
+    tank = json['tank'] ?? 0;
   }
 
   Map<String, dynamic> toJson() {
@@ -61,11 +64,12 @@ class FuelStockList {
     data['id'] = this.id;
     data['fuelType'] = this.fuelType;
     data['tankCapacity'] = this.tankCapacity;
-    data['stockLevel'] = this.stockLevel;
+    data['currentStock'] = this.currentStock;
     data['petrolPumpId'] = this.petrolPumpId;
     data['createdTime'] = this.createdTime;
     data['updatedTime'] = this.updatedTime;
     data['uom'] = this.uom;
+    data['tank'] = this.tank;
     return data;
   }
 }

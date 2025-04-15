@@ -8,19 +8,22 @@ class ViewNonFuelCreditPendingApprovalModel {
   String? driverPhoto;
   String? receiptPhoto;
   String? vehicleNumber;
+  double? price;
   List<ProductDetails>? productDetails;
 
-  ViewNonFuelCreditPendingApprovalModel(
-      {this.customerName,
-      this.customerId,
-      this.createdBy,
-      this.approvedBy,
-      this.createdDate,
-      this.driverName,
-      this.driverPhoto,
-      this.receiptPhoto,
-      this.vehicleNumber,
-      this.productDetails});
+  ViewNonFuelCreditPendingApprovalModel({
+    this.customerName,
+    this.customerId,
+    this.createdBy,
+    this.approvedBy,
+    this.createdDate,
+    this.driverName,
+    this.driverPhoto,
+    this.receiptPhoto,
+    this.vehicleNumber,
+    this.productDetails,
+    this.price,
+  });
 
   ViewNonFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
     customerName = json['customerName'] ?? "";
@@ -32,6 +35,7 @@ class ViewNonFuelCreditPendingApprovalModel {
     driverPhoto = json['driverPhoto'] ?? "";
     receiptPhoto = json['receiptPhoto'] ?? "";
     vehicleNumber = json['vehicleNumber'] ?? "";
+    price = json['price'] ?? 0.0;
     if (json['productDetails'] != null) {
       productDetails = <ProductDetails>[];
       json['productDetails'].forEach((v) {
@@ -64,6 +68,7 @@ class ProductDetails {
   int? creditId;
   int? productId;
   double? amount;
+  double? price;
   double? requestedQuantity;
   double? approvedQuantity;
 
@@ -74,6 +79,7 @@ class ProductDetails {
       this.creditId,
       this.productId,
       this.amount,
+      this.price,
       this.requestedQuantity,
       this.approvedQuantity});
 
@@ -84,6 +90,7 @@ class ProductDetails {
     creditId = json['creditId'] ?? 0;
     productId = json['productId'] ?? 0;
     amount = json['amount'] ?? 0.0;
+    price = json['price'] ?? 0.0;
     requestedQuantity = json['requestedQuantity'] ?? 0.0;
     approvedQuantity = json['approvedQuantity'] ?? 0.0;
   }
@@ -96,6 +103,7 @@ class ProductDetails {
     data['creditId'] = this.creditId;
     data['productId'] = this.productId;
     data['amount'] = this.amount;
+    data['price'] = this.price;
     data['requestedQuantity'] = this.requestedQuantity;
     data['approvedQuantity'] = this.approvedQuantity;
     return data;

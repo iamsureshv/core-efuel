@@ -15,6 +15,7 @@ class ViewApprovedCreditFuel extends ConsumerStatefulWidget {
   final String date;
   final String company;
   final int id;
+  final String status;
   final List<int> creditIds;
 
   const ViewApprovedCreditFuel({
@@ -22,8 +23,9 @@ class ViewApprovedCreditFuel extends ConsumerStatefulWidget {
     required this.name,
     required this.date,
     required this.company,
+    required this.status,
     required this.creditIds,
-    super.key,  
+    super.key,
   });
 
   @override
@@ -57,13 +59,14 @@ class ViewApprovedCreditFuelState
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
-      'creditIds':widget.creditIds,
+      'creditIds': widget.creditIds,
       'createdDate': _formatApiDate(widget.date),
-      'partUrl': "efuel/fuelcreditapproveddetails?",
+       'partUrl': widget.status == "Approved"
+          ? "efuel/getcreditdetailsafterapprove?"
+          : "efuel/fuelcreditapproveddetails?",
       'creditReqType': "FUEL"
     });
-    final creditDetials =
-        ref.watch(getApprovedFuelCreditDetailsProvider(params));
+    final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
@@ -179,7 +182,7 @@ class ViewApprovedCreditFuelState
                               alignment: Alignment.centerRight,
                               child: Text(
                                 data.first.vehicleDetails!
-                                    .map((e) => e.amount)
+                                    .map((e) => e.price)
                                     .reduce((a, b) => a! + b!)
                                     .toString(),
                                 style: AppStyles.customTextStyle(
@@ -229,7 +232,7 @@ class ViewApprovedCreditFuelState
                                   });
                                 },
                                 title: Text(
-                                  "${index + 1}. ${item.vehicleNumber}",
+                                  "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
@@ -254,24 +257,24 @@ class ViewApprovedCreditFuelState
                                   const SizedBox(
                                     height: 8,
                                   ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      List<String> imageList = [
-                                        item.driverPhoto!,
-                                        item.receiptPhoto!
-                                      ];
+                                  // GestureDetector(
+                                  //   onTap: () {
+                                  //     List<String> imageList = [
+                                  //       item.driverPhoto!,
+                                  //       item.receiptPhoto!
+                                  //     ];
 
-                                      showImagePopup(context, imageList);
-                                    },
-                                    child: Text(
-                                      "View Photo",
-                                      style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.GREEN_PRIMARY,
-                                          Constant.FONT_WEIGHT_400,
-                                          Constant.CONTAINER_SIZE_14),
-                                    ),
-                                  ),
+                                  //     showImagePopup(context, imageList);
+                                  //   },
+                                  //   child: Text(
+                                  //     "View Photo",
+                                  //     style: AppStyles.customTextStyle(
+                                  //         context,
+                                  //         Constant.GREEN_PRIMARY,
+                                  //         Constant.FONT_WEIGHT_400,
+                                  //         Constant.CONTAINER_SIZE_14),
+                                  //   ),
+                                  // ),
                                   const SizedBox(
                                     height: 8,
                                   ),
@@ -347,7 +350,8 @@ class ViewApprovedCreditFuelState
                         ),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal:10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: CarouselSlider(
                               carouselController: _carouselController,
                               options: CarouselOptions(
@@ -364,8 +368,8 @@ class ViewApprovedCreditFuelState
                               ),
                               items: images.map((image) {
                                 return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 10.0),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10.0),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(10),
                                     child: image.isNotEmpty

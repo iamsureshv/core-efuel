@@ -3,7 +3,11 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/Screens/dispensing_unit/add_despensing_unit.dart';
+import 'package:efuelsoft/Screens/dispensing_unit/dispensing_unit_home.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -168,7 +172,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => const StockLevelsScreen(),
+              builder: (_) => DispensingUnitFormScreen(),
             );
           case '/main':
             return MaterialPageRoute(

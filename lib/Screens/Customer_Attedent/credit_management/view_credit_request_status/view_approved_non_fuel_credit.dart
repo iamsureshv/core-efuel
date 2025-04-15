@@ -76,7 +76,9 @@ class CreditPendingApprovalState
       'creditId': '',
       'creditIds': widget.creditIds,
       'name': widget.status,
-      'partUrl': "efuel/getcreditdetailsafterapprove?",
+      'partUrl': widget.status == "Approved"
+          ? "efuel/getcreditdetailsafterapprove?"
+          : "efuel/getcreditdetailsafterapprove?",
       'createdDate': _formatApiDate(widget.date),
       'creditReqType': "NON_FUEL"
     });

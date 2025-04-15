@@ -19,22 +19,26 @@ class ShiftLeaveRequestState extends ChangeNotifier {
   String _toDate = '';
   String _purpose = '';
   String _advanceAmount = '';
+  String _productName = '';
 
   String get fromDate => _fromDate;
   String get toDate => _toDate;
   String get purpose => _purpose;
   String get advanceAmount => _advanceAmount;
+  String get productName => _productName;
 
   // Error messages
   String? _fromDateError;
   String? _toDateError;
   String? _purposeError;
   String? _advanceAmountError;
+  String? _productNameError;
 
   String? get fromDateError => _fromDateError;
   String? get toDateError => _toDateError;
   String? get purposeError => _purposeError;
   String? get advanceAmountError => _advanceAmountError;
+  String? get productNameError => _productNameError;
 
   void setFromDate(String value) {
     _fromDate = value;
@@ -88,6 +92,21 @@ class ShiftLeaveRequestState extends ChangeNotifier {
     _advanceAmount = value;
     _validateAdvanceAmount();
     notifyListeners();
+  }
+
+  void setProductName(String value) {
+    _productName = value;
+    _validateProductName();
+    notifyListeners();
+  }
+
+  void _validateProductName() {
+    if (_productName.isEmpty) {
+      _productNameError = "Product name is required";
+      // StringsUtil.NAME_REQUIRED_TXT;
+    } else {
+      _productNameError = null;
+    }
   }
 
   void _validateAdvanceAmount() {

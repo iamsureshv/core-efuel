@@ -180,8 +180,6 @@ class _PreviewNonFuelCreditState
                     title: 'Credit Card Request',
                     message:
                         'Are you sure want to sent request to ${_getSelectedCustomerName(selectedCredit, isEdit)}?',
-
-                    // 'Are you sure want to sent request to ${selectedCustomer.createdBy}?',
                     onConfirm: () async {
                       final networkConnected = await ref
                           .read(networkProvider.notifier)
@@ -195,16 +193,6 @@ class _PreviewNonFuelCreditState
                           setState(() {
                             _isLoading = true;
                           });
-
-                          // final params = {
-                          //   'jsonData': widget.isEdit
-                          //       ? widget.vehicleDetails.toJson()
-
-                          //       : widget.vehicleDetails.toJson(),
-                          //   'url': widget.isEdit
-                          //       ? "${NetworkUrl.updateNonFuelCreditRequestUrl}?customerId=1"
-                          //       : NetworkUrl.addNonFuelCreditRequestUrl,
-                          // };
 
                           final params = {
                             'jsonData': widget.isEdit
