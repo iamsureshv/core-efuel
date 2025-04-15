@@ -88,7 +88,6 @@ class ApiHelper {
     // final token = Utils.token; //prefs.getString("token");
     // SharedPreferences prefs = await SharedPreferences.getInstance();
     // final token = prefs.getString("token");
-
     // print("Get MethodUser Token== $token");
 
     HttpClient httpClient = HttpClient();
@@ -96,7 +95,6 @@ class ApiHelper {
     HttpClientResponse? response;
     try {
       HttpClientRequest request;
-
       request = await httpClient.postUrl(Uri.parse(
         url,
       ));
@@ -274,6 +272,7 @@ class ApiHelper {
     String url,
     String keyName,
     String requestData,
+    String fileKeyName,
     File? file,
   ) async {
     var response;
@@ -286,6 +285,8 @@ class ApiHelper {
       // Add text fields
       Utils.printLog("Data : ${requestData}");
       Utils.printLog("Key Name : ${keyName}");
+      Utils.printLog("File Key Name : ${fileKeyName}");
+
       request.fields[keyName] = requestData;
 
       // Add token to request headers
@@ -294,11 +295,11 @@ class ApiHelper {
       request.headers['Accept'] = 'application/json';
       if (file != null) {
         // Create multipart using filepath, string or bytes
-        var pic = await http.MultipartFile.fromPath("shiftSelfie", file.path);
+        var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request
         request.files.add(pic);
       } else {
-        request.fields['shiftSelfie'] = '';
+        request.fields[fileKeyName] = '';
       }
 
       response = await request.send();
@@ -412,6 +413,54 @@ class ApiHelper {
       // } else {
       //   request.fields['receiptPhoto'] = '';
       // }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPostPurchaseMultipleUploadHelper(
+    String url,
+    String fuelDataKey,
+    String fuelDate,
+    int petrolPumpID,
+    File? invoicePdf,
+    String fuelTypeKey,
+    String fuelTypeData,
+  ) async {
+    var response;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+      // Add text fields
+      Utils.printLog("Fuel Data : ${fuelDate}");
+      Utils.printLog("Fuel Key Name : ${fuelDataKey}");
+      Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+
+      request.fields[fuelDataKey] = fuelDate;
+      request.fields["petrolPumpId"] = petrolPumpID.toString();
+
+      request.fields[fuelDataKey] = fuelDate;
+      request.fields[fuelTypeKey] = fuelTypeData;
+
+      request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = '*/*';
+
+      if (invoicePdf != null) {
+        var pic =
+            await http.MultipartFile.fromPath("invoicePdf", invoicePdf.path);
+        request.files.add(pic);
+      } else {
+        request.fields['invoicePdf'] = '';
+      }
 
       response = await request.send();
       print(response);

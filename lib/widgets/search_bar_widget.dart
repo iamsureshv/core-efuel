@@ -9,8 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 class SearchBarWidget extends ConsumerWidget {
-  SearchBarWidget({super.key});
+  SearchBarWidget({super.key, required this.placeholder});
 
+  String placeholder;
   final TextEditingController _searchWord = TextEditingController();
 
   @override
@@ -48,7 +49,7 @@ class SearchBarWidget extends ConsumerWidget {
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,
         ),
-        hintText: "Search by Customer Name",
+        hintText: placeholder,
         hintStyle: AppStyles.customTextStyle(
           context,
           const Color(0xFFC6C6C6),

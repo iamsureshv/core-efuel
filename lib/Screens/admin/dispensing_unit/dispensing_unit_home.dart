@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -52,7 +53,10 @@ class DispensingUnitScreen extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: () {
+                      NavUtil.navigateToPushScreen(context,
+                          DispensingUnitFormScreen(isEdit: false));
+                    },
                     style: AppStyles.alertBoxButtonStyle(),
                     icon: const Icon(
                       Icons.add,

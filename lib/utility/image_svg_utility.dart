@@ -14,6 +14,7 @@ class ImageAndSvgUtils {
   static const TRASH_BIN_SVG = "assets/svgs/trash.svg";
   static const CALENDAR_SVG = "assets/svgs/calendar.svg";
   static const CAMERA_SVG = "assets/svgs/camera.svg";
+  static const UPLOAD_SVG = "assets/svgs/upload.svg";
   static const SEARCH_SVG = "assets/svgs/search.svg";
   static const EDIT_SVG = "assets/svgs/edit.svg";
   static const ARROW_DOWN_SVG = "assets/svgs/arrow_down.svg";
@@ -37,6 +38,5 @@ class ImageAndSvgUtils {
   static const PURCHASE_ICON = "assets/svgs/Purchase.svg";
   static const CANCEL_ICON = "assets/svgs/cancel.svg";
   static const PETROL_PUMP = "assets/svgs/petrol_pump.svg";
-
-  
+  static const ADD_PLUS = "assets/svgs/add_plus.svg";
 }

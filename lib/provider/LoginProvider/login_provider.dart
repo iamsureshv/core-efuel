@@ -6,21 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final loginNotifierProvider = ChangeNotifierProvider((ref) => LoginState());
 
-
-
-final loginDetailProvider =FutureProvider.family<Login, LoginUser>((ref, params) async {
- 
-    final apiService = ref.watch(loginApiProvider);
-    var responseData = await apiService.loginUser("http://192.168.1.15:9091/efuel/auth/login",{"emailOrMobile":params.email,"password":params.password},"Login");
-    Utils.printLog("Response From Provider $responseData");
-    if (responseData != null) {
-      return responseData;
-    } else {
-      throw Exception();
-    }
-  
+final loginDetailProvider =
+    FutureProvider.family<Login, LoginUser>((ref, params) async {
+  final apiService = ref.watch(loginApiProvider);
+  var responseData = await apiService.loginUser(
+      "http://192.168.1.15:9091/efuel/auth/login",
+      {"emailOrMobile": params.email, "password": params.password},
+      "Login");
+  Utils.printLog("Response From Provider $responseData");
+  if (responseData != null) {
+    return responseData;
+  } else {
+    throw Exception();
+  }
 });
-
 
 class LoginUser {
   final String email;

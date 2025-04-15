@@ -36,23 +36,23 @@ class LoginService {
     }
   }
 
-  Future<ForgotPasswordOtpGeneratorModel> forgotPasswordOtpValidation(
-      String partUrl,
-      Map<String, dynamic> requestData,
-      String requestType) async {
-    print("requestData::::::: $requestData");
-    ApiCallPresentor presenter = ApiCallPresentor();
-    var response = await presenter.postApiData(
-        partUrl, requestData, StringsUtil.LOGIN_USER);
-    if (response!.statusCode == 200) {
-      var jsonResponse = json.decode(response.body);
-      var responseData = ForgotPasswordOtpGeneratorModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
+  // Future<ForgotPasswordOtpGeneratorModel> forgotPasswordOtpValidation(
+  //     String partUrl,
+  //     Map<String, dynamic> requestData,
+  //     String requestType) async {
+  //   print("requestData::::::: $requestData");
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+  //   var response = await presenter.postApiData(
+  //       partUrl, requestData, StringsUtil.LOGIN_USER);
+  //   if (response!.statusCode == 200) {
+  //     var jsonResponse = json.decode(response.body);
+  //     var responseData = ForgotPasswordOtpGeneratorModel.fromJson(jsonResponse);
+  //     Utils.printLog("responseData in Service: $responseData");
+  //     return responseData;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
 
   Future<ForgotPasswordOtpGeneratorModel> forgotPassword(
       String partUrl, String requestType) async {

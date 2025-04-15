@@ -6,6 +6,7 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
@@ -13,6 +14,7 @@ import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
+import 'package:efuelsoft/model/purchase_list_model.dart';
 import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
@@ -154,6 +156,26 @@ class LoginService {
 
       List<AttendancesModel> responseData =
           decodedData.map((item) => AttendancesModel.fromJson(item)).toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<List<PurchaseListModel>> getPurchaseDataServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<PurchaseListModel> responseData =
+          decodedData.map((item) => PurchaseListModel.fromJson(item)).toList();
 
       Utils.printLog('Parsed JSON: In Services $responseData');
 
@@ -708,6 +730,29 @@ class LoginService {
     }
   }
 
+  Future<DespensingUnitListModel> getDespensingUnitListServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var jsonResponse = json.decode(response);
+      var responseData = DespensingUnitListModel.fromJson(jsonResponse);
+      Utils.printLog(
+          'Parsed JSON: In Services $responseData'); // Debugging print statement
+      // List<dynamic> decodedData = json.decode(response);
+      // List<DispensingUnit> responseData =
+      //     decodedData.map((item) => DispensingUnit.fromJson(item)).toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
   Future<SuccessErrorMessageModel> postMultipleImageFormDataServices(
     String partUrl,
     keyName,
@@ -759,13 +804,50 @@ class LoginService {
     }
   }
 
-  Future<SuccessErrorMessageModel> postFormDataServices(String partUrl, keyName,
-      requestData, File selfemage, String requestType) async {
+  Future<SuccessErrorMessageModel> postMultiplePurchaseFormDataServices(
+    String url,
+    String fuelDataKey,
+    String fuelDate,
+    int petrolPumpID,
+    File? invoicePdf,
+    String fuelTypeKey,
+    String fuelTypeData,
+  ) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.asyncPostMultiplePurchaseUploadPresenter(
+      url,
+      fuelDataKey,
+      fuelDate,
+      petrolPumpID,
+      invoicePdf,
+      fuelTypeKey,
+      fuelTypeData,
+    );
+
+    if (response != null) {
+      var jsonResponse = json.decode(response);
+      SuccessErrorMessageModel responseData =
+          SuccessErrorMessageModel.fromJson(jsonResponse);
+      Utils.printLog("responseData in Service: $responseData");
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<SuccessErrorMessageModel> postFormDataServices(
+      String partUrl,
+      keyName,
+      requestData,
+      String fileKeyName,
+      File selfemage,
+      String requestType) async {
     print("requestData::::::: $requestData");
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.asyncPostFileUploadPresenter(
-        partUrl, keyName, requestData, selfemage, "selfemage");
+        partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
 
     if (response != null) {
       var jsonResponse = json.decode(response);
