@@ -1,0 +1,50 @@
+package com.efuel.model;
+import com.efuel.util.EfuelUtil;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "dip")
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Getter
+@Setter
+public class Dip {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "dip")
+    private Double dip;
+
+    @Column(name = "water_dip")
+    private Double waterDip;
+
+    @Column(name = "tank_id")
+    private Integer tankId;
+
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    @Column(name = "created_time", updatable = false)
+    private LocalDateTime createdTime;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    @Column(name = "updated_time")
+    private LocalDateTime updatedTime;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
+}

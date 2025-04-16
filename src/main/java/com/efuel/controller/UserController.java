@@ -2,6 +2,7 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.AddUserInput;
+import com.efuel.input.DispensingUnitInput;
 import com.efuel.input.PetrolPumpRequest;
 import com.efuel.model.User;
 import com.efuel.service.PetrolPumpService;
@@ -11,9 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -65,7 +68,10 @@ public class UserController {
         }
     }
 
-    @PostMapping("/registerPetrolPump")
+    /*
+     * This api for register petrol pump
+     */
+    @PostMapping("/registerpetrolpump")
     public ResponseEntity<?> registerPetrolPump(@RequestBody PetrolPumpRequest request){
         try {
             Map<String, Object> response = petrolPumpService.registerPetrolPump(request);
@@ -78,5 +84,81 @@ public class UserController {
             }
         }
     }
+
+    /*
+     * This api for creating dispensing unit
+     */
+    @PostMapping("/adddispensingunit")
+    public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for get all dispensing unit
+     */
+    @GetMapping("/getalldispensingunit")
+    public ResponseEntity<?> getAllDispensingUnit(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String, Object> response = userService.getAllDispensingUnit(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for deleting dispensing unit
+     */
+    @DeleteMapping("/deletedispensingunit")
+    public ResponseEntity<?> deleteDispensingUnit(@RequestParam Integer dispensingUnitId){
+        try {
+            Map<String, Object> response = userService.deleteDispensingUnit(dispensingUnitId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    * This api for updating dispensing unit
+    * */
+    @PutMapping("/updatedispensingunit")
+    public ResponseEntity<?> updateDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) MultipartFile file) throws Exception {
+        try {
+            Map<String, Object> response = userService.updateDispensingUnit(dispensingUnitInputData,file);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

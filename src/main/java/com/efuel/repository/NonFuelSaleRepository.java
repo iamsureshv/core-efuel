@@ -23,5 +23,7 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
     @Query("select n.soldDate from NonFuelSale n where n.userId = :userId")
     Set<String> getAllSoldDate(@Param("userId") Integer userId);
 
+    @Query("SELECT n FROM NonFuelSale n WHERE n.soldDate = :soldDate")
+    List<NonFuelSale> getBySoldDate(@Param("soldDate") String soldDate);
 
 }

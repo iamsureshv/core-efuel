@@ -1,5 +1,6 @@
 package com.efuel.response;
 
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +18,11 @@ public class FuelStockResponse {
 
     private Double tankCapacity;
 
-    private Double stockLevel;
+    private Double currentStock;
+
+    private Double openingStock;
+
+    private Double closingStock;
 
     private Integer petrolPumpId;
 

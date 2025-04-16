@@ -102,7 +102,7 @@ public class StockServiceImpl implements StockService {
             }
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
-                        .stockLevel(fuelStockInput.getStockLevel())
+                        .currentStock(fuelStockInput.getCurrentStock())
                         .tankCapacity(fuelStockInput.getTankCapacity())
                         .petrolPumpId(fuelStockInput.getPetrolPumpId())
                         .tankNumber(fuelStockInput.getTankNumber())
@@ -124,7 +124,7 @@ public class StockServiceImpl implements StockService {
             }
             FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
             Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
-            Optional.ofNullable(fuelStockInput.getStockLevel()).ifPresent(fuelStock::setStockLevel);
+            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStock::setCurrentStock);
             Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
             Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
             fuelStockRepository.save(fuelStock);
@@ -134,23 +134,6 @@ public class StockServiceImpl implements StockService {
             throw new RuntimeException(e);
         }
     }
-
-//    @Override
-//    public Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput) {
-//        try {
-//            if (fuelStockInput.getId() == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            FuelStock oldFuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
-//            oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
-//            fuelStockRepository.save(oldFuelStock);
-//            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
-//        }catch (Exception e){
-//            log.error("Error on removing stock for fuel {} :", e.getMessage());
-//            throw new RuntimeException(e);
-//        }
-//
-//    }
 
     @Override
     public Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput) {
@@ -229,28 +212,12 @@ public class StockServiceImpl implements StockService {
         }
     }
 
-//    @Override
-//    public Map<String, Object> inactiveNonFuelStock(NonFuelStockInput nonFuelStockInput) {
-//        try {
-//            if (nonFuelStockInput.getId() == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(nonFuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
-//            oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
-//            nonFuelStockRepository.save(oldNonFuelStock);
-//            return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
-//        }catch (Exception e){
-//            log.error("Error on removing stock for non fuel {} :", e.getMessage());
-//            throw new RuntimeException(e);
-//        }
-//    }
-
     private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
         return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
     }
 
     private static boolean isValidFuelStockInput(FuelStockInput fuelStockInput) {
-        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getStockLevel() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
+        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getCurrentStock() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
     }
 
 }
