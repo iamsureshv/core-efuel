@@ -20,9 +20,6 @@ public class ProductDetails {
     @Column(name = "product_category")
     private String productCategory;
 
-    @Column(name = "brand")
-    private String brand;
-
     @Column(name = "product_type")
     private  String productType;
 
