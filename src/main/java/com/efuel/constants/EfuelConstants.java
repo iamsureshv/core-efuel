@@ -63,7 +63,9 @@ public class EfuelConstants {
 	public static String VENDOR_NAME ="vendorName" ;
 	public static String INVOICE_PDF = "invoicePdf";
 	public static String PETROL_PUMP_ID = "petrolPumpId";
-
+	public static final String NON_FUEL_SALE_CREATED_SUCCESSFULLY = "Non-fuel sale created successfully";
+	public static final String NEED_ALL_DETAILS = "Please provide all the required details";
+	public static final Object ALL_DATE = "all_date_with_month";
 	public static String RECIPIENT_NAME_REQUIRED =" recipient name required" ;
 	public static String VEHICLE_NUMBER_REQUIRED ="Vehicle number required" ;
 	public static String ADVANCE_SALARY_NOT_REJECTED = "Advance salary is not rejected for ID: ";

@@ -1,0 +1,28 @@
+package com.efuel.repository;
+
+import com.efuel.model.DispensingUnit;
+import com.efuel.response.DispensingUnitResponse;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, Integer> {
+
+
+    @Query(value = "SELECT " +
+            "du.id AS dispensing_unit_id, " +
+            "du.unit_sno AS unit_serial_no, " +
+            "du.unit_image AS dispensing_unit_image, " +
+            "n.id AS nozzle_id, " +
+            "n.nozzle_number AS nozzle_number, " +
+            "n.fuel_type AS fuel_type " +
+            "FROM dispensing_unit du " +
+            "LEFT JOIN nozzle n ON du.id = n.dispensing_unit_id " +
+            "WHERE du.petrol_pump_id = :petrolPumpId", nativeQuery = true)
+    List<Object[]> findDispensingUnitWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
+
+}

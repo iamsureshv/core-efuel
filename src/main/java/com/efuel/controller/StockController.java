@@ -1,0 +1,149 @@
+package com.efuel.controller;
+
+import com.efuel.constants.EfuelConstants;
+import com.efuel.input.FuelStockInput;
+import com.efuel.input.NonFuelStockInput;
+import com.efuel.service.StockService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collections;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/efuel/stock")
+@RequiredArgsConstructor
+public class StockController {
+
+    private final StockService stockService;
+
+
+    /*
+     * This api for get all fuel stock
+     */
+    @GetMapping("/getallstock")
+    public ResponseEntity<?> getAllStock(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String,Object> response = stockService.getFuelStock(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for get all non-fuel stock
+     */
+    @GetMapping("/getallnonfuelstock")
+    public ResponseEntity<?> getAllNonFuelStock(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String,Object> response = stockService.getAllNonFuelStock(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+     * This api for add fuel stock
+     */
+    @PostMapping("/addFuelStock")
+    public ResponseEntity<?> addFuelStock(@RequestBody FuelStockInput fuelStockInput){
+        try {
+            Map<String, Object> response = stockService.createFuelStock(fuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for update fuel stock
+     */
+    @PostMapping("/updateFuelStock")
+    public ResponseEntity<?> updateFuelStock(@RequestBody FuelStockInput fuelStockInput){
+        try {
+            Map<String, Object> response = stockService.updateFuelStock(fuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+     * This api for add non-fuel stock
+     */
+    @PostMapping("/addNonFuelStock")
+    public ResponseEntity<?> addNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
+        try {
+            Map<String, Object> response = stockService.createNonFuelStock(nonFuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+     * This api for update non-fuel stock
+     */
+    @PostMapping("/updateNonFuelStock")
+    public ResponseEntity<?> updateNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
+        try {
+            Map<String, Object> response = stockService.updateNonFuelStock(nonFuelStockInput);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+     * This api for remove non-fuel stock
+     */
+    @DeleteMapping("/removeStock")
+    public ResponseEntity<?> removeNonFuelStock(@RequestParam Integer id, @RequestParam String stockType){
+        try {
+            Map<String, Object> response = stockService.inActiveStock(id,stockType);
+            return ResponseEntity.ok(response);
+
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+}

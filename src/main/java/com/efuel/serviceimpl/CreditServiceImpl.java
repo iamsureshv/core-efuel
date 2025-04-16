@@ -138,7 +138,6 @@ public class CreditServiceImpl implements CreditService {
 
 
 
-
     @Transactional
     public String initiateCreditForNonFuel(List<NonFuelTypeInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
@@ -180,6 +179,7 @@ public class CreditServiceImpl implements CreditService {
                     creditDetails.setVehicleNumber(request.getVehicleNumber());
                     creditDetails.setCreatedBy(request.getCreatedBy());
                     creditDetails.setStatus(EfuelConstants.PENDING);
+                    creditDetails.setCreditAmount(request.getTotalAmount());
                     creditDetails.setCreditRequestType(CreditRequestType.NON_FUEL);
                     creditDetails.setCustomer(customer);
                     creditDetails.setCreatedDate(new Date());
@@ -323,9 +323,7 @@ public class CreditServiceImpl implements CreditService {
 
         log.info("Fetched {} 'Pending' records from the database.", creditDetailsList.size());
 
-        // Log before applying date and ID filters
-        log.info("CreditDetails size before filters: {}", creditDetailsList.size());
-
+        // Filter further if required
         if (createdDateTime != null) {
             creditDetailsList = creditDetailsList.stream()
                     .filter(cd -> {
@@ -441,6 +439,7 @@ public class CreditServiceImpl implements CreditService {
                 }
             }
         }
+
         return responseMap;
     }
 
@@ -640,272 +639,6 @@ public class CreditServiceImpl implements CreditService {
 //    }
 //
 
-
-    //    @Override
-//    @Transactional
-//    public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
-//                                         List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos, String remarks) throws Exception {
-//        log.info("Received customerId: {}, inputList: {}", customerId, inputList);
-//
-//        List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
-//        if (creditDetailsList.isEmpty()) {
-//            throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
-//        }
-//
-//        String sharedDriverPhotoPath = null;
-//        String sharedReceiptPhotoPath = null;
-//
-//        if (driverPhotos != null && !driverPhotos.isEmpty()) {
-//            sharedDriverPhotoPath = saveMultipartFile(driverPhotos.get(0), EfuelConstants.DRIVER, customerId);
-//            log.info("Shared driver photo saved: {}", sharedDriverPhotoPath);
-//        }
-//        if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
-//            sharedReceiptPhotoPath = saveMultipartFile(receiptPhotos.get(0), EfuelConstants.RECEIPT, customerId);
-//            log.info("Shared receipt photo saved: {}", sharedReceiptPhotoPath);
-//        }
-//
-//        for (CreditCompleteInput creditCompleteInput : inputList) {
-//            log.info("Processing creditId: {}", creditCompleteInput.getCreditId());
-//
-//            CreditDetails creditDetails = creditDetailsList.stream()
-//                    .filter(cd -> cd.getId().equals(creditCompleteInput.getCreditId()))
-//                    .findFirst()
-//                    .orElseThrow(() -> new ResourceNotFoundException(
-//                            "Approved Credit request not found for creditId: " + creditCompleteInput.getCreditId()));
-//
-//            if (!EfuelConstants.APPROVED.equalsIgnoreCase(creditDetails.getStatus()) && !EfuelConstants.COMPLETED.equalsIgnoreCase(creditDetails.getStatus())) {
-//                throw new IllegalArgumentException("Credit request is not in the 'Approved' status for creditId: " + creditCompleteInput.getCreditId());
-//            }
-//
-//            if (creditCompleteInput.getDriverPhoto() != null) {
-//                creditDetails.setDriverPhoto(saveBase64File(creditCompleteInput.getDriverPhoto(), EfuelConstants.DRIVER, creditDetails.getId()));
-//            } else if (creditDetails.getDriverPhoto() == null) {
-//                creditDetails.setDriverPhoto(sharedDriverPhotoPath);
-//            }
-//
-//            if (creditCompleteInput.getReceiptPhoto() != null) {
-//                creditDetails.setReceiptPhoto(saveBase64File(creditCompleteInput.getReceiptPhoto(), EfuelConstants.RECEIPT, creditDetails.getId()));
-//            } else if (creditDetails.getReceiptPhoto() == null) {
-//                creditDetails.setReceiptPhoto(sharedReceiptPhotoPath);
-//            }
-//            if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
-//                if (creditCompleteInput.getVehicleId() == null) {
-//                    throw new IllegalArgumentException("VehicleId is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//                if (creditCompleteInput.getGivenLitres() == null) {
-//                    throw new IllegalArgumentException("GivenLitres is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
-//                if (vehicleDetails != null) {
-//                    vehicleDetails.setGivenLitres(creditCompleteInput.getGivenLitres());
-//                    vehicleRepository.save(vehicleDetails);
-//                }
-//            }
-//
-//            creditDetails.setGivenRemarks(remarks);
-//            creditDetails.setStatus(EfuelConstants.COMPLETED);
-//            creditRepository.save(creditDetails);
-//        }
-//
-//        return "Fuel Credit request completed successfully.";
-//    }
-//
-
-//    @Override
-//    @Transactional
-//    public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
-//                                         List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos, String remarks) throws Exception {
-//        log.info("Received customerId: {}, inputList: {}", customerId, inputList);
-//
-//        List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
-//        if (creditDetailsList.isEmpty()) {
-//            throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
-//        }
-//
-//        // Store all driver photos separately
-//        List<String> savedDriverPhotos = new ArrayList<>();
-//        if (driverPhotos != null && !driverPhotos.isEmpty()) {
-//            for (MultipartFile file : driverPhotos) {
-//                savedDriverPhotos.add(saveMultipartFile(file, EfuelConstants.DRIVER, customerId));
-//            }
-//            log.info("Stored {} driver photos: {}", savedDriverPhotos.size(), savedDriverPhotos);
-//        }
-//
-//        // Store all receipt photos separately
-//        List<String> savedReceiptPhotos = new ArrayList<>();
-//        if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
-//            for (MultipartFile file : receiptPhotos) {
-//                savedReceiptPhotos.add(saveMultipartFile(file, EfuelConstants.RECEIPT, customerId));
-//            }
-//            log.info("Stored {} receipt photos: {}", savedReceiptPhotos.size(), savedReceiptPhotos);
-//        }
-//
-//        int driverIndex = 0;
-//        int receiptIndex = 0;
-//
-//        for (CreditCompleteInput creditCompleteInput : inputList) {
-//            log.info("Processing creditId: {}", creditCompleteInput.getCreditId());
-//
-//            CreditDetails creditDetails = creditDetailsList.stream()
-//                    .filter(cd -> cd.getId().equals(creditCompleteInput.getCreditId()))
-//                    .findFirst()
-//                    .orElseThrow(() -> new ResourceNotFoundException(
-//                            "Approved Credit request not found for creditId: " + creditCompleteInput.getCreditId()));
-//
-//            if (!EfuelConstants.APPROVED.equalsIgnoreCase(creditDetails.getStatus()) && !EfuelConstants.COMPLETED.equalsIgnoreCase(creditDetails.getStatus())) {
-//                throw new IllegalArgumentException("Credit request is not in the 'Approved' status for creditId: " + creditCompleteInput.getCreditId());
-//            }
-//
-//            // Assign driver photos (either Base64 or uploaded)
-//            if (creditCompleteInput.getDriverPhoto() != null) {
-//                creditDetails.setDriverPhoto(saveBase64File(creditCompleteInput.getDriverPhoto(), EfuelConstants.DRIVER, creditDetails.getId()));
-//            } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
-//                creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));  // Assign sequentially
-//            }
-//
-//            // Assign receipt photos (either Base64 or uploaded)
-//            if (creditCompleteInput.getReceiptPhoto() != null) {
-//                creditDetails.setReceiptPhoto(saveBase64File(creditCompleteInput.getReceiptPhoto(), EfuelConstants.RECEIPT, creditDetails.getId()));
-//            } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
-//                creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));  // Assign sequentially
-//            }
-//
-//            // Validate and process Fuel requests
-//            if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
-//                if (creditCompleteInput.getVehicleId() == null) {
-//                    throw new IllegalArgumentException("VehicleId is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//                if (creditCompleteInput.getGivenLitres() == null) {
-//                    throw new IllegalArgumentException("GivenLitres is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
-//                if (vehicleDetails != null) {
-//                    vehicleDetails.setGivenLitres(creditCompleteInput.getGivenLitres());
-//                    vehicleRepository.save(vehicleDetails);
-//                }
-//            }
-//
-//            creditDetails.setGivenRemarks(remarks);
-//            creditDetails.setCompletedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-//            creditDetails.setStatus(EfuelConstants.COMPLETED);
-//            creditRepository.save(creditDetails);
-//        }
-//
-//        return "Fuel Credit request completed successfully.";
-//    }
-
-
-//    @Override
-//    @Transactional
-//    public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
-//                                         List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos, String remarks) throws Exception {
-//        log.info("Received customerId: {}, inputList: {}", customerId, inputList);
-//
-//        List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
-//        if (creditDetailsList.isEmpty()) {
-//            throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
-//        }
-//
-//        List<String> savedDriverPhotos = new ArrayList<>();
-//        if (driverPhotos != null && !driverPhotos.isEmpty()) {
-//            for (MultipartFile file : driverPhotos) {
-//                savedDriverPhotos.add(saveMultipartFile(file, EfuelConstants.DRIVER, customerId));
-//            }
-//            log.info("Stored {} driver photos: {}", savedDriverPhotos.size(), savedDriverPhotos);
-//        }
-//
-//        List<String> savedReceiptPhotos = new ArrayList<>();
-//        if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
-//            for (MultipartFile file : receiptPhotos) {
-//                savedReceiptPhotos.add(saveMultipartFile(file, EfuelConstants.RECEIPT, customerId));
-//            }
-//            log.info("Stored {} receipt photos: {}", savedReceiptPhotos.size(), savedReceiptPhotos);
-//        }
-//
-//        int driverIndex = 0;
-//        int receiptIndex = 0;
-//
-//        for (CreditCompleteInput creditCompleteInput : inputList) {
-//            log.info("Processing creditId: {}", creditCompleteInput.getCreditId());
-//
-//            CreditDetails creditDetails = creditDetailsList.stream()
-//                    .filter(cd -> cd.getId().equals(creditCompleteInput.getCreditId()))
-//                    .findFirst()
-//                    .orElseThrow(() -> new ResourceNotFoundException(
-//                            "Approved Credit request not found for creditId: " + creditCompleteInput.getCreditId()));
-//
-//            if (!EfuelConstants.APPROVED.equalsIgnoreCase(creditDetails.getStatus()) &&
-//                    !EfuelConstants.COMPLETED.equalsIgnoreCase(creditDetails.getStatus())) {
-//                throw new IllegalArgumentException("Credit request is not in the 'Approved' or 'Completed' status for creditId: " + creditCompleteInput.getCreditId());
-//            }
-//
-//            // Handle Driver Photo
-//            if (creditCompleteInput.getDriverPhoto() != null) {
-//                creditDetails.setDriverPhoto(saveBase64File(creditCompleteInput.getDriverPhoto(), EfuelConstants.DRIVER, creditDetails.getId()));
-//            } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
-//                creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));
-//            }
-//
-//            // Handle Receipt Photo
-//            if (creditCompleteInput.getReceiptPhoto() != null) {
-//                creditDetails.setReceiptPhoto(saveBase64File(creditCompleteInput.getReceiptPhoto(), EfuelConstants.RECEIPT, creditDetails.getId()));
-//            } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
-//                creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));
-//            }
-//
-//            // Process Fuel credit request (Vehicle Details)
-//            if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
-//                // Editing phase: Validate only requestedLitres
-//                if (creditCompleteInput.getRequestedLitres() != null) {
-//                    VehicleDetails vehicleDetails = creditDetails.getVehicleDetails(); // Get associated vehicle details
-//                    vehicleDetails.setRequestedLitres(creditCompleteInput.getRequestedLitres());
-//                }
-//
-//                // Validate VehicleId during editing for Fuel type
-//                if (creditCompleteInput.getVehicleId() == null) {
-//                    throw new IllegalArgumentException("VehicleId is required for Fuel credit request during editing, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                // GivenLitres is required for completion
-//                if (creditCompleteInput.getGivenLitres() != null) {
-//                    VehicleDetails vehicleDetails = creditDetails.getVehicleDetails(); // Get associated vehicle details
-//                    vehicleDetails.setGivenLitres(creditCompleteInput.getGivenLitres());
-//                }
-//
-//            } else {
-//                // Non-Fuel credit request: validate requestedQuantity during editing
-//                if (creditCompleteInput.getRequestedQuantity() != null) {
-//                    ProductDetails productDetails = creditDetails.getProductDetails(); // Get associated product details
-//                    productDetails.setUomQuantity(creditCompleteInput.getRequestedQuantity());
-//                } else {
-//                    throw new IllegalArgumentException("RequestedQuantity is required for Non-Fuel credit request during editing, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                // Validate ProductId for Non-Fuel credit request
-//                if (creditCompleteInput.getProductId() == null) {
-//                    throw new IllegalArgumentException("ProductId is required for Non-Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                // GivenQuantity is required for completion
-//                if (creditCompleteInput.getGivenQuantity() != null) {
-//                    ProductDetails productDetails = creditDetails.getProductDetails(); // Get associated product details
-//                    productDetails.setGivenQuantity(creditCompleteInput.getGivenQuantity());
-//                }
-//            }
-//
-//            // Updating the remarks and finalizing the request for completion
-//            creditDetails.setGivenRemarks(remarks);
-//            creditDetails.setCompletedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-//            creditDetails.setStatus(EfuelConstants.COMPLETED); // Set status to completed after processing
-//            creditRepository.save(creditDetails);
-//        }
-//
-//        return "Credit request completed successfully.";
-//    }
-
-
     @Override
     @Transactional
     public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
@@ -1067,7 +800,7 @@ public class CreditServiceImpl implements CreditService {
 
         log.info("File saved at: {}", filePath.toString());
 
-        return fileName;
+        return fileName;  // Return only the file name
     }
 
 
