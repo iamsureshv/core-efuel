@@ -10,5 +10,6 @@ import java.util.Objects;
 @Service
 public interface SaleService {
 
-    Map<String, Object> createSaleCalculation(String saleCalculationRequest, MultipartFile dispensingUnitReceipt) throws Exception;
+    //todo
+//    Map<String, Object> createSaleCalculation(String saleCalculationRequest, MultipartFile dispensingUnitReceipt) throws Exception;
 }

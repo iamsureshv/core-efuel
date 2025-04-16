@@ -19,6 +19,10 @@ public class NonFuelSaleController {
 
     private final NonFuelSaleService nonFuelSaleService;
 
+
+    /*
+     * This api for create non-fuel sale
+     */
     @PostMapping("createnonfuelSale")
     public ResponseEntity<?> createNonFuelSale(@RequestBody List<NonFuelSaleInput> noneFuelSaleInputs){
         try {
@@ -33,6 +37,9 @@ public class NonFuelSaleController {
         }
     }
 
+    /*
+     * This api for get all sold non-fuel product list in specific day by specific customer attendant
+     */
     @GetMapping("/soldnonfuelproduct")
     public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer userId, @RequestParam(required = false) String soldDate){
         try {
@@ -46,6 +53,9 @@ public class NonFuelSaleController {
         }
     }
 
+    /*
+     * This api for get non-fuel sold date by user id
+     */
     @GetMapping("/dates")
     public ResponseEntity<?> getAllDatesOfYear(@RequestParam Integer userId) {
         try {

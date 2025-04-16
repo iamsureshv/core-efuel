@@ -68,6 +68,9 @@ public class UserController {
         }
     }
 
+    /*
+     * This api for register petrol pump
+     */
     @PostMapping("/registerpetrolpump")
     public ResponseEntity<?> registerPetrolPump(@RequestBody PetrolPumpRequest request){
         try {
@@ -82,6 +85,9 @@ public class UserController {
         }
     }
 
+    /*
+     * This api for creating dispensing unit
+     */
     @PostMapping("/adddispensingunit")
     public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
         try {
@@ -98,6 +104,10 @@ public class UserController {
         }
     }
 
+
+    /*
+     * This api for get all dispensing unit
+     */
     @GetMapping("/getalldispensingunit")
     public ResponseEntity<?> getAllDispensingUnit(@RequestParam Integer petrolPumpId){
         try {
@@ -112,6 +122,10 @@ public class UserController {
         }
     }
 
+
+    /*
+     * This api for deleting dispensing unit
+     */
     @DeleteMapping("/deletedispensingunit")
     public ResponseEntity<?> deleteDispensingUnit(@RequestParam Integer dispensingUnitId){
         try {
@@ -127,6 +141,9 @@ public class UserController {
     }
 
 
+    /*
+    * This api for updating dispensing unit
+    * */
     @PutMapping("/updatedispensingunit")
     public ResponseEntity<?> updateDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
