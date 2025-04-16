@@ -47,6 +47,7 @@ public class PetrolPump {
 	@Column(name = "mobile")
 	private String mobile;
 
+
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
 
@@ -65,3 +66,4 @@ public class PetrolPump {
 	}
 
 }
+
