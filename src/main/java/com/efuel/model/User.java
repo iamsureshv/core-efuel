@@ -1,13 +1,17 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -17,6 +21,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @BatchSize(size = 1000)
+@Builder
 public class User {
 
 	@Id
@@ -29,7 +34,10 @@ public class User {
 	@Column(name = "full_name")
 	private String fullName;
 
-	@Column(name = "mobile",unique = true)
+	@Column(name = "user_name")
+	private String userName;
+
+	@Column(name = "mobile", unique = true)
 	private String mobile;
 
 	@Column(name = "company_name")
@@ -46,6 +54,9 @@ public class User {
 
 	@Column(name = "status")
 	private String status;
+
+	@Column(name = "password")
+	private String password;
 
 	@ManyToOne
 	@JoinColumn(name = "role_id")
@@ -64,7 +75,24 @@ public class User {
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<CreditDetails> creditDetails;
 
-    public User(Integer userId) {
+	@Column(name = "created_time")
+	private LocalDateTime createdTime;
 
-    }
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	public User(Integer userId) {
+
+	}
 }

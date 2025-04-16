@@ -1,5 +1,9 @@
 package com.efuel.model;
 
+import java.time.LocalDateTime;
+
+import com.efuel.util.EfuelUtil;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -12,35 +16,48 @@ import lombok.*;
 @Builder
 public class PetrolPump {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 
-    @Column(name = "petrol_pump_name")
-    private String petrolPumpName;
+	@Column(name = "petrol_pump_name")
+	private String petrolPumpName;
 
-    @Column(name = "omc")
-    private String OMC;
+	@Column(name = "omc")
+	private String OMC;
 
-    @Column(name = "address")
-    private  String address;
+	@Column(name = "address")
+	private String address;
 
-    @Column(name = "state")
-    private String state;
+	@Column(name = "state")
+	private String state;
 
-    @Column(name = "city")
-    private String city;
+	@Column(name = "city")
+	private String city;
 
-    @Column(name = "zip_code")
-    private String zipCode;
+	@Column(name = "zip_code")
+	private String zipCode;
 
-    @Column(name = "company_email")
-    private String companyEmail;
+	@Column(name = "company_email")
+	private String companyEmail;
 
-    @Column(name = "user_id")
-    private Integer userId;
+	@Column(name = "mobile")
+	private String mobile;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
-    private User user;
+	@Column(name = "created_time")
+	private LocalDateTime createdTime;
+
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
 }

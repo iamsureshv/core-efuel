@@ -9,10 +9,12 @@ import lombok.Setter;
 @Getter
 public class AuthResponse {
 	private String token;
+	private Integer userId;
 	private String message;
 	private String email;
 	private String name;
-	private String id;
-	private String empId;
-	private List<String> roles;
+	private Integer petrolpumpId;
+	private String profilePicture;
+//	private 
+	private String role;
 }
