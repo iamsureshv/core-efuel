@@ -10,12 +10,13 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ProductInput {
+    private Integer id;
     private String productCategory;
     private String productName;
     private String productType;
     private Double uomQuantity;
     private Double price;
     private Integer creditId;
+    private Integer purchaseId;
 }

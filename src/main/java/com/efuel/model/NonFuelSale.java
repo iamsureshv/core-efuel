@@ -1,10 +1,13 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,32 +15,24 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class NonFuelSale {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Column(nullable = false)
     private String productCategory;
 
     @Column(nullable = false)
-    private String brand;
-
-    @Column(nullable = false)
     private String productType;
 
     @Column(nullable = false)
-    private Double uomQty;
-    @Column(name = "status")
-    private String status;
+    private String productName;
 
-    @Column(name = "selled_date")
-    private LocalDate selledDate;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
+    @Column(nullable = false)
+    private Double uomQty; // Unit of Measurement or Quantity
 
     @Column(nullable = false)
     private String paymentType;
@@ -45,11 +40,27 @@ public class NonFuelSale {
     @Column(nullable = false)
     private Double total;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "user_id")
+    private Integer userId;
+
+    @Column(name = "sold_date")
+    @JsonFormat(pattern = "dd-MM-yyyy")
+    private String soldDate;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
+    private User user;
 
     @PrePersist
     protected void onCreate() {
