@@ -238,12 +238,11 @@ public class UserServiceImpl implements UserService {
                     .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
 
             // Update image and serial number
-            Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo())
-                    .ifPresent(dispensingUnit::setUnitSerialNo);
+            Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo()).ifPresent(dispensingUnit::setUnitSerialNo);
 
             if (file != null && !file.isEmpty()) {
-                String imageUrl = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
-                dispensingUnit.setDispensingUnitImage(imageUrl);
+                String image = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
+                dispensingUnit.setDispensingUnitImage(image);
             }
 
             // Get current nozzles and map by ID
@@ -268,12 +267,11 @@ public class UserServiceImpl implements UserService {
 
                 nozzle.setNozzleNumber(input.getNozzleNumber());
                 nozzle.setFuelType(input.getFuelType());
-                nozzle.setDispensingUnitId(dispensingUnit.getId()); // Must set parent to avoid null FK
+                nozzle.setDispensingUnitId(dispensingUnit.getId());
 
                 finalNozzles.add(nozzle);
             }
 
-            // Set new nozzle list (orphanRemoval will delete removed ones)
             dispensingUnit.setNozzle(finalNozzles);
 
             // Save parent - cascades to child
