@@ -9,6 +9,8 @@ import lombok.*;
 @ToString
 public class NozzleInput {
 
+    private Integer nozzelId;
+
     private Integer nozzleNumber;
 
     private String fuelType;

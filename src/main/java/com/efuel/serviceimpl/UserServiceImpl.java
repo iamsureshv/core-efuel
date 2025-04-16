@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -199,6 +200,94 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public Map<String, Object> deleteDispensingUnit(Integer dispensingUnitId) {
+        try {
+            if (dispensingUnitId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(()-> new RuntimeException("Dispensing unit not found"));
+            dispensingUnitRepository.delete(dispensingUnit);
+            return Map.of(EfuelConstants.MESSAGE,"dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on deleting dispensing unit data: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> updateDispensingUnit(String dispensingUnitInputData, MultipartFile file) throws Exception {
+        try {
+            if (dispensingUnitInputData == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            // Parse JSON string to Java object
+            DispensingUnitInput dispensingUnitInput = EfuelUtil.convertToJson(dispensingUnitInputData, DispensingUnitInput.class);
+            if (dispensingUnitInput == null) {
+                throw new RuntimeException("Parsing error");
+            }
+
+            if (dispensingUnitInput.getId() == null) {
+                throw new RuntimeException("Please provide dispensing unit ID for update");
+            }
+
+            // Fetch existing dispensing unit
+            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitInput.getId())
+                    .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
+
+            // Update image and serial number
+            Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo())
+                    .ifPresent(dispensingUnit::setUnitSerialNo);
+
+            if (file != null && !file.isEmpty()) {
+                String imageUrl = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
+                dispensingUnit.setDispensingUnitImage(imageUrl);
+            }
+
+            // Get current nozzles and map by ID
+            List<Nozzle> existingNozzles = nozzleRepository.findByDispensingUnitId(dispensingUnit.getId());
+            Map<Integer, Nozzle> existingNozzleMap = existingNozzles.stream()
+                    .filter(n -> n.getId() != null)
+                    .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
+
+            // Prepare final list of nozzles
+            List<Nozzle> finalNozzles = new ArrayList<>();
+
+            for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
+                Nozzle nozzle;
+
+                if (input.getNozzelId() != null && existingNozzleMap.containsKey(input.getNozzelId())) {
+                    // Update existing nozzle
+                    nozzle = existingNozzleMap.remove(input.getNozzelId());
+                } else {
+                    // Create new nozzle
+                    nozzle = new Nozzle();
+                }
+
+                nozzle.setNozzleNumber(input.getNozzleNumber());
+                nozzle.setFuelType(input.getFuelType());
+                nozzle.setDispensingUnitId(dispensingUnit.getId()); // Must set parent to avoid null FK
+
+                finalNozzles.add(nozzle);
+            }
+
+            // Set new nozzle list (orphanRemoval will delete removed ones)
+            dispensingUnit.setNozzle(finalNozzles);
+
+            // Save parent - cascades to child
+            dispensingUnitRepository.save(dispensingUnit);
+
+            return Map.of("status", "success", "message", "Dispensing unit updated successfully");
+
+        } catch (Exception e) {
+            log.error("Error on updating dispensing unit data: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+
 
 
 

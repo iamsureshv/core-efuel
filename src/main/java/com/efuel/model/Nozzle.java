@@ -38,6 +38,10 @@ public class Nozzle {
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dispensing_unit_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
+    private DispensingUnit dispensingUnit;
+
     @PrePersist
     protected void onCreate() {
         this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();

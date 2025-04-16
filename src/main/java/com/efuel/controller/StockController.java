@@ -19,7 +19,7 @@ public class StockController {
 
     private final StockService stockService;
 
-    @GetMapping("/getAllStock")
+    @GetMapping("/getallstock")
     public ResponseEntity<?> getAllStock(@RequestParam Integer petrolPumpId){
         try {
             Map<String,Object> response = stockService.getFuelStock(petrolPumpId);
@@ -34,7 +34,7 @@ public class StockController {
     }
 
 
-    @GetMapping("/getAllNonFuelStock")
+    @GetMapping("/getallnonfuelstock")
     public ResponseEntity<?> getAllNonFuelStock(@RequestParam Integer petrolPumpId){
         try {
             Map<String,Object> response = stockService.getAllNonFuelStock(petrolPumpId);

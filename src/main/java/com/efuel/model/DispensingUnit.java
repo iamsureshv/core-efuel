@@ -2,9 +2,11 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "dispensing_unit")
@@ -33,6 +35,10 @@ public class DispensingUnit {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    @OneToMany( mappedBy = "dispensingUnit", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Nozzle> nozzle;
 
     @PrePersist
     protected void onCreate() {

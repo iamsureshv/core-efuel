@@ -68,7 +68,7 @@ public class UserController {
         }
     }
 
-    @PostMapping("/registerPetrolPump")
+    @PostMapping("/registerpetrolpump")
     public ResponseEntity<?> registerPetrolPump(@RequestBody PetrolPumpRequest request){
         try {
             Map<String, Object> response = petrolPumpService.registerPetrolPump(request);
@@ -82,7 +82,7 @@ public class UserController {
         }
     }
 
-    @PostMapping("/addDispensingUnit")
+    @PostMapping("/adddispensingunit")
     public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
         try {
             Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,files);
@@ -98,7 +98,7 @@ public class UserController {
         }
     }
 
-    @GetMapping("/getAllDispensingUnit")
+    @GetMapping("/getalldispensingunit")
     public ResponseEntity<?> getAllDispensingUnit(@RequestParam Integer petrolPumpId){
         try {
             Map<String, Object> response = userService.getAllDispensingUnit(petrolPumpId);
@@ -111,5 +111,37 @@ public class UserController {
             }
         }
     }
+
+    @DeleteMapping("/deletedispensingunit")
+    public ResponseEntity<?> deleteDispensingUnit(@RequestParam Integer dispensingUnitId){
+        try {
+            Map<String, Object> response = userService.deleteDispensingUnit(dispensingUnitId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    @PutMapping("/updatedispensingunit")
+    public ResponseEntity<?> updateDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) MultipartFile file) throws Exception {
+        try {
+            Map<String, Object> response = userService.updateDispensingUnit(dispensingUnitInputData,file);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

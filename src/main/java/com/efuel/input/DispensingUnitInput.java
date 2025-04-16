@@ -12,6 +12,8 @@ import java.util.List;
 @ToString
 public class DispensingUnitInput {
 
+    private Integer id;
+
     private Integer petrolPumpId;
 
     private String dispensingUnitSerialNo;
