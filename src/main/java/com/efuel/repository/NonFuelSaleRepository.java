@@ -1,0 +1,29 @@
+package com.efuel.repository;
+
+import com.efuel.model.NonFuelSale;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Set;
+
+@Repository
+public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
+
+//    @Query("select new com.efuel.response.NonFuelSaleResponse(n.id, n.productCategory, n.brand, n.productType, n.uomQty, n.paymentType, n.total) " +
+//            "from NonFuelSale n " +
+//            "where n.userId = :userId and n.soldDate = :soldDate")
+//    List<NonFuelSaleResponse> getAllNonFuelSaleByCustomerAttendantId(@Param("userId") Integer userId, @Param("soldDate") String soldDate);
+
+    @Query("SELECT n FROM NonFuelSale n WHERE n.userId = :userId AND n.soldDate = :soldDate")
+    List<NonFuelSale> getByUserIdAndSoldDate(@Param("userId") Integer userId, @Param("soldDate") String soldDate);
+
+    @Query("select n.soldDate from NonFuelSale n where n.userId = :userId")
+    Set<String> getAllSoldDate(@Param("userId") Integer userId);
+
+    @Query("SELECT n FROM NonFuelSale n WHERE n.soldDate = :soldDate")
+    List<NonFuelSale> getBySoldDate(@Param("soldDate") String soldDate);
+
+}

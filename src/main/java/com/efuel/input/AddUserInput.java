@@ -11,5 +11,6 @@ public class AddUserInput {
     private String mobilNo;
     private String role;
     private String companyName;
+    private Integer petrolPumpId;
 }
 

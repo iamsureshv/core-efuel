@@ -1,0 +1,29 @@
+package com.efuel.service;
+
+import com.efuel.input.FuelStockInput;
+import com.efuel.input.NonFuelStockInput;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+@Service
+public interface StockService {
+
+    Map<String, Object> getFuelStock(Integer petrolPumpId);
+
+    Map<String, Object> getAllNonFuelStock(Integer petrolPumpId);
+
+    Map<String, Object> createFuelStock(FuelStockInput fuelStockInput);
+
+    Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput);
+
+//    Map<String, Object> inactiveFuelStock(FuelStockInput fuelStockInput);
+
+    Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput);
+
+    Map<String, Object> updateNonFuelStock(NonFuelStockInput nonFuelStockInput);
+
+//    Map<String, Object> inactiveNonFuelStock(NonFuelStockInput NonFuelStockInput);
+
+    Map<String, Object> inActiveStock(Integer id, String stockType);
+}

@@ -21,4 +21,6 @@ public class CreditCompleteInput {
     private Double givenLitres;
     private String driverPhoto;
     private String receiptPhoto;
+    private Double requestedQuantity;
+    private Double requestedLitres;
 }
