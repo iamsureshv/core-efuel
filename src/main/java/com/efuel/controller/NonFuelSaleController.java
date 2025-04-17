@@ -23,7 +23,7 @@ public class NonFuelSaleController {
     /*
      * This api for create non-fuel sale
      */
-    @PostMapping("createnonfuelSale")
+    @PostMapping("createnonfuelsale")
     public ResponseEntity<?> createNonFuelSale(@RequestBody List<NonFuelSaleInput> noneFuelSaleInputs){
         try {
             nonFuelSaleService.createNonFuelSale(noneFuelSaleInputs);

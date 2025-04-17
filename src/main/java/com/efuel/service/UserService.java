@@ -17,7 +17,7 @@ public interface UserService {
 
     Map<String, Object> getAllEmployee(Integer petrolPumpId);
 
-    Map<String, Object> addDispensingUnit(String dispensingUnitData, List<MultipartFile> file) throws Exception;
+    Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception;
 
     Map<String, Object> getAllDispensingUnit(Integer petrolPumpId);
 
