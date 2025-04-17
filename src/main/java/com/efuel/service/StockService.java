@@ -29,5 +29,7 @@ public interface StockService {
 
     Map<String, Object> getFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType);
 
-//    Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType);
+    Map<String, Object> getTankAndFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType);
+
+    Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date);
 }

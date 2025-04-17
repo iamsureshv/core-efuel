@@ -25,6 +25,8 @@ public class DispensingResponse {
         private String fuelType;
         private Double openingNozzle;
         private Double closingNozzle;
+        private Double saleVolume;
+
     }
 }
 

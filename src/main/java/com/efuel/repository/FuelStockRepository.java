@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.FuelStock;
 import com.efuel.response.FuelStockResponse;
+import com.efuel.response.TankAndStockResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,4 +22,20 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
     FuelStock findByFuelType(String  fuelType);
 
     List<FuelStock> findAllFuelStockByPetrolPumpIdAndFuelType(Integer petrolPumpId, String fuelType);
+
+
+    @Query("""
+    SELECT new com.efuel.response.TankAndStockResponse(fs.tankNumber, fsl.closingStock)
+    FROM FuelStockLog fsl
+    JOIN fsl.fuelStock fs
+    WHERE fs.petrolPumpId = :petrolPumpId
+      AND fs.fuelType = :fuelType
+      AND fsl.createdTime = :yesterdayDate
+""")
+    List<TankAndStockResponse> getTankAndStockByPumpAndFuelAndDate(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("fuelType") String fuelType,
+            @Param("yesterdayDate") String yesterdayDate
+    );
+
 }
