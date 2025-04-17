@@ -2,26 +2,24 @@ package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.UploadImageHelper;
+import com.efuel.input.DailySaleRegisterInput;
 import com.efuel.input.NozzleReadingInput;
 import com.efuel.input.SaleCalculationInput;
-import com.efuel.model.FuelSale;
-import com.efuel.model.NonFuelSale;
-import com.efuel.model.NozzleReading;
-import com.efuel.model.Sale;
-import com.efuel.repository.FuelSaleRepository;
-import com.efuel.repository.NonFuelSaleRepository;
-import com.efuel.repository.NozzleReadingRepository;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.service.SaleService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -32,6 +30,40 @@ public class SaleServiceImpl implements SaleService {
     private final FuelSaleRepository fuelSaleRepository;
     private final NozzleReadingRepository nozzleReadingRepository;
     private final NonFuelSaleRepository nonFuelSaleRepository;
+    private final TankRepository tankRepository;
+    private final DipRepository dipRepository;
+    private final FuelStockRepository fuelStockRepository;
+
+    @Override
+    public Map<String, Object> createDailySaleRegister(DailySaleRegisterInput dailySaleRegisterInput) {
+        try {
+            if (dailySaleRegisterInput == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<Tank> tanks = tankRepository.findByPetrolPumpIdAndFuelType(dailySaleRegisterInput.getPetrolPumpId(), dailySaleRegisterInput.getFuelType());
+            if (CollectionUtils.isNotEmpty(tanks)){
+                List<Dip> dips = tanks.stream()
+                        .flatMap(tank -> dailySaleRegisterInput.getDipInputs().stream()
+                                .map(dipInput -> Dip.builder()
+                                        .tankId(tank.getId())
+                                        .dip(dipInput.getDip())
+                                        .waterDip(dipInput.getWaterDip())
+                                        .build())
+                        )
+                        .collect(Collectors.toList());
+                dipRepository.saveAll(dips);
+            }
+
+            List<FuelStock> fuelStocks = fuelStockRepository.findAllFuelStockByPetrolPumpIdAndFuelType(dailySaleRegisterInput.getPetrolPumpId(), dailySaleRegisterInput.getFuelType());
+            if (CollectionUtils.isNotEmpty(fuelStocks)){
+
+            }
+        } catch (Exception e) {
+            log.error("Error in register daily sales: {}", e.getMessage());
+            throw e;
+        }
+        return Map.of();
+    }
 
 
     //todo

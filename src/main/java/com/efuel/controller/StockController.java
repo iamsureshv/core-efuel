@@ -4,6 +4,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
 import com.efuel.service.StockService;
+import com.efuel.service.TankService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class StockController {
 
     private final StockService stockService;
+    private final TankService tankService;
 
 
     /*
@@ -145,5 +147,81 @@ public class StockController {
             }
         }
     }
+
+
+    /*
+     * This api for get all fuel stock log for specific date
+     */
+    @GetMapping("/getallfuelstocklog")
+    public ResponseEntity<?> getAllFuelStockLog(@RequestParam Integer petrolPumpId, @RequestParam String yesterDayDate, @RequestParam String fuelType){
+        try {
+            Map<String,Object> response = stockService.getFuelStockLogByDate(petrolPumpId, yesterDayDate,fuelType);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for get all tank by fuel type and petrol pump id
+     */
+    @GetMapping("/getalltankbyfueltype")
+    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType){
+        try {
+            Map<String,Object> response = tankService.getAllTankByFuelType(petrolPumpId,fuelType);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+
+    /*
+     * This api for get all tank by fuel type and petrol pump id
+     */
+    @GetMapping("/getalltankandfuelstock")
+    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType, @RequestParam String yesterdayDate){
+        try {
+            Map<String,Object> response = stockService.getTankAndFuelStockLogByDate(petrolPumpId,fuelType,yesterdayDate);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    //todo
+    /*
+     * This api for get all meeter reading
+     */
+    @GetMapping("/getallmeterreading")
+    public ResponseEntity<?> meterReadingByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType, @RequestParam String date){
+        try {
+            Map<String,Object> response = stockService.meeterReading(petrolPumpId,fuelType, date);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
 
 }

@@ -22,4 +22,6 @@ public class FuelStockInput {
     private Integer petrolPumpId;
 
     private Integer tankNumber;
+
+    private Integer receipt;
 }

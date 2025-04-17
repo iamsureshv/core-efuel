@@ -5,8 +5,12 @@ import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
 import com.efuel.model.FuelStock;
 import com.efuel.model.NonFuelStock;
+import com.efuel.model.Nozzle;
+import com.efuel.model.NozzleReading;
+import com.efuel.repository.FuelStockLogRepository;
 import com.efuel.repository.FuelStockRepository;
 import com.efuel.repository.NonFuelStockRepository;
+import com.efuel.repository.NozzleRepository;
 import com.efuel.response.*;
 import com.efuel.service.StockService;
 import lombok.RequiredArgsConstructor;
@@ -14,9 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -26,6 +28,8 @@ public class StockServiceImpl implements StockService {
 
     private final FuelStockRepository fuelStockRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
+    private final FuelStockLogRepository fuelStockLogRepository;
+    private final NozzleRepository nozzleRepository;
 
     @Override
     public Map<String, Object> getFuelStock(Integer petrolPumpId) {
@@ -102,7 +106,7 @@ public class StockServiceImpl implements StockService {
             }
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
-                        .currentStock(fuelStockInput.getCurrentStock())
+//                        .currentStock(fuelStockInput.getCurrentStock())
                         .tankCapacity(fuelStockInput.getTankCapacity())
                         .petrolPumpId(fuelStockInput.getPetrolPumpId())
                         .tankNumber(fuelStockInput.getTankNumber())
@@ -124,7 +128,7 @@ public class StockServiceImpl implements StockService {
             }
             FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
             Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
-            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStock::setCurrentStock);
+//            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStock::setCurrentStock);
             Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
             Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
             fuelStockRepository.save(fuelStock);
@@ -211,6 +215,95 @@ public class StockServiceImpl implements StockService {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public Map<String, Object> getFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType) {
+        try {
+            if (petrolPumpId == null || yesterdayDate == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<FuelStockLogResponse> response =fuelStockLogRepository.getAllFuelStockLog(petrolPumpId, yesterdayDate, fuelType);
+            if (CollectionUtils.isNotEmpty(response)){
+                return Map.of(EfuelConstants.MESSAGE, "All fuel stock log for specific day", EfuelConstants.FUEL_STOCK_LOG, response, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No fuel stock log data available", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting fuel stock log {} :", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getTankAndFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType) {
+        try {
+            if (petrolPumpId == null || yesterdayDate == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<TankAndStockResponse> response =fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, yesterdayDate, fuelType);
+            if (CollectionUtils.isNotEmpty(response)){
+                return Map.of(EfuelConstants.MESSAGE, "All tank and fuel stock log for specific day", EfuelConstants.FUEL_STOCK_LOG, response, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No tank and fuel stock log data available", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting tank and fuel stock log {} :", e.getMessage());
+            throw e;
+        }
+    }
+
+
+    //todo
+    @Override
+    public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
+        try {
+            if (petrolPumpId == null || fuelType == null || date == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
+
+            if (CollectionUtils.isEmpty(results)) {
+                throw new RuntimeException("No meter reading available");
+            }
+
+            Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
+
+            for (Object[] row : results) {
+                NozzleReading nr = (NozzleReading) row[0];
+                Integer nozzleNumber = (Integer) row[1];
+                String fuel = (String) row[2];
+                String unitSerialNo = (String) row[3];
+
+                DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
+                        .id(nr.getNozzleId())
+                        .nozzleNumber(nozzleNumber)
+                        .fuelType(fuel)
+                        .openingNozzle(nr.getOpeningReading())
+                        .closingNozzle(nr.getClosingReading())
+                        .saleVolume(nr.getSaleVolume())
+                        .build();
+
+                grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
+            }
+
+            List<DispensingResponse> responses = grouped.entrySet().stream()
+                    .map(entry -> DispensingResponse.builder()
+                            .unitSerialNo(entry.getKey())
+                            .nozzles(entry.getValue())
+                            .build())
+                    .collect(Collectors.toList());
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Meter reading for " + date,
+                    "meter reading", responses,
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS
+            );
+
+        } catch (Exception e) {
+            log.error("Error on getting meter reading: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
 
     private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
         return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
