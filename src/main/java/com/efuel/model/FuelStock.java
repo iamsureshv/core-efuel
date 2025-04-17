@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "fuel_stock")
@@ -24,12 +25,6 @@ public class FuelStock {
     private String fuelType;
     @Column(name = "tank_capacity")
     private Double tankCapacity;
-    @Column(name = "current_stock")
-    private Double currentStock;
-    @Column(name = "opening_stock")
-    private Double openingStock;
-    @Column(name = "closing_stock")
-    private Double closingStock;
     @Column(name = "tank")
     private Integer tankNumber;
     @Column(name = "petrol_pump_id")
@@ -44,6 +39,9 @@ public class FuelStock {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    @OneToMany(mappedBy = "fuelStock", cascade = CascadeType.ALL)
+    private List<FuelStockLog> fuelStockLogs;
 
     @PrePersist
     protected void onCreate() {

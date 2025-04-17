@@ -40,6 +40,7 @@ public class EfuelConstants {
 	public static final String NON_FUEL_SALE_CREATED_SUCCESSFULLY = "Non-fuel sale created successfully";
 	public static final String NEED_ALL_DETAILS = "Please provide all the required details";
 	public static final Object ALL_DATE = "all_date_with_month";
+	public static final String FUEL_STOCK_LOG = "fuel stock log";
 
 	public static String RECIPIENT_NAME_REQUIRED =" recipient name required" ;
 	public static String VEHICLE_NUMBER_REQUIRED ="Vehicle number required" ;
