@@ -68,6 +68,8 @@ public class EfuelConstants {
 	public static final String XG ="XG" ;
 	public static final String FUEL_PURCHASE_SUCCESSFULL = "Fuel purchase saved successfully." ;
 	public static final String NON_FUEL_PURCHASE_SUCCESSFULL ="Non-fuel purchase saved successfully." ;
+	public static final String JAR = "JAR";
+	public static final String VEHICLE ="VEHICLE" ;
 	public static String MS_VAT = "MS VAT";
 	public static String MS_LITRES = "MS (Litres)" ;
 	public static String DATE = "Date" ;
