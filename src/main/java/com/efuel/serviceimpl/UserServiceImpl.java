@@ -250,7 +250,7 @@ public class UserServiceImpl implements UserService {
             for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
                 Nozzle nozzle;
 
-                if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getN
+                if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getNozzleId())) {
                     // Update existing nozzle
                     nozzle = existingNozzleMap.remove(input.getNozzleId());
                 } else {
