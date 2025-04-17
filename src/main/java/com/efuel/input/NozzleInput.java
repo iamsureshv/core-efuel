@@ -9,7 +9,7 @@ import lombok.*;
 @ToString
 public class NozzleInput {
 
-    private Integer nozzelId;
+    private Integer nozzleId;
 
     private Integer nozzleNumber;
 

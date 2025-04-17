@@ -1,6 +1,8 @@
 package com.efuel.controller;
 
+import com.amazonaws.services.ec2.model.Purchase;
 import com.efuel.input.*;
+import com.efuel.model.PurchaseDetails;
 import com.efuel.response.MonthlyPurchaseResponse;
 import com.efuel.service.PurchaseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,13 +10,19 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -172,5 +180,33 @@ public class PurchaseController {
                     .body(Collections.singletonMap("error", e.getMessage()));
         }
     }
+
+    @GetMapping("/download")
+    public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
+            @RequestParam("startDate") String startDateStr,
+            @RequestParam("endDate") String endDateStr
+    ) throws IOException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Trim any leading/trailing spaces from the date strings
+        startDateStr = startDateStr.trim();
+        endDateStr = endDateStr.trim();
+
+        LocalDate startDate = LocalDate.parse(startDateStr, formatter);
+        LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+
+        List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDates(startDate, endDate);
+        byte[] excelFile = purchaseService.generateExcel(purchases);
+
+        ByteArrayResource resource = new ByteArrayResource(excelFile);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(resource);
+    }
+
+
+
 
 }
