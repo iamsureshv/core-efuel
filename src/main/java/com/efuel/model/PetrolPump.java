@@ -38,6 +38,9 @@ public class PetrolPump {
     @Column(name = "zip_code")
     private String zipCode;
 
+    @Column(name = "mobile")
+    private String mobile;
+
     @Column(name = "company_email")
     private String companyEmail;
 
@@ -55,6 +58,10 @@ public class PetrolPump {
     @PrePersist
     protected void onCreate() {
         this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
+    @PreUpdate
+    protected void onUpdate() {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
 

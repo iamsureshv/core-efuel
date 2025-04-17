@@ -25,6 +25,5 @@ public class CreditCompletedDetailResponse {
     private Date approvedDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private LocalDateTime completedDate;
-    private Double amount;
     private List<VehicleDetailResponse> vehicleDetails;
 }

@@ -1,0 +1,212 @@
+package com.efuel.controller;
+
+import com.amazonaws.services.ec2.model.Purchase;
+import com.efuel.input.*;
+import com.efuel.model.PurchaseDetails;
+import com.efuel.response.MonthlyPurchaseResponse;
+import com.efuel.service.PurchaseService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/efuel")
+@Slf4j
+@RequiredArgsConstructor
+public class PurchaseController {
+    private final PurchaseService purchaseService;
+
+    @PostMapping(value = "/fuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> addFuelPurchase(
+            @RequestParam Integer petrolPumpId,
+            @RequestPart("fuelData") String fuelDataJson,
+            @RequestPart("fuelTypes") String fuelTypesJson,
+            @RequestPart(value = "invoicePdf", required = false) MultipartFile invoicePdf
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+
+            FuelPurchaseInput fuelData = objectMapper.readValue(fuelDataJson, FuelPurchaseInput.class);
+            List<FuelTypeInput> fuelTypes = Arrays.asList(
+                    objectMapper.readValue(fuelTypesJson, FuelTypeInput[].class)
+            );
+            fuelData.setFuelTypes(fuelTypes);
+            fuelData.setPetrolPumpId(petrolPumpId);
+
+            String response = purchaseService.saveFuelPurchase(fuelData, invoicePdf);
+            return ResponseEntity.ok(Collections.singletonMap("message", response));
+
+        } catch (Exception e) {
+            log.error("Error adding fuel purchase", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping(value = "/nonfuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> addNonFuelPurchase(
+            @RequestParam Integer petrolPumpId,
+            @RequestPart("nonFuelData") String nonFuelDataJson,
+            @RequestPart("products") String nonFuelTypesJson,
+            @RequestPart(value = "invoicePdf", required = false) MultipartFile invoicePdf
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+
+            NonFuelPurchaseInput fuelData = objectMapper.readValue(nonFuelDataJson, NonFuelPurchaseInput.class);
+            List<ProductInput> productInputs = Arrays.asList(
+                    objectMapper.readValue(nonFuelTypesJson, ProductInput[].class)
+            );
+            fuelData.setProductInputs(productInputs);
+            fuelData.setPetrolPumpId(petrolPumpId);
+
+            String response = purchaseService.saveNonFuelPurchase(fuelData, invoicePdf);
+            return ResponseEntity.ok(Collections.singletonMap("message", response));
+
+        } catch (Exception e) {
+            log.error("Error adding non-fuel purchase", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+
+    @GetMapping("/purchaselist")
+    public ResponseEntity<List<MonthlyPurchaseResponse>> getMonthlyPurchaseList() {
+        List<MonthlyPurchaseResponse> response = purchaseService.getMonthlyPurchases();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/getpurchase")
+    public ResponseEntity<?> getFuelPurchaseDetailsByIdAndType(
+            @RequestParam Integer purchaseId,
+            @RequestParam(required = false) String purchaseReqType) {
+
+        try {
+            if (purchaseReqType == null || purchaseReqType.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "purchaseReqType must not be null or empty"));
+            }
+            List<Map<String, Object>> response = purchaseService.getFuelPurchaseDetailsByPurchaseIdAndType(
+                    purchaseId, purchaseReqType.trim());
+            if (response.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("message", "No matching records found"));
+            }
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Failed to fetch fuel purchase details"));
+        }
+    }
+
+    @PutMapping(value = "/updatefuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateFuelPurchase(
+            @RequestPart("fuelData") String fuelDataJson,
+            @RequestPart("fuelTypes") String fuelTypesJson,
+            @RequestPart(value = "invoicePdf", required = false) MultipartFile invoicePdf
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+            FuelPurchaseInput fuelData = objectMapper.readValue(fuelDataJson, FuelPurchaseInput.class);
+            List<FuelTypeInput> fuelTypes = Arrays.asList(
+                    objectMapper.readValue(fuelTypesJson, FuelTypeInput[].class)
+            );
+            fuelData.setFuelTypes(fuelTypes);
+            String response = purchaseService.updateFuelPurchase(fuelData, invoicePdf);
+            return ResponseEntity.ok(Collections.singletonMap("message", response));
+
+        } catch (Exception e) {
+            log.error("Error updating fuel purchase", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+    @PutMapping(value = "/updatenonfuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateNonFuelPurchase(
+            @RequestPart("nonFuelData") String nonFuelDataJson,
+            @RequestPart("products") String nonFuelTypesJson,
+            @RequestPart(value = "invoicePdf", required = false) MultipartFile invoicePdf
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+
+            NonFuelPurchaseInput fuelData = objectMapper.readValue(nonFuelDataJson, NonFuelPurchaseInput.class);
+            List<ProductInput> productInputs = Arrays.asList(
+                    objectMapper.readValue(nonFuelTypesJson, ProductInput[].class)
+            );
+            fuelData.setProductInputs(productInputs);
+
+            String response = purchaseService.updateNonFuelPurchase(fuelData, invoicePdf);
+            return ResponseEntity.ok(Collections.singletonMap("message", response));
+        } catch (Exception e) {
+            log.error("Error adding non-fuel purchase", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/download")
+    public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
+            @RequestParam("startDate") String startDateStr,
+            @RequestParam("endDate") String endDateStr
+    ) throws IOException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Trim any leading/trailing spaces from the date strings
+        startDateStr = startDateStr.trim();
+        endDateStr = endDateStr.trim();
+
+        LocalDate startDate = LocalDate.parse(startDateStr, formatter);
+        LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+
+        List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDates(startDate, endDate);
+        byte[] excelFile = purchaseService.generateExcel(purchases);
+
+        ByteArrayResource resource = new ByteArrayResource(excelFile);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(resource);
+    }
+
+
+
+
+}
