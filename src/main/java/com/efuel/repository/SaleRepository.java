@@ -17,7 +17,7 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     @Query(value = """
     SELECT * FROM sale
     WHERE petrol_pump_id = :petrolPumpId
-    AND sale_date = :saleDate
+    AND sale_date LIKE CONCAT(:saleDate, '%')
     AND fuel_type = :fuelType
 """, nativeQuery = true)
     Sale findByPetrolPumpIdAndCreatedDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("saleDate") String saleDate,  @Param("fuelType") String fuelType);

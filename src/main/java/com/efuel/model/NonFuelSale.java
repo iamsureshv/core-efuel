@@ -55,7 +55,7 @@ public class NonFuelSale {
     private Integer userId;
 
     @Column(name = "sold_date")
-    @JsonFormat(pattern = "dd-MM-yyyy")
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm")
     private String soldDate;
 
     @ManyToOne
