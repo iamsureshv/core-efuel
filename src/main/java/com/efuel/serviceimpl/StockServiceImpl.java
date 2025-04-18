@@ -1,23 +1,22 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.input.FuelStockInput;
-import com.efuel.input.NonFuelStockInput;
-import com.efuel.model.FuelStock;
-import com.efuel.model.NonFuelStock;
-import com.efuel.model.Nozzle;
-import com.efuel.model.NozzleReading;
-import com.efuel.repository.FuelStockLogRepository;
-import com.efuel.repository.FuelStockRepository;
-import com.efuel.repository.NonFuelStockRepository;
-import com.efuel.repository.NozzleRepository;
+import com.efuel.helper.UploadImageHelper;
+import com.efuel.input.*;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.StockService;
+import com.efuel.util.EfuelUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -30,7 +29,14 @@ public class StockServiceImpl implements StockService {
     private final NonFuelStockRepository nonFuelStockRepository;
     private final FuelStockLogRepository fuelStockLogRepository;
     private final NozzleRepository nozzleRepository;
+    private final NozzleReadingRepository nozzleReadingRepository;
+    private  final SaleRepository saleRepository;
+    private final UploadImageHelper uploadImageHelper;
+    private final DipRepository dipRepository;
 
+
+    @Value("${shift.upload.path}")
+    private String uploadPath;
     @Override
     public Map<String, Object> getFuelStock(Integer petrolPumpId) {
         try {
@@ -75,8 +81,6 @@ public class StockServiceImpl implements StockService {
                                     ), Collectors.toList())
                             )
                     ));
-
-            // Convert grouped data into required JSON structure
             List<NonFuelStockCategory> categoryGroupList = groupedMap.entrySet().stream()
                     .map(categoryEntry -> {
                         String category = categoryEntry.getKey();
@@ -251,7 +255,7 @@ public class StockServiceImpl implements StockService {
     }
 
 
-    //todo
+
     @Override
     public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
         try {
@@ -302,6 +306,105 @@ public class StockServiceImpl implements StockService {
             log.error("Error on getting meter reading: {}", e.getMessage(), e);
             throw e;
         }
+    }
+
+    @Override
+    public String saveDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception {
+        // Saving Sale entity
+        Sale sale = new Sale();
+        sale.setPetrolPumpId(salesInput.getPetrolPumpId());
+        sale.setCumulativeSales(salesInput.getSales().getCumulativeSales());
+        sale.setTodaysSales(salesInput.getSales().getTodaysSales());
+        sale.setYesterdaySales(salesInput.getSales().getYesterdaySales());
+        sale.setTestingQuantity(salesInput.getSales().getTestingQuantity());
+        sale.setFuelType(salesInput.getSales().getFuelType());
+
+        // Handle image file saving
+        if (imageFile != null && !imageFile.isEmpty()) {
+            File directory = new File(uploadPath);
+            if (!directory.exists()) {
+                directory.mkdirs();
+            }
+            String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
+            sale.setDailySalesReport(storedFileName);
+        }
+
+        // Save the Sale
+        Sale savedSale = saleRepository.save(sale);
+
+        // Save Dip entities
+        List<Dip> dips = new ArrayList<>();
+        for (DipInput dipInput : salesInput.getDipDetails()) {
+            Dip dip = new Dip();
+            dip.setTankNumber(dipInput.getTankNumber());
+            dip.setDip(dipInput.getDip());
+            dip.setWaterDip(dipInput.getWaterDip());
+            dip.setCreatedTime(LocalDateTime.now());
+            dip.setUpdatedTime(LocalDateTime.now());
+            dips.add(dip);
+        }
+        dipRepository.saveAll(dips);
+
+        // Save FuelStockLog entities
+        List<FuelStockLog> fuelStockLogs = new ArrayList<>();
+        for (FuelStockInput stockInput : salesInput.getStockDetails()) {
+            FuelStockLog stockLog = new FuelStockLog();
+
+            FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
+                    .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+
+            stockLog.setFuelStock(fuelStock);
+            stockLog.setFuelStockId(stockInput.getId());
+            stockLog.setOpeningStock(stockInput.getOpeningStock());
+            stockLog.setReceipt(stockInput.getReceipt());
+            stockLog.setCurrentStock(stockLog.getCurrentStock());
+            stockLog.setClosingStock(stockInput.getClosingStock());
+            stockLog.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+            stockLog.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+            fuelStockLogs.add(stockLog);
+        }
+        fuelStockLogRepository.saveAll(fuelStockLogs);
+        for (NozzleReadingInput input : salesInput.getMeterReading()) {
+            Map<String, Double> nozzleVolumes = new HashMap<>();
+
+            if (input.getNozzle1() != null) nozzleVolumes.put("nozzle1", input.getNozzle1());
+            if (input.getNozzle2() != null) nozzleVolumes.put("nozzle2", input.getNozzle2());
+
+            for (Map.Entry<String, Double> entry : nozzleVolumes.entrySet()) {
+                NozzleReading reading = new NozzleReading();
+
+                Integer nozzleNumber = null;
+                if ("nozzle1".equals(entry.getKey())) {
+                    nozzleNumber = 1;
+                } else if ("nozzle2".equals(entry.getKey())) {
+                    nozzleNumber = 2;
+                }
+
+                if (nozzleNumber != null) {
+                    Nozzle nozzle = nozzleRepository.findByNozzleNumber(nozzleNumber);
+                    if (nozzle != null) {
+                        reading.setNozzleId(nozzle.getId());
+                        reading.setSaleVolume(entry.getValue());
+                        reading.setOpeningReading(input.getOpeningNozzleReading());
+                        reading.setClosingReading(input.getClosingNozzleReading());
+                        reading.setSaleAmount(input.getSaleAmount());
+                        reading.setFuelSaleId(savedSale.getId());
+                        reading.setCreatedTime(LocalDateTime.now());
+                        reading.setUpdatedTime(LocalDateTime.now());
+
+                        nozzleReadingRepository.save(reading);
+                    } else {
+                        throw new RuntimeException("Nozzle not found: " + entry.getKey());
+                    }
+                } else {
+                    throw new RuntimeException("Invalid nozzle key: " + entry.getKey());
+                }
+            }
+        }
+
+
+
+        return "Sales report submitted successfully";
     }
 
 

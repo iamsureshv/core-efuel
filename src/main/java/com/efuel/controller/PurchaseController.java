@@ -5,6 +5,7 @@ import com.efuel.input.*;
 import com.efuel.model.PurchaseDetails;
 import com.efuel.response.MonthlyPurchaseResponse;
 import com.efuel.service.PurchaseService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -59,12 +60,23 @@ public class PurchaseController {
             String response = purchaseService.saveFuelPurchase(fuelData, invoicePdf);
             return ResponseEntity.ok(Collections.singletonMap("message", response));
 
+        } catch (RuntimeException e) {
+            String message = e.getMessage();
+            if ("Invoice number already exists. Please use a unique invoice number.".equals(message) ||
+                    message.startsWith("Petrol Pump not found")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Collections.singletonMap("error", message));
+            }
+            log.error("Unexpected runtime exception", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Unexpected error: " + e.getMessage()));
         } catch (Exception e) {
             log.error("Error adding fuel purchase", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", e.getMessage()));
+                    .body(Collections.singletonMap("error", "Failed to add fuel purchase"));
         }
     }
+
 
     @PostMapping(value = "/nonfuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> addNonFuelPurchase(
@@ -90,11 +102,19 @@ public class PurchaseController {
             String response = purchaseService.saveNonFuelPurchase(fuelData, invoicePdf);
             return ResponseEntity.ok(Collections.singletonMap("message", response));
 
-        } catch (Exception e) {
-            log.error("Error adding non-fuel purchase", e);
+        } catch (RuntimeException | JsonProcessingException e) {
+            String message = e.getMessage();
+            if ("Invoice number already exists. Please use a unique invoice number.".equals(message) ||
+                    message.startsWith("Petrol Pump not found")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Collections.singletonMap("error", message));
+            }
+
+            log.error("Unexpected runtime exception", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", e.getMessage()));
+                    .body(Collections.singletonMap("error", "Unexpected error: " + e.getMessage()));
         }
+
     }
 
 

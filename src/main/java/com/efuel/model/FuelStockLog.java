@@ -1,15 +1,11 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-import jdk.jfr.Enabled;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "fuel_stock_log")
@@ -29,6 +25,10 @@ public class FuelStockLog {
     private Double openingStock;
     @Column(name = "closing_stock")
     private Double closingStock;
+
+    @Column(name = "receipt")
+    private Double receipt;
+
     @Column(name = "fuel_stock_id")
     private Integer fuelStockId;
 
@@ -51,5 +51,6 @@ public class FuelStockLog {
     @PreUpdate
     protected void onUpdate() {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+
     }
 }
