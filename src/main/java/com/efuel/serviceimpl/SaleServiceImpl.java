@@ -90,9 +90,9 @@ public class SaleServiceImpl implements SaleService {
 
 
     @Override
-    public Map<String, Object> getAllSaleMonthYearWithDates() {
+    public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
         try {
-            Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName();
+            Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
@@ -110,11 +110,11 @@ public class SaleServiceImpl implements SaleService {
                         + " " + referenceDate.getYear();
             }
 
-            // Build the date_list with only saleDate and fullName
+            // Build the date_list with keys as "date" and "fullName"
             List<Map<String, String>> dateList = new ArrayList<>();
             for (SaleDateWithUserResponse dto : sortedDates) {
                 Map<String, String> dateEntry = new LinkedHashMap<>();
-                dateEntry.put("saleDate", dto.getSaleDate());
+                dateEntry.put("date", dto.getSaleDate()); // Changed from "saleDate" to "date"
                 dateEntry.put("fullName", dto.getFullName());
                 dateList.add(dateEntry);
             }
@@ -133,6 +133,8 @@ public class SaleServiceImpl implements SaleService {
             throw e;
         }
     }
+
+
 
     @Override
     public Map<String, Object> getAllSalesByDateAndFuelType(String date, String fuelType) {

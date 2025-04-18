@@ -36,9 +36,9 @@ public class SalesController {
     }
 
     @GetMapping("/getallsalesbydate")
-    public ResponseEntity<?> getAllSaleByDate(){
+    public ResponseEntity<?> getAllSaleByDate(@RequestParam Integer petrolPumpId){
         try {
-            Map<String,Object> response = saleService.getAllSaleMonthYearWithDates();
+            Map<String,Object> response = saleService.getAllSaleMonthYearWithDates(petrolPumpId);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

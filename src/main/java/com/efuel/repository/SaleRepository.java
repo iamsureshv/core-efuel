@@ -20,7 +20,7 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
 """, nativeQuery = true)
     Sale findByPetrolPumpIdAndCreatedDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("saleDate") String saleDate);
 
+    @Query("SELECT new com.efuel.response.SaleDateWithUserResponse(s.saleDate, s.user.fullName) FROM Sale s WHERE s.petrolPumpId = :petrolPumpId")
+    Set<SaleDateWithUserResponse> getAllFuelSoldDatesWithUserName(@Param("petrolPumpId") Integer petrolPumpId);
 
-    @Query("SELECT new com.efuel.response.SaleDateWithUserResponse(s.saleDate, s.user.fullName) FROM Sale s")
-    Set<SaleDateWithUserResponse> getAllFuelSoldDatesWithUserName();
 }

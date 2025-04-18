@@ -18,7 +18,7 @@ public interface SaleService {
 
     Map<String, Object> getYesterDaySale(Integer petrolPumpId, String createdDate);
 
-    Map<String, Object> getAllSaleMonthYearWithDates();
+    Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId);
 
     Map<String, Object> getAllSalesByDateAndFuelType(String date, String fuelType);
 
