@@ -26,6 +26,9 @@ public class Dip {
     @Column(name = "tank_id")
     private Integer tankId;
 
+    @Column(name = "tank_number")
+    private Integer tankNumber;
+
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)

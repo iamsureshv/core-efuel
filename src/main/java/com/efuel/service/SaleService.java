@@ -16,4 +16,10 @@ public interface SaleService {
 
     Map<String, Object> createDailySaleRegister(DailySaleRegisterInput dailySaleRegisterInput);
 
+    Map<String, Object> getYesterDaySale(Integer petrolPumpId, String createdDate);
+
+    Map<String, Object> getAllSaleMonthYearWithDates();
+
+    Map<String, Object> getAllSalesByDateAndFuelType(String date, String fuelType);
+
 }
