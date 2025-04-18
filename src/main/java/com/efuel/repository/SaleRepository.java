@@ -6,7 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
+import java.time.LocalDate;
+import java.util.Optional;
 import java.util.List;
 import java.util.Set;
 
@@ -23,5 +24,7 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
 
     @Query("SELECT new com.efuel.response.SaleDateWithUserResponse(s.saleDate, s.user.fullName) FROM Sale s WHERE s.petrolPumpId = :petrolPumpId")
     Set<SaleDateWithUserResponse> getAllFuelSoldDatesWithUserName(@Param("petrolPumpId") Integer petrolPumpId);
+
+    Optional<Sale> findByIdAndSaleDate(Integer id, String saleDate);
 
 }

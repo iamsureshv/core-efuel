@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -230,9 +231,10 @@ public class StockController {
     }
 
 
-    @PostMapping(value = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/submitdsr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> submitSalesReport(
             @RequestParam("petrolPumpId") Integer petrolPumpId,
+            @RequestParam("userId") Integer userId,
             @RequestPart("dailySalesData") String dailySalesJson,
             @RequestPart("dailySalesReportImage") MultipartFile imageFile
     ) {
@@ -245,16 +247,44 @@ public class StockController {
 
             DailySalesInput salesInput = objectMapper.readValue(dailySalesJson, DailySalesInput.class);
             salesInput.setPetrolPumpId(petrolPumpId);
+            salesInput.setUserId(userId);
 
             String message = stockService.saveDailySalesData(salesInput, imageFile);
-            return ResponseEntity.ok(Collections.singletonMap("message", message));
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
 
+    @PutMapping(value = "/updatedsr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateSalesReport(
+            @RequestParam("salesId") Integer salesId,
+            @RequestParam("date") @DateTimeFormat(pattern = "dd-MM-yyyy") String date,
+            @RequestPart("dailySalesData") String dailySalesJson,
+            @RequestPart(value = "dailySalesReportImage", required = false) MultipartFile imageFile
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+
+            DailySalesInput salesInput = objectMapper.readValue(dailySalesJson, DailySalesInput.class);
+            salesInput.setId(salesId);
+            salesInput.setDate(date);
+
+            String message = stockService.updateDailySalesData(salesInput, imageFile);
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
+
+        } catch (Exception e) {
+            System.err.println("Error updating sales report: " + e.getMessage());
+
+            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        }
+    }
 
 
 }
