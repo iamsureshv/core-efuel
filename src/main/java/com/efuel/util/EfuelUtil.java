@@ -267,10 +267,6 @@ public class EfuelUtil {
     public static String changeCurrentTimeToLocalDateFromGmtToISTInString() {
         LocalDateTime gmtTime = LocalDateTime.now(ZoneOffset.UTC);
         ZoneId istZone = ZoneId.of("Asia/Kolkata");
-        LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC)
-                .withZoneSameInstant(istZone)
-                .toLocalDateTime();
-        // Extract just the date and format it
         LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
