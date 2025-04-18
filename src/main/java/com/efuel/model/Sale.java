@@ -2,6 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -59,6 +60,9 @@ public class Sale  {
     @Column(name = "cumulative_sales")
     private Double cumulativeSales;
 
+    @Column(name = "sale_date")
+    private String saleDate;
+  
     @Column(name = "fuel_type")
     private String fuelType;
 
@@ -83,4 +87,11 @@ public class Sale  {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private User user;
 }
+
+

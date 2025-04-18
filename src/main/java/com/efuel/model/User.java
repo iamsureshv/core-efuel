@@ -1,5 +1,6 @@
 package com.efuel.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -63,6 +64,10 @@ public class User {
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<CreditDetails> creditDetails;
+
+	@OneToMany(mappedBy = "user")
+	@JsonIgnore
+	private List<Sale> sales;
 
     public User(Integer userId) {
 
