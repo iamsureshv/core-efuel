@@ -246,7 +246,6 @@ public class UserServiceImpl implements UserService {
                     .filter(n -> n.getId() != null)
                     .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
             List<Nozzle> finalNozzles = new ArrayList<>();
-
             for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
                 Nozzle nozzle;
 

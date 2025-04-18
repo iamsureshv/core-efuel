@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class DipInput {
 
+    private Integer tankNumber;
     private Double dip;
-
     private Double waterDip;
 }

@@ -41,6 +41,9 @@ public class Sale  {
     @Column(name = "payment_id")
     private Integer paymentId;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @Column(name = "testing_quantity")
     private Integer testingQuantity;
 
@@ -53,11 +56,14 @@ public class Sale  {
     @Column(name = "cumulative_sales")
     private Double cumulativeSales;
 
-    @Column(name = "petrol_pump_id")
-    private Integer petrolPumpId;
-
     @Column(name = "sale_date")
     private String saleDate;
+  
+    @Column(name = "fuel_type")
+    private String fuelType;
+
+    @Column(name = "daily_sales_report")
+    private String dailySalesReport;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
@@ -77,8 +83,11 @@ public class Sale  {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
 
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", insertable = false, updatable = false)
     @JsonIgnore
     private User user;
 }
+
+
