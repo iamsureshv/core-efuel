@@ -16,7 +16,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query("select new com.efuel.response.FuelStockLogResponse(f.id, f.currentStock/1000, f.openingStock/1000, f.closingStock/1000, f.fuelStockId, f.fuelStock.tankNumber) " +
             "from FuelStockLog f " +
-            "where f.fuelStock.petrolPumpId = :petrolPumpId and f.createdTime = :yesterDayDate and f.fuelStock.fuelType = :fuelType")
+            "where f.fuelStock.petrolPumpId = :petrolPumpId and f.createdTime LIKE CONCAT(:yesterDayDate, '%') and f.fuelStock.fuelType = :fuelType")
     List<FuelStockLogResponse> getAllFuelStockLog(@Param("petrolPumpId") Integer petrolPumpId,
                                                   @Param("yesterDayDate") String yesterDayDate,
                                                   @Param("fuelType") String fuelType);

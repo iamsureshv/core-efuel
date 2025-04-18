@@ -116,7 +116,13 @@ public class StockServiceImpl implements StockService {
                         .tankNumber(fuelStockInput.getTankNumber())
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .build();
-                fuelStockRepository.save(newFuelStock);
+                FuelStock saveFuelStock = fuelStockRepository.save(newFuelStock);
+                FuelStockLog fuelStockLog = new FuelStockLog();
+                fuelStockLog.setCurrentStock(fuelStockInput.getCurrentStock());
+                fuelStockLog.setClosingStock(fuelStockInput.getClosingStock());
+                fuelStockLog.setOpeningStock(fuelStockInput.getOpeningStock());
+                fuelStockLog.setFuelStockId(saveFuelStock.getId());
+                fuelStockLogRepository.save(fuelStockLog);
                 return Map.of(EfuelConstants.MESSAGE,"Fuel stock added successfully");
         } catch (Exception e) {
             log.error("Error on adding stock for non fuel {} :", e.getMessage());
@@ -256,57 +262,121 @@ public class StockServiceImpl implements StockService {
 
 
 
-    @Override
-    public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
-        try {
-            if (petrolPumpId == null || fuelType == null || date == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
+//    @Override
+//    public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
+//        try {
+//            if (petrolPumpId == null || fuelType == null || date == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+////            String formattedDate = date+"%";
+//            List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
+//
+//            if (CollectionUtils.isEmpty(results)) {
+//                return  Map.of(EfuelConstants.MESSAGE, "No meter reading available");
+//            }
+//
+//            Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
+//
+//            for (Object[] row : results) {
+//                NozzleReading nr = (NozzleReading) row[0];
+//                Integer nozzleNumber = (Integer) row[1];
+//                String fuel = (String) row[2];
+//                String unitSerialNo = (String) row[3];
+//
+//                DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
+//                        .id(nr.getNozzleId())
+//                        .nozzleNumber(nozzleNumber)
+//                        .fuelType(fuel)
+//                        .openingNozzle(nr.getOpeningReading())
+//                        .closingNozzle(nr.getClosingReading())
+//                        .saleVolume(nr.getSaleVolume())
+//                        .build();
+//
+//                grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
+//            }
+//
+//            List<DispensingResponse> responses = grouped.entrySet().stream()
+//                    .map(entry -> DispensingResponse.builder()
+//                            .unitSerialNo(entry.getKey())
+//                            .nozzles(entry.getValue())
+//                            .build())
+//                    .collect(Collectors.toList());
+//
+//            return Map.of(
+//                    EfuelConstants.MESSAGE, "Meter reading for " + date,
+//                    "meter reading", responses,
+//                    EfuelConstants.STATUS, EfuelConstants.SUCCESS
+//            );
+//
+//        } catch (Exception e) {
+//            log.error("Error on getting meter reading: {}", e.getMessage(), e);
+//            throw e;
+//        }
+//    }
 
-            List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
 
-            if (CollectionUtils.isEmpty(results)) {
-                throw new RuntimeException("No meter reading available");
-            }
-
-            Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
-
-            for (Object[] row : results) {
-                NozzleReading nr = (NozzleReading) row[0];
-                Integer nozzleNumber = (Integer) row[1];
-                String fuel = (String) row[2];
-                String unitSerialNo = (String) row[3];
-
-                DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
-                        .id(nr.getNozzleId())
-                        .nozzleNumber(nozzleNumber)
-                        .fuelType(fuel)
-                        .openingNozzle(nr.getOpeningReading())
-                        .closingNozzle(nr.getClosingReading())
-                        .saleVolume(nr.getSaleVolume())
-                        .build();
-
-                grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
-            }
-
-            List<DispensingResponse> responses = grouped.entrySet().stream()
-                    .map(entry -> DispensingResponse.builder()
-                            .unitSerialNo(entry.getKey())
-                            .nozzles(entry.getValue())
-                            .build())
-                    .collect(Collectors.toList());
-
-            return Map.of(
-                    EfuelConstants.MESSAGE, "Meter reading for " + date,
-                    "meter reading", responses,
-                    EfuelConstants.STATUS, EfuelConstants.SUCCESS
-            );
-
-        } catch (Exception e) {
-            log.error("Error on getting meter reading: {}", e.getMessage(), e);
-            throw e;
+@Override
+public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
+    try {
+        if (petrolPumpId == null || fuelType == null || date == null) {
+            throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
         }
+
+        List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
+
+        if (CollectionUtils.isEmpty(results)) {
+            return Map.of(EfuelConstants.MESSAGE, "No meter reading available");
+        }
+
+        Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
+
+        for (Object[] row : results) {
+            Integer id = (Integer) row[0];
+            Integer nozzleId = (Integer) row[1];
+            Double openingReading = row[2] != null ? ((Number) row[2]).doubleValue() : null;
+            Double closingReading = row[3] != null ? ((Number) row[3]).doubleValue() : null;
+            String readingDate = (String) row[4];
+            Double saleAmount = row[5] != null ? ((Number) row[5]).doubleValue() : null;
+            Double saleVolume = row[6] != null ? ((Number) row[6]).doubleValue() : null;
+            Integer fuelSaleId = (Integer) row[7];
+
+            // row[8] and row[9] are timestamps - optional usage
+            Integer nozzleNumber = (Integer) row[10];
+            String fuel = (String) row[11];
+            String unitSerialNo = (String) row[12];
+
+            DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
+                    .id(nozzleId)
+                    .nozzleNumber(nozzleNumber)
+                    .fuelType(fuel)
+                    .openingNozzle(openingReading)
+                    .closingNozzle(closingReading)
+                    .saleVolume(saleVolume)
+                    .build();
+
+            grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
+        }
+
+        List<DispensingResponse> responses = grouped.entrySet().stream()
+                .map(entry -> DispensingResponse.builder()
+                        .unitSerialNo(entry.getKey())
+                        .nozzles(entry.getValue())
+                        .build())
+                .collect(Collectors.toList());
+
+        return Map.of(
+                EfuelConstants.MESSAGE, "Meter reading for " + date,
+                "meter reading", responses,
+                EfuelConstants.STATUS, EfuelConstants.SUCCESS
+        );
+
+    } catch (Exception e) {
+        log.error("Error on getting meter reading: {}", e.getMessage(), e);
+        throw e;
     }
+}
+
 
     @Override
     public String saveDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception {

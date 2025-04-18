@@ -272,11 +272,12 @@ public class EfuelUtil {
 
         // Convert to IST zone
         ZoneId istZone = ZoneId.of("Asia/Kolkata");
-        LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
-
+        LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC)
+                .withZoneSameInstant(istZone)
+                .toLocalDateTime();
         // Extract just the date and format it
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        return istTime.toLocalDate().format(formatter);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        return istTime.format(formatter);
     }
 
     public static <T> T convertToJson(String jsonString, Class<T> cls) {

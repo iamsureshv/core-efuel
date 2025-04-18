@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -106,23 +107,32 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         }
     }
 
-
+    @Override
     public Map<String, Object> getMonthYearWithDates(Integer userId) {
-
         try {
-            if (userId == null){
+            if (userId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+
+            // Fetch sold dates
             Set<String> dates = nonFuelSaleRepository.getAllSoldDate(userId);
 
-            // Convert date strings to LocalDate
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            if (dates == null || dates.isEmpty()) {
+                return Map.of(EfuelConstants.MESSAGE, "No data found");
+            }
+
+            // Formatter to parse "dd-MM-yyyy HH:mm"
+            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+            // Formatter to output just "dd-MM-yyyy"
+            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+            // Convert strings to LocalDate by parsing full datetime and extracting date
             List<LocalDate> sortedDates = dates.stream()
-                    .map(dateStr -> LocalDate.parse(dateStr, formatter))
+                    .map(dateStr -> LocalDateTime.parse(dateStr, inputFormatter).toLocalDate())
                     .sorted()
                     .toList();
 
-            // Get month and year from the first date
+            // Use the first date to get month & year
             LocalDate referenceDate = sortedDates.get(0);
             String monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                     + " " + referenceDate.getYear();
@@ -130,20 +140,21 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             // Build date_list as List<Map<String, String>>
             List<Map<String, String>> dateList = sortedDates.stream()
                     .map(d -> {
-                        Map<String, String> m = new HashMap<>();
-                        m.put("date", d.format(formatter)); // format as "dd-MM-yyyy"
-                        return m;
+                        Map<String, String> map = new HashMap<>();
+                        map.put("date", d.format(outputFormatter));
+                        return map;
                     })
                     .collect(Collectors.toList());
 
-            // Build response
+            // Construct final response
             Map<String, Object> response = new HashMap<>();
             response.put("month", monthYear);
             response.put("date_list", dateList);
 
             return response;
+
         } catch (Exception e) {
-            log.error("Error on getting non-fuel sold list: {}", e.getMessage());
+            log.error("Error on getting non-fuel sold list: {}", e.getMessage(), e);
             throw e;
         }
     }

@@ -30,7 +30,7 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
     JOIN fsl.fuelStock fs
     WHERE fs.petrolPumpId = :petrolPumpId
       AND fs.fuelType = :fuelType
-      AND fsl.createdTime = :yesterdayDate
+      AND fsl.createdTime LIKE CONCAT(:yesterdayDate, '%')
 """)
     List<TankAndStockResponse> getTankAndStockByPumpAndFuelAndDate(
             @Param("petrolPumpId") Integer petrolPumpId,
