@@ -173,10 +173,8 @@ public class EfuelUtil {
 
         byte[] bytes = toByteArray(bufferedImage, fileType);
 
-        // encode the byte array for display purpose only, optional
         String bytesBase64 = Base64.encodeBase64String(bytes);
 
-        // decode byte[] from the encoded string
         byte[] bytesFromDecode = Base64.decodeBase64(bytesBase64);
         return bytesFromDecode;
     }

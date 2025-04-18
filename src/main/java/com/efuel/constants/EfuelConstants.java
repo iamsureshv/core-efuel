@@ -70,6 +70,9 @@ public class EfuelConstants {
 	public static final String NON_FUEL_PURCHASE_SUCCESSFULL ="Non-fuel purchase saved successfully." ;
 	public static final String JAR = "JAR";
 	public static final String VEHICLE ="VEHICLE" ;
+	public static final String SALES_FUEL_SUBMIT ="Sales report submitted successfully" ;
+	public static final String NOZZLE1 ="nozzle1" ;
+	public static final String NOZZLE2 ="nozzle2" ;
 	public static String MS_VAT = "MS VAT";
 	public static String MS_LITRES = "MS (Litres)" ;
 	public static String DATE = "Date" ;

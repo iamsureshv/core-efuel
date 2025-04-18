@@ -370,7 +370,7 @@ public class CreditController {
             @RequestParam(required = false) Integer userId,
             @RequestParam(required = false) Integer customerId,
             @RequestParam String creditReqType,
-            @RequestParam(required = false) String approvedDate // New filter
+            @RequestParam(required = false) String approvedDate
     ) {
         try {
             List<Map<String, Object>> creditDetails = creditService.getCreditDetailsAfterApproveByUserOrCustomer(
@@ -384,6 +384,7 @@ public class CreditController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
         }
     }
+
 
     @PutMapping("/updatecreditsforfuel")
     public ResponseEntity<?> updateCreditsByCustomer(
@@ -400,6 +401,7 @@ public class CreditController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "Error updating credit details."));
         }
     }
+
 
     @PutMapping("/updatecreditsfornonfuel")
     public ResponseEntity<?> updateCreditsByCustomerForNonFuel(
@@ -503,6 +505,7 @@ public class CreditController {
      * Get the list of all advance salaries
      * Handles empty database, invalid data, and returns custom response fields.
      */
+
     @GetMapping("/listofadvancesalary")
     public ResponseEntity<?> getAdvanceSalaries() {
         try {

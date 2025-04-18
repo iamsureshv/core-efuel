@@ -330,7 +330,6 @@ public class StockServiceImpl implements StockService {
             String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
             sale.setDailySalesReport(storedFileName);
         }
-
         Sale savedSale = saleRepository.save(sale);
         List<Dip> dips = new ArrayList<>();
         for (DipInput dipInput : salesInput.getDipDetails()) {
@@ -354,7 +353,7 @@ public class StockServiceImpl implements StockService {
             stockLog.setFuelStockId(stockInput.getId());
             stockLog.setOpeningStock(stockInput.getOpeningStock());
             stockLog.setReceipt(stockInput.getReceipt());
-            stockLog.setCurrentStock(stockLog.getCurrentStock());
+            stockLog.setCurrentStock(stockInput.getCurrentStock());
             stockLog.setClosingStock(stockInput.getClosingStock());
             stockLog.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
             stockLog.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
@@ -364,16 +363,16 @@ public class StockServiceImpl implements StockService {
         for (NozzleReadingInput input : salesInput.getMeterReading()) {
             Map<String, Double> nozzleVolumes = new HashMap<>();
 
-            if (input.getNozzle1() != null) nozzleVolumes.put("nozzle1", input.getNozzle1());
-            if (input.getNozzle2() != null) nozzleVolumes.put("nozzle2", input.getNozzle2());
+            if (input.getNozzle1() != null) nozzleVolumes.put(EfuelConstants.NOZZLE1, input.getNozzle1());
+            if (input.getNozzle2() != null) nozzleVolumes.put(EfuelConstants.NOZZLE2, input.getNozzle2());
 
             for (Map.Entry<String, Double> entry : nozzleVolumes.entrySet()) {
                 NozzleReading reading = new NozzleReading();
 
                 Integer nozzleNumber = null;
-                if ("nozzle1".equals(entry.getKey())) {
+                if (EfuelConstants.NOZZLE1.equals(entry.getKey())) {
                     nozzleNumber = 1;
-                } else if ("nozzle2".equals(entry.getKey())) {
+                } else if (EfuelConstants.NOZZLE2.equals(entry.getKey())) {
                     nozzleNumber = 2;
                 }
 
@@ -399,7 +398,7 @@ public class StockServiceImpl implements StockService {
                 }
             }
         }
-        return "Sales report submitted successfully";
+        return EfuelConstants.SALES_FUEL_SUBMIT;
     }
 
     @Override
@@ -428,8 +427,7 @@ public class StockServiceImpl implements StockService {
             Dip dip = existingDips.stream()
                     .filter(d -> d.getTankNumber().equals(dipInput.getTankNumber()))
                     .findFirst()
-                    .orElse(new Dip()); // New dip if not found
-
+                    .orElse(new Dip());
             dip.setTankNumber(dipInput.getTankNumber());
             dip.setDip(dipInput.getDip());
             dip.setWaterDip(dipInput.getWaterDip());
@@ -463,11 +461,11 @@ public class StockServiceImpl implements StockService {
         List<NozzleReading> existingReadings = nozzleReadingRepository.findByFuelSaleId(existingSale.getId());
         for (NozzleReadingInput input : salesInput.getMeterReading()) {
             Map<String, Double> nozzleVolumes = new HashMap<>();
-            if (input.getNozzle1() != null) nozzleVolumes.put("nozzle1", input.getNozzle1());
-            if (input.getNozzle2() != null) nozzleVolumes.put("nozzle2", input.getNozzle2());
+            if (input.getNozzle1() != null) nozzleVolumes.put(EfuelConstants.NOZZLE1, input.getNozzle1());
+            if (input.getNozzle2() != null) nozzleVolumes.put(EfuelConstants.NOZZLE2, input.getNozzle2());
 
             for (Map.Entry<String, Double> entry : nozzleVolumes.entrySet()) {
-                Integer nozzleNumber = "nozzle1".equals(entry.getKey()) ? 1 : 2;
+                Integer nozzleNumber = EfuelConstants.NOZZLE1.equals(entry.getKey()) ? 1 : 2;
                 Nozzle nozzle = nozzleRepository.findByNozzleNumber(nozzleNumber);
                 if (nozzle == null) throw new RuntimeException("Nozzle not found: " + entry.getKey());
 

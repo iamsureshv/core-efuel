@@ -60,9 +60,6 @@ public class Sale  {
     @Column(name = "cumulative_sales")
     private Double cumulativeSales;
 
-    @Column(name = "sale_date")
-    private String saleDate;
-  
     @Column(name = "fuel_type")
     private String fuelType;
 
