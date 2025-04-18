@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -34,6 +35,9 @@ public class Sale  {
 
     @Column(name = "credit_id")
     private Integer creditId;
+
+    @Column(name = "sale_date")
+    private String saleDate;
 
     @Column(name = "expense_id")
     private Integer expenseId;
