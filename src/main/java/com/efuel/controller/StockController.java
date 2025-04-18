@@ -1,16 +1,22 @@
 package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.input.FuelStockInput;
-import com.efuel.input.NonFuelStockInput;
+import com.efuel.input.*;
 import com.efuel.service.StockService;
 import com.efuel.service.TankService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -219,6 +225,32 @@ public class StockController {
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
+        }
+    }
+
+
+    @PostMapping(value = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> submitSalesReport(
+            @RequestParam("petrolPumpId") Integer petrolPumpId,
+            @RequestPart("dailySalesData") String dailySalesJson,
+            @RequestPart("dailySalesReportImage") MultipartFile imageFile
+    ) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.findAndRegisterModules();
+            objectMapper.registerModule(new JavaTimeModule());
+            objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
+
+            DailySalesInput salesInput = objectMapper.readValue(dailySalesJson, DailySalesInput.class);
+            salesInput.setPetrolPumpId(petrolPumpId);
+
+            String message = stockService.saveDailySalesData(salesInput, imageFile);
+            return ResponseEntity.ok(Collections.singletonMap("message", message));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
         }
     }
 
