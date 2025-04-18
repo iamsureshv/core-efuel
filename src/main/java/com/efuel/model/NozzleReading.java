@@ -19,15 +19,14 @@ public class NozzleReading {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+
     @Column(name = "nozzle_id")
     private Integer nozzleId;
-
     @Column(name = "opening_reading")
     private Double openingReading;
-
     @Column(name = "closing_reading")
     private Double closingReading;
-
     @Column(name = "date")
     private String date;
 
@@ -35,7 +34,6 @@ public class NozzleReading {
     private Double saleAmount;
     @Column(name = "sale_volume")
     private Double saleVolume;
-
 
     @Column(name = "fuel_Sale_id")
     private Integer fuelSaleId;
@@ -48,6 +46,10 @@ public class NozzleReading {
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
 
+    @ManyToOne
+    @JoinColumn(name = "nozzle_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
+    private Nozzle nozzle;
+
     @PrePersist
     protected void onCreate() {
         this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
@@ -59,9 +61,5 @@ public class NozzleReading {
 
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
-
-    @ManyToOne
-    @JoinColumn(name = "nozzle_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
-    private Nozzle nozzle;
 
 }

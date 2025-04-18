@@ -25,6 +25,7 @@ public class Dip {
     private Double waterDip;
     @Column(name = "tank_id")
     private Integer tankId;
+
     @Column(name = "tank_number")
     private Integer tankNumber;
 
