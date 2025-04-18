@@ -1648,15 +1648,26 @@ public class CreditServiceImpl implements CreditService {
             if (date1Str == null) return 1;
             if (date2Str == null) return -1;
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            LocalDate date1 = LocalDate.parse(date1Str, formatter);
-            LocalDate date2 = LocalDate.parse(date2Str, formatter);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+            LocalDateTime date1 = LocalDateTime.parse(date1Str, formatter);
+            LocalDateTime date2 = LocalDateTime.parse(date2Str, formatter);
 
             return date2.compareTo(date1);
         });
 
+
         return responseList;
     }
+
+    private String formatDate(Date date) {
+        if (date == null) return null;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        return date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format(formatter);
+    }
+
 
     @Override
     public List<Map<String, Object>> getAdvanceSalary(Integer requestId) {
@@ -1675,11 +1686,6 @@ public class CreditServiceImpl implements CreditService {
         return List.of(salaryDetails);
     }
 
-    private String formatDate(Date date) {
-        if (date == null) return null;
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().format(formatter);
-    }
 
     @Override
     public Map<String, Object> updateAdvanceSalaryStatus(Integer requestId, Boolean isApproved, Double approvedAmount, String remarks, Integer approverUserId) {

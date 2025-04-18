@@ -252,9 +252,16 @@ public class StockController {
             String message = stockService.saveDailySalesData(salesInput, imageFile);
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, "Something went wrong: " + e.getMessage()));
         }
     }
 
