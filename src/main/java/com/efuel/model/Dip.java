@@ -28,6 +28,8 @@ public class Dip {
     @Column(name = "tank_number")
     private Integer tankNumber;
 
+    @Column(name = "sale_id")
+    private Integer saleId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;
