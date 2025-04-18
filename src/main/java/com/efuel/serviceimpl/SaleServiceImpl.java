@@ -70,12 +70,12 @@ public class SaleServiceImpl implements SaleService {
     }
 
     @Override
-    public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate) {
+    public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate, String fuelType) {
         try {
             if (petrolPumpId == null || saleDate == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Sale sale = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId,saleDate);
+            Sale sale = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId,saleDate,fuelType);
             if (sale != null && !ObjectUtils.isEmpty(sale)){
                 return Map.of(EfuelConstants.MESSAGE, "Yesterday sell details", "sale", sale, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
             }
@@ -94,7 +94,7 @@ public class SaleServiceImpl implements SaleService {
         try {
             Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             // Filter and sort only those entries where fullName is not null or blank
             List<SaleDateWithUserResponse> sortedDates = dates.stream()

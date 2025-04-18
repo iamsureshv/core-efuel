@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -196,7 +197,7 @@ public class StockController {
      * This api for get all tank by fuel type and petrol pump id
      */
     @GetMapping("/getalltankandfuelstock")
-    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType, @RequestParam String yesterdayDate){
+    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType, @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") String yesterdayDate){
         try {
             Map<String,Object> response = stockService.getTankAndFuelStockLogByDate(petrolPumpId,fuelType,yesterdayDate);
             return ResponseEntity.ok(response);
