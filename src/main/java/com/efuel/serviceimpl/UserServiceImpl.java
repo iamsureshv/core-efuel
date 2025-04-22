@@ -263,7 +263,7 @@ public class UserServiceImpl implements UserService {
                 finalNozzles.add(nozzle);
             }
 
-            dispensingUnit.setNozzle(finalNozzles);
+//            dispensingUnit.setNozzle(finalNozzles);
             dispensingUnitRepository.save(dispensingUnit);
 
             return Map.of("status", "success", "message", "Dispensing unit updated successfully");

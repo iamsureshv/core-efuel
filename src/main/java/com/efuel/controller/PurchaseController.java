@@ -207,9 +207,6 @@ public class PurchaseController {
             @RequestParam("endDate") String endDateStr
     ) throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-
-        // Trim any leading/trailing spaces from the date strings
-        startDateStr = startDateStr.trim();
         endDateStr = endDateStr.trim();
 
         LocalDate startDate = LocalDate.parse(startDateStr, formatter);

@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface DipRepository extends JpaRepository<Dip, Integer> {
-    List<Dip> findBySaleId(Integer id);
+    List<Dip> findBySaleId(Integer saleId);
 }

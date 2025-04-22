@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelStock;
+import com.efuel.model.FuelStockLog;
 import com.efuel.response.FuelStockResponse;
 import com.efuel.response.TankAndStockResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
