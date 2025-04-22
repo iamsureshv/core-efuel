@@ -1,0 +1,24 @@
+package com.efuel.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.efuel.model.DensityDetails;
+
+public interface DensityDetailsRepository extends JpaRepository<DensityDetails, Integer> {
+
+	Optional<DensityDetails> findByFuelTypeAndStoreDate(String fuelType, String date);
+
+	@Query(value = "SELECT * FROM density_details " + "WHERE created_time >= CURRENT_DATE - INTERVAL '5 MONTH' "
+			+ "AND density_details.petrolpump_id = :petrolPumpId", nativeQuery = true)
+	List<DensityDetails> findLastFiveMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
+
+	Optional<DensityDetails> findFirstByStoreDateAndFuelType(String storeDate, String fuelType);
+
+	List<DensityDetails> findByPetrolPumpId(Integer petrolPumpId);
+
+}
