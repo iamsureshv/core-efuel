@@ -19,7 +19,15 @@ public class FuelStockInput {
 
     private Double currentStock;
 
+    private Double closingStock;
+
+    private Double openStock;
+
     private Integer petrolPumpId;
 
     private Integer tankNumber;
+
+    private Double receipt;
+
+    private Double openingStock;
 }

@@ -23,7 +23,7 @@ public class NonFuelSaleController {
     /*
      * This api for create non-fuel sale
      */
-    @PostMapping("createnonfuelSale")
+    @PostMapping("createnonfuelsale")
     public ResponseEntity<?> createNonFuelSale(@RequestBody List<NonFuelSaleInput> noneFuelSaleInputs){
         try {
             nonFuelSaleService.createNonFuelSale(noneFuelSaleInputs);
@@ -60,7 +60,7 @@ public class NonFuelSaleController {
     public ResponseEntity<?> getAllDatesOfYear(@RequestParam Integer userId) {
         try {
             Map<String, Object> responses = nonFuelSaleService.getMonthYearWithDates(userId);
-            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.ALL_DATE, responses));
+            return ResponseEntity.ok(responses);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));

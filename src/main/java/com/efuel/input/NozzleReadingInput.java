@@ -1,5 +1,6 @@
 package com.efuel.input;
 
+import com.efuel.model.Nozzle;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,4 +21,10 @@ public class NozzleReadingInput {
     private Double salesVolume;
 
     private Double saleAmount;
+
+    private String despensingUnitSno;
+
+    private Double nozzle1;
+
+    private Double nozzle2;
 }
