@@ -19,4 +19,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
                                                   @Param("yesterDayDate") String yesterDayDate,
                                                   @Param("fuelType") String fuelType);
 
-    List<FuelStockLog> findByFuelStockId(Integer fuelStockId);}
+    List<FuelStockLog> findByFuelStockId(Integer fuelStockId);
+}
+

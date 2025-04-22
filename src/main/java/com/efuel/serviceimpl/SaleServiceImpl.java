@@ -96,30 +96,23 @@ public class SaleServiceImpl implements SaleService {
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
-            // Filter and sort only those entries where fullName is not null or blank
             List<SaleDateWithUserResponse> sortedDates = dates.stream()
                     .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
                     .sorted(Comparator.comparing(d -> LocalDate.parse(d.getSaleDate(), formatter)))
                     .toList();
-
-            // Extract month and year from the first valid sale date
             String monthYear = "";
             if (!sortedDates.isEmpty()) {
                 LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), formatter);
                 monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                         + " " + referenceDate.getYear();
             }
-
-            // Build the date_list with keys as "date" and "fullName"
             List<Map<String, String>> dateList = new ArrayList<>();
             for (SaleDateWithUserResponse dto : sortedDates) {
                 Map<String, String> dateEntry = new LinkedHashMap<>();
-                dateEntry.put("date", dto.getSaleDate()); // Changed from "saleDate" to "date"
+                dateEntry.put("date", dto.getSaleDate());
                 dateEntry.put("fullName", dto.getFullName());
                 dateList.add(dateEntry);
             }
-
-            // Wrap into final structure
             Map<String, Object> monthBlock = new LinkedHashMap<>();
             monthBlock.put("month", monthYear);
             monthBlock.put("date_list", dateList);
