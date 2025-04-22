@@ -1,8 +1,10 @@
 package com.efuel.service;
 
+import com.efuel.input.DailySalesInput;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -26,4 +28,14 @@ public interface StockService {
 //    Map<String, Object> inactiveNonFuelStock(NonFuelStockInput NonFuelStockInput);
 
     Map<String, Object> inActiveStock(Integer id, String stockType);
+
+    Map<String, Object> getFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType);
+
+    Map<String, Object> getTankAndFuelStockLogByDate(Integer petrolPumpId, String yesterdayDate, String fuelType);
+
+    Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date);
+
+    String saveDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception;
+
+    String updateDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception;
 }

@@ -116,9 +116,9 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(rollbackOn = Exception.class)
     @Override
-    public Map<String, Object> addDispensingUnit(String dispensingUnitData, List<MultipartFile> files) throws Exception {
+    public Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception {
        try {
-           if (dispensingUnitData ==  null || files == null){
+           if (dispensingUnitData ==  null || file == null){
                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
            }
            DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
@@ -126,11 +126,12 @@ public class UserServiceImpl implements UserService {
            if (input == null){
                throw new RuntimeException("parsing error");
            }
-           MultipleImageResponse response = uploadImageHelper.uploadImages(files);
+           log.info("image u");
+
            DispensingUnit newDispensingUnit = new DispensingUnit();
            newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
            newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
-           newDispensingUnit.setDispensingUnitImage(response.getFileNames().get(0));
+           newDispensingUnit.setDispensingUnitImage(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
            DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
            List<Nozzle> nozzles = new ArrayList<>();
            for(NozzleInput nozzleInput : input.getNozzleInputs()){
@@ -222,8 +223,6 @@ public class UserServiceImpl implements UserService {
             if (dispensingUnitInputData == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-
-            // Parse JSON string to Java object
             DispensingUnitInput dispensingUnitInput = EfuelUtil.convertToJson(dispensingUnitInputData, DispensingUnitInput.class);
             if (dispensingUnitInput == null) {
                 throw new RuntimeException("Parsing error");
@@ -233,35 +232,27 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException("Please provide dispensing unit ID for update");
             }
 
-            // Fetch existing dispensing unit
             DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitInput.getId())
                     .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
 
-            // Update image and serial number
             Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo()).ifPresent(dispensingUnit::setUnitSerialNo);
 
             if (file != null && !file.isEmpty()) {
                 String image = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
                 dispensingUnit.setDispensingUnitImage(image);
             }
-
-            // Get current nozzles and map by ID
             List<Nozzle> existingNozzles = nozzleRepository.findByDispensingUnitId(dispensingUnit.getId());
             Map<Integer, Nozzle> existingNozzleMap = existingNozzles.stream()
                     .filter(n -> n.getId() != null)
                     .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
-
-            // Prepare final list of nozzles
             List<Nozzle> finalNozzles = new ArrayList<>();
-
             for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
                 Nozzle nozzle;
 
-                if (input.getNozzelId() != null && existingNozzleMap.containsKey(input.getNozzelId())) {
+                if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getNozzleId())) {
                     // Update existing nozzle
-                    nozzle = existingNozzleMap.remove(input.getNozzelId());
+                    nozzle = existingNozzleMap.remove(input.getNozzleId());
                 } else {
-                    // Create new nozzle
                     nozzle = new Nozzle();
                 }
 
@@ -273,8 +264,6 @@ public class UserServiceImpl implements UserService {
             }
 
             dispensingUnit.setNozzle(finalNozzles);
-
-            // Save parent - cascades to child
             dispensingUnitRepository.save(dispensingUnit);
 
             return Map.of("status", "success", "message", "Dispensing unit updated successfully");

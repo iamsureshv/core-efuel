@@ -15,6 +15,7 @@ public class ProductDetailResponse {
     private String productName;
     private String productCategory;
     private String productType;
+    private Double price;
     private Double givenQuantity;
     private Double approvedQuantity;
     private Double requestedQuantity;

@@ -854,288 +854,7 @@ public class CreditServiceImpl implements CreditService {
             return false;
         }
     }
-//    private String saveBase64File(String base64Data, String fileType, Integer creditId) throws IOException {
-//        if (base64Data == null || base64Data.trim().isEmpty()) {
-//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditId);
-//        }
-//
-//        byte[] decodedBytes;
-//        try {
-//            decodedBytes = Base64.getDecoder().decode(base64Data);
-//        } catch (IllegalArgumentException e) {
-//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditId, e);
-//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
-//        }
-//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
-//        String fileName = fileType + "" + creditId + "" + timestamp + ".jpg";
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.write(filePath, decodedBytes);
-//
-//        log.info("{} photo saved at: {}", fileType, filePath.toString());
-//
-//        return fileName; // Return only the file name
-//    }
-//
-//    private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
-//        String fileName = fileType + "" + customerId + "" + System.currentTimeMillis() + ".png";
-//
-//        // Ensure the directory exists
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-//
-//        log.info("File saved at: {}", filePath.toString());
-//
-//        return fileName;  // Return only the file name
-//    }
-//
-//
-//    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
-//        if (base64Data == null || base64Data.trim().isEmpty()) {
-//            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
-//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
-//        }
-//        if (!isBase64Encoded(base64Data)) {
-//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
-//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
-//        }
-//        String fileName = generateFileName(fileType, creditDetails.getId());
-//        log.info("Generated File Name for {}: {}", fileType, fileName);
-//
-//        String filePath = saveBase64File(base64Data, fileName);
-//
-//        if (EfuelConstants.DRIVER.equals(fileType)) {
-//            creditDetails.setDriverPhoto(filePath);
-//        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
-//            creditDetails.setReceiptPhoto(filePath);
-//        }
-//    }
-//
-//
-//    private String saveBase64File(String base64Data, String fileName) throws IOException {
-//        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.write(filePath, decodedBytes);
-//
-//        log.info("File saved at: {}", filePath.toString());
-//
-//        return fileName;
-//    }
-//
-//
-//    private String generateFileName(String fileType, Integer creditId) {
-//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-//        return fileType + "" + creditId + "" + timestamp + ".jpg";
-//    }
-//
-//    private boolean isBase64Encoded(String base64Data) {
-//        try {
-//            Base64.getDecoder().decode(base64Data);
-//            return true;
-//        } catch (IllegalArgumentException | NullPointerException e) {
-//            log.error("Invalid Base64 data: {}", e.getMessage());
-//            return false;
-//        }
-//    }
 
-//    @Override
-//    @Transactional
-//    public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
-//                                         List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos, String remarks) throws Exception {
-//        log.info("Received customerId: {}, inputList: {}", customerId, inputList);
-//
-//        List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
-//        if (creditDetailsList.isEmpty()) {
-//            throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
-//        }
-//
-//        List<String> savedDriverPhotos = new ArrayList<>();
-//        if (driverPhotos != null && !driverPhotos.isEmpty()) {
-//            for (MultipartFile file : driverPhotos) {
-//                savedDriverPhotos.add(saveMultipartFile(file, EfuelConstants.DRIVER, customerId));
-//            }
-//            log.info("Stored {} driver photos: {}", savedDriverPhotos.size(), savedDriverPhotos);
-//        }
-//
-//        List<String> savedReceiptPhotos = new ArrayList<>();
-//        if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
-//            for (MultipartFile file : receiptPhotos) {
-//                savedReceiptPhotos.add(saveMultipartFile(file, EfuelConstants.RECEIPT, customerId));
-//            }
-//            log.info("Stored {} receipt photos: {}", savedReceiptPhotos.size(), savedReceiptPhotos);
-//        }
-//
-//        int driverIndex = 0;
-//        int receiptIndex = 0;
-//
-//        for (CreditCompleteInput creditCompleteInput : inputList) {
-//            log.info("Processing creditId: {}", creditCompleteInput.getCreditId());
-//
-//            CreditDetails creditDetails = creditDetailsList.stream()
-//                    .filter(cd -> cd.getId().equals(creditCompleteInput.getCreditId()))
-//                    .findFirst()
-//                    .orElseThrow(() -> new ResourceNotFoundException(
-//                            "Approved Credit request not found for creditId: " + creditCompleteInput.getCreditId()));
-//
-//            if (!EfuelConstants.APPROVED.equalsIgnoreCase(creditDetails.getStatus()) &&
-//                    !EfuelConstants.COMPLETED.equalsIgnoreCase(creditDetails.getStatus())) {
-//                throw new IllegalArgumentException("Credit request is not in the 'Approved' status for creditId: " + creditCompleteInput.getCreditId());
-//            }
-//            if (creditCompleteInput.getDriverPhoto() != null) {
-//                creditDetails.setDriverPhoto(saveBase64File(creditCompleteInput.getDriverPhoto(), EfuelConstants.DRIVER, creditDetails.getId()));
-//            } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
-//                creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));
-//            }
-//            if (creditCompleteInput.getReceiptPhoto() != null) {
-//                creditDetails.setReceiptPhoto(saveBase64File(creditCompleteInput.getReceiptPhoto(), EfuelConstants.RECEIPT, creditDetails.getId()));
-//            } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
-//                creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));
-//            }
-//            if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
-//                if (creditCompleteInput.getVehicleId() == null) {
-//                    throw new IllegalArgumentException("VehicleId is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//                if (creditCompleteInput.getGivenLitres() == null) {
-//                    throw new IllegalArgumentException("GivenLitres is required for Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
-//                if (vehicleDetails != null) {
-//                    vehicleDetails.setGivenLitres(creditCompleteInput.getGivenLitres());
-//
-//                    if (creditCompleteInput.getRequestedLitres() != null) {
-//                        vehicleDetails.setRequestedLitres(creditCompleteInput.getRequestedLitres());
-//                    }
-//
-//                    vehicleRepository.save(vehicleDetails);
-//                }
-//            } else {
-//                if (creditCompleteInput.getProductId() == null) {
-//                    throw new IllegalArgumentException("ProductId is required for Non-Fuel credit request, but not provided for creditId: " + creditCompleteInput.getCreditId());
-//                }
-//
-//                ProductDetails productDetails = productRepository.findById(creditCompleteInput.getProductId())
-//                        .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + creditCompleteInput.getProductId()));
-//
-//                if (creditCompleteInput.getGivenQuantity() != null) {
-//                    productDetails.setGivenQuantity(creditCompleteInput.getGivenQuantity());
-//                }
-//
-//                if (creditCompleteInput.getRequestedQuantity() != null) {
-//                    productDetails.setUomQuantity(creditCompleteInput.getRequestedQuantity());
-//                }
-//                productRepository.save(productDetails);
-//            }
-//
-//            creditDetails.setGivenRemarks(remarks);
-//            creditDetails.setCompletedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-//            creditDetails.setStatus(EfuelConstants.COMPLETED);
-//            creditRepository.save(creditDetails);
-//        }
-//
-//        return "Fuel Credit request completed successfully.";
-//    }
-//
-//
-//    private String saveBase64File(String base64Data, String fileType, Integer creditId) throws IOException {
-//        if (base64Data == null || base64Data.trim().isEmpty()) {
-//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditId);
-//        }
-//
-//        byte[] decodedBytes;
-//        try {
-//            decodedBytes = Base64.getDecoder().decode(base64Data);
-//        } catch (IllegalArgumentException e) {
-//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditId, e);
-//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
-//        }
-//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
-//        String fileName = fileType + "_" + creditId + "_" + timestamp + ".jpg";
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.write(filePath, decodedBytes);
-//
-//        log.info("{} photo saved at: {}", fileType, filePath.toString());
-//
-//        return fileName; // Return only the file name
-//    }
-//
-//    private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
-//        String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() + ".png";
-//
-//        // Ensure the directory exists
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-//
-//        log.info("File saved at: {}", filePath.toString());
-//
-//        return fileName;  // Return only the file name
-//    }
-//
-//
-//    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
-//        if (base64Data == null || base64Data.trim().isEmpty()) {
-//            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
-//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
-//        }
-//        if (!isBase64Encoded(base64Data)) {
-//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
-//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
-//        }
-//        String fileName = generateFileName(fileType, creditDetails.getId());
-//        log.info("Generated File Name for {}: {}", fileType, fileName);
-//
-//        String filePath = saveBase64File(base64Data, fileName);
-//
-//        if (EfuelConstants.DRIVER.equals(fileType)) {
-//            creditDetails.setDriverPhoto(filePath);
-//        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
-//            creditDetails.setReceiptPhoto(filePath);
-//        }
-//    }
-//
-//
-//    private String saveBase64File(String base64Data, String fileName) throws IOException {
-//        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
-//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-//        Path filePath = directoryPath.resolve(fileName).normalize();
-//
-//        Files.createDirectories(directoryPath);
-//        Files.write(filePath, decodedBytes);
-//
-//        log.info("File saved at: {}", filePath.toString());
-//
-//        return fileName;
-//    }
-//
-//
-//    private String generateFileName(String fileType, Integer creditId) {
-//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-//        return fileType + "_" + creditId + "_" + timestamp + ".jpg";
-//    }
-//
-//    private boolean isBase64Encoded(String base64Data) {
-//        try {
-//            Base64.getDecoder().decode(base64Data);
-//            return true;
-//        } catch (IllegalArgumentException | NullPointerException e) {
-//            log.error("Invalid Base64 data: {}", e.getMessage());
-//            return false;
-//        }
-//    }
 
 
     @Override
@@ -1257,6 +976,7 @@ public class CreditServiceImpl implements CreditService {
                 productDetail.setProductCategory(productDetails.getProductCategory());
                 productDetail.setProductType(productDetails.getProductType());
                 productDetail.setProductName(productDetails.getProductName());
+                productDetail.setPrice(productDetails.getPrice());
                 productDetail.setRequestedQuantity(productDetails.getUomQuantity());
                 productDetail.setApprovedQuantity(productDetails.getApprovedQuantity());
                 productDetail.setGivenQuantity(productDetails.getGivenQuantity());
@@ -1555,9 +1275,9 @@ public class CreditServiceImpl implements CreditService {
                         Map<String, Object> vehicleDetailMap = new LinkedHashMap<>();
                         String fillType = cd.getVehicleDetails().getFillType();
 
-                        if ("JAR".equalsIgnoreCase(fillType)) {
-                            vehicleDetailMap.put("recipientName", cd.getRecipientName());
-                        } else if ("VEHICLE".equalsIgnoreCase(fillType)) {
+                        if (EfuelConstants.JAR.equalsIgnoreCase(fillType)) {
+                            vehicleDetailMap.put(EfuelConstants.RECIPIENT_NAME, cd.getRecipientName());
+                        } else if (EfuelConstants.VEHICLE.equalsIgnoreCase(fillType)) {
                             vehicleDetailMap.put(EfuelConstants.DRIVER_NAME, cd.getDriverName());
                             vehicleDetailMap.put(EfuelConstants.VEHICLE_NUMBER, cd.getVehicleNumber());
                         }
@@ -1928,15 +1648,26 @@ public class CreditServiceImpl implements CreditService {
             if (date1Str == null) return 1;
             if (date2Str == null) return -1;
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            LocalDate date1 = LocalDate.parse(date1Str, formatter);
-            LocalDate date2 = LocalDate.parse(date2Str, formatter);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+            LocalDateTime date1 = LocalDateTime.parse(date1Str, formatter);
+            LocalDateTime date2 = LocalDateTime.parse(date2Str, formatter);
 
             return date2.compareTo(date1);
         });
 
+
         return responseList;
     }
+
+    private String formatDate(Date date) {
+        if (date == null) return null;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        return date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format(formatter);
+    }
+
 
     @Override
     public List<Map<String, Object>> getAdvanceSalary(Integer requestId) {
@@ -1955,11 +1686,6 @@ public class CreditServiceImpl implements CreditService {
         return List.of(salaryDetails);
     }
 
-    private String formatDate(Date date) {
-        if (date == null) return null;
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().format(formatter);
-    }
 
     @Override
     public Map<String, Object> updateAdvanceSalaryStatus(Integer requestId, Boolean isApproved, Double approvedAmount, String remarks, Integer approverUserId) {

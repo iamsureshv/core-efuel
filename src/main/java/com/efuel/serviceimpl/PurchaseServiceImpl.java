@@ -1,8 +1,14 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.input.*;
-import com.efuel.model.*;
+import com.efuel.input.FuelPurchaseInput;
+import com.efuel.input.FuelTypeInput;
+import com.efuel.input.NonFuelPurchaseInput;
+import com.efuel.input.ProductInput;
+import com.efuel.model.PetrolPump;
+import com.efuel.model.PurchaseDetails;
+import com.efuel.model.PurchaseFuelType;
+import com.efuel.model.PurchaseProduct;
 import com.efuel.repository.*;
 import com.efuel.response.MonthlyPurchaseResponse;
 import com.efuel.response.PurchaseListResponse;
@@ -11,13 +17,18 @@ import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -82,7 +93,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                 }
             }
 
-            return "Fuel purchase saved successfully.";
+            return EfuelConstants.FUEL_PURCHASE_SUCCESSFULL;
 
         } catch (DataIntegrityViolationException ex) {
             if (ex.getMessage().contains("purchase_details_invoice_no_key")) {
@@ -155,7 +166,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                 }
             }
 
-            return "Non-fuel purchase saved successfully.";
+            return EfuelConstants.NON_FUEL_PURCHASE_SUCCESSFULL;
 
         } catch (DataIntegrityViolationException ex) {
             if (ex.getMessage().contains("purchase_details_invoice_no_key")) {
@@ -393,6 +404,148 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         return "Non-fuel purchase updated successfully!";
     }
+
+    @Override
+    public List<PurchaseDetails> getPurchasesBetweenDates(LocalDate startDate, LocalDate endDate) {
+
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+        return purchaseRepository.getRecordsByCreatedDate(startDateTime,endDateTime);
+    }
+
+    public byte[] generateExcel(List<PurchaseDetails> purchases) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+
+        Sheet fuelSheet = workbook.createSheet("Fuel Purchases");
+        Sheet nonFuelSheet = workbook.createSheet("Non-Fuel Purchases");
+
+        CreationHelper creationHelper = workbook.getCreationHelper();
+        CellStyle dateCellStyle = workbook.createCellStyle();
+        dateCellStyle.setDataFormat(creationHelper.createDataFormat().getFormat("dd-MM-yyyy"));
+
+        String[] nonFuelHeaders = {
+               EfuelConstants.DATE, EfuelConstants.INVOICE_NO, EfuelConstants.GROSS_AMOUNT, EfuelConstants.SCHEMA_DISCOUNT, EfuelConstants.TAXABLE_AMOUNT,
+               EfuelConstants.CGST, EfuelConstants.SGST, EfuelConstants.NETTOTAL, EfuelConstants.ROUNDOFF, EfuelConstants.INVOICE_AMOUNT
+        };
+
+        String[] fuelHeaders = {
+               EfuelConstants.SL_NO, EfuelConstants.INVOICE_DATE,EfuelConstants.INVOICE_NO, EfuelConstants.DELIVERY_DATE,
+               EfuelConstants.MS_LITRES, EfuelConstants.MS_BASE_VALUE, EfuelConstants.MS_VAT, EfuelConstants.MS_TCS, EfuelConstants.MS_AMOUNT,
+                EfuelConstants.XP95_LITRES, EfuelConstants.XP95_BASE_VALUE,EfuelConstants.XP95_VAT, EfuelConstants.XP95_TCS, EfuelConstants.XP95_AMOUNT,
+                EfuelConstants.HSD_LITRES, EfuelConstants.HSD_BASE_VALUE, EfuelConstants.HSD_VAT, EfuelConstants.HSD_TCS,
+                EfuelConstants.XG_LITRES, EfuelConstants.XG_BASE_VALUE, EfuelConstants.XG_VAT, EfuelConstants.XG_TCS, EfuelConstants.XG_AMOUNT,
+                EfuelConstants.ROUNDOFF, EfuelConstants.TOTAL_AMOUNT
+        };
+
+        createHeaderRow(nonFuelSheet, nonFuelHeaders);
+        createHeaderRow(fuelSheet, fuelHeaders);
+
+        int fuelRowNum = 1;
+        int nonFuelRowNum = 1;
+        int slNo = 1;
+
+        for (PurchaseDetails purchase : purchases) {
+            boolean isFuel = purchase.getFuelDetails() != null && !purchase.getFuelDetails().isEmpty();
+
+            if (!isFuel) {
+                Row row = nonFuelSheet.createRow(nonFuelRowNum++);
+                setDateCellValue(row, 0, purchase.getCreatedTime(), dateCellStyle);
+                setCellValue(row, 1, purchase.getInvoiceNo());
+                setCellValue(row, 2, purchase.getGrossAmount());
+                setCellValue(row, 3, purchase.getSchemaDiscount());
+                setCellValue(row, 4, purchase.getTaxableAmount());
+                setCellValue(row, 5, purchase.getCgst());
+                setCellValue(row, 6, purchase.getSgst());
+                setCellValue(row, 7, purchase.getNetTotal());
+                setCellValue(row, 8, purchase.getRoundOff());
+                setCellValue(row, 9, purchase.getInvoiceAmount());
+            } else {
+                Row row = fuelSheet.createRow(fuelRowNum++);
+
+                setCellValue(row, 0, String.valueOf(slNo++));
+                setDateCellValue(row, 1, purchase.getInvoiceDate(), dateCellStyle);
+                setCellValue(row, 2, purchase.getInvoiceNo());
+                setDateCellValue(row, 3, purchase.getDeliveryDate(), dateCellStyle);
+
+                PurchaseFuelType ms = getFuelByType(purchase, EfuelConstants.MS);
+                setCellValue(row, 4, ms != null ? ms.getLitres() : null);
+                setCellValue(row, 5, ms != null ? ms.getBaseValue() : null);
+                setCellValue(row, 6, ms != null ? ms.getVat() : null);
+                setCellValue(row, 7, ms != null ? ms.getTcs() : null);
+                setCellValue(row, 8, ms != null ? ms.getAmount() : null);
+
+                PurchaseFuelType xp95 = getFuelByType(purchase, EfuelConstants.XP95);
+                setCellValue(row, 9, xp95 != null ? xp95.getLitres() : null);
+                setCellValue(row, 10, xp95 != null ? xp95.getBaseValue() : null);
+                setCellValue(row, 11, xp95 != null ? xp95.getVat() : null);
+                setCellValue(row, 12, xp95 != null ? xp95.getTcs() : null);
+                setCellValue(row, 13, xp95 != null ? xp95.getAmount() : null);
+                PurchaseFuelType hsd = getFuelByType(purchase, EfuelConstants.HSD);
+                setCellValue(row, 14, hsd != null ? hsd.getLitres() : null);
+                setCellValue(row, 15, hsd != null ? hsd.getBaseValue() : null);
+                setCellValue(row, 16, hsd != null ? hsd.getVat() : null);
+                setCellValue(row, 17, hsd != null ? hsd.getTcs() : null);
+
+                PurchaseFuelType xg = getFuelByType(purchase, EfuelConstants.XG);
+                setCellValue(row, 18, xg != null ? xg.getLitres() : null);
+                setCellValue(row, 19, xg != null ? xg.getBaseValue() : null);
+                setCellValue(row, 20, xg != null ? xg.getVat() : null);
+                setCellValue(row, 21, xg != null ? xg.getTcs() : null);
+                setCellValue(row, 22, xg != null ? xg.getAmount() : null);
+
+                setCellValue(row, 23, purchase.getRoundOff());
+                setCellValue(row, 24, purchase.getTotalAmount());
+            }
+        }
+
+        for (int i = 0; i < fuelHeaders.length; i++) fuelSheet.autoSizeColumn(i);
+        for (int i = 0; i < nonFuelHeaders.length; i++) nonFuelSheet.autoSizeColumn(i);
+
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            workbook.write(bos);
+            return bos.toByteArray();
+        } finally {
+            workbook.close();
+        }
+    }
+    private void createHeaderRow(Sheet sheet, String[] headers) {
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < headers.length; i++) {
+            headerRow.createCell(i).setCellValue(headers[i]);
+        }
+    }
+
+    private void setCellValue(Row row, int col, String val) {
+        row.createCell(col).setCellValue(val != null ? val : "");
+    }
+
+    private void setCellValue(Row row, int col, Double val) {
+        row.createCell(col).setCellValue(val != null ? val : 0.0);
+    }
+
+    private void setDateCellValue(Row row, int col, LocalDateTime dateTime, CellStyle style) {
+        if (dateTime != null) {
+            Cell cell = row.createCell(col);
+            cell.setCellValue(java.sql.Date.valueOf(dateTime.toLocalDate()));
+            cell.setCellStyle(style);
+        }
+    }
+
+    private void setDateCellValue(Row row, int col, LocalDate date, CellStyle style) {
+        if (date != null) {
+            Cell cell = row.createCell(col);
+            cell.setCellValue(java.sql.Date.valueOf(date));
+            cell.setCellStyle(style);
+        }
+    }
+
+    private PurchaseFuelType getFuelByType(PurchaseDetails purchase, String type) {
+        if (purchase.getFuelDetails() == null) return null;
+        return purchase.getFuelDetails().stream()
+                .filter(fuel -> type.equalsIgnoreCase(fuel.getFuelType()))
+                .findFirst().orElse(null);
+    }
+
 
 
 }

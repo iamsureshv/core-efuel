@@ -1,6 +1,7 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
+
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
@@ -92,7 +93,10 @@ public class User {
 		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 	}
 
-	public User(Integer userId) {
+	@OneToMany(mappedBy = "user")
+	@JsonIgnore
+	private List<Sale> sales;
 
+    public User(Integer userId) {
 	}
 }

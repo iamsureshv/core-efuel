@@ -173,10 +173,8 @@ public class EfuelUtil {
 
         byte[] bytes = toByteArray(bufferedImage, fileType);
 
-        // encode the byte array for display purpose only, optional
         String bytesBase64 = Base64.encodeBase64String(bytes);
 
-        // decode byte[] from the encoded string
         byte[] bytesFromDecode = Base64.decodeBase64(bytesBase64);
         return bytesFromDecode;
     }
@@ -267,17 +265,14 @@ public class EfuelUtil {
     }
 
     public static String changeCurrentTimeToLocalDateFromGmtToISTInString() {
-        // Get the current time in GMT (UTC)
         LocalDateTime gmtTime = LocalDateTime.now(ZoneOffset.UTC);
-
-        // Convert to IST zone
         ZoneId istZone = ZoneId.of("Asia/Kolkata");
         LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
 
-        // Extract just the date and format it
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        return istTime.toLocalDate().format(formatter);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        return istTime.format(formatter);
     }
+
 
     public static <T> T convertToJson(String jsonString, Class<T> cls) {
         try {

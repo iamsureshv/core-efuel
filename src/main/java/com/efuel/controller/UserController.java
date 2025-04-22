@@ -89,9 +89,9 @@ public class UserController {
      * This api for creating dispensing unit
      */
     @PostMapping("/adddispensingunit")
-    public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+    public ResponseEntity<?> addDispensingUnit(@RequestPart(required = false) String dispensingUnitInputData, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
-            Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,files);
+            Map<String, Object> response = userService.addDispensingUnit(dispensingUnitInputData,file);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             log.info(e.getMessage());
