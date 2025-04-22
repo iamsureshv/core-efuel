@@ -2,6 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -39,6 +40,7 @@ public class Nozzle {
     private LocalDateTime updatedTime;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnore
     @JoinColumn(name = "dispensing_unit_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
     private DispensingUnit dispensingUnit;
 
@@ -50,6 +52,7 @@ public class Nozzle {
 
     @PreUpdate
     protected void onUpdate() {
+
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
 

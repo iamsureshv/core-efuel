@@ -1,6 +1,8 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.PreUpdate;
 import org.hibernate.annotations.UpdateTimestamp;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -13,6 +15,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 @MappedSuperclass
 @Setter
@@ -26,18 +29,23 @@ public abstract class BaseModel implements Serializable {
 	 */
 	private static final long serialVersionUID = 1L;
 
-	@JsonIgnore
-	@Column(name = "created_date")
-	private String createdDate;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+	@Column(name = "created_time", updatable = false)
+	private LocalDateTime createdTime;
 
-	@JsonIgnore
-	@UpdateTimestamp
-	@Column(name = "modified_date", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-	private String modifiedDate;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
 
 	@PrePersist
 	protected void onCreate() {
-		this.createdDate = EfuelUtil.changeCurrentTimeToDateFromGmtToIST();
+		this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 	}
 
+	@PreUpdate
+	protected void onUpdate() {
+
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
 }

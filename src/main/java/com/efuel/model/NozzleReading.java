@@ -2,6 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Builder
-public class NozzleReading {
+public class NozzleReading extends BaseModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,28 +39,11 @@ public class NozzleReading {
     @Column(name = "fuel_Sale_id")
     private Integer fuelSaleId;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "created_time", updatable = false)
-    private LocalDateTime createdTime;
-
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
 
     @ManyToOne
+//    @JsonIgnore
     @JoinColumn(name = "nozzle_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
     private Nozzle nozzle;
 
-    @PrePersist
-    protected void onCreate() {
-        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
 
 }

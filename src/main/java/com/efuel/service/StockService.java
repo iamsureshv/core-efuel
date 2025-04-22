@@ -3,9 +3,13 @@ package com.efuel.service;
 import com.efuel.input.DailySalesInput;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
+import com.efuel.model.PurchaseDetails;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -35,7 +39,13 @@ public interface StockService {
 
     Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date);
 
-    String saveDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception;
+    String saveDailySalesData(List<DailySalesInput> salesInput, MultipartFile imageFile) throws Exception;
 
-    String updateDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception;
+    String updateDailySalesData(List<DailySalesInput> salesInput, MultipartFile imageFile,Integer petrolPumpId) throws Exception;
+
+    ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId);
+
+    List<PurchaseDetails> getSalesBetweenDates(LocalDate startDate, LocalDate endDate);
+
+    byte[] generateExcel(List<PurchaseDetails> purchases);
 }

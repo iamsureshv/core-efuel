@@ -89,6 +89,10 @@ public class Sale  {
     @JoinColumn(name = "user_id", insertable = false, updatable = false)
     @JsonIgnore
     private User user;
+
+    private Boolean isApproved = false;
+
+
 }
 
 
