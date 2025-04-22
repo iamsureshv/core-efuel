@@ -3,12 +3,14 @@ package com.efuel.response;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class MultipleImageResponse {
     private String status;   // Add status field
     private String message;

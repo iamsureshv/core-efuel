@@ -77,4 +77,6 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     );
 
     List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
+
+    List<CreditDetails> findByIdInAndCustomerId(List<Integer> creditIds, Integer customerId);
 }

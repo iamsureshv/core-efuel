@@ -13,13 +13,17 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("efuel/nonFuelSale")
+@RequestMapping("efuel/nonfuelsale")
 @RequiredArgsConstructor
 public class NonFuelSaleController {
 
     private final NonFuelSaleService nonFuelSaleService;
 
-    @PostMapping("createNonFuelSale")
+
+    /*
+     * This api for create non-fuel sale
+     */
+    @PostMapping("createnonfuelSale")
     public ResponseEntity<?> createNonFuelSale(@RequestBody List<NonFuelSaleInput> noneFuelSaleInputs){
         try {
             nonFuelSaleService.createNonFuelSale(noneFuelSaleInputs);
@@ -33,7 +37,10 @@ public class NonFuelSaleController {
         }
     }
 
-    @GetMapping("/soldNonFuelProduct")
+    /*
+     * This api for get all sold non-fuel product list in specific day by specific customer attendant
+     */
+    @GetMapping("/soldnonfuelproduct")
     public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer userId, @RequestParam(required = false) String soldDate){
         try {
             return ResponseEntity.ok(nonFuelSaleService.getCategoryWiseSales(userId,soldDate));
@@ -46,6 +53,9 @@ public class NonFuelSaleController {
         }
     }
 
+    /*
+     * This api for get non-fuel sold date by user id
+     */
     @GetMapping("/dates")
     public ResponseEntity<?> getAllDatesOfYear(@RequestParam Integer userId) {
         try {

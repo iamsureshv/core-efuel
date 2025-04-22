@@ -19,7 +19,11 @@ public class StockController {
 
     private final StockService stockService;
 
-    @GetMapping("/getAllStock")
+
+    /*
+     * This api for get all fuel stock
+     */
+    @GetMapping("/getallstock")
     public ResponseEntity<?> getAllStock(@RequestParam Integer petrolPumpId){
         try {
             Map<String,Object> response = stockService.getFuelStock(petrolPumpId);
@@ -34,7 +38,10 @@ public class StockController {
     }
 
 
-    @GetMapping("/getAllNonFuelStock")
+    /*
+     * This api for get all non-fuel stock
+     */
+    @GetMapping("/getallnonfuelstock")
     public ResponseEntity<?> getAllNonFuelStock(@RequestParam Integer petrolPumpId){
         try {
             Map<String,Object> response = stockService.getAllNonFuelStock(petrolPumpId);
@@ -48,7 +55,9 @@ public class StockController {
         }
     }
 
-
+    /*
+     * This api for add fuel stock
+     */
     @PostMapping("/addFuelStock")
     public ResponseEntity<?> addFuelStock(@RequestBody FuelStockInput fuelStockInput){
         try {
@@ -65,6 +74,9 @@ public class StockController {
     }
 
 
+    /*
+     * This api for update fuel stock
+     */
     @PostMapping("/updateFuelStock")
     public ResponseEntity<?> updateFuelStock(@RequestBody FuelStockInput fuelStockInput){
         try {
@@ -80,6 +92,9 @@ public class StockController {
         }
     }
 
+    /*
+     * This api for add non-fuel stock
+     */
     @PostMapping("/addNonFuelStock")
     public ResponseEntity<?> addNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
         try {
@@ -95,6 +110,9 @@ public class StockController {
         }
     }
 
+    /*
+     * This api for update non-fuel stock
+     */
     @PostMapping("/updateNonFuelStock")
     public ResponseEntity<?> updateNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
         try {
@@ -110,6 +128,9 @@ public class StockController {
         }
     }
 
+    /*
+     * This api for remove non-fuel stock
+     */
     @DeleteMapping("/removeStock")
     public ResponseEntity<?> removeNonFuelStock(@RequestParam Integer id, @RequestParam String stockType){
         try {

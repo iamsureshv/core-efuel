@@ -37,6 +37,32 @@ public class EfuelConstants {
 	public static final String DRIVER_NAME_REQUIRED ="Driver name required" ;
 	public static final String VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR ="vehicle number not allowed for jar" ;
 	public static final String RECIPIENT_NAME ="recipientName";
+    public static final String UPDATED = "Updated";
+	public static final String INVOICE_NO = "invoiceNo";
+	public static final String BASE_VALUE ="baseValue" ;
+	public static final String GROSS_AMOUNT = "grossAmount";
+	public static final String SCHEMA_DISCOUNT ="schemaDiscount" ;
+	public static final String TAXABLE_AMOUNT ="taxableAmount" ;
+	public static final String NETTOTAL ="netTotal" ;
+	public static String NON_FUEL_DATA ="nonFuelData" ;
+	public static String INVOICE_AMOUNT ="invoiceAmount" ;
+	public static String SGST = "sgst";
+	public static String CGST ="cgst" ;
+	public static String UOMQUANTITY ="uomQuantity" ;
+    public static String FUEL_TYPES = "fuelTypes";
+	public static String AMOUNT ="amount" ;
+	public static String TCS ="tcs" ;
+	public static String VAT ="vat" ;
+	public static String LITRES = "litres";
+	public static  String FUEL_DATA = "fuelData";
+	public static  String ID ="id" ;
+	public static String PURCHASE_ID ="purchaseId" ;
+	public static String ROUNDOFF ="roundOff" ;
+	public static String DELIVERY_DATE ="deliveryDate" ;
+	public static String INVOICE_DATE ="invoiceDate" ;
+	public static String VENDOR_NAME ="vendorName" ;
+	public static String INVOICE_PDF = "invoicePdf";
+	public static String PETROL_PUMP_ID = "petrolPumpId";
 	public static final String NON_FUEL_SALE_CREATED_SUCCESSFULLY = "Non-fuel sale created successfully";
 	public static final String NEED_ALL_DETAILS = "Please provide all the required details";
 	public static final Object ALL_DATE = "all_date_with_month";
@@ -120,7 +146,8 @@ public class EfuelConstants {
 	public static String PROFILE_TYPE = "profile";
 	public static String IMAGE_TYPE_PROFILE = "profile";
 	public static String IMAGE_TYPE_EFUEL = "efuel";
-	
+	public static final String DISPENSING_UNIT= "dispensing-unit";
+
 	public static String S3_BUCKET_PROFILE_UPLOAD_PATH = "/efuel/profile/";
 	public static String S3_BUCKET_EFUEL_UPLOAD_PATH = "/efuel/petrolbunk/";
 }

@@ -15,6 +15,5 @@ public interface NonFuelSaleService {
 
     List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, String soldDate);
 
-//    List<MonthlyDatesResponse> getAllDatesOfYear(Integer year);
    Map<String, Object> getMonthYearWithDates(Integer userId);
 }

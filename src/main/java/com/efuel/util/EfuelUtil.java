@@ -63,7 +63,7 @@ public class EfuelUtil {
     @Autowired
     private AmazonClientFileStorageS3Service amazonClientFileStorage;
     @Value("${upload.invoices.path}")
-    private static String uploadInvoicesPath;
+    private String uploadInvoicesPath;
 
     @Value("${upload.grn.file.path}")
     private String localFileUpload;
@@ -259,10 +259,7 @@ public class EfuelUtil {
         return istDateTime.format(formatter);
     }
     public static LocalDateTime changeCurrentTimeToLocalDateTimeFromGmtToIST() {
-        // Get the current time in GMT (UTC)
         LocalDateTime gmtTime = LocalDateTime.now(ZoneOffset.UTC);
-
-        // Convert GMT time to IST (Asia/Kolkata)
         ZoneId istZone = ZoneId.of("Asia/Kolkata");
         LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
 
@@ -280,6 +277,16 @@ public class EfuelUtil {
         // Extract just the date and format it
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         return istTime.toLocalDate().format(formatter);
+    }
+
+    public static <T> T convertToJson(String jsonString, Class<T> cls) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.readValue(jsonString, cls);
+        } catch (IOException err) {
+            err.printStackTrace();
+            return null;
+        }
     }
 
 }

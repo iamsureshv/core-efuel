@@ -24,8 +24,12 @@ public class FuelStock {
     private String fuelType;
     @Column(name = "tank_capacity")
     private Double tankCapacity;
-    @Column(name = "stock_level")
-    private Double stockLevel;
+    @Column(name = "current_stock")
+    private Double currentStock;
+    @Column(name = "opening_stock")
+    private Double openingStock;
+    @Column(name = "closing_stock")
+    private Double closingStock;
     @Column(name = "tank")
     private Integer tankNumber;
     @Column(name = "petrol_pump_id")

@@ -17,7 +17,7 @@ public class FuelStockInput {
 
     private Double tankCapacity;
 
-    private Double stockLevel;
+    private Double currentStock;
 
     private Integer petrolPumpId;
 
