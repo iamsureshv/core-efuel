@@ -11,9 +11,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TankAndStockResponse {
 
-//    private Integer tankId;
-
     private Integer tankNumber;
 
     private Double closingStock;
+
+    private Integer stockId;
 }
