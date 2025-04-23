@@ -27,8 +27,8 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
 
     @Query("""
     SELECT new com.efuel.response.TankAndStockResponse(
-        fs.tankNumber, 
-        fsl.closingStock, 
+        fs.tankNumber,
+        fsl.closingStock,
         fs.id
     )
     FROM FuelStockLog fsl

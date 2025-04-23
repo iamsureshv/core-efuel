@@ -127,13 +127,13 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
             // Convert strings to LocalDate by parsing full datetime and extracting date
-            List<LocalDate> sortedDates = dates.stream()
+            Set<LocalDate> sortedDates = dates.stream()
                     .map(dateStr -> LocalDateTime.parse(dateStr, inputFormatter).toLocalDate())
                     .sorted()
-                    .toList();
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
 
             // Use the first date to get month & year
-            LocalDate referenceDate = sortedDates.get(0);
+            LocalDate referenceDate = sortedDates.iterator().next();
             String monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                     + " " + referenceDate.getYear();
 
