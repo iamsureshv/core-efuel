@@ -16,12 +16,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 
 class NonFuelCreditApprovalDetailScreen extends ConsumerStatefulWidget {
   final int id;
+  final String date;
 
   const NonFuelCreditApprovalDetailScreen({
     required this.id,
+    required this.date,
     super.key,
   });
 
@@ -34,7 +37,7 @@ class NonFuelApprovedRequestFuelDetailsState
   bool formValid = false;
   // Text controllers for input fields
   final TextEditingController _remarkController = TextEditingController();
-  Map<int, TextEditingController> quantityControllers = {};
+  Map<String, TextEditingController> quantityControllers = {};
   Map<String, List<String>> vehicleImages = {};
   bool _isLoading = false;
 
@@ -46,12 +49,22 @@ class NonFuelApprovedRequestFuelDetailsState
 
   String? selectedVehicle;
 
+  String _formatApiDate(String date) {
+    try {
+      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
+      return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
+    } catch (e) {
+      return date;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
       'name': '',
       'partUrl': "efuel/getcreditdetails?",
+      'createdDate': _formatApiDate(widget.date),
       'creditReqType': "NON_FUEL"
     });
 
@@ -168,7 +181,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                   var request =
                                       data.first.productDetails![index];
                                   quantityControllers.putIfAbsent(
-                                      request.creditId!,
+                                      request.creditId.toString(),
                                       () => TextEditingController());
                                   return Container(
                                     decoration:
@@ -241,12 +254,38 @@ class NonFuelApprovedRequestFuelDetailsState
                                             padding: const EdgeInsets.all(8.0),
                                             child: TextField(
                                               controller: quantityControllers[
-                                                  request.creditId],
+                                                  request.creditId.toString()],
                                               inputFormatters: [
+                                                FilteringTextInputFormatter
+                                                    .digitsOnly,
                                                 FilteringTextInputFormatter
                                                     .deny(StringsUtil
                                                         .EMOJI_DENY_REGEX)
                                               ],
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  final requested = request
+                                                          .requestedQuantity ??
+                                                      0.0;
+
+                                                  final approved =
+                                                      double.tryParse(
+                                                              value.trim()) ??
+                                                          0;
+                                                  if (approved > requested) {
+                                                    Utils.showToasts(
+                                                      "Approved quantity must be less than Requested quantity",
+                                                      context,
+                                                      ToastGravity.CENTER,
+                                                    );
+                                                    quantityControllers[request
+                                                            .creditId
+                                                            .toString()
+                                                            .toString()]!
+                                                        .clear();
+                                                  }
+                                                });
+                                              },
                                               keyboardType:
                                                   TextInputType.visiblePassword,
                                               decoration: InputDecoration(
@@ -511,7 +550,9 @@ class NonFuelApprovedRequestFuelDetailsState
 
                     for (final request in data.first.productDetails!) {
                       final quantityText =
-                          quantityControllers[request.creditId]?.text ?? '0';
+                          quantityControllers[request.creditId.toString()]
+                                  ?.text ??
+                              '0';
                       final quantity = int.tryParse(quantityText) ?? 0;
 
                       if (quantity <= 0) {
@@ -545,7 +586,8 @@ class NonFuelApprovedRequestFuelDetailsState
                                   "creditId": request.creditId,
                                   "productId": request.productId,
                                   "approveQuantity": int.tryParse(
-                                          quantityControllers[request.creditId]
+                                          quantityControllers[request.creditId
+                                                      .toString()]
                                                   ?.text ??
                                               '0') ??
                                       0,
@@ -583,7 +625,12 @@ class NonFuelApprovedRequestFuelDetailsState
                                   NavUtil.onBackPressed(context);
                                   ref.invalidate(getCreditApprovalListProvider);
                                   ref.invalidate(
+                                      getCreditAndSalaryApprovalListProvider);
+                                  ref.invalidate(
                                       getApproved_request_list_Provider);
+                                  // ref.invalidate(getCreditApprovalListProvider);
+                                  // ref.invalidate(
+                                  //     getApproved_request_list_Provider);
 
                                   Utils.showToasts(
                                       message, context, ToastGravity.CENTER);

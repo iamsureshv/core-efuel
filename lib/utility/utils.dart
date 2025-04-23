@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
+import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -1314,7 +1315,7 @@ class Utils {
           NavUtil.navigateToPushScreen(context, AdminCreditListScreen());
           break;
         case 4:
-          NavUtil.navigateToPushScreen(context, DashboardScreen());
+          NavUtil.navigateToPushScreen(context, PurchaseListScreen());
           break;
       }
     },

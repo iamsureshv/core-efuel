@@ -147,9 +147,9 @@ class ApprovedRequestFuelDetailsState
                 final approved = double.tryParse(approvedText) ?? 0;
                 final requested = double.tryParse(value.trim()) ?? 0;
                 if (!isEdit) {
-                  if (requested >= approved) {
+                  if (requested > approved) {
                     Utils.showToasts(
-                      "Requested Litres must be less than Approved Litres",
+                      "Given Litres must be less than Approved Litres",
                       context,
                       ToastGravity.CENTER,
                     );
@@ -458,29 +458,51 @@ class ApprovedRequestFuelDetailsState
                               Constant.FONT_WEIGHT_600,
                               Constant.CONTAINER_SIZE_24),
                         )),
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          data.first.customerName ?? "",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_18),
-                        )),
-                    SizedBox(
-                      height: Constant.SIZE_02,
-                    ),
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
+                    // Align(
+                    //     alignment: Alignment.centerLeft,
+                    //     child: Text(
+                    //       data.first.approvedBy ?? "",
+                    //       style: AppStyles.customTextStyle(
+                    //           context,
+                    //           Constant.BLACK_SECONDARY,
+                    //           Constant.FONT_WEIGHT_500,
+                    //           Constant.CONTAINER_SIZE_18),
+                    //     )),
+                    // SizedBox(
+                    //   height: Constant.SIZE_02,
+                    // ),
+                    // Align(
+                    //     alignment: Alignment.centerLeft,
+                    //     child: Text(
+                    //       widget.date,
+                    //       style: AppStyles.customTextStyle(
+                    //           context,
+                    //           Constant.BLACK_SECONDARY,
+                    //           Constant.FONT_WEIGHT_400,
+                    //           Constant.CONTAINER_SIZE_16),
+                    //     )),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            data.first.approvedBy ?? "",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_18),
+                          ),
+                        ),
+                        Text(
                           widget.date,
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
                               Constant.FONT_WEIGHT_400,
                               Constant.CONTAINER_SIZE_16),
-                        )),
+                        )
+                      ],
+                    ),
                     SizedBox(
                       height: Constant.CONTAINER_SIZE_10,
                     ),
@@ -537,6 +559,7 @@ class ApprovedRequestFuelDetailsState
                                           context),
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 5),
+                                  padding: EdgeInsets.only(top: 10),
                                   child: Theme(
                                     data: Theme.of(context).copyWith(
                                         dividerColor: Colors.transparent),
@@ -989,7 +1012,7 @@ class ApprovedRequestFuelDetailsState
               isEdit ? double.tryParse(requestedLitresText ?? "") : null;
 
           // ✅ VALIDATION
-          if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
+          if (!isEdit && (givenLitres == null || givenLitres < 0)) {
             hasValidationError = true;
             Utils.showToasts(
                 "Given litres cannot be empty",
@@ -1009,16 +1032,13 @@ class ApprovedRequestFuelDetailsState
             break;
           }
 
-          if (isEdit && requestedLitres! > approvedLitres!) {
+          // ✅ Check if image is selected
+          if (!isEdit && (driverImage == null || receiptImage == null)) {
             hasValidationError = true;
-            Utils.showToasts(
-                "Requested litres litres cannot exceed approved litres",
-                // ignore: use_build_context_synchronously
-                context,
-                ToastGravity.CENTER);
+            Utils.showToasts("Please select both driver and receipt images",
+                context, ToastGravity.CENTER);
             break;
           }
-
           if (isEdit) {
             requestData.add({
               "creditId": request.creditId,

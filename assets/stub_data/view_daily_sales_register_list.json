@@ -1,0 +1,84 @@
+{
+  "daily_sales_register": {
+    "id": 1,
+    "image": "https://example.com/image.png",
+    "date": "10/02/2023",
+    "managerName": "Ravi",
+    "MS": [
+      {
+        "group": "Dip Details",
+        "dipLists": [
+          {
+            "title": "Tank 1",
+            "dipData": {
+              "Dip": "108.9",
+              "Water Dip": "0"
+            }
+          },
+          {
+            "title": "Tank 2",
+            "dipData": {
+              "Dip": "149.7",
+              "Water Dip": "0"
+            }
+          }
+        ]
+      },
+      {
+        "group": "Stock Details",
+        "stockList": [
+          {
+            "title": "Tank 1",
+            "stockData": {
+              "Opening Stock": "27,829",
+              "Receipt": "0",
+              "Total Stock": "27,829"
+            }
+          },
+          {
+            "title": "Tank 2",
+            "stockData": {
+              "Opening Stock": "27,829",
+              "Receipt": "0",
+              "Total Stock": "27,829"
+            }
+          }
+        ]
+      },
+      {
+        "group": "Meter Reading",
+        "meterList": [
+          {
+            "title": "Dispensing Unit 1",
+            "meterData": {
+              "Dispensing Unit SNo": "3434534",
+              "Nozzle 1": "1247140",
+              "Nozzle 2": "1402386"
+            }
+          },
+          {
+            "title": "Dispensing Unit 2",
+            "meterData": {
+              "Dispensing Unit SNo": "3453455",
+              "Nozzle 3": "365445",
+              "Nozzle 4": "950614"
+            }
+          }
+        ]
+      },
+      {
+        "group": "Sales Calculations",
+        "salesList": [
+          {
+            "title": "",
+            "salesData": {
+              "Testing Quantity": "10",
+              "Sales": "3057",
+              "Cumulative Sales": "3057"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

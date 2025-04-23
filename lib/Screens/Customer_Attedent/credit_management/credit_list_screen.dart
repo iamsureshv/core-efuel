@@ -106,9 +106,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   Widget build(BuildContext context) {
     final searchWord = ref.watch(selectedsearchData);
-        SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
       role = value;
-      Utils.printLog('role ${role}');
+      // Utils.printLog('role ${role}');
       setState(() {
         role = value;
       });
@@ -132,18 +132,17 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () async{
-       
+            onPressed: () async {
 //     if(role == StringsUtil.ADMIN){
 // NavUtil.navigateToWithReplacement(context, DashboardScreen());
 //     }else{
 //      NavUtil.navigateToPushScreen(
 //                   context, CustomerAttendentDashboardScreen());
 //     }
+              NavUtil.navigateToPushScreen(
+                  context, CustomerAttendentDashboardScreen());
 
-NavUtil.onBackPressed(context);
-         
-            
+// NavUtil.onBackPressed(context);
             },
           ),
         ),
@@ -326,89 +325,6 @@ NavUtil.onBackPressed(context);
       ),
     );
   }
-
-  // Widget _buildSelectionField({
-  //   required BuildContext context,
-  //   required String title,
-  //   required List<String> items,
-  //   required String? selectedValue,
-  //   required bool? selectedFilter,
-  //   required Function(String) onItemSelected,
-  // }) {
-  //   return GestureDetector(
-  //     onTap: () {
-  //       showSelectionBottomSheet(
-  //         context: context,
-  //         title: title,
-  //         items: items,
-  //         selectedFilter: selectedFilter,
-  //         selectedValue: selectedValue,
-  //         onItemSelected: onItemSelected,
-  //       );
-  //     },
-  //     child: Container(
-  //       padding: EdgeInsets.symmetric(
-  //           horizontal: Constant.CONTAINER_SIZE_12,
-  //           vertical: Constant.CONTAINER_SIZE_10),
-  //       decoration: BoxDecoration(
-  //         color: selectedValue != null
-  //             ? const Color(0xFFEAF7F1)
-  //             : Constant.WHITE_PRIMARY,
-  //         borderRadius: BorderRadius.circular(8),
-  //         border: Border.all(color: Colors.grey.shade300),
-  //       ),
-  //       child: Row(
-  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //         children: [
-  //           Text(selectedValue ?? title,
-  //               style: AppStyles.customTextStyle(
-  //                   context,
-  //                   Constant.BLACK_PRIMARY,
-  //                   Constant.FONT_WEIGHT_400,
-  //                   Constant.CONTAINER_SIZE_14),
-  //               textAlign: TextAlign.left,
-  //               overflow: TextOverflow.ellipsis),
-  //           const SizedBox(
-  //             width: 10,
-  //           ),
-  //           selectedFilter!
-  //               ? GestureDetector(
-  //                   onTap: () {
-  //                     setState(() {
-  //                       if (title == "Stock") {
-  //                         selectedStock = null;
-  //                         ref.read(selectedCreditStockProvider.notifier).state =
-  //                             '';
-  //                       } else if (title == 'Month') {
-  //                         selectedMonth = null;
-  //                         ref.read(selectedCreditMonthProvider.notifier).state =
-  //                             '';
-  //                       } else {
-  //                         selectedCreditStatus = null;
-  //                         ref
-  //                             .read(selectedCreditRequestTypeProvider.notifier)
-  //                             .state = '';
-  //                       }
-  //                     });
-  //                   },
-  //                   child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG))
-  //               : GestureDetector(
-  //                   onTap: () {
-  //                     showSelectionBottomSheet(
-  //                       context: context,
-  //                       title: title,
-  //                       items: items,
-  //                       selectedFilter: selectedFilter,
-  //                       selectedValue: selectedValue,
-  //                       onItemSelected: onItemSelected,
-  //                     );
-  //                   },
-  //                   child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG))
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
 
   void _showLeaveRequestBottomSheet() {
     showModalBottomSheet(
@@ -644,9 +560,6 @@ NavUtil.onBackPressed(context);
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
     final selectedFilters = ref.watch(originalFiltersProvider);
 
-    Utils.printLog("Selected Filter $selectedFilters");
-    Utils.printLog("Search Filter $searchQuery");
-
     return ref.watch(getCreditListProvider("")).when(
           data: (data) {
             if (data.isEmpty) {
@@ -863,8 +776,7 @@ NavUtil.onBackPressed(context);
                                 break;
 
                               case "Fuel":
-                                Utils.printLog(
-                                    "I'm in Completed Fuel Credit");
+                                Utils.printLog("I'm in Completed Fuel Credit");
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   ViewCompletedCreditFuel(
@@ -1055,7 +967,7 @@ NavUtil.onBackPressed(context);
               }
               try {
                 DateTime date =
-                    DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+                    DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
                 String itemMonth = DateFormat("MMMM").format(date);
                 int itemYear = date.year;
                 if (selectedMonth == "All") {
@@ -1075,7 +987,7 @@ NavUtil.onBackPressed(context);
             for (var item in filteredData) {
               try {
                 DateTime date =
-                    DateFormat("dd-MM-yyyy HH:mm").parse(item.requestedDate!);
+                    DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
                 String itemMonth = DateFormat("MMMM").format(date);
                 int itemYear = date.year;
                 String key = "$itemMonth-$itemYear";

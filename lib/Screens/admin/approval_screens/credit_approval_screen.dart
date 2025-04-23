@@ -164,15 +164,15 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
                               NavUtil.navigateToPushScreen(
                                 context,
                                 NonFuelCreditApprovalDetailScreen(
-                                  id: item.customerId ?? 0,
-                                ),
+                                    id: item.customerId ?? 0,
+                                    date: item.createdDate ?? ""),
                               );
                             } else if (item.creditRequestedType == "FUEL") {
                               NavUtil.navigateToPushScreen(
                                 context,
                                 FuelCreditApprovalDetailScreen(
-                                  id: item.customerId ?? 0,
-                                ),
+                                    id: item.customerId ?? 0,
+                                    date: item.createdDate ?? ""),
                               );
                             } else {
                               // showRejectionBottomSheet(

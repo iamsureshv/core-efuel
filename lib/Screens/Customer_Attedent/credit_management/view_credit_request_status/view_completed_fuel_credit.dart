@@ -57,9 +57,9 @@ class ViewCompletedCreditFuelState
 
   @override
   Widget build(BuildContext context) {
-     var params = jsonEncode({
+    var params = jsonEncode({
       'id': widget.id.toString(),
-      'creditIds':widget.creditIds,
+      'creditIds': widget.creditIds,
       'createdDate': _formatApiDate(widget.date),
       'partUrl': "efuel/fuelcreditapproveddetails?",
       'creditReqType': "FUEL"
@@ -263,7 +263,10 @@ class ViewCompletedCreditFuelState
                                         item.receiptPhoto!
                                       ];
 
-                                      showImagePopup(context, imageList);
+                                      showImagePopup(
+                                          context,
+                                          "${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
+                                          imageList);
                                     },
                                     child: Text(
                                       "View Photo",
@@ -310,7 +313,7 @@ class ViewCompletedCreditFuelState
    * This method is used to show  profile image , 
    * */
 
-  void showImagePopup(BuildContext context, List<String> images) {
+  void showImagePopup(BuildContext context, String label, List<String> images) {
     int _currentIndex = 0;
     CarouselSliderController _carouselController = CarouselSliderController();
 
@@ -337,7 +340,7 @@ class ViewCompletedCreditFuelState
                           child: Padding(
                             padding: const EdgeInsets.only(top: 8.0, left: 8),
                             child: Text(
-                              "TN-29-BP-8852",
+                              label,
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
@@ -446,7 +449,7 @@ class ViewCompletedCreditFuelState
       },
     );
   }
-   
+
   Widget buildRowsKeyValue(String label, dynamic value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),

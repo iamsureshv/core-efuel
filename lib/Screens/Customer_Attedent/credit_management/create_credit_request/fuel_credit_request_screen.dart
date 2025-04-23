@@ -32,6 +32,7 @@ class _FuelCreditRequestScreenState
   final Uuid uuid = const Uuid();
 
   List<FuelCreditVehicleListModel> vehicleList = [];
+  List<FuelCreditVehicleListModel> originalVehicleList = [];
 
   @override
   void initState() {
@@ -47,7 +48,7 @@ class _FuelCreditRequestScreenState
         driverFullName: "",
         vehicleNumber: "",
         fuelType: null,
-        fillType: null,
+        fillType: "Vehicle",
         createdBy: "",
         creditId: null,
         createdByEmailId: "",
@@ -71,7 +72,6 @@ class _FuelCreditRequestScreenState
                 driverFullName: (item.driverName?.trim().isNotEmpty ?? false)
                     ? item.driverName!
                     : (item.recipientName ?? ''),
-                // driverFullName: item.driverName ?? item.recipientName ?? '',
                 vehicleNumber: item.vehicleNumber ?? "",
                 fuelType: item.fuelType,
                 fillType: item.fillType,
@@ -86,6 +86,30 @@ class _FuelCreditRequestScreenState
               );
             }).toList() ??
             [];
+
+        originalVehicleList =
+            List.from(vehicleList.map((e) => e.copy())); // make a deep copy
+        // vehicleList = editableVehicle.first.vehicleDetails?.map((item) {
+        //       return FuelCreditVehicleListModel(
+        //         id: item.creditId.toString(),
+        //         driverFullName: (item.driverName?.trim().isNotEmpty ?? false)
+        //             ? item.driverName!
+        //             : (item.recipientName ?? ''),
+        //         // driverFullName: item.driverName ?? item.recipientName ?? '',
+        //         vehicleNumber: item.vehicleNumber ?? "",
+        //         fuelType: item.fuelType,
+        //         fillType: item.fillType,
+        //         creditId: item.creditId,
+        //         createdBy: selectedCreditCustomer?.createdBy ?? "",
+        //         createdByEmailId:
+        //             selectedCreditCustomer?.createdByEmailId ?? "",
+        //         customerId: selectedCreditCustomer?.customerId.toString() ?? "",
+        //         requestedLiters: item.requestedLitres?.toString() ?? "",
+        //         fullTank: false,
+        //         price: null,
+        //       );
+        //     }).toList() ??
+        //     [];
       });
     }
   }
@@ -115,8 +139,25 @@ class _FuelCreditRequestScreenState
     });
   }
 
+  bool _isListEqual(
+      List<FuelCreditVehicleListModel> a, List<FuelCreditVehicleListModel> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
   void submitVehicleData() {
     bool isValid = true;
+
+    if (widget.isEdit) {
+      final isChanged = !_isListEqual(vehicleList, originalVehicleList);
+      if (!isChanged) {
+        Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+        return;
+      }
+    }
 
     for (var vehicle in vehicleList) {
       if (vehicle.driverFullName.isEmpty ||
@@ -309,7 +350,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
   late TextEditingController vehicleController;
   late TextEditingController litresController;
   String? fuelType;
-  String? fillType;
+  String? fillType = "Vehicle";
   bool fullTank = false;
 
   @override
@@ -360,7 +401,6 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
             calculateAmount().toStringAsFixed(2),
           ),
         ),
-        // price: calculateAmount()),
       );
     } else {
       final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
@@ -430,7 +470,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
             Row(
               children: [
                 Text(
-                  "1. Vehicle",
+                  "${widget.index + 1}    ${fillType ?? "Vehicle"}",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
@@ -439,7 +479,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                   ),
                 ),
                 const Spacer(),
-                if (widget.onRemove != null)
+                if (widget.onRemove != null && !widget.isEdit)
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.grey),
                     onPressed: widget.onRemove,

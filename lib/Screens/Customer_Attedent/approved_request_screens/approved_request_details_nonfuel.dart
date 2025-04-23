@@ -97,6 +97,15 @@ class ApprovedRequestDetailsState
     }
   }
 
+  String _formatonlyDate(String date) {
+    try {
+      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
+      return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
+    } catch (e) {
+      return date;
+    }
+  }
+
   bool isEdit = false;
 
   @override
@@ -182,42 +191,46 @@ class ApprovedRequestDetailsState
                     child: Column(
                       children: [
                         Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              widget.name,
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_600,
-                                  Constant.CONTAINER_SIZE_24),
-                            )),
-                        Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              widget.role,
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_SECONDARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_18),
-                            )),
-                        SizedBox(
-                          height: Constant.SIZE_02,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            widget.name,
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_24),
+                          ),
                         ),
-                        Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                data.first.approvedBy ?? "",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_18),
+                              ),
+                            ),
+                            Text(
                               widget.date,
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_SECONDARY,
                                   Constant.FONT_WEIGHT_400,
                                   Constant.CONTAINER_SIZE_16),
-                            )),
+                            )
+                          ],
+                        ),
+                        SizedBox(
+                          height: Constant.SIZE_02,
+                        ),
                         SizedBox(
                           height: Constant.CONTAINER_SIZE_10,
                         ),
                         Container(
+                          padding: EdgeInsets.only(top: 10),
                           decoration:
                               AppStyles.listCardContainerDecoration(context),
                           child: Column(
@@ -453,7 +466,6 @@ class ApprovedRequestDetailsState
                           Container(
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),
-                            // color: Constant.WHITE_PRIMARY,
                             child: Column(
                               children: [
                                 Padding(
@@ -471,7 +483,8 @@ class ApprovedRequestDetailsState
                                       )),
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.all(8.0),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0),
                                   child: Row(children: [
                                     Expanded(
                                       child: SizedBox(
@@ -1270,8 +1283,12 @@ class ApprovedRequestDetailsState
                                                             String? errorText;
                                                             if (givenQuantity >
                                                                 approvedQuantity) {
-                                                              errorText =
-                                                                  "Given quantity must be less than approved quantity";
+                                                              errorText = "";
+                                                              givenLitersControllers[
+                                                                      lubticantData
+                                                                          .creditId
+                                                                          .toString()]!
+                                                                  .clear();
                                                             }
 
                                                             return TextField(
@@ -1597,7 +1614,7 @@ class ApprovedRequestDetailsState
 
     for (var model in models) {
       for (var vehicle in model.productDetails ?? []) {
-        int id = vehicle.vehicleId ?? 0;
+        int id = vehicle.productId ?? 0;
         double amount = vehicle.price ?? 0.0;
 
         if (vehicleAmountMap.containsKey(id)) {
@@ -1654,7 +1671,7 @@ class ApprovedRequestDetailsState
           if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
             hasValidationError = true;
             Utils.showToasts(
-                "Given litres cannot be empty ",
+                "Given quantity cannot be empty ",
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
@@ -1664,22 +1681,20 @@ class ApprovedRequestDetailsState
           if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
             hasValidationError = true;
             Utils.showToasts(
-                "Requested litres cannot be empty",
+                "Requested quantity cannot be empty",
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
             break;
           }
 
-          // if (isEdit && requestedLitres! > approvedLitres!) {
-          //   hasValidationError = true;
-          //   Utils.showToasts(
-          //       "Requested litres litres cannot exceed approved litres",
-          //       // ignore: use_build_context_synchronously
-          //       context,
-          //       ToastGravity.CENTER);
-          //   break;
-          // }
+          if (!isEdit &&
+              (selectedDriverImage == null || selectedReceptImage == null)) {
+            hasValidationError = true;
+            Utils.showToasts("Please select both driver and receipt images",
+                context, ToastGravity.CENTER);
+            break;
+          }
 
           if (isEdit) {
             requestData.add({

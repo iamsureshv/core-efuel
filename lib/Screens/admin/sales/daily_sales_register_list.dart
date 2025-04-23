@@ -1,0 +1,289 @@
+import 'dart:convert';
+
+import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
+import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
+
+class DailySalesRegisterScreen extends ConsumerStatefulWidget {
+  const DailySalesRegisterScreen({super.key});
+
+  @override
+  ConsumerState<DailySalesRegisterScreen> createState() =>
+      _DailySalesRegisterScreenState();
+}
+
+class _DailySalesRegisterScreenState
+    extends ConsumerState<DailySalesRegisterScreen> {
+  // String selectedMonth = "All";
+
+  final List<String> months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    var params = jsonEncode({
+      // 'year': "2025",
+      'id': "2",
+      'partUrl': "efuel/sales/getallsalesbydate",
+    });
+
+    final selectedMonth = ref.watch(selectedMonthProvider);
+
+    final sales = ref.watch(getDailySalesRegisterProvider(params));
+
+    return Scaffold(
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: sales.when(
+          data: (data) {
+            debugPrint("fuelCreditDetails data: $data");
+
+            Map<String, List<Map<String, String>>> fullList = {};
+
+            if (data.allDateWithMonth != null) {
+              var monthItem = data.allDateWithMonth!;
+              // if (monthItem.month != null && monthItem.dateList != null) {
+              //   fullList[monthItem.month!] = monthItem.dateList!.map((dateObj) {
+              //     return {"date": dateObj.date ?? ""};
+              //   }).toList();
+              // }
+              if (monthItem.month != null && monthItem.dateList != null) {
+                fullList[monthItem.month!] = monthItem.dateList!.map((dateObj) {
+                  return {
+                    "date": dateObj.date ?? "",
+                    "fullName": dateObj.fullName ?? "", // ✅ Add fullName here
+                  };
+                }).toList();
+              }
+            }
+
+            Map<String, List<Map<String, String>>> filteredData = {};
+            if (selectedMonth == "All") {
+              filteredData = fullList;
+            } else {
+              String formattedMonth = "$selectedMonth 2025";
+              if (fullList.containsKey(formattedMonth)) {
+                filteredData[formattedMonth] = fullList[formattedMonth]!;
+              }
+            }
+
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_18),
+                ),
+              );
+            }
+
+            return ListView.builder(
+              itemCount: filteredData.keys.length,
+              padding:
+                  EdgeInsets.only(top: Constant.SIZE_08, left: 5, right: 5),
+              itemBuilder: (context, monthIndex) {
+                String month = filteredData.keys.elementAt(monthIndex);
+                List<Map<String, String>> salesList = filteredData[month]!;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      decoration:
+                          AppStyles.listCardHeaderContainerDecoration(context),
+                      padding: const EdgeInsets.all(12),
+                      margin: EdgeInsets.symmetric(
+                          vertical: Constant.SIZE_05, horizontal: 8),
+                      child: Text(
+                        month,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_18,
+                        ),
+                      ),
+                    ),
+                    ...salesList.map((sale) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 4.0, horizontal: Constant.SIZE_08),
+                        child: GestureDetector(
+                          onTap: () {
+                            NavUtil.navigateToPushScreen(
+                                context,
+                                ViewDailySalesRegister(
+                                  salesDate: sale['date']!,
+                                ));
+                            ref.invalidate(getNonFuelSaleProvider);
+                          },
+                          child: Container(
+                            decoration:
+                                AppStyles.listCardContainerDecoration(context),
+                            child: ListTile(
+                              title: Text(
+                                _formatDate(sale['date']!),
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_16,
+                                ),
+                              ),
+                              subtitle: Text(
+                                sale['fullName'] ?? "",
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              ),
+                              trailing: SvgPicture.asset(
+                                  ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ],
+                );
+              },
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (error, stackTrace) => Center(
+            child: Text(
+              "Error loading data",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _formatDate(String date) {
+  try {
+    final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
+    return DateFormat("dd-MM-yyyy").format(parsedDate);
+  } catch (e) {
+    return date;
+  }
+}
+
+// Data Model
+class StockEntry {
+  final String date;
+  final List<double> values;
+  StockEntry({required this.date, required this.values});
+}
+
+// Month Section Widget
+class _MonthSection extends StatelessWidget {
+  final String month;
+  final List<StockEntry> entries;
+
+  const _MonthSection({
+    required this.month,
+    required this.entries,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+          child: Text(month,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        ),
+        ...entries.map((entry) => _StockItem(entry: entry)).toList(),
+      ],
+    );
+  }
+}
+
+// Individual List Tile
+class _StockItem extends StatelessWidget {
+  final StockEntry entry;
+
+  const _StockItem({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final valueStyles = [
+      const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
+      const TextStyle(color: Colors.purple, fontWeight: FontWeight.w600),
+      const TextStyle(color: Colors.pink, fontWeight: FontWeight.w600),
+      const TextStyle(color: Colors.blue, fontWeight: FontWeight.w600),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 4)],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                entry.date,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+            ...entry.values.asMap().entries.map((e) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  e.value.toStringAsFixed(2),
+                  style: valueStyles[e.key],
+                ),
+              );
+            }).toList(),
+            const Icon(Icons.chevron_right, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+}

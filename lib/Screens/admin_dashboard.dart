@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -137,46 +138,47 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                     children: [
                       _buildFeatureButtons(context),
                       const SizedBox(height: 16),
-                      _buildfuelStockSection(context, "Fuel Stock Levels", [
-                        // "MS / Tank 1\n19.12 KL",
-                        {
-                            "itemName": "MS",
-      "subType": "Tank 1",
-      "quantity": "19.12 KL",
-                        },
+                      _buildfuelStockSection(
+                        context,
+                        "Fuel Stock Levels",
+                        [
+                          // "MS / Tank 1\n19.12 KL",
                           {
                             "itemName": "MS",
-      "subType": "Tank 2",
-      "quantity": "10 KL",
-                        },
-                         {
+                            "subType": "Tank 1",
+                            "quantity": "19.12 KL",
+                          },
+                          {
+                            "itemName": "MS",
+                            "subType": "Tank 2",
+                            "quantity": "10 KL",
+                          },
+                          {
                             "itemName": "XP 95",
-      "subType": "n5 ",
-      "quantity": "5 KL",
-                        },
-                   
-                      ]
-                      ,
-                        addButton: true,),
+                            "subType": "n5 ",
+                            "quantity": "5 KL",
+                          },
+                        ],
+                        addButton: true,
+                      ),
                       const SizedBox(height: 16),
-                     _buildStockSection(
-  context,
-  "Non-fuel Stock",
-  [
-    {
-      "itemName": "Motul",
-      "subType": "7100 4T Synthetic",
-      "quantity": "57",
-    },
-    {
-      "itemName": "Castrol",
-      "subType": "Power1 4T",
-      "quantity": "32",
-    },
-  ],
-  addButton: true,
-),
-
+                      _buildStockSection(
+                        context,
+                        "Non-fuel Stock",
+                        [
+                          {
+                            "itemName": "Motul",
+                            "subType": "7100 4T Synthetic",
+                            "quantity": "57",
+                          },
+                          {
+                            "itemName": "Castrol",
+                            "subType": "Power1 4T",
+                            "quantity": "32",
+                          },
+                        ],
+                        addButton: true,
+                      ),
                     ],
                   ),
                 ),
@@ -321,6 +323,9 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                     } else if (feature['label']! == "Stock") {
                       NavUtil.navigateToPushScreen(
                           context, const StockLevelsScreen());
+                    } else if (feature['label']! == "Sales") {
+                      NavUtil.navigateToPushScreen(
+                          context, const SalesListTabScreen());
                     } else {
                       NavUtil.navigateToPushScreen(
                           context, const AdminApprovalScreen());
@@ -339,233 +344,237 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
       }).toList(),
     );
   }
-   Widget _buildfuelStockSection(
-  BuildContext context,
-  String title,
-  List<Map<String, String>> items, {
-  bool addButton = false,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_600,
-              Constant.CONTAINER_SIZE_24,
-            ),
-          ),
-          Text(
-            "View All",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.GREEN_PRIMARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+
+  Widget _buildfuelStockSection(
+    BuildContext context,
+    String title,
+    List<Map<String, String>> items, {
+    bool addButton = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ...items.map((item) {
-              return Container(
-                height: 100,
-                width: 150,
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black12, blurRadius: 4)
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                        "${  item['itemName'] ?? ''} / ",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_500,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                         Text(
-                      item['subType'] ?? '',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_12,
-                      ),
-                    ),
-                      ],
-                    ),
-                
-                   
-                      SizedBox(height: Constant.SIZE_06,),
-                    Text(
-                      "${item['quantity'] ?? ''}",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_20,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-            if (addButton)
-              Container(
-                height: 100,
-                width: 150,
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black12, blurRadius: 4)
-                  ],
-                ),
-                child: const Icon(Icons.add, color: Colors.green, size: 30),
+            Text(
+              title,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_24,
               ),
+            ),
+            Text(
+              "View All",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.GREEN_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
           ],
         ),
-      ),
-    ],
-  );
-}
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ...items.map((item) {
+                return Container(
+                  height: 100,
+                  width: 150,
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black12, blurRadius: 4)
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "${item['itemName'] ?? ''} / ",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                          Text(
+                            item['subType'] ?? '',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_12,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: Constant.SIZE_06,
+                      ),
+                      Text(
+                        "${item['quantity'] ?? ''}",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              if (addButton)
+                Container(
+                  height: 100,
+                  width: 150,
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black12, blurRadius: 4)
+                    ],
+                  ),
+                  child: const Icon(Icons.add, color: Colors.green, size: 30),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _buildStockSection(
-  BuildContext context,
-  String title,
-  List<Map<String, String>> items, {
-  bool addButton = false,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_600,
-              Constant.CONTAINER_SIZE_24,
-            ),
-          ),
-          Text(
-            "View All",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.GREEN_PRIMARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    BuildContext context,
+    String title,
+    List<Map<String, String>> items, {
+    bool addButton = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ...items.map((item) {
-              return Container(
-                height: 115,
-                width: 150,
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black12, blurRadius: 4)
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      item['itemName'] ?? '',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                    SizedBox(height: Constant.SIZE_06,),
-                    Text(
-                      item['subType'] ?? '',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14,
-                      ),
-                    ),
-                      SizedBox(height: Constant.SIZE_06,),
-                    Text(
-                      " ${item['quantity'] ?? ''}",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_20,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-            if (addButton)
-              Container(
-                height: 115,
-                width: 150,
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black12, blurRadius: 4)
-                  ],
-                ),
-                child: const Icon(Icons.add, color: Colors.green, size: 30),
+            Text(
+              title,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_24,
               ),
+            ),
+            Text(
+              "View All",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.GREEN_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
           ],
         ),
-      ),
-    ],
-  );
-}
-
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ...items.map((item) {
+                return Container(
+                  height: 115,
+                  width: 150,
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black12, blurRadius: 4)
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        item['itemName'] ?? '',
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                      SizedBox(
+                        height: Constant.SIZE_06,
+                      ),
+                      Text(
+                        item['subType'] ?? '',
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_SECONDARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                      ),
+                      SizedBox(
+                        height: Constant.SIZE_06,
+                      ),
+                      Text(
+                        " ${item['quantity'] ?? ''}",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              if (addButton)
+                Container(
+                  height: 115,
+                  width: 150,
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black12, blurRadius: 4)
+                    ],
+                  ),
+                  child: const Icon(Icons.add, color: Colors.green, size: 30),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   // Widget _buildBottomNavBar() {
   //   return BottomNavigationBar(

@@ -22,6 +22,14 @@ class PurchaseListModel {
     }
     return data;
   }
+
+  PurchaseListModel copyWith(
+      {String? month, List<PurchaseList>? purchaseList}) {
+    return PurchaseListModel(
+      month: month ?? this.month,
+      purchaseList: purchaseList ?? this.purchaseList,
+    );
+  }
 }
 
 class PurchaseList {

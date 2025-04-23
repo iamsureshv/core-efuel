@@ -93,7 +93,7 @@ class _NonFuelCreditRequestScreenState
                 productName: item.productName ?? "",
                 productType: item.productType ?? "",
                 uomQuantity: item.requestedQuantity,
-                price: item.amount ?? 0.0,
+                price: item.price ?? 0.0,
               );
             }).toList() ??
             [];
@@ -521,7 +521,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               ),
             ),
           );
-          // amount: calculateAmount().toStringAsFixed(2)));
         }
       }
     } else {
@@ -535,7 +534,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
           price: double.parse(
             calculateAmount().toStringAsFixed(2),
           ),
-          // price: calculateAmount().toStringAsFixed(2),
         ),
       );
     }
@@ -639,83 +637,19 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               ],
             ),
           ),
-          Positioned(
-            child: widget.onRemove != null
-                ? Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.close, color: Colors.grey),
-                      onPressed: widget.onRemove,
-                    ),
-                  )
-                : Container(),
-          )
+          if (widget.onRemove != null && !widget.isEdit)
+            Positioned(
+                child: Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.grey),
+                onPressed: widget.onRemove,
+              ),
+            ))
         ],
       ),
     );
   }
-
-  // Widget buildDropdownField(BuildContext context,
-  //     {required String label,
-  //     required String selectedValue,
-  //     required String selecedType,
-  //     required Function(String) onSelected}) {
-  //   return Column(
-  //     crossAxisAlignment: CrossAxisAlignment.start,
-  //     children: [
-  //       Text(
-  //         label,
-  //         style: AppStyles.customTextStyle(
-  //           context,
-  //           Constant.BLACK_PRIMARY,
-  //           FontWeight.w400,
-  //           Constant.CONTAINER_SIZE_14,
-  //         ),
-  //       ),
-  //       const SizedBox(height: 5),
-  //       GestureDetector(
-  //         onTap: () {
-  //           showCommonDropdownBottomSheet(
-  //             ref: ref,
-  //             context: context,
-  //             title: label,
-  //             selectedType: selecedType,
-  //             onSelected: onSelected,
-  //           );
-  //         },
-  //         child: Container(
-  //           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-  //           decoration: BoxDecoration(
-  //             borderRadius: BorderRadius.circular(10),
-  //             border: Border.all(
-  //               color: const Color(0xFF666666),
-  //               width: 0.3,
-  //             ),
-  //           ),
-  //           child: Row(
-  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //             children: [
-  //               Expanded(
-  //                 child: Text(
-  //                   selectedValue.isEmpty ? "Please Select" : selectedValue,
-  //                   style: AppStyles.customTextStyle(
-  //                     context,
-  //                     Constant.BLACK_PRIMARY,
-  //                     FontWeight.w500,
-  //                     Constant.CONTAINER_SIZE_14,
-  //                   ),
-  //                   overflow: TextOverflow.ellipsis,
-  //                   maxLines: 1,
-  //                 ),
-  //               ),
-  //               const Icon(Icons.arrow_drop_down, color: Colors.grey),
-  //             ],
-  //           ),
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
 
   Widget buildDropdownField(BuildContext context,
       {required String label,

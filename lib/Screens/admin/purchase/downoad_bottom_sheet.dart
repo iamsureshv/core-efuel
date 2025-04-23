@@ -1,0 +1,251 @@
+import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
+
+// void showDateRangeBottomSheet(BuildContext context) {
+//   showModalBottomSheet(
+//     context: context,
+//     shape: const RoundedRectangleBorder(
+//       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+//     ),
+//     isScrollControlled: true,
+//     builder: (context) => const DateRangeBottomSheet(),
+//   );
+// }
+
+class DateRangeBottomSheet extends ConsumerStatefulWidget {
+  const DateRangeBottomSheet({super.key});
+
+  @override
+  ConsumerState<DateRangeBottomSheet> createState() =>
+      _DateRangeBottomSheetState();
+}
+
+class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
+  final TextEditingController invoiceDateController = TextEditingController();
+  final TextEditingController delivaryDateController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: MediaQuery.of(context).viewInsets,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: Colors.white,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Select date range for report download',
+              style: AppStyles.customTextStyle(
+                  context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+            ),
+            const SizedBox(height: 15),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildDateField("Start Date", invoiceDateController),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildDateField("End Date", delivaryDateController),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween, // Align buttons to right
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      NavUtil.onBackPressed(context);
+                    },
+                    style: AppStyles.outlineButtonStyle(),
+                    child: Text(
+                      'Cancel',
+                      style: AppStyles.customTextStyle(context,
+                          const Color(0xFF268F5D), FontWeight.w500, 16),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 15.0),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      if (invoiceDateController.text.isNotEmpty &&
+                          delivaryDateController.text.isNotEmpty) {
+                        final params = {
+                          "startDate": invoiceDateController.text,
+                          "endDate": delivaryDateController.text,
+                          "url": NetworkUrl.downloadPurchaseUrl,
+                        };
+
+                        try {
+                          await ref.read(
+                              downloadPurchaseListProvider(params).future);
+
+                          Utils.showToasts("Download complete", context,
+                              ToastGravity.CENTER);
+
+                          if (mounted) setState(() {});
+                          ref.invalidate(getDespensingUnitListProvider);
+                        } catch (e) {
+                          Utils.showToasts(
+                              e.toString(), context, ToastGravity.CENTER);
+                        }
+                      } else {
+                        Utils.showToasts("Please select both dates", context,
+                            ToastGravity.CENTER);
+                      }
+                    },
+                    style: AppStyles.alertBoxButtonStyle(),
+                    child: Text(
+                      "Download",
+                      style: AppStyles.customTextStyle(
+                          context, Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateField(
+      String label, TextEditingController selectedController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        TextFormField(
+          readOnly: true,
+          controller: selectedController,
+          onTap: () => _selectDate(label),
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+          decoration: InputDecoration(
+            suffixIcon: IconButton(
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.CALENDAR_SVG,
+                color: const Color(0xFF666666),
+                height: 18.8,
+                width: 15,
+              ),
+              onPressed: () => _selectDate(label),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            hintText: "DD/MM/YYYY",
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              const Color(0xFFC6C6C6),
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            // Default Border
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFF666666),
+                width: 0.3, // Reduce border width here
+              ),
+            ),
+
+            // Focused Border (When clicked)
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFF007A4D),
+                width: 1.5,
+              ),
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFF666666),
+                width: 0.2, // Reduced width
+              ),
+            ),
+
+            // Error Border
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Colors.red, // Error color
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _selectDate(
+    String label,
+  ) async {
+    DateTime now = DateTime.now();
+
+    picker.DatePicker.showDatePicker(
+      context,
+      theme: const picker.DatePickerTheme(
+        containerHeight: 210.0,
+      ),
+      minTime: now.add(const Duration(days: 0)),
+      maxTime: DateTime(2100, 12, 31),
+      showTitleActions: true,
+      onConfirm: (date) {
+        print('Selected Date: $date');
+
+        String formattedDate = DateFormat('dd-MM-yyyy').format(date);
+        if (formattedDate != null) {
+          setState(() {
+            if (label == "Start Date") {
+              invoiceDateController.text = formattedDate;
+            } else {
+              delivaryDateController.text = formattedDate;
+            }
+          });
+        }
+      },
+      currentTime: now,
+      locale: picker.LocaleType.en,
+    );
+  }
+}

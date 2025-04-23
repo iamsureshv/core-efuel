@@ -1,12 +1,12 @@
 import 'package:efuelsoft/Screens/CommonScreens/ForgotPassword.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
+import 'package:efuelsoft/Screens/admin/dispensing_unit/dispensing_unit_home.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/setup/initials_setup.dart';
 import 'package:efuelsoft/provider/LoginProvider/login_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -31,7 +31,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
-  bool _isloading=false;
+  bool _isloading = false;
   bool _isPasswordVisible = false;
 
   @override
@@ -72,9 +72,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Align(
                 alignment: Alignment.center,
                 child: SingleChildScrollView(
-                  // Prevents overflow
-                  // keyboardDismissBehavior:
-                  //     ScrollViewKeyboardDismissBehavior.,
                   child: Container(
                     margin: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -135,8 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             FilteringTextInputFormatter.deny(
                                 StringsUtil.EMOJI_DENY_REGEX)
                           ],
-                          keyboardType: TextInputType
-                              .visiblePassword, 
+                          keyboardType: TextInputType.visiblePassword,
                           decoration: InputDecoration(
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
@@ -308,7 +304,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            onPressed: ()async {
+                            onPressed: () async {
                               // showModalBottomSheet(
                               //   context: context,
                               //   backgroundColor: Constant.WHITE_PRIMARY,
@@ -330,7 +326,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               //   NavUtil.navigateToPushScreen(context,
                               //       CustomerAttendentDashboardScreen());
                               // }
-                              _handleLogin();
+                              if (_phoneNumberController.text == "12345") {
+                                NavUtil.navigateToPushScreen(
+                                    context, const DispensingUnitScreen());
+                              } else if (_phoneNumberController.text ==
+                                  "1234") {
+                                NavUtil.navigateToPushScreen(
+                                    context, DashboardScreen());
+                              } else {
+                                NavUtil.navigateToPushScreen(context,
+                                    CustomerAttendentDashboardScreen());
+                              }
+                              // _handleLogin();
                             },
                             child: Text(
                               "Login",
@@ -353,9 +360,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
       ),
     );
-    
   }
-
 
   Future<void> _handleLogin() async {
     FocusScope.of(context).unfocus();
@@ -372,8 +377,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // for (String role in responseData.roles!) {
         //   Utils.navigateToDashboard(role, context);
         // }
-               NavUtil.navigateToPushScreen(
-                                    context, DashboardScreen());
+        NavUtil.navigateToPushScreen(context, DashboardScreen());
         Utils.showToast(responseData.message!);
       } else {
         Utils.showToast(responseData?.message ?? "Login failed");

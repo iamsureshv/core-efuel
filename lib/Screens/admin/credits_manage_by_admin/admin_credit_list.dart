@@ -3,20 +3,23 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-class AdminCreditListScreen extends StatefulWidget {
+class AdminCreditListScreen extends ConsumerStatefulWidget {
   const AdminCreditListScreen({super.key});
 
   @override
-  State<AdminCreditListScreen> createState() => _AdminCreditListScreenState();
+  ConsumerState<AdminCreditListScreen> createState() =>
+      _AdminCreditListScreenState();
 }
 
 enum CreditTab { customerList, creditHistory }
 
-class _AdminCreditListScreenState extends State<AdminCreditListScreen> {
+class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   CreditTab selectedTab = CreditTab.customerList;
 
   final List<Map<String, String>> stubCustomers = [
@@ -214,6 +217,7 @@ class _AdminCreditListScreenState extends State<AdminCreditListScreen> {
         onPressed: () {},
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),
+      bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
     );
   }
 

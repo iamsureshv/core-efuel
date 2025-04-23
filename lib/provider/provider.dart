@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:efuelsoft/model/advance_and_credit_list_model.dart';
@@ -6,10 +7,14 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
+import 'package:efuelsoft/model/dip_and_stock_model.dart';
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/model/get_yesterday_sales_calculation_model.dart';
+import 'package:efuelsoft/model/meeter_reading_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
@@ -19,9 +24,12 @@ import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
+import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
+import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
 import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
+import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_sale_model.dart';
 import 'package:efuelsoft/model/view_shift_detail_model.dart';
 import 'package:efuelsoft/provider/provider_details.dart';
@@ -121,6 +129,115 @@ final getPurchaseListProvider =
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getFuelPurchaseListProvider =
+    FutureProvider.family<List<ViewNonFuelPurchase>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      Map<String, dynamic> decodedParams = jsonDecode(params);
+      int purchaseId = decodedParams['purchaseId'] ?? 0;
+      String requestType = decodedParams['requestedType'] ?? '';
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/getpurchase?purchaseId=$purchaseId&purchaseReqType=$requestType';
+      // var responseData;
+      //  else {
+      return await loginService.getFuelPurchaseDataServices(url);
+      // Utils.printLog("Responce Body ::::::::::::: $url");
+      // }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load shift list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getNonFuelPurchaseListProvider =
+    FutureProvider.family<List<ViewNonFuelPurchaseModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      Map<String, dynamic> decodedParams = jsonDecode(params);
+      int purchaseId = decodedParams['purchaseId'] ?? 0;
+      String requestType = decodedParams['requestedType'] ?? '';
+      // int purchaseId = params['purchaseId'] ?? 0;
+      // String requestType = params['requestedType'];
+
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/getpurchase?purchaseId=$purchaseId&purchaseReqType=$requestType';
+      // var responseData;
+      //  else {
+      return await loginService.getNonFuelPurchaseDataServices(url);
+      // Utils.printLog("Responce Body ::::::::::::: $url");
+      // }
+      //  responseData;
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load non-fuel purchase list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+// final downloadPurchaseListProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//         (ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   if (networkConnected) {
+//     try {
+//       var loginService = ref.read(loginApiProvider);
+//       String startdate = params['startDate'];
+//       String endDate = params['endDate'];
+//       String partUrl = params['url'];
+
+//       String url =
+//           '${NetworkUrl.BASE_URL}$partUrl?startDate=$startdate&endDate=$endDate';
+
+//       return await loginService.downloadPurchaseDataServices(url);
+//     } catch (e) {
+//       Utils.printLog('Error in Shift List: $e');
+//       throw ('Failed to download provide');
+//     }
+//   } else {
+//     throw (StringsUtil.NO_CONNECTION_TEXT);
+//   }
+// });
+
+final downloadPurchaseListProvider =
+    FutureProvider.family<void, Map<String, dynamic>>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  if (!networkConnected) {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+
+  try {
+    final loginService = ref.read(loginApiProvider);
+
+    String startDate = params['startDate'];
+    String endDate = params['endDate'];
+    String partUrl = params['url'];
+
+    String url =
+        '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate';
+
+    await loginService.downloadPurchaseDataServices(url);
+  } catch (e) {
+    Utils.printLog('Error downloading file: $e');
+    throw ('Download failed: $e');
   }
 });
 
@@ -673,6 +790,138 @@ final getNonFuelSaleListProvider =
   }
 });
 
+final getDailySalesRegisterProvider =
+    FutureProvider.family<DailySalesRegisterListModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  // String year = decodedParams['year'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$id';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getDailySalesRegisterService(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+      // }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getMeterReadingProvider =
+    FutureProvider.family<MeeterReadingModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String fuelType = decodedParams['fuelType'] ?? '';
+  String yesterDayDate = decodedParams['yesterDayDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&fuelType=$fuelType&date=$yesterDayDate';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getMeeterReadingService(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+      // }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getTankAndStockProvider =
+    FutureProvider.family<DipAndStockModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String fuelType = decodedParams['fuelType'] ?? '';
+  String yesterDayDate = decodedParams['yesterDayDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&fuelType=$fuelType&yesterdayDate=$yesterDayDate';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getDipAndStockService(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+      // }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getDailySalesProvider =
+    FutureProvider.family<GetYesterdaySalesCalculationModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String fuelType = decodedParams['fuelType'] ?? '';
+  String yesterDayDate = decodedParams['yesterDayDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&fuelType=$fuelType&saleDate=$yesterDayDate';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getSalesCalculationService(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+      // }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getSalesCalculationProvider =
     FutureProvider.family<SaleCalculationListModel, String>(
         (ref, params) async {
@@ -757,6 +1006,148 @@ final getDensityListProvider =
   }
 });
 
+final viewDailyRegisterProvider =
+    FutureProvider.family<List<ViewDailySalesRegisterModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String saleDate = decodedParams['saleDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?saleDate=$saleDate&petrolPumpId=$petrolPumpId';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getSaleRegisterDetailsService(url);
+      Utils.printLog("Response in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+// final viewDailyRegisterProvider =
+//     FutureProvider.family<List<ViewDailySalesRegisterModel>, String>((ref, params) async {
+//   Utils.printLog('Provider triggered with param: $params');
+
+//   final Map<String, dynamic> hardcodedJson = {
+//     "id": 1,
+//     "image": "https://example.com/image.png",
+//     "date": "10/02/2023",
+//     "managerName": "Ravi",
+//     "MS": [
+//       {
+//         "group": "Dip Details",
+//         "dipLists": [
+//           {
+//             "title": "Tank 1",
+//             "dipData": {"Dip": "108.9", "Water Dip": "0"}
+//           },
+//           {
+//             "title": "Tank 2",
+//             "dipData": {"Dip": "149.7", "Water Dip": "0"}
+//           }
+//         ]
+//       },
+//       {
+//         "group": "Stock Details",
+//         "stockList": [
+//           {
+//             "title": "Tank 1",
+//             "stockData": {
+//               "Opening Stock": "27,829",
+//               "Receipt": "0",
+//               "Total Stock": "27,829"
+//             }
+//           },
+//           {
+//             "title": "Tank 2",
+//             "stockData": {
+//               "Opening Stock": "27,829",
+//               "Receipt": "0",
+//               "Total Stock": "27,829"
+//             }
+//           }
+//         ]
+//       },
+//       {
+//         "group": "Meter Reading",
+//         "meterList": [
+//           {
+//             "title": "Dispensing Unit 1",
+//             "meterData": {
+//               "Dispensing Unit SNo": "3434534",
+//               "Nozzle 1": "1247140",
+//               "Nozzle 2": "1402386"
+//             }
+//           },
+//           {
+//             "title": "Dispensing Unit 2",
+//             "meterData": {
+//               "Dispensing Unit SNo": "3453455",
+//               "Nozzle 3": "365445",
+//               "Nozzle 4": "950614"
+//             }
+//           }
+//         ]
+//       },
+//       {
+//         "group": "Sales Calculations",
+//         "salesList": [
+//           {
+//             "title": "",
+//             "salesData": {
+//               "Testing Quantity": "10",
+//               "Sales": "3057",
+//               "Cumulative Sales": "3057"
+//             }
+//           }
+//         ]
+//       }
+//     ]
+//   };
+
+//   final model = DailySalesRegisterModel.fromJson(hardcodedJson);
+//   Utils.printLog('Loaded DailySalesRegisterModel: ${model.toString()}');
+//   return model;
+// });
+
+// final viewDailyRegisterProvider =
+//     FutureProvider.family<DailySalesRegisterModel, String>((ref, params) async {
+//   Utils.printLog('Provider triggered with param: $params');
+
+//   Utils.printLog('Logging DailySalesRegisterModel: ');
+
+//   final result = await Utils.loadJsonDataobject<DailySalesRegisterModel>(
+//     'view_daily_sales_register_list.json',
+//     'daily_sales_register',
+//     (json) => DailySalesRegisterModel.fromJson(json),
+//   );
+
+//   Utils.printLog('Loaded DailySalesRegisterModel: ${result.toString()}');
+//   return result;
+// });
+
+// final viewDailyRegisterProvider =
+//     FutureProvider.family<DailySalesRegisterModel, String>((ref, params) async {
+//   return Utils.loadJsonDataobject<DailySalesRegisterModel>(
+//       'view_daily_sales_register_list.json',
+//       'daily_sales_register',
+//       (json) => DailySalesRegisterModel.fromJson(json));
+// });
+
 final getNonFuelSaleProvider =
     FutureProvider.family<List<ViewNonFuleSaleModel>, String>(
         (ref, params) async {
@@ -829,7 +1220,6 @@ final getNonFuelCreditDetailsProvider =
   String requestType = decodedParams['creditReqType'] ?? '';
   String creditId = decodedParams['creditId'] ?? '';
   String date = decodedParams['createdDate'] ?? '';
-  // String name =
   String name = decodedParams['name'] ?? '';
 
   List<int> creditIds =
@@ -919,7 +1309,7 @@ final getFuelStockLevelsProvider =
       var loginService = ref.read(loginApiProvider);
 
       String url =
-          '${NetworkUrl.BASE_URL}efuel/stock/getAllStock?petrolPumpId=2';
+          '${NetworkUrl.BASE_URL}efuel/stock/getallstock?petrolPumpId=2';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.getStockLevelServices(url);
       Utils.printLog("Responce in Provider:::::: $responseData");
@@ -942,7 +1332,7 @@ final getNonFuelStockLevelsProvider =
       var loginService = ref.read(loginApiProvider);
 
       String url =
-          '${NetworkUrl.BASE_URL}efuel/stock/getAllNonFuelStock?petrolPumpId=2';
+          '${NetworkUrl.BASE_URL}efuel/stock/getallnonfuelstock?petrolPumpId=2';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.getNonFuelStockLevelServices(url);
       Utils.printLog("Responce in Provider:::::: $responseData");
@@ -1389,10 +1779,31 @@ final deleteApiProvider =
       int id = params['id'] as int;
       String fuelType = params['fuelType'] as String;
       String url =
-          // http://localhost:9091/efuel/stock/removeStock?id=3&stockType=Non-fuel
-          '${NetworkUrl.BASE_URL}efuel/stock/removeStock?id=$id&stockType=$fuelType';
+          '${NetworkUrl.BASE_URL}efuel/stock/removestock?id=$id&stockType=$fuelType';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.deleteIdByIdServices(url, params);
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final deleteDespensingUnitProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      int id = params['selectedId'] as int;
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/user/deletedispensingunit?dispensingUnitId=$id';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.deleteIdByIdServices(url, '');
       return responseData;
     } catch (e) {
       Utils.printLog('Error in registrationUserProvider: $e');
@@ -1582,6 +1993,123 @@ final updatePendingFuelCreditProvider =
   }
 });
 
+final addDsrProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+  try {
+    var loginService = ref.read(loginApiProvider);
+
+    // ✅ Correct key name for customerId
+    int petrolPumpID = params['petrolPumpID'] ?? 0;
+    String partUrl = params['url'] as String? ?? "";
+    String fuelDataKey = params['fuelDataKey'] as String? ?? "";
+
+    // ✅ Fix: Ensure jsonData is correctly typed as a List
+    // Map<String, dynamic> invoiceData =
+    //     params['jsonInvoiceData'] as Map<String, dynamic>;
+    List<Map<String, dynamic>> invoiceData = (params['jsonInvoiceData'] as List)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
+    int userId = params['userId'] ?? 0;
+    // String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
+
+    // List<Map<String, dynamic>> fuelTypes =
+    //     (params['jsonFuelTypesData'] as List<dynamic>)
+    //         .map((e) => e as Map<String, dynamic>)
+    //         .toList();
+
+    String imageKey1 = "dailySalesReportImage";
+
+    File? invoicePdf = params['invoicePdf'] as File? ?? File("");
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$userId';
+    Utils.printLog("URL ::::::::::::: $url");
+
+    var responseData = await loginService.postMultiplePurchaseFormDataServices(
+      url,
+      fuelDataKey,
+      json.encode(invoiceData),
+      petrolPumpID,
+      imageKey1,
+      invoicePdf,
+      "",
+      "",
+    );
+
+    Utils.printLog("Response in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in updatePendingCreditProvider: $e');
+    throw ('Failed to update credit');
+  }
+});
+
+final updateDsrProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+  try {
+    var loginService = ref.read(loginApiProvider);
+
+    // ✅ Correct key name for customerId
+    int petrolPumpID = params['petrolPumpID'] ?? 0;
+    String partUrl = params['url'] as String? ?? "";
+    String fuelDataKey = params['fuelDataKey'] as String? ?? "";
+
+    // ✅ Fix: Ensure jsonData is correctly typed as a List
+    // Map<String, dynamic> invoiceData =
+    //     params['jsonInvoiceData'] as Map<String, dynamic>;
+    List<Map<String, dynamic>> invoiceData = (params['jsonInvoiceData'] as List)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
+    int userId = params['userId'] ?? 0;
+    // String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
+
+    // List<Map<String, dynamic>> fuelTypes =
+    //     (params['jsonFuelTypesData'] as List<dynamic>)
+    //         .map((e) => e as Map<String, dynamic>)
+    //         .toList();
+
+    String imageKey1 = "dailySalesReportImage";
+
+    File? invoicePdf = params['invoicePdf'] as File? ?? File("");
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$userId';
+    Utils.printLog("URL ::::::::::::: $url");
+
+    var responseData = await loginService.putMultiplePurchaseFormDataServices(
+      url,
+      fuelDataKey,
+      json.encode(invoiceData),
+      petrolPumpID,
+      imageKey1,
+      invoicePdf,
+      "",
+      "",
+      // url,
+
+      // fuelDataKey,
+      // json.encode(invoiceData),
+      // petrolPumpID,
+      // imageKey1,
+      // invoicePdf,
+      // "",
+      // "",
+    );
+
+    Utils.printLog("Response in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in updatePendingCreditProvider: $e');
+    throw ('Failed to update credit');
+  }
+});
+
 final purchaseFuelProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -1597,14 +2125,19 @@ final purchaseFuelProvider =
     String fuelDataKey = params['fuelDataKey'] as String? ?? "";
 
     // ✅ Fix: Ensure jsonData is correctly typed as a List
-    List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-        .map((e) => e as Map<String, dynamic>)
-        .toList();
+    Map<String, dynamic> invoiceData =
+        params['jsonInvoiceData'] as Map<String, dynamic>;
+
     String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
 
-    // String remarks = params['remarks'] as String? ?? "";
+    List<Map<String, dynamic>> fuelTypes =
+        (params['jsonFuelTypesData'] as List<dynamic>)
+            .map((e) => e as Map<String, dynamic>)
+            .toList();
 
-    File? invoicePdf = File("");
+    String imageKey1 = "invoicePdf";
+
+    File? invoicePdf = params['invoicePdf'] as File? ?? File("");
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
     Utils.printLog("URL ::::::::::::: $url");
@@ -1612,20 +2145,63 @@ final purchaseFuelProvider =
     var responseData = await loginService.postMultiplePurchaseFormDataServices(
       url,
       fuelDataKey,
-      // fuelDate,
-      json.encode(body),
+      json.encode(invoiceData),
       petrolPumpID,
+      imageKey1,
       invoicePdf,
       fuelTypeKey,
-      json.encode(body),
-      // fuelTypeData,
-      // url,
-      // jsonKeyName,
-      // json.encode(body),
-      // customerId,
-      // driverImage,
-      // receiptImage,
-      // remarks,
+      json.encode(fuelTypes),
+    );
+
+    Utils.printLog("Response in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in updatePendingCreditProvider: $e');
+    throw ('Failed to update credit');
+  }
+});
+
+final updatePurchaseFuelProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+  try {
+    var loginService = ref.read(loginApiProvider);
+
+    // ✅ Correct key name for customerId
+    int petrolPumpID = params['petrolPumpID'] ?? 0;
+    String partUrl = params['url'] as String? ?? "";
+    String fuelDataKey = params['fuelDataKey'] as String? ?? "";
+
+    // ✅ Fix: Ensure jsonData is correctly typed as a List
+    Map<String, dynamic> invoiceData =
+        params['jsonInvoiceData'] as Map<String, dynamic>;
+
+    String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
+
+    List<Map<String, dynamic>> fuelTypes =
+        (params['jsonFuelTypesData'] as List<dynamic>)
+            .map((e) => e as Map<String, dynamic>)
+            .toList();
+
+    File? invoicePdf = params['invoicePdf'] as File? ?? File("");
+
+    String imageKey1 = "invoicePdf";
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+    Utils.printLog("URL ::::::::::::: $url");
+
+    var responseData = await loginService.putMultiplePurchaseFormDataServices(
+      url,
+      fuelDataKey,
+      json.encode(invoiceData),
+      petrolPumpID,
+      imageKey1,
+      invoicePdf,
+      fuelTypeKey,
+      json.encode(fuelTypes),
     );
 
     Utils.printLog("Response in Provider $responseData");
@@ -1717,6 +2293,35 @@ final addDespensingUnitProvider =
   // }
 });
 
+final updateDespensingUnitProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  // final networkConnected = ref.watch(networkProvider);
+  // if (networkConnected) {
+  try {
+    var loginService = ref.read(loginApiProvider);
+    String partUrl = params['url'];
+    String jsonKeyName = params['jsonKeyName'];
+    String fileKeyName = params['filekeyname'];
+    var body = params['jsonData'] as Map<String, dynamic>;
+    File capturedImage = params['selectedImage'];
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+    Utils.printLog("url ::::::::::::: $url");
+    var responseData = await loginService.putMultipartFormDataServices(
+        url, jsonKeyName, json.encode(body), fileKeyName, capturedImage, "");
+
+    Utils.printLog("Responce in Provider $responseData");
+    return responseData;
+  } catch (e) {
+    Utils.printLog('Error in registrationUserProvider: $e');
+    throw ('Failed to register user');
+  }
+  // } else {
+  //   throw (StringsUtil.NO_CONNECTION_TEXT);
+  // }
+});
+
 final networkProvider = StateNotifierProvider<NetworkNotifier, bool>((ref) {
   return NetworkNotifier();
 });
@@ -1780,6 +2385,9 @@ final selectedShiftStartDateProvider =
     StateProvider.autoDispose<String>((ref) => '');
 final selectedShiftEndDateProvider =
     StateProvider.autoDispose<String>((ref) => '');
-    final locationDataProvider = StateProvider<List<Placemark>?>((ref) => null);
+final locationDataProvider = StateProvider<List<Placemark>?>((ref) => null);
 // final longitudeProvider = StateProvider<double?>((ref) => null);
+
+final selectedMonthProvider = StateProvider<String>((ref) => 'All');
+
 // final latitudeProvider = StateProvider<double?>((ref) => null);

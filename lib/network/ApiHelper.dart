@@ -314,6 +314,52 @@ class ApiHelper {
     return response;
   }
 
+  Future asyncPutFileUploadHelper(
+    String url,
+    String keyName,
+    String requestData,
+    String fileKeyName,
+    File? file,
+  ) async {
+    var response;
+    // final token = Utils.token;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("PUT", Uri.parse(url));
+
+      // Add text fields
+      Utils.printLog("Data : ${requestData}");
+      Utils.printLog("Key Name : ${keyName}");
+      Utils.printLog("File Key Name : ${fileKeyName}");
+
+      request.fields[keyName] = requestData;
+
+      // Add token to request headers
+      // request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = 'application/json';
+      if (file != null) {
+        // Create multipart using filepath, string or bytes
+        var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
+        // Add multipart to request
+        request.files.add(pic);
+      } else {
+        request.fields[fileKeyName] = '';
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
   Future asyncPostMultipleFileUploadHelper(
       String url,
       String keyName,
@@ -431,6 +477,7 @@ class ApiHelper {
     String fuelDataKey,
     String fuelDate,
     int petrolPumpID,
+    String imageKey1,
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
@@ -441,25 +488,90 @@ class ApiHelper {
       Utils.printLog('URL : $url ');
       var request = http.MultipartRequest("POST", Uri.parse(url));
       // Add text fields
-      Utils.printLog("Fuel Data : ${fuelDate}");
+      Utils.printLog("Fuel Invoice Data : ${fuelDate}");
       Utils.printLog("Fuel Key Name : ${fuelDataKey}");
       Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+      Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
+      Utils.printLog("Fuel Type Data : ${fuelTypeData}");
+      Utils.printLog("Invoice Pdf : ${invoicePdf}");
 
-      request.fields[fuelDataKey] = fuelDate;
-      request.fields["petrolPumpId"] = petrolPumpID.toString();
+      if (fuelDate.isNotEmpty) {
+        request.fields[fuelDataKey] = fuelDate;
+      }
 
-      request.fields[fuelDataKey] = fuelDate;
-      request.fields[fuelTypeKey] = fuelTypeData;
+      if (petrolPumpID != null) {
+        request.fields["petrolPumpId"] = petrolPumpID.toString();
+      }
+      if (fuelTypeData.isNotEmpty) {
+        request.fields[fuelTypeKey] = fuelTypeData;
+      }
+      request.headers['Content-Type'] = 'application/form-data';
+      request.headers['Accept'] = '*/*';
+
+      if (invoicePdf != null) {
+        var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
+        request.files.add(pic);
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPutPurchaseMultipleUploadHelper(
+    String url,
+    String fuelDataKey,
+    String fuelDate,
+    int petrolPumpID,
+    String imageKey1,
+    File? invoicePdf,
+    String fuelTypeKey,
+    String fuelTypeData,
+  ) async {
+    var response;
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("PUT", Uri.parse(url));
+      // Add text fields
+      Utils.printLog("Fuel Invoice Data : ${fuelDate}");
+      Utils.printLog("Fuel Key Name : ${fuelDataKey}");
+      Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+      Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
+      Utils.printLog("Fuel Type Data : ${fuelTypeData}");
+      Utils.printLog("Invoice Pdf : ${invoicePdf}");
+
+      // request.fields[fuelDataKey] = fuelDate;
+      // request.fields["petrolPumpId"] = petrolPumpID.toString();
+
+      // request.fields[fuelDataKey] = fuelDate;
+      // request.fields[fuelTypeKey] = fuelTypeData;
+      if (fuelDate.isNotEmpty) {
+        request.fields[fuelDataKey] = fuelDate;
+      }
+
+      if (petrolPumpID != null) {
+        request.fields["petrolPumpId"] = petrolPumpID.toString();
+      }
+      if (fuelTypeData.isNotEmpty) {
+        request.fields[fuelTypeKey] = fuelTypeData;
+      }
 
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null) {
-        var pic =
-            await http.MultipartFile.fromPath("invoicePdf", invoicePdf.path);
+        var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
         request.files.add(pic);
       } else {
-        request.fields['invoicePdf'] = '';
+        request.fields[imageKey1] = '';
       }
 
       response = await request.send();

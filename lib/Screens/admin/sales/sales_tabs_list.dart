@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
+import 'package:efuelsoft/Screens/admin/sales/daily_sales_register_list.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
@@ -31,8 +33,6 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
   StockTab selectedTab = StockTab.currentStock;
   bool _isLoading = false;
 
-  String selectedMonth = "All";
-
   final List<String> months = [
     "January",
     "February",
@@ -49,6 +49,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
   ];
   @override
   Widget build(BuildContext context) {
+    final selectedMonth = ref.watch(selectedMonthProvider);
+
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
@@ -139,6 +141,9 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                         itemCount: months.length + 1,
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
+                          final selectedMonth =
+                              ref.watch(selectedMonthProvider);
+
                           bool isAllSelected =
                               index == 0 && selectedMonth == "All";
                           bool isSelected =
@@ -146,10 +151,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
 
                           return GestureDetector(
                             onTap: () {
-                              setState(() {
-                                selectedMonth =
-                                    index == 0 ? "All" : months[index - 1];
-                              });
+                              ref.read(selectedMonthProvider.notifier).state =
+                                  index == 0 ? "All" : months[index - 1];
                             },
                             child: Container(
                               height: Constant.CONTAINER_SIZE_40,
@@ -191,7 +194,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
               Expanded(
                 child: selectedTab == StockTab.currentStock
                     ? _buildCurrentStockTab(ref)
-                    : const StockVariationScreen(),
+                    : const DailySalesRegisterScreen(),
               ),
             ],
           ),
@@ -204,26 +207,11 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            backgroundColor: Colors.transparent,
-            isScrollControlled: true,
-            useSafeArea: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-            ),
-            builder: (BuildContext context) {
-              return Padding(
-                padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).viewInsets.bottom),
-                child: const AddStockLevelBottomSheet(
-                  selectedLeaveType: '',
-                  isEdit: false,
-                ),
-              );
-            },
-          );
+          NavUtil.navigateToPushScreen(
+              context,
+              const CreateDailySalesRegister(
+                isEdit: false,
+              ));
         },
         child: const Icon(Icons.add, size: 30),
       ),
@@ -240,6 +228,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
     });
 
     final sales = ref.watch(getSalesCalculationProvider(params));
+    final selectedMonth = ref.watch(selectedMonthProvider);
 
     return sales.when(
       data: (data) {

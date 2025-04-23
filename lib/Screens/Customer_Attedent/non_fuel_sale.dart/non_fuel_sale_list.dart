@@ -43,7 +43,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
     var params = jsonEncode({
       'year': "2025",
       'id': "33",
-      'partUrl': "efuel/nonFuelSale/dates",
+      'partUrl': "efuel/nonfuelsale/dates",
     });
 
     final nonFuelSaleDetails = ref.watch(getNonFuelSaleListProvider(params));

@@ -8,11 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
+// class SearchBarWidget extends ConsumerWidget {
+//   SearchBarWidget({super.key, required this.placeholder});
 class SearchBarWidget extends ConsumerWidget {
-  SearchBarWidget({super.key, required this.placeholder});
+  final String placeholder;
+  final TextEditingController controller;
 
-  String placeholder;
-  final TextEditingController _searchWord = TextEditingController();
+  SearchBarWidget({
+    super.key,
+    required this.placeholder,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,8 +26,8 @@ class SearchBarWidget extends ConsumerWidget {
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
-      keyboardType: TextInputType.visiblePassword,
-      controller: _searchWord,
+      // keyboardType: TextInputType.visiblePassword,
+      controller: controller,
       onChanged: (value) {
         ref.watch(searchQueryProvider.notifier).state = value;
       },
@@ -33,14 +39,14 @@ class SearchBarWidget extends ConsumerWidget {
           ),
           onPressed: () {},
         ),
-        suffixIcon: (_searchWord.text.isNotEmpty)
+        suffixIcon: (controller.text.isNotEmpty)
             ? IconButton(
                 icon: SvgPicture.asset(
                   ImageAndSvgUtils.CLOSE_SVG,
                   color: const Color(0xFF666666),
                 ),
                 onPressed: () {
-                  _searchWord.clear();
+                  controller.clear();
                   ref.invalidate(searchQueryProvider);
                 },
               )

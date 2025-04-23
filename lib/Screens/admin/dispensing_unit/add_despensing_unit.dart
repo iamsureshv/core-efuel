@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -16,6 +17,7 @@ import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +41,7 @@ class DispensingUnitFormScreen extends ConsumerStatefulWidget {
 class _DispensingUnitFormScreenState
     extends ConsumerState<DispensingUnitFormScreen> {
   final TextEditingController serialNumberController = TextEditingController();
-  final List<NozzleInput> nozzleInputs = [NozzleInput()];
+  final List<NozzleInput> nozzleInputs = [NozzleInput(), NozzleInput()];
 
   String? fuelType;
   void addNozzleInput() {
@@ -56,10 +58,32 @@ class _DispensingUnitFormScreenState
 
   bool _isLoading = false;
 
+  int? unitId = 0;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+
+    if (widget.isEdit && widget.despensingUnit != null) {
+      serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
+      unitId = widget.despensingUnit!.id;
+
+      final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
+
+      nozzleInputs.clear();
+      for (var nozzle in nozzleList) {
+        nozzleInputs.add(
+          NozzleInput(
+            nozzleNumberController: TextEditingController(
+              text: nozzle.nozzleNumber?.toString() ?? '',
+            ),
+            fuelType: nozzle.fuelType,
+            nozzleId: nozzle.nozzleId,
+          ),
+        );
+      }
+    }
+
     Future.microtask(() {
       ref.read(dropdownProvider.notifier).fetchDropdownData();
     });
@@ -69,280 +93,413 @@ class _DispensingUnitFormScreenState
   @override
   Widget build(BuildContext context) {
     final selectedImage = ref.watch(selectedImageProvider);
-    final nozzleInputsState = ref.watch(dispensingUnitFormProvider);
+    final formState = ref.watch(dispensingUnitFormProvider);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
+          onPressed: () {
+            ref.invalidate(selectedImageProvider);
+            NavUtil.onBackPressed(context);
+          },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Dispensing Unit",
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
-          IconButton(
-            onPressed: addNozzleInput,
-            icon: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: SvgPicture.asset(ImageAndSvgUtils.ADD_PLUS),
-            ),
-          ),
+          widget.isEdit
+              ? IconButton(
+                  onPressed: () {
+                    Utils.showCustomDialogueBox(
+                        context: context,
+                        title: "Confirm Deletion?",
+                        message:
+                            "Are you sure you want to delete this? This action cannot be undone.",
+                        onConfirm: () async {
+                          Utils.printLog("Delete button clicked");
+
+                          if (mounted) {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                          }
+                          final params = {
+                            'selectedId': unitId,
+                          };
+                          Utils.printLog("Json Params $params");
+
+                          final responseData = await ref.read(
+                              deleteDespensingUnitProvider(params).future);
+
+                          if (responseData != null) {
+                            String? message =
+                                responseData.message?.isNotEmpty == true
+                                    ? responseData.message
+                                    : responseData.error;
+
+                            Utils.printLog("Final Message: $message");
+
+                            if (message != null && message.isNotEmpty) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                Utils.showToasts(
+                                    message, context, ToastGravity.CENTER);
+                                ref.invalidate(getDespensingUnitListProvider);
+                              });
+                            }
+
+                            if (mounted) {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                            }
+                            // ignore: use_build_context_synchronously
+                            NavUtil.onBackPressed(context);
+                          } else {
+                            setState(() {
+                              _isLoading = false;
+                            });
+                          }
+                        });
+                  },
+                  icon: Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: SvgPicture.asset(
+                      ImageAndSvgUtils.TRASH_BIN_SVG,
+                      color: Constant.RED_PRIMARY,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+                )
+              : IconButton(
+                  onPressed: addNozzleInput,
+                  icon: Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: SvgPicture.asset(
+                      ImageAndSvgUtils.ADD_PLUS,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+                ),
         ],
       ),
       body: SafeArea(
-        child: 
-        Container(
+        child: Container(
           color: Constant.WHITE_SECONDARY,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: ListView(
-              padding: const EdgeInsets.all(10),
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: AppStyles.listCardContainerDecoration(context),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Dispensing Unit Image",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w600,
-                            Constant.CONTAINER_SIZE_20),
-                      ),
-                      const SizedBox(height: 16),
-                      DottedBoxCaptureButton(),
-                      const SizedBox(height: 10),
-                      if (selectedImage != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: ListView(
+                  padding: const EdgeInsets.all(10),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration:
+                          AppStyles.listCardContainerDecoration(context),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Dispensing Unit Image",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                FontWeight.w600,
+                                Constant.CONTAINER_SIZE_20),
                           ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              Expanded(
-                                child: Text(
-                                  selectedImage.path
-                                      .split('/')
-                                      .last, // Only the file name
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
+                          const SizedBox(height: 16),
+                          const DottedBoxCaptureButton(),
+                          const SizedBox(height: 10),
+                          if (selectedImage != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Constant.WHITE_SECONDARY,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              // PopupMenuButton
-                              PopupMenuButton<String>(
-                                onSelected: (value) {
-                                  if (value == 'remove') {
-                                    ref.invalidate(selectedImageProvider);
-                                  }
-                                },
-                                itemBuilder: (context) => [
-                                  const PopupMenuItem<String>(
-                                    value: 'remove',
-                                    child: Text('Remove'),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.image,
+                                      color: Colors.black54),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      selectedImage.path.split('/').last,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_400,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    surfaceTintColor: Constant.WHITE_PRIMARY,
+                                    offset: const Offset(-27, 25),
+                                    onSelected: (value) {
+                                      if (value == 'remove') {
+                                        ref.invalidate(selectedImageProvider);
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      PopupMenuItem<String>(
+                                        value: 'remove',
+                                        child: Text(
+                                          'Remove',
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            Constant.FONT_WEIGHT_400,
+                                            Constant.CONTAINER_SIZE_14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    icon: const Icon(Icons.more_vert),
                                   ),
                                 ],
-                                icon: const Icon(Icons.more_vert),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Dispensing Unit SNo*",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w400,
+                          Constant.CONTAINER_SIZE_14),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: serialNumberController,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.deny(
+                            StringsUtil.EMOJI_DENY_REGEX)
+                      ],
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                      keyboardType: TextInputType.visiblePassword,
+                      onChanged: (value) {
+                        ref
+                            .read(dispensingUnitFormProvider.notifier)
+                            .updateSerialNumber(value);
+                      },
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10, horizontal: 10),
+                        hintText: "Enter Number",
+                        hintStyle: AppStyles.customTextStyle(
+                          context,
+                          const Color(0xFFC6C6C6),
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                        errorText: formState.serialNumberError,
+                        errorStyle: const TextStyle(
+                          color: Colors.transparent,
+                          fontSize: 0,
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        // Default Border
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF666666),
+                            width: 0.3, // Reduce border width here
+                          ),
+                        ),
+
+                        // Focused Border (When clicked)
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color:
+                                Color(0xFF007A4D), // Green Border when focused
+                            width: 1.5,
+                          ),
+                        ),
+
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF666666),
+                            width: 0.2, // Reduced width
+                          ),
+                        ),
+
+                        // Error Border
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: Colors.red, // Error color
+                            width: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    for (int i = 0; i < nozzleInputs.length; i++) ...[
+                      Stack(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Nozzle number*",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w400,
+                                          Constant.CONTAINER_SIZE_14),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    TextField(
+                                      controller: nozzleInputs[i]
+                                          .nozzleNumberController,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.deny(
+                                            StringsUtil.EMOJI_DENY_REGEX),
+                                        FilteringTextInputFormatter.digitsOnly
+                                      ],
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        FontWeight.w400,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                      onChanged: (value) {
+                                        ref
+                                            .read(dispensingUnitFormProvider
+                                                .notifier)
+                                            .updateNozzleNumberAt(i, value);
+                                      },
+                                      keyboardType: TextInputType.number,
+                                      decoration: InputDecoration(
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                vertical: 10, horizontal: 10),
+                                        hintText: "Enter Number",
+                                        hintStyle: AppStyles.customTextStyle(
+                                          context,
+                                          const Color(0xFFC6C6C6),
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                        errorText: formState
+                                                    .nozzleNumberErrors.length >
+                                                i
+                                            ? formState.nozzleNumberErrors[i]
+                                            : null,
+                                        errorStyle: const TextStyle(
+                                          color: Colors.transparent,
+                                          fontSize: 0,
+                                        ),
+                                        filled: true,
+                                        fillColor: Colors.white,
+                                        // Default Border
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          borderSide: const BorderSide(
+                                            color: Color(0xFF666666),
+                                            width: 0.3,
+                                          ),
+                                        ),
+
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          borderSide: const BorderSide(
+                                            color: Color(
+                                                0xFF007A4D), // Green Border when focused
+                                            width: 1.5,
+                                          ),
+                                        ),
+
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          borderSide: const BorderSide(
+                                            color: Color(0xFF666666),
+                                            width: 0.2, // Reduced width
+                                          ),
+                                        ),
+
+                                        // Error Border
+                                        errorBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          borderSide: const BorderSide(
+                                            color: Colors.red, // Error color
+                                            width: 0.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: buildDropdownField(
+                                  context,
+                                  label: "Fuel Type*",
+                                  selectedValue: nozzleInputs[i].fuelType ?? "",
+                                  selecedType: "fuel_type",
+                                  errorText: formState.fuelTypeErrors.length > i
+                                      ? formState.fuelTypeErrors[i]
+                                      : null,
+                                  onSelected: (value) {
+                                    setState(() {
+                                      nozzleInputs[i].fuelType = value;
+                                    });
+                                    ref
+                                        .read(
+                                            dispensingUnitFormProvider.notifier)
+                                        .updateFuelTypeAt(i, value);
+                                  },
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      const SizedBox(height: 14),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  "Dispensing Unit SNo*",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: serialNumberController,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-                  keyboardType: TextInputType.visiblePassword,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 10),
-                    hintText: "Enter Number",
-                    hintStyle: AppStyles.customTextStyle(
-                      context,
-                      const Color(0xFFC6C6C6),
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                    // Default Border
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF666666),
-                        width: 0.3, // Reduce border width here
-                      ),
-                    ),
-
-                    // Focused Border (When clicked)
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF007A4D), // Green Border when focused
-                        width: 1.5,
-                      ),
-                    ),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF666666),
-                        width: 0.2, // Reduced width
-                      ),
-                    ),
-
-                    // Error Border
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Colors.red, // Error color
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                for (int i = 0; i < nozzleInputs.length; i++) ...[
-                  Stack(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Nozzle number*",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w400,
-                                      Constant.CONTAINER_SIZE_14),
-                                ),
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller:
-                                      nozzleInputs[i].nozzleNumberController,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.deny(
-                                        StringsUtil.EMOJI_DENY_REGEX)
-                                  ],
-                                  keyboardType: TextInputType.visiblePassword,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    hintText: "Enter Number",
-                                    hintStyle: AppStyles.customTextStyle(
-                                      context,
-                                      const Color(0xFFC6C6C6),
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    // Default Border
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.3, // Reduce border width here
-                                      ),
-                                    ),
-
-                                    // Focused Border (When clicked)
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(
-                                            0xFF007A4D), // Green Border when focused
-                                        width: 1.5,
-                                      ),
-                                    ),
-
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.2, // Reduced width
-                                      ),
-                                    ),
-
-                                    // Error Border
-                                    errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Colors.red, // Error color
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          if (nozzleInputs.length > 2 && i != 0 && i != 1)
+                            Positioned(
+                              top: -17,
+                              right: -10,
+                              child: IconButton(
+                                onPressed: () => removeNozzleInput(i),
+                                icon: const Icon(Icons.close,
+                                    color: Constant.BLACK_PRIMARY),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: buildDropdownField(
-                              context,
-                              label: "Fuel Type*",
-                              selectedValue: nozzleInputs[i].fuelType ?? "",
-                              selecedType: "fuel_type",
-                              onSelected: (val) {
-                                setState(() {
-                                  nozzleInputs[i].fuelType = val;
-                                });
-                              },
-                            ),
-                          ),
                         ],
                       ),
-                      if (nozzleInputs.length > 1 && i != 0)
-                        Positioned(
-                          top: -17,
-                          right: -10,
-                          child: IconButton(
-                            onPressed: () => removeNozzleInput(i),
-                            icon: const Icon(Icons.close,
-                                color: Constant.BLACK_PRIMARY),
-                          ),
-                        ),
+                      const SizedBox(height: 24),
                     ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                const SizedBox(height: 32),
-              ],
-            ),
+                    const SizedBox(height: 32),
+                  ],
+                ),
+              ),
+              if (_isLoading) Center(child: ColorLoader3()),
+            ],
           ),
         ),
       ),
@@ -357,12 +514,25 @@ class _DispensingUnitFormScreenState
             onPressed: () async {
               final formNotifier =
                   ref.read(dispensingUnitFormProvider.notifier);
-              final isFormValid = formNotifier.validateForm();
+
+              final nozzleControllers = nozzleInputs
+                  .map((input) => input.nozzleNumberController)
+                  .toList();
+              final fuelTypes =
+                  nozzleInputs.map((input) => input.fuelType).toList();
+
+              final isFormValid = formNotifier.validateForm(
+                serialNumber: serialNumberController.text,
+                nozzleControllers: nozzleControllers,
+                fuelTypes: fuelTypes,
+              );
 
               if (!isFormValid) {
-                Utils.showToast("Please fill all nozzle fields properly");
+                Utils.showToasts("Please fill all fields properly", context,
+                    ToastGravity.CENTER);
                 return;
               }
+
               if (selectedImage != null) {
                 final selectedImage = ref.watch(selectedImageProvider);
 
@@ -375,16 +545,25 @@ class _DispensingUnitFormScreenState
                 try {
                   final params = {
                     'jsonKeyName': "dispensingUnitInputData",
-                    'jsonData': getDespensingUnitJsonData(),
-                    'filekeyname': "files",
+                    'jsonData': widget.isEdit
+                        ? getUpdateDespensingUnitJsonData()
+                        : getDespensingUnitJsonData(),
+                    'filekeyname': "file",
                     "selectedImage": selectedImage,
-                    'url': NetworkUrl.addDespensingUnitUrl,
+                    'url': widget.isEdit
+                        ? NetworkUrl.updateDespensingUnitUrl
+                        : NetworkUrl.addDespensingUnitUrl,
                   };
                   Utils.printLog("Json Params $params");
 
-                  final responseData =
-                      await ref.read(addDespensingUnitProvider(params).future);
-
+                  final SuccessErrorMessageModel responseData;
+                  if (widget.isEdit) {
+                    responseData = await ref
+                        .read(updateDespensingUnitProvider(params).future);
+                  } else {
+                    responseData = await ref
+                        .read(addDespensingUnitProvider(params).future);
+                  }
                   if (responseData != null) {
                     String? message = responseData.message?.isNotEmpty == true
                         ? responseData.message
@@ -395,14 +574,14 @@ class _DispensingUnitFormScreenState
                     if (message != null && message.isNotEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         Utils.showToasts(message, context, ToastGravity.CENTER);
-                        NavUtil.navigateToPushScreen(
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                        ref.invalidate(getDespensingUnitListProvider);
+                        NavUtil.navigateToWithReplacement(
                             context, const DispensingUnitListScreen());
-                      });
-                    }
-
-                    if (mounted) {
-                      setState(() {
-                        _isLoading = false;
                       });
                     }
                   }
@@ -412,11 +591,10 @@ class _DispensingUnitFormScreenState
                       _isLoading = false;
                     });
                   }
-
-                  Utils.printLog('Error in Deletion button onPressed: $e');
                 }
               } else {
-                Utils.showToast("please take selfie");
+                Utils.showToasts(
+                    "please take selfie", context, ToastGravity.CENTER);
               }
             },
             style: ElevatedButton.styleFrom(
@@ -426,7 +604,7 @@ class _DispensingUnitFormScreenState
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
               ),
               padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_15,
+                vertical: Constant.CONTAINER_SIZE_10,
               ),
             ),
             child: Text(
@@ -444,6 +622,7 @@ class _DispensingUnitFormScreenState
       {required String label,
       required String selectedValue,
       required String selecedType,
+      required String? errorText,
       required Function(String) onSelected}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +658,7 @@ class _DispensingUnitFormScreenState
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: const Color(0xFF666666),
+                color: errorText != null ? Colors.red : const Color(0xFF666666),
                 width: 0.3,
               ),
             ),
@@ -504,12 +683,32 @@ class _DispensingUnitFormScreenState
     );
   }
 
-  Map<String, dynamic> getDespensingUnitJsonData() {
-    final nozzleList = nozzleInputs.map((nozzle) => nozzle.toMap()).toList();
+  Map<String, dynamic> getUpdateDespensingUnitJsonData() {
+    Utils.printLog("Updating dispensing unit");
+
+    final nozzleList =
+        nozzleInputs.map((nozzle) => nozzle.toMap(isEdit: true)).toList();
+
     final data = {
+      "id": unitId,
       "petrolPumpId": 2,
       "dispensingUnitSerialNo": serialNumberController.text,
       "nozzleInputs": nozzleList
+    };
+    return data;
+  }
+
+  Map<String, dynamic> getDespensingUnitJsonData() {
+    Utils.printLog("Adding dispensing unit");
+
+    List<Map<String, dynamic>> nozzleData = nozzleInputs
+        .map((input) => input.toMap(isEdit: widget.isEdit))
+        .toList();
+
+    final data = {
+      "petrolPumpId": 2,
+      "dispensingUnitSerialNo": serialNumberController.text,
+      "nozzleInputs": nozzleData
     };
     return data;
   }
@@ -518,16 +717,21 @@ class _DispensingUnitFormScreenState
 class NozzleInput {
   TextEditingController nozzleNumberController;
   String? fuelType;
+  int? nozzleId;
 
   NozzleInput({
     TextEditingController? nozzleNumberController,
     this.fuelType,
+    this.nozzleId,
   }) : nozzleNumberController =
             nozzleNumberController ?? TextEditingController();
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toMap({bool isEdit = false}) {
+    final parsedNozzleNumber = int.tryParse(nozzleNumberController.text.trim());
+
     return {
-      'nozzleNumber': nozzleNumberController.text,
+      if (isEdit && nozzleId != null) 'nozzleId': nozzleId,
+      'nozzleNumber': parsedNozzleNumber ?? 0,
       'fuelType': fuelType ?? '',
     };
   }
@@ -552,7 +756,7 @@ class _DottedBoxCaptureButtonState
       borderType: BorderType.RRect,
       radius: const Radius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -566,22 +770,25 @@ class _DottedBoxCaptureButtonState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                takePicture(
-                  context,
-                );
-              },
-              icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-              label: Text(
-                "Capture",
-                style: AppStyles.customTextStyle(
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  takePicture(
                     context,
-                    Constant.GREEN_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_14),
+                  );
+                },
+                icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
+                label: Text(
+                  "Capture",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_14),
+                ),
+                style: AppStyles.outlineButtonStyle(),
               ),
-              style: AppStyles.outlineButtonStyle(),
             )
           ],
         ),
@@ -594,11 +801,9 @@ class _DottedBoxCaptureButtonState
   ) {
     final imagePicker = ImagePicker();
     Utils.takePicture(context, imagePicker, (croppedImage) {
-      // setState(() {
       ref
           .read(selectedImageProvider.notifier)
           .setImage(File(croppedImage.path));
-      // });
     });
   }
 }

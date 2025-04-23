@@ -16,12 +16,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 
 class FuelCreditApprovalDetailScreen extends ConsumerStatefulWidget {
   final int id;
+  final String date;
 
   const FuelCreditApprovalDetailScreen({
     required this.id,
+    required this.date,
     super.key,
   });
 
@@ -34,7 +37,7 @@ class FuelApprovedRequestFuelDetailsState
   bool formValid = false;
   // Text controllers for input fields
   final TextEditingController _remarkController = TextEditingController();
-  Map<int, TextEditingController> quantityControllers = {};
+  Map<String, TextEditingController> quantityControllers = {};
   Map<String, List<String>> vehicleImages = {};
   bool _isLoading = false;
 
@@ -46,11 +49,21 @@ class FuelApprovedRequestFuelDetailsState
 
   String? selectedVehicle;
 
+  String _formatApiDate(String date) {
+    try {
+      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
+      return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
+    } catch (e) {
+      return date;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
       'partUrl': "efuel/getcreditdetails?",
+      "createdDate": _formatApiDate(widget.date),
       'creditReqType': "FUEL"
     });
 
@@ -160,7 +173,7 @@ class FuelApprovedRequestFuelDetailsState
                                   var request =
                                       data.first.vehicleDetails![index];
                                   quantityControllers.putIfAbsent(
-                                      request.creditId!,
+                                      request.creditId.toString(),
                                       () => TextEditingController());
                                   return Container(
                                     decoration:
@@ -201,117 +214,163 @@ class FuelApprovedRequestFuelDetailsState
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
+                                          // buildRowsKeyValue(
+                                          //     "Request Litres ",
+                                          //     request.requestedLitres
+                                          //         .toString()),
                                           buildRowsKeyValue(
-                                              "Request Litres ",
-                                              request.requestedLitres
-                                                  .toString()),
+                                            "Request Litres",
+                                            request.price == 0.0
+                                                ? "Full Tank"
+                                                : request.requestedLitres
+                                                    .toString(),
+                                          ),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
-                                          buildRowsKeyValue("Amount ",
-                                              request.price.toString()),
+                                          if (request.price.toString() != "0.0")
+                                            buildRowsKeyValue("Amount ",
+                                                request.price.toString()),
                                           SizedBox(
                                             height: Constant.SIZE_05,
                                           ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 16),
-                                            child: Align(
-                                              alignment: Alignment.topLeft,
-                                              child: Text("Approve Liters*",
-                                                  style: AppStyles.customTextStyle(
-                                                      context,
-                                                      Constant.BLACK_SECONDARY,
-                                                      FontWeight.w400,
-                                                      Constant
-                                                          .CONTAINER_SIZE_16)),
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: TextField(
-                                              controller: quantityControllers[
-                                                  request.creditId],
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter
-                                                    .deny(StringsUtil
-                                                        .EMOJI_DENY_REGEX)
-                                              ],
-                                              style: AppStyles.customTextStyle(
-                                                context,
-                                                Constant.BLACK_PRIMARY,
-                                                Constant.FONT_WEIGHT_400,
-                                                Constant.CONTAINER_SIZE_14,
+                                          if (request.price.toString() != "0.0")
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
+                                              child: Align(
+                                                alignment: Alignment.topLeft,
+                                                child: Text("Approve Liters*",
+                                                    style: AppStyles.customTextStyle(
+                                                        context,
+                                                        Constant
+                                                            .BLACK_SECONDARY,
+                                                        FontWeight.w400,
+                                                        Constant
+                                                            .CONTAINER_SIZE_16)),
                                               ),
-                                              keyboardType:
-                                                  TextInputType.visiblePassword,
-                                              decoration: InputDecoration(
-                                                contentPadding:
-                                                    EdgeInsets.symmetric(
-                                                        vertical: Constant
-                                                            .CONTAINER_SIZE_10,
-                                                        horizontal: Constant
-                                                            .CONTAINER_SIZE_10),
-                                                hintText: "Enter Text",
-                                                hintStyle:
+                                            ),
+                                          if (request.price.toString() != "0.0")
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: TextField(
+                                                controller: quantityControllers[
+                                                    request.creditId
+                                                        .toString()],
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly,
+                                                  FilteringTextInputFormatter
+                                                      .deny(StringsUtil
+                                                          .EMOJI_DENY_REGEX)
+                                                ],
+                                                style:
                                                     AppStyles.customTextStyle(
                                                   context,
-                                                  const Color(0xFFC6C6C6),
+                                                  Constant.BLACK_PRIMARY,
                                                   Constant.FONT_WEIGHT_400,
                                                   Constant.CONTAINER_SIZE_14,
                                                 ),
-                                                filled: true,
-                                                fillColor:
-                                                    Constant.WHITE_SECONDARY,
-                                                border: OutlineInputBorder(
-                                                  borderRadius: BorderRadius
-                                                      .circular(Constant
-                                                          .CONTAINER_SIZE_10),
-                                                  borderSide: const BorderSide(
-                                                    color: Constant
-                                                        .BLACK_SECONDARY,
-                                                    width: 0.3,
+                                                keyboardType: TextInputType
+                                                    .visiblePassword,
+                                                decoration: InputDecoration(
+                                                  contentPadding:
+                                                      EdgeInsets.symmetric(
+                                                          vertical: Constant
+                                                              .CONTAINER_SIZE_10,
+                                                          horizontal: Constant
+                                                              .CONTAINER_SIZE_10),
+                                                  hintText: "Enter Text",
+                                                  hintStyle:
+                                                      AppStyles.customTextStyle(
+                                                    context,
+                                                    const Color(0xFFC6C6C6),
+                                                    Constant.FONT_WEIGHT_400,
+                                                    Constant.CONTAINER_SIZE_14,
                                                   ),
-                                                ),
+                                                  filled: true,
+                                                  fillColor:
+                                                      Constant.WHITE_SECONDARY,
+                                                  border: OutlineInputBorder(
+                                                    borderRadius: BorderRadius
+                                                        .circular(Constant
+                                                            .CONTAINER_SIZE_10),
+                                                    borderSide:
+                                                        const BorderSide(
+                                                      color: Constant
+                                                          .BLACK_SECONDARY,
+                                                      width: 0.3,
+                                                    ),
+                                                  ),
 
-                                                // Focused Border (When clicked)
-                                                focusedBorder:
-                                                    OutlineInputBorder(
-                                                  borderRadius: BorderRadius
-                                                      .circular(Constant
-                                                          .CONTAINER_SIZE_10),
-                                                  borderSide: const BorderSide(
-                                                    color:
-                                                        Constant.GREEN_PRIMARY,
-                                                    width: 1.5,
+                                                  // Focused Border (When clicked)
+                                                  focusedBorder:
+                                                      OutlineInputBorder(
+                                                    borderRadius: BorderRadius
+                                                        .circular(Constant
+                                                            .CONTAINER_SIZE_10),
+                                                    borderSide:
+                                                        const BorderSide(
+                                                      color: Constant
+                                                          .GREEN_PRIMARY,
+                                                      width: 1.5,
+                                                    ),
                                                   ),
-                                                ),
 
-                                                enabledBorder:
-                                                    OutlineInputBorder(
-                                                  borderRadius: BorderRadius
-                                                      .circular(Constant
-                                                          .CONTAINER_SIZE_10),
-                                                  borderSide: const BorderSide(
-                                                    color: Constant
-                                                        .BLACK_SECONDARY,
-                                                    width: 0.2,
+                                                  enabledBorder:
+                                                      OutlineInputBorder(
+                                                    borderRadius: BorderRadius
+                                                        .circular(Constant
+                                                            .CONTAINER_SIZE_10),
+                                                    borderSide:
+                                                        const BorderSide(
+                                                      color: Constant
+                                                          .BLACK_SECONDARY,
+                                                      width: 0.2,
+                                                    ),
                                                   ),
-                                                ),
 
-                                                // Error Border
-                                                errorBorder: OutlineInputBorder(
-                                                  borderRadius: BorderRadius
-                                                      .circular(Constant
-                                                          .CONTAINER_SIZE_10),
-                                                  borderSide: const BorderSide(
-                                                    color: Constant.RED_PRIMARY,
-                                                    width: 1.5,
+                                                  // Error Border
+                                                  errorBorder:
+                                                      OutlineInputBorder(
+                                                    borderRadius: BorderRadius
+                                                        .circular(Constant
+                                                            .CONTAINER_SIZE_10),
+                                                    borderSide:
+                                                        const BorderSide(
+                                                      color:
+                                                          Constant.RED_PRIMARY,
+                                                      width: 1.5,
+                                                    ),
                                                   ),
                                                 ),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    final requested = request
+                                                            .requestedLitres ??
+                                                        0.0;
+
+                                                    final approved =
+                                                        double.tryParse(
+                                                                value.trim()) ??
+                                                            0;
+                                                    if (approved > requested) {
+                                                      Utils.showToasts(
+                                                        "Approved Litres must be less than Requested Litres",
+                                                        context,
+                                                        ToastGravity.CENTER,
+                                                      );
+                                                      quantityControllers[
+                                                              request.creditId
+                                                                  .toString()]!
+                                                          .clear();
+                                                    }
+                                                  });
+                                                },
                                               ),
                                             ),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -325,7 +384,6 @@ class FuelApprovedRequestFuelDetailsState
                                 decoration:
                                     AppStyles.listCardContainerDecoration(
                                         context),
-                                // color: Constant.WHITE_PRIMARY,
                                 child: Column(
                                   children: [
                                     Align(
@@ -349,6 +407,8 @@ class FuelApprovedRequestFuelDetailsState
                                         controller: _remarkController,
                                         maxLines: Constant.MAX_LINE_3,
                                         inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
                                           FilteringTextInputFormatter.deny(
                                               StringsUtil.EMOJI_DENY_REGEX)
                                         ],
@@ -503,12 +563,38 @@ class FuelApprovedRequestFuelDetailsState
                     if (data == null || data.first.vehicleDetails == null) {
                       return;
                     }
-                    for (final request in data.first.vehicleDetails!) {
-                      final quantityText =
-                          quantityControllers[request.creditId]?.text ?? '0';
-                      final quantity = int.tryParse(quantityText) ?? 0;
 
-                      if (quantity <= 0) {
+                    // for (final request in data.first.vehicleDetails!) {
+                    //   final text =
+                    //       quantityControllers[request.creditId.toString()]
+                    //               ?.text ??
+                    //           '';
+
+                    //           request.price.toString() != "0.0"
+
+                    //   final quantity = int.tryParse(text);
+
+                    //   if (quantity == null || quantity < 0) {
+                    //     Utils.showToasts(
+                    //       "Please enter a valid liters for all items.",
+                    //       context,
+                    //       ToastGravity.CENTER,
+                    //     );
+                    //     return;
+                    //   }
+                    // }
+
+                    for (final request in data.first.vehicleDetails!) {
+                      // Skip validation if price is 0.0
+                      if (request.price == 0.0) continue;
+
+                      final text =
+                          quantityControllers[request.creditId.toString()]
+                                  ?.text ??
+                              '';
+                      final quantity = int.tryParse(text);
+
+                      if (quantity == null || quantity <= 0) {
                         Utils.showToasts(
                           "Please enter a valid liters for all items.",
                           context,
@@ -540,7 +626,8 @@ class FuelApprovedRequestFuelDetailsState
                                 "creditId": request.creditId,
                                 "vehicleId": request.vehicleId,
                                 "approveLitres": int.tryParse(
-                                        quantityControllers[request.creditId]
+                                        quantityControllers[
+                                                    request.creditId.toString()]
                                                 ?.text ??
                                             '0') ??
                                     0,

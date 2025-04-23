@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:efuelsoft/network/AppDataManager.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /**
@@ -34,6 +36,35 @@ class ApiCallPresentor {
       throw Exception("Received null response body");
     }
   }
+
+  Future<Uint8List?> getDownloadAPIData(String url) async {
+    HttpClientResponse response =
+        await appDataManager.apiHelper.apiRequest(url);
+
+    Utils.printLog('Presentor Response status code: ${response}');
+
+    try {
+      // ✅ Correct way to read binary response
+      final bytes = await consolidateHttpClientResponseBytes(response);
+      return bytes;
+    } catch (e) {
+      Utils.printLog("Error reading response as bytes: $e");
+      return null;
+    }
+  }
+
+//   Future<Uint8List?> getDownloadAPIData(String url) async {
+//   HttpClientResponse response = await appDataManager.apiHelper.apiRequest(url);
+//   Utils.printLog('Presentor Response status code: ${response.statusCode}');
+
+//   try {
+//     final bytes = await consolidateHttpClientResponseBytes(response);
+//     return bytes;
+//   } catch (e) {
+//     Utils.printLog("Error reading response as bytes: $e");
+//     return null;
+//   }
+// }
 
   Future<dynamic> postAPIDataPresenter(String url, requestData) async {
     HttpClientResponse response = await appDataManager.apiHelper
@@ -183,6 +214,20 @@ class ApiCallPresentor {
     } else {}
   }
 
+  Future asyncPutFileUploadPresenter(String url, keyName, String requestData,
+      String fileKeyName, File? file, responceType) async {
+    var response = await appDataManager.apiHelper
+        .asyncPutFileUploadHelper(url, keyName, requestData, fileKeyName, file);
+    print("response===${response.statusCode}");
+    if (response != null) {
+      Utils.printLog("response code ==${response.statusCode}");
+      var responseData = await response.stream.toBytes();
+      var responseString = String.fromCharCodes(responseData);
+      Utils.printLog('ResponseString==$responseString');
+      return responseString;
+    } else {}
+  }
+
   Future asyncPostMultipleFileUploadPresenter(
     String url,
     keyName,
@@ -235,6 +280,7 @@ class ApiCallPresentor {
     String fuelDataKey,
     String fuelDate,
     int petrolPumpID,
+    String imageKey1,
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
@@ -245,6 +291,38 @@ class ApiCallPresentor {
       fuelDataKey,
       fuelDate,
       petrolPumpID,
+      imageKey1,
+      invoicePdf,
+      fuelTypeKey,
+      fuelTypeData,
+    );
+    print("response===${response.statusCode}");
+    if (response != null) {
+      Utils.printLog("response code ==${response.statusCode}");
+      var responseData = await response.stream.toBytes();
+      var responseString = String.fromCharCodes(responseData);
+      Utils.printLog('ResponseString==$responseString');
+      return responseString;
+    } else {}
+  }
+
+  Future asyncPutMultiplePurchaseUploadPresenter(
+    String url,
+    String fuelDataKey,
+    String fuelDate,
+    int petrolPumpID,
+    String imageKey1,
+    File? invoicePdf,
+    String fuelTypeKey,
+    String fuelTypeData,
+  ) async {
+    var response =
+        await appDataManager.apiHelper.asyncPutPurchaseMultipleUploadHelper(
+      url,
+      fuelDataKey,
+      fuelDate,
+      petrolPumpID,
+      imageKey1,
       invoicePdf,
       fuelTypeKey,
       fuelTypeData,

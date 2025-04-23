@@ -528,11 +528,10 @@ class _NonFuelStockGroupedViewState
                                         bottom: MediaQuery.of(context)
                                             .viewInsets
                                             .bottom),
-                                    child:  AddStockLevelBottomSheet(
-                                      selectedLeaveType: 'Fuel Stock',
-                                      isEdit: true,
-                                      nonFuelStock : product
-                                    ),
+                                    child: AddStockLevelBottomSheet(
+                                        selectedLeaveType: 'Fuel Stock',
+                                        isEdit: true,
+                                        nonFuelStock: product),
                                   );
                                 },
                               );

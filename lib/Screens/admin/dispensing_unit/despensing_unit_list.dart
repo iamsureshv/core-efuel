@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:efuelsoft/Screens/admin/dispensing_unit/dispensing_unit_home.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
@@ -29,40 +30,11 @@ class DispensingUnitListScreen extends ConsumerStatefulWidget {
 
 class _DispensingUnitListScreenState
     extends ConsumerState<DispensingUnitListScreen> {
-  // Dummy response (replace with API call later)
-  final Map<String, dynamic> apiResponse = {
-    "status": "success",
-    "message": "All dispensing unit data",
-    "dispensing-unit": [
-      {
-        "id": 1,
-        "unitSerialNo": "4857568",
-        "dispensingUnitImage": "iVBORw0KGgoAAAANSUhEUgAAAAUA...",
-        "nozzleResponses": [
-          {"id": 1, "nozzleNumber": 1, "fuelType": "MS"},
-          {"id": 2, "nozzleNumber": 2, "fuelType": "HSD"}
-        ]
-      },
-      {
-        "id": 3,
-        "unitSerialNo": "DU-56789",
-        "dispensingUnitImage": "iVBORw0KGgoAAAANSUhEUgAAAAUA...",
-        "nozzleResponses": [
-          {"id": 3, "nozzleNumber": 1, "fuelType": "MS"},
-          {"id": 4, "nozzleNumber": 2, "fuelType": "XP 95"},
-          {"id": 5, "nozzleNumber": 3, "fuelType": "CNG"}
-        ]
-      },
-    ]
-  };
-
   List<bool> isExpandedList = [];
 
   @override
   void initState() {
     super.initState();
-    final data = apiResponse['dispensing-unit'] as List;
-    isExpandedList = List.generate(data.length, (_) => false);
   }
 
   Uint8List? decodeBase64Image(String base64String) {
@@ -79,24 +51,13 @@ class _DispensingUnitListScreenState
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   centerTitle: true,
-      //   title: const Text(
-      //     'Dispensing Unit',
-      //     style: TextStyle(
-      //       color: Colors.black,
-      //       fontWeight: FontWeight.bold,
-      //     ),
-      //   ),
-      //   automaticallyImplyLeading: false,
-      // ),
-
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
+          onPressed: () => NavUtil.navigateToPushScreen(
+            context,
+            const DispensingUnitScreen(),
+          ),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Dispensing Unit",
@@ -268,7 +229,7 @@ class _DispensingUnitListScreenState
                                 Constant.CONTAINER_SIZE_10),
                           ),
                           padding: EdgeInsets.symmetric(
-                            vertical: Constant.CONTAINER_SIZE_15,
+                            vertical: Constant.CONTAINER_SIZE_10,
                           ),
                         ),
                         child: Text(

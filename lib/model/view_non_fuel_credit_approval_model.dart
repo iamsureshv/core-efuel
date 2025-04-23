@@ -109,3 +109,16 @@ class ProductDetails {
     return data;
   }
 }
+
+extension ProductCopy on ProductDetails {
+  ProductDetails copy() {
+    return ProductDetails(
+      creditId: this.creditId,
+      productCategory: this.productCategory,
+      productName: this.productName,
+      productType: this.productType,
+      requestedQuantity: this.requestedQuantity,
+      price: this.price,
+    );
+  }
+}

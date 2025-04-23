@@ -31,7 +31,7 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
     final params = jsonEncode({
       'soldDate': widget.date,
       'userId': "33",
-      'partUrl': "efuel/nonFuelSale/soldNonFuelProduct",
+      'partUrl': "efuel/nonfuelsale/soldnonfuelproduct",
     });
 
     final nonFuelSaleDetails = ref.watch(getNonFuelSaleProvider(params));
@@ -63,11 +63,19 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
                 orElse: () => categories.first);
 
             double totalAmount = 0.0;
-            for (var pt in selectedCategoryData.productType ?? []) {
-              for (var p in pt.product ?? []) {
-                totalAmount += p.total?.toDouble() ?? 0.0;
+
+            for (var category in categories) {
+              for (var productType in category.productType ?? []) {
+                for (var product in productType.product ?? []) {
+                  totalAmount += product.total?.toDouble() ?? 0.0;
+                }
               }
             }
+            // for (var pt in selectedCategoryData.productType ?? []) {
+            //   for (var p in pt.product ?? []) {
+            //     totalAmount += p.total?.toDouble() ?? 0.0;
+            //   }
+            // }
 
             return Padding(
               padding: const EdgeInsets.all(16.0),

@@ -64,10 +64,9 @@ class CreditPendingApprovedFuelState
       'id': widget.id.toString(),
       'creditId': '',
       'createdDate': _formatApiDate(widget.date),
-      'partUrl':"efuel/getcreditdetails?",
+      'partUrl': "efuel/getcreditdetails?",
       'creditReqType': "FUEL"
     });
-
 
     //    var params = jsonEncode({
     //   'createdDate': _formatApiDate(widget.date),
@@ -324,8 +323,12 @@ class CreditPendingApprovedFuelState
                                         EdgeInsets.symmetric(horizontal: 8.0),
                                     child: Divider(),
                                   ),
-                                  buildRowsKeyValue("Litres",
-                                      item.requestedLitres.toString()),
+                                  buildRowsKeyValue(
+                                    "Litres",
+                                    item.price == 0.0
+                                        ? "Full Tank"
+                                        : item.requestedLitres.toString(),
+                                  ),
                                 ],
                               ),
                             ),

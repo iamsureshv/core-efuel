@@ -228,4 +228,54 @@ class FuelCreditVehicleListModel {
   String toString() {
     return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType, createdBy: $createdBy, createdByEmailId: $createdByEmailId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price)';
   }
+
+  FuelCreditVehicleListModel copy() {
+    return FuelCreditVehicleListModel(
+      id: id,
+      driverFullName: driverFullName,
+      vehicleNumber: vehicleNumber,
+      fuelType: fuelType,
+      fillType: fillType,
+      createdBy: createdBy,
+      creditId: creditId,
+      createdByEmailId: createdByEmailId,
+      customerId: customerId,
+      requestedLiters: requestedLiters,
+      fullTank: fullTank,
+      price: price,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FuelCreditVehicleListModel &&
+        other.id == id &&
+        other.driverFullName == driverFullName &&
+        other.vehicleNumber == vehicleNumber &&
+        other.fuelType == fuelType &&
+        other.fillType == fillType &&
+        other.createdBy == createdBy &&
+        other.creditId == creditId &&
+        other.createdByEmailId == createdByEmailId &&
+        other.customerId == customerId &&
+        other.requestedLiters == requestedLiters &&
+        other.fullTank == fullTank &&
+        other.price == price;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        id,
+        driverFullName,
+        vehicleNumber,
+        fuelType,
+        fillType,
+        createdBy,
+        creditId,
+        createdByEmailId,
+        customerId,
+        requestedLiters,
+        fullTank,
+        price,
+      );
 }
