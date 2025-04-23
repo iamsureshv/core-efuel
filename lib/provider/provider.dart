@@ -7,9 +7,13 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+<<<<<<< Updated upstream
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
+=======
+import 'package:efuelsoft/model/despensing_unit_list_model.dart';
+>>>>>>> Stashed changes
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
@@ -132,6 +136,7 @@ final getPurchaseListProvider =
   }
 });
 
+<<<<<<< Updated upstream
 final getFuelPurchaseListProvider =
     FutureProvider.family<List<ViewNonFuelPurchase>, String>(
         (ref, params) async {
@@ -241,6 +246,8 @@ final downloadPurchaseListProvider =
   }
 });
 
+=======
+>>>>>>> Stashed changes
 final getShiftLitProvider =
     FutureProvider.family<List<AttendancesModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
@@ -1993,7 +2000,11 @@ final updatePendingFuelCreditProvider =
   }
 });
 
+<<<<<<< Updated upstream
 final addDsrProvider =
+=======
+final purchaseFuelProvider =
+>>>>>>> Stashed changes
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
@@ -2008,6 +2019,7 @@ final addDsrProvider =
     String fuelDataKey = params['fuelDataKey'] as String? ?? "";
 
     // ✅ Fix: Ensure jsonData is correctly typed as a List
+<<<<<<< Updated upstream
     // Map<String, dynamic> invoiceData =
     //     params['jsonInvoiceData'] as Map<String, dynamic>;
     List<Map<String, dynamic>> invoiceData = (params['jsonInvoiceData'] as List)
@@ -2026,11 +2038,24 @@ final addDsrProvider =
     File? invoicePdf = params['invoicePdf'] as File? ?? File("");
 
     String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$userId';
+=======
+    List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
+    String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
+
+    // String remarks = params['remarks'] as String? ?? "";
+
+    File? invoicePdf = File("");
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+>>>>>>> Stashed changes
     Utils.printLog("URL ::::::::::::: $url");
 
     var responseData = await loginService.postMultiplePurchaseFormDataServices(
       url,
       fuelDataKey,
+<<<<<<< Updated upstream
       json.encode(invoiceData),
       petrolPumpID,
       imageKey1,
@@ -2202,6 +2227,22 @@ final updatePurchaseFuelProvider =
       invoicePdf,
       fuelTypeKey,
       json.encode(fuelTypes),
+=======
+      // fuelDate,
+      json.encode(body),
+      petrolPumpID,
+      invoicePdf,
+      fuelTypeKey,
+      json.encode(body),
+      // fuelTypeData,
+      // url,
+      // jsonKeyName,
+      // json.encode(body),
+      // customerId,
+      // driverImage,
+      // receiptImage,
+      // remarks,
+>>>>>>> Stashed changes
     );
 
     Utils.printLog("Response in Provider $responseData");
@@ -2293,6 +2334,7 @@ final addDespensingUnitProvider =
   // }
 });
 
+<<<<<<< Updated upstream
 final updateDespensingUnitProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -2322,6 +2364,8 @@ final updateDespensingUnitProvider =
   // }
 });
 
+=======
+>>>>>>> Stashed changes
 final networkProvider = StateNotifierProvider<NetworkNotifier, bool>((ref) {
   return NetworkNotifier();
 });

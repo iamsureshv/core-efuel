@@ -5,7 +5,10 @@ final dispensingUnitFormProvider =
     StateNotifierProvider<DispensingUnitFormNotifier, DispensingUnitFormState>(
   (ref) => DispensingUnitFormNotifier(),
 );
+<<<<<<< Updated upstream
 // final dispensingUnitFormProvider =
 //     StateNotifierProvider<DispensingUnitFormNotifier, DispensingUnitFormState>(
 //   (ref) => DispensingUnitFormNotifier(),
 // );
+=======
+>>>>>>> Stashed changes

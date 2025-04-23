@@ -22,6 +22,7 @@ class PurchaseListModel {
     }
     return data;
   }
+<<<<<<< Updated upstream
 
   PurchaseListModel copyWith(
       {String? month, List<PurchaseList>? purchaseList}) {
@@ -30,6 +31,8 @@ class PurchaseListModel {
       purchaseList: purchaseList ?? this.purchaseList,
     );
   }
+=======
+>>>>>>> Stashed changes
 }
 
 class PurchaseList {

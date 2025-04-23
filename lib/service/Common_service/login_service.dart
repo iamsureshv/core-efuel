@@ -19,22 +19,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
  */
 
 class LoginService {
-  Future<Login> loginUser(String partUrl, Map<String, dynamic> requestData,
-      String requestType) async {
-    print("requestData::::::: $requestData");
-    await Future.delayed(const Duration(seconds: 2));
-    ApiCallPresentor presenter = ApiCallPresentor();
-    var response = await presenter.postApiData(
-        partUrl, requestData, StringsUtil.LOGIN_USER);
-    if (response!.statusCode == 200) {
-      var jsonResponse = json.decode(response.body);
-      var responseData = Login.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
+  // Future<Login> loginUser(String partUrl, Map<String, dynamic> requestData,
+  //     String requestType) async {
+  //   print("requestData::::::: $requestData");
+  //   await Future.delayed(const Duration(seconds: 2));
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+  //   var response = await presenter.postApiData(
+  //       partUrl, requestData, StringsUtil.LOGIN_USER);
+  //   if (response!.statusCode == 200) {
+  //     var jsonResponse = json.decode(response.body);
+  //     var responseData = Login.fromJson(jsonResponse);
+  //     Utils.printLog("responseData in Service: $responseData");
+  //     return responseData;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
 
   // Future<ForgotPasswordOtpGeneratorModel> forgotPasswordOtpValidation(
   //     String partUrl,
