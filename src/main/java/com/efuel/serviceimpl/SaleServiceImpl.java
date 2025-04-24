@@ -104,38 +104,38 @@ public class SaleServiceImpl implements SaleService {
     }
 
 
-
     @Override
     public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
         try {
             Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
             // Input formatter to parse date-time string from DB
-            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-            // Output formatter for response: only date part
-            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
+            // Sort the dates based on the sale date, filter out null or blank full names
             List<SaleDateWithUserResponse> sortedDates = dates.stream()
                     .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
-                    .sorted(Comparator.comparing(dto -> LocalDateTime.parse(dto.getSaleDate(), inputFormatter)))
+                    .sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter)))
                     .toList();
 
             String monthYear = "";
             if (!sortedDates.isEmpty()) {
-                LocalDate referenceDate = LocalDateTime.parse(sortedDates.get(0).getSaleDate(), inputFormatter).toLocalDate();
+                LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), inputFormatter);
                 monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                         + " - " + referenceDate.getYear();
             }
 
+            // Create a list of date entries
             List<Map<String, String>> dateList = new ArrayList<>();
             for (SaleDateWithUserResponse dto : sortedDates) {
                 Map<String, String> dateEntry = new LinkedHashMap<>();
-                LocalDateTime parsedDate = LocalDateTime.parse(dto.getSaleDate(), inputFormatter);
-                dateEntry.put("date", parsedDate.toLocalDate().format(outputFormatter)); // only date part
+                LocalDate parsedDate = LocalDate.parse(dto.getSaleDate(), inputFormatter);
+                dateEntry.put("date", parsedDate.format(inputFormatter)); // only date part
                 dateEntry.put("fullName", dto.getFullName());
                 dateList.add(dateEntry);
             }
 
+            // Prepare response with the total sales included
             Map<String, Object> monthBlock = new LinkedHashMap<>();
             monthBlock.put("month", monthYear);
             monthBlock.put("date_list", dateList);
@@ -149,5 +149,6 @@ public class SaleServiceImpl implements SaleService {
             throw e;
         }
     }
+
 
 }
