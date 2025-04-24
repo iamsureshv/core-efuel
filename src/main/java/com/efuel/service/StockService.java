@@ -4,10 +4,12 @@ import com.efuel.input.DailySalesInput;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
 import com.efuel.model.PurchaseDetails;
+import com.efuel.model.Sale;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +47,7 @@ public interface StockService {
 
     ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId);
 
-    List<PurchaseDetails> getSalesBetweenDates(LocalDate startDate, LocalDate endDate);
+    List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate);
 
-    byte[] generateExcel(List<PurchaseDetails> purchases);
+    byte[] generateExcel(List<Sale> purchases) throws IOException;
 }

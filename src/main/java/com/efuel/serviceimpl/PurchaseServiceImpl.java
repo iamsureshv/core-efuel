@@ -29,6 +29,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -246,6 +247,8 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         Map<String, Object> responseMap = new LinkedHashMap<>();
         PurchaseDetails sample = purchaseDetailsList.get(0);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
 
         responseMap.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());
         responseMap.put(EfuelConstants.INVOICE_PDF, sample.getInvoicePdf());
@@ -253,8 +256,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         if (purchaseReqType.equalsIgnoreCase(EfuelConstants.FUEL)) {
             Map<String, Object> fuelData = new LinkedHashMap<>();
             fuelData.put(EfuelConstants.VENDOR_NAME, sample.getVendorName());
-            fuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate());
-            fuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate());
+            fuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate().format(formatter));
+            fuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate().format(formatter));
             fuelData.put(EfuelConstants.INVOICE_NO, sample.getInvoiceNo());
             fuelData.put(EfuelConstants.ROUNDOFF, sample.getRoundOff());
             fuelData.put(EfuelConstants.PURCHASE_ID, sample.getId());
@@ -278,8 +281,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         } else if (purchaseReqType.equalsIgnoreCase(EfuelConstants.NON_FUEL) || purchaseReqType.equalsIgnoreCase("Nonfuel")) {
             Map<String, Object> nonFuelData = new LinkedHashMap<>();
             nonFuelData.put(EfuelConstants.VENDOR_NAME, sample.getVendorName());
-            nonFuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate());
-            nonFuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate());
+            nonFuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate().format(formatter));
+            nonFuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate().format(formatter));
             nonFuelData.put(EfuelConstants.INVOICE_NO, sample.getInvoiceNo());
             nonFuelData.put(EfuelConstants.ROUNDOFF, sample.getRoundOff());
             nonFuelData.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());

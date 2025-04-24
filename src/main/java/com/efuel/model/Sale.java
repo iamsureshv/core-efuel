@@ -48,17 +48,6 @@ public class Sale  {
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
-    @Column(name = "testing_quantity")
-    private Integer testingQuantity;
-
-    @Column(name = "yesterday_sales")
-    private Double yesterdaySales;
-
-    @Column(name = "todays_sales")
-    private Double todaysSales;
-
-    @Column(name = "cumulative_sales")
-    private Double cumulativeSales;
 
     @Column(name = "fuel_type")
     private String fuelType;

@@ -109,7 +109,7 @@ public class SaleServiceImpl implements SaleService {
             if (!sortedDates.isEmpty()) {
                 LocalDate referenceDate = LocalDateTime.parse(sortedDates.get(0).getSaleDate(), inputFormatter).toLocalDate();
                 monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                        + " " + referenceDate.getYear();
+                        + " - " + referenceDate.getYear();
             }
 
             List<Map<String, String>> dateList = new ArrayList<>();

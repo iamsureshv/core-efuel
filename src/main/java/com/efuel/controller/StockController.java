@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.PurchaseDetails;
+import com.efuel.model.Sale;
 import com.efuel.service.StockService;
 import com.efuel.service.TankService;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -292,10 +293,12 @@ public class StockController {
             objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
 
             List<DailySalesInput> salesInputList = objectMapper.readValue(dailySalesJson, new TypeReference<List<DailySalesInput>>() {});
+
             for (DailySalesInput salesInput : salesInputList) {
                 salesInput.setDate(date);
             }
-            String message = stockService.updateDailySalesData(salesInputList, imageFile,petrolPumpId);
+
+            String message = stockService.updateDailySalesData(salesInputList, imageFile, petrolPumpId);
 
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
@@ -322,8 +325,8 @@ public class StockController {
         LocalDate startDate = LocalDate.parse(startDateStr, formatter);
         LocalDate endDate = LocalDate.parse(endDateStr, formatter);
 
-        List<PurchaseDetails> purchases = stockService.getSalesBetweenDates(startDate, endDate);
-        byte[] excelFile = stockService.generateExcel(purchases);
+        List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate);
+        byte[] excelFile = stockService.generateExcel(sales);
 
         ByteArrayResource resource = new ByteArrayResource(excelFile);
 
