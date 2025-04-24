@@ -10,6 +10,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DipData {
+    private Integer id;
     private Double dip;
     private Double waterDip;
 }
