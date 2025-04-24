@@ -11,15 +11,10 @@ import java.util.Objects;
 @Service
 public interface SaleService {
 
-    //todo
-//    Map<String, Object> createSaleCalculation(String saleCalculationRequest, MultipartFile dispensingUnitReceipt) throws Exception;
-
     Map<String, Object> createDailySaleRegister(DailySaleRegisterInput dailySaleRegisterInput);
 
     Map<String, Object> getYesterDaySale(Integer petrolPumpId, String createdDate, String fuelType);
 
     Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId);
-
-    Map<String, Object> getAllSalesByDateAndFuelType(String date, String fuelType);
 
 }

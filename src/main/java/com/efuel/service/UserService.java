@@ -24,4 +24,14 @@ public interface UserService {
     Map<String, Object> deleteDispensingUnit(Integer dispensingUnitId);
 
     Map<String, Object> updateDispensingUnit(String dispensingUnitInputData, MultipartFile file) throws Exception;
+
+    Map<String,Object> uploadCertificate(String certificateData, List<MultipartFile> files) throws Exception;
+
+    Map<String,Object> updatedCertificate(String certificateData, List<MultipartFile> files) throws Exception;
+
+    Map<String,Object> deleteCertificate(Integer certificateId) throws Exception;
+
+    Map<String,Object> getAllCertificate(Integer petrolPumpId) throws Exception;
+
+
 }
