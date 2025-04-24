@@ -8,6 +8,7 @@ import com.efuel.input.SaleCalculationInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.SaleDateWithUserResponse;
+import com.efuel.response.SalesData;
 import com.efuel.service.SaleService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
@@ -76,9 +77,23 @@ public class SaleServiceImpl implements SaleService {
             if (petrolPumpId == null || saleDate == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Sale sale = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId,saleDate,fuelType);
-            if (sale != null && !ObjectUtils.isEmpty(sale)){
-                return Map.of(EfuelConstants.MESSAGE, "Yesterday sell details", "sale", sale, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            List<Object[]> rawResults = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, saleDate, fuelType);
+
+            List<SalesData> salesData = rawResults.stream().map(row -> {
+                SalesData data = new SalesData();
+                data.setTankNumber((Integer) row[0]);
+                data.setTestingQuantity((Integer) row[1]);
+                data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+                data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                return data;
+            }).toList();
+
+            if (!salesData.isEmpty()) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Yesterday sales details",
+                        "sale", salesData,
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS
+                );
             }
 
             throw new RuntimeException("Sales not found");
