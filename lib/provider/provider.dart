@@ -8,6 +8,9 @@ import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/model/densityList_model.dart';
+import 'package:efuelsoft/model/density_model.dart';
+import 'package:efuelsoft/model/density_register_detail_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
@@ -969,17 +972,53 @@ final getSalesCalculationProvider =
   }
 });
 
+// final getDensityListProvider =
+//     FutureProvider.family<NonFuleSaleListModel, String>((ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   Utils.printLog("Api Starting Calling :::::");
+
+//   Map<String, dynamic> decodedParams = jsonDecode(params);
+//   String year = decodedParams['year'] ?? '';
+//   String partUrl = decodedParams['partUrl'] ?? '';
+//   String id = decodedParams['id'] ?? '';
+
+//   String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$id';
+
+//   Utils.printLog("URL getcreditdetails :::::  $url");
+
+//   if (networkConnected) {
+//     try {
+//       var loginService = ref.watch(loginApiProvider);
+//       Utils.printLog("get call started==url==$url");
+
+//       if (!NetworkUrl.STUB_DATA) {
+//         return Utils.loadJsonDataobject<NonFuleSaleListModel>(
+//             'density_list.json',
+//             'all_date_with_month',
+//             (json) => NonFuleSaleListModel.fromJson(json));
+//       } else {
+//         var responseData = await loginService.getNonFuelSaleListService(url);
+//         Utils.printLog("Responce in Provider:::::: $responseData");
+//         return responseData;
+//       }
+//     } catch (e) {
+//       throw e.toString();
+//     }
+//   } else {
+//     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+//   }
+// });
+
 final getDensityListProvider =
-    FutureProvider.family<NonFuleSaleListModel, String>((ref, params) async {
+    FutureProvider.family.autoDispose<DensityList, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Utils.printLog("Api Starting Calling :::::");
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
-  String year = decodedParams['year'] ?? '';
-  String partUrl = decodedParams['partUrl'] ?? '';
-  String id = decodedParams['id'] ?? '';
 
-  String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$id';
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
 
   Utils.printLog("URL getcreditdetails :::::  $url");
 
@@ -988,16 +1027,9 @@ final getDensityListProvider =
       var loginService = ref.watch(loginApiProvider);
       Utils.printLog("get call started==url==$url");
 
-      if (!NetworkUrl.STUB_DATA) {
-        return Utils.loadJsonDataobject<NonFuleSaleListModel>(
-            'density_list.json',
-            'all_date_with_month',
-            (json) => NonFuleSaleListModel.fromJson(json));
-      } else {
-        var responseData = await loginService.getNonFuelSaleListService(url);
-        Utils.printLog("Responce in Provider:::::: $responseData");
-        return responseData;
-      }
+      var responseData = await loginService.getDensityList(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
     } catch (e) {
       throw e.toString();
     }
@@ -2320,6 +2352,64 @@ final updateDespensingUnitProvider =
   // } else {
   //   throw (StringsUtil.NO_CONNECTION_TEXT);
   // }
+});
+
+final getDensityDetails =
+    FutureProvider.family<DensityRegisterDetail, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getDensityDetails(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final createDensityRegister =
+    FutureProvider.family<DensityResponse, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      String partUrl = params['url'];
+      String jsonKeyName = params['jsonKeyName'];
+      String fileKeyName = params['filekeyname'];
+      var body = params['jsonData'] as Map<String, dynamic>;
+      File capturedImage = params['selectedImage'];
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.createDensity(
+          url, jsonKeyName, json.encode(body), fileKeyName, capturedImage, "");
+
+      Utils.printLog("Responce in Provider $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
 });
 
 final networkProvider = StateNotifierProvider<NetworkNotifier, bool>((ref) {

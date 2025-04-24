@@ -1,15 +1,16 @@
 import 'package:efuelsoft/Screens/CommonScreens/ForgotPassword.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/dispensing_unit_home.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/setup/initials_setup.dart';
 import 'package:efuelsoft/provider/LoginProvider/login_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +73,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Align(
                 alignment: Alignment.center,
                 child: SingleChildScrollView(
+                  // Prevents overflow
+                  // keyboardDismissBehavior:
+                  //     ScrollViewKeyboardDismissBehavior.,
                   child: Container(
                     margin: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -294,62 +298,54 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: 10),
 
                         // Login Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Constant.GREEN_PRIMARY,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            onPressed: () async {
-                              // showModalBottomSheet(
-                              //   context: context,
-                              //   backgroundColor: Constant.WHITE_PRIMARY,
-                              //   isScrollControlled: true,
-                              //   shape: const RoundedRectangleBorder(
-                              //     borderRadius: BorderRadius.vertical(
-                              //         top: Radius.circular(24)),
-                              //   ),
-                              //   builder: (context) =>
-                              // //       const PasswordResetSheet(),
-                              // // );
+                        _isloading
+                            ? Center(child: ColorLoader3())
+                            : SizedBox(
+                                width: double.infinity,
+                                height: 50,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Constant.GREEN_PRIMARY,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: () async {
+                                    // showModalBottomSheet(
+                                    //   context: context,
+                                    //   backgroundColor: Constant.WHITE_PRIMARY,
+                                    //   isScrollControlled: true,
+                                    //   shape: const RoundedRectangleBorder(
+                                    //     borderRadius: BorderRadius.vertical(
+                                    //         top: Radius.circular(24)),
+                                    //   ),
+                                    //   builder: (context) =>
+                                    // //       const PasswordResetSheet(),
+                                    // // );
 
-                              // if (_phoneNumberController.text == "123456") {
-                              //     await SharedPreferenceUtils.saveDataInSF('ROLE', StringsUtil.ADMIN);
-                              //   NavUtil.navigateToPushScreen(
-                              //       context, DashboardScreen());
-                              // } else {
-                              //      await SharedPreferenceUtils.saveDataInSF('ROLE',"CUSTOMERATTEDANT");
-                              //   NavUtil.navigateToPushScreen(context,
-                              //       CustomerAttendentDashboardScreen());
-                              // }
-                              if (_phoneNumberController.text == "12345") {
-                                NavUtil.navigateToPushScreen(
-                                    context, const DispensingUnitScreen());
-                              } else if (_phoneNumberController.text ==
-                                  "1234") {
-                                NavUtil.navigateToPushScreen(
-                                    context, DashboardScreen());
-                              } else {
-                                NavUtil.navigateToPushScreen(context,
-                                    CustomerAttendentDashboardScreen());
-                              }
-                              // _handleLogin();
-                            },
-                            child: Text(
-                              "Login",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.WHITE_PRIMARY,
-                                Constant.FONT_WEIGHT_600,
-                                Constant.CONTAINER_SIZE_16,
+                                    // if (_phoneNumberController.text == "123456") {
+                                    //     await SharedPreferenceUtils.saveDataInSF('ROLE', StringsUtil.ADMIN);
+                                    //   NavUtil.navigateToPushScreen(
+                                    //       context, DashboardScreen());
+                                    // } else {
+                                    //      await SharedPreferenceUtils.saveDataInSF('ROLE',"CUSTOMERATTEDANT");
+                                    //   NavUtil.navigateToPushScreen(context,
+                                    //       CustomerAttendentDashboardScreen());
+                                    // }
+
+                                    _handleLogin();
+                                  },
+                                  child: Text(
+                                    "Login",
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.WHITE_PRIMARY,
+                                      Constant.FONT_WEIGHT_600,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -363,8 +359,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    // setState({
+    //   _isloading=true;
+    // });
     FocusScope.of(context).unfocus();
     try {
+      setState(() {
+        _isloading = true;
+      });
       final responseData = await ref.read(loginDetailProvider(LoginUser(
         email: _phoneNumberController.text,
         password: _passwordController.text,
@@ -377,9 +379,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // for (String role in responseData.roles!) {
         //   Utils.navigateToDashboard(role, context);
         // }
-        NavUtil.navigateToPushScreen(context, DashboardScreen());
+        await SharedPreferenceUtils.saveDataInSF(
+            'PETROLPUMPID', responseData.petrolpumpId);
+        await SharedPreferenceUtils.saveDataInSF('USERID', responseData.userId);
+        if (responseData.role == "ADMIN" || responseData.role == "MANAGER") {
+          NavUtil.navigateToPushScreen(context, DashboardScreen());
+        } else if (responseData.role == "CUSTOMER_ATTENDANT") {
+          NavUtil.navigateToPushScreen(
+              context, CustomerAttendentDashboardScreen());
+        }
+        setState(() {
+          _isloading = false;
+        });
         Utils.showToast(responseData.message!);
       } else {
+        setState(() {
+          _isloading = false;
+        });
         Utils.showToast(responseData?.message ?? "Login failed");
       }
     } catch (e) {
@@ -388,7 +404,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       Utils.showToast(e.toString());
     } finally {
       setState(() {
-        // _isLoading = false;
+        _isloading = false;
       });
     }
   }

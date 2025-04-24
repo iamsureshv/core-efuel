@@ -8,6 +8,9 @@ import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/model/densityList_model.dart';
+import 'package:efuelsoft/model/density_model.dart';
+import 'package:efuelsoft/model/density_register_detail_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
@@ -206,6 +209,84 @@ class LoginService {
       await OpenFile.open(filePath);
     } else {
       throw Exception('Failed to download file');
+    }
+  }
+
+  
+   Future<DensityList> getDensityList(String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        DensityList parsedModel =
+            DensityList.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
+
+
+  
+  Future<DensityRegisterDetail> getDensityDetails(String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        DensityRegisterDetail parsedModel =
+            DensityRegisterDetail.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
+  Future<DensityResponse> createDensity(String partUrl, keyName, requestData,
+      String fileKeyName, File selfemage, String requestType) async {
+    print("requestData::::::: $requestData");
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.asyncPostFileUploadPresenter(
+        partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
+
+    if (response != null) {
+      var jsonResponse = json.decode(response);
+      DensityResponse responseData = DensityResponse.fromJson(jsonResponse);
+      Utils.printLog("responseData in Service: $responseData");
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
     }
   }
 
@@ -1152,6 +1233,8 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
+
+
 
   Future<SuccessErrorMessageModel> putMultipartFormDataServices(
       String partUrl,
