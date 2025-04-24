@@ -8,6 +8,7 @@ import com.efuel.input.SaleCalculationInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.SaleDateWithUserResponse;
+import com.efuel.response.SalesData;
 import com.efuel.service.SaleService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
@@ -76,9 +77,23 @@ public class SaleServiceImpl implements SaleService {
             if (petrolPumpId == null || saleDate == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Sale sale = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId,saleDate,fuelType);
-            if (sale != null && !ObjectUtils.isEmpty(sale)){
-                return Map.of(EfuelConstants.MESSAGE, "Yesterday sell details", "sale", sale, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            List<Object[]> rawResults = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, saleDate, fuelType);
+
+            List<SalesData> salesData = rawResults.stream().map(row -> {
+                SalesData data = new SalesData();
+                data.setTankNumber((Integer) row[0]);
+                data.setTestingQuantity((Integer) row[1]);
+                data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+                data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                return data;
+            }).toList();
+
+            if (!salesData.isEmpty()) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Yesterday sales details",
+                        "sale", salesData,
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS
+                );
             }
 
             throw new RuntimeException("Sales not found");
@@ -89,38 +104,38 @@ public class SaleServiceImpl implements SaleService {
     }
 
 
-
     @Override
     public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
         try {
             Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
             // Input formatter to parse date-time string from DB
-            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-            // Output formatter for response: only date part
-            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
+            // Sort the dates based on the sale date, filter out null or blank full names
             List<SaleDateWithUserResponse> sortedDates = dates.stream()
                     .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
-                    .sorted(Comparator.comparing(dto -> LocalDateTime.parse(dto.getSaleDate(), inputFormatter)))
+                    .sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter)))
                     .toList();
 
             String monthYear = "";
             if (!sortedDates.isEmpty()) {
-                LocalDate referenceDate = LocalDateTime.parse(sortedDates.get(0).getSaleDate(), inputFormatter).toLocalDate();
+                LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), inputFormatter);
                 monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                         + " - " + referenceDate.getYear();
             }
 
+            // Create a list of date entries
             List<Map<String, String>> dateList = new ArrayList<>();
             for (SaleDateWithUserResponse dto : sortedDates) {
                 Map<String, String> dateEntry = new LinkedHashMap<>();
-                LocalDateTime parsedDate = LocalDateTime.parse(dto.getSaleDate(), inputFormatter);
-                dateEntry.put("date", parsedDate.toLocalDate().format(outputFormatter)); // only date part
+                LocalDate parsedDate = LocalDate.parse(dto.getSaleDate(), inputFormatter);
+                dateEntry.put("date", parsedDate.format(inputFormatter)); // only date part
                 dateEntry.put("fullName", dto.getFullName());
                 dateList.add(dateEntry);
             }
 
+            // Prepare response with the total sales included
             Map<String, Object> monthBlock = new LinkedHashMap<>();
             monthBlock.put("month", monthYear);
             monthBlock.put("date_list", dateList);
@@ -134,5 +149,6 @@ public class SaleServiceImpl implements SaleService {
             throw e;
         }
     }
+
 
 }
