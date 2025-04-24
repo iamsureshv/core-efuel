@@ -152,13 +152,100 @@ public class UserController {
         }catch (RuntimeException e){
             log.info(e.getMessage());
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
     }
+
+    /*
+    This api for upload certificate of petrol pump
+     */
+    @PostMapping("certificateupload")
+    public ResponseEntity<?> uploadCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.uploadCertificate(certificateData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+    This api for update certificate of petrol pump
+     */
+    @PutMapping("updatecertificate")
+    public ResponseEntity<?> updateCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.updatedCertificate(certificateData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This api for update certificate of petrol pump
+     */
+    @DeleteMapping("deletecertificate")
+    public ResponseEntity<?> deleteCertificate(@RequestParam(required = false) Integer certificateId) throws Exception {
+        try {
+            Map<String, Object> response = userService.deleteCertificate(certificateId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This api for get all certificate of petrol pump
+     */
+    @GetMapping("getallcertificate")
+    public ResponseEntity<?> getAllCertificate(@RequestParam(required = false) Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllCertificate(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
 
 
 }
