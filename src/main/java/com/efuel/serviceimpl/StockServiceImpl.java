@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -39,6 +40,7 @@ public class StockServiceImpl implements StockService {
     private final FuelStockLogRepository fuelStockLogRepository;
     private final NozzleRepository nozzleRepository;
     private final NozzleReadingRepository nozzleReadingRepository;
+    private final SalesCalculationRepository salesCalculationRepository;
     private  final SaleRepository saleRepository;
     private final UploadImageHelper uploadImageHelper;
     private final UserRepository userRepository;
@@ -185,6 +187,14 @@ public class StockServiceImpl implements StockService {
             log.error("Error on adding stock for non-fuel {} :", e.getMessage());
             throw new RuntimeException(e);
         }
+    }
+
+    private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
+        return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
+    }
+
+    private static boolean isValidFuelStockInput(FuelStockInput fuelStockInput) {
+        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getCurrentStock() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
     }
 
     @Override
@@ -348,8 +358,6 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
             Double saleAmount = row[5] != null ? ((Number) row[5]).doubleValue() : null;
             Double saleVolume = row[6] != null ? ((Number) row[6]).doubleValue() : null;
             Integer fuelSaleId = (Integer) row[7];
-
-            // row[8] and row[9] are timestamps - optional usage
             Integer nozzleNumber = (Integer) row[10];
             String fuel = (String) row[11];
             String unitSerialNo = (String) row[12];
@@ -371,7 +379,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                         .unitSerialNo(entry.getKey())
                         .nozzles(entry.getValue())
                         .build())
-                .collect(Collectors.toList());
+                .toList();
 
         return Map.of(
                 EfuelConstants.MESSAGE, "Meter reading for " + date,
@@ -384,94 +392,92 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         throw e;
     }
 }
-
-
     @Override
     public String saveDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile) throws Exception {
         String todayDate = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         LocalDateTime todayDateTime = LocalDateTime.parse(todayDate, inputFormatter);
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         String formattedTodayDate = todayDateTime.toLocalDate().format(formatter);
 
         for (DailySalesInput salesInput : salesInputList) {
+            String fuelType = salesInput.getFuelType();
+            Integer userId = salesInput.getUserId();
 
-            boolean isAlreadySubmitted = saleRepository.existsByFuelTypeAndSaleDateAndPetrolPumpId(
-                    salesInput.getSales().getFuelType(),
-                    todayDate,
-                    salesInput.getPetrolPumpId()
-            );
-
-
-            if (isAlreadySubmitted) {
-                throw new IllegalArgumentException(
-                        salesInput.getSales().getFuelType() + " already submitted for today."
-                );
-            }
-
-
-            User user = userRepository.findById(salesInput.getUserId())
-                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + salesInput.getUserId()));
-
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
             Integer roleId = user.getRole().getId();
 
-            Sale sale = new Sale();
-            sale.setPetrolPumpId(salesInput.getPetrolPumpId());
-            sale.setCumulativeSales(salesInput.getSales().getCumulativeSales());
-            sale.setTodaysSales(salesInput.getSales().getTodaysSales());
-            sale.setSaleDate(todayDate);
-            sale.setUserId(salesInput.getUserId());
-            sale.setYesterdaySales(salesInput.getSales().getYesterdaySales());
-            sale.setTestingQuantity(salesInput.getSales().getTestingQuantity());
-            sale.setFuelType(salesInput.getSales().getFuelType());
+            for (SalesInput saleInput : salesInput.getSales()) {
+                boolean saleExists = saleRepository.existsByFuelTypeAndSaleDate(fuelType, formattedTodayDate);
 
+                Sale savedSale;
+                if (!saleExists) {
+                    Sale sale = new Sale();
+                    sale.setPetrolPumpId(salesInput.getPetrolPumpId());
+                    sale.setSaleDate(formattedTodayDate);
+                    sale.setUserId(userId);
+                    sale.setFuelType(fuelType);
+                    sale.setIsApproved(roleId == 3);
 
-            if (roleId == 3) {
-                sale.setIsApproved(true);
-            } else if (roleId == 1) {
-                sale.setIsApproved(false);
-            }
+                    if (imageFile != null && !imageFile.isEmpty()) {
+                        File directory = new File(uploadPath);
+                        if (!directory.exists()) directory.mkdirs();
 
-            if (imageFile != null && !imageFile.isEmpty()) {
-                File directory = new File(uploadPath);
-                if (!directory.exists()) {
-                    directory.mkdirs();
+                        String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
+                        sale.setDailySalesReport(storedFileName);
+                    }
+
+                    savedSale = saleRepository.save(sale);
+                } else {
+                    savedSale = saleRepository.findByFuelTypeAndSaleDate(fuelType, formattedTodayDate)
+                            .orElseThrow(() -> new RuntimeException("Sale not found with fuelType: " + fuelType + " and saleDate: " + formattedTodayDate));
                 }
-                String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-                sale.setDailySalesReport(storedFileName);
-            }
-            Sale savedSale = saleRepository.save(sale);
 
-            List<Dip> dips = new ArrayList<>();
-            for (DipInput dipInput : salesInput.getDipDetails()) {
-                Dip dip = new Dip();
-                dip.setTankNumber(dipInput.getTankNumber());
-                dip.setDip(dipInput.getDip());
-                dip.setSaleId(savedSale.getId());
-                dip.setWaterDip(dipInput.getWaterDip());
-                dip.setCreatedTime(LocalDateTime.now());
-                dip.setUpdatedTime(LocalDateTime.now());
-                dips.add(dip);
-            }
-            dipRepository.saveAll(dips);
-            List<FuelStockLog> fuelStockLogs = new ArrayList<>();
-            for (FuelStockInput stockInput : salesInput.getStockDetails()) {
-                FuelStockLog stockLog = new FuelStockLog();
-                FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
-                        .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
-                stockLog.setFuelStock(fuelStock);
-                stockLog.setFuelStockId(stockInput.getId());
-                stockLog.setOpeningStock(stockInput.getOpeningStock());
-                stockLog.setReceipt(stockInput.getReceipt());
-                stockLog.setCurrentStock(stockInput.getCurrentStock());
-                stockLog.setClosingStock(stockInput.getClosingStock());
-                stockLog.setCreatedTime(todayDate);
-                stockLog.setUpdatedTime(todayDate);
-                fuelStockLogs.add(stockLog);
-            }
-            fuelStockLogRepository.saveAll(fuelStockLogs);
+                List<SalesCalculation> salesCalculations = new ArrayList<>();
+                SalesCalculation salesCalc = new SalesCalculation();
+                salesCalc.setTankNumber(saleInput.getTankNumber());
+                salesCalc.setTestingQuantity(saleInput.getTestingQuantity().intValue());
+                salesCalc.setYesterdaySales(saleInput.getYesterdaySales());
+                salesCalc.setTodaysSales(saleInput.getTodaysSales());
+                salesCalc.setCumulativeSales(saleInput.getCumulativeSales());
+                salesCalc.setSaleId(savedSale.getId());
 
+                salesCalculations.add(salesCalc);
+                salesCalculationRepository.saveAll(salesCalculations);
+                List<Dip> dips = new ArrayList<>();
+                for (DipInput dipInput : salesInput.getDipDetails()) {
+                    if (dipInput.getTankNumber().equals(saleInput.getTankNumber())) {
+                        Dip dip = new Dip();
+                        dip.setTankNumber(dipInput.getTankNumber());
+                        dip.setDip(dipInput.getDip());
+                        dip.setWaterDip(dipInput.getWaterDip());
+                        dip.setSaleId(savedSale.getId());
+                        dip.setCreatedTime(LocalDateTime.now());
+                        dip.setUpdatedTime(LocalDateTime.now());
+                        dips.add(dip);
+                    }
+                }
+                dipRepository.saveAll(dips);
+                List<FuelStockLog> fuelStockLogs = new ArrayList<>();
+                for (FuelStockInput stockInput : salesInput.getStockDetails()) {
+                    FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
+                            .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+
+                    FuelStockLog stockLog = new FuelStockLog();
+                    stockLog.setFuelStock(fuelStock);
+                    stockLog.setFuelStockId(stockInput.getId());
+                    stockLog.setOpeningStock(stockInput.getOpeningStock());
+                    stockLog.setReceipt(stockInput.getReceipt());
+                    stockLog.setSaleId(savedSale.getId());
+                    stockLog.setCurrentStock(stockInput.getCurrentStock());
+                    stockLog.setClosingStock(stockInput.getClosingStock());
+                    stockLog.setCreatedTime(formattedTodayDate);
+                    stockLog.setUpdatedTime(formattedTodayDate);
+                    fuelStockLogs.add(stockLog);
+                }
+                fuelStockLogRepository.saveAll(fuelStockLogs);
+            }
         }
 
         return EfuelConstants.SALES_FUEL_SUBMIT;
@@ -479,44 +485,58 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
     @Override
     @Transactional
-    public String updateDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile,Integer petrolPumpId) throws Exception {
+    public String updateDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile, Integer petrolPumpId) throws Exception {
         for (DailySalesInput salesInput : salesInputList) {
-            List<Sale> existingSales = saleRepository.findAllBySaleDateAndFuelTypeAndPetrolPumpId(
-                    salesInput.getDate(),
-                    salesInput.getSales().getFuelType(),
-                    petrolPumpId
-            );
-
-            if (existingSales.isEmpty()) {
-                throw new RuntimeException("No sales found for Date: " + salesInput.getDate() +
-                        ", FuelType: " + salesInput.getSales().getFuelType() +
-                        ", PumpId: " + salesInput.getPetrolPumpId());
+            if (salesInput.getSales() == null || salesInput.getSales().isEmpty()) {
+                throw new RuntimeException("Sales data is missing for FuelType: " + salesInput.getFuelType() +
+                        ", PumpId: " + petrolPumpId);
             }
 
-            for (Sale existingSale : existingSales) {
-                existingSale.setCumulativeSales(salesInput.getSales().getCumulativeSales());
-                existingSale.setTodaysSales(salesInput.getSales().getTodaysSales());
-                existingSale.setYesterdaySales(salesInput.getSales().getYesterdaySales());
-                existingSale.setTestingQuantity(salesInput.getSales().getTestingQuantity());
-                existingSale.setFuelType(salesInput.getSales().getFuelType());
+            for (SalesInput saleInput : salesInput.getSales()) {
+                List<Sale> existingSales = saleRepository.findAllByFuelTypeAndPetrolPumpIdAndSaleDate(
+                        salesInput.getFuelType(),
+                        petrolPumpId,
+                        salesInput.getDate()
+                );
 
-                if (imageFile != null && !imageFile.isEmpty()) {
-                    File directory = new File(uploadPath);
-                    if (!directory.exists()) directory.mkdirs();
-                    String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-                    existingSale.setDailySalesReport(storedFileName);
+                if (existingSales.isEmpty()) {
+                    throw new RuntimeException("No existing sales record found for FuelType: " + salesInput.getFuelType() +
+                            ", PumpId: " + petrolPumpId);
                 }
+                for (Sale existingSale : existingSales) {
+                    existingSale.setFuelType(salesInput.getFuelType());
 
-                saleRepository.save(existingSale);
+                    if (imageFile != null && !imageFile.isEmpty()) {
+                        File directory = new File(uploadPath);
+                        if (!directory.exists()) {
+                            directory.mkdirs();
+                        }
+                        String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
+                        existingSale.setDailySalesReport(storedFileName);
+                    }
+                    saleRepository.save(existingSale);
 
-                updateDipDetails(existingSale, salesInput.getDipDetails());
-                updateFuelStockLogs(existingSale, salesInput.getStockDetails());
-                updateNozzleReadings(existingSale, salesInput.getMeterReading());
+                    for (SalesInput sale : salesInput.getSales()) {
+                        SalesCalculation calculation = new SalesCalculation();
+                        calculation.setCumulativeSales(sale.getCumulativeSales());
+                        calculation.setTodaysSales(sale.getTodaysSales());
+                        calculation.setYesterdaySales(sale.getYesterdaySales());
+                        calculation.setTestingQuantity(sale.getTestingQuantity());
+                        calculation.setTankNumber(sale.getTankNumber());
+
+                        salesCalculationRepository.save(calculation);
+                    }
+
+                    updateDipDetails(existingSale, salesInput.getDipDetails());
+                    updateFuelStockLogs(existingSale, salesInput.getStockDetails());
+                    updateNozzleReadings(existingSale, salesInput.getMeterReading());
+                }
             }
         }
 
         return "Sales reports updated successfully";
     }
+
 
 
     private void updateDipDetails(Sale existingSale, List<DipInput> dipDetails) {
@@ -536,7 +556,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
     }
 
     private void updateFuelStockLogs(Sale existingSale, List<FuelStockInput> stockDetails) {
-        List<FuelStockLog> existingLogs = fuelStockLogRepository.findByFuelStockId(existingSale.getId());
+        List<FuelStockLog> existingLogs = fuelStockLogRepository.findByFuelSaleId(existingSale.getId());
         for (FuelStockInput input : stockDetails) {
             FuelStock fuelStock = fuelStockRepository.findById(input.getId())
                     .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + input.getId()));
@@ -595,6 +615,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
 
 
+
     @Override
     public ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId) {
         List<Sale> sale = saleRepository.findBySaleDateAndPetrolPumpId(saleDate, petrolPumpId);
@@ -604,11 +625,12 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         }
 
         List<DailyReportResponse> dailyReportResponse = new ArrayList<>();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         for (Sale sale1 : sale) {
             DailyReportResponse response = new DailyReportResponse();
             response.setId(sale1.getId());
-            response.setSaleDate(sale1.getSaleDate());
+            response.setSaleDate(sale1.getSaleDate().formatted(formatter));
 
             if (sale1.getUser() != null && sale1.getUser().getId() != 0) {
                 response.setCreatedBy(sale1.getUser().getFullName());
@@ -633,11 +655,11 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
             List<Dip> dips = dipRepository.findBySaleId(sale1.getId());
             List<DipData> dipDataList = dips.stream()
-                    .map(d -> new DipData(d.getDip(), d.getWaterDip()))
+                    .map(d -> new DipData(d.getId(), d.getDip(), d.getWaterDip()))
                     .collect(Collectors.toList());
             fuelType.setDipLists(dipDataList);
 
-            List<FuelStockLog> stocks = fuelStockLogRepository.findByFuelStockId(sale1.getId());
+            List<FuelStockLog> stocks = fuelStockLogRepository.findByFuelSaleId(sale1.getId());
             List<StockData> stockDataList = stocks.stream()
                     .map(s -> new StockData(s.getOpeningStock(), s.getReceipt(), s.getCurrentStock()))
                     .collect(Collectors.toList());
@@ -646,22 +668,21 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
             List<NozzleReading> readings = nozzleReadingRepository.findNozzleReadingByDate(saleDate, petrolPumpId);
             List<NozzleReading> filteredReadings = readings.stream()
                     .filter(n -> n.getFuelSaleId().equals(sale1.getId()))
-                    .collect(Collectors.toList());
-
+                    .toList();
             Map<String, List<NozzleReading>> groupedByUnit = filteredReadings.stream()
                     .collect(Collectors.groupingBy(
                             r -> r.getNozzle().getDispensingUnit().getUnitSerialNo()
                     ));
-
             List<MeterData> meterList = groupedByUnit.entrySet().stream()
                     .map(entry -> new MeterData(entry.getKey(), entry.getValue()))
                     .collect(Collectors.toList());
-
             fuelType.setMeterList(meterList);
 
-            Optional<Sale> saleDetails = saleRepository.findById(sale1.getId());
+            // Sales Calculation (this is where the fix is applied)
+            List<SalesCalculation> saleDetails = salesCalculationRepository.findAllBySaleId(sale1.getId());
             List<SalesData> salesList = saleDetails.stream()
                     .map(s -> new SalesData(
+                            s.getTankNumber(),
                             s.getTestingQuantity(),
                             s.getTodaysSales(),
                             s.getCumulativeSales()
@@ -679,25 +700,142 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
     }
 
     @Override
-    public List<PurchaseDetails> getSalesBetweenDates(LocalDate startDate, LocalDate endDate) {
-//        LocalDateTime startDateTime = startDate.atStartOfDay();
-//        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
-//        return saleRepository.getRecordsByCreatedDate(startDateTime,endDateTime);
+    public List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+        return saleRepository.getRecordsByCreatedDate(startDateTime,endDateTime);
+
+    }
+
+    public byte[] generateExcel(List<Sale> sales) throws IOException {
+//        Workbook workbook = new XSSFWorkbook();
+//
+//        Sheet saleSheet = workbook.createSheet("Fuel Purchases");
+//
+//        CreationHelper creationHelper = workbook.getCreationHelper();
+//        CellStyle dateCellStyle = workbook.createCellStyle();
+//        dateCellStyle.setDataFormat(creationHelper.createDataFormat().getFormat("dd-MM-yyyy"));
+//
+//        String[] saleHeaders = {
+//                EfuelConstants.SL_NO, EfuelConstants.INVOICE_DATE,EfuelConstants.INVOICE_NO, EfuelConstants.DELIVERY_DATE,
+//                EfuelConstants.MS_LITRES, EfuelConstants.MS_BASE_VALUE, EfuelConstants.MS_VAT, EfuelConstants.MS_TCS, EfuelConstants.MS_AMOUNT,
+//                EfuelConstants.XP95_LITRES, EfuelConstants.XP95_BASE_VALUE,EfuelConstants.XP95_VAT, EfuelConstants.XP95_TCS, EfuelConstants.XP95_AMOUNT,
+//                EfuelConstants.HSD_LITRES, EfuelConstants.HSD_BASE_VALUE, EfuelConstants.HSD_VAT, EfuelConstants.HSD_TCS,
+//                EfuelConstants.XG_LITRES, EfuelConstants.XG_BASE_VALUE, EfuelConstants.XG_VAT, EfuelConstants.XG_TCS, EfuelConstants.XG_AMOUNT,
+//                EfuelConstants.ROUNDOFF, EfuelConstants.TOTAL_AMOUNT
+//        };
+//
+//
+//        createHeaderRow(saleSheet, saleHeaders);
+//
+//        int fuelRowNum = 1;
+//        int nonFuelRowNum = 1;
+//        int slNo = 1;
+//
+//        for (Sale sale :  sales) {
+//            boolean isFuel = sales.getFuelDetails() != null && !sales.getFuelDetails().isEmpty();
+//
+//            if (!isFuel) {
+//                Row row = nonFuelSheet.createRow(nonFuelRowNum++);
+//                setDateCellValue(row, 0, sales.getCreatedTime(), dateCellStyle);
+//                setCellValue(row, 1, sales.getInvoiceNo());
+//                setCellValue(row, 2, sales.getGrossAmount());
+//                setCellValue(row, 3, sales.getSchemaDiscount());
+//                setCellValue(row, 4, sales.getTaxableAmount());
+//                setCellValue(row, 5, sales.getCgst());
+//                setCellValue(row, 6, sales.getSgst());
+//                setCellValue(row, 7, sales.getNetTotal());
+//                setCellValue(row, 8, sales.getRoundOff());
+//                setCellValue(row, 9, sales.getInvoiceAmount());
+//            } else {
+//                Row row = fuelSheet.createRow(fuelRowNum++);
+//
+//                setCellValue(row, 0, String.valueOf(slNo++));
+//                setDateCellValue(row, 1, sales.getInvoiceDate(), dateCellStyle);
+//                setCellValue(row, 2, sales.getInvoiceNo());
+//                setDateCellValue(row, 3, sales.getDeliveryDate(), dateCellStyle);
+//
+//                PurchaseFuelType ms = getFuelByType(sales, EfuelConstants.MS);
+//                setCellValue(row, 4, ms != null ? ms.getLitres() : null);
+//                setCellValue(row, 5, ms != null ? ms.getBaseValue() : null);
+//                setCellValue(row, 6, ms != null ? ms.getVat() : null);
+//                setCellValue(row, 7, ms != null ? ms.getTcs() : null);
+//                setCellValue(row, 8, ms != null ? ms.getAmount() : null);
+//
+//                PurchaseFuelType xp95 = getFuelByType(sales, EfuelConstants.XP95);
+//                setCellValue(row, 9, xp95 != null ? xp95.getLitres() : null);
+//                setCellValue(row, 10, xp95 != null ? xp95.getBaseValue() : null);
+//                setCellValue(row, 11, xp95 != null ? xp95.getVat() : null);
+//                setCellValue(row, 12, xp95 != null ? xp95.getTcs() : null);
+//                setCellValue(row, 13, xp95 != null ? xp95.getAmount() : null);
+//                PurchaseFuelType hsd = getFuelByType(sales, EfuelConstants.HSD);
+//                setCellValue(row, 14, hsd != null ? hsd.getLitres() : null);
+//                setCellValue(row, 15, hsd != null ? hsd.getBaseValue() : null);
+//                setCellValue(row, 16, hsd != null ? hsd.getVat() : null);
+//                setCellValue(row, 17, hsd != null ? hsd.getTcs() : null);
+//
+//                PurchaseFuelType xg = getFuelByType(sales, EfuelConstants.XG);
+//                setCellValue(row, 18, xg != null ? xg.getLitres() : null);
+//                setCellValue(row, 19, xg != null ? xg.getBaseValue() : null);
+//                setCellValue(row, 20, xg != null ? xg.getVat() : null);
+//                setCellValue(row, 21, xg != null ? xg.getTcs() : null);
+//                setCellValue(row, 22, xg != null ? xg.getAmount() : null);
+//
+//                setCellValue(row, 23, sales.getRoundOff());
+//                setCellValue(row, 24, sales.getTotalAmount());
+//            }
+//        }
+//
+//        for (int i = 0; i < fuelHeaders.length; i++) fuelSheet.autoSizeColumn(i);
+//        for (int i = 0; i < nonFuelHeaders.length; i++) nonFuelSheet.autoSizeColumn(i);
+//
+//        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+//            workbook.write(bos);
+//            return bos.toByteArray();
+//        } finally {
+//            workbook.close();
+//        }
+//    }
+//    private void createHeaderRow(Sheet sheet, String[] headers) {
+//        Row headerRow = sheet.createRow(0);
+//        for (int i = 0; i < headers.length; i++) {
+//            headerRow.createCell(i).setCellValue(headers[i]);
+//        }
+//    }
+//
+//    private void setCellValue(Row row, int col, String val) {
+//        row.createCell(col).setCellValue(val != null ? val : "");
+//    }
+//
+//    private void setCellValue(Row row, int col, Double val) {
+//        row.createCell(col).setCellValue(val != null ? val : 0.0);
+//    }
+//
+//    private void setDateCellValue(Row row, int col, LocalDateTime dateTime, CellStyle style) {
+//        if (dateTime != null) {
+//            Cell cell = row.createCell(col);
+//            cell.setCellValue(java.sql.Date.valueOf(dateTime.toLocalDate()));
+//            cell.setCellStyle(style);
+//        }
+//    }
+//
+//    private void setDateCellValue(Row row, int col, LocalDate date, CellStyle style) {
+//        if (date != null) {
+//            Cell cell = row.createCell(col);
+//            cell.setCellValue(java.sql.Date.valueOf(date));
+//            cell.setCellStyle(style);
+//        }
+//    }
+//
+//    private PurchaseFuelType getFuelByType(PurchaseDetails purchase, String type) {
+//        if (purchase.getFuelDetails() == null) return null;
+//        return purchase.getFuelDetails().stream()
+//                .filter(fuel -> type.equalsIgnoreCase(fuel.getFuelType()))
+//                .findFirst().orElse(null);
+//    }
+//
         return  null;
-    }
 
-    @Override
-    public byte[] generateExcel(List<PurchaseDetails> purchases) {
-        return new byte[0];
-    }
-
-
-    private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
-        return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
-    }
-
-    private static boolean isValidFuelStockInput(FuelStockInput fuelStockInput) {
-        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getCurrentStock() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
     }
 
 }

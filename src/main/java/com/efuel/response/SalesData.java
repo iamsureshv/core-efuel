@@ -12,6 +12,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SalesData {
+    private Integer tankNumber;
     private Integer testingQuantity;
     private Double todaysSales;
     private Double cumulativeSales;

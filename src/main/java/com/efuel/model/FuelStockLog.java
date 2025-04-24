@@ -29,6 +29,9 @@ public class FuelStockLog {
     @Column(name = "receipt")
     private Double receipt;
 
+    @Column(name = "sale_id")
+    private Integer saleId;
+
     @Column(name = "fuel_stock_id")
     private Integer fuelStockId;
 
