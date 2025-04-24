@@ -11,7 +11,6 @@ import 'package:flutter_svg/svg.dart';
 // class SearchBarWidget extends ConsumerWidget {
 //   SearchBarWidget({super.key, required this.placeholder});
 class SearchBarWidget extends ConsumerWidget {
-<<<<<<< Updated upstream
   final String placeholder;
   final TextEditingController controller;
 
@@ -20,12 +19,6 @@ class SearchBarWidget extends ConsumerWidget {
     required this.placeholder,
     required this.controller,
   });
-=======
-  SearchBarWidget({super.key, required this.placeholder});
-
-  String placeholder;
-  final TextEditingController _searchWord = TextEditingController();
->>>>>>> Stashed changes
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -97,6 +97,36 @@ class Utils {
     return false;
   }
 
+  static String toSlashDateFormat(String inputDate) {
+    try {
+      // Define possible formats you expect
+      final List<DateFormat> formats = [
+        DateFormat('dd-MM-yyyy'),
+        DateFormat('dd-MM-yyyy HH:mm'),
+        DateFormat('dd-MM-yyyy HH:mm:ss'),
+      ];
+
+      DateTime? parsedDate;
+
+      for (var format in formats) {
+        try {
+          parsedDate = format.parseStrict(inputDate);
+          break; // Stop at first successful parse
+        } catch (_) {
+          // Continue to next format
+        }
+      }
+
+      if (parsedDate != null) {
+        return DateFormat('dd/MM/yyyy').format(parsedDate);
+      } else {
+        return "Invalid Date";
+      }
+    } catch (e) {
+      return "Invalid Date";
+    }
+  }
+
   /**
    * it will display the toast
    * */
@@ -1280,88 +1310,91 @@ class Utils {
   }
 
   static BottomNavigationBar buildBottomNavigationBar(
-    int currentIndex, WidgetRef ref, BuildContext context) {
-  String role = '';
+      int currentIndex, WidgetRef ref, BuildContext context) {
+    String role = '';
 
-  SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
-    role = value;
-  });
+    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+      role = value;
+    });
 
-  Color selectedColor = Constant.GREEN_PRIMARY;
-  Color unselectedColor = Constant.BLACK_SECONDARY; 
+    Color selectedColor = Constant.GREEN_PRIMARY;
+    Color unselectedColor = Constant.BLACK_SECONDARY;
 
-  return BottomNavigationBar(
-    type: BottomNavigationBarType.fixed,
-    currentIndex: currentIndex,
-    backgroundColor:Constant.WHITE_SECONDARY,
-    onTap: (index) {
-      if (index == currentIndex) {
-        return;
-      }
-      ref.read(bottomNavigationProvider.notifier).state = index;
+    return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
+      currentIndex: currentIndex,
+      backgroundColor: Constant.WHITE_SECONDARY,
+      onTap: (index) {
+        if (index == currentIndex) {
+          return;
+        }
+        ref.read(bottomNavigationProvider.notifier).state = index;
 
-      switch (index) {
-        case 0:
-          Utils.printLog(" Util role  :$role");
-          NavUtil.navigateToPushScreen(context, DashboardScreen());
-          break;
-        case 1:
-          NavUtil.navigateToPushScreen(context, DashboardScreen());
-          break;
-        case 2:
-          NavUtil.navigateToPushScreen(context, EmployeesScreen());
-          break;
-        case 3:
-          NavUtil.navigateToPushScreen(context, AdminCreditListScreen());
-          break;
-        case 4:
-          NavUtil.navigateToPushScreen(context, PurchaseListScreen());
-          break;
-      }
-    },
-    selectedItemColor: selectedColor,
-    unselectedItemColor: unselectedColor,
-    selectedLabelStyle: AppStyles.customTextStyle(context, selectedColor, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
-    unselectedLabelStyle: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
-
-    items: <BottomNavigationBarItem>[
-      BottomNavigationBarItem(
-        icon: SvgPicture.asset(
-          ImageAndSvgUtils.HOME_ICON,
-          color: currentIndex == 0 ? selectedColor : unselectedColor,
+        switch (index) {
+          case 0:
+            Utils.printLog(" Util role  :$role");
+            NavUtil.navigateToPushScreen(context, DashboardScreen());
+            break;
+          case 1:
+            NavUtil.navigateToPushScreen(context, DashboardScreen());
+            break;
+          case 2:
+            NavUtil.navigateToPushScreen(context, EmployeesScreen());
+            break;
+          case 3:
+            NavUtil.navigateToPushScreen(context, AdminCreditListScreen());
+            break;
+          case 4:
+            NavUtil.navigateToPushScreen(context, PurchaseListScreen());
+            break;
+        }
+      },
+      selectedItemColor: selectedColor,
+      unselectedItemColor: unselectedColor,
+      selectedLabelStyle: AppStyles.customTextStyle(context, selectedColor,
+          Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
+      unselectedLabelStyle: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_SECONDARY,
+          Constant.FONT_WEIGHT_400,
+          Constant.CONTAINER_SIZE_12),
+      items: <BottomNavigationBarItem>[
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.HOME_ICON,
+            color: currentIndex == 0 ? selectedColor : unselectedColor,
+          ),
+          label: StringsUtil.HOME_TEXT,
         ),
-        label: StringsUtil.HOME_TEXT,
-      ),
-      BottomNavigationBarItem(
-        icon: SvgPicture.asset(
-          ImageAndSvgUtils.DASHBOARD_ICON,
-          color: currentIndex == 1 ? selectedColor : unselectedColor,
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.DASHBOARD_ICON,
+            color: currentIndex == 1 ? selectedColor : unselectedColor,
+          ),
+          label: "Dashboard",
         ),
-        label: "Dashboard",
-      ),
-      BottomNavigationBarItem(
-        icon: SvgPicture.asset(
-          ImageAndSvgUtils.EMPLOYEES_ICON,
-          color: currentIndex == 2 ? selectedColor : unselectedColor,
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.EMPLOYEES_ICON,
+            color: currentIndex == 2 ? selectedColor : unselectedColor,
+          ),
+          label: "Employee",
         ),
-        label: "Employee",
-      ),
-      BottomNavigationBarItem(
-        icon: SvgPicture.asset(
-          ImageAndSvgUtils.CREDIT_ICON,
-          color: currentIndex == 3 ? selectedColor : unselectedColor,
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.CREDIT_ICON,
+            color: currentIndex == 3 ? selectedColor : unselectedColor,
+          ),
+          label: "Credit",
         ),
-        label: "Credit",
-      ),
-      BottomNavigationBarItem(
-        icon: SvgPicture.asset(
-          ImageAndSvgUtils.PURCHASE_ICON,
-          color: currentIndex == 4 ? selectedColor : unselectedColor,
+        BottomNavigationBarItem(
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.PURCHASE_ICON,
+            color: currentIndex == 4 ? selectedColor : unselectedColor,
+          ),
+          label: "Purchase",
         ),
-        label: "Purchase",
-      ),
-    ],
-  );
-}
-
+      ],
+    );
+  }
 }

@@ -7,13 +7,9 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
-<<<<<<< Updated upstream
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
-=======
-import 'package:efuelsoft/model/despensing_unit_list_model.dart';
->>>>>>> Stashed changes
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
@@ -179,7 +175,6 @@ class LoginService {
     }
   }
 
-<<<<<<< Updated upstream
   // Future<SuccessErrorMessageModel> downloadPurchaseDataServices(
   //     String partUrl) async {
   //   ApiCallPresentor presenter = ApiCallPresentor();
@@ -233,8 +228,6 @@ class LoginService {
   // }
 
 // }
-=======
->>>>>>> Stashed changes
   Future<List<PurchaseListModel>> getPurchaseDataServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -255,7 +248,6 @@ class LoginService {
     }
   }
 
-<<<<<<< Updated upstream
   Future<List<ViewNonFuelPurchase>> getFuelPurchaseDataServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -298,8 +290,6 @@ class LoginService {
     }
   }
 
-=======
->>>>>>> Stashed changes
   // Future<DropdownData> getAllDropdownServices(String partUrl) async {
   //   ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -706,9 +696,8 @@ class LoginService {
     }
   }
 
-
-  
-  Future<GetYesterdaySalesCalculationModel> getSalesCalculationService(String partUrl) async {
+  Future<YesterdaySalesCalculationModel> getSalesCalculationService(
+      String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
@@ -719,7 +708,8 @@ class LoginService {
       // ✅ Correct handling for a JSON Map
       if (decodedData is Map<String, dynamic>) {
         // if (decodedData.containsKey("message")) {
-        GetYesterdaySalesCalculationModel parsedModel = GetYesterdaySalesCalculationModel.fromJson(decodedData);
+        YesterdaySalesCalculationModel parsedModel =
+            YesterdaySalesCalculationModel.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
         // } else if (decodedData.containsKey("error")) {
@@ -734,7 +724,6 @@ class LoginService {
       throw 'Failed to load data';
     }
   }
-
 
   Future<MeeterReadingModel> getMeeterReadingService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -1077,10 +1066,7 @@ class LoginService {
     String fuelDataKey,
     String fuelDate,
     int petrolPumpID,
-<<<<<<< Updated upstream
     String imageKey1,
-=======
->>>>>>> Stashed changes
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
@@ -1092,7 +1078,6 @@ class LoginService {
       fuelDataKey,
       fuelDate,
       petrolPumpID,
-<<<<<<< Updated upstream
       imageKey1,
       invoicePdf,
       fuelTypeKey,
@@ -1128,8 +1113,6 @@ class LoginService {
       fuelDate,
       petrolPumpID,
       imageKey1,
-=======
->>>>>>> Stashed changes
       invoicePdf,
       fuelTypeKey,
       fuelTypeData,
@@ -1158,7 +1141,6 @@ class LoginService {
 
     var response = await presenter.asyncPostFileUploadPresenter(
         partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
-<<<<<<< Updated upstream
 
     if (response != null) {
       var jsonResponse = json.decode(response);
@@ -1183,8 +1165,6 @@ class LoginService {
 
     var response = await presenter.asyncPutFileUploadPresenter(
         partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
-=======
->>>>>>> Stashed changes
 
     if (response != null) {
       var jsonResponse = json.decode(response);

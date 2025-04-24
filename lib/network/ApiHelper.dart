@@ -298,11 +298,7 @@ class ApiHelper {
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request
         request.files.add(pic);
-      } else {
-        request.fields[fileKeyName] = '';
-<<<<<<< Updated upstream
       }
-
       response = await request.send();
       print(response);
     } on TimeoutException catch (_) {
@@ -345,10 +341,6 @@ class ApiHelper {
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request
         request.files.add(pic);
-      } else {
-        request.fields[fileKeyName] = '';
-=======
->>>>>>> Stashed changes
       }
 
       response = await request.send();
@@ -480,10 +472,7 @@ class ApiHelper {
     String fuelDataKey,
     String fuelDate,
     int petrolPumpID,
-<<<<<<< Updated upstream
     String imageKey1,
-=======
->>>>>>> Stashed changes
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
@@ -494,7 +483,6 @@ class ApiHelper {
       Utils.printLog('URL : $url ');
       var request = http.MultipartRequest("POST", Uri.parse(url));
       // Add text fields
-<<<<<<< Updated upstream
       Utils.printLog("Fuel Invoice Data : ${fuelDate}");
       Utils.printLog("Fuel Key Name : ${fuelDataKey}");
       Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
@@ -570,36 +558,13 @@ class ApiHelper {
       if (fuelTypeData.isNotEmpty) {
         request.fields[fuelTypeKey] = fuelTypeData;
       }
-=======
-      Utils.printLog("Fuel Data : ${fuelDate}");
-      Utils.printLog("Fuel Key Name : ${fuelDataKey}");
-      Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
-
-      request.fields[fuelDataKey] = fuelDate;
-      request.fields["petrolPumpId"] = petrolPumpID.toString();
-
-      request.fields[fuelDataKey] = fuelDate;
-      request.fields[fuelTypeKey] = fuelTypeData;
->>>>>>> Stashed changes
-
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null) {
-<<<<<<< Updated upstream
         var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
         request.files.add(pic);
-      } else {
-        request.fields[imageKey1] = '';
-=======
-        var pic =
-            await http.MultipartFile.fromPath("invoicePdf", invoicePdf.path);
-        request.files.add(pic);
-      } else {
-        request.fields['invoicePdf'] = '';
->>>>>>> Stashed changes
       }
-
       response = await request.send();
       print(response);
     } on TimeoutException catch (_) {

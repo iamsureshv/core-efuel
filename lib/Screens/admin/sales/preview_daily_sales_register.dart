@@ -1,226 +1,328 @@
+import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
+import 'package:efuelsoft/model/create_dsr_api_model.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selected_image_provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/customappbar.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/divider_widget.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class PreviewDailySalesScreen extends ConsumerStatefulWidget {
-  const PreviewDailySalesScreen({super.key, required this.salesData});
+  final List<SalesEntry> salesDataList;
+  final bool isEdit;
+  final String createdDate;
 
-  final List<Map<String, dynamic>> salesData;
+  PreviewDailySalesScreen(
+      {Key? key,
+      required this.isEdit,
+      required this.salesDataList,
+      required this.createdDate})
+      : super(key: key);
 
   @override
-  ConsumerState<PreviewDailySalesScreen> createState() => _PreviewScreenState();
+  _PreviewDailySalesScreenState createState() =>
+      _PreviewDailySalesScreenState();
 }
 
-class _PreviewScreenState extends ConsumerState<PreviewDailySalesScreen> {
-  String selectedFuel = 'MS';
+class _PreviewDailySalesScreenState
+    extends ConsumerState<PreviewDailySalesScreen> {
+  int selectedIndex = 0;
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
+    final salesDataList = widget.salesDataList;
+    final createdDate = widget.createdDate;
     return Scaffold(
-      appBar: AppBar(title: Text('Sales Preview')),
-      body: ListView.builder(
-        itemCount: widget.salesData.length,
-        itemBuilder: (context, index) {
-          final item = widget.salesData[index];
-
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Sales details
-                  Text('Fuel Type: ${item['sales']['fuelType']}'),
-                  Text('Testing Quantity: ${item['sales']['testingQuantity']}'),
-                  Text('Yesterday Sales: ${item['sales']['yesterdaySales']}'),
-                  Text('Today\'s Sales: ${item['sales']['todaysSales']}'),
-                  Text('Cumulative Sales: ${item['sales']['cumulativeSales']}'),
-
-                  // Dip Details
-                  Text('Dip Details:'),
-                  for (var dip in item['dipDetails'])
-                    Text(
-                        'Tank Number: ${dip['tankNumber']}, Dip: ${dip['dip']}, Water Dip: ${dip['waterDip']}'),
-
-                  // Stock Details
-                  Text('Stock Details:'),
-                  for (var stock in item['stockDetails'])
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      resizeToAvoidBottomInset: false,
+      appBar: CustomAppBar(
+        leading: IconButton(
+          onPressed: () => NavUtil.onBackPressed(context),
+          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+        ),
+        title: "Sales Preview",
+        backgroundColor: Constant.WHITE_SECONDARY,
+      ),
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                // Custom Tab Bar
+                SizedBox(
+                  height: 50,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: salesDataList.length,
+                    itemBuilder: (context, index) {
+                      final isSelected = index == selectedIndex;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = index;
+                          });
+                        },
+                        child: AnimatedContainer(
+                          duration: Duration(milliseconds: 300),
+                          margin:
+                              EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? Constant.BLACK_PRIMARY
+                                : Constant.transparent,
+                            borderRadius: BorderRadius.circular(
+                                Constant.CONTAINER_SIZE_10),
+                            border: Border.all(
+                              color: const Color(0xFFC6C6C6),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              salesDataList[index].fuelType,
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  isSelected
+                                      ? Constant.WHITE_PRIMARY
+                                      : Constant.BLACK_PRIMARY,
+                                  FontWeight.w400,
+                                  Constant.CONTAINER_SIZE_14),
+                              // style: TextStyle(
+                              //   color: isSelected ? Colors.white : Colors.black,
+                              //   fontWeight: FontWeight.bold,
+                              // ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // Content
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: ListView(
                       children: [
-                        Text('Tank Number: ${stock['tankNumber']}'),
-                        Text('Current Stock: ${stock['currentStock']}'),
-                        Text('Opening Stock: ${stock['openingStock']}'),
-                        Text('Closing Stock: ${stock['closingStock']}'),
-                        Text('Receipt: ${stock['receipt']}'),
+                        Container(
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  'Dip Details:',
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w600,
+                                      Constant.CONTAINER_SIZE_20),
+                                  // style: TextStyle(fontWeight: FontWeight.bold)
+                                ),
+                              ),
+                              ...salesDataList[selectedIndex]
+                                  .dipDetails
+                                  .map((dip) {
+                                return Column(
+                                  children: [
+                                    _buildRow("Tank Number", dip.tankNumber),
+                                    const DividerWidget(),
+                                    _buildRow("Dip", dip.dip),
+                                    const DividerWidget(),
+                                    _buildRow("Water Dip", dip.waterDip),
+                                  ],
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        Container(
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  'Stock Details:',
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w600,
+                                      Constant.CONTAINER_SIZE_20),
+                                ),
+                              ),
+                              ...salesDataList[selectedIndex].stockDetails.map(
+                                    (stock) => Column(
+                                      children: [
+                                        _buildRow("Current Stock",
+                                            stock.currentStock),
+                                        const DividerWidget(),
+                                        _buildRow("Receipt", stock.receipt),
+                                        const DividerWidget(),
+                                        _buildRow("Cumulative Sale",
+                                            stock.currentStock),
+                                      ],
+                                    ),
+                                  ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                ],
+                  ),
+                ),
+              ],
+            ),
+            if (_isLoading)
+              Center(
+                child: ColorLoader3(),
+              ),
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_15,
+              vertical: Constant.SIZE_08),
+          child: ElevatedButton(
+            onPressed: () async {
+              final selectedImage = ref.watch(selectedImageProvider);
+              Utils.printLog("Submitting fuel Purchase $salesDataList");
+              if (selectedImage != null) {
+                if (mounted) {
+                  setState(() {
+                    _isLoading = true;
+                  });
+                }
+
+                try {
+                  final params = {
+                    'petrolPumpID': 2,
+                    'userId': 45,
+                    'fuelDataKey': "dailySalesData",
+                    'jsonInvoiceData':
+                        widget.isEdit ? salesDataList : salesDataList,
+                    'filekeyname': "dailySalesReportImage",
+                    "invoicePdf": selectedImage,
+                    'url': widget.isEdit
+                        ? "${NetworkUrl.updateDsrUrl}date=$createdDate"
+                        : NetworkUrl.addDsrUrl,
+                  };
+                  Utils.printLog("Json Params $params");
+                  final SuccessErrorMessageModel responseData;
+                  if (widget.isEdit) {
+                    responseData =
+                        await ref.read(updateDsrProvider(params).future);
+                  } else {
+                    responseData =
+                        await ref.read(addDsrProvider(params).future);
+                  }
+
+                  if (responseData != null) {
+                    String? message = responseData.message?.isNotEmpty == true
+                        ? responseData.message
+                        : responseData.error;
+
+                    Utils.printLog("Final Message: $message");
+
+                    if (message != null && message.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Utils.showToasts(message, context, ToastGravity.CENTER);
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                        NavUtil.navigateToPushScreen(
+                            context, const SalesListTabScreen());
+                        ref.invalidate(getDailySalesRegisterProvider);
+                      });
+                    }
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    setState(() {
+                      _isLoading = false;
+                    });
+                  }
+                }
+              } else {
+                Utils.showToasts(
+                    "please upload invoice PDF", context, ToastGravity.CENTER);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xff06883E),
+              foregroundColor: Constant.WHITE_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              ),
+              padding: EdgeInsets.symmetric(
+                vertical: Constant.CONTAINER_SIZE_10,
               ),
             ),
-          );
-        },
+            child: Text(
+              widget.isEdit ? 'Update' : 'Submit',
+              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRow(String label, dynamic value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_14)),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(value.toString(),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16)),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text("Preview"),
-//         leading: const BackButton(),
-//         backgroundColor: Colors.white,
-//         foregroundColor: Colors.black,
-//         elevation: 0,
-//       ),
-//       backgroundColor: Colors.white,
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             _buildFuelTabs(),
-//             const SizedBox(height: 20),
-//             _buildCard("Dip Details", [
-//               _buildDetailRow("Tank 1", isHeader: true),
-//               _buildDetailRow("Dip", value: "108.9"),
-//               _buildDetailRow("Water Dip", value: "0"),
-//               const SizedBox(height: 12),
-//               _buildDetailRow("Tank 2", isHeader: true),
-//               _buildDetailRow("Dip", value: "149.7"),
-//               _buildDetailRow("Water Dip", value: "0"),
-//             ]),
-//             const SizedBox(height: 12),
-//             _buildCard("Stock Details", [
-//               _buildDetailRow("Tank 1", isHeader: true),
-//               _buildDetailRow("Opening Stock", value: "27,829"),
-//               _buildDetailRow("Receipt", value: "0"),
-//               _buildDetailRow("Total Stock", value: "27,829"),
-//               const SizedBox(height: 12),
-//               _buildDetailRow("Tank 2", isHeader: true),
-//               _buildDetailRow("Opening Stock", value: "27,829"),
-//               _buildDetailRow("Receipt", value: "0"),
-//               _buildDetailRow("Total Stock", value: "27,829"),
-//             ]),
-//             const SizedBox(height: 12),
-//             _buildCard("Meter Reading", [
-//               _buildDetailRow("Dispensing Unit SNo", value: "3434534"),
-//               _buildDetailRow("Nozzle 1", value: "1247140"),
-//               _buildDetailRow("Nozzle 2", value: "1402386"),
-//               const SizedBox(height: 12),
-//               _buildDetailRow("Dispensing Unit SNo", value: "3453455"),
-//               _buildDetailRow("Nozzle 3", value: "365445"),
-//               _buildDetailRow("Nozzle 4", value: "950614"),
-//             ]),
-//             const SizedBox(height: 12),
-//             _buildCard("Sales Calculations", [
-//               _buildDetailRow("Testing Quantity", value: "10"),
-//               _buildDetailRow("Sales", value: "3057"),
-//               _buildDetailRow("Cumulative Sales", value: "3057"),
-//             ]),
-//             const SizedBox(height: 12),
-//             _buildCard("Image", [
-//               Container(
-//                 padding: const EdgeInsets.all(12),
-//                 decoration: BoxDecoration(
-//                   border: Border.all(color: Colors.grey.shade300),
-//                   borderRadius: BorderRadius.circular(12),
-//                   color: Colors.grey.shade100,
-//                 ),
-//                 child: Row(
-//                   children: const [
-//                     Icon(Icons.image, size: 20),
-//                     SizedBox(width: 8),
-//                     Text("IMG20241232_23232"),
-//                   ],
-//                 ),
-//               )
-//             ]),
-//             const SizedBox(height: 20),
-//             ElevatedButton(
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: Colors.green,
-//                 padding: const EdgeInsets.symmetric(vertical: 16),
-//                 shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(12),
-//                 ),
-//               ),
-//               onPressed: () {
-//                 // Submit action
-//               },
-//               child: const Center(
-//                 child: Text("Submit", style: TextStyle(fontSize: 16)),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildFuelTabs() {
-//     final fuels = ['MS', 'XP 95', 'HSD', 'XG'];
-//     return Row(
-//       children: fuels.map((fuel) {
-//         final isSelected = selectedFuel == fuel;
-//         return Padding(
-//           padding: const EdgeInsets.only(right: 8),
-//           child: ChoiceChip(
-//             label: Text(fuel),
-//             selected: isSelected,
-//             onSelected: (_) {
-//               setState(() => selectedFuel = fuel);
-//             },
-//             selectedColor: Colors.black,
-//             backgroundColor: Colors.grey.shade200,
-//             labelStyle: TextStyle(
-//               color: isSelected ? Colors.white : Colors.black,
-//             ),
-//           ),
-//         );
-//       }).toList(),
-//     );
-//   }
-
-//   Widget _buildCard(String title, List<Widget> children) {
-//     return Container(
-//       width: double.infinity,
-//       padding: const EdgeInsets.all(16),
-//       decoration: BoxDecoration(
-//         color: Colors.grey.shade100,
-//         borderRadius: BorderRadius.circular(12),
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Text(title,
-//               style:
-//                   const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-//           const SizedBox(height: 12),
-//           ...children,
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildDetailRow(String label, {String? value, bool isHeader = false}) {
-//     return Padding(
-//       padding: const EdgeInsets.only(bottom: 8),
-//       child: isHeader
-//           ? Text(label,
-//               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold))
-//           : Row(
-//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//               children: [
-//                 Text(label,
-//                     style: const TextStyle(
-//                         fontSize: 14, fontWeight: FontWeight.w500)),
-//                 Text(value ?? "-",
-//                     style: const TextStyle(
-//                         fontSize: 14, fontWeight: FontWeight.w600)),
-//               ],
-//             ),
-//     );
-//   }
-// }

@@ -6,12 +6,9 @@ import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/shift_start
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_leave_pending_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-<<<<<<< Updated upstream
 import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
-=======
->>>>>>> Stashed changes
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
@@ -40,60 +37,14 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
   String? selectedLeaveType;
   String? selectedHalfDay;
   DateTime? selectedDate;
-<<<<<<< Updated upstream
   List<String> statusList = ["Fuel", "Non-fuel"];
-  static final Location _location = Location();
-  static LocationData? _locationData;
 
   final TextEditingController searchController = TextEditingController();
 
-  // final TextEditingController searchController = TextEditingController();
-  // String? searchText;
-
-=======
-  List<String> statusList = [];
-  static final Location _location = Location();
-  static LocationData? _locationData;
-
->>>>>>> Stashed changes
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-<<<<<<< Updated upstream
-=======
-
-    loadStatus();
-  }
-
-  loadStatus() async {
-    final jsonString =
-        await rootBundle.loadString('assets/stub_data/shift_status.json');
-    Utils.printLog("Status List $jsonString");
-    final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
-    final jsonList = List<String>.from(jsonData["shift_status"]);
-    setState(() {
-      statusList = jsonList;
-    });
-  }
-
-  Future<void> getLocationData() async {
-    try {
-      await Utils.checkLocationService(context);
-      _locationData = await _location.getLocation();
-      double latitude = _locationData!.latitude!;
-      double longitude = _locationData!.longitude!;
-      Utils.printLog("locationData  :::::::::: $_locationData");
-      Utils.printLog(
-          "Location fetched: ${_locationData!.latitude!}  ${_locationData!.longitude!}");
-      setState(() {
-        ref.read(latitudeProvider.notifier).state = latitude;
-        ref.read(longitudeProvider.notifier).state = longitude;
-      });
-    } catch (e) {
-      Utils.printLog("Error fetching location data: $e");
-    }
->>>>>>> Stashed changes
   }
 
   final List<String> months = [
@@ -115,7 +66,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-<<<<<<< Updated upstream
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
 
     final shiftListAsync = ref.watch(getPurchaseListProvider(""));
@@ -134,30 +84,15 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
               FontWeight.w600,
               Constant.CONTAINER_SIZE_20,
             ),
-=======
-    final shiftListAsync = ref.watch(getPurchaseListProvider(""));
-    final isLoading = ref.watch(loadingProvider);
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: const Color(0xFFF9F9F9),
-        title: Text(
-          "Purchase",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
->>>>>>> Stashed changes
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
-        ),
-<<<<<<< Updated upstream
+        automaticallyImplyLeading: false,
+        // leading: IconButton(
+        //   icon: const Icon(Icons.arrow_back_ios),
+        //   onPressed: () {
+        //     NavUtil.onBackPressed(context);
+        //   },
+        // ),
         actions: [
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
@@ -173,8 +108,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             },
           ),
         ],
-=======
->>>>>>> Stashed changes
       ),
       body: Container(
         color: const Color(0xFFF9F9F9),
@@ -186,13 +119,9 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SearchBarWidget(
-<<<<<<< Updated upstream
                     placeholder: "Search by Vendor Name and Invoice No",
                     controller: searchController,
                   ),
-=======
-                      placeholder: "Search by Vendor Name and Invoice No"),
->>>>>>> Stashed changes
 
                   SizedBox(height: height * 0.02),
                   Row(
@@ -228,11 +157,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                               bottom: Constant.CONTAINER_SIZE_10),
                           child: _buildSelectionField(
                             context: context,
-<<<<<<< Updated upstream
                             title: "Stock Type",
-=======
-                            title: "Status",
->>>>>>> Stashed changes
                             items: statusList,
                             selectedValue: selectedStatus,
                             selectedFilter:
@@ -260,7 +185,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                         if (purchaseList.isEmpty) {
                           return Center(
                             child: Text(
-<<<<<<< Updated upstream
                               "No purchase available",
                               style: AppStyles.customTextStyle(
                                 context,
@@ -303,6 +227,14 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                                     matchesSearch;
                               }).toList();
 
+                              filteredPurchases?.sort((a, b) {
+                                DateTime dateA = DateFormat("dd-MM-yyyy")
+                                    .parse(a.createdDate ?? "01-01-1970");
+                                DateTime dateB = DateFormat("dd-MM-yyyy")
+                                    .parse(b.createdDate ?? "01-01-1970");
+                                return dateB.compareTo(dateA);
+                              });
+
                               return monthData.copyWith(
                                   purchaseList: filteredPurchases);
                             })
@@ -314,9 +246,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                           return Center(
                             child: Text(
                               "No purchase available",
-=======
-                              "No shifts available",
->>>>>>> Stashed changes
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -354,23 +283,12 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                                         ?.map<Widget>((request) {
                                       return RequestCard(
                                           creditId: request.purchaseId ?? 0,
-<<<<<<< Updated upstream
                                           name: request.vendorName ??
                                               "Unknown Customer",
                                           date: request.createdDate ??
                                               "Unknown Date",
                                           category: request.purchaseReqType ==
                                                   "Non-fuel"
-=======
-                                          // customerId: request.customerId ?? 0,
-                                          name: request.vendorName ??
-                                              "Unknown Customer",
-                                          // role: request.approvedBy ?? "Unknown",
-                                          date: request.createdDate ??
-                                              "Unknown Date",
-                                          category: request.purchaseReqType ==
-                                                  "NON_FUEL"
->>>>>>> Stashed changes
                                               ? "Non-fuel"
                                               : "Fuel",
                                           phone: request.invoiceNo ?? "");
@@ -406,34 +324,24 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
       floatingActionButton: Padding(
-<<<<<<< Updated upstream
         padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_70),
-=======
-        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_20),
->>>>>>> Stashed changes
         child: FloatingActionButton(
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           onPressed: () {
-<<<<<<< Updated upstream
             NavUtil.navigateToPushScreen(
-                context,
-                const PurchaseTabScreen(
-                  isEdit: false,
-                  isSelected: StockTab.fuel,
-                ));
-=======
-            NavUtil.navigateToPushScreen(context, const PurchaseTabScreen());
->>>>>>> Stashed changes
+              context,
+              const PurchaseTabScreen(
+                isEdit: false,
+                isSelected: StockTab.fuel,
+              ),
+            );
           },
           shape: const CircleBorder(),
           child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
         ),
       ),
-<<<<<<< Updated upstream
       bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
-=======
->>>>>>> Stashed changes
     );
   }
 
@@ -484,11 +392,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             selectedFilter!
                 ? GestureDetector(
                     onTap: () {
-<<<<<<< Updated upstream
                       if (title == "Stock Type") {
-=======
-                      if (title == "Status") {
->>>>>>> Stashed changes
                         setState(() {
                           ref.read(selectedStatusProvider.notifier).state = '';
                           selectedStatus = null;
@@ -497,10 +401,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                         setState(
                           () {
                             selectedMonth = null;
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
                             ref.read(selectedFilterProvider.notifier).state =
                                 '';
                           },
@@ -536,114 +436,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
     );
   }
 
-<<<<<<< Updated upstream
-=======
-//Leave Requst
-  void _showLeaveRequestBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-
-      isScrollControlled: true,
-      // isDismissible: false,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      builder: (BuildContext context) {
-        return Padding(
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: const LeaveRequestBottomSheet(
-            selectedLeaveType: '',
-          ),
-        );
-      },
-    );
-  }
-
-  /// Build Shift List Item
-  Widget _buildShiftCard(
-      AttendancesModel shiftList, int id, String date, String status, height) {
-    return GestureDetector(
-      onTap: () {
-        if (status == "Ongoing") {
-          ref.invalidate(selectedImageProvider);
-          Utils.printLog("Ongoing Selected");
-          showModalBottomSheet(
-            context: context,
-            backgroundColor: Constant.transparent,
-            isScrollControlled: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(Constant.CONTAINER_SIZE_20),
-              ),
-            ),
-            builder: (BuildContext context) {
-              return ShiftStartBottomSheet(status: "Ongoing", startDate: date);
-            },
-          );
-        } else if (status == "Present") {
-          Utils.printLog("Present Selected");
-          showPersentBottomSheet(
-              context, ref, id, shiftList.startDate, shiftList.endDate);
-        } else {
-          Utils.printLog("Else Selected");
-          ref.invalidate(viewLeaveAndPendingListProvider);
-
-          leaveBottomSheet(context, ref, shiftList, id, shiftList.startDate,
-              shiftList.endDate, status);
-        }
-      },
-      child: Container(
-        margin: EdgeInsets.only(bottom: height * 0.02),
-        // padding: EdgeInsets.all(height * 0.02),
-        padding: EdgeInsets.all(16),
-
-        decoration: AppStyles.listCardContainerDecoration(context),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Text(
-                  formatterDate(shiftList.startDate!),
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-                if (shiftList.endDate != null && shiftList.status == "Leave")
-                  Text(
-                    " - ${formatterDate(shiftList.endDate!)}",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-              ],
-            ),
-            Text(
-              status,
-              style: AppStyles.customTextStyle(
-                context,
-                handleShift(status),
-                FontWeight.w400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
->>>>>>> Stashed changes
   void leaveBottomSheet(
       BuildContext context,
       WidgetRef ref,
@@ -747,8 +539,6 @@ class RequestCard extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
       child: Container(
-        // margin: const EdgeInsets.symmetric( vertical: 10),
-        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: ListTile(
           title: Text(
@@ -760,19 +550,19 @@ class RequestCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                date,
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14),
-              ),
-              Text(
                 phone,
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
                     Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16),
+              ),
+              Text(
+                date,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_14),
               ),
             ],
@@ -798,7 +588,6 @@ class RequestCard extends ConsumerWidget {
               ],
             ),
           ),
-<<<<<<< Updated upstream
           onTap: () {
             Utils.printLog("selectedd r$category");
             if (category == "Fuel") {
@@ -815,9 +604,6 @@ class RequestCard extends ConsumerWidget {
                   ));
             }
           },
-=======
-          onTap: () {},
->>>>>>> Stashed changes
         ),
       ),
     );

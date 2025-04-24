@@ -1026,9 +1026,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     children: sortedKeys.expand((monthYear) {
                       // Sort items within the month by createdDate in descending order
                       groupedData[monthYear]!.sort((a, b) {
-                        DateTime dateA = DateFormat("dd-MM-yyyy HH:mm")
+                        DateTime dateA = DateFormat("dd-MM-yyyy")
                             .parse(a.requestedDate!);
-                        DateTime dateB = DateFormat("dd-MM-yyyy HH:mm")
+                        DateTime dateB = DateFormat("dd-MM-yyyy")
                             .parse(b.requestedDate!);
                         return dateB.compareTo(dateA);
                       });

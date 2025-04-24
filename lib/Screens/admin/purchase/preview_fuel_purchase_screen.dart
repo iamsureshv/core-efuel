@@ -355,7 +355,7 @@ class _PreviewFuelPurchaseScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                  child: Text(e.key + " :",
+                  child: Text(e.key ,
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_SECONDARY,

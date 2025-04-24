@@ -1,13 +1,16 @@
-// import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'dart:convert';
 
 import 'package:dotted_border/dotted_border.dart';
+import 'package:efuelsoft/Screens/admin/sales/create_dsr_notifier.dart';
+import 'package:efuelsoft/Screens/admin/sales/create_dsr_provider.dart';
+import 'package:efuelsoft/Screens/admin/sales/preview_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/provider/DailySalesRegisterProvider/daily_sales_register_notifier.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -46,49 +49,71 @@ class CreateDailySalesRegister extends ConsumerStatefulWidget {
 
 class _CreateDailySalesRegisterState
     extends ConsumerState<CreateDailySalesRegister> {
-  final Map<int, TextEditingController> dippingControllers = {};
-  final Map<int, TextEditingController> waterdippingControllers = {};
-  final Map<int, TextEditingController> openingStockControllers = {};
-  final Map<int, TextEditingController> receiptControllers = {};
-  final Map<int, TextEditingController> totalStockControllers = {};
-  final Map<String, TextEditingController> nozzleControllers = {};
+  Map<String, Map<int, TextEditingController>> dippingControllers = {};
+  Map<String, Map<int, TextEditingController>> waterdippingControllers = {};
+
+  Map<String, Map<int, TextEditingController>> openingController = {};
+  Map<String, Map<int, TextEditingController>> receiptController = {};
+  Map<String, Map<int, TextEditingController>> totalController = {};
+
+  Map<String, Map<int, TextEditingController>> yesterDaySalesController = {};
+  Map<String, Map<int, TextEditingController>> toDaySalesController = {};
+  Map<String, Map<int, TextEditingController>> coumlativeSalesController = {};
 
   final Map<String, TextEditingController> dispenserControllers = {};
+  final Map<String, TextEditingController> nozzleControllers = {};
 
-  final TextEditingController testingQuantityController =
-      TextEditingController();
-  final TextEditingController yesterDaySalesController =
-      TextEditingController();
-  final TextEditingController toDaySalesController = TextEditingController();
-  final TextEditingController coumlativeSalesController =
-      TextEditingController();
-
-  TextEditingController getDippingController(int tank) {
-    return dippingControllers.putIfAbsent(tank, () => TextEditingController());
+  TextEditingController getDippingController(String tab, int tank) {
+    dippingControllers.putIfAbsent(tab, () => {});
+    return dippingControllers[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
-  TextEditingController getWaterDippingController(int tank) {
-    return waterdippingControllers.putIfAbsent(
-        tank, () => TextEditingController());
+  TextEditingController getWaterDippingController(String tab, int tank) {
+    waterdippingControllers.putIfAbsent(tab, () => {});
+    return waterdippingControllers[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
-  TextEditingController getOpeningStockController(int tank) {
-    return openingStockControllers.putIfAbsent(
-        tank, () => TextEditingController());
+  TextEditingController getOpeningStockController(String tab, int tank) {
+    openingController.putIfAbsent(tab, () => {});
+    return openingController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
-  TextEditingController getReceiptController(int tank) {
-    return receiptControllers.putIfAbsent(tank, () => TextEditingController());
+  TextEditingController getReceiptController(String tab, int tank) {
+    receiptController.putIfAbsent(tab, () => {});
+    return receiptController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
-  TextEditingController getTotalStockController(int tank) {
-    return totalStockControllers.putIfAbsent(
-        tank, () => TextEditingController());
+  TextEditingController getTotalStockController(String tab, int tank) {
+    totalController.putIfAbsent(tab, () => {});
+    return totalController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
   TextEditingController getDispenserController(String serialNo) {
     return dispenserControllers.putIfAbsent(
         serialNo, () => TextEditingController());
+  }
+
+  TextEditingController getYesterdaySalesController(String tab, int tank) {
+    yesterDaySalesController.putIfAbsent(tab, () => {});
+    return yesterDaySalesController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
+  }
+
+  TextEditingController getTodaySalesController(String tab, int tank) {
+    toDaySalesController.putIfAbsent(tab, () => {});
+    return toDaySalesController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
+  }
+
+  TextEditingController getCumulativeSalesController(String tab, int tank) {
+    coumlativeSalesController.putIfAbsent(tab, () => {});
+    return coumlativeSalesController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
   }
 
   TextEditingController getNozzleController(
@@ -97,7 +122,8 @@ class _CreateDailySalesRegisterState
     return nozzleControllers.putIfAbsent(key, () => TextEditingController());
   }
 
-  String selectedTabName = "MS";
+  Map<String, List<Map<String, dynamic>>> fuelData = {};
+  List<Map<String, dynamic>> formattedData = [];
 
   String _formatApiDate() {
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
@@ -108,91 +134,17 @@ class _CreateDailySalesRegisterState
 
   String createdDate = "";
 
-  @override
-  void initState() {
-    super.initState();
-
-    if (widget.isEdit) {
-      final fuelTypeList = widget.report!.fuelTypes;
-      if (fuelTypeList != null && fuelTypeList.isNotEmpty) {
-        final fuelType = fuelTypeList[0];
-        createdDate = widget.report!.saleDate ?? "";
-
-        // Fill Sales Data Controllers
-        final salesList = fuelType.salesList;
-        if (salesList != null && salesList.isNotEmpty) {
-          final sale = salesList.first;
-          testingQuantityController.text =
-              (sale.testingQuantity ?? 0.0).toString();
-          toDaySalesController.text = (sale.todaysSales ?? 0.0).toString();
-          coumlativeSalesController.text =
-              (sale.cumulativeSales ?? 0.0).toString();
-        }
-
-        // Fill Dip Controllers
-        final dipList = fuelType.dipLists;
-        if (dipList != null && dipList.isNotEmpty) {
-          for (int i = 0; i < dipList.length; i++) {
-            final dip = dipList[i];
-            getDippingController(i).text = (dip.dip ?? 0.0).toString();
-            getWaterDippingController(i).text =
-                (dip.waterDip ?? 0.0).toString();
-          }
-        }
-
-        // Fill Stock Controllers
-        final stockList = fuelType.stockList;
-        if (stockList != null && stockList.isNotEmpty) {
-          for (int i = 0; i < stockList.length; i++) {
-            final stock = stockList[i];
-            getOpeningStockController(i).text =
-                (stock.openingStock ?? 0.0).toString();
-            getReceiptController(i).text = (stock.receipt ?? 0.0).toString();
-            getTotalStockController(i).text =
-                ((stock.openingStock ?? 0.0) + (stock.receipt ?? 0.0))
-                    .toString();
-          }
-        }
-        // Set to Notifier
-        final dipDetails = dipList
-            ?.map((e) =>
-                DipDetails(dip: e.dip ?? 0.0, waterDip: e.waterDip ?? 0.0))
-            .toList();
-        final stockDetails = stockList
-            ?.map((e) => StockDetails(
-                openingStock: e.openingStock ?? 0.0, receipt: e.receipt ?? 0.0))
-            .toList();
-        final salesData = Sales(
-          testingQuantity: salesList?.first.testingQuantity?.toDouble() ?? 0.0,
-          todaysSales: salesList?.first.todaysSales?.toDouble() ?? 0.0,
-          cumulativeSales: salesList?.first.cumulativeSales?.toDouble() ?? 0.0,
-        );
-
-        Future.microtask(() {
-          final notifier = ref.read(salesRegisterProvider.notifier);
-          notifier.setSalesData(salesData);
-          if (dipDetails != null) notifier.setDipDetails(dipDetails);
-          if (stockDetails != null) notifier.setStockDetails(stockDetails);
-        });
-      }
-    }
-  }
+  String selectedTabName = "MS";
+  bool _isLoading = false;
+  int selectedTabIndex = 0;
 
   @override
   void dispose() {
     super.dispose();
   }
 
-  bool _isLoading = false;
-
-  int selectedTabIndex = 0;
-
   @override
   Widget build(BuildContext context) {
-    final validationState = ref.watch(salesRegisterValidationProvider);
-
-    final selectedImage = ref.watch(selectedImageProvider);
-
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
@@ -214,91 +166,15 @@ class _CreateDailySalesRegisterState
                 children: [
                   _buildTabButtons(),
                   const SizedBox(height: 16),
-                  _buildDipDetails(validationState),
+                  _buildDipDetails(),
                   const SizedBox(height: 16),
-                  // const SizedBox(height: 16),
-                  _buildMeterReading(validationState),
+                  _buildMeterReading(),
                   const SizedBox(height: 16),
-
-                  _buildSalesCalculationFields(validationState),
+                  _buildSalesCalculationFields(),
                   const SizedBox(height: 16),
-
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: AppStyles.listCardContainerDecoration(context),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Image",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w600,
-                              Constant.CONTAINER_SIZE_20),
-                        ),
-                        const SizedBox(height: 16),
-                        const DottedBoxCaptureButton(),
-                        const SizedBox(height: 10),
-                        if (selectedImage != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Constant.WHITE_SECONDARY,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.image, color: Colors.black54),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    selectedImage.path.split('/').last,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                  ),
-                                ),
-                                PopupMenuButton<String>(
-                                  surfaceTintColor: Constant.WHITE_PRIMARY,
-                                  offset: const Offset(-27, 25),
-                                  onSelected: (value) {
-                                    if (value == 'remove') {
-                                      ref.invalidate(selectedImageProvider);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    PopupMenuItem<String>(
-                                      value: 'remove',
-                                      child: Text(
-                                        'Remove',
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_400,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_vert),
-                                ),
-                              ],
-                            ),
-                          ),
-                        const SizedBox(height: 36),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
-            if (_isLoading) Center(child: ColorLoader3()),
           ],
         ),
       ),
@@ -312,77 +188,86 @@ class _CreateDailySalesRegisterState
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () async {
-              if (!_areAllFieldsFilled()) {
-                Utils.showToasts("Please fill all mandatory fields", context,
-                    ToastGravity.CENTER);
-                return;
-              }
+              // final dips = ref.watch(fuelDipProvider);
+              // final List<Map<String, dynamic>> formattedData = [];
 
-              final selectedImage = ref.watch(selectedImageProvider);
-              Utils.printLog("Submitting fuel Purchase");
-              if (selectedImage != null) {
-                if (mounted) {
-                  setState(() {
-                    _isLoading = true;
-                  });
-                }
+              // for (final fuel in dips) {
+              //   Map<String, dynamic> fuelData = {
+              //     'fuelType': fuel.fuelType,
+              //     'dipDetails': fuel.dipDetails
+              //             ?.map((dip) => {
+              //                   'tankNumber': dip.tankNumber,
+              //                   'dip': dip.dip,
+              //                   'waterDip': dip.waterDip,
+              //                 })
+              //             .toList() ??
+              //         [],
+              //     'stockDetails': fuel.stockDetails
+              //             ?.map((stock) => {
+              //                   'tankNumber': stock.tankNumber,
+              //                   'openingStock': stock.openingStock,
+              //                   'receipt': stock.receipt,
+              //                   'totalStock': stock.currentStock,
+              //                 })
+              //             .toList() ??
+              //         [],
+              //   };
 
-                try {
-                  final params = {
-                    'petrolPumpID': 2,
-                    'userId': 45,
-                    'fuelDataKey': "dailySalesData",
-                    'jsonInvoiceData': widget.isEdit
-                        ? addNonFuelTypeJsonData()
-                        : addNonFuelTypeJsonData(),
-                    'filekeyname': "dailySalesReportImage",
-                    "invoicePdf": selectedImage,
-                    'url': widget.isEdit
-                        ? "${NetworkUrl.updateDsrUrl}date=$createdDate"
-                        : NetworkUrl.addDsrUrl,
-                  };
-                  Utils.printLog("Json Params $params");
-                  final SuccessErrorMessageModel responseData;
-                  if (widget.isEdit) {
-                    responseData =
-                        await ref.read(updateDsrProvider(params).future);
-                  } else {
-                    responseData =
-                        await ref.read(addDsrProvider(params).future);
-                  }
+              //   // Check if fuelType already exists in formattedData
+              //   final existingIndex = formattedData
+              //       .indexWhere((data) => data['fuelType'] == fuel.fuelType);
 
-                  if (responseData != null) {
-                    String? message = responseData.message?.isNotEmpty == true
-                        ? responseData.message
-                        : responseData.error;
+              //   if (existingIndex != -1) {
+              //     // If exists, update the existing entry
+              //     formattedData[existingIndex]['dipDetails'] =
+              //         fuelData['dipDetails'];
+              //     formattedData[existingIndex]['stockDetails'] =
+              //         fuelData['stockDetails'];
+              //   } else {
+              //     // If not exists, add a new entry
+              //     formattedData.add(fuelData);
+              //   }
+              // }
 
-                    Utils.printLog("Final Message: $message");
+              // // Print the formatted data after handling duplicates
+              // print(formattedData);
 
-                    if (message != null && message.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Utils.showToasts(message, context, ToastGravity.CENTER);
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                        }
-                        NavUtil.navigateToPushScreen(
-                            context, const SalesListTabScreen());
-                        ref.invalidate(getDailySalesRegisterProvider);
-                      });
+              List<SalesEntry> salesDataList = [
+                {
+                  "fuelType": "MS",
+                  "dipDetails": [
+                    {"tankNumber": 1, "dip": 34.0, "waterDip": 77.0}
+                  ],
+                  "stockDetails": [
+                    {
+                      "currentStock": 1.0,
+                      "receipt": 34.0,
+                      "cumulativeSale": 77.0
                     }
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    setState(() {
-                      _isLoading = false;
-                    });
-                  }
+                  ]
+                },
+                {
+                  "fuelType": "XP 95",
+                  "dipDetails": [
+                    {"tankNumber": 2, "dip": 32.0, "waterDip": 97.0}
+                  ],
+                  "stockDetails": [
+                    {
+                      "currentStock": 2.0,
+                      "receipt": 65.0,
+                      "cumulativeSale": 32.0
+                    }
+                  ]
                 }
-              } else {
-                Utils.showToasts(
-                    "please upload invoice PDF", context, ToastGravity.CENTER);
-              }
+              ].map((e) => SalesEntry.fromJson(e)).toList();
+
+              NavUtil.navigateToPushScreen(
+                  context,
+                  PreviewDailySalesScreen(
+                    salesDataList: salesDataList,
+                    isEdit: widget.isEdit,
+                    createdDate: createdDate,
+                  ));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff06883E),
@@ -395,7 +280,7 @@ class _CreateDailySalesRegisterState
               ),
             ),
             child: Text(
-              widget.isEdit ? 'Update' : 'Submit',
+              'Continue',
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
@@ -403,54 +288,6 @@ class _CreateDailySalesRegisterState
         ),
       ),
     );
-  }
-
-  bool _areAllFieldsFilled() {
-    bool isFilled = true;
-
-    // Check all tank-based controllers
-    for (var controller in [
-      ...dippingControllers.values,
-      ...waterdippingControllers.values,
-      ...openingStockControllers.values,
-      ...receiptControllers.values,
-      ...totalStockControllers.values,
-    ]) {
-      if (controller.text.trim().isEmpty) {
-        isFilled = false;
-        break;
-      }
-    }
-
-    // Check all nozzle and dispenser controllers
-    if (isFilled) {
-      for (var controller in [
-        ...dispenserControllers.values,
-        ...nozzleControllers.values,
-      ]) {
-        if (controller.text.trim().isEmpty) {
-          isFilled = false;
-          break;
-        }
-      }
-    }
-
-    // Check additional specific controllers
-    if (isFilled) {
-      for (var controller in [
-        testingQuantityController,
-        yesterDaySalesController,
-        toDaySalesController,
-        coumlativeSalesController,
-      ]) {
-        if (controller.text.trim().isEmpty) {
-          isFilled = false;
-          break;
-        }
-      }
-    }
-
-    return isFilled;
   }
 
   Widget _buildSection(BuildContext context,
@@ -479,11 +316,11 @@ class _CreateDailySalesRegisterState
   }
 
   Widget _buildTankRow(
-      BuildContext context,
-      String label,
-      TextEditingController leftController,
-      TextEditingController rightController,
-      SalesRegisterValidationState validationState) {
+    BuildContext context,
+    String label,
+    TextEditingController leftController,
+    TextEditingController rightController,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -505,10 +342,9 @@ class _CreateDailySalesRegisterState
                 "Dip *",
                 "Enter Value",
                 leftController,
-                validationState.dipError,
+                null,
                 onChanged: (value) {
-                  ref.read(salesRegisterProvider.notifier).clearError('dip');
-                  updateDip();
+                  updateSalesForSelectedTab();
                 },
               ),
             ),
@@ -521,11 +357,7 @@ class _CreateDailySalesRegisterState
                 rightController,
                 null,
                 onChanged: (value) {
-                  ref
-                      .read(salesRegisterProvider.notifier)
-                      .clearError('waterDip');
-
-                  updateDip();
+                  updateSalesForSelectedTab();
                 },
               ),
             ),
@@ -540,7 +372,7 @@ class _CreateDailySalesRegisterState
     String label,
     TextEditingController leftController,
     TextEditingController rightController,
-    SalesRegisterValidationState validationState,
+    validationState,
     bool isEdit,
   ) {
     return Column(
@@ -564,11 +396,12 @@ class _CreateDailySalesRegisterState
                 "Opening Stock*",
                 "Enter Value",
                 leftController,
-                validationState.openingStockError,
+                null,
+                // validationState.openingStockError,
                 onChanged: (value) {
-                  ref
-                      .read(salesRegisterProvider.notifier)
-                      .clearError('openingStock');
+                  // ref
+                  //     .read(salesRegisterProvider.notifier)
+                  //     .clearError('openingStock');
                   // ref
                   //     .read(addPurchaseProvider.notifier)
                   //     .setInvoiceNumber(value);
@@ -583,12 +416,10 @@ class _CreateDailySalesRegisterState
                 "Receipt*",
                 "Enter Value",
                 rightController,
-                validationState.receiptError,
+                null,
+                // validationState.receiptError,
                 onChanged: (value) {
-                  updateStock();
-                  ref
-                      .read(salesRegisterProvider.notifier)
-                      .clearError('receipt');
+                  updateSalesForSelectedTab();
                 },
                 enabled: true,
               ),
@@ -618,94 +449,66 @@ class _CreateDailySalesRegisterState
     );
   }
 
-  Widget _buildDualFieldRow(
-      BuildContext context,
-      String label1,
-      TextEditingController controller1,
-      String label2,
-      TextEditingController controller2,
-      dynamic validationState) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: buildTextField(
-              context,
-              label1,
-              "Enter Value",
-              controller1,
-              validationState,
-              onChanged: (value) {
-                // ref.read(salesRegisterProvider.notifier).clearError('dip');
-              },
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: label2.isEmpty
-                ? Container()
-                : buildTextField(
-                    context,
-                    label2,
-                    "Enter Value",
-                    controller2,
-                    validationState.dip,
-                    onChanged: (value) {
-                      // updateDipAndStock();
-                      ref
-                          .read(addPurchaseProvider.notifier)
-                          .setInvoiceNumber(value);
-                    },
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
+  void updateSalesForSelectedTab() {
+    final dipMap = dippingControllers[selectedTabName] ?? {};
+    final waterMap = waterdippingControllers[selectedTabName] ?? {};
+    final openingMap = openingController[selectedTabName] ?? {};
+    final receiptMap = receiptController[selectedTabName] ?? {};
+    final totalMap = totalController[selectedTabName] ?? {};
+    final yesterdaySalesMap = yesterDaySalesController[selectedTabName] ?? {};
+    final todaySalesMap = toDaySalesController[selectedTabName] ?? {};
+    final cumulativeSalesMap = coumlativeSalesController[selectedTabName] ?? {};
 
-  void updateStock() {
-    List<StockDetails> stockDetails =
-        openingStockControllers.entries.map((entry) {
-      final tankNumber = entry.key;
+    final dipDetails = dipMap.entries.map((entry) {
+      final tank = entry.key;
+      final dip = double.tryParse(entry.value.text) ?? 0.0;
+      final waterDip = double.tryParse(waterMap[tank]?.text ?? '') ?? 0.0;
+
+      return DipDetails(tankNumber: tank, dip: dip, waterDip: waterDip);
+    }).toList();
+
+    final stockDetails = openingMap.entries.map((entry) {
+      final tank = entry.key;
       final opening = double.tryParse(entry.value.text) ?? 0.0;
-      final receipt =
-          double.tryParse(receiptControllers[tankNumber]?.text ?? '') ?? 0.0;
-      final total =
-          double.tryParse(totalStockControllers[tankNumber]?.text ?? '') ?? 0.0;
+      final receipt = double.tryParse(receiptMap[tank]?.text ?? '') ?? 0.0;
+      final total = double.tryParse(totalMap[tank]?.text ?? '') ?? 0.0;
+
       return StockDetails(
-        id: 2,
-        tankNumber: tankNumber,
+        tankNumber: tank,
         openingStock: opening,
-        currentStock: total,
-        petrolPumpId: 2,
         receipt: receipt,
+        currentStock: total,
+        id: 0,
+        petrolPumpId: 0,
       );
     }).toList();
 
-    ref.read(salesRegisterProvider.notifier).setStockDetails(stockDetails);
+    final salesDetails = yesterdaySalesMap.entries.map((entry) {
+      final tank = entry.key;
+      final yesterday = double.tryParse(entry.value.text) ?? 0.0;
+      final today = double.tryParse(todaySalesMap[tank]?.text ?? '') ?? 0.0;
+      final cumulative =
+          double.tryParse(cumulativeSalesMap[tank]?.text ?? '') ?? 0.0;
 
-    final jsonPayload = ref.read(salesRegisterProvider.notifier).toJsonForApi();
-    Utils.printLog("Sales List $jsonPayload");
-  }
-
-  void updateDip() {
-    List<DipDetails> dipDetails = dippingControllers.entries.map((entry) {
-      final tankNumber = entry.key;
-      final dip = double.tryParse(entry.value.text) ?? 0.0;
-      final waterDip =
-          double.tryParse(waterdippingControllers[tankNumber]?.text ?? '') ??
-              0.0;
-      return DipDetails(tankNumber: tankNumber, dip: dip, waterDip: waterDip);
+      return SalesDetails(
+        tankNumber: tank,
+        yesterdaySales: yesterday,
+        todaySales: today,
+        cumulativeSales: cumulative,
+      );
     }).toList();
 
-    ref.read(salesRegisterProvider.notifier).setDipDetails(dipDetails);
-
-    final jsonPayload = ref.read(salesRegisterProvider.notifier).toJsonForApi();
-    Utils.printLog("Dip Details List $jsonPayload");
+    // Replace both dip and stock in one go
+    ref.read(fuelDipProvider.notifier).replaceSalesEntry(
+          fuelType: selectedTabName,
+          newDipList: dipDetails,
+          newStockList: stockDetails,
+          newSalesList: salesDetails, // <-- new addition
+        );
   }
 
-  Widget _buildDipDetails(SalesRegisterValidationState validationState) {
+  // Group
+  Widget _buildDipDetails() {
     var params = jsonEncode({
       'petrolPumpId': 2,
       'partUrl': NetworkUrl.getTankUrl,
@@ -718,8 +521,17 @@ class _CreateDailySalesRegisterState
             if (data == null ||
                 data.fuelStockLog == null ||
                 data.fuelStockLog!.isEmpty) {
-              return const Center(
-                  child: Text("No stock and tank details available"));
+              return Center(
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  decoration: AppStyles.listCardContainerDecoration(context),
+                  child: const Center(
+                    child: Text("No stock and tank details available"),
+                  ),
+                ),
+              );
             }
 
             List<Widget> dipRows = [];
@@ -728,15 +540,18 @@ class _CreateDailySalesRegisterState
             for (var log in data.fuelStockLog!) {
               int tankNumber = log.tankNumber!;
               double closingStock = log.closingStock ?? 0.0;
-
               // Controllers
-              final dippingController = getDippingController(tankNumber);
+              final dippingController =
+                  getDippingController(selectedTabName, tankNumber);
               final waterdippingController =
-                  getWaterDippingController(tankNumber);
+                  getWaterDippingController(selectedTabName, tankNumber);
 
-              final openingController = getOpeningStockController(tankNumber);
-              final receiptController = getReceiptController(tankNumber);
-              final totalController = getTotalStockController(tankNumber);
+              final openingController =
+                  getOpeningStockController(selectedTabName, tankNumber);
+              final receiptController =
+                  getReceiptController(selectedTabName, tankNumber);
+              final totalController =
+                  getTotalStockController(selectedTabName, tankNumber);
 
               // Pre-fill opening stock
               openingController.text = closingStock.toString();
@@ -759,7 +574,6 @@ class _CreateDailySalesRegisterState
                   'Tank $tankNumber',
                   dippingController,
                   waterdippingController,
-                  validationState,
                 ),
               );
 
@@ -770,7 +584,7 @@ class _CreateDailySalesRegisterState
                   'Tank $tankNumber',
                   openingController,
                   receiptController,
-                  validationState,
+                  '',
                   false,
                 ),
                 _buildSingleField(
@@ -815,7 +629,46 @@ class _CreateDailySalesRegisterState
         );
   }
 
-  Widget _buildMeterReading(validationState) {
+  Widget _buildDualFieldRow(
+      BuildContext context,
+      String label1,
+      TextEditingController controller1,
+      String label2,
+      TextEditingController controller2,
+      dynamic validationState) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: buildTextField(
+              context,
+              label1,
+              "Enter Value",
+              controller1,
+              null,
+              onChanged: (value) {},
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: label2.isEmpty
+                ? Container()
+                : buildTextField(
+                    context,
+                    label2,
+                    "Enter Value",
+                    controller2,
+                    null,
+                    onChanged: (value) {},
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMeterReading() {
     var params = jsonEncode({
       'petrolPumpId': 2,
       'partUrl': NetworkUrl.getMeterReadingUrl,
@@ -826,7 +679,15 @@ class _CreateDailySalesRegisterState
     return ref.watch(getMeterReadingProvider(params)).when(
           data: (data) {
             if (data == null || data.meterReading == null) {
-              return const Center(child: Text("No Meter Reading Available"));
+              return Center(
+                  child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 15, horizontal: 10),
+                      decoration:
+                          AppStyles.listCardContainerDecoration(context),
+                      child: const Center(
+                          child: Text("No Meter Reading Available"))));
             }
 
             List<Widget> sections = [];
@@ -901,24 +762,7 @@ class _CreateDailySalesRegisterState
         );
   }
 
-  void updateSales() {
-    final salesData = Sales(
-      fuelType: selectedTabName,
-      testingQuantity: double.tryParse(testingQuantityController.text) ?? 0.0,
-      yesterdaySales: double.tryParse(yesterDaySalesController.text) ?? 0.0,
-      todaysSales: double.tryParse(toDaySalesController.text) ?? 0.0,
-      cumulativeSales: double.tryParse(coumlativeSalesController.text) ?? 0.0,
-    );
-
-    ref.read(salesRegisterProvider.notifier).setSalesData(salesData);
-
-    // Now get the updated payload
-    final jsonPayload = ref.read(salesRegisterProvider.notifier).toJsonForApi();
-    Utils.printLog("Updated Sales Data: $jsonPayload");
-  }
-
-  Widget _buildSalesCalculationFields(validationState) {
-    final validationState = ref.watch(addPurchaseProvider);
+  Widget _buildSalesCalculationFields() {
     var params = jsonEncode({
       'petrolPumpId': 2,
       'partUrl': NetworkUrl.getSalesCalculationUrl,
@@ -929,95 +773,57 @@ class _CreateDailySalesRegisterState
     return ref.watch(getDailySalesProvider(params)).when(
           data: (data) {
             if (data == null || data.sale == null) {
-              return const Center(
-                  child: Text("No Sales Calculation Available"));
+              return Center(
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  decoration: AppStyles.listCardContainerDecoration(context),
+                  child: const Center(
+                    child: Text("No stock and tank details available"),
+                  ),
+                ),
+              );
             }
             final sale = data.sale!;
-            yesterDaySalesController.text = sale.yesterdaySales.toString();
-            toDaySalesController.text = sale.todaysSales.toString();
-            coumlativeSalesController.text = sale.cumulativeSales.toString();
 
-            return _buildSection(
-              context,
-              title: 'Sales Calculations',
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Testing Quantity*",
-                          "Enter Name",
-                          testingQuantityController,
-                          validationState.advanceAmountError,
-                          onChanged: (value) => {
-                                ref
-                                    .read(addPurchaseProvider.notifier)
-                                    .setInvoiceNumber(
-                                      value,
-                                    ),
-                                updateSales(),
-                              }),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Yesterday Sales*",
-                          "Enter Name",
-                          yesterDaySalesController,
-                          validationState.advanceAmountError,
-                          enabled: false,
-                          onChanged: (value) => {
-                                ref
-                                    .read(addPurchaseProvider.notifier)
-                                    .setInvoiceNumber(
-                                      value,
-                                    ),
-                                updateSales(),
-                              }),
-                    ),
-                  ],
+            List<Widget> salesDetailRows = [];
+
+            for (var log in sale) {
+              int tankNumber = log.tankNumber!;
+
+              final yesterdaySalesController =
+                  getYesterdaySalesController(selectedTabName, tankNumber);
+              final todaySalesController =
+                  getTodaySalesController(selectedTabName, tankNumber);
+              final cumulativeSalesController =
+                  getCumulativeSalesController(selectedTabName, tankNumber);
+
+              salesDetailRows.addAll([
+                _buildStockRow(
+                  context,
+                  'Tank $tankNumber',
+                  yesterdaySalesController,
+                  todaySalesController,
+                  'Cumulative Sales',
+                  true,
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Today Sales*",
-                          "Enter Name",
-                          toDaySalesController,
-                          validationState.advanceAmountError,
-                          enabled: false,
-                          onChanged: (value) => {
-                                ref
-                                    .read(addPurchaseProvider.notifier)
-                                    .setInvoiceNumber(
-                                      value,
-                                    ),
-                                updateSales(),
-                              }),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Cumulative Sales*",
-                          "Enter Name",
-                          coumlativeSalesController,
-                          validationState.advanceAmountError,
-                          enabled: false,
-                          onChanged: (value) => {
-                                ref
-                                    .read(addPurchaseProvider.notifier)
-                                    .setInvoiceNumber(
-                                      value,
-                                    ),
-                                updateSales(),
-                              }),
-                    ),
-                  ],
+                _buildSingleField(
+                  context,
+                  "Cumulative Sales*",
+                  cumulativeSalesController,
+                ),
+                const SizedBox(height: 8),
+              ]);
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSection(
+                  context,
+                  title: 'Sales Details',
+                  children: salesDetailRows,
                 ),
               ],
             );
@@ -1035,9 +841,15 @@ class _CreateDailySalesRegisterState
             ),
           ),
         );
+    //
   }
 
   Widget _buildTabButtons() {
+    final dropdownData = ref.watch(dropdownProvider);
+    Utils.printLog("$dropdownData");
+    List<String> dropdownItems =
+        Utils.getDropdownItems("fuelType", dropdownData);
+    Utils.printLog("DROP DOWN LISTS $dropdownItems");
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -1200,87 +1012,5 @@ class _CreateDailySalesRegisterState
         ),
       ],
     );
-  }
-
-  List<Map<String, dynamic>> addNonFuelTypeJsonData() {
-    final jsonString = ref.read(salesRegisterProvider.notifier).toJsonForApi();
-    Utils.printLog("Before Adding non fuel cdtype unit $jsonString");
-
-    final Map<String, dynamic> singleItem = json.decode(jsonString);
-    final List<Map<String, dynamic>> jsonPayload = [singleItem];
-
-    Utils.printLog("Final non fuel type unit payload $jsonPayload");
-    return jsonPayload;
-  }
-}
-
-class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key});
-
-  @override
-  ConsumerState<DottedBoxCaptureButton> createState() =>
-      _DottedBoxCaptureButtonState();
-}
-
-class _DottedBoxCaptureButtonState
-    extends ConsumerState<DottedBoxCaptureButton> {
-  @override
-  Widget build(BuildContext context) {
-    return DottedBorder(
-      color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: [6, 3],
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text(
-              "Capture and upload physical daily sales report",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  takePicture(
-                    context,
-                  );
-                },
-                icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-                label: Text(
-                  "Capture",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                style: AppStyles.outlineButtonStyle(),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  void takePicture(
-    BuildContext context,
-  ) {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      ref
-          .read(selectedImageProvider.notifier)
-          .setImage(File(croppedImage.path));
-    });
   }
 }

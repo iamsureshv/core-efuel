@@ -158,15 +158,14 @@ class ApiCallPresentor {
    *        the data from api...
    * */
 
-  // Future<http.Response?> postApiData(
-  //     String url, Map<String, dynamic> jsonMap, String requestType) async {
-  //   try {
-  //     final response =
-  //         await appDataManager.apiHelper.apiPostLoginRequest(url, jsonMap);
-  //     Utils.printLog(
-  //         "response code ==${response.statusCode}  response==${response.body}");
+  Future<http.Response?> postApiData(
+      String url, Map<String, dynamic> jsonMap, String requestType) async {
+    try {
+      final response =
+          await appDataManager.apiHelper.apiPostLoginRequest(url, jsonMap);
+      Utils.printLog(
+          "response code ==${response.statusCode}  response==${response.body}");
 
-<<<<<<< Updated upstream
       if (response != null) {
         return response;
       } else {
@@ -182,22 +181,6 @@ class ApiCallPresentor {
     }
     return null;
   }
-=======
-  //     if (response != null) {
-  //       return response;
-  //     } else {
-  //       var statusCode = response.statusCode;
-  //       if (statusCode == Constant.STATUS_CODE_408)
-  //         throw Exception("Timed out");
-  //       else if (statusCode == Constant.STATUS_CODE_409)
-  //         throw Exception("Network call failed");
-  //     }
-  //   } catch (e) {
-  //     Utils.printLog('Error in postRequest: $e');
-  //     rethrow;
-  //   }
-  // }
->>>>>>> Stashed changes
 
   Future asyncPasswordPostFileUpload(
       String url, String keyName, String responseType) async {
@@ -221,7 +204,6 @@ class ApiCallPresentor {
       String fileKeyName, File? file, responceType) async {
     var response = await appDataManager.apiHelper.asyncPostFileUploadHelper(
         url, keyName, requestData, fileKeyName, file);
-<<<<<<< Updated upstream
     print("response===${response.statusCode}");
     if (response != null) {
       Utils.printLog("response code ==${response.statusCode}");
@@ -236,8 +218,7 @@ class ApiCallPresentor {
       String fileKeyName, File? file, responceType) async {
     var response = await appDataManager.apiHelper
         .asyncPutFileUploadHelper(url, keyName, requestData, fileKeyName, file);
-=======
->>>>>>> Stashed changes
+
     print("response===${response.statusCode}");
     if (response != null) {
       Utils.printLog("response code ==${response.statusCode}");
@@ -300,10 +281,7 @@ class ApiCallPresentor {
     String fuelDataKey,
     String fuelDate,
     int petrolPumpID,
-<<<<<<< Updated upstream
     String imageKey1,
-=======
->>>>>>> Stashed changes
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
@@ -314,7 +292,6 @@ class ApiCallPresentor {
       fuelDataKey,
       fuelDate,
       petrolPumpID,
-<<<<<<< Updated upstream
       imageKey1,
       invoicePdf,
       fuelTypeKey,
@@ -347,8 +324,6 @@ class ApiCallPresentor {
       fuelDate,
       petrolPumpID,
       imageKey1,
-=======
->>>>>>> Stashed changes
       invoicePdf,
       fuelTypeKey,
       fuelTypeData,

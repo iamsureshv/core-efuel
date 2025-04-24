@@ -148,7 +148,7 @@ class _DailySalesRegisterScreenState
                                 AppStyles.listCardContainerDecoration(context),
                             child: ListTile(
                               title: Text(
-                                _formatDate(sale['date']!),
+                                Utils.toSlashDateFormat(sale['date']!),
                                 style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
