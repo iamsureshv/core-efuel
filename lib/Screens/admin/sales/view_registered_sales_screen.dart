@@ -82,7 +82,7 @@ class _ViewDailySalesRegisterState
                 if (data.isNotEmpty) {
                   NavUtil.navigateToPushScreen(
                     context,
-                    CreateDailySalesRegister(isEdit: true, report: data.first),
+                    CreateDailySalesRegister(isEdit: true, report: data),
                   );
                 }
               });

@@ -41,6 +41,8 @@ class _PreviewDailySalesScreenState
 
   @override
   Widget build(BuildContext context) {
+    final selectedImage = ref.watch(selectedImageProvider);
+
     final salesDataList = widget.salesDataList;
     final createdDate = widget.createdDate;
     return Scaffold(
@@ -111,6 +113,43 @@ class _PreviewDailySalesScreenState
                     },
                   ),
                 ),
+
+                Container(
+                  decoration: AppStyles.listCardContainerDecoration(context),
+                  padding: EdgeInsets.all(10),
+                  child: Column(
+                    children: [
+                      _buildSectionTitle("Invoice PDF"),
+                      if (selectedImage != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.image, color: Colors.black54),
+                              const SizedBox(width: 10),
+                              // Show only the file name
+                              Expanded(
+                                child: Text(
+                                  selectedImage.path.split('/').last,
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 // Content
                 Expanded(
                   child: Padding(
@@ -146,6 +185,7 @@ class _PreviewDailySalesScreenState
                                     _buildRow("Dip", dip.dip),
                                     const DividerWidget(),
                                     _buildRow("Water Dip", dip.waterDip),
+                                    const DividerWidget(),
                                   ],
                                 );
                               }),
@@ -181,6 +221,47 @@ class _PreviewDailySalesScreenState
                                         const DividerWidget(),
                                         _buildRow("Cumulative Sale",
                                             stock.currentStock),
+                                        const DividerWidget(),
+                                      ],
+                                    ),
+                                  ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        Container(
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  'Sales Details:',
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w600,
+                                      Constant.CONTAINER_SIZE_20),
+                                ),
+                              ),
+                              ...salesDataList[selectedIndex].sales.map(
+                                    (stock) => Column(
+                                      children: [
+                                        _buildRow("Testing Quantity",
+                                            stock.testingQuantity),
+                                        const DividerWidget(),
+                                        _buildRow("Yesterday Sales",
+                                            stock.yesterdaySales),
+                                        const DividerWidget(),
+                                        _buildRow(
+                                            "Today Sale", stock.todaysSales),
+                                        const DividerWidget(),
+                                        _buildRow("Cumulative Sales",
+                                            stock.cumulativeSales),
+                                        const DividerWidget(),
                                       ],
                                     ),
                                   ),
@@ -218,17 +299,21 @@ class _PreviewDailySalesScreenState
                   });
                 }
 
+                final List<Map<String, dynamic>> salesDataJsonList =
+                    salesDataList.map((e) => e.toJson()).toList();
+
+                Utils.printLog("Final Data $salesDataJsonList");
                 try {
                   final params = {
                     'petrolPumpID': 2,
                     'userId': 45,
                     'fuelDataKey': "dailySalesData",
                     'jsonInvoiceData':
-                        widget.isEdit ? salesDataList : salesDataList,
+                        widget.isEdit ? salesDataJsonList : salesDataJsonList,
                     'filekeyname': "dailySalesReportImage",
                     "invoicePdf": selectedImage,
                     'url': widget.isEdit
-                        ? "${NetworkUrl.updateDsrUrl}date=$createdDate"
+                        ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=2"
                         : NetworkUrl.addDsrUrl,
                   };
                   Utils.printLog("Json Params $params");
@@ -292,6 +377,17 @@ class _PreviewDailySalesScreenState
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Text(title,
+          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+              FontWeight.w600, Constant.CONTAINER_SIZE_20)
+          // style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
     );
   }
 

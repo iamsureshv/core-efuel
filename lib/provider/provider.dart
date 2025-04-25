@@ -196,31 +196,32 @@ final getNonFuelPurchaseListProvider =
 });
 
 // final downloadPurchaseListProvider =
-//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
-//         (ref, params) async {
+//     FutureProvider.family<void, Map<String, dynamic>>((ref, params) async {
 //   final networkConnected = ref.watch(networkProvider);
-//   if (networkConnected) {
-//     try {
-//       var loginService = ref.read(loginApiProvider);
-//       String startdate = params['startDate'];
-//       String endDate = params['endDate'];
-//       String partUrl = params['url'];
 
-//       String url =
-//           '${NetworkUrl.BASE_URL}$partUrl?startDate=$startdate&endDate=$endDate';
-
-//       return await loginService.downloadPurchaseDataServices(url);
-//     } catch (e) {
-//       Utils.printLog('Error in Shift List: $e');
-//       throw ('Failed to download provide');
-//     }
-//   } else {
+//   if (!networkConnected) {
 //     throw (StringsUtil.NO_CONNECTION_TEXT);
+//   }
+
+//   try {
+//     final loginService = ref.read(loginApiProvider);
+
+//     String startDate = params['startDate'];
+//     String endDate = params['endDate'];
+//     String partUrl = params['url'];
+
+//     String url =
+//         '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate';
+
+//     await loginService.downloadPurchaseDataServices(url);
+//   } catch (e) {
+//     Utils.printLog('Error downloading file: $e');
+//     throw ('Download failed: $e');
 //   }
 // });
 
 final downloadPurchaseListProvider =
-    FutureProvider.family<void, Map<String, dynamic>>((ref, params) async {
+    FutureProvider.family<Uint8List, Map<String, dynamic>>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   if (!networkConnected) {
@@ -233,11 +234,19 @@ final downloadPurchaseListProvider =
     String startDate = params['startDate'];
     String endDate = params['endDate'];
     String partUrl = params['url'];
+    String petrolPumpId = params['petrolPumpId'];
 
-    String url =
-        '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate';
+    String url = '';
+    if (petrolPumpId != null && petrolPumpId.isNotEmpty) {
+      url =
+          '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate&petrolPumpId=$petrolPumpId';
+    } else {
+      url =
+          '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate';
+    }
 
-    await loginService.downloadPurchaseDataServices(url);
+    final bytes = await loginService.downloadPurchaseDataServices(url);
+    return bytes!;
   } catch (e) {
     Utils.printLog('Error downloading file: $e');
     throw ('Download failed: $e');
@@ -2100,18 +2109,12 @@ final updateDsrProvider =
         .map((e) => e as Map<String, dynamic>)
         .toList();
     int userId = params['userId'] ?? 0;
-    // String fuelTypeKey = params['fuelTypeKey'] as String? ?? "";
-
-    // List<Map<String, dynamic>> fuelTypes =
-    //     (params['jsonFuelTypesData'] as List<dynamic>)
-    //         .map((e) => e as Map<String, dynamic>)
-    //         .toList();
 
     String imageKey1 = "dailySalesReportImage";
 
     File? invoicePdf = params['invoicePdf'] as File? ?? File("");
 
-    String url = '${NetworkUrl.BASE_URL}$partUrl?userId=$userId';
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
     Utils.printLog("URL ::::::::::::: $url");
 
     var responseData = await loginService.putMultiplePurchaseFormDataServices(

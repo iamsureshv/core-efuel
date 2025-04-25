@@ -1,4 +1,3 @@
-// invoice_form_state.dart
 
 class InvoiceFormState {
   final String? purchaseId;

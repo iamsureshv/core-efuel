@@ -44,8 +44,14 @@ class NetworkUrl {
   static const String getMeterReadingUrl = "efuel/stock/getallmeterreading";
   static const String addDsrUrl = "efuel/stock/submitdsr";
   static const String updateDsrUrl = "efuel/stock/updatedsr";
+  static const String downloadDsrUrl = "efuel/stock/downloaddsr";
+
+  static const String downloadDensityUrl =
+      "efuel/densityDetails/export-density-details";
+
   static const String downloadPurchaseUrl = "efuel/download";
 
   static const String createdensityRegister = "efuel/densityDetails/register";
   static const String editDensiity = "efuel/densityDetails/update";
+  //
 }

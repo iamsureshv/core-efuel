@@ -147,6 +147,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                             child: TextButton(
                               onPressed: () {
                                 ref.invalidate(selectedImageProvider);
+                                ref.invalidate(fuelListProvider);
 
                                 setState(() => selectedTab = StockTab.nonFuel);
                               },

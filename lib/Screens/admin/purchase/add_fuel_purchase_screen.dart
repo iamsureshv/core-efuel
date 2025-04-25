@@ -62,6 +62,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
   final TextEditingController invoiceDateController = TextEditingController();
   final TextEditingController delivaryDateController = TextEditingController();
   final TextEditingController roundOffController = TextEditingController();
+  final TextEditingController inVoiceAmountController = TextEditingController();
+
   String? invoiceDate;
   String? deliveryDate;
 
@@ -115,7 +117,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     });
   }
 
-  final List<String> fuelTypes = ["MS", "XP 95", "HSD", "XG"];
+  // final List<String> fuelTypes = ["MS", "XP 95", "HSD", "XG"];
 
   @override
   Widget build(BuildContext context) {
@@ -123,10 +125,15 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
   }
 
   Widget _buildFuelTab(BuildContext context, WidgetRef ref) {
+    final dropdownData = ref.watch(dropdownProvider);
+
+    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+        .where((item) => item != "CNG" && item != "Others")
+        .toList();
     final selectedImage = ref.watch(selectedImageProvider);
 
     final invoice = ref.watch(invoiceProvider);
-
+    Utils.printLog("${invoice.vendorNameError}");
     return Scaffold(
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(0),
@@ -137,23 +144,65 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               horizontal: Constant.CONTAINER_SIZE_15,
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
-            onPressed: () async {
-              final invoiceNotifier = ref.watch(invoiceProvider.notifier);
+            // onPressed: () {
+            //   final invoiceNotifier = ref.watch(invoiceProvider.notifier);
 
-              // Trigger validation
-              final isValid = invoiceNotifier.validate(
-                  vendorNameController.text,
-                  invoiceNoController.text,
-                  roundOffController.text);
-              if (isValid) {
-                NavUtil.navigateToPushScreen(
-                    context,
-                    PreviewFuelPurchaseScreen(
-                      isEdit: widget.isEdit,
-                      jsonInvoiceData: ref.read(invoiceProvider).toJson(),
-                      fuelTypeData: addFuelTypeJsonData(),
-                    ));
+            //   final isValid = invoiceNotifier.validate(
+            //       vendorNameController.text,
+            //       invoiceNoController.text,
+            //       roundOffController.text);
+            //   if (isValid) {
+            //     NavUtil.navigateToPushScreen(
+            //         context,
+            //         PreviewFuelPurchaseScreen(
+            //           isEdit: widget.isEdit,
+            //           jsonInvoiceData: ref.read(invoiceProvider).toJson(),
+            //           fuelTypeData: addFuelTypeJsonData(),
+            //         ));
+            //   } else {
+            //     Utils.showToasts("Please fill all mandatory fields", context,
+            //         ToastGravity.CENTER);
+            //   }
+            // },
+            onPressed: () {
+              final invoiceNotifier = ref.watch(invoiceProvider.notifier);
+              final fuelList = ref.watch(fuelListProvider);
+
+              Utils.printLog("Fuel  type List $fuelList");
+
+              if (vendorNameController.text.isEmpty ||
+                  invoiceNoController.text.isEmpty ||
+                  roundOffController.text.isEmpty) {
+                Utils.showToasts("Please fill all mandatory fields", context,
+                    ToastGravity.CENTER);
+                return;
               }
+
+              if (fuelList.isEmpty) {
+                Utils.showToasts("Please add at least one fuel type", context,
+                    ToastGravity.CENTER);
+                return;
+              }
+
+              if (selectedImage == null) {
+                Utils.showToasts(
+                    "Please upload invoice PDF ", context, ToastGravity.CENTER);
+                return;
+              }
+
+              // If all validations pass
+              final jsonInvoiceData = ref.read(invoiceProvider).toJson();
+              final fuelTypeData =
+                  fuelList.map((entry) => entry.toJson()).toList();
+
+              NavUtil.navigateToPushScreen(
+                context,
+                PreviewFuelPurchaseScreen(
+                  isEdit: widget.isEdit,
+                  jsonInvoiceData: jsonInvoiceData,
+                  fuelTypeData: fuelTypeData,
+                ),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff06883E),
@@ -162,7 +211,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
               ),
               padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_10,
+                vertical: Constant.CONTAINER_SIZE_12,
               ),
             ),
             child: Text(
@@ -269,8 +318,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           "Vendor Name*",
                           "Enter Name",
                           vendorNameController,
-                          isNumKeyboard: false,
                           invoice.vendorNameError,
+                          isNumKeyboard: false,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setVendorName(value),
@@ -292,8 +341,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           "Invoice No.*",
                           "Enter Number",
                           invoiceNoController,
-                          isNumKeyboard: true,
                           invoice.invoiceNumberError,
+                          isNumKeyboard: true,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setInvoiceNo(value),
@@ -322,7 +371,22 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                               .setRoundOff(value),
                         ),
                       ),
-                      Expanded(child: Container()),
+                      const SizedBox(width: 8),
+
+                      Expanded(
+                        child: buildTextField(
+                          context,
+                          "Invoice Amount*",
+                          "Enter Number",
+                          inVoiceAmountController,
+                          invoice.roundOffError,
+                          isNumKeyboard: true,
+                          onChanged: (value) => ref
+                              .watch(invoiceProvider.notifier)
+                              .setRoundOff(value),
+                        ),
+                      ),
+                      // Expanded(child: Container()),
                     ],
                   ),
                 ],
@@ -499,8 +563,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     bool isNumKeyboard = true,
     bool autoCaptialTrue = true,
   }) {
-    // bool isNumericField = label == "Litres *";
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

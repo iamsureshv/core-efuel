@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
 import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -24,8 +25,6 @@ class DailySalesRegisterScreen extends ConsumerStatefulWidget {
 
 class _DailySalesRegisterScreenState
     extends ConsumerState<DailySalesRegisterScreen> {
-  // String selectedMonth = "All";
-
   final List<String> months = [
     "January",
     "February",
@@ -64,26 +63,33 @@ class _DailySalesRegisterScreenState
 
             if (data.allDateWithMonth != null) {
               var monthItem = data.allDateWithMonth!;
-              // if (monthItem.month != null && monthItem.dateList != null) {
-              //   fullList[monthItem.month!] = monthItem.dateList!.map((dateObj) {
-              //     return {"date": dateObj.date ?? ""};
-              //   }).toList();
-              // }
+
               if (monthItem.month != null && monthItem.dateList != null) {
-                fullList[monthItem.month!] = monthItem.dateList!.map((dateObj) {
+                List<Map<String, String>> dateList =
+                    monthItem.dateList!.map((dateObj) {
                   return {
                     "date": dateObj.date ?? "",
-                    "fullName": dateObj.fullName ?? "", // ✅ Add fullName here
+                    "fullName": dateObj.fullName ?? "",
                   };
                 }).toList();
+
+                // 🔥 Sort the list by date descending (recent first)
+                dateList.sort((a, b) {
+                  DateTime dateA = DateFormat('dd-MM-yyyy').parse(a['date']!);
+                  DateTime dateB = DateFormat('dd-MM-yyyy').parse(b['date']!);
+                  return dateB.compareTo(dateA); // Recent first
+                });
+
+                fullList[monthItem.month!] = dateList;
               }
             }
 
+            // Apply month filter
             Map<String, List<Map<String, String>>> filteredData = {};
             if (selectedMonth == "All") {
               filteredData = fullList;
             } else {
-              String formattedMonth = "$selectedMonth 2025";
+              String formattedMonth = "$selectedMonth - 2025";
               if (fullList.containsKey(formattedMonth)) {
                 filteredData[formattedMonth] = fullList[formattedMonth]!;
               }
@@ -136,12 +142,14 @@ class _DailySalesRegisterScreenState
                             vertical: 4.0, horizontal: Constant.SIZE_08),
                         child: GestureDetector(
                           onTap: () {
+                            ref.invalidate(viewDailyRegisterProvider);
                             NavUtil.navigateToPushScreen(
                                 context,
                                 ViewDailySalesRegister(
                                   salesDate: sale['date']!,
                                 ));
                             ref.invalidate(getNonFuelSaleProvider);
+                            ref.invalidate(selectedImageProvider);
                           },
                           child: Container(
                             decoration:

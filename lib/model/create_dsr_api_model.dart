@@ -1,12 +1,12 @@
 class SalesEntry {
   final String fuelType;
-  final List<SalesDetails> salesDetails;
+  final List<SalesDetails> sales;
   final List<DipDetails> dipDetails;
   final List<StockDetails> stockDetails;
 
   SalesEntry({
     required this.fuelType,
-    this.salesDetails = const [],
+    this.sales = const [],
     this.dipDetails = const [],
     this.stockDetails = const [],
   });
@@ -14,7 +14,7 @@ class SalesEntry {
   factory SalesEntry.fromJson(Map<String, dynamic> json) {
     return SalesEntry(
       fuelType: json['fuelType'] as String,
-      salesDetails: (json['salesDetails'] as List<dynamic>?)
+      sales: (json['sales'] as List<dynamic>?)
               ?.map((e) => SalesDetails.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
@@ -30,13 +30,13 @@ class SalesEntry {
   }
   SalesEntry copyWith({
     String? fuelType,
-    List<SalesDetails>? salesDetails,
+    List<SalesDetails>? sales,
     List<DipDetails>? dipDetails,
     List<StockDetails>? stockDetails,
   }) {
     return SalesEntry(
       fuelType: fuelType ?? this.fuelType,
-      salesDetails: salesDetails ?? this.salesDetails,
+      sales: sales ?? this.sales,
       dipDetails: dipDetails ?? this.dipDetails,
       stockDetails: stockDetails ?? this.stockDetails,
     );
@@ -44,77 +44,11 @@ class SalesEntry {
 
   Map<String, dynamic> toJson() => {
         'fuelType': fuelType,
-        'salesDetails': salesDetails.map((e) => e.toJson()).toList(),
+        'sales': sales.map((e) => e.toJson()).toList(),
         'dipDetails': dipDetails.map((e) => e.toJson()).toList(),
         'stockDetails': stockDetails.map((e) => e.toJson()).toList(),
       };
 }
-// class SalesEntry {
-//   Sales? sales;
-//   String? fuelType;
-
-//   List<DipDetails>? dipDetails;
-//   List<StockDetails>? stockDetails;
-
-//   SalesEntry({this.fuelType, this.sales, this.dipDetails, this.stockDetails});
-
-//   factory SalesEntry.empty() => SalesEntry(
-//         fuelType: '',
-//         sales: null,
-//         dipDetails: [],
-//         stockDetails: [],
-//       );
-
-//   SalesEntry.fromJson(Map<String, dynamic> json) {
-//     fuelType = json['fuelType'] ?? "";
-
-//     sales = json['sales'] != null ? new Sales.fromJson(json['sales']) : null;
-//     if (json['dipDetails'] != null) {
-//       dipDetails = <DipDetails>[];
-//       json['dipDetails'].forEach((v) {
-//         dipDetails!.add(new DipDetails.fromJson(v));
-//       });
-//     }
-//     if (json['stockDetails'] != null) {
-//       stockDetails = <StockDetails>[];
-//       json['stockDetails'].forEach((v) {
-//         stockDetails!.add(new StockDetails.fromJson(v));
-//       });
-//     }
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     // 'fuelType': fuelType,
-//     if (this.fuelType != null) {
-//       data['fuelType'] = this.sales;
-//     }
-
-//     if (this.sales != null) {
-//       data['sales'] = this.sales!.toJson();
-//     }
-//     if (this.dipDetails != null) {
-//       data['dipDetails'] = this.dipDetails!.map((v) => v.toJson()).toList();
-//     }
-//     if (this.stockDetails != null) {
-//       data['stockDetails'] = this.stockDetails!.map((v) => v.toJson()).toList();
-//     }
-//     return data;
-//   }
-
-/// ✅ Add this:
-//   SalesEntry copyWith({
-//     Sales? sales,
-//     List<DipDetails>? dipDetails,
-//     List<StockDetails>? stockDetails,
-//   }) {
-//     return SalesEntry(
-//       sales: sales ?? this.sales,
-//       dipDetails: dipDetails ?? this.dipDetails,
-//       stockDetails: stockDetails ?? this.stockDetails,
-//     );
-//   }
-// }
 
 class Sales {
   String? fuelType;
@@ -201,7 +135,9 @@ class DipDetails {
 class SalesDetails {
   final int tankNumber;
   final double? yesterdaySales;
-  final double? todaySales;
+  final double? testingQuantity;
+
+  final double? todaysSales;
   final double? cumulativeSales;
 
   final String? dipError;
@@ -210,7 +146,8 @@ class SalesDetails {
   SalesDetails({
     required this.tankNumber,
     this.yesterdaySales,
-    this.todaySales,
+    this.todaysSales,
+    this.testingQuantity,
     this.cumulativeSales,
     this.dipError,
     this.waterDipError,
@@ -218,7 +155,8 @@ class SalesDetails {
 
   SalesDetails copyWith({
     double? yesterdaySales,
-    double? todaySales,
+    double? todaysSales,
+    double? testingQuantity,
     double? cumulativeSales,
     String? dipError,
     String? waterDipError,
@@ -226,8 +164,9 @@ class SalesDetails {
     return SalesDetails(
       tankNumber: tankNumber,
       yesterdaySales: yesterdaySales ?? this.yesterdaySales,
+      testingQuantity: testingQuantity ?? this.testingQuantity,
       cumulativeSales: cumulativeSales ?? this.cumulativeSales,
-      todaySales: todaySales ?? this.todaySales,
+      todaysSales: todaysSales ?? this.todaysSales,
       dipError: dipError ?? this.dipError,
       waterDipError: waterDipError ?? this.waterDipError,
     );
@@ -237,7 +176,8 @@ class SalesDetails {
     return SalesDetails(
       tankNumber: json['tankNumber'],
       yesterdaySales: (json['yesterdaySales'] as num?)?.toDouble(),
-      todaySales: (json['todaySales'] as num?)?.toDouble(),
+      testingQuantity: (json['testingQuantity'] as num?)?.toDouble(),
+      todaysSales: (json['todaysSales'] as num?)?.toDouble(),
       cumulativeSales: (json['cumulativeSales'] as num?)?.toDouble(),
       dipError: null,
       waterDipError: null,
@@ -248,56 +188,12 @@ class SalesDetails {
     return {
       'tankNumber': tankNumber,
       'yesterdaySales': yesterdaySales,
-      'todaySales': todaySales,
+      'testingQuantity': testingQuantity,
+      'todaysSales': todaysSales,
       'cumulativeSales': cumulativeSales
     };
   }
 }
-
-// class DipDetails {
-//   final int tankNumber;
-//   final double? dip;
-//   final double? waterDip;
-//   final String? dipError;
-//   final String? waterDipError;
-
-//   DipDetails({
-//     this.tankNumber,
-//     this.dip,
-//     this.waterDip,
-//     this.dipError,
-//     this.waterDipError,
-//   });
-
-//   DipDetails copyWith({
-//     double? dip,
-//     double? waterDip,
-//     String? dipError,
-//     String? waterDipError,
-//   }) {
-//     return DipDetails(
-//       tankNumber: tankNumber,
-//       dip: dip ?? this.dip,
-//       waterDip: waterDip ?? this.waterDip,
-//       dipError: dipError,
-//       waterDipError: waterDipError,
-//     );
-//   }
-
-//   DipDetails.fromJson(Map<String, dynamic> json) {
-//     tankNumber = json['tankNumber'];
-//     dip = json['dip'];
-//     waterDip = json['waterDip'];
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['tankNumber'] = this.tankNumber;
-//     data['dip'] = this.dip;
-//     data['waterDip'] = this.waterDip;
-//     return data;
-//   }
-// }
 
 class StockDetails {
   int? id;

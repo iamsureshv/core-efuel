@@ -195,22 +195,34 @@ class LoginService {
   //   }
   // }
 
-  Future<void> downloadPurchaseDataServices(String partUrl) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-    Uint8List? responseBytes = await presenter.getDownloadAPIData(partUrl);
+  // Future<void> downloadPurchaseDataServices(String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+  //   Uint8List? responseBytes = await presenter.getDownloadAPIData(partUrl);
 
-    if (responseBytes != null) {
-      final directory = await getApplicationDocumentsDirectory();
-      final filePath =
-          '${directory.path}/purchase_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
-      final file = File(filePath);
-      await file.writeAsBytes(responseBytes);
+  //   if (responseBytes != null) {
+  //     final directory = await getApplicationDocumentsDirectory();
+  //     final filePath =
+  //         '${directory.path}/purchase_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+  //     final file = File(filePath);
+  //     await file.writeAsBytes(responseBytes);
 
-      await OpenFile.open(filePath);
-    } else {
-      throw Exception('Failed to download file');
-    }
+  //     await OpenFile.open(filePath);
+  //   } else {
+  //     throw Exception('Failed to download file');
+  //   }
+  // }
+
+  Future<Uint8List?> downloadPurchaseDataServices(String partUrl) async {
+  ApiCallPresentor presenter = ApiCallPresentor();
+  Uint8List? responseBytes = await presenter.getDownloadAPIData(partUrl);
+
+  if (responseBytes != null) {
+    return responseBytes;
+  } else {
+    throw Exception('Failed to download file');
   }
+}
+
 
   
    Future<DensityList> getDensityList(String partUrl) async {

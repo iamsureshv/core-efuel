@@ -45,6 +45,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:collection/collection.dart';
 
 class NonFuelPurchaseScreen extends ConsumerStatefulWidget {
   const NonFuelPurchaseScreen(
@@ -96,6 +97,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   }
 
   int? unitId = 0;
+
+  Map<String, String> _initialValues = {};
 
   @override
   void initState() {
@@ -181,6 +184,21 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             ),
           );
         }
+
+        _initialValues = {
+          "vendorName": vendorNameController.text,
+          "invoiceNo": invoiceNoController.text,
+          "invoiceDate": invoiceDateController.text,
+          "deliveryDate": delivaryDateController.text,
+          "grossAmount": grossAmountController.text,
+          "schemeDiscount": schemeDiscountController.text,
+          "taxableAmount": taxableAmountController.text,
+          "cgst": cgstController.text,
+          "sgst": sgstController.text,
+          "netTotal": netTotalController.text,
+          "roundOff": roundOffController.text,
+          "invoiceAmount": invoiceAmountController.text,
+        };
       }
     });
   }
@@ -209,6 +227,48 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () async {
+              bool hasChanges = !MapEquality().equals(_initialValues, {
+                "vendorName": vendorNameController.text,
+                "invoiceNo": invoiceNoController.text,
+                "invoiceDate": invoiceDateController.text,
+                "deliveryDate": delivaryDateController.text,
+                "grossAmount": grossAmountController.text,
+                "schemeDiscount": schemeDiscountController.text,
+                "taxableAmount": taxableAmountController.text,
+                "cgst": cgstController.text,
+                "sgst": sgstController.text,
+                "netTotal": netTotalController.text,
+                "roundOff": roundOffController.text,
+                "invoiceAmount": invoiceAmountController.text,
+              });
+
+              if (widget.isEdit && !hasChanges) {
+                Utils.showToasts(
+                    "No changes detected", context, ToastGravity.CENTER);
+                return;
+              }
+              final notifier = ref.read(invoiceFormProvider.notifier);
+              final isValid = notifier.validateAllFields();
+
+              final productList = ref.read(addedProductsProvider);
+              if (!isValid) {
+                Utils.showToasts("Please fill all mandatory fields", context,
+                    ToastGravity.CENTER);
+                return;
+              }
+
+              if (productList.isEmpty) {
+                Utils.showToasts("Please add at least one product type",
+                    context, ToastGravity.CENTER);
+                return;
+              }
+
+              if (selectedImage == null) {
+                Utils.showToasts(
+                    "Please upload invoice PDF", context, ToastGravity.CENTER);
+                return;
+              }
+
               NavUtil.navigateToPushScreen(
                   context,
                   PreviewNonFuelPurchaseScreen(

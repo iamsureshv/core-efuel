@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/daily_sales_register_list.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -54,11 +56,27 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
+          onPressed: () =>
+              NavUtil.navigateToPushScreen(context, DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Sales",
         backgroundColor: Constant.WHITE_SECONDARY,
+        actions: [
+          IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                isScrollControlled: true,
+                builder: (context) => const DateRangeBottomSheet(screenFrom :"sales"),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: Container(

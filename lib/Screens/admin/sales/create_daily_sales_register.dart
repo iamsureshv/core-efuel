@@ -40,7 +40,7 @@ class CreateDailySalesRegister extends ConsumerStatefulWidget {
       {super.key, required this.isEdit, this.report});
 
   final bool isEdit;
-  final ViewDailySalesRegisterModel? report;
+  final List<ViewDailySalesRegisterModel>? report;
 
   @override
   ConsumerState<CreateDailySalesRegister> createState() =>
@@ -55,6 +55,8 @@ class _CreateDailySalesRegisterState
   Map<String, Map<int, TextEditingController>> openingController = {};
   Map<String, Map<int, TextEditingController>> receiptController = {};
   Map<String, Map<int, TextEditingController>> totalController = {};
+  Map<String, Map<int, TextEditingController>> testingQuantitySalesController =
+      {};
 
   Map<String, Map<int, TextEditingController>> yesterDaySalesController = {};
   Map<String, Map<int, TextEditingController>> toDaySalesController = {};
@@ -104,6 +106,13 @@ class _CreateDailySalesRegisterState
         .putIfAbsent(tank, () => TextEditingController());
   }
 
+  TextEditingController getTestingQuantitySalesController(
+      String tab, int tank) {
+    testingQuantitySalesController.putIfAbsent(tab, () => {});
+    return testingQuantitySalesController[tab]!
+        .putIfAbsent(tank, () => TextEditingController());
+  }
+
   TextEditingController getTodaySalesController(String tab, int tank) {
     toDaySalesController.putIfAbsent(tab, () => {});
     return toDaySalesController[tab]!
@@ -139,12 +148,100 @@ class _CreateDailySalesRegisterState
   int selectedTabIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+
+    if (widget.isEdit && widget.report != null) {
+      createdDate =
+          widget.report![selectedTabIndex].saleDate ?? _formatApiDate();
+
+      // for (var reportItem in widget.report!) {
+      //   // widget.reportList! is List<ViewDailySalesRegisterModel>
+      //   prefillControllersFromSalesData(reportItem);
+      // }
+      prefillControllersFromSalesData(widget.report![selectedTabIndex]);
+
+      // prefillControllersFromSalesData(widget.report!);
+    }
+  }
+
+  bool _validateFields() {
+    final tab = selectedTabName;
+
+    // // Return true if no data exists for selected tab (optional safety)
+    // if (!dippingControllers.containsKey(tab)) return true;
+
+    for (var tank in dippingControllers[tab]!.keys) {
+      if (getReceiptController(tab, tank).text.isEmpty ||
+          getTestingQuantitySalesController(tab, tank).text.isEmpty) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // bool _validateFields() {
+  //   for (var tab in dippingControllers.keys) {
+  //     for (var tank in dippingControllers[tab]!.keys) {
+  //       if (getDippingController(tab, tank).text.isEmpty ||
+  //           getWaterDippingController(tab, tank).text.isEmpty ||
+  //           getReceiptController(tab, tank).text.isEmpty ||
+  //           getTestingQuantitySalesController(tab, tank).text.isEmpty) {
+  //         return false;
+  //       }
+  //     }
+  //   }
+  //   return true;
+  // }
+
+  void prefillControllersFromSalesData(ViewDailySalesRegisterModel data) {
+    for (var entry in data.fuelTypes ?? []) {
+      final fuelType = entry.group ?? '';
+      final dipDetails = entry.dipLists ?? [];
+      final stockDetails = entry.stockList ?? [];
+      final salesDetails = entry.salesList ?? [];
+
+      for (var dip in dipDetails) {
+        final tankNumber = dip.tankNumber ?? 0;
+        getDippingController(fuelType, tankNumber).text =
+            dip.dip?.toString() ?? '';
+        getWaterDippingController(fuelType, tankNumber).text =
+            dip.waterDip?.toString() ?? '';
+      }
+
+      for (var stock in stockDetails) {
+        final tankNumber = stock.tankNumber ?? 0;
+
+        getOpeningStockController(fuelType, tankNumber).text =
+            stock.openingStock?.toString() ?? '';
+        getReceiptController(fuelType, tankNumber).text =
+            stock.receipt?.toString() ?? '';
+        getTotalStockController(fuelType, tankNumber).text =
+            stock.closingStock?.toString() ?? ''; // You had currentStock
+      }
+
+      for (var sales in salesDetails) {
+        final tankNumber = sales.tankNumber ?? 0;
+        getYesterdaySalesController(fuelType, tankNumber).text = '';
+        getTodaySalesController(fuelType, tankNumber).text =
+            sales.todaysSales?.toString() ?? '';
+        getTestingQuantitySalesController(fuelType, tankNumber).text =
+            sales.testingQuantity?.toString() ?? '';
+        getCumulativeSalesController(fuelType, tankNumber).text =
+            sales.cumulativeSales?.toString() ?? '';
+      }
+    }
+  }
+
+  @override
   void dispose() {
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final selectedImage = ref.watch(selectedImageProvider);
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
@@ -152,7 +249,9 @@ class _CreateDailySalesRegisterState
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: "Create Daily Sales Register",
+        title: widget.isEdit
+            ? "Edit Daily Sales Register"
+            : "Create Daily Sales Register",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: Container(
@@ -172,6 +271,78 @@ class _CreateDailySalesRegisterState
                   const SizedBox(height: 16),
                   _buildSalesCalculationFields(),
                   const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: AppStyles.listCardContainerDecoration(context),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Image",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w600,
+                              Constant.CONTAINER_SIZE_20),
+                        ),
+                        const SizedBox(height: 16),
+                        const DottedBoxCaptureButton(),
+                        const SizedBox(height: 10),
+                        if (selectedImage != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: Constant.WHITE_SECONDARY,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.image, color: Colors.black54),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    selectedImage.path.split('/').last,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_400,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                                ),
+                                PopupMenuButton<String>(
+                                  surfaceTintColor: Constant.WHITE_PRIMARY,
+                                  offset: const Offset(-27, 25),
+                                  onSelected: (value) {
+                                    if (value == 'remove') {
+                                      ref.invalidate(selectedImageProvider);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    PopupMenuItem<String>(
+                                      value: 'remove',
+                                      child: Text(
+                                        'Remove',
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  icon: const Icon(Icons.more_vert),
+                                ),
+                              ],
+                            ),
+                          ),
+                        const SizedBox(height: 36),
+                      ],
+                    ),
+                  )
                 ],
               ),
             ),
@@ -188,83 +359,39 @@ class _CreateDailySalesRegisterState
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () async {
-              // final dips = ref.watch(fuelDipProvider);
-              // final List<Map<String, dynamic>> formattedData = [];
+              if (selectedImage == null) {
+                Utils.showToasts("Please fill in all required fields.", context,
+                    ToastGravity.CENTER);
 
-              // for (final fuel in dips) {
-              //   Map<String, dynamic> fuelData = {
-              //     'fuelType': fuel.fuelType,
-              //     'dipDetails': fuel.dipDetails
-              //             ?.map((dip) => {
-              //                   'tankNumber': dip.tankNumber,
-              //                   'dip': dip.dip,
-              //                   'waterDip': dip.waterDip,
-              //                 })
-              //             .toList() ??
-              //         [],
-              //     'stockDetails': fuel.stockDetails
-              //             ?.map((stock) => {
-              //                   'tankNumber': stock.tankNumber,
-              //                   'openingStock': stock.openingStock,
-              //                   'receipt': stock.receipt,
-              //                   'totalStock': stock.currentStock,
-              //                 })
-              //             .toList() ??
-              //         [],
-              //   };
+                return;
+              }
+              final dips = ref.watch(fuelDipProvider);
+              final List<SalesEntry> salesEntries = [];
 
-              //   // Check if fuelType already exists in formattedData
-              //   final existingIndex = formattedData
-              //       .indexWhere((data) => data['fuelType'] == fuel.fuelType);
+              for (final fuel in dips) {
+                final entry = SalesEntry(
+                    fuelType: fuel.fuelType,
+                    dipDetails: fuel.dipDetails ?? [],
+                    stockDetails: fuel.stockDetails ?? [],
+                    sales: fuel.sales ?? []);
 
-              //   if (existingIndex != -1) {
-              //     // If exists, update the existing entry
-              //     formattedData[existingIndex]['dipDetails'] =
-              //         fuelData['dipDetails'];
-              //     formattedData[existingIndex]['stockDetails'] =
-              //         fuelData['stockDetails'];
-              //   } else {
-              //     // If not exists, add a new entry
-              //     formattedData.add(fuelData);
-              //   }
-              // }
+                // Replace existing entry for fuelType if needed
+                final existingIndex =
+                    salesEntries.indexWhere((e) => e.fuelType == fuel.fuelType);
+                if (existingIndex != -1) {
+                  salesEntries[existingIndex] = entry;
+                } else {
+                  salesEntries.add(entry);
+                }
+              }
 
               // // Print the formatted data after handling duplicates
-              // print(formattedData);
-
-              List<SalesEntry> salesDataList = [
-                {
-                  "fuelType": "MS",
-                  "dipDetails": [
-                    {"tankNumber": 1, "dip": 34.0, "waterDip": 77.0}
-                  ],
-                  "stockDetails": [
-                    {
-                      "currentStock": 1.0,
-                      "receipt": 34.0,
-                      "cumulativeSale": 77.0
-                    }
-                  ]
-                },
-                {
-                  "fuelType": "XP 95",
-                  "dipDetails": [
-                    {"tankNumber": 2, "dip": 32.0, "waterDip": 97.0}
-                  ],
-                  "stockDetails": [
-                    {
-                      "currentStock": 2.0,
-                      "receipt": 65.0,
-                      "cumulativeSale": 32.0
-                    }
-                  ]
-                }
-              ].map((e) => SalesEntry.fromJson(e)).toList();
+              print(salesEntries);
 
               NavUtil.navigateToPushScreen(
                   context,
                   PreviewDailySalesScreen(
-                    salesDataList: salesDataList,
+                    salesDataList: salesEntries,
                     isEdit: widget.isEdit,
                     createdDate: createdDate,
                   ));
@@ -455,8 +582,13 @@ class _CreateDailySalesRegisterState
     final openingMap = openingController[selectedTabName] ?? {};
     final receiptMap = receiptController[selectedTabName] ?? {};
     final totalMap = totalController[selectedTabName] ?? {};
+
     final yesterdaySalesMap = yesterDaySalesController[selectedTabName] ?? {};
     final todaySalesMap = toDaySalesController[selectedTabName] ?? {};
+
+    final tesintgSalesMap =
+        testingQuantitySalesController[selectedTabName] ?? {};
+
     final cumulativeSalesMap = coumlativeSalesController[selectedTabName] ?? {};
 
     final dipDetails = dipMap.entries.map((entry) {
@@ -478,8 +610,8 @@ class _CreateDailySalesRegisterState
         openingStock: opening,
         receipt: receipt,
         currentStock: total,
-        id: 0,
-        petrolPumpId: 0,
+        id: 2,
+        petrolPumpId: 2,
       );
     }).toList();
 
@@ -487,13 +619,17 @@ class _CreateDailySalesRegisterState
       final tank = entry.key;
       final yesterday = double.tryParse(entry.value.text) ?? 0.0;
       final today = double.tryParse(todaySalesMap[tank]?.text ?? '') ?? 0.0;
+      final testingQuandity =
+          double.tryParse(tesintgSalesMap[tank]?.text ?? '') ?? 0.0;
+
       final cumulative =
           double.tryParse(cumulativeSalesMap[tank]?.text ?? '') ?? 0.0;
 
       return SalesDetails(
         tankNumber: tank,
+        testingQuantity: testingQuandity,
         yesterdaySales: yesterday,
-        todaySales: today,
+        todaysSales: today,
         cumulativeSales: cumulative,
       );
     }).toList();
@@ -762,6 +898,105 @@ class _CreateDailySalesRegisterState
         );
   }
 
+  Widget _buildSalesRow(
+    BuildContext context,
+    String label,
+    TextEditingController leftController,
+    TextEditingController rightController,
+    validationState,
+    bool isEdit,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Row(
+          children: [
+            Expanded(
+              child: buildTextField(
+                context,
+                "Testing Quantity",
+                "Enter Value",
+                leftController,
+                null,
+                onChanged: (value) {
+                  updateSalesForSelectedTab();
+                },
+                enabled: true,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: buildTextField(
+                context,
+                "Yesterday Sale*",
+                "Enter Value",
+                rightController,
+                null,
+                onChanged: (value) {
+                  updateSalesForSelectedTab();
+                },
+                enabled: false,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSalesRow1(
+    BuildContext context,
+    TextEditingController leftController,
+    TextEditingController rightController,
+    validationState,
+    bool isEdit,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: buildTextField(
+                context,
+                "Today Sale",
+                "Enter Value",
+                leftController,
+                null,
+                onChanged: (value) {},
+                enabled: false, // Always disabled
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: buildTextField(
+                context,
+                "Cumulative Sales",
+                "Enter Value",
+                rightController,
+                null,
+                onChanged: (value) {
+                  updateSalesForSelectedTab();
+                },
+                enabled: false, // Always disabled
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildSalesCalculationFields() {
     var params = jsonEncode({
       'petrolPumpId': 2,
@@ -780,7 +1015,7 @@ class _CreateDailySalesRegisterState
                       const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
                   decoration: AppStyles.listCardContainerDecoration(context),
                   child: const Center(
-                    child: Text("No stock and tank details available"),
+                    child: Text("Sales not found"),
                   ),
                 ),
               );
@@ -792,6 +1027,10 @@ class _CreateDailySalesRegisterState
             for (var log in sale) {
               int tankNumber = log.tankNumber!;
 
+              final testingQuandityController =
+                  getTestingQuantitySalesController(
+                      selectedTabName, tankNumber);
+
               final yesterdaySalesController =
                   getYesterdaySalesController(selectedTabName, tankNumber);
               final todaySalesController =
@@ -799,19 +1038,27 @@ class _CreateDailySalesRegisterState
               final cumulativeSalesController =
                   getCumulativeSalesController(selectedTabName, tankNumber);
 
+              // 👇 Prefill from API (skip Testing Quantity)
+              yesterdaySalesController.text = log.todaysSales?.toString() ?? '';
+              todaySalesController.text = log.todaysSales?.toString() ?? '';
+              cumulativeSalesController.text =
+                  log.cumulativeSales?.toString() ?? '';
+
               salesDetailRows.addAll([
-                _buildStockRow(
+                _buildSalesRow(
                   context,
                   'Tank $tankNumber',
-                  yesterdaySalesController,
+                  testingQuandityController,
                   todaySalesController,
                   'Cumulative Sales',
                   true,
                 ),
-                _buildSingleField(
+                _buildSalesRow1(
                   context,
-                  "Cumulative Sales*",
-                  cumulativeSalesController,
+                  yesterdaySalesController,
+                  todaySalesController,
+                  'Cumulative Sales',
+                  true,
                 ),
                 const SizedBox(height: 8),
               ]);
@@ -841,29 +1088,52 @@ class _CreateDailySalesRegisterState
             ),
           ),
         );
-    //
   }
 
   Widget _buildTabButtons() {
-    final dropdownData = ref.watch(dropdownProvider);
-    Utils.printLog("$dropdownData");
-    List<String> dropdownItems =
-        Utils.getDropdownItems("fuelType", dropdownData);
-    Utils.printLog("DROP DOWN LISTS $dropdownItems");
+    // List<String> fuelTypes = [];
+    // if (widget.isEdit) {
+    //   fuelTypes = widget.report!.fuelTypes
+    //           ?.map((entry) => entry.group ?? '')
+    //           .toList() ??
+    //       [];
+    // } else {
+    //   final dropdownData = ref.watch(dropdownProvider);
+
+    //   fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+    //       .where((item) => item != "CNG" && item != "Others")
+    //       .toList();
+    // }
+
+    List<String> fuelTypes = [];
+    if (widget.isEdit) {
+      for (var reportItem in widget.report!) {
+        // 🛠️ Loop over all report items
+        fuelTypes.addAll(
+            reportItem.fuelTypes?.map((entry) => entry.group ?? '').toList() ??
+                []);
+      }
+      fuelTypes = fuelTypes.toSet().toList(); // 🛠️ Remove duplicates
+    } else {
+      final dropdownData = ref.watch(dropdownProvider);
+
+      fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+          .where((item) => item != "CNG" && item != "Others")
+          .toList();
+    }
+
+    // Debug log for checking available fuel types
+    Utils.printLog("Available Fuel Types: $fuelTypes");
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _buildTabButton('MS', 0),
-          SizedBox(width: Constant.SIZE_08),
-          _buildTabButton('XP 95', 1),
-          SizedBox(width: Constant.SIZE_08),
-          _buildTabButton('HSD', 2),
-          SizedBox(width: Constant.SIZE_08),
-          _buildTabButton('XG', 3),
-        ],
+        children: List.generate(fuelTypes.length, (index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: _buildTabButton(fuelTypes[index], index),
+          );
+        }),
       ),
     );
   }
@@ -874,7 +1144,7 @@ class _CreateDailySalesRegisterState
       onTap: () {
         setState(() {
           selectedTabIndex = index;
-          selectedTabName = getselectedTabName(index);
+          selectedTabName = title;
         });
       },
       child: Container(
@@ -905,7 +1175,7 @@ class _CreateDailySalesRegisterState
       case 0:
         return 'MS';
       case 1:
-        return 'XP 95';
+        return 'XP95';
       case 2:
         return 'HSD';
       case 3:
@@ -1012,5 +1282,76 @@ class _CreateDailySalesRegisterState
         ),
       ],
     );
+  }
+}
+
+class DottedBoxCaptureButton extends ConsumerStatefulWidget {
+  const DottedBoxCaptureButton({super.key});
+
+  @override
+  ConsumerState<DottedBoxCaptureButton> createState() =>
+      _DottedBoxCaptureButtonState();
+}
+
+class _DottedBoxCaptureButtonState
+    extends ConsumerState<DottedBoxCaptureButton> {
+  @override
+  Widget build(BuildContext context) {
+    return DottedBorder(
+      color: Colors.grey,
+      strokeWidth: 1,
+      dashPattern: [6, 3],
+      borderType: BorderType.RRect,
+      radius: const Radius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Text(
+              "Capture and upload physical daily sales report",
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  takePicture(
+                    context,
+                  );
+                },
+                icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
+                label: Text(
+                  "Capture",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_14),
+                ),
+                style: AppStyles.outlineButtonStyle(),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  void takePicture(
+    BuildContext context,
+  ) {
+    final imagePicker = ImagePicker();
+    Utils.takePicture(context, imagePicker, (croppedImage) {
+      ref
+          .read(selectedImageProvider.notifier)
+          .setImage(File(croppedImage.path));
+    });
   }
 }

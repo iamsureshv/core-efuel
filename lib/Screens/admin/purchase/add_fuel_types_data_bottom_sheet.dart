@@ -149,12 +149,17 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green[700],
+                    backgroundColor: const Color(0xff06883E),
+                    foregroundColor: Constant.WHITE_PRIMARY,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      vertical: Constant.CONTAINER_SIZE_12,
                     ),
                   ),
                   onPressed: () {

@@ -284,6 +284,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelS
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_details_screen.dart';
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/densityList_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -551,7 +552,17 @@ class RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
         actions: [
           IconButton(
               onPressed: () {
-                showDateRangeDownloadDialog(context);
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "density"),
+                );
+                // showDateRangeDownloadDialog(context);
               },
               icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS))
         ],

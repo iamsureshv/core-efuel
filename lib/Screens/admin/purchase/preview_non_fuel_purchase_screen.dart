@@ -55,14 +55,9 @@ class _PreviewNonFuelPurchaseScreenState
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
-          // NavUtil.navigateToPushScreen(context, DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: widget.isEdit
-            ? "Update Non-fuel Purchase"
-            : "Add Non-fuel Purchase",
-
-        // title: "Add Purchase",
+        title: widget.isEdit ? "Preview" : "Preview",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: Container(
@@ -103,20 +98,6 @@ class _PreviewNonFuelPurchaseScreenState
                                       Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
-                                ),
-                                PopupMenuButton<String>(
-                                  onSelected: (value) {
-                                    if (value == 'remove') {
-                                      ref.invalidate(selectedImageProvider);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem<String>(
-                                      value: 'remove',
-                                      child: Text('Remove'),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_vert),
                                 ),
                               ],
                             ),

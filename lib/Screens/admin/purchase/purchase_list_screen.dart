@@ -10,6 +10,7 @@ import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -75,6 +76,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: const Color(0xFFF9F9F9),
+        centerTitle: true,
+        leading: Opacity(opacity: 0, child: Container()),
         title: Center(
           child: Text(
             "Purchase",
@@ -87,12 +90,6 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
           ),
         ),
         automaticallyImplyLeading: false,
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     NavUtil.onBackPressed(context);
-        //   },
-        // ),
         actions: [
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
@@ -103,7 +100,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 isScrollControlled: true,
-                builder: (context) => const DateRangeBottomSheet(),
+                builder: (context) =>
+                    const DateRangeBottomSheet(screenFrom: "purchase"),
               );
             },
           ),
@@ -329,6 +327,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           onPressed: () {
+            ref.invalidate(selectedImageProvider);
+            ref.invalidate(fuelListProvider);
             NavUtil.navigateToPushScreen(
               context,
               const PurchaseTabScreen(

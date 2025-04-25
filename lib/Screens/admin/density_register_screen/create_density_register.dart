@@ -1,12 +1,7 @@
-
-
-
-
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_preview_screen.dart';
-// import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -20,13 +15,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
-class CreateDensityRegisterPage extends ConsumerStatefulWidget {
 
+class CreateDensityRegisterPage extends ConsumerStatefulWidget {
   @override
   CreateDensityRegisterState createState() => CreateDensityRegisterState();
 }
 
-class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage>
+class CreateDensityRegisterState
+    extends ConsumerState<CreateDensityRegisterPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final int tankCount = 2;
@@ -37,19 +33,28 @@ class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage
   late List<TextEditingController> correctedDensityControllers;
 
   // Receipt
-  final TextEditingController receiptQuantityController = TextEditingController();
-  final List<TextEditingController> chamberControllers = List.generate(4, (_) => TextEditingController());
-  final TextEditingController challanDensityController = TextEditingController();
+  final TextEditingController receiptQuantityController =
+      TextEditingController();
+  final List<TextEditingController> chamberControllers =
+      List.generate(4, (_) => TextEditingController());
+  final TextEditingController challanDensityController =
+      TextEditingController();
 
   // Pre-Decantation
-  final TextEditingController preObservedDensityController = TextEditingController();
-  final TextEditingController preObservedTempController = TextEditingController();
-  final TextEditingController preDensityAt15Controller = TextEditingController();
+  final TextEditingController preObservedDensityController =
+      TextEditingController();
+  final TextEditingController preObservedTempController =
+      TextEditingController();
+  final TextEditingController preDensityAt15Controller =
+      TextEditingController();
 
   // Post-Decantation
-  final TextEditingController postObservedDensityController = TextEditingController();
-  final TextEditingController postObservedTempController = TextEditingController();
-  final TextEditingController postDensityAt15Controller = TextEditingController();
+  final TextEditingController postObservedDensityController =
+      TextEditingController();
+  final TextEditingController postObservedTempController =
+      TextEditingController();
+  final TextEditingController postDensityAt15Controller =
+      TextEditingController();
 
   // Remarks
   final TextEditingController remarksController = TextEditingController();
@@ -60,9 +65,12 @@ class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage
   void initState() {
     super.initState();
     _tabController = TabController(length: taboption.length, vsync: this);
-    observedDensityControllers = List.generate(tankCount, (_) => TextEditingController());
-    observedTempControllers = List.generate(tankCount, (_) => TextEditingController());
-    correctedDensityControllers = List.generate(tankCount, (_) => TextEditingController());
+    observedDensityControllers =
+        List.generate(tankCount, (_) => TextEditingController());
+    observedTempControllers =
+        List.generate(tankCount, (_) => TextEditingController());
+    correctedDensityControllers =
+        List.generate(tankCount, (_) => TextEditingController());
   }
 
   @override
@@ -89,30 +97,30 @@ class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage
   }
 
   Map<String, dynamic> collectFormData() {
-           final selectedImage = ref.watch(selectedImageProvider);
+    final selectedImage = ref.watch(selectedImageProvider);
 
     return {
-      "file":selectedImage,
-     "selectedTabIndex": _tabController.index,
-    "selectedTab": taboption[_tabController.index],
-      "morningDensity": List.generate(tankCount, (i) => {
-          "tankName": "Tank ${i + 1}",
-            "observedDensity": observedDensityControllers[i].text,
-            "observedTemp": observedTempControllers[i].text,
-            "densityAt15degCel": correctedDensityControllers[i].text,
-                
-
-          }),
+      "file": selectedImage,
+      "selectedTabIndex": _tabController.index,
+      "selectedTab": taboption[_tabController.index],
+      "morningDensity": List.generate(
+          tankCount,
+          (i) => {
+                "tankName": "Tank ${i + 1}",
+                "observedDensity": observedDensityControllers[i].text,
+                "observedTemp": observedTempControllers[i].text,
+                "densityAt15degCel": correctedDensityControllers[i].text,
+              }),
       // "receiptQuantity": receiptQuantityController.text,
       "chambers": {
-        "receiptQuanitity":receiptQuantityController.text,
-        "chamber1":chamberControllers[0].text,
-        "chamber2":chamberControllers[1].text,
-        "chamber3":chamberControllers[2].text,
-        "chamber4":chamberControllers[3].text,
-       "density15DegCelPerChalan": challanDensityController.text,
+        "receiptQuanitity": receiptQuantityController.text,
+        "chamber1": chamberControllers[0].text,
+        "chamber2": chamberControllers[1].text,
+        "chamber3": chamberControllers[2].text,
+        "chamber4": chamberControllers[3].text,
+        "density15DegCelPerChalan": challanDensityController.text,
       },
-    
+
       "preDecantation": {
         "observedDensity": preObservedDensityController.text,
         "observedTempreture": preObservedTempController.text,
@@ -127,64 +135,60 @@ class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage
     };
   }
 
-
   bool validateForm() {
-  bool isValid = true;
+    bool isValid = true;
 
-  for (int i = 0; i < tankCount; i++) {
-    if (observedDensityControllers[i].text.isEmpty ||
-        observedTempControllers[i].text.isEmpty ||
-        correctedDensityControllers[i].text.isEmpty) {
-      Utils.showToast("Please fill all Morning Density fields for Tank ${i + 1}");
+    for (int i = 0; i < tankCount; i++) {
+      if (observedDensityControllers[i].text.isEmpty ||
+          observedTempControllers[i].text.isEmpty ||
+          correctedDensityControllers[i].text.isEmpty) {
+        Utils.showToast(
+            "Please fill all Morning Density fields for Tank ${i + 1}");
+        return false;
+      }
+    }
+
+    if (receiptQuantityController.text.isEmpty ||
+        challanDensityController.text.isEmpty ||
+        chamberControllers.any((controller) => controller.text.isEmpty)) {
+      Utils.showToast("Please complete all Receipt Details");
       return false;
+    }
+
+    if (preObservedDensityController.text.isEmpty ||
+        preObservedTempController.text.isEmpty ||
+        preDensityAt15Controller.text.isEmpty) {
+      Utils.showToast("Please fill all Pre-Decantation fields");
+      return false;
+    }
+
+    if (postObservedDensityController.text.isEmpty ||
+        postObservedTempController.text.isEmpty ||
+        postDensityAt15Controller.text.isEmpty) {
+      Utils.showToast("Please fill all Post-Decantation fields");
+      return false;
+    }
+
+    final selectedImage = ref.read(selectedImageProvider);
+    if (selectedImage == null) {
+      Utils.showToast("Please upload the density register image");
+      return false;
+    }
+
+    return isValid;
+  }
+
+  void navigateToNextScreen() {
+    if (validateForm()) {
+      final data = collectFormData();
+      Utils.printLog("data ::: $data");
+      NavUtil.navigateToPushScreen(context, DensityPreviewPage(data: data));
     }
   }
 
-  if (receiptQuantityController.text.isEmpty ||
-      challanDensityController.text.isEmpty ||
-      chamberControllers.any((controller) => controller.text.isEmpty)) {
-    Utils.showToast( "Please complete all Receipt Details");
-    return false;
-  }
-
-  if (preObservedDensityController.text.isEmpty ||
-      preObservedTempController.text.isEmpty ||
-      preDensityAt15Controller.text.isEmpty) {
-    Utils.showToast("Please fill all Pre-Decantation fields");
-    return false;
-  }
-
-  if (postObservedDensityController.text.isEmpty ||
-      postObservedTempController.text.isEmpty ||
-      postDensityAt15Controller.text.isEmpty) {
-    Utils.showToast( "Please fill all Post-Decantation fields");
-    return false;
-  }
-
-  final selectedImage = ref.read(selectedImageProvider);
-  if (selectedImage == null) {
-    Utils.showToast( "Please upload the density register image");
-    return false;
-  }
-
-  return isValid;
-}
-
-
-  void navigateToNextScreen() {
-   if (validateForm()) {
-    final data = collectFormData();
-    Utils.printLog("data ::: $data");
-    NavUtil.navigateToPushScreen(context, DensityPreviewPage(data: data));
-  }
-  }
-
-
-
-
   @override
   Widget build(BuildContext context) {
-       final selectedImage = ref.watch(selectedImageProvider);
+    final selectedImage = ref.watch(selectedImageProvider);
     return Scaffold(
       appBar: CustomAppBar(
         title: "Create Density Register",
@@ -204,91 +208,91 @@ class CreateDensityRegisterState extends ConsumerState<CreateDensityRegisterPage
             _buildPreDecantationSection(),
             _buildPostDecantationSection(),
             _buildRemarksSection(),
-Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: AppStyles.listCardContainerDecoration(context),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Image",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w600,
-                            Constant.CONTAINER_SIZE_20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: AppStyles.listCardContainerDecoration(context),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    "Image",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w600,
+                        Constant.CONTAINER_SIZE_20),
+                  ),
+                  const SizedBox(height: 16),
+                  DottedBoxCaptureButton(),
+                  const SizedBox(height: 10),
+                  if (selectedImage != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Constant.WHITE_SECONDARY,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      const SizedBox(height: 16),
-                      DottedBoxCaptureButton(),
-                      const SizedBox(height: 10),
-                      if (selectedImage != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              Expanded(
-                                child: Text(
-                                  selectedImage.path
-                                      .split('/')
-                                      .last, // Only the file name
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.image, color: Colors.black54),
+                          const SizedBox(width: 10),
+                          // Show only the file name
+                          Expanded(
+                            child: Text(
+                              selectedImage.path
+                                  .split('/')
+                                  .last, // Only the file name
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_14,
                               ),
-                              // PopupMenuButton
-                              PopupMenuButton<String>(
-                                onSelected: (value) {
-                                  if (value == 'remove') {
-                                    ref.invalidate(selectedImageProvider);
-                                  }
-                                },
-                                itemBuilder: (context) => [
-                                  const PopupMenuItem<String>(
-                                    value: 'remove',
-                                    child: Text('Remove'),
-                                  ),
-                                ],
-                                icon: const Icon(Icons.more_vert),
+                            ),
+                          ),
+                          // PopupMenuButton
+                          PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'remove') {
+                                ref.invalidate(selectedImageProvider);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem<String>(
+                                value: 'remove',
+                                child: Text('Remove'),
                               ),
                             ],
+                            icon: const Icon(Icons.more_vert),
                           ),
-                        ),
-                      const SizedBox(height: 14),
-                    ],
-                  ),
-                ),
-          
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 14),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: 
-         Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-               style: ElevatedButton.styleFrom(
-                            backgroundColor: Constant.GREEN_PRIMARY,
-                       
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.CONTAINER_SIZE_10),
-                            ),
-                          ),
-                onPressed: navigateToNextScreen,
-                child: Text("Continue" , style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),),
-              ),
-            ) ,
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Constant.GREEN_PRIMARY,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            ),
+          ),
+          onPressed: navigateToNextScreen,
+          child: Text(
+            "Continue",
+            style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          ),
+        ),
+      ),
     );
   }
 
@@ -302,27 +306,28 @@ Container(
           children: [
             TabBar(
               controller: _tabController,
-             dividerHeight: 0,
-                          tabAlignment: TabAlignment.start,
-                     
-                          isScrollable: true,
-                          indicator: BoxDecoration(
-                            color: Constant.BLACK_SECONDARY,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          indicatorPadding: EdgeInsetsDirectional.zero,
-                          labelPadding: EdgeInsets.symmetric(horizontal: 3),
-                          unselectedLabelColor: Constant.BLACK_SECONDARY,
-                          labelColor: Colors.white,
-                          padding: EdgeInsets.zero,
+              dividerHeight: 0,
+              tabAlignment: TabAlignment.start,
+
+              isScrollable: true,
+              indicator: BoxDecoration(
+                color: Constant.BLACK_SECONDARY,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: EdgeInsetsDirectional.zero,
+              labelPadding: EdgeInsets.symmetric(horizontal: 3),
+              unselectedLabelColor: Constant.BLACK_SECONDARY,
+              labelColor: Colors.white,
+              padding: EdgeInsets.zero,
               // unselectedLabelColor: Constant.BLACK_SECONDARY,
               tabs: taboption.map((section) {
                 return SizedBox(
                   height: Constant.CONTAINER_SIZE_40,
                   child: Container(
                     decoration: BoxDecoration(
-                      border: Border.all(width: 1, color: Constant.BLACK_SECONDARY),
+                      border:
+                          Border.all(width: 1, color: Constant.BLACK_SECONDARY),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
@@ -350,16 +355,21 @@ Container(
             children: [
               Text('Tank ${index + 1}',
                   style: AppStyles.customTextStyle(
-                      context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16)),
               const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
-                    child: _buildCustomTextField(context, observedDensityControllers[index], "Observed Density"),
+                    child: _buildCustomTextField(context,
+                        observedDensityControllers[index], "Observed Density"),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildCustomTextField(context, observedTempControllers[index], "Observed Temp"),
+                    child: _buildCustomTextField(context,
+                        observedTempControllers[index], "Observed Temp"),
                   ),
                 ],
               ),
@@ -367,7 +377,10 @@ Container(
               Row(
                 children: [
                   Expanded(
-                    child: _buildCustomTextField(context, correctedDensityControllers[index], "Corrected Density"),
+                    child: _buildCustomTextField(
+                        context,
+                        correctedDensityControllers[index],
+                        "Corrected Density"),
                   ),
                   Expanded(child: Container()),
                 ],
@@ -383,28 +396,43 @@ Container(
     return _buildCard(
       "Receipt Details",
       children: [
-        _buildCustomTextField(context, receiptQuantityController, "Receipt Quantity"),
+        _buildCustomTextField(
+            context, receiptQuantityController, "Receipt Quantity"),
         const SizedBox(height: 10),
         Text("Tank truck receipt density at 15 °C",
-            style: AppStyles.customTextStyle(
-                context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
         Row(
           children: [
-            Expanded(child: _buildCustomTextField(context, chamberControllers[0], "Chamber 1")),
-                SizedBox(width: Constant.SIZE_05,),
-            Expanded(child: _buildCustomTextField(context, chamberControllers[1], "Chamber 2")),
+            Expanded(
+                child: _buildCustomTextField(
+                    context, chamberControllers[0], "Chamber 1")),
+            SizedBox(
+              width: Constant.SIZE_05,
+            ),
+            Expanded(
+                child: _buildCustomTextField(
+                    context, chamberControllers[1], "Chamber 2")),
           ],
         ),
         Row(
           children: [
-            Expanded(child: _buildCustomTextField(context, chamberControllers[2], "Chamber 3")),
-                   SizedBox(width: Constant.SIZE_05,),
-            Expanded(child: _buildCustomTextField(context, chamberControllers[3], "Chamber 4")),
+            Expanded(
+                child: _buildCustomTextField(
+                    context, chamberControllers[2], "Chamber 3")),
+            SizedBox(
+              width: Constant.SIZE_05,
+            ),
+            Expanded(
+                child: _buildCustomTextField(
+                    context, chamberControllers[3], "Chamber 4")),
           ],
         ),
         Row(
           children: [
-            Expanded(child: _buildCustomTextField(context, challanDensityController, "15 °C Density (Per Challan)")),
+            Expanded(
+                child: _buildCustomTextField(context, challanDensityController,
+                    "15 °C Density (Per Challan)")),
             Expanded(child: Container()),
           ],
         )
@@ -416,14 +444,22 @@ Container(
     return _buildCard("Pre-Decantation Density Check", children: [
       Row(
         children: [
-          Expanded(child: _buildCustomTextField(context, preObservedDensityController, "Observed Density")),
-          SizedBox(width: Constant.SIZE_10,),
-          Expanded(child: _buildCustomTextField(context, preObservedTempController, "Observed Temperature")),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, preObservedDensityController, "Observed Density")),
+          SizedBox(
+            width: Constant.SIZE_10,
+          ),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, preObservedTempController, "Observed Temperature")),
         ],
       ),
       Row(
         children: [
-          Expanded(child: _buildCustomTextField(context, preDensityAt15Controller, "Density at 15 °C")),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, preDensityAt15Controller, "Density at 15 °C")),
           Expanded(child: Container()),
         ],
       ),
@@ -432,18 +468,32 @@ Container(
 
   Widget _buildPostDecantationSection() {
     return _buildCard("Post-Decantation Density Check", children: [
-      Text("Density at 150C after decantation and dispensing 50 Ltrs" , style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),),
-      SizedBox(height: Constant.SIZE_08,),
+      Text(
+        "Density at 150C after decantation and dispensing 50 Ltrs",
+        style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+            Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+      ),
+      SizedBox(
+        height: Constant.SIZE_08,
+      ),
       Row(
         children: [
-          Expanded(child: _buildCustomTextField(context, postObservedDensityController, "Observed Density")),
-             SizedBox(width: Constant.SIZE_10,),
-          Expanded(child: _buildCustomTextField(context, postObservedTempController, "Observed Temperature")),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, postObservedDensityController, "Observed Density")),
+          SizedBox(
+            width: Constant.SIZE_10,
+          ),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, postObservedTempController, "Observed Temperature")),
         ],
       ),
       Row(
         children: [
-          Expanded(child: _buildCustomTextField(context, postDensityAt15Controller, "Density at 15 °C")),
+          Expanded(
+              child: _buildCustomTextField(
+                  context, postDensityAt15Controller, "Density at 15 °C")),
           Expanded(child: Container()),
         ],
       ),
@@ -459,7 +509,10 @@ Container(
         maxLength: 500,
         decoration: InputDecoration(
           hintText: StringsUtil.ENTER_TEXT,
-          hintStyle: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400,
+          hintStyle: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -474,12 +527,16 @@ Container(
         color: Constant.WHITE_PRIMARY,
         child: Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Text(title,
                   style: AppStyles.customTextStyle(
-                      context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20)),
             ),
             ...children,
           ]),
@@ -488,21 +545,37 @@ Container(
     );
   }
 
-  Widget _buildCustomTextField(BuildContext context, TextEditingController controller, String hintText) {
+  Widget _buildCustomTextField(
+      BuildContext context, TextEditingController controller, String hintText) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-            SizedBox(height: Constant.SIZE_05,),
-        Text(hintText , style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),),
-        SizedBox(height: Constant.SIZE_05,),
+        SizedBox(
+          height: Constant.SIZE_05,
+        ),
+        Text(
+          hintText,
+          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+        ),
+        SizedBox(
+          height: Constant.SIZE_05,
+        ),
         TextField(
           controller: controller,
-          inputFormatters: [FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)],
+          inputFormatters: [
+            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
+          ],
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             hintText: "Enter Number",
-            hintStyle: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14) ,
+            hintStyle: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
@@ -510,6 +583,7 @@ Container(
     );
   }
 }
+
 class DottedBoxCaptureButton extends ConsumerStatefulWidget {
   const DottedBoxCaptureButton({super.key});
 
@@ -579,5 +653,3 @@ class _DottedBoxCaptureButtonState
     });
   }
 }
-
-

@@ -50,9 +50,7 @@ class _PreviewFuelPurchaseScreenState
               NavUtil.navigateToPushScreen(context, DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: widget.isEdit ? "Update Fuel Purchase" : "Add Fuel Purchase",
-
-        // title: "Add Purchase",
+        title: widget.isEdit ? "Preview" : "Preview",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: Container(
@@ -95,28 +93,12 @@ class _PreviewFuelPurchaseScreenState
                                     ),
                                   ),
                                 ),
-                                // PopupMenuButton
-                                PopupMenuButton<String>(
-                                  onSelected: (value) {
-                                    if (value == 'remove') {
-                                      ref.invalidate(selectedImageProvider);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem<String>(
-                                      value: 'remove',
-                                      child: Text('Remove'),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_vert),
-                                ),
                               ],
                             ),
                           ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 16),
                   // _buildSectionTitle("Invoice Details"),
                   _buildCard(
@@ -127,7 +109,7 @@ class _PreviewFuelPurchaseScreenState
                       "Invoice Date":
                           widget.jsonInvoiceData["invoiceDate"] ?? "N/A",
                       "Invoice Number":
-                          widget.jsonInvoiceData["invoiceNumber"] ?? "N/A",
+                          widget.jsonInvoiceData["invoiceNo"] ?? "N/A",
                       "Delivery Date":
                           widget.jsonInvoiceData["deliveryDate"] ?? "N/A",
                       "Round Off":
@@ -355,7 +337,7 @@ class _PreviewFuelPurchaseScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                  child: Text(e.key ,
+                  child: Text(e.key,
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_SECONDARY,

@@ -344,7 +344,7 @@ class FuelDipNotifier extends StateNotifier<List<SalesEntry>> {
         fuelType: fuelType,
         dipDetails: newDipList ?? existing.dipDetails,
         stockDetails: newStockList ?? existing.stockDetails,
-        salesDetails: newSalesList ?? existing.salesDetails,
+        sales: newSalesList ?? existing.sales,
       );
     } else {
       cleanedState.add(
@@ -352,7 +352,7 @@ class FuelDipNotifier extends StateNotifier<List<SalesEntry>> {
           fuelType: fuelType,
           dipDetails: newDipList ?? [],
           stockDetails: newStockList ?? [],
-          salesDetails: newSalesList ?? [],
+          sales: newSalesList ?? [],
         ),
       );
     }
