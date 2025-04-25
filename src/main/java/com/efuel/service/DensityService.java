@@ -1,0 +1,26 @@
+package com.efuel.service;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.efuel.input.DensityDetailsFullRequest;
+import com.efuel.response.DensityDetailsResponse;
+
+@Service
+public interface DensityService {
+	public Map<String, Object> saveDensityDetails(DensityDetailsFullRequest request, MultipartFile file);
+
+	public Map<String, Object> updateDensityDetails(DensityDetailsFullRequest request, MultipartFile file);
+
+	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId);
+
+	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType);
+
+	public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
+			Integer petrolPumpId);
+
+	public Map<String, Object> getAllTankDetails(Integer petrolPumpId);
+}

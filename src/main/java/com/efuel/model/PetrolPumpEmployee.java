@@ -1,11 +1,16 @@
 package com.efuel.model;
 
+import java.time.LocalDateTime;
+
 import com.efuel.util.EfuelUtil;
-import com.fasterxml.jackson.annotation.JsonFormat;
+
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -14,28 +19,34 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter
+@Setter
 public class PetrolPumpEmployee {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-    @Column(name = "petrol_pump_id")
-    private Integer petrolPumpId;
-    @Column(name = "employee_id")
-    private Integer employeeId;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "created_time", updatable = false)
-    private LocalDateTime createdTime;
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
+	@Column(name = "employee_id")
+	private Integer employeeId;
 
-    @PrePersist
-    protected void onCreate() {
-        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
+	@Column(name = "created_time")
+	private LocalDateTime createdTime;
 
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
 }

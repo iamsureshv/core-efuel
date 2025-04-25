@@ -1,5 +1,6 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -18,52 +20,68 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Customer {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 
-    @Column(name = "name", nullable = false)
-    private String name;
+	@Column(name = "name", nullable = false)
+	private String name;
 
-    @Column(name = "company_name" ,unique = true)
-    private String companyName;
+	@Column(name = "company_name", unique = true)
+	private String companyName;
 
-    @Column(name = "phone_number")
-    private String phoneNumber;
+	@Column(name = "phone_number")
+	private String phoneNumber;
 
-    @Column(name = "address")
-    private String address;
+	@Column(name = "address")
+	private String address;
 
-    @Column(name = "identity_proof_filename")
-    private String identityProofFilename;
+	@Column(name = "identity_proof_filename")
+	private String identityProofFilename;
 
-    @Column(name = "blank_cheque_filename")
-    private String blankChequeFilename;
+	@Column(name = "blank_cheque_filename")
+	private String blankChequeFilename;
 
-    @Column(name = "status")
-    private String status;
+	@Column(name = "status")
+	private String status;
 
-    @Column(name = "credit_limit_amount")
-    private Double limitAmount;
+	@Column(name = "credit_limit_amount")
+	private Double limitAmount;
 
-    @Column(name = "repayment_term")
-    private String repaymentTerm;
+	@Column(name = "repayment_term")
+	private String repaymentTerm;
 
-    @Column(name = "credit_start_date")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startDate;
+	@Column(name = "credit_start_date")
+	@JsonFormat(pattern = "yyyy-MM-dd")
+	private LocalDate startDate;
 
-    @Column(name = "credit_end_date")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate endDate;
+	@Column(name = "credit_end_date")
+	@JsonFormat(pattern = "yyyy-MM-dd")
+	private LocalDate endDate;
 
-    @Column(name = "interest_rate")
-    private Double interestRate;
+	@Column(name = "interest_rate")
+	private Double interestRate;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<VehicleDetails> vehicles;
+	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<VehicleDetails> vehicles;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<CreditDetails> creditDetails;
+	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<CreditDetails> creditDetails;
 
+	@Column(name = "created_time")
+	private LocalDateTime createdTime;
+
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
 }
