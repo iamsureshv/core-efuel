@@ -487,7 +487,7 @@ public class UserServiceImpl implements UserService {
 
             ComplianceResponse response = new ComplianceResponse();
             response.setId(compliance.getId());
-            response.setDate(compliance.getComplianceDate());
+            response.setDate(dbDate);
 
             // Toilet Maintenance Image
             response.setToiletMaintannce(
@@ -496,23 +496,23 @@ public class UserServiceImpl implements UserService {
                     )
             );
 
-            // Daily Sales Report Images
-            response.setDailySalesReport(
-                    sales.stream()
-                            .map(s -> new ComplianceResponse.ImageDto(
-                                    retrieveImageHelper.encodeImageToBase64(s.getDailySalesReport())
-                            ))
-                            .collect(Collectors.toList())
-            );
-
-            // Density Register Images
-            response.setDensityRegister(
-                    densities.stream()
-                            .map(d -> new ComplianceResponse.ImageDto(
-                                    retrieveImageHelper.encodeImageToBase64(d.getImage())
-                            ))
-                            .collect(Collectors.toList())
-            );
+//            // Daily Sales Report Images
+//            response.setDailySalesReport(
+//                    sales.stream()
+//                            .map(s -> new ComplianceResponse.ImageDto(
+//                                    retrieveImageHelper.encodeImageToBase64(s.getDailySalesReport())
+//                            ))
+//                            .collect(Collectors.toList())
+//            );
+//
+//            // Density Register Images
+//            response.setDensityRegister(
+//                    densities.stream()
+//                            .map(d -> new ComplianceResponse.ImageDto(
+//                                    retrieveImageHelper.encodeImageToBase64(d.getImage())
+//                            ))
+//                            .collect(Collectors.toList())
+//            );
 
             return Map.of("compliance_list", response);
         } catch (Exception e) {
