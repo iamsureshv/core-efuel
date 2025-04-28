@@ -55,6 +55,9 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
 
     List<Sale> findAllByFuelTypeAndPetrolPumpIdAndSaleDate(String fuelType, Integer petrolPumpId, String saleDate);
 
+    @Query("select s from Sale s where s.saleDate LIKE CONCAT(:date, '%')")
+    List<Sale> findBySaleDate(String date);
+
 
 //    List<PurchaseDetails> getRecordsByCreatedDate(LocalDateTime startDateTime, LocalDateTime endDateTime);
 }

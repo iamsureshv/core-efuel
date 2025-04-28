@@ -43,4 +43,17 @@ public class RetrieveImageHelper {
             throw new Exception("Error decoding and decrypting image", e);
         }
     }
+
+
+    public String encodeImageToBase64(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return null;
+        }
+        try {
+            byte[] imageBytes = getDecryptedImage(filePath);
+            return Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to encode image from file path: " + filePath, e);
+        }
+    }
 }

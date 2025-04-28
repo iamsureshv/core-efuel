@@ -290,7 +290,7 @@ public class UserController {
     /*
     This api for create compliance of petrol pump
      */
-    @PostMapping("editcompliance")
+    @PutMapping("editcompliance")
     public ResponseEntity<?> editCompliance(@RequestPart String dailyComplianceData, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
             Map<String, Object> response = userService.editDailyCompliance(dailyComplianceData, file);
@@ -304,5 +304,25 @@ public class UserController {
             }
         }
 
+    }
+
+
+    /*
+    This api for get all compliance  details of a petrol pump
+     */
+    @GetMapping("getallcompliancedetails")
+    public ResponseEntity<?> getAllComplianceDetails(@RequestParam(required = false) String date) throws Exception {
+        try {
+            Map<String, Object> response = userService.getComplianceDetailsByDate(date);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
     }
 }

@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -38,6 +40,9 @@ public class UserServiceImpl implements UserService {
     private final UploadImageHelper uploadImageHelper;
     private final CertificateRepository certificateRepository;
     private final ComplianceRepository complianceRepository;
+    private final SaleRepository saleRepository;
+    private final DensityDetailsRepository densityDetailsRepository;
+
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -467,6 +472,54 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    public Map<String, Object> getComplianceDetailsByDate(String date) {
+
+        try {
+            Compliance compliance = complianceRepository.findByComplianceDate(date);
+            List<Sale> sales = saleRepository.findBySaleDate(date);
+
+            DateTimeFormatter uiFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String dbDate = LocalDate.parse(date, uiFormatter).format(dbFormatter);
+
+            List<DensityDetails> densities = densityDetailsRepository.findByStoreDate(dbDate);
+
+            ComplianceResponse response = new ComplianceResponse();
+            response.setId(compliance.getId());
+            response.setDate(compliance.getComplianceDate());
+
+            // Toilet Maintenance Image
+            response.setToiletMaintannce(
+                    new ComplianceResponse.ImageDto(
+                            retrieveImageHelper.encodeImageToBase64(compliance.getToiletMaintenance())
+                    )
+            );
+
+            // Daily Sales Report Images
+            response.setDailySalesReport(
+                    sales.stream()
+                            .map(s -> new ComplianceResponse.ImageDto(
+                                    retrieveImageHelper.encodeImageToBase64(s.getDailySalesReport())
+                            ))
+                            .collect(Collectors.toList())
+            );
+
+            // Density Register Images
+            response.setDensityRegister(
+                    densities.stream()
+                            .map(d -> new ComplianceResponse.ImageDto(
+                                    retrieveImageHelper.encodeImageToBase64(d.getImage())
+                            ))
+                            .collect(Collectors.toList())
+            );
+
+            return Map.of("compliance_list", response);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

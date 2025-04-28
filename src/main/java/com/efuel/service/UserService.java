@@ -40,4 +40,6 @@ public interface UserService {
     Map<String, Object> getAllComplianceDats(Integer petrolPumpId);
 
     Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception;
+
+    Map<String, Object> getComplianceDetailsByDate(String date);
 }
