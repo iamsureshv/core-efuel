@@ -8,6 +8,7 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/download_progress_bar_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -176,8 +177,9 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               ],
             ),
           ),
-          if (_isLoading)
-            Container(height: 200, child: Center(child: ColorLoader3())),
+          if (!_isLoading)
+            Container(
+                height: 200, child: Center(child: DownloadProgressScreen())),
         ],
       ),
     );
