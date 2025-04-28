@@ -3,10 +3,7 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
-import com.efuel.input.AddUserInput;
-import com.efuel.input.CertificateInput;
-import com.efuel.input.DispensingUnitInput;
-import com.efuel.input.NozzleInput;
+import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
@@ -40,6 +37,7 @@ public class UserServiceImpl implements UserService {
     private final NozzleRepository nozzleRepository;
     private final UploadImageHelper uploadImageHelper;
     private final CertificateRepository certificateRepository;
+    private final ComplianceRepository complianceRepository;
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -398,7 +396,74 @@ public class UserServiceImpl implements UserService {
             }
 
         } catch (Exception e) {
-            log.error("Error on fetching certificate: {}", e.getMessage());
+            log.error("Error on fetching Certificate: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> addDailyCompliance(String dailyComplianceData, MultipartFile file) throws Exception {
+        try {
+            DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceData, DailyComplianceInput.class);
+            if (dailyComplianceInput == null || dailyComplianceInput.getPetrolPumpId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Compliance compliance = Compliance.builder()
+                    .petrolPumpId(dailyComplianceInput.getPetrolPumpId())
+                    .complianceDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+                    .toiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0))
+                    .build();
+            complianceRepository.save(compliance);
+            return Map.of(EfuelConstants.MESSAGE, "Compliance created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on creating Compliance: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllComplianceDats(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Set<String> dates = complianceRepository.findDatesByPetrolPumpId(petrolPumpId);
+            if (dates.isEmpty()){
+                return Map.of(EfuelConstants.MESSAGE,"No date data available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE,"all date details", "date_list", EfuelUtil.buildMonthDateList(dates), EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on fetching compliance dates: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception {
+        try {
+            DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceInputData, DailyComplianceInput.class);
+            if (dailyComplianceInput == null || dailyComplianceInput.getId() ==  null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Compliance compliance = complianceRepository.findById(dailyComplianceInput.getId()).orElse(null);
+            if (compliance != null){
+                if (file != null && !file.isEmpty()){
+
+                    String existingImagePath = compliance.getToiletMaintenance();
+                    System.err.println(existingImagePath);
+                    if (existingImagePath != null && !existingImagePath.isEmpty()) {
+                        EfuelUtil.deleteImageFromFileSystem(existingImagePath);
+                    }
+                    compliance.setToiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                    complianceRepository.save(compliance);
+                    return Map.of(EfuelConstants.MESSAGE,"Compliance updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+                }
+            }
+
+            return Map.of(EfuelConstants.MESSAGE,"No compliance foud", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating compliance dates: {}", e.getMessage());
             throw e;
         }
     }
