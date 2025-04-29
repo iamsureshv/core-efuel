@@ -13,12 +13,16 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,6 +33,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -339,6 +344,10 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 }
     @Override
     public String saveDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile) throws Exception {
+        if (salesInputList == null || salesInputList.size() != 1) {
+            throw new IllegalArgumentException("Exactly one DailySalesInput object must be provided.");
+        }
+
         String todayDate = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         LocalDateTime todayDateTime = LocalDateTime.parse(todayDate, inputFormatter);
@@ -411,6 +420,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
                     FuelStockLog stockLog = new FuelStockLog();
                     stockLog.setFuelStock(fuelStock);
+                    stockLog.setTankNumber(saleInput.getTankNumber());
                     stockLog.setFuelStockId(stockInput.getId());
                     stockLog.setOpeningStock(stockInput.getOpeningStock());
                     stockLog.setReceipt(stockInput.getReceipt());
@@ -558,9 +568,6 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
     }
 
 
-
-
-
     @Override
     public ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId) {
         List<Sale> sale = saleRepository.findBySaleDateAndPetrolPumpId(saleDate, petrolPumpId);
@@ -584,7 +591,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
             }
 
             try {
-                String filePath = uploadPath + sale1.getDailySalesReport();
+                String filePath = uploadPath + File.separator + sale1.getDailySalesReport();
                 Path path = Paths.get(filePath);
                 byte[] imageBytes = Files.readAllBytes(path);
                 String base64Image = Base64.getEncoder().encodeToString(imageBytes);
@@ -600,14 +607,22 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
             List<Dip> dips = dipRepository.findBySaleId(sale1.getId());
             List<DipData> dipDataList = dips.stream()
-                    .map(d -> new DipData(d.getId(), d.getDip(), d.getWaterDip()))
+                    .map(d -> new DipData(d.getTankNumber(),d.getId(), d.getDip(), d.getWaterDip()))
                     .collect(Collectors.toList());
             fuelType.setDipLists(dipDataList);
 
             List<FuelStockLog> stocks = fuelStockLogRepository.findByFuelSaleId(sale1.getId());
-            List<StockData> stockDataList = stocks.stream()
-                    .map(s -> new StockData(s.getOpeningStock(), s.getReceipt(), s.getCurrentStock()))
-                    .collect(Collectors.toList());
+
+            List<StockData> stockDataList = stocks.stream().map(s -> {
+                return new StockData(
+                        s.getTankNumber(),
+                        s.getOpeningStock(),
+                        s.getReceipt(),
+                        s.getClosingStock()
+                );
+            }).collect(Collectors.toList());
+
+
             fuelType.setStockList(stockDataList);
 
             List<NozzleReading> readings = nozzleReadingRepository.findNozzleReadingByDate(saleDate, petrolPumpId);
@@ -622,8 +637,6 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                     .map(entry -> new MeterData(entry.getKey(), entry.getValue()))
                     .collect(Collectors.toList());
             fuelType.setMeterList(meterList);
-
-            // Sales Calculation (this is where the fix is applied)
             List<SalesCalculation> saleDetails = salesCalculationRepository.findAllBySaleId(sale1.getId());
             List<SalesData> salesList = saleDetails.stream()
                     .map(s -> new SalesData(
@@ -653,134 +666,70 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
     }
 
     public byte[] generateExcel(List<Sale> sales) throws IOException {
-//        Workbook workbook = new XSSFWorkbook();
-//
-//        Sheet saleSheet = workbook.createSheet("Fuel Purchases");
-//
-//        CreationHelper creationHelper = workbook.getCreationHelper();
-//        CellStyle dateCellStyle = workbook.createCellStyle();
-//        dateCellStyle.setDataFormat(creationHelper.createDataFormat().getFormat("dd-MM-yyyy"));
-//
-//        String[] saleHeaders = {
-//                EfuelConstants.SL_NO, EfuelConstants.INVOICE_DATE,EfuelConstants.INVOICE_NO, EfuelConstants.DELIVERY_DATE,
-//                EfuelConstants.MS_LITRES, EfuelConstants.MS_BASE_VALUE, EfuelConstants.MS_VAT, EfuelConstants.MS_TCS, EfuelConstants.MS_AMOUNT,
-//                EfuelConstants.XP95_LITRES, EfuelConstants.XP95_BASE_VALUE,EfuelConstants.XP95_VAT, EfuelConstants.XP95_TCS, EfuelConstants.XP95_AMOUNT,
-//                EfuelConstants.HSD_LITRES, EfuelConstants.HSD_BASE_VALUE, EfuelConstants.HSD_VAT, EfuelConstants.HSD_TCS,
-//                EfuelConstants.XG_LITRES, EfuelConstants.XG_BASE_VALUE, EfuelConstants.XG_VAT, EfuelConstants.XG_TCS, EfuelConstants.XG_AMOUNT,
-//                EfuelConstants.ROUNDOFF, EfuelConstants.TOTAL_AMOUNT
-//        };
-//
-//
-//        createHeaderRow(saleSheet, saleHeaders);
-//
-//        int fuelRowNum = 1;
-//        int nonFuelRowNum = 1;
-//        int slNo = 1;
-//
-//        for (Sale sale :  sales) {
-//            boolean isFuel = sales.getFuelDetails() != null && !sales.getFuelDetails().isEmpty();
-//
-//            if (!isFuel) {
-//                Row row = nonFuelSheet.createRow(nonFuelRowNum++);
-//                setDateCellValue(row, 0, sales.getCreatedTime(), dateCellStyle);
-//                setCellValue(row, 1, sales.getInvoiceNo());
-//                setCellValue(row, 2, sales.getGrossAmount());
-//                setCellValue(row, 3, sales.getSchemaDiscount());
-//                setCellValue(row, 4, sales.getTaxableAmount());
-//                setCellValue(row, 5, sales.getCgst());
-//                setCellValue(row, 6, sales.getSgst());
-//                setCellValue(row, 7, sales.getNetTotal());
-//                setCellValue(row, 8, sales.getRoundOff());
-//                setCellValue(row, 9, sales.getInvoiceAmount());
-//            } else {
-//                Row row = fuelSheet.createRow(fuelRowNum++);
-//
-//                setCellValue(row, 0, String.valueOf(slNo++));
-//                setDateCellValue(row, 1, sales.getInvoiceDate(), dateCellStyle);
-//                setCellValue(row, 2, sales.getInvoiceNo());
-//                setDateCellValue(row, 3, sales.getDeliveryDate(), dateCellStyle);
-//
-//                PurchaseFuelType ms = getFuelByType(sales, EfuelConstants.MS);
-//                setCellValue(row, 4, ms != null ? ms.getLitres() : null);
-//                setCellValue(row, 5, ms != null ? ms.getBaseValue() : null);
-//                setCellValue(row, 6, ms != null ? ms.getVat() : null);
-//                setCellValue(row, 7, ms != null ? ms.getTcs() : null);
-//                setCellValue(row, 8, ms != null ? ms.getAmount() : null);
-//
-//                PurchaseFuelType xp95 = getFuelByType(sales, EfuelConstants.XP95);
-//                setCellValue(row, 9, xp95 != null ? xp95.getLitres() : null);
-//                setCellValue(row, 10, xp95 != null ? xp95.getBaseValue() : null);
-//                setCellValue(row, 11, xp95 != null ? xp95.getVat() : null);
-//                setCellValue(row, 12, xp95 != null ? xp95.getTcs() : null);
-//                setCellValue(row, 13, xp95 != null ? xp95.getAmount() : null);
-//                PurchaseFuelType hsd = getFuelByType(sales, EfuelConstants.HSD);
-//                setCellValue(row, 14, hsd != null ? hsd.getLitres() : null);
-//                setCellValue(row, 15, hsd != null ? hsd.getBaseValue() : null);
-//                setCellValue(row, 16, hsd != null ? hsd.getVat() : null);
-//                setCellValue(row, 17, hsd != null ? hsd.getTcs() : null);
-//
-//                PurchaseFuelType xg = getFuelByType(sales, EfuelConstants.XG);
-//                setCellValue(row, 18, xg != null ? xg.getLitres() : null);
-//                setCellValue(row, 19, xg != null ? xg.getBaseValue() : null);
-//                setCellValue(row, 20, xg != null ? xg.getVat() : null);
-//                setCellValue(row, 21, xg != null ? xg.getTcs() : null);
-//                setCellValue(row, 22, xg != null ? xg.getAmount() : null);
-//
-//                setCellValue(row, 23, sales.getRoundOff());
-//                setCellValue(row, 24, sales.getTotalAmount());
-//            }
-//        }
-//
-//        for (int i = 0; i < fuelHeaders.length; i++) fuelSheet.autoSizeColumn(i);
-//        for (int i = 0; i < nonFuelHeaders.length; i++) nonFuelSheet.autoSizeColumn(i);
-//
-//        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-//            workbook.write(bos);
-//            return bos.toByteArray();
-//        } finally {
-//            workbook.close();
-//        }
-//    }
-//    private void createHeaderRow(Sheet sheet, String[] headers) {
-//        Row headerRow = sheet.createRow(0);
-//        for (int i = 0; i < headers.length; i++) {
-//            headerRow.createCell(i).setCellValue(headers[i]);
-//        }
-//    }
-//
-//    private void setCellValue(Row row, int col, String val) {
-//        row.createCell(col).setCellValue(val != null ? val : "");
-//    }
-//
-//    private void setCellValue(Row row, int col, Double val) {
-//        row.createCell(col).setCellValue(val != null ? val : 0.0);
-//    }
-//
-//    private void setDateCellValue(Row row, int col, LocalDateTime dateTime, CellStyle style) {
-//        if (dateTime != null) {
-//            Cell cell = row.createCell(col);
-//            cell.setCellValue(java.sql.Date.valueOf(dateTime.toLocalDate()));
-//            cell.setCellStyle(style);
-//        }
-//    }
-//
-//    private void setDateCellValue(Row row, int col, LocalDate date, CellStyle style) {
-//        if (date != null) {
-//            Cell cell = row.createCell(col);
-//            cell.setCellValue(java.sql.Date.valueOf(date));
-//            cell.setCellStyle(style);
-//        }
-//    }
-//
-//    private PurchaseFuelType getFuelByType(PurchaseDetails purchase, String type) {
-//        if (purchase.getFuelDetails() == null) return null;
-//        return purchase.getFuelDetails().stream()
-//                .filter(fuel -> type.equalsIgnoreCase(fuel.getFuelType()))
-//                .findFirst().orElse(null);
-//    }
-//
-        return  null;
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Daily Sale Register");
 
+        Row headerRow1 = sheet.createRow(0);
+        Row headerRow2 = sheet.createRow(1);
+
+        List<Integer> tankNumbers = List.of(1, 2);
+        List<Integer> pumpNumbers = List.of(1, 2, 3);
+
+        int colIndex = 0;
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Date");
+        colIndex++;
+
+        for (Integer tank : tankNumbers) {
+            int startCol = colIndex;
+            headerRow2.createCell(colIndex++).setCellValue("Dip");
+            headerRow2.createCell(colIndex++).setCellValue("Water Dip");
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, startCol, colIndex - 1));
+            headerRow1.createCell(startCol).setCellValue("Tank " + tank);
+        }
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Opening Stock");
+        colIndex++;
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Receipt");
+        colIndex++;
+
+        int pumpStart = colIndex;
+        for (Integer pump : pumpNumbers) {
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Opening");
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Sale");
+        }
+        sheet.addMergedRegion(new CellRangeAddress(0, 0, pumpStart, colIndex - 1));
+        headerRow1.createCell(pumpStart).setCellValue("Pumps");
+
+        int rowIndex = 2;
+        for (Sale sale : sales) {
+            Row dataRow = sheet.createRow(rowIndex++);
+            int dataCol = 0;
+            dataRow.createCell(dataCol++).setCellValue(sale.getSaleDate().toString());
+
+            for (Integer tank : tankNumbers) {
+                dataRow.createCell(dataCol++).setCellValue(100.0);
+                dataRow.createCell(dataCol++).setCellValue(5.0);
+            }
+
+            dataRow.createCell(dataCol++).setCellValue(500.0);
+            dataRow.createCell(dataCol++).setCellValue(100.0);
+
+            for (Integer pump : pumpNumbers) {
+                dataRow.createCell(dataCol++).setCellValue(12345);
+                dataRow.createCell(dataCol++).setCellValue(10);
+            }
+        }
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        workbook.close();
+
+        return bos.toByteArray();
     }
+
 
 }

@@ -10,7 +10,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StockData {
+    private Integer tankNumber;
     private Double openingStock;
     private Double receipt;
-    private Double totalStock;
+    private Double closingStock;
+
 }
