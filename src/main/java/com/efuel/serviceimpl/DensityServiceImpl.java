@@ -82,7 +82,7 @@ public class DensityServiceImpl implements DensityService {
 			List<MultipartFile> fileList = Arrays.asList(file);
 			try {
 				MultipleImageResponse res = uploadImageHelper.uploadImages(fileList);
-				densityDetails.setImage(imagePath+res.getFileNames().get(0));
+				densityDetails.setImage(res.getFileNames().get(0));
 			} catch (Exception e) {
 				e.printStackTrace();
 				return Map.of(EfuelConstants.MESSAGE, "Image upload failed. ");

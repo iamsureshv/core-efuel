@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -416,7 +417,7 @@ public class UserServiceImpl implements UserService {
             Compliance compliance = Compliance.builder()
                     .petrolPumpId(dailyComplianceInput.getPetrolPumpId())
                     .complianceDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
-                    .toiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0))
+                    .toiletMaintenance(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0))
                     .build();
             complianceRepository.save(compliance);
             return Map.of(EfuelConstants.MESSAGE, "Compliance created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -492,7 +493,7 @@ public class UserServiceImpl implements UserService {
             // Toilet Maintenance Image
             response.setToiletMaintannce(
                     new ComplianceResponse.ImageDto(
-                            retrieveImageHelper.encodeImageToBase64(compliance.getToiletMaintenance())
+                            retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + compliance.getToiletMaintenance())
                     )
             );
 
@@ -500,7 +501,7 @@ public class UserServiceImpl implements UserService {
             response.setDailySalesReport(
                     sales.stream()
                             .map(s -> new ComplianceResponse.ImageDto(
-                                    retrieveImageHelper.encodeImageToBase64(s.getDailySalesReport())
+                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + s.getDailySalesReport())
                             ))
                             .collect(Collectors.toList())
             );
@@ -509,7 +510,7 @@ public class UserServiceImpl implements UserService {
             response.setDensityRegister(
                     densities.stream()
                             .map(d -> new ComplianceResponse.ImageDto(
-                                    retrieveImageHelper.encodeImageToBase64(d.getImage())
+                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + d.getImage())
                             ))
                             .collect(Collectors.toList())
             );
