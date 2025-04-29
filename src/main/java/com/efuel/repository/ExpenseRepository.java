@@ -1,0 +1,25 @@
+package com.efuel.repository;
+
+import com.efuel.model.ExpenseDetails;
+import com.efuel.response.DGFuelingResponse;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer> {
+    @Query("SELECT new com.efuel.response.DGFuelingResponse(e.createdTime, u.fullName, e.id) " +
+            "FROM ExpenseDetails e JOIN User u ON e.userId = u.id")
+    List<DGFuelingResponse> findAllDGFuelings();
+
+    @Query("SELECT e FROM ExpenseDetails e WHERE LOWER(e.expenseType) = 'others'")
+    List<ExpenseDetails> findAllOtherExpense();
+
+
+    @Query("SELECT e FROM ExpenseDetails e WHERE LOWER(e.expenseType) = 'dg fuel'")
+    List<ExpenseDetails> findAllDGFuelExpenses();
+
+
+    Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
+}

@@ -91,6 +91,7 @@ public class User {
 
 	@PreUpdate
 	protected void onUpdate() {
+
 		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 	}
 
