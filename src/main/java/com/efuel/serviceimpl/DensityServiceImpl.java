@@ -14,6 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -49,6 +50,10 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class DensityServiceImpl implements DensityService {
+
+	@Value("${shift.upload.path}")
+	private String imagePath;
+
 	private final DensityDetailsRepository densityDetailsRepository;
 	private final TankerDetailsRepository tankerDetailsRepository;
 	private final ReceiptDetailsRepository receiptDetailsRepository;

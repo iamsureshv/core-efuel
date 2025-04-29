@@ -1,12 +1,14 @@
 package com.efuel.service;
 
 import com.efuel.input.AddUserInput;
+import com.efuel.input.DailyComplianceInput;
 import com.efuel.input.DispensingUnitInput;
 import com.efuel.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.lang.management.MemoryUsage;
 import java.util.List;
 import java.util.Map;
 
@@ -33,5 +35,11 @@ public interface UserService {
 
     Map<String,Object> getAllCertificate(Integer petrolPumpId) throws Exception;
 
+    Map<String, Object> addDailyCompliance(String dailyComplianceData, MultipartFile file) throws Exception;
 
+    Map<String, Object> getAllComplianceDats(Integer petrolPumpId);
+
+    Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception;
+
+    Map<String, Object> getComplianceDetailsByDate(String date);
 }
