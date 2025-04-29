@@ -166,3 +166,4 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                 noneFuelSaleInput.getUomQty() == null || noneFuelSaleInput.getTotal() == null || noneFuelSaleInput.getUserId() == null;
     }
 }
+

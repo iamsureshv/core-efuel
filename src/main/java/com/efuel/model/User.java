@@ -2,6 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
