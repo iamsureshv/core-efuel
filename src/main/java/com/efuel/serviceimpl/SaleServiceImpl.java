@@ -109,10 +109,8 @@ public class SaleServiceImpl implements SaleService {
         try {
             Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
-            // Input formatter to parse date-time string from DB
             DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-            // Sort the dates based on the sale date, filter out null or blank full names
             List<SaleDateWithUserResponse> sortedDates = dates.stream()
                     .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
                     .sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter)))

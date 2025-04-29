@@ -110,4 +110,55 @@ public class UploadImageHelper {
 		return new MultipleImageResponse(EfuelConstants.SUCCESS, "Image upload successful", uploadedFileNames);
 	}
 
+	public String uploadVideo(MultipartFile videoFile) throws Exception {
+		if (videoFile == null || videoFile.isEmpty()) {
+			throw new IllegalArgumentException("Video file is empty or null.");
+		}
+
+		String fileName = System.currentTimeMillis() + "_" + videoFile.getOriginalFilename();
+		Path path = Paths.get(uploadPath + fileName);
+
+		try (var inputStream = videoFile.getInputStream()) {
+			Files.copy(inputStream, path);
+			log.info("Saved video file (using stream): {}", fileName);
+			return fileName;
+		} catch (Exception e) {
+			log.error("Error saving video file: {}", videoFile.getOriginalFilename(), e);
+			throw new RuntimeException("Failed to save video");
+		}
+	}
+
+//	public String uploadImage(MultipartFile billImage) {
+//		if (billImage == null || billImage.isEmpty()) {
+//			throw new IllegalArgumentException("Image file is empty or null.");
+//		}
+//
+//		// Generate a unique filename for the image
+//		String fileName = System.currentTimeMillis() + "_" + billImage.getOriginalFilename();
+//		Path path = Paths.get(uploadPath + fileName);
+//
+//		try {
+//			// Read the image as bytes
+//			byte[] fileData = billImage.getBytes();
+//
+//			// If encryption is needed, encrypt the file here
+//			SecretKey key = ImageEncryptionUtil.retrieveStoredKey();
+//			log.info("Using key for encryption: {}", Arrays.toString(key.getEncoded()));
+//
+//			String base64Image = Base64.getEncoder().encodeToString(fileData);
+//			byte[] encryptedData = ImageEncryptionUtil.encrypt(base64Image.getBytes(StandardCharsets.UTF_8), key);
+//
+//			// Write the encrypted data to the target path
+//			Files.write(path, encryptedData);
+//
+//			// Log and return the filename
+//			log.info("Uploaded and encrypted image file: {}", billImage.getOriginalFilename());
+//			return fileName;  // Return the filename (or path) to store in the database
+//
+//		} catch (IOException | RuntimeException e) {
+//			log.error("Error uploading the image file: {}", billImage.getOriginalFilename(), e);
+//			throw new RuntimeException("Failed to upload the image");
+//		}
+//	}
+
 }
