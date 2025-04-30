@@ -1,6 +1,7 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.*;
 import com.efuel.model.*;
@@ -12,15 +13,27 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -32,13 +45,16 @@ public class StockServiceImpl implements StockService {
     private final FuelStockLogRepository fuelStockLogRepository;
     private final NozzleRepository nozzleRepository;
     private final NozzleReadingRepository nozzleReadingRepository;
+    private final SalesCalculationRepository salesCalculationRepository;
     private  final SaleRepository saleRepository;
     private final UploadImageHelper uploadImageHelper;
+    private final UserRepository userRepository;
     private final DipRepository dipRepository;
-
-
+    private  final RetrieveImageHelper retrieveImageHelper;
     @Value("${shift.upload.path}")
     private String uploadPath;
+
+
     @Override
     public Map<String, Object> getFuelStock(Integer petrolPumpId) {
         try {
@@ -68,7 +84,6 @@ public class StockServiceImpl implements StockService {
                 throw new RuntimeException("Fuel stock data not available");
             }
 
-            // Group by productCategory -> productType -> list of product details
             Map<String, Map<String, List<NonFuelProductResponse>>> groupedMap = responses.stream()
                     .collect(Collectors.groupingBy(
                             NonFuelStockResponse::getProductCategory,
@@ -112,7 +127,6 @@ public class StockServiceImpl implements StockService {
             }
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
-//                        .currentStock(fuelStockInput.getCurrentStock())
                         .tankCapacity(fuelStockInput.getTankCapacity())
                         .petrolPumpId(fuelStockInput.getPetrolPumpId())
                         .tankNumber(fuelStockInput.getTankNumber())
@@ -179,6 +193,14 @@ public class StockServiceImpl implements StockService {
             log.error("Error on adding stock for non-fuel {} :", e.getMessage());
             throw new RuntimeException(e);
         }
+    }
+
+    private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
+        return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
+    }
+
+    private static boolean isValidFuelStockInput(FuelStockInput fuelStockInput) {
+        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getCurrentStock() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
     }
 
     @Override
@@ -262,62 +284,6 @@ public class StockServiceImpl implements StockService {
         }
     }
 
-
-
-//    @Override
-//    public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
-//        try {
-//            if (petrolPumpId == null || fuelType == null || date == null) {
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//
-////            String formattedDate = date+"%";
-//            List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
-//
-//            if (CollectionUtils.isEmpty(results)) {
-//                return  Map.of(EfuelConstants.MESSAGE, "No meter reading available");
-//            }
-//
-//            Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
-//
-//            for (Object[] row : results) {
-//                NozzleReading nr = (NozzleReading) row[0];
-//                Integer nozzleNumber = (Integer) row[1];
-//                String fuel = (String) row[2];
-//                String unitSerialNo = (String) row[3];
-//
-//                DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
-//                        .id(nr.getNozzleId())
-//                        .nozzleNumber(nozzleNumber)
-//                        .fuelType(fuel)
-//                        .openingNozzle(nr.getOpeningReading())
-//                        .closingNozzle(nr.getClosingReading())
-//                        .saleVolume(nr.getSaleVolume())
-//                        .build();
-//
-//                grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
-//            }
-//
-//            List<DispensingResponse> responses = grouped.entrySet().stream()
-//                    .map(entry -> DispensingResponse.builder()
-//                            .unitSerialNo(entry.getKey())
-//                            .nozzles(entry.getValue())
-//                            .build())
-//                    .collect(Collectors.toList());
-//
-//            return Map.of(
-//                    EfuelConstants.MESSAGE, "Meter reading for " + date,
-//                    "meter reading", responses,
-//                    EfuelConstants.STATUS, EfuelConstants.SUCCESS
-//            );
-//
-//        } catch (Exception e) {
-//            log.error("Error on getting meter reading: {}", e.getMessage(), e);
-//            throw e;
-//        }
-//    }
-
-
 @Override
 public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
     try {
@@ -342,8 +308,6 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
             Double saleAmount = row[5] != null ? ((Number) row[5]).doubleValue() : null;
             Double saleVolume = row[6] != null ? ((Number) row[6]).doubleValue() : null;
             Integer fuelSaleId = (Integer) row[7];
-
-            // row[8] and row[9] are timestamps - optional usage
             Integer nozzleNumber = (Integer) row[10];
             String fuel = (String) row[11];
             String unitSerialNo = (String) row[12];
@@ -365,7 +329,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                         .unitSerialNo(entry.getKey())
                         .nozzles(entry.getValue())
                         .build())
-                .collect(Collectors.toList());
+                .toList();
 
         return Map.of(
                 EfuelConstants.MESSAGE, "Meter reading for " + date,
@@ -378,122 +342,168 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         throw e;
     }
 }
-
-
     @Override
-    public String saveDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception {
-        Sale sale = new Sale();
-        sale.setPetrolPumpId(salesInput.getPetrolPumpId());
-        sale.setCumulativeSales(salesInput.getSales().getCumulativeSales());
-        sale.setTodaysSales(salesInput.getSales().getTodaysSales());
-        sale.setSaleDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-        sale.setUserId(salesInput.getUserId());
-        sale.setYesterdaySales(salesInput.getSales().getYesterdaySales());
-        sale.setTestingQuantity(salesInput.getSales().getTestingQuantity());
-        sale.setFuelType(salesInput.getSales().getFuelType());
-
-        if (imageFile != null && !imageFile.isEmpty()) {
-            File directory = new File(uploadPath);
-            if (!directory.exists()) {
-                directory.mkdirs();
-            }
-            String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-            sale.setDailySalesReport(storedFileName);
+    public String saveDailySalesData(List<DailySalesInput> salesInputList) throws Exception {
+        if (salesInputList == null || salesInputList.isEmpty()) {
+            throw new IllegalArgumentException("At least one DailySalesInput object must be provided.");
         }
-        Sale savedSale = saleRepository.save(sale);
-        List<Dip> dips = new ArrayList<>();
-        for (DipInput dipInput : salesInput.getDipDetails()) {
-            Dip dip = new Dip();
-            dip.setTankNumber(dipInput.getTankNumber());
-            dip.setDip(dipInput.getDip());
-            dip.setWaterDip(dipInput.getWaterDip());
-            dip.setCreatedTime(LocalDateTime.now());
-            dip.setUpdatedTime(LocalDateTime.now());
-            dips.add(dip);
-        }
-        dipRepository.saveAll(dips);
-        List<FuelStockLog> fuelStockLogs = new ArrayList<>();
-        for (FuelStockInput stockInput : salesInput.getStockDetails()) {
-            FuelStockLog stockLog = new FuelStockLog();
 
-            FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
-                    .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+        String todayDate = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        LocalDateTime todayDateTime = LocalDateTime.parse(todayDate, inputFormatter);
+        String formattedTodayDate = todayDateTime.toLocalDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
-            stockLog.setFuelStock(fuelStock);
-            stockLog.setFuelStockId(stockInput.getId());
-            stockLog.setOpeningStock(stockInput.getOpeningStock());
-            stockLog.setReceipt(stockInput.getReceipt());
-            stockLog.setCurrentStock(stockInput.getCurrentStock());
-            stockLog.setClosingStock(stockInput.getClosingStock());
-            stockLog.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-            stockLog.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-            fuelStockLogs.add(stockLog);
-        }
-        fuelStockLogRepository.saveAll(fuelStockLogs);
-        for (NozzleReadingInput input : salesInput.getMeterReading()) {
-            Map<String, Double> nozzleVolumes = new HashMap<>();
+        for (DailySalesInput salesInput : salesInputList) {
+            String fuelType = salesInput.getFuelType();
+            Integer userId = salesInput.getUserId();
 
-            if (input.getNozzle1() != null) nozzleVolumes.put(EfuelConstants.NOZZLE1, input.getNozzle1());
-            if (input.getNozzle2() != null) nozzleVolumes.put(EfuelConstants.NOZZLE2, input.getNozzle2());
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+            Integer roleId = user.getRole().getId();
 
-            for (Map.Entry<String, Double> entry : nozzleVolumes.entrySet()) {
-                NozzleReading reading = new NozzleReading();
+            for (SalesInput saleInput : salesInput.getSales()) {
+                boolean saleExists = saleRepository.existsByFuelTypeAndSaleDate(fuelType, formattedTodayDate);
 
-                Integer nozzleNumber = null;
-                if (EfuelConstants.NOZZLE1.equals(entry.getKey())) {
-                    nozzleNumber = 1;
-                } else if (EfuelConstants.NOZZLE2.equals(entry.getKey())) {
-                    nozzleNumber = 2;
-                }
+                Sale savedSale;
+                if (!saleExists) {
+                    Sale sale = new Sale();
+                    sale.setPetrolPumpId(salesInput.getPetrolPumpId());
+                    sale.setSaleDate(formattedTodayDate);
+                    sale.setUserId(userId);
+                    sale.setFuelType(fuelType);
+                    sale.setIsApproved(roleId == 3);
 
-                if (nozzleNumber != null) {
-                    Nozzle nozzle = nozzleRepository.findByNozzleNumber(nozzleNumber);
-                    if (nozzle != null) {
-                        reading.setNozzleId(nozzle.getId());
-                        reading.setSaleVolume(entry.getValue());
-                        reading.setOpeningReading(input.getOpeningNozzleReading());
-                        reading.setClosingReading(input.getClosingNozzleReading());
-                        reading.setSaleAmount(input.getSaleAmount());
-                        reading.setDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-                        reading.setFuelSaleId(savedSale.getId());
-                        reading.setCreatedTime(LocalDateTime.now());
-                        reading.setUpdatedTime(LocalDateTime.now());
+                    if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
+                        String base64Image = salesInput.getDailySalesReportImage();
+                        base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+                        byte[] imageBytes = Base64.getDecoder().decode(base64Image);
 
-                        nozzleReadingRepository.save(reading);
-                    } else {
-                        throw new RuntimeException("Nozzle not found: " + entry.getKey());
+                        File directory = new File(uploadPath);
+                        if (!directory.exists()) directory.mkdirs();
+                        String fileName = UUID.randomUUID().toString() + ".png";
+                        Path filePath = Paths.get(uploadPath, fileName);
+                        Files.write(filePath, imageBytes);
+
+                        sale.setDailySalesReport(fileName);
                     }
+
+                    savedSale = saleRepository.save(sale);
                 } else {
-                    throw new RuntimeException("Invalid nozzle key: " + entry.getKey());
+                    savedSale = saleRepository.findByFuelTypeAndSaleDate(fuelType, formattedTodayDate)
+                            .orElseThrow(() -> new RuntimeException("Sale not found for fuelType: " + fuelType + " and saleDate: " + formattedTodayDate));
                 }
+
+                // SalesCalculation
+                SalesCalculation salesCalc = new SalesCalculation();
+                salesCalc.setTankNumber(saleInput.getTankNumber());
+                salesCalc.setTestingQuantity(saleInput.getTestingQuantity().intValue());
+                salesCalc.setYesterdaySales(saleInput.getYesterdaySales());
+                salesCalc.setTodaysSales(saleInput.getTodaysSales());
+                salesCalc.setCumulativeSales(saleInput.getCumulativeSales());
+                salesCalc.setSaleId(savedSale.getId());
+                salesCalculationRepository.save(salesCalc);
+
+                // Dip
+                List<Dip> dips = salesInput.getDipDetails().stream()
+                        .filter(d -> d.getTankNumber().equals(saleInput.getTankNumber()))
+                        .map(dipInput -> {
+                            Dip dip = new Dip();
+                            dip.setTankNumber(dipInput.getTankNumber());
+                            dip.setDip(dipInput.getDip());
+                            dip.setWaterDip(dipInput.getWaterDip());
+                            dip.setSaleId(savedSale.getId());
+                            dip.setCreatedTime(LocalDateTime.now());
+                            dip.setUpdatedTime(LocalDateTime.now());
+                            return dip;
+                        })
+                        .collect(Collectors.toList());
+                dipRepository.saveAll(dips);
+
+                // FuelStockLog
+                List<FuelStockLog> fuelStockLogs = salesInput.getStockDetails().stream()
+                        .map(stockInput -> {
+                            FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
+                                    .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+                            FuelStockLog stockLog = new FuelStockLog();
+                            stockLog.setFuelStock(fuelStock);
+                            stockLog.setTankNumber(saleInput.getTankNumber());
+                            stockLog.setFuelStockId(stockInput.getId());
+                            stockLog.setOpeningStock(stockInput.getOpeningStock());
+                            stockLog.setReceipt(stockInput.getReceipt());
+                            stockLog.setCurrentStock(stockInput.getCurrentStock());
+                            stockLog.setClosingStock(stockInput.getClosingStock());
+                            stockLog.setSaleId(savedSale.getId());
+                            stockLog.setCreatedTime(formattedTodayDate);
+                            stockLog.setUpdatedTime(formattedTodayDate);
+                            return stockLog;
+                        })
+                        .collect(Collectors.toList());
+                fuelStockLogRepository.saveAll(fuelStockLogs);
             }
         }
+
         return EfuelConstants.SALES_FUEL_SUBMIT;
     }
 
     @Override
     @Transactional
-    public String updateDailySalesData(DailySalesInput salesInput, MultipartFile imageFile) throws Exception {
-        Sale existingSale = saleRepository.findByIdAndSaleDate(salesInput.getId(), salesInput.getDate())
-                .orElseThrow(() -> new RuntimeException("Sale not found for ID: " + salesInput.getId() + " and Date: " + salesInput.getDate()));
+    public String updateDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile, Integer petrolPumpId) throws Exception {
+        for (DailySalesInput salesInput : salesInputList) {
+            if (salesInput.getSales() == null || salesInput.getSales().isEmpty()) {
+                throw new RuntimeException("Sales data is missing for FuelType: " + salesInput.getFuelType() +
+                        ", PumpId: " + petrolPumpId);
+            }
 
-        existingSale.setCumulativeSales(salesInput.getSales().getCumulativeSales());
-        existingSale.setTodaysSales(salesInput.getSales().getTodaysSales());
-        existingSale.setYesterdaySales(salesInput.getSales().getYesterdaySales());
-        existingSale.setTestingQuantity(salesInput.getSales().getTestingQuantity());
-        existingSale.setFuelType(salesInput.getSales().getFuelType());
+            for (SalesInput saleInput : salesInput.getSales()) {
+                List<Sale> existingSales = saleRepository.findAllByFuelTypeAndPetrolPumpIdAndSaleDate(
+                        salesInput.getFuelType(),
+                        petrolPumpId,
+                        salesInput.getDate()
+                );
 
-        if (imageFile != null && !imageFile.isEmpty()) {
-            File directory = new File(uploadPath);
-            if (!directory.exists()) directory.mkdirs();
-            String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-            existingSale.setDailySalesReport(storedFileName);
+                if (existingSales.isEmpty()) {
+                    throw new RuntimeException("No existing sales record found for FuelType: " + salesInput.getFuelType() +
+                            ", PumpId: " + petrolPumpId);
+                }
+                for (Sale existingSale : existingSales) {
+                    existingSale.setFuelType(salesInput.getFuelType());
+
+                    if (imageFile != null && !imageFile.isEmpty()) {
+                        File directory = new File(uploadPath);
+                        if (!directory.exists()) {
+                            directory.mkdirs();
+                        }
+                        String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
+                        existingSale.setDailySalesReport(storedFileName);
+                    }
+                    saleRepository.save(existingSale);
+
+                    for (SalesInput sale : salesInput.getSales()) {
+                        SalesCalculation calculation = new SalesCalculation();
+                        calculation.setCumulativeSales(sale.getCumulativeSales());
+                        calculation.setTodaysSales(sale.getTodaysSales());
+                        calculation.setYesterdaySales(sale.getYesterdaySales());
+                        calculation.setTestingQuantity(sale.getTestingQuantity());
+                        calculation.setTankNumber(sale.getTankNumber());
+
+                        salesCalculationRepository.save(calculation);
+                    }
+
+                    updateDipDetails(existingSale, salesInput.getDipDetails());
+                    updateFuelStockLogs(existingSale, salesInput.getStockDetails());
+                    updateNozzleReadings(existingSale, salesInput.getMeterReading());
+                }
+            }
         }
 
-        saleRepository.save(existingSale);
+        return "Sales reports updated successfully";
+    }
 
+
+
+    private void updateDipDetails(Sale existingSale, List<DipInput> dipDetails) {
         List<Dip> existingDips = dipRepository.findBySaleId(existingSale.getId());
-        for (DipInput dipInput : salesInput.getDipDetails()) {
+        for (DipInput dipInput : dipDetails) {
             Dip dip = existingDips.stream()
                     .filter(d -> d.getTankNumber().equals(dipInput.getTankNumber()))
                     .findFirst()
@@ -503,12 +513,13 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
             dip.setWaterDip(dipInput.getWaterDip());
             dip.setUpdatedTime(LocalDateTime.now());
             dip.setCreatedTime(dip.getCreatedTime() == null ? LocalDateTime.now() : dip.getCreatedTime());
-
             dipRepository.save(dip);
         }
+    }
 
-        List<FuelStockLog> existingLogs = fuelStockLogRepository.findByFuelStockId(existingSale.getId());
-        for (FuelStockInput input : salesInput.getStockDetails()) {
+    private void updateFuelStockLogs(Sale existingSale, List<FuelStockInput> stockDetails) {
+        List<FuelStockLog> existingLogs = fuelStockLogRepository.findByFuelSaleId(existingSale.getId());
+        for (FuelStockInput input : stockDetails) {
             FuelStock fuelStock = fuelStockRepository.findById(input.getId())
                     .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + input.getId()));
 
@@ -527,9 +538,15 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
             fuelStockLogRepository.save(log);
         }
+    }
+
+    private void updateNozzleReadings(Sale existingSale, List<NozzleReadingInput> meterReadings) {
+        if (meterReadings == null || meterReadings.isEmpty()) {
+            return;
+        }
 
         List<NozzleReading> existingReadings = nozzleReadingRepository.findByFuelSaleId(existingSale.getId());
-        for (NozzleReadingInput input : salesInput.getMeterReading()) {
+        for (NozzleReadingInput input : meterReadings) {
             Map<String, Double> nozzleVolumes = new HashMap<>();
             if (input.getNozzle1() != null) nozzleVolumes.put(EfuelConstants.NOZZLE1, input.getNozzle1());
             if (input.getNozzle2() != null) nozzleVolumes.put(EfuelConstants.NOZZLE2, input.getNozzle2());
@@ -545,9 +562,8 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                         .orElse(new NozzleReading());
 
                 reading.setNozzleId(nozzle.getId());
-                reading.setSaleVolume(entry.getValue());
                 reading.setOpeningReading(input.getOpeningNozzleReading());
-                reading.setClosingReading(input.getClosingNozzleReading());
+                reading.setClosingReading(entry.getValue());
                 reading.setSaleAmount(input.getSaleAmount());
                 reading.setFuelSaleId(existingSale.getId());
                 reading.setCreatedTime(reading.getCreatedTime() == null ? LocalDateTime.now() : reading.getCreatedTime());
@@ -556,16 +572,171 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                 nozzleReadingRepository.save(reading);
             }
         }
-
-        return "Sales report updated successfully";
     }
 
-    private static boolean isValidNonFuelStockInput(NonFuelStockInput nonFuelStockInput) {
-        return nonFuelStockInput == null || nonFuelStockInput.getCategory() == null || nonFuelStockInput.getProductType() == null || nonFuelStockInput.getProductName() == null || nonFuelStockInput.getQuantity() == null || nonFuelStockInput.getPrice() == null || nonFuelStockInput.getExpirationDate() == null;
+
+    @Override
+    public ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId) {
+        List<Sale> sale = saleRepository.findBySaleDateAndPetrolPumpId(saleDate, petrolPumpId);
+
+        if (sale == null || sale.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No sale data found");
+        }
+
+        List<DailyReportResponse> dailyReportResponse = new ArrayList<>();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        for (Sale sale1 : sale) {
+            DailyReportResponse response = new DailyReportResponse();
+            response.setId(sale1.getId());
+            response.setSaleDate(sale1.getSaleDate().formatted(formatter));
+
+            if (sale1.getUser() != null && sale1.getUser().getId() != 0) {
+                response.setCreatedBy(sale1.getUser().getFullName());
+            } else {
+                response.setCreatedBy("Unknown User");
+            }
+
+            try {
+                String filePath = uploadPath + File.separator + sale1.getDailySalesReport();
+                Path path = Paths.get(filePath);
+                byte[] imageBytes = Files.readAllBytes(path);
+                String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+                response.setDailySalesReport(base64Image);
+            } catch (Exception e) {
+                e.printStackTrace();
+                response.setDailySalesReport(null);
+            }
+
+            List<FuelTypeResponse> fuelTypes = new ArrayList<>();
+            FuelTypeResponse fuelType = new FuelTypeResponse();
+            fuelType.setGroup(sale1.getFuelType());
+
+            List<Dip> dips = dipRepository.findBySaleId(sale1.getId());
+            List<DipData> dipDataList = dips.stream()
+                    .map(d -> new DipData(d.getTankNumber(),d.getId(), d.getDip(), d.getWaterDip()))
+                    .collect(Collectors.toList());
+            fuelType.setDipLists(dipDataList);
+
+            List<FuelStockLog> stocks = fuelStockLogRepository.findByFuelSaleId(sale1.getId());
+
+            List<StockData> stockDataList = stocks.stream().map(s -> {
+                return new StockData(
+                        s.getTankNumber(),
+                        s.getOpeningStock(),
+                        s.getReceipt(),
+                        s.getClosingStock()
+                );
+            }).collect(Collectors.toList());
+
+
+            fuelType.setStockList(stockDataList);
+
+            List<NozzleReading> readings = nozzleReadingRepository.findNozzleReadingByDate(saleDate, petrolPumpId);
+            List<NozzleReading> filteredReadings = readings.stream()
+                    .filter(n -> n.getFuelSaleId().equals(sale1.getId()))
+                    .toList();
+            Map<String, List<NozzleReading>> groupedByUnit = filteredReadings.stream()
+                    .collect(Collectors.groupingBy(
+                            r -> r.getNozzle().getDispensingUnit().getUnitSerialNo()
+                    ));
+            List<MeterData> meterList = groupedByUnit.entrySet().stream()
+                    .map(entry -> new MeterData(entry.getKey(), entry.getValue()))
+                    .collect(Collectors.toList());
+            fuelType.setMeterList(meterList);
+            List<SalesCalculation> saleDetails = salesCalculationRepository.findAllBySaleId(sale1.getId());
+            List<SalesData> salesList = saleDetails.stream()
+                    .map(s -> new SalesData(
+                            s.getTankNumber(),
+                            s.getTestingQuantity(),
+                            s.getTodaysSales(),
+                            s.getCumulativeSales()
+                    ))
+                    .collect(Collectors.toList());
+            fuelType.setSalesList(salesList);
+
+            fuelTypes.add(fuelType);
+            response.setFuelTypes(fuelTypes);
+
+            dailyReportResponse.add(response);
+        }
+
+        return ResponseEntity.ok(dailyReportResponse);
     }
 
-    private static boolean isValidFuelStockInput(FuelStockInput fuelStockInput) {
-        return fuelStockInput == null || fuelStockInput.getFuelType() == null || fuelStockInput.getCurrentStock() == null || fuelStockInput.getTankCapacity() == null || fuelStockInput.getPetrolPumpId() == null;
+    @Override
+    public List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+        return saleRepository.getRecordsByCreatedDate(startDateTime,endDateTime);
+
     }
+
+    public byte[] generateExcel(List<Sale> sales) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Daily Sale Register");
+
+        Row headerRow1 = sheet.createRow(0);
+        Row headerRow2 = sheet.createRow(1);
+
+        List<Integer> tankNumbers = List.of(1, 2);
+        List<Integer> pumpNumbers = List.of(1, 2, 3);
+
+        int colIndex = 0;
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Date");
+        colIndex++;
+
+        for (Integer tank : tankNumbers) {
+            int startCol = colIndex;
+            headerRow2.createCell(colIndex++).setCellValue("Dip");
+            headerRow2.createCell(colIndex++).setCellValue("Water Dip");
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, startCol, colIndex - 1));
+            headerRow1.createCell(startCol).setCellValue("Tank " + tank);
+        }
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Opening Stock");
+        colIndex++;
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Receipt");
+        colIndex++;
+
+        int pumpStart = colIndex;
+        for (Integer pump : pumpNumbers) {
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Opening");
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Sale");
+        }
+        sheet.addMergedRegion(new CellRangeAddress(0, 0, pumpStart, colIndex - 1));
+        headerRow1.createCell(pumpStart).setCellValue("Pumps");
+
+        int rowIndex = 2;
+        for (Sale sale : sales) {
+            Row dataRow = sheet.createRow(rowIndex++);
+            int dataCol = 0;
+            dataRow.createCell(dataCol++).setCellValue(sale.getSaleDate().toString());
+
+            for (Integer tank : tankNumbers) {
+                dataRow.createCell(dataCol++).setCellValue(100.0);
+                dataRow.createCell(dataCol++).setCellValue(5.0);
+            }
+
+            dataRow.createCell(dataCol++).setCellValue(500.0);
+            dataRow.createCell(dataCol++).setCellValue(100.0);
+
+            for (Integer pump : pumpNumbers) {
+                dataRow.createCell(dataCol++).setCellValue(12345);
+                dataRow.createCell(dataCol++).setCellValue(10);
+            }
+        }
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        workbook.close();
+
+        return bos.toByteArray();
+    }
+
 
 }

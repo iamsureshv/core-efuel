@@ -73,7 +73,22 @@ public class EfuelConstants {
 	public static final String SALES_FUEL_SUBMIT ="Sales report submitted successfully" ;
 	public static final String NOZZLE1 ="nozzle1" ;
 	public static final String NOZZLE2 ="nozzle2" ;
-	public static String MS_VAT = "MS VAT";
+	public static final String CLOSING_STOCK ="Closing stock" ;
+	public static final String TOTAL_STOCK = "Total stock";
+	public static final String OPENING_MATERIAL_READING = "Opening material reading";
+	public static final String DIP ="Dip" ;
+	public static final String CUMULATIVE_SALES ="Cumulative sales" ;
+	public static final String APPROVED_PENDING ="Approved/Pending" ;
+    public static String DG_FUEL ="Dg fuel" ;
+    public static String OTHERS ="Others" ;
+    public static String SALES = "Sales";
+	public static String TESTING ="Testing" ;
+    public static String PUMPS ="Pumps" ;
+	public static String WATER_DIP ="Water dip" ;
+	public static String YESTERDAYS_SALES ="Yesterday sales" ;
+	public static String TODAYS_SALES ="Today sales" ;
+	public static String OPENING_STOCK ="Opening stock" ;
+    public static String MS_VAT = "MS VAT";
 	public static String MS_LITRES = "MS (Litres)" ;
 	public static String DATE = "Date" ;
 	public static String NON_FUEL_DATA ="nonFuelData" ;
@@ -183,4 +198,5 @@ public class EfuelConstants {
 
 	public static String S3_BUCKET_PROFILE_UPLOAD_PATH = "/efuel/profile/";
 	public static String S3_BUCKET_EFUEL_UPLOAD_PATH = "/efuel/petrolbunk/";
+	public static final String CERTIFICATE_NOT_FOUNND = "Certificate not found";
 }

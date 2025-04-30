@@ -3,26 +3,23 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
-import com.efuel.input.AddUserInput;
-import com.efuel.input.DispensingUnitInput;
-import com.efuel.input.NozzleInput;
+import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
-import com.efuel.response.DispensingUnitResponse;
-import com.efuel.response.EmployeeResponse;
-import com.efuel.response.MultipleImageResponse;
-import com.efuel.response.NozzleResponse;
+import com.efuel.response.*;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,6 +39,11 @@ public class UserServiceImpl implements UserService {
     private final DispensingUnitRepository dispensingUnitRepository;
     private final NozzleRepository nozzleRepository;
     private final UploadImageHelper uploadImageHelper;
+    private final CertificateRepository certificateRepository;
+    private final ComplianceRepository complianceRepository;
+    private final SaleRepository saleRepository;
+    private final DensityDetailsRepository densityDetailsRepository;
+
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -126,7 +128,6 @@ public class UserServiceImpl implements UserService {
            if (input == null){
                throw new RuntimeException("parsing error");
            }
-           log.info("image u");
 
            DispensingUnit newDispensingUnit = new DispensingUnit();
            newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
@@ -263,7 +264,7 @@ public class UserServiceImpl implements UserService {
                 finalNozzles.add(nozzle);
             }
 
-            dispensingUnit.setNozzle(finalNozzles);
+//            dispensingUnit.setNozzle(finalNozzles);
             dispensingUnitRepository.save(dispensingUnit);
 
             return Map.of("status", "success", "message", "Dispensing unit updated successfully");
@@ -274,8 +275,261 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public Map<String, Object> uploadCertificate(String certificateData, List<MultipartFile> files) throws Exception {
+        try {
+            CertificateInput certificateInput = EfuelUtil.convertToJson(certificateData, CertificateInput.class);
+            if (isInValidCertificateInput(files, certificateInput)){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<String> certificatePdfList = uploadImageHelper.uploadImages(files).getFileNames();
+            StringBuilder file = new StringBuilder();
+            for (int i = 0; i< certificatePdfList.size(); i++){
+                    file.append(imagePath).append(certificatePdfList.get(i));
+
+                    if (i  < certificatePdfList.size()-1){
+                        file.append(",");
+                    }
+            }
+            System.err.println(file);
+            Certificate certificate = Certificate.builder()
+                    .certificateName(certificateInput.getCertificateName())
+                    .expireDate(certificateInput.getExpireDate())
+                    .certificatePdf(file.toString())
+                    .petrolPumpId(certificateInput.getPetrolPumpId()).build();
+
+            certificateRepository.save(certificate);
+            return Map.of(EfuelConstants.MESSAGE, "Certificate uploaded successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on uploading certificate: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> updatedCertificate(String certificateData, List<MultipartFile> files) throws Exception {
+        try {
+            CertificateInput certificateInput = EfuelUtil.convertToJson(certificateData, CertificateInput.class);
+            if (certificateInput == null || certificateInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Certificate certificate = certificateRepository.findById(certificateInput.getId()).orElseThrow(()-> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            Optional.ofNullable(certificateInput.getCertificateName()).ifPresent(certificate::setCertificateName);
+            Optional.ofNullable(certificateInput.getExpireDate()).ifPresent(certificate::setExpireDate);
+            if (files != null && !files.isEmpty() && files.stream().anyMatch(file -> !file.isEmpty())) {
+                List<String> uploadedFileNames = uploadImageHelper.uploadImages(files).getFileNames();
+
+                StringBuilder filePaths = new StringBuilder();
+                for (int i = 0; i < uploadedFileNames.size(); i++) {
+                    filePaths.append(imagePath).append(uploadedFileNames.get(i));
+                    if (i < uploadedFileNames.size() - 1) {
+                        filePaths.append(",");
+                    }
+                }
+
+                certificate.setCertificatePdf(filePaths.toString());
+            }
+
+            certificateRepository.save(certificate);
+
+            return Map.of(EfuelConstants.MESSAGE, "Certificate update successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating certificate: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> deleteCertificate(Integer certificateId) throws Exception {
+        try {
+            if (certificateId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Certificate certificate = certificateRepository.findById(certificateId).orElseThrow(()-> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            certificateRepository.delete(certificate);
+            return Map.of(EfuelConstants.MESSAGE, "Certificate deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on deleting certificate: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllCertificate(Integer petrolPumpId) throws Exception {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<Certificate> certificates = certificateRepository.findByPetrolPumpId(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(certificates)) {
+
+                List<CertificateResponse> responses = new ArrayList<>();
+
+                for (Certificate certificate : certificates) {
+                    List<String> base64Images = new ArrayList<>();
+
+                    if (certificate.getCertificatePdf() != null) {
+                        String[] filePaths = certificate.getCertificatePdf().split(",");
+
+                        for (String filePath : filePaths) {
+                            try {
+                                byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath.trim());
+                                String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+                                base64Images.add(base64Image);
+                            } catch (Exception e) {
+                                log.error("Failed to process file: {}", filePath, e);
+                            }
+                        }
+                    }
+
+                    CertificateResponse response = new CertificateResponse();
+                    response.setId(certificate.getId());
+                    response.setCertificateName(certificate.getCertificateName());
+                    response.setExpireDate(certificate.getExpireDate());
+                    response.setCertificateImages(base64Images);
+
+                    responses.add(response);
+                }
+
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Certificates fetched successfully",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                        "certificate_data", responses
+                );
+            }else {
+                return Map.of(EfuelConstants.MESSAGE, EfuelConstants.CERTIFICATE_NOT_FOUNND, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+
+        } catch (Exception e) {
+            log.error("Error on fetching Certificate: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> addDailyCompliance(String dailyComplianceData, MultipartFile file) throws Exception {
+        try {
+            DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceData, DailyComplianceInput.class);
+            if (dailyComplianceInput == null || dailyComplianceInput.getPetrolPumpId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Compliance compliance = Compliance.builder()
+                    .petrolPumpId(dailyComplianceInput.getPetrolPumpId())
+                    .complianceDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+                    .toiletMaintenance(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0))
+                    .build();
+            complianceRepository.save(compliance);
+            return Map.of(EfuelConstants.MESSAGE, "Compliance created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on creating Compliance: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllComplianceDats(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Set<String> dates = complianceRepository.findDatesByPetrolPumpId(petrolPumpId);
+            if (dates.isEmpty()){
+                return Map.of(EfuelConstants.MESSAGE,"No date data available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE,"all date details", "date_list", EfuelUtil.buildMonthDateList(dates), EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on fetching compliance dates: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception {
+        try {
+            DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceInputData, DailyComplianceInput.class);
+            if (dailyComplianceInput == null || dailyComplianceInput.getId() ==  null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Compliance compliance = complianceRepository.findById(dailyComplianceInput.getId()).orElse(null);
+            if (compliance != null){
+                if (file != null && !file.isEmpty()){
+
+                    String existingImagePath = compliance.getToiletMaintenance();
+                    System.err.println(existingImagePath);
+                    if (existingImagePath != null && !existingImagePath.isEmpty()) {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + File.separator + existingImagePath);
+                    }
+                    compliance.setToiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                    complianceRepository.save(compliance);
+                    return Map.of(EfuelConstants.MESSAGE,"Compliance updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+                }
+            }
+
+            return Map.of(EfuelConstants.MESSAGE,"No compliance foud", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating compliance dates: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    public Map<String, Object> getComplianceDetailsByDate(String date) {
+
+        try {
+            Compliance compliance = complianceRepository.findByComplianceDate(date);
+            List<Sale> sales = saleRepository.findBySaleDate(date);
+
+            DateTimeFormatter uiFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String dbDate = LocalDate.parse(date, uiFormatter).format(dbFormatter);
+
+            List<DensityDetails> densities = densityDetailsRepository.findByStoreDate(dbDate);
+
+            ComplianceResponse response = new ComplianceResponse();
+            response.setId(compliance.getId());
+            response.setDate(dbDate);
+
+            // Toilet Maintenance Image
+            response.setToiletMaintannce(
+                    new ComplianceResponse.ImageDto(
+                            compliance.getToiletMaintenance(),
+                            retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + compliance.getToiletMaintenance())
+                    )
+            );
+
+//            // Daily Sales Report Images
+            response.setDailySalesReport(
+                    sales.stream()
+                            .map(s -> new ComplianceResponse.ImageDto(
+                                    s.getDailySalesReport(),
+                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + s.getDailySalesReport())
+                            ))
+                            .collect(Collectors.toList())
+            );
+
+            // Density Register Images
+            response.setDensityRegister(
+                    densities.stream()
+                            .map(d -> new ComplianceResponse.ImageDto(
+                                    d.getImage(),
+                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + d.getImage())
+                            ))
+                            .collect(Collectors.toList())
+            );
+
+            return Map.of("compliance_list", response);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
+
+    private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
+        return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()
+                || files.stream().allMatch(MultipartFile::isEmpty);
+    }
 
 
 }

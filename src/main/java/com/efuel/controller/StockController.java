@@ -2,21 +2,28 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
+import com.efuel.model.PurchaseDetails;
+import com.efuel.model.Sale;
 import com.efuel.service.StockService;
 import com.efuel.service.TankService;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -235,8 +242,7 @@ public class StockController {
     public ResponseEntity<?> submitSalesReport(
             @RequestParam("petrolPumpId") Integer petrolPumpId,
             @RequestParam("userId") Integer userId,
-            @RequestPart("dailySalesData") String dailySalesJson,
-            @RequestPart("dailySalesReportImage") MultipartFile imageFile
+            @RequestPart("dailySalesData") String dailySalesJson
     ) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -245,11 +251,16 @@ public class StockController {
             objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
 
-            DailySalesInput salesInput = objectMapper.readValue(dailySalesJson, DailySalesInput.class);
-            salesInput.setPetrolPumpId(petrolPumpId);
-            salesInput.setUserId(userId);
+            List<DailySalesInput> salesInputs = objectMapper.readValue(
+                    dailySalesJson,
+                    new TypeReference<List<DailySalesInput>>() {}
+            );
 
-            String message = stockService.saveDailySalesData(salesInput, imageFile);
+            for (DailySalesInput input : salesInputs) {
+                input.setPetrolPumpId(petrolPumpId);
+                input.setUserId(userId);
+            }
+            String message = stockService.saveDailySalesData(salesInputs);
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
         } catch (IllegalArgumentException e) {
@@ -265,9 +276,10 @@ public class StockController {
         }
     }
 
+
     @PutMapping(value = "/updatedsr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateSalesReport(
-            @RequestParam("salesId") Integer salesId,
+            @RequestParam("petrolPumpId") Integer petrolPumpId,
             @RequestParam("date") @DateTimeFormat(pattern = "dd-MM-yyyy") String date,
             @RequestPart("dailySalesData") String dailySalesJson,
             @RequestPart(value = "dailySalesReportImage", required = false) MultipartFile imageFile
@@ -279,19 +291,50 @@ public class StockController {
             objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             objectMapper.setDateFormat(new SimpleDateFormat("dd-MM-yyyy"));
 
-            DailySalesInput salesInput = objectMapper.readValue(dailySalesJson, DailySalesInput.class);
-            salesInput.setId(salesId);
-            salesInput.setDate(date);
+            List<DailySalesInput> salesInputList = objectMapper.readValue(dailySalesJson, new TypeReference<List<DailySalesInput>>() {});
 
-            String message = stockService.updateDailySalesData(salesInput, imageFile);
+            for (DailySalesInput salesInput : salesInputList) {
+                salesInput.setDate(date);
+            }
+
+            String message = stockService.updateDailySalesData(salesInputList, imageFile, petrolPumpId);
+
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
         } catch (Exception e) {
             System.err.println("Error updating sales report: " + e.getMessage());
-
             return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
+
+
+    @GetMapping("/getdsr")
+    public  ResponseEntity<?> getDailySalesRegisterDetails(@RequestParam("saleDate") String saleDate,@RequestParam("petrolPumpId") Integer petrolPumpId ){
+        return stockService.getDailySalesRegiterDeails(saleDate, petrolPumpId);
+    }
+
+    @GetMapping("/downloaddsr")
+    public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
+            @RequestParam("startDate") String startDateStr,
+            @RequestParam("endDate") String endDateStr
+    ) throws IOException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        endDateStr = endDateStr.trim();
+
+        LocalDate startDate = LocalDate.parse(startDateStr, formatter);
+        LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+
+        List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate);
+        byte[] excelFile = stockService.generateExcel(sales);
+
+        ByteArrayResource resource = new ByteArrayResource(excelFile);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(resource);
+    }
+
 
 
 }

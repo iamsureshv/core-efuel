@@ -1,6 +1,7 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -94,6 +95,7 @@ public class User {
 
 	@PreUpdate
 	protected void onUpdate() {
+
 		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 	}
 

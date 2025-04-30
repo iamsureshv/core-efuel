@@ -8,6 +8,7 @@ import com.efuel.input.SaleCalculationInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.SaleDateWithUserResponse;
+import com.efuel.response.SalesData;
 import com.efuel.service.SaleService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
@@ -19,6 +20,7 @@ import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -75,9 +77,23 @@ public class SaleServiceImpl implements SaleService {
             if (petrolPumpId == null || saleDate == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Sale sale = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId,saleDate,fuelType);
-            if (sale != null && !ObjectUtils.isEmpty(sale)){
-                return Map.of(EfuelConstants.MESSAGE, "Yesterday sell details", "sale", sale, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            List<Object[]> rawResults = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, saleDate, fuelType);
+
+            List<SalesData> salesData = rawResults.stream().map(row -> {
+                SalesData data = new SalesData();
+                data.setTankNumber((Integer) row[0]);
+                data.setTestingQuantity((Integer) row[1]);
+                data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+                data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                return data;
+            }).toList();
+
+            if (!salesData.isEmpty()) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Yesterday sales details",
+                        "sale", salesData,
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS
+                );
             }
 
             throw new RuntimeException("Sales not found");
@@ -88,38 +104,36 @@ public class SaleServiceImpl implements SaleService {
     }
 
 
-
     @Override
     public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
         try {
             Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-            // Filter and sort only those entries where fullName is not null or blank
             List<SaleDateWithUserResponse> sortedDates = dates.stream()
                     .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
-                    .sorted(Comparator.comparing(d -> LocalDate.parse(d.getSaleDate(), formatter)))
+                    .sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter)))
                     .toList();
 
-            // Extract month and year from the first valid sale date
             String monthYear = "";
             if (!sortedDates.isEmpty()) {
-                LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), formatter);
+                LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), inputFormatter);
                 monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                        + " " + referenceDate.getYear();
+                        + " - " + referenceDate.getYear();
             }
 
-            // Build the date_list with keys as "date" and "fullName"
+            // Create a list of date entries
             List<Map<String, String>> dateList = new ArrayList<>();
             for (SaleDateWithUserResponse dto : sortedDates) {
                 Map<String, String> dateEntry = new LinkedHashMap<>();
-                dateEntry.put("date", dto.getSaleDate()); // Changed from "saleDate" to "date"
+                LocalDate parsedDate = LocalDate.parse(dto.getSaleDate(), inputFormatter);
+                dateEntry.put("date", parsedDate.format(inputFormatter)); // only date part
                 dateEntry.put("fullName", dto.getFullName());
                 dateList.add(dateEntry);
             }
 
-            // Wrap into final structure
+            // Prepare response with the total sales included
             Map<String, Object> monthBlock = new LinkedHashMap<>();
             monthBlock.put("month", monthYear);
             monthBlock.put("date_list", dateList);
@@ -129,62 +143,10 @@ public class SaleServiceImpl implements SaleService {
 
             return response;
         } catch (Exception e) {
-            log.error("Error on getting sale month and date list: {}", e.getMessage());
+            log.error("Error on getting sale month and date list: {}", e.getMessage(), e);
             throw e;
         }
     }
 
 
-
-    @Override
-    public Map<String, Object> getAllSalesByDateAndFuelType(String date, String fuelType) {
-        return Map.of();
-    }
-
-
-//    todo
-//    @Transactional(rollbackOn = Exception.class)
-//    @Override
-//    public Map<String, Object> createSaleCalculation(String saleCalculationRequest, MultipartFile dispensingUnitReceipt) throws Exception {
-//        try {
-//            if (saleCalculationRequest == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            SaleCalculationInput input = EfuelUtil.convertToJson(saleCalculationRequest, SaleCalculationInput.class);
-//            if (input == null){
-//                throw new RuntimeException("parsing error");
-//            }
-//            String receiptName = uploadImageHelper.uploadImages(List.of(dispensingUnitReceipt)).getFileNames().get(0);
-//            FuelSale fuelSale = FuelSale.builder()
-//                    .receiptCopy(receiptName)
-//                    .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString()).build();
-//            FuelSale saveFuelSale = fuelSaleRepository.save(fuelSale);
-//            List<NozzleReading> nozzleReadings = new ArrayList<>();
-//            for (NozzleReadingInput nozzleReadingInput : input.getNozzleReadingInputs()){
-//                NozzleReading nozzleReading = NozzleReading.builder()
-//                        .openingReading(nozzleReadingInput.getOpeningNozzleReading())
-//                        .closingReading(nozzleReadingInput.getClosingNozzleReading())
-//                        .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
-//                        .saleAmount(nozzleReadingInput.getSaleAmount())
-//                        .saleVolume(nozzleReadingInput.getSalesVolume())
-//                        .fuelSaleId(saveFuelSale.getId())
-//                        .build();
-//                nozzleReadings.add(nozzleReading);
-//            }
-//            List<NozzleReading> saveNozzleReadings = nozzleReadingRepository.saveAll(nozzleReadings);
-//
-//            List<NonFuelSale> nonFuelSale = nonFuelSaleRepository.getBySoldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-//
-//
-//            Sale sale = new Sale();
-//            sale.setFuelSaleId(saveFuelSale.getId());
-////            sale.setNonFuelSaleId(nonFuelSale.);
-//
-//            return Map.of();
-//        } catch (Exception e) {
-//            log.error("error on creating sales calculation: {}", e.getMessage());
-//            throw e;
-//        }
-//
-//    }
 }

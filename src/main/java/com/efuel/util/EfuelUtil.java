@@ -20,13 +20,9 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.time.format.TextStyle;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import javax.imageio.ImageIO;
 
@@ -283,5 +279,64 @@ public class EfuelUtil {
             return null;
         }
     }
+
+
+    public static Map<String, Object> buildMonthDateList(Set<String> dates) {
+        // Formatters
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Parse and sort dates
+        Set<LocalDate> sortedDates = dates.stream()
+                .map(dateStr -> LocalDateTime.parse(dateStr, inputFormatter).toLocalDate())
+                .sorted()
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        // Handle empty input
+        if (sortedDates.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        // Get month and year from first date
+        LocalDate referenceDate = sortedDates.iterator().next();
+        String monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+                + "-" + referenceDate.getYear();
+
+        // Build date_list
+        List<Map<String, String>> dateList = sortedDates.stream()
+                .map(d -> {
+                    Map<String, String> map = new HashMap<>();
+                    map.put("date", d.format(outputFormatter));
+                    return map;
+                })
+                .collect(Collectors.toList());
+
+        // Final response
+        Map<String, Object> response = new HashMap<>();
+        response.put("month", monthYear);
+        response.put("date_list", dateList);
+
+        return response;
+    }
+
+    /**
+     * Deletes an image file from the file system based on the provided file path.
+     */
+    public static void deleteImageFromFileSystem(String fullImagePath) {
+        try {
+            File file = new File(fullImagePath);
+            if (file.exists()) {
+                if (!file.delete()) {
+                    log.warn("Failed to delete existing image file: {}", fullImagePath);
+                } else {
+                    log.info("Successfully deleted existing image file: {}", fullImagePath);
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error deleting file: {}", ex.getMessage(), ex);
+        }
+    }
+
+
 
 }

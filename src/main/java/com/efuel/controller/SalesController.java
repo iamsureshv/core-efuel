@@ -23,7 +23,7 @@ public class SalesController {
 
 
     @GetMapping("/getallyesterdaysales")
-    public ResponseEntity<?> getAllYesterDaySales(@RequestParam Integer petrolPumpId, @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") String saleDate, @RequestParam String fuelType){
+    public ResponseEntity<?> getAllYesterDaySales(@RequestParam Integer petrolPumpId, @RequestParam String saleDate, @RequestParam String fuelType){
         try {
             Map<String,Object> response = saleService.getYesterDaySale(petrolPumpId, saleDate, fuelType);
             return ResponseEntity.ok(response);

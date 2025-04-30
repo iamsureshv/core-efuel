@@ -152,7 +152,6 @@ public class UserController {
         }catch (RuntimeException e){
             log.info(e.getMessage());
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
@@ -160,5 +159,170 @@ public class UserController {
         }
     }
 
+    /*
+    This api for upload certificate of petrol pump
+     */
+    @PostMapping("certificateupload")
+    public ResponseEntity<?> uploadCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.uploadCertificate(certificateData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
+    /*
+    This api for update certificate of petrol pump
+     */
+    @PutMapping("updatecertificate")
+    public ResponseEntity<?> updateCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
+        try {
+            Map<String, Object> response = userService.updatedCertificate(certificateData,files);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This api for update certificate of petrol pump
+     */
+    @DeleteMapping("deletecertificate")
+    public ResponseEntity<?> deleteCertificate(@RequestParam(required = false) Integer certificateId) throws Exception {
+        try {
+            Map<String, Object> response = userService.deleteCertificate(certificateId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This api for get all certificate of petrol pump
+     */
+    @GetMapping("getallcertificate")
+    public ResponseEntity<?> getAllCertificate(@RequestParam(required = false) Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllCertificate(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CERTIFICATE_NOT_FOUNND)){
+                return ResponseEntity.status(HttpStatus.OK).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This api for create compliance of petrol pump
+     */
+    @PostMapping("createcompliance")
+    public ResponseEntity<?> createCompliance(@RequestPart String dailyComplianceData, @RequestPart(required = false) MultipartFile file) throws Exception {
+        try {
+            Map<String, Object> response = userService.addDailyCompliance(dailyComplianceData, file);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+
+    }
+
+
+    /*
+    This api for get all compliance dates of petrol pump
+     */
+    @GetMapping("getallcompiancedate")
+    public ResponseEntity<?> getAllComplianceDate(@RequestParam(required = false) Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllComplianceDats(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+
+    /*
+    This api for create compliance of petrol pump
+     */
+    @PutMapping("editcompliance")
+    public ResponseEntity<?> editCompliance(@RequestPart String dailyComplianceData, @RequestPart(required = false) MultipartFile file) throws Exception {
+        try {
+            Map<String, Object> response = userService.editDailyCompliance(dailyComplianceData, file);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+
+    }
+
+
+    /*
+    This api for get all compliance  details of a petrol pump
+     */
+    @GetMapping("getallcompliancedetails")
+    public ResponseEntity<?> getAllComplianceDetails(@RequestParam(required = false) String date) throws Exception {
+        try {
+            Map<String, Object> response = userService.getComplianceDetailsByDate(date);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 }

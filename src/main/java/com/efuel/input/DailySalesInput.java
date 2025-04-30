@@ -12,6 +12,7 @@ public class DailySalesInput {
     private Integer userId;
     private Integer id;
     private String date;
+    private String  fuelType;
    private Integer petrolPumpId;
 
    private List<DipInput> dipDetails;
@@ -20,5 +21,7 @@ public class DailySalesInput {
 
     private List<NozzleReadingInput> meterReading;
 
-    private SalesInput sales;
+    private List<SalesInput> sales;
+
+    private String  dailySalesReportImage;
 }

@@ -21,4 +21,6 @@ public interface DensityDetailsRepository extends JpaRepository<DensityDetails, 
 
 	List<DensityDetails> findByPetrolPumpId(Integer petrolPumpId);
 
+	@Query("select d from DensityDetails d where d.storeDate LIKE CONCAT(:date, '%')")
+	List<DensityDetails> findByStoreDate(String date);
 }

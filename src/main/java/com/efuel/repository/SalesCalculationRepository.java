@@ -12,5 +12,5 @@ public interface SalesCalculationRepository extends JpaRepository<SaleCalculatio
 	@Query(value = "SELECT * FROM sales_calculations " + "WHERE created_time >= CURRENT_DATE - INTERVAL '5 MONTH' "
 			+ "AND petrolpump_id = :petrolPumpId", nativeQuery = true)
 	List<SaleCalculation> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
-
+    List<SalesCalculation> findAllBySaleId(Integer saleId);
 }

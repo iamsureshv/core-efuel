@@ -11,21 +11,6 @@ import java.util.List;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {
-	List<NozzleReading> findByFuelSaleId(Integer id);
-
-//	@Query(value = """
-//			SELECT nr.nozzle_id, nr.closing_reading
-//			FROM nozzle_reading nr
-//			INNER JOIN (
-//			    SELECT nozzle_id, MAX(STR_TO_DATE(date, '%d-%m-%Y')) AS max_date
-//			    FROM nozzle_reading
-//			    WHERE STR_TO_DATE(date, '%d-%m-%Y') <= STR_TO_DATE(:targetDate, '%d-%m-%Y')
-//			      AND nozzle_id IN (:nozzleIds)
-//			    GROUP BY nozzle_id
-//			) sub ON nr.nozzle_id = sub.nozzle_id AND STR_TO_DATE(nr.date, '%d-%m-%Y') = sub.max_date
-//			""", nativeQuery = true)
-//	List<Object[]> findNozzleIdAndReading(@Param("nozzleIds") List<Integer> nozzleIds,
-//			@Param("targetDate") String targetDate);
 
 	@Query(value = """
 			SELECT nr.nozzle_id, nr.closing_reading
@@ -41,5 +26,19 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			""", nativeQuery = true)
 	List<Object[]> findNearestClosingReadings(@Param("nozzleIds") List<Integer> nozzleIds,
 			@Param("maxDate") String maxDate);
+    List<NozzleReading> findByFuelSaleId(Integer id);
+
+    @Query(value = """
+    SELECT nr.*
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN dispensing_unit du ON n.dispensing_unit_id = du.id
+    WHERE du.petrol_pump_id = :petrolPumpId
+    AND nr.date LIKE CONCAT(:date, '%')
+""", nativeQuery = true)
+    List<NozzleReading> findNozzleReadingByDate(
+            @Param("date") String date,
+            @Param("petrolPumpId") Integer petrolPumpId
+    );
 
 }

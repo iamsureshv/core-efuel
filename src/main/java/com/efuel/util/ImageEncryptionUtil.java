@@ -51,11 +51,11 @@ public class ImageEncryptionUtil {
 
         byte[] encryptedData = cipher.doFinal(data);
         byte[] ivAndEncryptedData = combineIvAndEncryptedData(iv, encryptedData);
+
         log.info("Encrypted data with IV: {} and key: {}", Arrays.toString(iv), Arrays.toString(key.getEncoded()));
         log.info("IV and Encrypted data length: {}", ivAndEncryptedData.length);
         return ivAndEncryptedData;
     }
-
 
     private static byte[] combineIvAndEncryptedData(byte[] iv, byte[] encryptedData) {
         byte[] combined = new byte[iv.length + encryptedData.length];
@@ -73,10 +73,27 @@ public class ImageEncryptionUtil {
         byte[] encryptedData = Arrays.copyOfRange(ivAndEncryptedData, 16, ivAndEncryptedData.length);
 
         log.info("Decrypting data with IV: {} and key: {}", Arrays.toString(iv), Arrays.toString(key.getEncoded()));
+        log.info("Encrypted data length: {}", encryptedData.length);
+        log.info("Total IV + encrypted data length: {}", ivAndEncryptedData.length);
+
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
         IvParameterSpec ivSpec = new IvParameterSpec(iv);
         cipher.init(Cipher.DECRYPT_MODE, key, ivSpec);
-        return cipher.doFinal(encryptedData);
+
+        // Ensure the encrypted data length is a multiple of 16 for valid decryption.
+        if (encryptedData.length % 16 != 0) {
+            log.error("Encrypted data length is not a multiple of 16, decryption will fail.");
+            throw new Exception("Encrypted data length must be a multiple of 16 for proper decryption");
+        }
+
+        try {
+            byte[] decryptedData = cipher.doFinal(encryptedData);
+            log.info("Decryption successful, decrypted data length: {}", decryptedData.length);
+            return decryptedData;
+        } catch (javax.crypto.BadPaddingException e) {
+            log.error("Error during decryption: Incorrect padding or corrupted data");
+            throw new Exception("Error during decryption", e);
+        }
     }
 
     private static byte[] generateIv() {

@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelStock;
+import com.efuel.model.FuelStockLog;
 import com.efuel.response.FuelStockResponse;
 import com.efuel.response.TankAndStockResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,9 +26,13 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
 
 
     @Query("""
-    SELECT new com.efuel.response.TankAndStockResponse(fs.tankNumber, fsl.closingStock)
+    SELECT new com.efuel.response.TankAndStockResponse(
+        fs.tankNumber,
+        fsl.closingStock,
+        fs.id
+    )
     FROM FuelStockLog fsl
-    JOIN fsl.fuelStock fs
+    JOIN fsl.fuelStock fs on fs.id = fsl.fuelStockId
     WHERE fs.petrolPumpId = :petrolPumpId
       AND fs.fuelType = :fuelType
       AND fsl.createdTime LIKE CONCAT(:yesterdayDate, '%')
