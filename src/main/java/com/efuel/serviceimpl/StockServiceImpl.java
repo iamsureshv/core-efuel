@@ -343,16 +343,15 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
     }
 }
     @Override
-    public String saveDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile) throws Exception {
-        if (salesInputList == null || salesInputList.size() != 1) {
-            throw new IllegalArgumentException("Exactly one DailySalesInput object must be provided.");
+    public String saveDailySalesData(List<DailySalesInput> salesInputList) throws Exception {
+        if (salesInputList == null || salesInputList.isEmpty()) {
+            throw new IllegalArgumentException("At least one DailySalesInput object must be provided.");
         }
 
         String todayDate = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         LocalDateTime todayDateTime = LocalDateTime.parse(todayDate, inputFormatter);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        String formattedTodayDate = todayDateTime.toLocalDate().format(formatter);
+        String formattedTodayDate = todayDateTime.toLocalDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
         for (DailySalesInput salesInput : salesInputList) {
             String fuelType = salesInput.getFuelType();
@@ -374,21 +373,27 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                     sale.setFuelType(fuelType);
                     sale.setIsApproved(roleId == 3);
 
-                    if (imageFile != null && !imageFile.isEmpty()) {
+                    if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
+                        String base64Image = salesInput.getDailySalesReportImage();
+                        base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+                        byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+
                         File directory = new File(uploadPath);
                         if (!directory.exists()) directory.mkdirs();
+                        String fileName = UUID.randomUUID().toString() + ".png";
+                        Path filePath = Paths.get(uploadPath, fileName);
+                        Files.write(filePath, imageBytes);
 
-                        String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-                        sale.setDailySalesReport(storedFileName);
+                        sale.setDailySalesReport(fileName);
                     }
 
                     savedSale = saleRepository.save(sale);
                 } else {
                     savedSale = saleRepository.findByFuelTypeAndSaleDate(fuelType, formattedTodayDate)
-                            .orElseThrow(() -> new RuntimeException("Sale not found with fuelType: " + fuelType + " and saleDate: " + formattedTodayDate));
+                            .orElseThrow(() -> new RuntimeException("Sale not found for fuelType: " + fuelType + " and saleDate: " + formattedTodayDate));
                 }
 
-                List<SalesCalculation> salesCalculations = new ArrayList<>();
+                // SalesCalculation
                 SalesCalculation salesCalc = new SalesCalculation();
                 salesCalc.setTankNumber(saleInput.getTankNumber());
                 salesCalc.setTestingQuantity(saleInput.getTestingQuantity().intValue());
@@ -396,41 +401,43 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                 salesCalc.setTodaysSales(saleInput.getTodaysSales());
                 salesCalc.setCumulativeSales(saleInput.getCumulativeSales());
                 salesCalc.setSaleId(savedSale.getId());
+                salesCalculationRepository.save(salesCalc);
 
-                salesCalculations.add(salesCalc);
-                salesCalculationRepository.saveAll(salesCalculations);
-                List<Dip> dips = new ArrayList<>();
-                for (DipInput dipInput : salesInput.getDipDetails()) {
-                    if (dipInput.getTankNumber().equals(saleInput.getTankNumber())) {
-                        Dip dip = new Dip();
-                        dip.setTankNumber(dipInput.getTankNumber());
-                        dip.setDip(dipInput.getDip());
-                        dip.setWaterDip(dipInput.getWaterDip());
-                        dip.setSaleId(savedSale.getId());
-                        dip.setCreatedTime(LocalDateTime.now());
-                        dip.setUpdatedTime(LocalDateTime.now());
-                        dips.add(dip);
-                    }
-                }
+                // Dip
+                List<Dip> dips = salesInput.getDipDetails().stream()
+                        .filter(d -> d.getTankNumber().equals(saleInput.getTankNumber()))
+                        .map(dipInput -> {
+                            Dip dip = new Dip();
+                            dip.setTankNumber(dipInput.getTankNumber());
+                            dip.setDip(dipInput.getDip());
+                            dip.setWaterDip(dipInput.getWaterDip());
+                            dip.setSaleId(savedSale.getId());
+                            dip.setCreatedTime(LocalDateTime.now());
+                            dip.setUpdatedTime(LocalDateTime.now());
+                            return dip;
+                        })
+                        .collect(Collectors.toList());
                 dipRepository.saveAll(dips);
-                List<FuelStockLog> fuelStockLogs = new ArrayList<>();
-                for (FuelStockInput stockInput : salesInput.getStockDetails()) {
-                    FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
-                            .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
 
-                    FuelStockLog stockLog = new FuelStockLog();
-                    stockLog.setFuelStock(fuelStock);
-                    stockLog.setTankNumber(saleInput.getTankNumber());
-                    stockLog.setFuelStockId(stockInput.getId());
-                    stockLog.setOpeningStock(stockInput.getOpeningStock());
-                    stockLog.setReceipt(stockInput.getReceipt());
-                    stockLog.setSaleId(savedSale.getId());
-                    stockLog.setCurrentStock(stockInput.getCurrentStock());
-                    stockLog.setClosingStock(stockInput.getClosingStock());
-                    stockLog.setCreatedTime(formattedTodayDate);
-                    stockLog.setUpdatedTime(formattedTodayDate);
-                    fuelStockLogs.add(stockLog);
-                }
+                // FuelStockLog
+                List<FuelStockLog> fuelStockLogs = salesInput.getStockDetails().stream()
+                        .map(stockInput -> {
+                            FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
+                                    .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+                            FuelStockLog stockLog = new FuelStockLog();
+                            stockLog.setFuelStock(fuelStock);
+                            stockLog.setTankNumber(saleInput.getTankNumber());
+                            stockLog.setFuelStockId(stockInput.getId());
+                            stockLog.setOpeningStock(stockInput.getOpeningStock());
+                            stockLog.setReceipt(stockInput.getReceipt());
+                            stockLog.setCurrentStock(stockInput.getCurrentStock());
+                            stockLog.setClosingStock(stockInput.getClosingStock());
+                            stockLog.setSaleId(savedSale.getId());
+                            stockLog.setCreatedTime(formattedTodayDate);
+                            stockLog.setUpdatedTime(formattedTodayDate);
+                            return stockLog;
+                        })
+                        .collect(Collectors.toList());
                 fuelStockLogRepository.saveAll(fuelStockLogs);
             }
         }

@@ -54,12 +54,12 @@ public class UploadImageHelper {
 			Path dirPath = Paths.get(path.trim());
 			if (!Files.exists(dirPath)) {
 				Files.createDirectories(dirPath);
-				System.out.println("✅ Created directory: " + dirPath.toAbsolutePath());
+				System.out.println("Created directory: " + dirPath.toAbsolutePath());
 			} else {
-				System.out.println("✔️ Directory already exists: " + dirPath.toAbsolutePath());
+				System.out.println("✔ Directory already exists: " + dirPath.toAbsolutePath());
 			}
 		} catch (IOException e) {
-			System.err.println("❌ Failed to create directory: " + path + " - " + e.getMessage());
+			System.err.println(" Failed to create directory: " + path + " - " + e.getMessage());
 		}
 	}
 
@@ -76,39 +76,51 @@ public class UploadImageHelper {
 
 		for (MultipartFile file : pictures) {
 			if (file == null || file.isEmpty()) {
-				failedFileNames.add(file.getOriginalFilename());
+				failedFileNames.add(file != null ? file.getOriginalFilename() : "Unknown file");
 				continue;
 			}
 
 			String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-			Path path = Paths.get(uploadPath + fileName);
+			fileName = fileName.replaceAll("[^a-zA-Z0-9.\\-]", "_"); // Sanitize file name
 
+			if (!uploadPath.endsWith(File.separator)) {
+				uploadPath += File.separator;
+			}
+
+			File directory = new File(uploadPath);
+			if (!directory.exists()) {
+				boolean created = directory.mkdirs();
+				if (created) {
+					log.info("Directory created at: {}", uploadPath);
+				} else {
+					log.error("Failed to create directory at: {}", uploadPath);
+				}
+			}
+
+			Path path = Paths.get(uploadPath + fileName);
 			byte[] fileData = file.getBytes();
 
 			try {
-				String base64Image = Base64.getEncoder().encodeToString(fileData);
-				log.info("Base64 Encoded Image: {}", base64Image);
-				byte[] encryptedData = ImageEncryptionUtil.encrypt(base64Image.getBytes(StandardCharsets.UTF_8), key);
-				log.info("Encrypted Data Length: {}", encryptedData.length);
-
+				byte[] encryptedData = ImageEncryptionUtil.encrypt(fileData, key);
 				Files.write(path, encryptedData);
 
 				log.info("Encoded and encrypted data for file: {}", file.getOriginalFilename());
 				uploadedFileNames.add(fileName);
 
 			} catch (Exception e) {
-				log.error("Error encoding and encrypting image for file: {}", file.getOriginalFilename(), e);
+				log.error("Error encoding and encrypting image for file: {}, error: {}", file.getOriginalFilename(), e.getMessage(), e);
 				failedFileNames.add(file.getOriginalFilename());
 			}
 		}
+
 		if (uploadedFileNames.isEmpty()) {
-			return new MultipleImageResponse(EfuelConstants.ERROR,
-					"Image upload failed for the following files: " + String.join(", ", failedFileNames),
-					Collections.emptyList());
+			String failedFilesMessage = "Image upload failed for the following files: " + String.join(", ", failedFileNames);
+			return new MultipleImageResponse(EfuelConstants.ERROR, failedFilesMessage, Collections.emptyList());
 		}
 
 		return new MultipleImageResponse(EfuelConstants.SUCCESS, "Image upload successful", uploadedFileNames);
 	}
+
 
 	public String uploadVideo(MultipartFile videoFile) throws Exception {
 		if (videoFile == null || videoFile.isEmpty()) {

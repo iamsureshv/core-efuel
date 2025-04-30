@@ -242,8 +242,7 @@ public class StockController {
     public ResponseEntity<?> submitSalesReport(
             @RequestParam("petrolPumpId") Integer petrolPumpId,
             @RequestParam("userId") Integer userId,
-            @RequestPart("dailySalesData") String dailySalesJson,
-            @RequestPart("dailySalesReportImage") MultipartFile imageFile
+            @RequestPart("dailySalesData") String dailySalesJson
     ) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -261,7 +260,7 @@ public class StockController {
                 input.setPetrolPumpId(petrolPumpId);
                 input.setUserId(userId);
             }
-            String message = stockService.saveDailySalesData(salesInputs, imageFile);
+            String message = stockService.saveDailySalesData(salesInputs);
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 
         } catch (IllegalArgumentException e) {

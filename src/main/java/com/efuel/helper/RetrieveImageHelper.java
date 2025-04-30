@@ -6,8 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -66,6 +65,38 @@ public class RetrieveImageHelper {
 
             byte[] imageBytes = Files.readAllBytes(path);
             return Base64.getEncoder().encodeToString(imageBytes);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to read or encode file: " + filePath, e);
+        }
+    }
+
+
+    public String encodeFileToBase64WithStreaming(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return null;
+        }
+
+        Path path = Paths.get(filePath);
+        if (!Files.exists(path)) {
+            System.err.println("File not found at path: " + path.toAbsolutePath());
+            return null;
+        }
+
+        try (FileInputStream fileInputStream = new FileInputStream(filePath);
+             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+             BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(byteArrayOutputStream)) {
+
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+            while ((bytesRead = fileInputStream.read(buffer)) != -1) {
+                bufferedOutputStream.write(buffer, 0, bytesRead);
+            }
+
+            bufferedOutputStream.flush();
+            byte[] fileBytes = byteArrayOutputStream.toByteArray();
+            return Base64.getEncoder().encodeToString(fileBytes);
+
         } catch (IOException e) {
             e.printStackTrace();
             throw new RuntimeException("Failed to read or encode file: " + filePath, e);
