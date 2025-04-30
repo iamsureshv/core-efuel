@@ -458,7 +458,7 @@ public class UserServiceImpl implements UserService {
                     String existingImagePath = compliance.getToiletMaintenance();
                     System.err.println(existingImagePath);
                     if (existingImagePath != null && !existingImagePath.isEmpty()) {
-                        EfuelUtil.deleteImageFromFileSystem(existingImagePath);
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + File.separator + existingImagePath);
                     }
                     compliance.setToiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
                     complianceRepository.save(compliance);
@@ -493,6 +493,7 @@ public class UserServiceImpl implements UserService {
             // Toilet Maintenance Image
             response.setToiletMaintannce(
                     new ComplianceResponse.ImageDto(
+                            compliance.getToiletMaintenance(),
                             retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + compliance.getToiletMaintenance())
                     )
             );
@@ -501,6 +502,7 @@ public class UserServiceImpl implements UserService {
             response.setDailySalesReport(
                     sales.stream()
                             .map(s -> new ComplianceResponse.ImageDto(
+                                    s.getDailySalesReport(),
                                     retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + s.getDailySalesReport())
                             ))
                             .collect(Collectors.toList())
@@ -510,6 +512,7 @@ public class UserServiceImpl implements UserService {
             response.setDensityRegister(
                     densities.stream()
                             .map(d -> new ComplianceResponse.ImageDto(
+                                    d.getImage(),
                                     retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + d.getImage())
                             ))
                             .collect(Collectors.toList())
