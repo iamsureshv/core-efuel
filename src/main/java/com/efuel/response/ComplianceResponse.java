@@ -20,6 +20,7 @@ public class ComplianceResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ImageDto {
+        private String fileName;
         private String image;
     }
 }
