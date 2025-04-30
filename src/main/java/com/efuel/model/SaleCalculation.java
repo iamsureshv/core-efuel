@@ -11,7 +11,7 @@ import com.efuel.util.EfuelUtil;
 @Table(name = "sales_calculations")
 @Data
 @NoArgsConstructor
-public class SalesCalculation {
+public class SaleCalculation {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

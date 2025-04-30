@@ -12,12 +12,21 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.xmlbeans.impl.xb.xsdschema.Public;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.efuel.input.FuelSaleRequest;
+import com.efuel.input.NozzleReadingRequest;
+import com.efuel.input.SalesSubmissionRequest;
+import com.efuel.model.FuelSale;
 import com.efuel.model.NonFuelSale;
-import com.efuel.model.SalesCalculation;
+import com.efuel.model.NozzleReading;
+import com.efuel.model.SaleCalculation;
 import com.efuel.model.User;
 import com.efuel.repository.DispensingUnitRepository;
+import com.efuel.repository.FuelDetailsRepository;
+import com.efuel.repository.FuelSaleRepository;
 import com.efuel.repository.NonFuelSaleRepository;
 import com.efuel.repository.NozzleReadingRepository;
 import com.efuel.repository.SalesCalculationRepository;
@@ -38,10 +47,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final DispensingUnitRepository dispensingUnitRepository;
 	private final NozzleReadingRepository nozzleReadingRepository;
 	private final NonFuelSaleRepository nonFuelSaleRepository;
+	private final FuelDetailsRepository fuelDetailsRepository;
+	private final FuelSaleRepository fuelSaleRepository;
 
 	@Override
 	public Map<String, List<Map<String, String>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
-		List<SalesCalculation> allSales = salesCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
+		List<SaleCalculation> allSales = salesCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
 
 		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName));
@@ -61,13 +72,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				LocalDate date = yearMonth.atDay(day);
 				String dateStr = date.format(formatter);
 
-				Optional<SalesCalculation> match = allSales.stream().filter(s -> dateStr.equals(s.getStoredDate()))
+				Optional<SaleCalculation> match = allSales.stream().filter(s -> dateStr.equals(s.getStoredDate()))
 						.findFirst();
 
 				Map<String, String> dailyMap = new HashMap<>();
 				dailyMap.put("date", dateStr);
 				if (match.isPresent()) {
-					SalesCalculation sc = match.get();
+					SaleCalculation sc = match.get();
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
 				} else {
@@ -145,5 +156,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return groupedMap.entrySet().stream().map(entry -> new ProductCategoryDTO(entry.getKey(), entry.getValue()))
 				.collect(Collectors.toList());
 	}
+
+	
 
 }
