@@ -107,6 +107,7 @@ dependencies:
   device_info_plus: ^10.1.2
   flutter_widget_to_image: ^0.0.1
   carousel_slider: ^5.0.0
+  video_player: ^2.9.2
    
   
   

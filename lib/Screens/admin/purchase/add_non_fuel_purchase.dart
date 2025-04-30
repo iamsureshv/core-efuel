@@ -345,20 +345,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                               ),
                             ),
                           ),
-                          // PopupMenuButton
-                          PopupMenuButton<String>(
-                            onSelected: (value) {
-                              if (value == 'remove') {
-                                ref.invalidate(selectedImageProvider);
-                              }
+
+                          Utils.buildPopupMenu(
+                            context: context,
+                            onRemove: () {
+                              ref.invalidate(selectedImageProvider);
                             },
-                            itemBuilder: (context) => [
-                              const PopupMenuItem<String>(
-                                value: 'remove',
-                                child: Text('Remove'),
-                              ),
-                            ],
-                            icon: const Icon(Icons.more_vert),
                           ),
                         ],
                       ),
@@ -455,19 +447,44 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     children: [
                       Expanded(
                         child: buildTextField(
-                            context,
-                            "Taxable Amount*",
-                            "Enter Number",
-                            taxableAmountController,
-                            isNumKeyboard: true,
-                            validationState.invoiceNumberError,
-                            onChanged: invoiceNotifier.setTaxableAmount),
+                          context,
+                          "Taxable Amount*",
+                          "Enter Number",
+                          taxableAmountController,
+                          isNumKeyboard: true,
+                          validationState.invoiceNumberError,
+                          // onChanged:(value){
+
+                          onChanged: (value) {
+                            invoiceNotifier.setTaxableAmount(value);
+
+                            final amount = double.tryParse(value) ?? 0.0;
+
+                            final cgst = amount * 0.045;
+                            final sgst = amount * 0.045;
+                            final netTotal = amount + cgst + sgst;
+
+                            // Update the respective controllers
+                            cgstController.text = cgst.toStringAsFixed(2);
+                            sgstController.text = sgst.toStringAsFixed(2);
+                            netTotalController.text =
+                                netTotal.toStringAsFixed(2);
+
+                            // Optionally notify the provider as well
+                            invoiceNotifier.setCgst(cgst.toStringAsFixed(2));
+                            invoiceNotifier.setSgst(sgst.toStringAsFixed(2));
+                            invoiceNotifier
+                                .setNetTotal(netTotal.toStringAsFixed(2));
+                            // invoiceNotifier.setTaxableAmount(value);
+                          },
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: buildTextField(context, "CGST*", "Enter Number",
                             cgstController, validationState.invoiceNumberError,
                             isNumKeyboard: true,
+                            enabled: false,
                             onChanged: invoiceNotifier.setCgst),
                       ),
                     ],
@@ -479,6 +496,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                         child: buildTextField(context, "SGST", "Enter Number",
                             sgstController, validationState.invoiceNumberError,
                             isNumKeyboard: true,
+                            enabled: false,
                             onChanged: invoiceNotifier.setSgst),
                       ),
                       const SizedBox(width: 8),
@@ -490,6 +508,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             netTotalController,
                             validationState.invoiceNumberError,
                             isNumKeyboard: true,
+                            enabled: false,
                             onChanged: invoiceNotifier.setNetTotal),
                       ),
                     ],

@@ -285,6 +285,8 @@ class ApiCallPresentor {
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
+    String imageKey2,
+    File image2,
   ) async {
     var response =
         await appDataManager.apiHelper.asyncPostPurchaseMultipleUploadHelper(
@@ -296,6 +298,8 @@ class ApiCallPresentor {
       invoicePdf,
       fuelTypeKey,
       fuelTypeData,
+      imageKey2,
+      image2,
     );
     print("response===${response.statusCode}");
     if (response != null) {
@@ -308,26 +312,28 @@ class ApiCallPresentor {
   }
 
   Future asyncPutMultiplePurchaseUploadPresenter(
-    String url,
-    String fuelDataKey,
-    String fuelDate,
-    int petrolPumpID,
-    String imageKey1,
-    File? invoicePdf,
-    String fuelTypeKey,
-    String fuelTypeData,
-  ) async {
-    var response =
-        await appDataManager.apiHelper.asyncPutPurchaseMultipleUploadHelper(
-      url,
-      fuelDataKey,
-      fuelDate,
-      petrolPumpID,
-      imageKey1,
-      invoicePdf,
-      fuelTypeKey,
-      fuelTypeData,
-    );
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      int petrolPumpID,
+      String imageKey1,
+      File? invoicePdf,
+      String fuelTypeKey,
+      String fuelTypeData,
+      String imageKey2,
+      File? image2) async {
+    var response = await appDataManager.apiHelper
+        .asyncPutPurchaseMultipleUploadHelper(
+            url,
+            fuelDataKey,
+            fuelDate,
+            petrolPumpID,
+            imageKey1,
+            invoicePdf,
+            fuelTypeKey,
+            fuelTypeData,
+            imageKey2,
+            image2);
     print("response===${response.statusCode}");
     if (response != null) {
       Utils.printLog("response code ==${response.statusCode}");

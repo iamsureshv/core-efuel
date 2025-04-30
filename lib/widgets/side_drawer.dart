@@ -1,5 +1,10 @@
+import 'package:efuelsoft/Screens/admin/ceritficate/cretificates_list.dart';
+import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
+import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -60,22 +65,66 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   final List<DrawerOption> options = [
-    DrawerOption(label: "shift", svgPath: "assets/svgs/On shift.svg"),
-    DrawerOption(label: "Daily Compliances", svgPath: "assets/svgs/Complioance.svg"),
-    DrawerOption(label: "Expense", svgPath: "assets/svgs/rupee.svg"),
-    DrawerOption(label: "CSO Report", svgPath: "assets/svgs/Report.svg"),
-    DrawerOption(label: "Audit Report", svgPath: "assets/svgs/Audit.svg"),
-    DrawerOption(label: "Profit & Loss", svgPath: "assets/svgs/profit_loss.svg"),
-    DrawerOption(label: "Competitor", svgPath: "assets/svgs/Competitor.svg"),
-    DrawerOption(label: "Announcement", svgPath: "assets/svgs/announcement.svg"),
-    DrawerOption(label: "Adavance Salary", svgPath: "assets/svgs/Advance Loan.svg"),
-    DrawerOption(label: "Certificate", svgPath: "assets/svgs/Certificate.svg"),
-    DrawerOption(label: "GST Report", svgPath: "assets/svgs/GST_Report.svg"),
-    DrawerOption(label: "Income Tax", svgPath: "assets/svgs/Income Tax.svg"),
     DrawerOption(
-        label: "Dispensing Unit", svgPath: "assets/svgs/dispensing unit.svg"),
-    DrawerOption(label: "Fuel Price", svgPath: "assets/svgs/FuelPrice.svg"),
-    DrawerOption(label: "Dealer Margin", svgPath: "assets/svgs/Dealer Margin.svg"),
+        label: "shift",
+        svgPath: "assets/svgs/On shift.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Daily Compliances",
+        svgPath: "assets/svgs/Complioance.svg",
+        screen: DailyCompalianceList()),
+    DrawerOption(
+        label: "Expense",
+        svgPath: "assets/svgs/rupee.svg",
+        screen: ExpanseTabsScreen()),
+    DrawerOption(
+        label: "CSO Report",
+        svgPath: "assets/svgs/Report.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Audit Report",
+        svgPath: "assets/svgs/Audit.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Profit & Loss",
+        svgPath: "assets/svgs/profit_loss.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Competitor",
+        svgPath: "assets/svgs/Competitor.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Announcement",
+        svgPath: "assets/svgs/announcement.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Adavance Salary",
+        svgPath: "assets/svgs/Advance Loan.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Certificate",
+        svgPath: "assets/svgs/Certificate.svg",
+        screen: CertificateListScreen()),
+    DrawerOption(
+        label: "GST Report",
+        svgPath: "assets/svgs/GST_Report.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Income Tax",
+        svgPath: "assets/svgs/Income Tax.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Dispensing Unit",
+        svgPath: "assets/svgs/dispensing unit.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Fuel Price",
+        svgPath: "assets/svgs/FuelPrice.svg",
+        screen: DashboardScreen()),
+    DrawerOption(
+        label: "Dealer Margin",
+        svgPath: "assets/svgs/Dealer Margin.svg",
+        screen: DashboardScreen()),
   ];
 
   @override
@@ -125,18 +174,24 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                     Constant.CONTAINER_SIZE_14),
                               ),
                             ),
-                        
                           ],
                         ),
                       ),
-                                               Align( alignment: Alignment.centerRight,  child: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS)),
-                         SizedBox(width:Constant.CONTAINER_SIZE_22 ,)
+                      Align(
+                          alignment: Alignment.centerRight,
+                          child: SvgPicture.asset(
+                              ImageAndSvgUtils.ARROW_FORWARD_IOS)),
+                      SizedBox(
+                        width: Constant.CONTAINER_SIZE_22,
+                      )
                     ],
                   ),
                 ),
               ),
               // Use ListView.builder directly without wrapping it in Expanded
-              SizedBox(height: Constant.CONTAINER_SIZE_10,),
+              SizedBox(
+                height: Constant.CONTAINER_SIZE_10,
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -149,7 +204,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                       return ListTile(
                         // leading: SvgPicture.asset(
                         //   options[index].svgPath,
-                          
+
                         // ),
                         title: Column(
                           children: [
@@ -183,13 +238,9 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                           ],
                         ),
                         onTap: () {
-                          // Handle navigation or action on tap
+                          NavUtil.navigateToPushScreen(
+                              context, options[index].screen);
                         },
-                          
-                        // trailing:Padding(
-                        //   padding: const EdgeInsets.only( bottom: 20.0),
-                        //   child: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
-                        // )
                       );
                     },
                   ),
@@ -207,6 +258,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
 class DrawerOption {
   final String label;
   final String svgPath;
+  final Widget screen;
 
-  DrawerOption({required this.label, required this.svgPath});
+  DrawerOption(
+      {required this.label, required this.svgPath, required this.screen});
 }

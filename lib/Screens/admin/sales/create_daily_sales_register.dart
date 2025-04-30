@@ -155,13 +155,7 @@ class _CreateDailySalesRegisterState
       createdDate =
           widget.report![selectedTabIndex].saleDate ?? _formatApiDate();
 
-      // for (var reportItem in widget.report!) {
-      //   // widget.reportList! is List<ViewDailySalesRegisterModel>
-      //   prefillControllersFromSalesData(reportItem);
-      // }
       prefillControllersFromSalesData(widget.report![selectedTabIndex]);
-
-      // prefillControllersFromSalesData(widget.report!);
     }
   }
 
@@ -312,29 +306,11 @@ class _CreateDailySalesRegisterState
                                     ),
                                   ),
                                 ),
-                                PopupMenuButton<String>(
-                                  surfaceTintColor: Constant.WHITE_PRIMARY,
-                                  offset: const Offset(-27, 25),
-                                  onSelected: (value) {
-                                    if (value == 'remove') {
-                                      ref.invalidate(selectedImageProvider);
-                                    }
+                                Utils.buildPopupMenu(
+                                  context: context,
+                                  onRemove: () {
+                                    ref.invalidate(selectedImageProvider);
                                   },
-                                  itemBuilder: (context) => [
-                                    PopupMenuItem<String>(
-                                      value: 'remove',
-                                      child: Text(
-                                        'Remove',
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_400,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_vert),
                                 ),
                               ],
                             ),
@@ -365,6 +341,28 @@ class _CreateDailySalesRegisterState
 
                 return;
               }
+
+//               final dips = ref.watch(fuelDipProvider);
+//               final List<SalesEntry> salesEntries = [];
+
+// // Filter only the selected fuel type
+//               final selectedFuel = dips.firstWhere(
+//                 (fuel) => fuel.fuelType == selectedTabName,
+//                 // orElse: () => null,
+//               );
+
+//               if (selectedFuel != null) {
+//                 final entry = SalesEntry(
+//                   fuelType: selectedFuel.fuelType,
+//                   dipDetails: selectedFuel.dipDetails ?? [],
+//                   stockDetails: selectedFuel.stockDetails ?? [],
+//                   sales: selectedFuel.sales ?? [],
+//                 );
+
+//                 salesEntries.add(entry);
+//               }
+
+//               print(salesEntries);
               final dips = ref.watch(fuelDipProvider);
               final List<SalesEntry> salesEntries = [];
 
@@ -929,7 +927,21 @@ class _CreateDailySalesRegisterState
                 leftController,
                 null,
                 onChanged: (value) {
-                  updateSalesForSelectedTab();
+                  // onChanged: (value) {
+                  final input = double.tryParse(value) ?? 0.0;
+                  final todaySale =
+                      double.tryParse(rightController.text) ?? 0.0;
+
+                  if (input > todaySale) {
+                    Utils.showToasts(
+                        "Testing Quantity cannot exceed Today's Sale",
+                        context,
+                        ToastGravity.CENTER);
+
+                    leftController.clear();
+                  } else {
+                    updateSalesForSelectedTab();
+                  }
                 },
                 enabled: true,
               ),
@@ -1056,7 +1068,7 @@ class _CreateDailySalesRegisterState
                 _buildSalesRow1(
                   context,
                   yesterdaySalesController,
-                  todaySalesController,
+                  cumulativeSalesController,
                   'Cumulative Sales',
                   true,
                 ),

@@ -95,7 +95,7 @@ class AppStyles {
     return ElevatedButton.styleFrom(
       backgroundColor: Constant.GREEN_PRIMARY,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_35,
@@ -107,7 +107,7 @@ class AppStyles {
     return ElevatedButton.styleFrom(
       backgroundColor: Constant.RED_PRIMARY,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_24,
@@ -133,7 +133,7 @@ class AppStyles {
   static ButtonStyle outlineButtonStyle() {
     return OutlinedButton.styleFrom(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
       side: const BorderSide(
         color: Constant.GREEN_PRIMARY,

@@ -8,7 +8,7 @@
 
 class NetworkUrl {
   static const bool STUB_DATA = false;
-  static const String BASE_URL = 'http://192.168.1.10:9091/';
+  static const String BASE_URL = 'http://192.168.1.4:9091/';
   static const String USER_ID = "32";
   static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
@@ -53,5 +53,21 @@ class NetworkUrl {
 
   static const String createdensityRegister = "efuel/densityDetails/register";
   static const String editDensiity = "efuel/densityDetails/update";
+  static const String allComplainesUrl = "efuel/user/getallcompiancedate";
+  static const String createComplainesUrl = "efuel/user/createcompliance";
+  static const String editComplainesUrl = "efuel/user/editcompliance";
+
+  static const String viewComplainesUrl = "efuel/user/getallcompliancedetails";
+
+  static const String addExpensesUrl = "efuel/adddgfuel";
+  static const String updateExpensesUrl = "efuel/updatedgfuel";
+  static const String expensesListUrl = "efuel/dgfuellist";
+  static const String deleteExpensesUrl = "efuel/expensedelete";
+  static const String viewExpensesUrl = "efuel/pendingapproveldgfuel";
+  static const String viewOtherExpensesUrl = "efuel/getotherexpenses";
+  static const String addOtherExpensesUrl = "efuel/addotherexpenses";
+  static const String updateOtherExpensesUrl = "efuel/updateotherexpenses";
+  static const String otherExpensesListUrl = "efuel/otherexpenselist";
+
   //
 }

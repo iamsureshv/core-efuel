@@ -6,6 +6,8 @@ import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http_parser/http_parser.dart'; // For MediaType
+
 /**
  * class ApiHelper
  * Created On 12th June 2024
@@ -476,6 +478,8 @@ class ApiHelper {
     File? invoicePdf,
     String fuelTypeKey,
     String fuelTypeData,
+    String imageKey2,
+    File image2,
   ) async {
     var response;
 
@@ -483,28 +487,39 @@ class ApiHelper {
       Utils.printLog('URL : $url ');
       var request = http.MultipartRequest("POST", Uri.parse(url));
       // Add text fields
-      Utils.printLog("Fuel Invoice Data : ${fuelDate}");
-      Utils.printLog("Fuel Key Name : ${fuelDataKey}");
-      Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
-      Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
-      Utils.printLog("Fuel Type Data : ${fuelTypeData}");
-      Utils.printLog("Invoice Pdf : ${invoicePdf}");
 
       if (fuelDate.isNotEmpty) {
+        Utils.printLog("Json 1 : ${fuelDate}");
+        Utils.printLog("Json 1 Key : ${fuelDataKey}");
         request.fields[fuelDataKey] = fuelDate;
       }
 
-      if (petrolPumpID != null) {
+      if (petrolPumpID != 0) {
+        Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+
         request.fields["petrolPumpId"] = petrolPumpID.toString();
       }
       if (fuelTypeData.isNotEmpty) {
+        Utils.printLog("Json 2 Key : ${fuelTypeKey}");
+        Utils.printLog("Json 2 : ${fuelTypeData}");
         request.fields[fuelTypeKey] = fuelTypeData;
       }
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null) {
+        Utils.printLog("Image 1  : ${invoicePdf}");
+        Utils.printLog("Image 1 Key  : ${imageKey1}");
+
         var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
+        request.files.add(pic);
+      }
+
+      if (image2 != null && image2.path.isNotEmpty) {
+        Utils.printLog("Image 2  : $image2");
+        Utils.printLog("Image 2 Key  : $imageKey2");
+
+        var pic = await http.MultipartFile.fromPath(imageKey2, image2.path);
         request.files.add(pic);
       }
 
@@ -521,50 +536,87 @@ class ApiHelper {
   }
 
   Future asyncPutPurchaseMultipleUploadHelper(
-    String url,
-    String fuelDataKey,
-    String fuelDate,
-    int petrolPumpID,
-    String imageKey1,
-    File? invoicePdf,
-    String fuelTypeKey,
-    String fuelTypeData,
-  ) async {
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      int petrolPumpID,
+      String imageKey1,
+      File? invoicePdf,
+      String fuelTypeKey,
+      String fuelTypeData,
+      String imageKey2,
+      File? image2) async {
     var response;
 
     try {
       Utils.printLog('URL : $url ');
       var request = http.MultipartRequest("PUT", Uri.parse(url));
-      // Add text fields
-      Utils.printLog("Fuel Invoice Data : ${fuelDate}");
-      Utils.printLog("Fuel Key Name : ${fuelDataKey}");
-      Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
-      Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
-      Utils.printLog("Fuel Type Data : ${fuelTypeData}");
-      Utils.printLog("Invoice Pdf : ${invoicePdf}");
 
-      // request.fields[fuelDataKey] = fuelDate;
-      // request.fields["petrolPumpId"] = petrolPumpID.toString();
-
-      // request.fields[fuelDataKey] = fuelDate;
-      // request.fields[fuelTypeKey] = fuelTypeData;
       if (fuelDate.isNotEmpty) {
+        Utils.printLog("Json 1 : ${fuelDate}");
+        Utils.printLog("Json 1 Key : ${fuelDataKey}");
         request.fields[fuelDataKey] = fuelDate;
       }
 
-      if (petrolPumpID != null) {
+      if (petrolPumpID != 0) {
+        Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+
         request.fields["petrolPumpId"] = petrolPumpID.toString();
       }
       if (fuelTypeData.isNotEmpty) {
+        Utils.printLog("Json 2 Key : ${fuelTypeKey}");
+        Utils.printLog("Json 2 : ${fuelTypeData}");
         request.fields[fuelTypeKey] = fuelTypeData;
       }
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null) {
+        Utils.printLog("Image 1  : ${invoicePdf}");
+        Utils.printLog("Image 1 Key  : ${imageKey1}");
+
         var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
         request.files.add(pic);
       }
+
+      if (image2 != null && image2.path.isNotEmpty) {
+        Utils.printLog("Image 2  : $image2");
+        Utils.printLog("Image 2 Key  : $imageKey2");
+
+        var pic = await http.MultipartFile.fromPath(imageKey2, image2.path);
+        request.files.add(pic);
+      }
+
+      // Add text fields
+      // Utils.printLog("Fuel Invoice Data : ${fuelDate}");
+      // Utils.printLog("Fuel Key Name : ${fuelDataKey}");
+      // Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+      // Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
+      // Utils.printLog("Fuel Type Data : ${fuelTypeData}");
+      // Utils.printLog("Invoice Pdf : ${invoicePdf}");
+
+      // // request.fields[fuelDataKey] = fuelDate;
+      // // request.fields["petrolPumpId"] = petrolPumpID.toString();
+
+      // // request.fields[fuelDataKey] = fuelDate;
+      // // request.fields[fuelTypeKey] = fuelTypeData;
+      // if (fuelDate.isNotEmpty) {
+      //   request.fields[fuelDataKey] = fuelDate;
+      // }
+
+      // if (petrolPumpID != null) {
+      //   request.fields["petrolPumpId"] = petrolPumpID.toString();
+      // }
+      // if (fuelTypeData.isNotEmpty) {
+      //   request.fields[fuelTypeKey] = fuelTypeData;
+      // }
+      // request.headers['Content-Type'] = 'application/form-data';
+      // request.headers['Accept'] = '*/*';
+
+      // if (invoicePdf != null) {
+      //   var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
+      //   request.files.add(pic);
+      // }
       response = await request.send();
       print(response);
     } on TimeoutException catch (_) {

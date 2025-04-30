@@ -1,4 +1,5 @@
 // import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
 import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
@@ -7,6 +8,7 @@ import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -272,20 +274,12 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                               ),
                             ),
                           ),
-                          // PopupMenuButton
-                          PopupMenuButton<String>(
-                            onSelected: (value) {
-                              if (value == 'remove') {
-                                ref.invalidate(selectedImageProvider);
-                              }
+
+                          Utils.buildPopupMenu(
+                            context: context,
+                            onRemove: () {
+                              ref.invalidate(selectedImageProvider);
                             },
-                            itemBuilder: (context) => [
-                              const PopupMenuItem<String>(
-                                value: 'remove',
-                                child: Text('Remove'),
-                              ),
-                            ],
-                            icon: const Icon(Icons.more_vert),
                           ),
                         ],
                       ),
@@ -682,20 +676,20 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             const Icon(Icons.arrow_forward_ios, size: 16),
           ],
         ),
-        onTap: () => _showFuelInputBottomSheet(
-          context,
-          name,
-        ),
+        onTap: () => _showFuelInputBottomSheet(context, name),
       ),
     );
   }
 
-  void _showFuelInputBottomSheet(BuildContext context, String name) {
+  void _showFuelInputBottomSheet(BuildContext context, String filename) {
     showDialog(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black54,
-      builder: (context) => FuelInputDialog(fuelType: name),
+      builder: (context) => FuelInputDialog(
+        fuelType: 'Ravi',
+        child: FuelInputBottomSheet(fuelType: filename),
+      ),
     );
   }
 }

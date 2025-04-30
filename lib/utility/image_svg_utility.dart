@@ -2,6 +2,7 @@ class ImageAndSvgUtils {
   static const FOOTER_IMAGE = "assets/images/SMP_footer.png";
   static const PLASEHOLDER_JPG = "assets/placeholder.jpg";
   static const NO_IMAGE_JPG = "assets/no_image.jpg";
+  static const CRETIFICATE_SVG = "assets/svgs/certificates.svg";
 
   static const PERSION_SHIFT_SVG = "assets/svgs/person_shift.svg";
   static const CREDIT_CARD_SVG = "assets/svgs/credit_card.svg";

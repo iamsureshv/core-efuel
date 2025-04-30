@@ -251,20 +251,11 @@ class CreateDensityRegisterState
                               ),
                             ),
                           ),
-                          // PopupMenuButton
-                          PopupMenuButton<String>(
-                            onSelected: (value) {
-                              if (value == 'remove') {
-                                ref.invalidate(selectedImageProvider);
-                              }
+                          Utils.buildPopupMenu(
+                            context: context,
+                            onRemove: () {
+                              ref.invalidate(selectedImageProvider);
                             },
-                            itemBuilder: (context) => [
-                              const PopupMenuItem<String>(
-                                value: 'remove',
-                                child: Text('Remove'),
-                              ),
-                            ],
-                            icon: const Icon(Icons.more_vert),
                           ),
                         ],
                       ),

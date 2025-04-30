@@ -1,0 +1,496 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:efuelsoft/Screens/admin/expense/add_other_expenses_bottom_sheet.dart';
+import 'package:efuelsoft/model/add_purchase_model.dart';
+import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
+import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
+import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selected_image_provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
+import 'package:efuelsoft/widgets/dotted_border_widget.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:image_picker/image_picker.dart';
+
+class ViewOtherExpensesBottomSheet extends ConsumerStatefulWidget {
+  final String header;
+  final int id;
+
+  const ViewOtherExpensesBottomSheet({
+    super.key,
+    required this.header,
+    required this.id,
+  });
+
+  @override
+  ConsumerState<ViewOtherExpensesBottomSheet> createState() =>
+      _ViewOtherExpensesBottomSheetState();
+}
+
+class _ViewOtherExpensesBottomSheetState
+    extends ConsumerState<ViewOtherExpensesBottomSheet> {
+  final TextEditingController litresController = TextEditingController();
+  final TextEditingController baseValueController = TextEditingController();
+  final TextEditingController amountController = TextEditingController();
+  final TextEditingController volumeController = TextEditingController();
+  File? receiptImage;
+  File? fuelVideo;
+
+  final ImagePicker picker = ImagePicker();
+
+  Future<void> captureReceipt() async {
+    final imagePicker = ImagePicker();
+    Utils.takePicture(context, imagePicker, (croppedImage) {
+      setState(() {
+        receiptImage = File(croppedImage.path);
+        ref
+            .read(selectedImageProvider.notifier)
+            .setImage(File(croppedImage.path));
+      });
+    });
+  }
+
+  Future<void> chooseVideo() async {
+    final pickedFile = await picker.pickVideo(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      setState(() {
+        fuelVideo = File(pickedFile.path);
+      });
+    }
+  }
+
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var params = jsonEncode({
+      'id': widget.id.toString(),
+      'petrolPumpId': "2",
+      'partUrl': NetworkUrl.viewOtherExpensesUrl
+    });
+
+    // efuel/getotherexpenses?expenseId=2&petrolPumpId=2
+    Utils.printLog("Params : $params");
+    final expensData = ref.watch(viewOtherExpansesListProvider(params));
+
+    // get
+    final validationState = ref.watch(addExpensesProvider);
+    final selectedImage = ref.watch(selectedImageProvider);
+
+    return Stack(
+      children: [
+        expensData.when(
+          data: (data) {
+            // litresController.text = data.volume.toString();
+            baseValueController.text = data.amount.toString();
+
+            return Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 10,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            data.title ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w600,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: IconButton(
+                            onPressed: () {
+                              Utils.showCustomDialogueBox(
+                                  context: context,
+                                  title: "Confirm Deletion?",
+                                  message:
+                                      "Are you sure you want to delete this? This action cannot be undone.",
+                                  onConfirm: () async {
+                                    Utils.printLog("Delete button clicked");
+
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoading = true;
+                                      });
+                                    }
+                                    final params = {
+                                      'selectedId': data.id,
+                                      'partUrl': NetworkUrl.deleteExpensesUrl
+                                    };
+                                    Utils.printLog("Json Params $params");
+
+                                    final responseData = await ref.read(
+                                        deleteExpansesProvider(params).future);
+
+                                    if (responseData != null) {
+                                      String? message =
+                                          responseData.message?.isNotEmpty ==
+                                                  true
+                                              ? responseData.message
+                                              : responseData.error;
+
+                                      Utils.printLog("Final Message: $message");
+
+                                      if (message != null &&
+                                          message.isNotEmpty) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          Utils.showToasts(message, context,
+                                              ToastGravity.CENTER);
+                                          ref.invalidate(
+                                              getExpansesListProvider);
+                                        });
+                                      }
+
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+                                      // ignore: use_build_context_synchronously
+                                      NavUtil.onBackPressed(context);
+                                    } else {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
+                                  });
+                            },
+                            icon: Padding(
+                              padding: const EdgeInsets.only(right: 16),
+                              child: SvgPicture.asset(
+                                ImageAndSvgUtils.TRASH_BIN_SVG,
+                                color: Constant.RED_PRIMARY,
+                                width: 20,
+                                height: 20,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Money",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                        Text(data.amount.toString() ?? "",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF000000), FontWeight.w500, 16)),
+                      ],
+                    ),
+                    const Divider(
+                      color: Color(0xFFC6C6C6),
+                      thickness: 0.5,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Date",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                        Text(data.expenseDate ?? "",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF000000), FontWeight.w500, 16)),
+                      ],
+                    ),
+                    const Divider(
+                      color: Color(0xFFC6C6C6),
+                      thickness: 0.5,
+                    ),
+                    const SizedBox(height: 8),
+                    Text("Description",
+                        style: AppStyles.customTextStyle(context,
+                            const Color(0xFF666666), FontWeight.w400, 14)),
+                    const SizedBox(height: 10),
+                    Text(data.description ?? "",
+                        style: AppStyles.customTextStyle(context,
+                            const Color(0xFF000000), FontWeight.w500, 16)),
+                    const Divider(
+                      color: Color(0xFFC6C6C6),
+                      thickness: 0.5,
+                    ),
+                    SizedBox(height: 24),
+                    // if (data.billImage != null)
+                    //   Container(
+                    //     padding: const EdgeInsets.symmetric(
+                    //         horizontal: 12, vertical: 10),
+                    //     decoration: BoxDecoration(
+                    //       color: Constant.WHITE_SECONDARY,
+                    //       borderRadius: BorderRadius.circular(12),
+                    //     ),
+                    //     child: Row(
+                    //       children: [
+                    //         const Icon(Icons.image, color: Colors.black54),
+                    //         const SizedBox(width: 10),
+                    //         // Show only the file name
+                    //         Expanded(
+                    //           child: Text(
+                    //             data.billImage ?? "",
+                    //             style: AppStyles.customTextStyle(
+                    //               context,
+                    //               Constant.BLACK_PRIMARY,
+                    //               Constant.FONT_WEIGHT_400,
+                    //               Constant.CONTAINER_SIZE_14,
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    SizedBox(height: 24),
+                    SizedBox(height: 32),
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 48,
+                              child: OutlinedButton(
+                                style: AppStyles.outlineButtonStyle(),
+                                onPressed: () {
+                                  NavUtil.onBackPressed(context);
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    barrierColor: Colors.black54,
+                                    builder: (context) => FuelInputDialog(
+                                      fuelType: 'Ravi',
+                                      child: AddOtherDGFuellingBottomSheet(
+                                          data: data,
+                                          header: "Add Expense",
+                                          isEdit: true),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  'Edit',
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.GREEN_PRIMARY,
+                                    FontWeight.w500,
+                                    Constant.CONTAINER_SIZE_16,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            );
+          },
+          loading: () => SizedBox(
+            height: 220,
+            child: Center(
+              child: ColorLoader3(),
+            ),
+          ),
+          error: (error, stack) => Center(
+            child: Text(
+              "$error",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        )
+      ],
+    );
+  }
+
+  Widget buildTextField(
+    BuildContext context,
+    String label,
+    String hintText,
+    TextEditingController controller,
+    String? errorText, {
+    required Function(String) onChanged,
+    bool enabled = true,
+    bool autoCaptialTrue = true,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 45,
+          child: TextField(
+            controller: controller,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            textCapitalization: TextCapitalization.characters,
+            enabled: enabled,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
+            ],
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+              hintText: hintText,
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3, // Reduce border width here
+                ),
+              ),
+              errorText: errorText,
+              errorStyle: const TextStyle(
+                color: Colors.transparent,
+                fontSize: 0,
+              ),
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D), // Green Border when focused
+                  width: 1.5,
+                ),
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2, // Reduced width
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red, // Error color
+                  width: 1.5,
+                ),
+              ),
+            ),
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class DottedContainer extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String title;
+  final String buttonText;
+
+  const DottedContainer({
+    required this.onPressed,
+    required this.title,
+    required this.buttonText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: Colors.grey,
+          style: BorderStyle
+              .solid, // For solid dotted style you can replace with dashed
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.upload_file, size: 40, color: Colors.grey),
+          SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey[700]),
+          ),
+          SizedBox(height: 16),
+          TextButton(
+            onPressed: onPressed,
+            child: Text(
+              buttonText,
+              style:
+                  TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

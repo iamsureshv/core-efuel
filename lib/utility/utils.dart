@@ -1017,6 +1017,59 @@ class Utils {
   //   );
   // }
 
+  static Widget buildPopupMenu({
+    required BuildContext context,
+    required VoidCallback onRemove,
+  }) {
+    return Theme(
+      data: Theme.of(context).copyWith(
+        popupMenuTheme: PopupMenuThemeData(
+          color: Constant.WHITE_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+      ),
+      child: PopupMenuButton<String>(
+        surfaceTintColor: Constant.WHITE_PRIMARY,
+        offset: const Offset(-27, 25),
+        onSelected: (value) {
+          if (value == 'remove') {
+            onRemove();
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem<String>(
+            height: 30,
+            value: 'remove',
+            child: Row(
+              children: [
+                SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+                SizedBox(width: Constant.CONTAINER_SIZE_10),
+                Text(
+                  'Remove',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        icon: const Icon(Icons.more_vert),
+      ),
+    );
+  }
+
   static Future<void> showSuccessDialogueBox({
     required BuildContext context,
     required String title,

@@ -240,29 +240,11 @@ class _DispensingUnitFormScreenState
                                       ),
                                     ),
                                   ),
-                                  PopupMenuButton<String>(
-                                    surfaceTintColor: Constant.WHITE_PRIMARY,
-                                    offset: const Offset(-27, 25),
-                                    onSelected: (value) {
-                                      if (value == 'remove') {
-                                        ref.invalidate(selectedImageProvider);
-                                      }
+                                  Utils.buildPopupMenu(
+                                    context: context,
+                                    onRemove: () {
+                                      ref.invalidate(selectedImageProvider);
                                     },
-                                    itemBuilder: (context) => [
-                                      PopupMenuItem<String>(
-                                        value: 'remove',
-                                        child: Text(
-                                          'Remove',
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_400,
-                                            Constant.CONTAINER_SIZE_14,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    icon: const Icon(Icons.more_vert),
                                   ),
                                 ],
                               ),
