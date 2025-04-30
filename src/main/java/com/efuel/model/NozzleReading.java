@@ -37,6 +37,9 @@ public class NozzleReading {
 
     @Column(name = "fuel_Sale_id")
     private Integer fuelSaleId;
+    
+    @Column(name = "sales_calculation_id")
+    private Integer salesCalculationId;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
