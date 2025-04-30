@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/daily_sales_register_list.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/sale_calculationList_tab.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
@@ -86,7 +88,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: Constant.WHITE_PRIMARY,
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Row(
@@ -120,7 +122,9 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                     Expanded(
                       child: TextButton(
                         onPressed: () {
+                         
                           setState(() => selectedTab = StockTab.stockVariation);
+                           Utils.printLog(" StockTab.stockVariation : ${selectedTab}");
                         },
                         style: TextButton.styleFrom(
                           backgroundColor:
@@ -148,70 +152,12 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                 ),
               ),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: Constant.CONTAINER_SIZE_50,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        itemCount: months.length + 1,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final selectedMonth =
-                              ref.watch(selectedMonthProvider);
-
-                          bool isAllSelected =
-                              index == 0 && selectedMonth == "All";
-                          bool isSelected =
-                              index > 0 && selectedMonth == months[index - 1];
-
-                          return GestureDetector(
-                            onTap: () {
-                              ref.read(selectedMonthProvider.notifier).state =
-                                  index == 0 ? "All" : months[index - 1];
-                            },
-                            child: Container(
-                              height: Constant.CONTAINER_SIZE_40,
-                              margin: const EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 10),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: isAllSelected || isSelected
-                                        ? Constant.GREEN_PRIMARY
-                                        : Constant.transparent,
-                                    width: 1,
-                                  ),
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  index == 0 ? "All" : months[index - 1],
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    (isAllSelected || isSelected)
-                                        ? Constant.GREEN_PRIMARY
-                                        : Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_13,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            SizedBox(height: Constant.CONTAINER_SIZE_10,),
 
               // Tab content
               Expanded(
                 child: selectedTab == StockTab.currentStock
-                    ? _buildCurrentStockTab(ref)
+                    ? CurrentStockTab()
                     : const DailySalesRegisterScreen(),
               ),
             ],
@@ -225,7 +171,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
-          NavUtil.navigateToPushScreen(
+          // if()
+      selectedTab == StockTab.currentStock ? NavUtil.navigateToPushScreen(context, CreateSalesCalculationPage()):   NavUtil.navigateToPushScreen(
               context,
               const CreateDailySalesRegister(
                 isEdit: false,

@@ -393,7 +393,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
     final file = widget.data['file'];
     final filePath = (file != null && file is File) ? file.path : null;
     final fileName = filePath != null ? filePath : 'No file selected';
-
+final selectedSubmitionDate=ref.watch(selctedDate);
     Utils.printLog(fileName);
     return Scaffold(
       appBar: CustomAppBar(
@@ -560,6 +560,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             ),
           ),
           onPressed: () async {
+            
             int? petrolpumpID;
             int? userID;
 
@@ -584,7 +585,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             Utils.printLog(" petrolp: ${userID}");
             final data = {
               "densityDetailsRequest": {
-                "date": date,
+                "date": selectedSubmitionDate.isNotEmpty ?selectedSubmitionDate: date,
                 "userId":userID,
                 "fuelType": widget.data['selectedTab'],
                 "remark": widget.data['remarks'] ?? '-',
@@ -632,6 +633,7 @@ try{
                                             ToastGravity.CENTER);
 
                                             ref.invalidate(getDensityListProvider(params));
+                                            ref.invalidate(selctedDate);
 NavUtil.navigateToWithReplacement(context, RegisteredDensityList());
                                         // Utils.showToast(message);
                                       });
