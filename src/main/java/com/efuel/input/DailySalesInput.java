@@ -22,4 +22,6 @@ public class DailySalesInput {
     private List<NozzleReadingInput> meterReading;
 
     private List<SalesInput> sales;
+
+    private String  dailySalesReportImage;
 }

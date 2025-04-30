@@ -13,6 +13,7 @@ import lombok.Setter;
 public class OtherExpenseResponse {
     private String title;
     private Double amount;
+    private String status;
     private Integer expenseId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private String expenseDate;

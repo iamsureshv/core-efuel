@@ -2,13 +2,12 @@ package com.efuel.controller;
 
 import com.efuel.input.AddOtherExpensesInput;
 import com.efuel.input.DGFuelingInput;
-import com.efuel.response.DGFuelingResponse;
-import com.efuel.response.MediaExpenseResponse;
-import com.efuel.response.MonthlyDGFuelingResponse;
-import com.efuel.response.MonthlyOtherExpenseResponse;
+import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,6 +45,30 @@ public class ExpenseController {
     }
 
 
+    @PutMapping("/updatedgfuel")
+    public ResponseEntity<Map<String, String>> updateDgFuel(
+            @RequestParam Integer expenseId,
+            @RequestPart("dgFuellingInput") String dgFuellingInputJson,
+            @RequestPart(value = "receiptImage", required = false) MultipartFile receiptImage,
+            @RequestPart(value = "fillingVideo", required = false) MultipartFile fillingVideo) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            DGFuelingInput dgFuellingInput = objectMapper.readValue(dgFuellingInputJson, DGFuelingInput.class);
+
+            expenseService.updateDGFuelling(expenseId, dgFuellingInput, receiptImage, fillingVideo);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "DG fuel record updated successfully");
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "Failed to update DG fuel record: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+    }
+
+
     @GetMapping("/dgfuellist")
     public ResponseEntity<?> getAllDGFuels() {
         try {
@@ -78,6 +101,34 @@ public class ExpenseController {
     }
 
 
+    @PutMapping("/updateotherexpenses")
+    public ResponseEntity<Map<String, String>> updateOtherExpenses(
+            @RequestParam Integer expenseId,
+            @RequestPart("otherExpensesInput") String otherExpensesInputJson,
+            @RequestPart(value = "billImage", required = false) List<MultipartFile> billImage) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            AddOtherExpensesInput otherExpensesInput = objectMapper.readValue(otherExpensesInputJson, AddOtherExpensesInput.class);
+
+            expenseService.updateOtherExpenses( expenseId,otherExpensesInput, billImage);
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Other expenses updated successfully");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", "Failed to update other expenses: " + e.getMessage());
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+
+    @GetMapping("/getotherexpenses")
+    public ResponseEntity<ExpenseDetailsResponse> getExpenseDetails(@RequestParam Integer expenseId,@RequestParam  Integer petrolPumpId) {
+        ExpenseDetailsResponse response = expenseService.getExpenseDetails(expenseId,petrolPumpId);
+        return ResponseEntity.ok(response);
+    }
+
+
     @GetMapping("/otherexpenselist")
     public ResponseEntity<?> getOtherExpenseList() {
         try {
@@ -98,6 +149,28 @@ public class ExpenseController {
 
         MediaExpenseResponse response = expenseService.getMediaExpense(expenseId, petrolPumpId);
         return ResponseEntity.ok(response);
+    }
+
+
+    @DeleteMapping("/expensedelete")
+    public ResponseEntity<Map<String, String>> deleteExpense(@RequestParam Integer expenseId) {
+        try {
+            expenseService.deleteExpenseById(expenseId);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Record deleted successfully");
+
+            return ResponseEntity.ok(response);
+
+        } catch (EntityNotFoundException e) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Expense not found with ID: " + expenseId);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        } catch (Exception e) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Error deleting expense: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
     }
 
 }

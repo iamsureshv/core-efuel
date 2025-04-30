@@ -1,6 +1,8 @@
 package com.efuel.serviceimpl;
 
+import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AddOtherExpensesInput;
 import com.efuel.input.DGFuelingInput;
@@ -11,11 +13,15 @@ import com.efuel.repository.UserRepository;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
 import com.efuel.util.EfuelUtil;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -30,33 +36,39 @@ import java.util.stream.Collectors;
 public class ExpenseServiceImpl implements ExpenseService {
     private final UploadImageHelper uploadImageHelper;
     private final ExpenseRepository expenseRepository;
+    private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
+
+    @Value("${shift.upload.path}")
+    private String imagePath;
 
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo) {
         try {
-            ExpenseDetails expensesDetails = new ExpenseDetails();
-            expensesDetails.setVolume(dgFuellingInput.getLitre());
-            expensesDetails.setUserId(dgFuellingInput.getUserId());
-            expensesDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
-            expensesDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
-            expensesDetails.setExpenseType(EfuelConstants.DG_FUEL);
-            expensesDetails.setStatus(EfuelConstants.APPROVED_PENDING);
-            expensesDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-            expensesDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-             if (receiptImage != null && !receiptImage.isEmpty()) {
+            ExpenseDetails expenseDetails = new ExpenseDetails();
+            expenseDetails.setVolume(dgFuellingInput.getLitre());
+            expenseDetails.setUserId(dgFuellingInput.getUserId());
+            expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
+            expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
+            expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
+            expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
+            expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            if (receiptImage != null && !receiptImage.isEmpty()) {
                 List<MultipartFile> imageFiles = Collections.singletonList(receiptImage);
                 MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(imageFiles);
                 if (receiptUploadResponse.getStatus().equals(EfuelConstants.SUCCESS)) {
-                    expensesDetails.setDgFuelReceipt(receiptUploadResponse.getFileNames().get(0));
+                    String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                    expenseDetails.setDgFuelReceipt(uploadedImageName);
+                } else {
+                    throw new RuntimeException("Failed to upload receipt image");
                 }
             }
             if (fillingVideo != null && !fillingVideo.isEmpty()) {
                 String uploadedVideoName = uploadImageHelper.uploadVideo(fillingVideo);
-                expensesDetails.setDgFuelVideo(uploadedVideoName);
+                expenseDetails.setDgFuelVideo(uploadedVideoName);
             }
-
-            expenseRepository.save(expensesDetails);
+            expenseRepository.save(expenseDetails);
         } catch (Exception e) {
             throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage());
         }
@@ -69,8 +81,8 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         Map<String, List<DGFuelingResponse>> groupedByMonth = expenseDetailsList.stream()
                 .map(expenseDetails -> {
-                    LocalDateTime createdDateTime = expenseDetails.getCreatedTime(); // actual createdTime from entity
-                    String formattedDate = createdDateTime.format(dateFormatter);   // format to "dd-MM-yyyy"
+                    LocalDateTime createdDateTime = expenseDetails.getCreatedTime();
+                    String formattedDate = createdDateTime.format(dateFormatter);
 
                     String createdBy;
                     if (expenseDetails.getUserId() == null) {
@@ -81,13 +93,13 @@ public class ExpenseServiceImpl implements ExpenseService {
                         createdBy = user.getFullName();
                     }
 
-                    return new DGFuelingResponse(formattedDate, expenseDetails.getId(), createdBy);
+                    return new DGFuelingResponse(formattedDate, expenseDetails.getId(), createdBy,expenseDetails.getStatus());
                 })
                 .collect(Collectors.groupingBy(response -> {
-                    LocalDate date = LocalDate.parse(response.getCreatedDate(), dateFormatter); // parse back for grouping
+                    LocalDate date = LocalDate.parse(response.getCreatedDate(), dateFormatter);
                     String monthName = date.getMonth().name();
                     monthName = monthName.substring(0, 1) + monthName.substring(1).toLowerCase(); // e.g. April
-                    return monthName + "-" + date.getYear(); // e.g. April-2025
+                    return monthName + "-" + date.getYear();
                 }));
 
         return groupedByMonth.entrySet().stream()
@@ -97,7 +109,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
     @Override
-    public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) {
+    public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
         ExpenseDetails expenseDetails = new ExpenseDetails();
 
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
@@ -110,17 +122,30 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setDescription(otherExpensesInput.getDescription());
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-
         if (billImage != null && !billImage.isEmpty()) {
-            try {
-                MultipleImageResponse uploadResponse = uploadImageHelper.uploadImages(billImage);
-                String fileNamesCommaSeparated = String.join(",", uploadResponse.getFileNames());
-                expenseDetails.setBillImage(fileNamesCommaSeparated);
-            } catch (Exception e) {
-                log.error("Error uploading the bill image: " + e.getMessage());
-                throw new RuntimeException("Failed to upload the bill image");
+            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
+
+            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                    !receiptUploadResponse.getFileNames().isEmpty()) {
+
+                String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                expenseDetails.setBillImage(uploadedImageName);
+
+            } else {
+                throw new RuntimeException("Failed to upload bill image");
             }
         }
+
+//        if (billImage != null && !billImage.isEmpty()) {
+//            try {
+//                MultipleImageResponse uploadResponse = uploadImageHelper.uploadImages(billImage);
+//                String fileNamesCommaSeparated = String.join(",", uploadResponse.getFileNames());
+//                expenseDetails.setBillImage(fileNamesCommaSeparated);
+//            } catch (Exception e) {
+//                log.error("Error uploading the bill image: " + e.getMessage());
+//                throw new RuntimeException("Failed to upload the bill image");
+//            }
+//        }
 
         expenseRepository.save(expenseDetails);
     }
@@ -129,7 +154,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList() {
         List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense();
 
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
@@ -146,6 +171,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                     return new OtherExpenseResponse(
                             exp.getTitle(),
                             exp.getTotalAmount(),
+                            exp.getStatus(),
                             exp.getId(),
                             formattedDate
                     );
@@ -154,7 +180,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                     try {
                         LocalDate date = LocalDate.parse(resp.getExpenseDate(), outputFormatter);
                         String monthName = date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH); // e.g., April
-                        return monthName + " " + date.getYear();
+                        return monthName + "-" + date.getYear();
                     } catch (Exception ex) {
                         return "UNKNOWN";
                     }
@@ -170,12 +196,27 @@ public class ExpenseServiceImpl implements ExpenseService {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);
 
         if (optional.isEmpty()) {
-            return null;
+            throw new ResourceNotFoundException("Expense not found for given ID and Petrol Pump ID");
         }
 
         ExpenseDetails expense = optional.get();
 
+        String base64Receipt = null;
+        String base64Video = null;
+
+        if (expense.getDgFuelReceipt() != null) {
+            String receiptPath = Paths.get(imagePath, expense.getDgFuelReceipt()).toString();
+            base64Receipt = retrieveImageHelper.encodeFileToBase64WithStreaming(receiptPath);
+        }
+
+//        if (expense.getDgFuelVideo() != null) {
+//            String videoPath = Paths.get(imagePath, expense.getDgFuelVideo()).toString();
+//            base64Video = retrieveImageHelper.encodeFileToBase64WithStreaming(videoPath); // reuse the same streaming method
+//        }
+
         return new MediaExpenseResponse(
+                base64Receipt,
+//                base64Video,
                 expense.getDgFuelReceipt(),
                 expense.getDgFuelVideo(),
                 expense.getVolume(),
@@ -183,5 +224,98 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expense.getId()
         );
     }
+
+
+    public void deleteExpenseById(Integer expenseId) {
+        if (!expenseRepository.existsById(expenseId)) {
+            throw new EntityNotFoundException("Expense not found with ID: " + expenseId);
+        }
+        expenseRepository.deleteById(expenseId);
+    }
+
+    @Override
+    public void updateDGFuelling(Integer expenseId, DGFuelingInput dgFuellingInput,
+                                 MultipartFile receiptImage, MultipartFile fillingVideo) throws Exception {
+        ExpenseDetails expenseDetails = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new RuntimeException("Expense not found with ID: " + expenseId));
+
+        expenseDetails.setVolume(dgFuellingInput.getLitre());
+        expenseDetails.setUserId(dgFuellingInput.getUserId());
+        expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
+        expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
+        expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+
+        if (receiptImage != null && !receiptImage.isEmpty()) {
+            List<MultipartFile> imageFiles = Collections.singletonList(receiptImage);
+            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(imageFiles);
+            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus())) {
+                expenseDetails.setDgFuelReceipt(receiptUploadResponse.getFileNames().get(0));
+            } else {
+                throw new RuntimeException("Failed to upload updated receipt image");
+            }
+        }
+        if (fillingVideo != null && !fillingVideo.isEmpty()) {
+            String uploadedVideoName = uploadImageHelper.uploadVideo(fillingVideo);
+            expenseDetails.setDgFuelVideo(uploadedVideoName);
+        }
+        expenseRepository.save(expenseDetails);
+    }
+
+    @Override
+    public ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId) {
+        ExpenseDetails expense = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId)
+                .orElseThrow(() -> new RuntimeException(
+                        "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
+
+        String base64Image = null;
+
+        if (expense.getBillImage() != null) {
+            String receiptPath = Paths.get(imagePath, expense.getBillImage()).toString();
+            base64Image = retrieveImageHelper.encodeFileToBase64WithStreaming(receiptPath);
+        }
+
+        return new ExpenseDetailsResponse(
+                expense.getId(),
+                expense.getTitle(),
+                expense.getTotalAmount(),
+                expense.getDescription(),
+                expense.getExpenseDate(),
+                base64Image,
+                expense.getBillImage()
+        );
+    }
+
+    @Override
+    public void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+        ExpenseDetails existingExpense = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new RuntimeException("Expense not found for ID: " + expenseId));
+
+        existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
+        existingExpense.setUserId(otherExpensesInput.getUserId());
+        existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
+        existingExpense.setTitle(otherExpensesInput.getTitle());
+        existingExpense.setExpenseType(EfuelConstants.OTHERS);
+        existingExpense.setTotalAmount(otherExpensesInput.getAmount());
+        existingExpense.setStatus(EfuelConstants.APPROVED_PENDING);
+        existingExpense.setDescription(otherExpensesInput.getDescription());
+        existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+
+        if (billImage != null && !billImage.isEmpty()) {
+            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
+
+            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                    !receiptUploadResponse.getFileNames().isEmpty()) {
+
+                String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                existingExpense.setBillImage(uploadedImageName);
+            } else {
+                throw new RuntimeException("Failed to upload bill image");
+            }
+        }
+
+        expenseRepository.save(existingExpense);
+
+    }
+
 
 }

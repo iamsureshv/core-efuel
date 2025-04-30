@@ -41,7 +41,7 @@ public interface StockService {
 
     Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date);
 
-    String saveDailySalesData(List<DailySalesInput> salesInput, MultipartFile imageFile) throws Exception;
+    String saveDailySalesData(List<DailySalesInput> salesInput) throws Exception;
 
     String updateDailySalesData(List<DailySalesInput> salesInput, MultipartFile imageFile,Integer petrolPumpId) throws Exception;
 

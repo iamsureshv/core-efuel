@@ -14,4 +14,5 @@ public class DGFuelingResponse {
     private String createdDate;
     private Integer expenseId;
     private String createdBy;
+    private String status;
 }
