@@ -460,7 +460,7 @@ public class UserServiceImpl implements UserService {
                     if (existingImagePath != null && !existingImagePath.isEmpty()) {
                         EfuelUtil.deleteImageFromFileSystem(imagePath + File.separator + existingImagePath);
                     }
-                    compliance.setToiletMaintenance(imagePath+uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                    compliance.setToiletMaintenance(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
                     complianceRepository.save(compliance);
                     return Map.of(EfuelConstants.MESSAGE,"Compliance updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 
