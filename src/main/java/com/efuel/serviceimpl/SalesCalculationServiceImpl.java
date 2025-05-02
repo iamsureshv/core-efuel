@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.efuel.repository.*;
 import org.apache.xmlbeans.impl.xb.xsdschema.Public;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +25,6 @@ import com.efuel.model.NonFuelSale;
 import com.efuel.model.NozzleReading;
 import com.efuel.model.SaleCalculation;
 import com.efuel.model.User;
-import com.efuel.repository.DispensingUnitRepository;
-import com.efuel.repository.FuelDetailsRepository;
-import com.efuel.repository.FuelSaleRepository;
-import com.efuel.repository.NonFuelSaleRepository;
-import com.efuel.repository.NozzleReadingRepository;
-import com.efuel.repository.SalesCalculationRepository;
-import com.efuel.repository.UserRepository;
 import com.efuel.response.ProductCategoryDTO;
 import com.efuel.response.ProductInfoDTO;
 import com.efuel.response.SalesCalculationNozzleResponse;
@@ -49,10 +43,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final NonFuelSaleRepository nonFuelSaleRepository;
 	private final FuelDetailsRepository fuelDetailsRepository;
 	private final FuelSaleRepository fuelSaleRepository;
+	private final SaleCalculationRepository saleCalculationRepository;
 
 	@Override
 	public Map<String, List<Map<String, String>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
-		List<SaleCalculation> allSales = salesCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
+		List<SaleCalculation> allSales = saleCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
 
 		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName));

@@ -494,27 +494,39 @@ public class UserServiceImpl implements UserService {
             response.setToiletMaintannce(
                     new ComplianceResponse.ImageDto(
                             compliance.getToiletMaintenance(),
-                            retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + compliance.getToiletMaintenance())
+                            retrieveImageHelper.getDecryptedImageAsBase64(compliance.getToiletMaintenance())
                     )
             );
 
 //            // Daily Sales Report Images
             response.setDailySalesReport(
                     sales.stream()
-                            .map(s -> new ComplianceResponse.ImageDto(
-                                    s.getDailySalesReport(),
-                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + s.getDailySalesReport())
-                            ))
+                            .map(s -> {
+                                try {
+                                    return new ComplianceResponse.ImageDto(
+                                            s.getDailySalesReport(),
+                                            retrieveImageHelper.getDecryptedImageAsBase64(s.getDailySalesReport())
+                                    );
+                                } catch (Exception e) {
+                                    throw new RuntimeException(e);
+                                }
+                            })
                             .collect(Collectors.toList())
             );
 
             // Density Register Images
             response.setDensityRegister(
                     densities.stream()
-                            .map(d -> new ComplianceResponse.ImageDto(
-                                    d.getImage(),
-                                    retrieveImageHelper.encodeFileToBase64(imagePath + File.separator + d.getImage())
-                            ))
+                            .map(d -> {
+                                try {
+                                    return new ComplianceResponse.ImageDto(
+                                            d.getImage(),
+                                            retrieveImageHelper.getDecryptedImageAsBase64(d.getImage())
+                                    );
+                                } catch (Exception e) {
+                                    throw new RuntimeException(e);
+                                }
+                            })
                             .collect(Collectors.toList())
             );
 
