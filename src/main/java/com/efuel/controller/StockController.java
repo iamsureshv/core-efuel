@@ -281,8 +281,7 @@ public class StockController {
     public ResponseEntity<?> updateSalesReport(
             @RequestParam("petrolPumpId") Integer petrolPumpId,
             @RequestParam("date") @DateTimeFormat(pattern = "dd-MM-yyyy") String date,
-            @RequestPart("dailySalesData") String dailySalesJson,
-            @RequestPart(value = "dailySalesReportImage", required = false) MultipartFile imageFile
+            @RequestPart("dailySalesData") String dailySalesJson
     ) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -297,7 +296,7 @@ public class StockController {
                 salesInput.setDate(date);
             }
 
-            String message = stockService.updateDailySalesData(salesInputList, imageFile, petrolPumpId);
+            String message = stockService.updateDailySalesData(salesInputList, petrolPumpId);
 
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, message));
 

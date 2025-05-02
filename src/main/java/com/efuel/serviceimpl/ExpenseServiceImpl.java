@@ -17,8 +17,10 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -40,7 +42,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final UserRepository userRepository;
 
     @Value("${shift.upload.path}")
-    private String imagePath;
+    private String uploadPath;
 
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo) {
@@ -54,14 +56,13 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
             expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+
+
             if (receiptImage != null && !receiptImage.isEmpty()) {
-                List<MultipartFile> imageFiles = Collections.singletonList(receiptImage);
-                MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(imageFiles);
-                if (receiptUploadResponse.getStatus().equals(EfuelConstants.SUCCESS)) {
-                    String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
-                    expenseDetails.setDgFuelReceipt(uploadedImageName);
-                } else {
-                    throw new RuntimeException("Failed to upload receipt image");
+                MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
+                if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
+                    String filePath = response.getFileNames().get(0);
+                    expenseDetails.setDgFuelReceipt(filePath);
                 }
             }
             if (fillingVideo != null && !fillingVideo.isEmpty()) {
@@ -136,17 +137,6 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
         }
 
-//        if (billImage != null && !billImage.isEmpty()) {
-//            try {
-//                MultipleImageResponse uploadResponse = uploadImageHelper.uploadImages(billImage);
-//                String fileNamesCommaSeparated = String.join(",", uploadResponse.getFileNames());
-//                expenseDetails.setBillImage(fileNamesCommaSeparated);
-//            } catch (Exception e) {
-//                log.error("Error uploading the bill image: " + e.getMessage());
-//                throw new RuntimeException("Failed to upload the bill image");
-//            }
-//        }
-
         expenseRepository.save(expenseDetails);
     }
 
@@ -191,32 +181,30 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) {
+    public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);
 
         if (optional.isEmpty()) {
-            throw new ResourceNotFoundException("Expense not found for given ID and Petrol Pump ID");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found for given ID and Petrol Pump ID");
         }
 
         ExpenseDetails expense = optional.get();
-
         String base64Receipt = null;
         String base64Video = null;
 
         if (expense.getDgFuelReceipt() != null) {
-            String receiptPath = Paths.get(imagePath, expense.getDgFuelReceipt()).toString();
-            base64Receipt = retrieveImageHelper.encodeFileToBase64WithStreaming(receiptPath);
+            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt()); // Decrypt the image and convert to Base64
         }
 
-//        if (expense.getDgFuelVideo() != null) {
-//            String videoPath = Paths.get(imagePath, expense.getDgFuelVideo()).toString();
-//            base64Video = retrieveImageHelper.encodeFileToBase64WithStreaming(videoPath); // reuse the same streaming method
-//        }
+        if (expense.getDgFuelVideo() != null) {
+            String videoPath = Paths.get(uploadPath, expense.getDgFuelVideo()).toString();
+            base64Video = retrieveImageHelper.encodeFileToBase64WithStreaming(videoPath); // Video as Base64
+        }
+
 
         return new MediaExpenseResponse(
                 base64Receipt,
-//                base64Video,
+                base64Video,
                 expense.getDgFuelReceipt(),
                 expense.getDgFuelVideo(),
                 expense.getVolume(),
@@ -224,6 +212,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expense.getId()
         );
     }
+
 
 
     public void deleteExpenseById(Integer expenseId) {
@@ -270,10 +259,13 @@ public class ExpenseServiceImpl implements ExpenseService {
         String base64Image = null;
 
         if (expense.getBillImage() != null) {
-            String receiptPath = Paths.get(imagePath, expense.getBillImage()).toString();
-            base64Image = retrieveImageHelper.encodeFileToBase64WithStreaming(receiptPath);
-        }
+            try {
 
+                base64Image = retrieveImageHelper.getDecryptedImageAsBase64(expense.getBillImage());
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
+            }
+        }
         return new ExpenseDetailsResponse(
                 expense.getId(),
                 expense.getTitle(),
@@ -284,6 +276,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expense.getBillImage()
         );
     }
+
 
     @Override
     public void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
