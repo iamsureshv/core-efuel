@@ -419,7 +419,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                         .collect(Collectors.toList());
                 dipRepository.saveAll(dips);
 
-                // FuelStockLog
+
                 List<FuelStockLog> fuelStockLogs = salesInput.getStockDetails().stream()
                         .map(stockInput -> {
                             FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
@@ -447,7 +447,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
     @Override
     @Transactional
-    public String updateDailySalesData(List<DailySalesInput> salesInputList, MultipartFile imageFile, Integer petrolPumpId) throws Exception {
+    public String updateDailySalesData(List<DailySalesInput> salesInputList,Integer petrolPumpId) throws Exception {
         for (DailySalesInput salesInput : salesInputList) {
             if (salesInput.getSales() == null || salesInput.getSales().isEmpty()) {
                 throw new RuntimeException("Sales data is missing for FuelType: " + salesInput.getFuelType() +
@@ -468,14 +468,27 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                 for (Sale existingSale : existingSales) {
                     existingSale.setFuelType(salesInput.getFuelType());
 
-                    if (imageFile != null && !imageFile.isEmpty()) {
-                        File directory = new File(uploadPath);
-                        if (!directory.exists()) {
-                            directory.mkdirs();
+                    if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
+                        String base64Image = salesInput.getDailySalesReportImage();
+
+                        base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+
+                        try {
+                            byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+
+                            File directory = new File(uploadPath);
+                            if (!directory.exists()) directory.mkdirs();
+
+                            String fileName = UUID.randomUUID().toString() + ".png";
+                            Path filePath = Paths.get(uploadPath, fileName);
+                            Files.write(filePath, imageBytes);
+
+                            existingSale.setDailySalesReport(fileName);
+                        } catch (IllegalArgumentException e) {
+                            throw new RuntimeException("Invalid base64 image format for FuelType: " + salesInput.getFuelType());
                         }
-                        String storedFileName = EfuelUtil.saveFiles(directory, imageFile);
-                        existingSale.setDailySalesReport(storedFileName);
                     }
+
                     saleRepository.save(existingSale);
 
                     for (SalesInput sale : salesInput.getSales()) {

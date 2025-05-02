@@ -145,7 +145,7 @@ public class ExpenseController {
     @GetMapping("/pendingapproveldgfuel")
     public ResponseEntity<MediaExpenseResponse> getMediaExpense(
             @RequestParam Integer expenseId,
-            @RequestParam Integer petrolPumpId) {
+            @RequestParam Integer petrolPumpId) throws Exception {
 
         MediaExpenseResponse response = expenseService.getMediaExpense(expenseId, petrolPumpId);
         return ResponseEntity.ok(response);

@@ -20,7 +20,7 @@ public class RetrieveImageHelper {
 
 
     @Value("${shift.upload.path}")
-    private String imagePath;
+    private String uploadPath;
 
     public byte[] getDecryptedImage(String filePath) throws Exception {
         try {
@@ -59,16 +59,36 @@ public class RetrieveImageHelper {
         try {
             Path path = Paths.get(filePath);
             if (!Files.exists(path)) {
-                System.err.println("File not found at path: " + path.toAbsolutePath());
+                System.err.println("File not found: " + path.toAbsolutePath());
                 return null;
             }
 
-            byte[] imageBytes = Files.readAllBytes(path);
-            return Base64.getEncoder().encodeToString(imageBytes);
+            byte[] fileBytes = Files.readAllBytes(path);
+
+
+            return Base64.getEncoder().encodeToString(fileBytes);
         } catch (IOException e) {
             e.printStackTrace();
             throw new RuntimeException("Failed to read or encode file: " + filePath, e);
         }
+    }
+
+    public byte[] loadAndDecryptImage(String fileName) throws Exception {
+        SecretKey key = ImageEncryptionUtil.retrieveStoredKey();
+        Path path = Paths.get(uploadPath + fileName);
+
+        if (!Files.exists(path)) {
+            throw new FileNotFoundException("Image file not found: " + fileName);
+        }
+
+        byte[] encryptedData = Files.readAllBytes(path);
+        return ImageEncryptionUtil.decrypt(encryptedData, key);
+    }
+
+
+    public String getDecryptedImageAsBase64(String fileName) throws Exception {
+        byte[] imageData = loadAndDecryptImage(fileName);
+        return Base64.getEncoder().encodeToString(imageData);
     }
 
 

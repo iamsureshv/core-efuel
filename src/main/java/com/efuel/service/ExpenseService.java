@@ -19,7 +19,7 @@ public interface ExpenseService {
 
     List<MonthlyOtherExpenseResponse> getOtherExpenseList();
 
-    MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId);
+    MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception;
 
     void deleteExpenseById(Integer expenseId);
 

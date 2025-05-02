@@ -43,7 +43,7 @@ public interface StockService {
 
     String saveDailySalesData(List<DailySalesInput> salesInput) throws Exception;
 
-    String updateDailySalesData(List<DailySalesInput> salesInput, MultipartFile imageFile,Integer petrolPumpId) throws Exception;
+    String updateDailySalesData(List<DailySalesInput> salesInput,Integer petrolPumpId) throws Exception;
 
     ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId);
 
