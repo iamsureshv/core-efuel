@@ -16,31 +16,37 @@ import java.time.LocalDateTime;
 @Builder
 public class FuelSale {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 
-    @Column(name = "receipt_copy")
-    private String receiptCopy;
-    @Column(name = "date")
-    private String date;
+	@Column(name = "receipt_copy")
+	private String receiptCopy;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "created_time", updatable = false)
-    private LocalDateTime createdTime;
+	@Column(name = "dispensing_unit")
+	private String dispensingUnit;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-    @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
+	@Column(name = "date")
+	private String date;
 
-    @PrePersist
-    protected void onCreate() {
-        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
+	private Integer salesCalculationId;
 
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-    }
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+	@Column(name = "created_time", updatable = false)
+	private LocalDateTime createdTime;
+
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
 }

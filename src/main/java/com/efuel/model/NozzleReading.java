@@ -38,6 +38,9 @@ public class NozzleReading extends BaseModel {
 
     @Column(name = "fuel_Sale_id")
     private Integer fuelSaleId;
+    
+    @Column(name = "sales_calculation_id")
+    private Integer salesCalculationId;
 
 
     @ManyToOne

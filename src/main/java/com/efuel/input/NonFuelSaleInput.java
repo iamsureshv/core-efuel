@@ -11,19 +11,19 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NonFuelSaleInput {
 
-    private Long id;
+	private Long id;
 
-    private String productCategory;
+	private String productCategory;
 
-    private String productType;
+	private String productType;
 
-    private String productName;
+	private String productName;
 
-    private Double uomQty; // Unit of Measurement or Quantity
+	private Double uomQty; // Unit of Measurement or Quantity
 
-    private String paymentType;
+	private String paymentType;
 
-    private Double total;
+	private Double total;
 
-    private Integer userId;
+	private Integer userId;
 }

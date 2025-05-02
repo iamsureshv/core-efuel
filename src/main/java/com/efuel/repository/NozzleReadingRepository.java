@@ -6,10 +6,26 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {
+
+	@Query(value = """
+			SELECT nr.nozzle_id, nr.closing_reading
+			FROM nozzle_reading nr
+			INNER JOIN (
+			    SELECT nozzle_id, MAX(TO_DATE(date, 'DD-MM-YYYY')) AS max_date
+			    FROM nozzle_reading
+			    WHERE TO_DATE(date, 'DD-MM-YYYY') <= TO_DATE(:maxDate, 'DD-MM-YYYY')
+			      AND nozzle_id IN (:nozzleIds)
+			    GROUP BY nozzle_id
+			) sub ON nr.nozzle_id = sub.nozzle_id
+			     AND TO_DATE(nr.date, 'DD-MM-YYYY') = sub.max_date
+			""", nativeQuery = true)
+	List<Object[]> findNearestClosingReadings(@Param("nozzleIds") List<Integer> nozzleIds,
+			@Param("maxDate") String maxDate);
     List<NozzleReading> findByFuelSaleId(Integer id);
 
     @Query(value = """

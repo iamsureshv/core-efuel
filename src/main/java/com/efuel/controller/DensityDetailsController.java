@@ -20,6 +20,7 @@ import com.efuel.helper.DensityExcelExporter;
 import com.efuel.input.DensityDetailsFullRequest;
 import com.efuel.response.DensityDetailsResponse;
 import com.efuel.service.DensityService;
+import com.efuel.service.TankService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class DensityDetailsController {
 	private final DensityService densityService;
 	private final DensityExcelExporter densityExcelExporter;
+	private final TankService tankService;
 
 	@PostMapping("/register")
 	public ResponseEntity<?> registerDensityDetails(@RequestPart("data") String data,
@@ -119,4 +121,10 @@ public class DensityDetailsController {
 		}
 	}
 
+	@GetMapping("/by-fuel-type")
+	public ResponseEntity<Map<String, Object>> getAllTankByFuelType(@RequestParam Integer petrolPumpId,
+			@RequestParam String fuelType) {
+		Map<String, Object> response = tankService.getAllTankByFuelType(petrolPumpId, fuelType);
+		return ResponseEntity.ok(response);
+	}
 }

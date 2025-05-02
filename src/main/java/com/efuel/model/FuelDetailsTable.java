@@ -1,0 +1,52 @@
+package com.efuel.model;
+
+import java.time.LocalDateTime;
+
+import com.efuel.util.EfuelUtil;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "fuel_details_table")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class FuelDetailsTable {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
+	@Column(name = "fuel_type")
+	private String fuleType;
+	@Column(name = "quantity")
+	private String quantity;
+	@Column(name = "price")
+	private String price;
+	@Column(name = "created_time")
+	private LocalDateTime createdTime;
+	@Column(name = "updated_time")
+	private LocalDateTime updatedTime;
+
+	@PrePersist
+	protected void onCreate() {
+		this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+
+		this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+	}
+}
