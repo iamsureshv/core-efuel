@@ -122,38 +122,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             if (dates == null || dates.isEmpty()) {
                 return Map.of(EfuelConstants.MESSAGE, "No data found");
             }
-
-
-            // Formatter to parse "dd-MM-yyyy HH:mm"
-//            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            // Formatter to output just "dd-MM-yyyy"
-//            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-//
-//            // Convert strings to LocalDate by parsing full datetime and extracting date
-//            Set<LocalDate> sortedDates = dates.stream()
-//                    .map(dateStr -> LocalDateTime.parse(dateStr, outputFormatter).toLocalDate())
-//                    .sorted()
-//                    .collect(Collectors.toCollection(LinkedHashSet::new));
-//
-//            // Use the first date to get month & year
-//            LocalDate referenceDate = sortedDates.iterator().next();
-//            String monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-//                    + " " + referenceDate.getYear();
-//
-//            // Build date_list as List<Map<String, String>>
-//            List<Map<String, String>> dateList = sortedDates.stream()
-//                    .map(d -> {
-//                        Map<String, String> map = new HashMap<>();
-//                        map.put("date", d.format(outputFormatter));
-//                        return map;
-//                    })
-//                    .collect(Collectors.toList());
-//
-//            // Construct final response
-//            Map<String, Object> response = new HashMap<>();
-//            response.put("month", monthYear);
-//            response.put("date_list", dateList);
-
+            
             return EfuelUtil.buildMonthDateList(dates);
 
         } catch (Exception e) {
