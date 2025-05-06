@@ -44,9 +44,6 @@ public class AdvanceSalary {
 	@Column(name = "remarks")
 	private String remarks;
 
-	@Column(name = "petrol_pump_id")
-	private Integer petrolPumpId;
-
 
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;

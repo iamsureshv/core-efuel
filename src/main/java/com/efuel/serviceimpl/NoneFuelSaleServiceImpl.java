@@ -59,7 +59,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         
     }
 
-
+    @Override
     public List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, Integer petrolPumpId, String soldDate) {
         try {
             if (soldDate == null) {
@@ -131,37 +131,124 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         }
     }
 
+
     @Override
-    public Map<String, Object> editQuantity(Integer quantity, String soldDate, String productType, String productName, Integer petrolPumpId) {
+    public Map<String, Object> editQuantity(List<NonFuelSaleInput> nonFuelSaleInputs) {
         try {
+            if (nonFuelSaleInputs == null || nonFuelSaleInputs.isEmpty()) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
 
-            List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findBySoldDateAndProductTypeAndProductNameAndPetrolPumpId(soldDate,productType, productName, petrolPumpId);
-            if (CollectionUtils.isNotEmpty(nonFuelSales)){
-                NonFuelSale nonFuelSale = nonFuelSales.get(0);
-                if (quantity > nonFuelSale.getUomQty()){
-                    Double oldQuantity = nonFuelSale.getUomQty();
-                    Double oldTotalPrice = nonFuelSale.getTotal();
-                    Double pricePerQuantity = oldTotalPrice/oldQuantity;
+            List<String> messages = new ArrayList<>();
 
-                    Double newQuantity = oldQuantity+quantity;
-                    Double newTotalPrice = newQuantity*pricePerQuantity;
-                    nonFuelSale.setTotal(newTotalPrice);
-                    nonFuelSale.setUomQty(newQuantity);
-                    nonFuelSaleRepository.save(nonFuelSale);
-                    return Map.of(EfuelConstants.MESSAGE, "quantity updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            for (NonFuelSaleInput input : nonFuelSaleInputs) {
+                List<NonFuelSale> sales = nonFuelSaleRepository
+                        .findBySoldDateAndProductTypeAndProductNameAndPetrolPumpId(
+                                input.getSoldDate(), input.getProductType(), input.getProductName(), input.getPetrolPumpId());
 
-                }else {
-                    return Map.of(EfuelConstants.MESSAGE, "Please provide a new quantity grater than old quantity", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                if (CollectionUtils.isEmpty(sales)) {
+                    messages.add(String.format("No sale found for %s (%s)", input.getProductName(), input.getProductType()));
+                    continue;
+                }
+
+                double totalQty = sales.stream().mapToDouble(NonFuelSale::getUomQty).sum();
+                double totalAmt = sales.stream().mapToDouble(NonFuelSale::getTotal).sum();
+
+                if (input.getQuantity() > totalQty) {
+                    double pricePerUnit = totalAmt / totalQty;
+                    double addedQty = input.getQuantity() - totalQty;
+
+                    NonFuelSale saleToUpdate = sales.get(0);
+                    double updatedQty = saleToUpdate.getUomQty() + addedQty;
+                    saleToUpdate.setUomQty(updatedQty);
+                    saleToUpdate.setTotal(updatedQty * pricePerUnit);
+
+                    nonFuelSaleRepository.save(saleToUpdate);
+
+                    messages.add(String.format("Updated %s (%s): Qty changed to %.2f", input.getProductName(), input.getProductType(), updatedQty));
+                } else {
+                    messages.add(String.format("Skipped %s (%s): New quantity (%.2f) must be greater than existing (%.2f)",
+                            input.getProductName(), input.getProductType(), input.getQuantity(), totalQty));
                 }
             }
 
+            return Map.of(
+                    EfuelConstants.MESSAGE, String.join("; ", messages),
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
-            log.error("Error on editing quantity of nonfuel sale: {}", e.getMessage());
+            log.error("Error editing non-fuel sale quantities: {}", e.getMessage());
             throw e;
         }
+    }
 
 
-        return Map.of();
+    @Override
+    public Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate) {
+        try {
+            if (soldDate == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<NonFuelSale> sales = nonFuelSaleRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+
+            // Group by productCategory → productType
+            Map<String, Map<String, List<NonFuelSale>>> grouped = sales.stream()
+                    .collect(Collectors.groupingBy(
+                            NonFuelSale::getProductCategory,
+                            Collectors.groupingBy(NonFuelSale::getProductType)
+                    ));
+
+            List<CategoryWiseNonFuelSaleResponse> responseList = new ArrayList<>();
+
+            for (Map.Entry<String, Map<String, List<NonFuelSale>>> categoryEntry : grouped.entrySet()) {
+                String category = categoryEntry.getKey();
+                Map<String, List<NonFuelSale>> typeMap = categoryEntry.getValue();
+
+                List<ProductTypeGroup> productTypeGroups = new ArrayList<>();
+
+                for (Map.Entry<String, List<NonFuelSale>> typeEntry : typeMap.entrySet()) {
+                    String productType = typeEntry.getKey();
+                    List<NonFuelSale> salesOfType = typeEntry.getValue();
+
+                    // Group by productName only
+                    Map<String, List<NonFuelSale>> groupedByProductName =
+                            salesOfType.stream()
+                                    .collect(Collectors.groupingBy(NonFuelSale::getProductName));
+
+                    List<NonFuelSaleProductDetailResponse> productList = new ArrayList<>();
+
+                    for (Map.Entry<String, List<NonFuelSale>> productEntry : groupedByProductName.entrySet()) {
+                        String productName = productEntry.getKey();
+                        List<NonFuelSale> groupedSales = productEntry.getValue();
+
+                        double totalQty = groupedSales.stream().mapToDouble(NonFuelSale::getUomQty).sum();
+                        double totalAmount = groupedSales.stream().mapToDouble(NonFuelSale::getTotal).sum();
+
+                        // Just pick the first paymentType found
+                        String paymentType = groupedSales.get(0).getPaymentType();
+
+                        productList.add(new NonFuelSaleProductDetailResponse(
+                                productName,
+                                totalQty,
+                                paymentType,
+                                totalAmount
+                        ));
+                    }
+
+                    productTypeGroups.add(new ProductTypeGroup(productType, productList));
+                }
+
+                responseList.add(new CategoryWiseNonFuelSaleResponse(category, productTypeGroups));
+            }
+
+            return Map.of(EfuelConstants.MESSAGE, "All Non fuel sale list", "Non_fuel_Sale", responseList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+        } catch (Exception e) {
+            log.error("Error on getting non-fuel sale list: {}", e.getMessage());
+            throw e;
+        }
     }
 
 

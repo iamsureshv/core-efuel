@@ -41,7 +41,7 @@ public class NonFuelSaleController {
      * This api for get all sold non-fuel product list in specific day by specific customer attendant
      */
     @GetMapping("/soldnonfuelproduct")
-    public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer userId, @RequestParam(required = false) Integer petrolPumpId, @RequestParam(required = false) String soldDate){
+    public ResponseEntity<?> getAllSoldNonFuelProducts(@RequestParam(required = false) Integer userId, @RequestParam(required = false) Integer petrolPumpId, @RequestParam(required = false) String soldDate){
         try {
             return ResponseEntity.ok(nonFuelSaleService.getCategoryWiseSales(userId, petrolPumpId, soldDate));
         }catch (RuntimeException e){
@@ -76,10 +76,27 @@ public class NonFuelSaleController {
      * This api for edit non-fuel sale quanntity
      */
     @PutMapping("editnonfuelsalequantity")
-    public ResponseEntity<?> editNonFuelSaleQuantity(@RequestParam Integer quantity, @RequestParam String soldDate, @RequestParam String productType, @RequestParam String productName, @RequestParam Integer petrolPumpId){
+    public ResponseEntity<?> editNonFuelSaleQuantity(@RequestBody List<NonFuelSaleInput> nonFuelSaleInputs){
         try {
-            Map<String, Object> response = nonFuelSaleService.editQuantity(quantity, soldDate, productType, productName, petrolPumpId);
+            Map<String, Object> response = nonFuelSaleService.editQuantity(nonFuelSaleInputs);
             return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+     * This api for get all sold non-fuel product list in specific day and petrolpump id
+     */
+    @GetMapping("/soldallnonfuelproduct")
+    public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer petrolPumpId, @RequestParam(required = false) String soldDate){
+        try {
+            return ResponseEntity.ok(nonFuelSaleService.getCategoryWiseNonFuelSaleForSale(petrolPumpId, soldDate));
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));

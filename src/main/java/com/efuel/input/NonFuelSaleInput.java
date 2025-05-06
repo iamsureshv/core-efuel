@@ -28,4 +28,8 @@ public class NonFuelSaleInput {
 	private Integer userId;
 
 	private Integer petrolPumpId;
+
+	private String soldDate;
+
+	private Double quantity;
 }

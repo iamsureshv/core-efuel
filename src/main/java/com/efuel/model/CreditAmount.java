@@ -49,6 +49,10 @@ public class CreditAmount {
     @OneToMany(cascade = CascadeType.ALL)
     private List<DipLog> dipLogs;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", insertable = false, updatable = false)
+    private Customer customer;
+
     @PrePersist
     protected void onCreate() {
         this.createdDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
