@@ -17,13 +17,15 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 //            "where n.userId = :userId and n.soldDate = :soldDate")
 //    List<NonFuelSaleResponse> getAllNonFuelSaleByCustomerAttendantId(@Param("userId") Integer userId, @Param("soldDate") String soldDate);
 
-    @Query("SELECT n FROM NonFuelSale n WHERE n.userId = :userId AND n.soldDate LIKE CONCAT(:soldDate, '%')")
-    List<NonFuelSale> getByUserIdAndSoldDate(@Param("userId") Integer userId, @Param("soldDate") String soldDate);
+    @Query("SELECT n FROM NonFuelSale n WHERE (:userId IS NULL OR n.userId = :userId) AND (:petrolPumpId IS NULL OR n.petrolPumpId = :petrolPumpId) AND n.soldDate LIKE CONCAT(:soldDate, '%')")
+    List<NonFuelSale> getByUserIdAndSoldDate(@Param("userId") Integer userId, @Param("petrolPumpId") Integer petrolPumpId, @Param("soldDate") String soldDate);
 
     @Query("select n.soldDate from NonFuelSale n where n.userId = :userId")
     Set<String> getAllSoldDate(@Param("userId") Integer userId);
 
-    @Query("SELECT n FROM NonFuelSale n WHERE n.soldDate = :soldDate")
+    @Query("SELECT n FROM NonFuelSale n WHERE n.soldDate LIKE CONCAT(:soldDate, '%')")
     List<NonFuelSale> getBySoldDate(@Param("soldDate") String soldDate);
 
+    @Query("SELECT n FROM NonFuelSale n WHERE n.productType = :productType AND n.productName = :productName AND n.petrolPumpId = :petrolPumpId AND n.soldDate LIKE CONCAT(:soldDate, '%')")
+    List<NonFuelSale> findBySoldDateAndProductTypeAndProductNameAndPetrolPumpId(@Param("soldDate") String soldDate, @Param("productType") String productType, @Param("productName") String productName, @Param("petrolPumpId") Integer petrolPumpId);
 }

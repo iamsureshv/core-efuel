@@ -12,7 +12,6 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditDetailsResponse extends CreditResponse {
     private String customerName;
     private Integer creditId;

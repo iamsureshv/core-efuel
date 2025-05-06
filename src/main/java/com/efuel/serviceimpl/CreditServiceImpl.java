@@ -50,7 +50,7 @@ public class CreditServiceImpl implements CreditService {
     private final AdvanceSalaryRepository advanceSalaryRepository;
     private final CreditAmountRepository creditAmountRepository;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
-
+    private final PaymentRepository paymentRepository;
     @Value("${shift.upload.path}")
     private String uploadPath;
 
@@ -2049,6 +2049,52 @@ public class CreditServiceImpl implements CreditService {
                 advanceSalary.getStatus(),
                 advanceSalary.getRemarks()
         );
+    }
+
+
+
+    @Override
+    public Map<String, Object> getCreditForSaleCalculation(String date, Integer petrolPumpId) {
+        try {
+
+            if (date == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(date, petrolPumpId);
+
+            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate d = LocalDate.parse(date, inputFormatter);
+            String formattedDate = d.format(outputFormatter);
+
+            List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate,petrolPumpId);
+            List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, formattedDate);
+            for (CreditGivenResponse response : creditGivenResponses){
+                List<FuelCreditResponse>  fuelCreditResponses = creditRepository.getFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
+                List<NonFuelCreditResponse> nonnFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
+                response.setFUEL(fuelCreditResponses);
+                response.setNon_Fuel(nonnFuelCreditResponses);
+            }
+            List<AdvanceSalaryResponse> advanceSalaryResponses = new ArrayList<>();
+
+            for (AdvanceSalary salary : advanceSalary){
+                advanceSalaryResponses.add(new AdvanceSalaryResponse(salary.getUser().getFullName(), salary.getRequestedAmount()));
+            }
+
+            CreditCalculationResponse response = new CreditCalculationResponse(
+                    creditPaymentResponses,
+                    creditGivenResponses,
+                    advanceSalaryResponses
+            );
+
+            return Map.of(EfuelConstants.MESSAGE, "All credit details", "data", response);
+
+
+        } catch (Exception e) {
+            log.error("error on getting credit for sales calculation: {}", e.getMessage());
+            throw e;
+        }
     }
 
 }

@@ -2,6 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,6 +28,8 @@ public class CreditAmount {
 
     @Column(name = "customer_id")
     private  Integer customerId;
+    @Column(name = "created_date", nullable = false)
+    private LocalDateTime createdDate;
 
     @Column(name = "completed_date")
     private LocalDateTime completedDate;
@@ -36,6 +39,7 @@ public class CreditAmount {
 
     @Column(name = "status")
     private String status;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate;
@@ -58,3 +62,4 @@ public class CreditAmount {
         this.updatedDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
 }
+
