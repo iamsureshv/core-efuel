@@ -393,12 +393,12 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
                             .orElseThrow(() -> new RuntimeException("Sale not found for fuelType: " + fuelType + " and saleDate: " + formattedTodayDate));
                 }
 
-                // SalesCalculation
                 SalesCalculation salesCalc = new SalesCalculation();
                 salesCalc.setTankNumber(saleInput.getTankNumber());
                 salesCalc.setTestingQuantity(saleInput.getTestingQuantity().intValue());
                 salesCalc.setYesterdaySales(saleInput.getYesterdaySales());
                 salesCalc.setTodaysSales(saleInput.getTodaysSales());
+                salesCalc.setPetrolPumpId(salesInput.getPetrolPumpId());
                 salesCalc.setCumulativeSales(saleInput.getCumulativeSales());
                 salesCalc.setSaleId(savedSale.getId());
                 salesCalculationRepository.save(salesCalc);

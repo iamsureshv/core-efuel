@@ -16,6 +16,7 @@ public class CreditInput {
     private String driverFullName;
     private String vehicleNumber;
     private String createdBy;
+    private Integer petrolPumpId;
     private Integer customerId;
     private String createdByEmailId;
     private Double totalAmount;

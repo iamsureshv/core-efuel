@@ -45,8 +45,6 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
 
-    Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
-
     Optional<CreditDetails> findByCreatedBy(String createdBy);
 
 
@@ -78,5 +76,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
 
-    List<CreditDetails> findByIdInAndCustomerId(List<Integer> creditIds, Integer customerId);
+    Optional<CreditDetails> findByIdAndCustomerIdAndVehicleDetails_PetrolPumpId(Integer creditId, Integer customerId, Integer petrolPumpId);
+
+    Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
 }

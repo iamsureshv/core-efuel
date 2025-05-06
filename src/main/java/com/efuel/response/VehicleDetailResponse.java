@@ -13,6 +13,7 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class VehicleDetailResponse {
     private String vehicleNumber;
+    private Integer petrolPumpId;
     private String recipientName; // optional
     private String driverName;
     private String fuelType;

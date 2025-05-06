@@ -28,6 +28,9 @@ public class AdvanceSalary {
 	@Column(name = "purpose")
 	private String purpose;
 
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
+
 	@Column(name = "requested_amount", nullable = true)
 	private Double requestedAmount;
 

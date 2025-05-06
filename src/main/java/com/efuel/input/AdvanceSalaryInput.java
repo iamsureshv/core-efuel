@@ -18,4 +18,5 @@ public class AdvanceSalaryInput {
     private String purpose;
     private Double requestedAmount;
     private Integer userId;
+    private Integer petrolPumpId;
 }

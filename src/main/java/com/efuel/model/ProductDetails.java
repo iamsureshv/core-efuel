@@ -29,6 +29,9 @@ public class ProductDetails {
     @Column(name = "uom_quantity")
     private Double uomQuantity;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @Column(name = "product_name")
     private String productName;
 
