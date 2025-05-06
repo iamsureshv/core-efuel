@@ -26,4 +26,6 @@ public class NonFuelSaleInput {
 	private Double total;
 
 	private Integer userId;
+
+	private Integer petrolPumpId;
 }

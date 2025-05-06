@@ -77,6 +77,9 @@ public class CreditDetails {
     @Basic(optional = true)
     private String givenRemarks;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @ManyToOne
     @JoinColumn(name = "customer_id",nullable = false)
     private Customer customer;
