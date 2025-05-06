@@ -28,8 +28,6 @@ public class CreditAmount {
 
     @Column(name = "customer_id")
     private  Integer customerId;
-    @Column(name = "created_date", nullable = false)
-    private LocalDateTime createdDate;
 
     @Column(name = "completed_date")
     private LocalDateTime completedDate;
