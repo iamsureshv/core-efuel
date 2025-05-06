@@ -122,7 +122,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             if (dates == null || dates.isEmpty()) {
                 return Map.of(EfuelConstants.MESSAGE, "No data found");
             }
-            
+
             return EfuelUtil.buildMonthDateList(dates);
 
         } catch (Exception e) {
