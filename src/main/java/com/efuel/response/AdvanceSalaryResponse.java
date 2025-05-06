@@ -16,6 +16,7 @@ public class AdvanceSalaryResponse {
     private Integer id;
     private String userName;
     private Integer userId;
+    private Integer petrolPumpId;
     private Double requestedAmount;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private Date requestedDate;

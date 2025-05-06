@@ -15,6 +15,7 @@ import java.util.Date;
 public class ApprovedResponse {
 	private String customerName;
 	private Integer customerId;
+	private Integer petrolPumpId;
 	private String approvedBy;
 	private String status;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")

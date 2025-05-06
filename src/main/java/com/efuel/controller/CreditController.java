@@ -92,9 +92,10 @@ public class CreditController {
                                               @RequestParam(required = false) Integer customerId,
                                               @RequestParam(required = false) String creditReqType,
                                               @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm") LocalDateTime createdDate,
-                                              @RequestParam(required = false) Integer creditId) {
+                                              @RequestParam(required = false) Integer creditId,
+                                              @RequestParam(required = false) Integer petrolPumpId) {
         try {
-            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsByUserOrCustomer(userId, customerId, creditReqType, createdDate,creditId);
+            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsByUserOrCustomer(userId, customerId, creditReqType, createdDate,creditId,petrolPumpId);
             return ResponseEntity.ok(creditDetails);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
@@ -192,6 +193,7 @@ public class CreditController {
             @RequestParam(required = false) Integer customerId,
             @RequestParam(required = false) String creditReqType,
             @RequestParam(required = false) Integer creditId,
+            @RequestParam(required = false) Integer petrolPumpId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String month) {
 
@@ -209,7 +211,7 @@ public class CreditController {
                 }
             }
 
-            List<Map<String, Object>> creditDetails = creditService.getCreditDetails(customerId, creditReqType, creditId, status, parsedMonth);
+            List<Map<String, Object>> creditDetails = creditService.getCreditDetails(customerId, creditReqType, creditId, petrolPumpId,status, parsedMonth);
             log.info("Credit details fetched successfully. Total records: {}", creditDetails.size());
 
             return ResponseEntity.ok(creditDetails);
@@ -261,8 +263,9 @@ public class CreditController {
 
 
     @GetMapping("/approved")
-    public ResponseEntity<List<ApprovedMonthResponse>> getApprovedRequests() {
-        List<ApprovedMonthResponse> approvedRequests = creditService.getApprovedRequests();
+    public ResponseEntity<List<ApprovedMonthResponse>> getApprovedRequests(@RequestParam(required = false) Integer petrolPumpId) {
+
+        List<ApprovedMonthResponse> approvedRequests = creditService.getApprovedRequests(petrolPumpId);
         return ResponseEntity.ok(approvedRequests);
     }
 

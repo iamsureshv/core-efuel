@@ -39,6 +39,9 @@ public class SalesCalculation {
     @Column(name = "sale_id")
     private Integer saleId;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;

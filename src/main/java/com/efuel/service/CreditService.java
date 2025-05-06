@@ -21,7 +21,7 @@ public interface CreditService {
 
     CreditApprovalResponse approveCredit(Integer customerId, List<CreditApproveInput> approvals, String remarks, boolean approve, Integer approverId) throws ParseException;
 
-    List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, LocalDateTime createdDate, Integer creditId);
+    List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, LocalDateTime createdDate, Integer creditId,Integer petrolPumpId);
 
 
     List<CustomerResponse> getAllCustomers();
@@ -30,7 +30,7 @@ public interface CreditService {
 
     Customer addCustomerAndVehicles(Integer userId ,CustomerVehicleInput request) throws Exception;
 
-    List<ApprovedMonthResponse> getApprovedRequests();
+    List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId);
 
     String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList, List<MultipartFile> driverPhoto, List<MultipartFile> receiptPhoto,String remarks) throws IOException, Exception;
 
@@ -49,7 +49,7 @@ public interface CreditService {
     void CreateAdvanceSalary(AdvanceSalaryInput advanceSalaryInput);
 
 
-    List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId, String status, YearMonth month);
+    List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId ,Integer petrolPumpId, String status, YearMonth month);
 
     List<Map<String, Object>> getCreditsAndAdvanceSalary();
 

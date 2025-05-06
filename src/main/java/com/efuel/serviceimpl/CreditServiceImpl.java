@@ -48,18 +48,21 @@ public class CreditServiceImpl implements CreditService {
     private final UploadImageHelper uploadImageHelper;
     private final DropDownRepository dropDownRepository;
     private final AdvanceSalaryRepository advanceSalaryRepository;
+    private final CreditAmountRepository creditAmountRepository;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final PaymentRepository paymentRepository;
     @Value("${shift.upload.path}")
     private String uploadPath;
 
-//    @Value("${shift.Image.path}")
-//    private String ImagePath;
 
     @Transactional
     @Override
     public String initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
+        double totalAmount = 0.0;
+        Integer customerId = null;
+        Integer petrolPumpId = null;
+        LocalDateTime now = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 
         try {
             for (FuelTypeCreditInput request : requests) {
@@ -91,6 +94,9 @@ public class CreditServiceImpl implements CreditService {
                     throw new RuntimeException(EfuelConstants.INVALID_FUEL_TYPE + request.getFuelType());
                 }
 
+                if (customerId == null) customerId = request.getCustomerId();
+                if (petrolPumpId == null) petrolPumpId = request.getPetrolPumpId();
+
                 Customer customer = customerRepository.findById(request.getCustomerId())
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
 
@@ -100,6 +106,16 @@ public class CreditServiceImpl implements CreditService {
                 if (createdByUser.getRole().getId() != 1 && createdByUser.getRole().getId() != 2 && createdByUser.getRole().getId() != 3) {
                     throw new RuntimeException(EfuelConstants.CREATOR_MUST_BE_MANAGER_CA_ADMIN);
                 }
+
+                VehicleDetails vehicleDetails = new VehicleDetails();
+                vehicleDetails.setAmount(request.getPrice());
+                vehicleDetails.setFuelType(FuelType.valueOf(request.getFuelType().toUpperCase()));
+                vehicleDetails.setFillType(request.getFillType().toUpperCase());
+                vehicleDetails.setRequestedLitres(request.getRequestedLiters());
+                vehicleDetails.setPetrolPumpId(request.getPetrolPumpId());
+                vehicleDetails.setVehicleNumber(request.getVehicleNumber());
+                vehicleDetails.setCustomer(customer);
+
                 CreditDetails creditDetails = new CreditDetails();
                 creditDetails.setDriverName(request.getDriverFullName());
                 creditDetails.setVehicleNumber(request.getVehicleNumber());
@@ -107,17 +123,12 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setCustomer(customer);
                 creditDetails.setUser(createdByUser);
                 creditDetails.setStatus(EfuelConstants.PENDING);
+                creditDetails.setPetrolPumpId(request.getPetrolPumpId());
                 creditDetails.setCreditRequestType(CreditRequestType.FUEL);
                 creditDetails.setCreatedDate(new Date());
+                creditDetails.setCreditAmount(request.getPrice());
 
                 creditRepository.save(creditDetails);
-                VehicleDetails vehicleDetails = new VehicleDetails();
-                vehicleDetails.setAmount(request.getPrice());
-                vehicleDetails.setFuelType(FuelType.valueOf(request.getFuelType().toUpperCase()));
-                vehicleDetails.setFillType(request.getFillType().toUpperCase());
-                vehicleDetails.setRequestedLitres(request.getRequestedLiters());
-                vehicleDetails.setVehicleNumber(request.getVehicleNumber());
-                vehicleDetails.setCustomer(customer);
 
                 if ("JAR".equalsIgnoreCase(request.getFillType())) {
                     creditDetails.setRecipientName(request.getRecipientName());
@@ -127,8 +138,18 @@ public class CreditServiceImpl implements CreditService {
 
                 vehicleRepository.save(vehicleDetails);
 
+                totalAmount += request.getPrice();
+
                 log.info("Successfully created fuel credit for customer ID: {}", customer.getId());
             }
+
+
+            CreditAmount creditAmount = new CreditAmount();
+            creditAmount.setTotalCreditGivenAmount(totalAmount);
+            creditAmount.setPetrolPumpId(petrolPumpId);
+            creditAmount.setCustomerId(customerId);
+            creditAmount.setStatus(EfuelConstants.PENDING);
+            creditAmountRepository.save(creditAmount);
 
             return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
         } catch (Exception e) {
@@ -142,19 +163,26 @@ public class CreditServiceImpl implements CreditService {
     @Transactional
     public String initiateCreditForNonFuel(List<NonFuelTypeInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
+        Integer customerId = null;
+        Integer petrolPumpId = null;
         try {
             for (NonFuelTypeInput request : requests) {
                 log.info("Processing request for vehicle number: {}", request.getVehicleNumber());
+
                 if (request.getCustomerId() == null || request.getCreatedByEmailId() == null) {
                     throw new IllegalArgumentException(EfuelConstants.CUSTOMER_ID_AND_EMAIL_ID_NOT_NULL);
                 }
+
                 if (!vehicleNumbers.add(request.getVehicleNumber())) {
                     throw new EfuelException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
                 }
+                if (customerId == null) customerId = request.getCustomerId();
+                if (petrolPumpId == null) petrolPumpId = request.getPetrolPumpId();
                 Customer customer = customerRepository.findById(request.getCustomerId())
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND_FOR_THIS_ID + request.getCustomerId()));
 
                 log.info("Customer found: {}, ID: {}", customer.getName(), customer.getId());
+
                 User createdByUser = userRepository.findFirstByEmailId(request.getCreatedByEmailId())
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND_WITH_EMAIL_ID + request.getCreatedByEmailId()));
 
@@ -163,36 +191,58 @@ public class CreditServiceImpl implements CreditService {
                 if (!isValidRole(createdByUser.getRole().getId())) {
                     throw new RuntimeException(EfuelConstants.CREATOR_MUST_BE_MANAGER_CA_ADMIN);
                 }
+                List<CreditDetails> creditDetailsList = new ArrayList<>();
+
                 for (ProductInput product : request.getProducts()) {
                     log.info("Processing product: {}", product.getProductName());
+
                     ProductDetails productDetails = new ProductDetails();
                     productDetails.setProductCategory(product.getProductCategory());
                     productDetails.setProductName(product.getProductName());
                     productDetails.setProductType(product.getProductType());
+                    productDetails.setPetrolPumpId(request.getPetrolPumpId());
                     productDetails.setPrice(product.getPrice());
                     productDetails.setUomQuantity(product.getUomQuantity());
-                    productDetails = productRepository.save(productDetails);
 
-                    log.info("Product saved: {}, ID: {}", productDetails.getProductName(), productDetails.getId());
+                    ProductDetails saved = productRepository.save(productDetails);
+
+                    log.info("Product saved: {}, ID: {}", saved.getProductName(), saved.getId());
 
                     CreditDetails creditDetails = new CreditDetails();
                     creditDetails.setDriverName(request.getDriverFullName());
                     creditDetails.setVehicleNumber(request.getVehicleNumber());
                     creditDetails.setCreatedBy(request.getCreatedBy());
                     creditDetails.setStatus(EfuelConstants.PENDING);
-                    creditDetails.setCreditAmount(request.getTotalAmount());
+                    creditDetails.setPetrolPumpId(request.getPetrolPumpId());
+                    creditDetails.setCreditAmount(product.getPrice());
                     creditDetails.setCreditRequestType(CreditRequestType.NON_FUEL);
                     creditDetails.setCustomer(customer);
                     creditDetails.setCreatedDate(new Date());
                     creditDetails.setUser(createdByUser);
-                    creditDetails.setProductDetails(productDetails);
+                    creditDetails.setProductDetails(saved);
 
-                    creditDetails = creditRepository.save(creditDetails);
+                    creditRepository.save(creditDetails);
+                    creditDetailsList.add(creditDetails);
 
-                    log.info("Credit saved: {}, ID: {}", creditDetails.getVehicleNumber(), creditDetails.getId());
+                    log.info("Credit saved for product: {}, Credit ID: {}", saved.getProductName(), creditDetails.getId());
                 }
+
+                double totalCreditAmount = creditDetailsList.stream()
+                        .mapToDouble(CreditDetails::getCreditAmount)
+                        .sum();
+
+                CreditAmount creditAmount = new CreditAmount();
+                creditAmount.setStatus(EfuelConstants.PENDING);
+                creditAmount.setCustomerId(customerId);
+                creditAmount.setPetrolPumpId(petrolPumpId);
+                creditAmount.setTotalCreditGivenAmount(totalCreditAmount);
+
+                creditAmountRepository.save(creditAmount);
+                log.info("CreditAmount saved with total amount: {}", totalCreditAmount);
             }
+
             return EfuelConstants.NON_FUEL_CREDIT_SUCCESSSFULL;
+
         } catch (EfuelException e) {
             log.error("EfuelException occurred: {}", e.getMessage(), e);
             throw e;
@@ -201,6 +251,8 @@ public class CreditServiceImpl implements CreditService {
             throw e;
         }
     }
+
+
 
     private boolean isValidRole(Integer roleId) {
         return roleId == 1 || roleId == 2 || roleId == 3;
@@ -278,6 +330,19 @@ public class CreditServiceImpl implements CreditService {
                 }
 
                 creditDetails.setApprovedBy(approver.getFullName());
+                Optional<CreditAmount> existingCreditAmount = creditAmountRepository
+                        .findTopByCustomerIdAndStatusOrderByCreatedDateDesc(customer.getId(), EfuelConstants.PENDING);
+
+                if (existingCreditAmount.isPresent()) {
+                    CreditAmount approvedAmount = existingCreditAmount.get();
+                    approvedAmount.setStatus(EfuelConstants.APPROVED);
+                    approvedAmount.setUpdatedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+                    creditAmountRepository.save(approvedAmount);
+                    log.info("Approved CreditAmount ID={} for customer ID={}", approvedAmount.getId(), customer.getId());
+                } else {
+                    log.warn("No pending CreditAmount found to approve for customer ID={}", customer.getId());
+                }
+
             } else {
                 creditDetails.setStatus("Rejected");
                 creditDetails.setRemarks(remarks);
@@ -300,7 +365,7 @@ public class CreditServiceImpl implements CreditService {
     @Override
     public List<Map<String, Object>> getCreditDetailsByUserOrCustomer(
             Integer userId, Integer customerId, String creditReqType,
-            LocalDateTime createdDateTime, Integer creditId) {
+            LocalDateTime createdDateTime, Integer creditId,Integer petrolPumpId) {
 
         if (customerId == null) {
             throw new IllegalArgumentException(EfuelConstants.MANDATORY_FIELD);
@@ -354,7 +419,6 @@ public class CreditServiceImpl implements CreditService {
             return Collections.emptyList();
         }
 
-        // Group records
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> cd.getCreatedBy() + "|" +
                         (cd.getCreditRequestType() != null ? cd.getCreditRequestType().name() : "UNKNOWN")));
@@ -381,6 +445,7 @@ public class CreditServiceImpl implements CreditService {
             responseMap.put(EfuelConstants.CUSTOMER_NAME, sample.getCustomer().getName());
             responseMap.put(EfuelConstants.CUSTOMER_ID, sample.getCustomer().getId());
             responseMap.put(EfuelConstants.CREATED_BY, sample.getCreatedBy());
+            responseMap.put(EfuelConstants.PETROL_PUMP_ID,sample.getPetrolPumpId());
             responseMap.put(EfuelConstants.CREATED_BY_EMAILID, sample.getUser().getEmailId());
 
 
@@ -399,6 +464,7 @@ public class CreditServiceImpl implements CreditService {
                             vehicleDetailMap.put(EfuelConstants.FUEL_TYPE, cd.getVehicleDetails().getFuelType());
                             vehicleDetailMap.put(EfuelConstants.FILL_TYPE, cd.getVehicleDetails().getFillType());
                             vehicleDetailMap.put(EfuelConstants.CREDIT_ID, cd.getId());
+                            vehicleDetailMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getVehicleDetails().getPetrolPumpId());
                             vehicleDetailMap.put(EfuelConstants.PRICE, cd.getVehicleDetails().getAmount());
                             vehicleDetailMap.put(EfuelConstants.REQUESTED_LITRES, cd.getVehicleDetails().getRequestedLitres());
 
@@ -428,6 +494,7 @@ public class CreditServiceImpl implements CreditService {
                             productMap.put(EfuelConstants.PRODUCT_NAME, cd.getProductDetails().getProductName());
                             productMap.put(EfuelConstants.PRODUCT_TYPE, cd.getProductDetails().getProductType());
                             productMap.put(EfuelConstants.PRICE, cd.getProductDetails().getPrice());
+                            productMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getProductDetails().getPetrolPumpId());
                             productMap.put(EfuelConstants.PRODUCT_ID,cd.getProductDetails().getId());
                             productMap.put(EfuelConstants.CREDIT_ID,cd.getId());
                             productMap.put(EfuelConstants.REQUESTED_QUANTITY, cd.getProductDetails().getUomQuantity());
@@ -501,6 +568,7 @@ public class CreditServiceImpl implements CreditService {
                 VehicleDetails vehicle = new VehicleDetails();
                 vehicle.setVehicleType(vehicleInput.getVehicleType());
                 vehicle.setVehicleNumber(vehicleInput.getVehicleNumber());
+                vehicle.setPetrolPumpId(vehicle.getPetrolPumpId());
                 vehicle.setFuelType(FuelType.valueOf(vehicleInput.getFuelType().toUpperCase()));
                 vehicle.setTankCapacity(vehicleInput.getTankCapacity());
                 vehicle.setCustomer(customer);
@@ -522,9 +590,16 @@ public class CreditServiceImpl implements CreditService {
         return savedCustomer;
     }
 
-    public List<ApprovedMonthResponse> getApprovedRequests() {
+    public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {
         List<CreditDetails> approvedCredits = creditRepository.findByStatus(EfuelConstants.APPROVED);
         log.info("Fetched approved credits: " + approvedCredits.size());
+
+        if (petrolPumpId != null) {
+            approvedCredits = approvedCredits.stream()
+                    .filter(cd -> cd.getPetrolPumpId() != null && petrolPumpId.equals(cd.getPetrolPumpId()))
+                    .collect(Collectors.toList());
+            log.info("Records after 'petrolPumpId' filter: {}", approvedCredits.size());
+        }
 
         Map<String, Set<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
                 .map(this::mapToApprovedResponse)
@@ -540,10 +615,13 @@ public class CreditServiceImpl implements CreditService {
 
 
     private ApprovedResponse mapToApprovedResponse(CreditDetails creditDetails) {
+
+
         Customer customer = creditDetails.getCustomer();
 
         String customerName = (customer != null) ? customer.getName() : null;
         Integer customerId=(customer!=null)?customer.getId():null;
+        Integer petrolPumpId =creditDetails.getPetrolPumpId();
         String approvedBy = creditDetails.getApprovedBy();
         String status=creditDetails.getStatus();
         Date createdDate = (creditDetails.getCreatedDate() != null) ? creditDetails.getCreatedDate() : new Date();
@@ -554,6 +632,7 @@ public class CreditServiceImpl implements CreditService {
         return new ApprovedResponse(
                 customerName,
                 customerId,
+                petrolPumpId,
                 approvedBy,
                 status,
                 createdDate,
@@ -742,14 +821,27 @@ public class CreditServiceImpl implements CreditService {
             } else if (isCompleted) {
                 creditDetails.setStatus(EfuelConstants.COMPLETED);
                 completedCreditIds.add(creditCompleteInput.getCreditId());
-            } else {
+                if (creditCompleteInput.getTotalAmount() != null && creditDetails.getPetrolPumpId() != null) {
+                    CreditAmount existingCreditAmount = creditAmountRepository
+                            .findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, creditDetails.getPetrolPumpId())
+                            .orElse(null);
+
+                    if (existingCreditAmount != null) {
+                        existingCreditAmount.setTotalCreditGivenAmount(creditCompleteInput.getTotalAmount());
+                        existingCreditAmount.setStatus(EfuelConstants.COMPLETED);
+                        existingCreditAmount.setUpdatedDate(LocalDateTime.now());
+
+                        creditAmountRepository.save(existingCreditAmount);
+                    }
+                }
+            }
+
+            else {
                 unchangedCreditIds.add(creditCompleteInput.getCreditId());
             }
 
             creditRepository.save(creditDetails);
         }
-
-        // Build summary message
         StringBuilder statusMessage = new StringBuilder();
 
         if (!pendingCreditIds.isEmpty()) {
@@ -761,6 +853,7 @@ public class CreditServiceImpl implements CreditService {
         if (!unchangedCreditIds.isEmpty()) {
             statusMessage.append("No changes detected for creditIds: ");
         }
+
 
         return statusMessage.toString();
     }
@@ -857,7 +950,6 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
-
     @Override
     public List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId, List<Integer> creditIds) throws Exception {
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(customerId, CreditRequestType.FUEL);
@@ -869,7 +961,6 @@ public class CreditServiceImpl implements CreditService {
         Map<String, CreditCompletedDetailResponse> responseMap = new HashMap<>();
 
         for (CreditDetails creditDetails : creditDetailsList) {
-            // Filter by "Completed" status and creditIds
             if (!"Completed".equals(creditDetails.getStatus()) || (creditIds != null && !creditIds.contains(creditDetails.getId()))) {
                 continue;
             }
@@ -882,6 +973,7 @@ public class CreditServiceImpl implements CreditService {
                 response.setCreatedBy(creditDetails.getCreatedBy());
                 response.setCreatedDate(creditDetails.getCreatedDate());
                 response.setCompletedDate(creditDetails.getCompletedDate());
+                response.setPetrolPumpId(creditDetails.getPetrolPumpId());
                 response.setApprovedDate(creditDetails.getApprovedDate());
 
                 List<VehicleDetailResponse> vehicleDetailsList = new ArrayList<>();
@@ -941,6 +1033,7 @@ public class CreditServiceImpl implements CreditService {
                 response.setAmount(creditDetails.getProductDetails().getPrice());
                 response.setCustomerName(creditDetails.getCustomer().getName());
                 response.setCreatedBy(creditDetails.getCreatedBy());
+                response.setPetrolPumpId(creditDetails.getPetrolPumpId());
                 response.setCreatedDate(creditDetails.getCreatedDate());
                 response.setApprovedDate(creditDetails.getApprovedDate());
                 response.setCompletedDate(creditDetails.getCompletedDate());
@@ -1023,6 +1116,7 @@ public class CreditServiceImpl implements CreditService {
         }
         vehicleDetail.setFillType(vehicleDetails.getFillType());
         vehicleDetail.setPrice(vehicleDetails.getAmount());
+        vehicleDetail.setPetrolPumpId(vehicleDetails.getPetrolPumpId());
         vehicleDetail.setRequestedLitres(vehicleDetails.getRequestedLitres());
         vehicleDetail.setApprovedLitres(vehicleDetails.getApprovedLitres());
         vehicleDetail.setGivenLitres(vehicleDetails.getGivenLitres());
@@ -1285,6 +1379,7 @@ public class CreditServiceImpl implements CreditService {
 
                         vehicleDetailMap.put(EfuelConstants.CREDIT_ID, cd.getId());
                         vehicleDetailMap.put(EfuelConstants.VEHICLE_ID, cd.getVehicleDetails().getId());
+                        vehicleDetailMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getVehicleDetails().getPetrolPumpId());
                         vehicleDetailMap.put(EfuelConstants.FUEL_TYPE, cd.getVehicleDetails().getFuelType());
                         vehicleDetailMap.put(EfuelConstants.FILL_TYPE, fillType);
                         vehicleDetailMap.put(EfuelConstants.PRICE,cd.getVehicleDetails().getAmount());
@@ -1326,26 +1421,37 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
-
     @Transactional
     public void updateCreditsByCustomer(Integer customerId, List<FuelTypeCreditInput> creditUpdateInputs) {
         if (customerId == null || creditUpdateInputs == null || creditUpdateInputs.isEmpty()) {
             throw new IllegalArgumentException("Customer ID and update details must be provided.");
         }
 
+        // Map to store total amount per petrol pump
+        Map<Integer, Double> totalAmountMap = new HashMap<>();
+
         for (FuelTypeCreditInput creditUpdateInput : creditUpdateInputs) {
             Integer creditId = creditUpdateInput.getCreditId();
             if (creditId == null) {
                 throw new IllegalArgumentException("Credit ID must be provided for each update.");
             }
-            CreditDetails creditDetails = creditRepository.findByIdAndCustomerId(creditId, customerId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Credit not found for the provided credit ID and customer ID."));
+
+            CreditDetails creditDetails = creditRepository.findByIdAndCustomerIdAndVehicleDetails_PetrolPumpId(
+                            creditId, customerId, creditUpdateInput.getPetrolPumpId()
+                    )
+                    .orElseThrow(() -> new ResourceNotFoundException("Credit not found for the provided credit ID, customer ID, and petrol pump ID."));
+
             if (!EfuelConstants.PENDING.equalsIgnoreCase(creditDetails.getStatus())) {
                 throw new RuntimeException("Only credits with Pending status can be updated.");
             }
+
+            if (creditUpdateInput.getRecipientName() != null) {
+                creditDetails.setRecipientName(creditUpdateInput.getRecipientName());
+            }
             if (creditUpdateInput.getDriverFullName() != null) {
                 creditDetails.setDriverName(creditUpdateInput.getDriverFullName());
-            }if(creditUpdateInput.getVehicleNumber()!=null){
+            }
+            if (creditUpdateInput.getVehicleNumber() != null) {
                 creditDetails.setVehicleNumber(creditUpdateInput.getVehicleNumber());
             }
             if (creditUpdateInput.getCreatedBy() != null) {
@@ -1354,27 +1460,56 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setCreatedBy(user.getFullName());
             }
 
-
             VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
             if (vehicleDetails == null) {
                 throw new RuntimeException("Vehicle details not found for credit ID: " + creditId);
             }
+
             if (creditUpdateInput.getFuelType() != null) {
                 vehicleDetails.setFuelType(FuelType.valueOf(creditUpdateInput.getFuelType()));
+            }
+            if (creditUpdateInput.getPetrolPumpId() != null) {
+                vehicleDetails.setPetrolPumpId(creditUpdateInput.getPetrolPumpId());
+                creditDetails.setPetrolPumpId(creditUpdateInput.getPetrolPumpId());
             }
             if (creditUpdateInput.getFillType() != null) {
                 vehicleDetails.setFillType(creditUpdateInput.getFillType());
             }
-            if (creditUpdateInput.getRequestedLiters() != null) {
-                vehicleDetails.setRequestedLitres(creditUpdateInput.getRequestedLiters());
+
+            Double requestedLiters = creditUpdateInput.getRequestedLiters();
+            if (requestedLiters != null) {
+                vehicleDetails.setRequestedLitres(requestedLiters);
             }
-            if(creditUpdateInput.getPrice()!=null){
-                vehicleDetails.setAmount(creditDetails.getVehicleDetails().getAmount());
+
+            Double price = creditUpdateInput.getPrice();
+            if (price != null) {
+                vehicleDetails.setAmount(price);
+
+                // accumulate total per petrolPumpId
+                Integer pumpId = creditUpdateInput.getPetrolPumpId();
+                totalAmountMap.put(pumpId, totalAmountMap.getOrDefault(pumpId, 0.0) + price);
             }
+
             creditRepository.save(creditDetails);
             vehicleRepository.save(vehicleDetails);
         }
+
+        // Update CreditAmount entries after processing all updates
+        for (Map.Entry<Integer, Double> entry : totalAmountMap.entrySet()) {
+            Integer pumpId = entry.getKey();
+            Double amount = entry.getValue();
+
+            CreditAmount existingCreditAmount = creditAmountRepository
+                    .findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, pumpId)
+                    .orElseThrow(() -> new ResourceNotFoundException("CreditAmount not found for customerId: " + customerId + " and petrolPumpId: " + pumpId));
+
+            existingCreditAmount.setTotalCreditGivenAmount(amount);
+            existingCreditAmount.setStatus(EfuelConstants.PENDING);
+            creditAmountRepository.save(existingCreditAmount);
+        }
     }
+
+
 
     @Override
     @Transactional
@@ -1383,15 +1518,24 @@ public class CreditServiceImpl implements CreditService {
             throw new IllegalArgumentException("Customer ID and update details must be provided.");
         }
 
+        Map<Integer, Double> totalAmountPerPump = new HashMap<>();
+
         for (NonFuelTypeInput nonFuelTypeInput : creditUpdateInputs) {
+            Integer petrolPumpId = nonFuelTypeInput.getPetrolPumpId();
+            if (petrolPumpId == null) {
+                throw new IllegalArgumentException("Petrol Pump ID must be provided in NonFuelTypeInput.");
+            }
+
             if (nonFuelTypeInput.getProducts() != null && !nonFuelTypeInput.getProducts().isEmpty()) {
                 for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
                     Integer creditId = productInput.getCreditId();
                     if (creditId == null) {
                         throw new IllegalArgumentException("Credit ID must be provided for each product.");
                     }
+
                     CreditDetails creditDetails = creditRepository.findByIdAndCustomerId(creditId, customerId)
                             .orElseThrow(() -> new ResourceNotFoundException("Credit not found for the provided credit ID and customer ID."));
+
                     if (!EfuelConstants.PENDING.equalsIgnoreCase(creditDetails.getStatus())) {
                         throw new RuntimeException("Only credits with Pending status can be updated.");
                     }
@@ -1406,30 +1550,46 @@ public class CreditServiceImpl implements CreditService {
                     productDetails.setProductType(productInput.getProductType());
                     productDetails.setPrice(productInput.getPrice());
                     productDetails.setUomQuantity(productInput.getUomQuantity());
+
                     creditDetails.setProductDetails(productDetails);
+
+                    if (nonFuelTypeInput.getDriverFullName() != null) {
+                        creditDetails.setDriverName(nonFuelTypeInput.getDriverFullName());
+                    }
+                    if (nonFuelTypeInput.getVehicleNumber() != null) {
+                        creditDetails.setVehicleNumber(nonFuelTypeInput.getVehicleNumber());
+                    }
+                    if (petrolPumpId != null) {
+                        creditDetails.setPetrolPumpId(petrolPumpId);
+                        productDetails.setPetrolPumpId(petrolPumpId);
+                    }
+
                     creditRepository.save(creditDetails);
-                }
-            }
-            if (nonFuelTypeInput.getDriverFullName() != null) {
-                for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
-                    Integer creditId = productInput.getCreditId();
-                    CreditDetails creditDetailsForDriver = creditRepository.findByIdAndCustomerId(creditId, customerId)
-                            .orElseThrow(() -> new ResourceNotFoundException("Credit not found for provided credit ID."));
-                    creditDetailsForDriver.setDriverName(nonFuelTypeInput.getDriverFullName());
-                    creditRepository.save(creditDetailsForDriver);
-                }
-            }
-            if (nonFuelTypeInput.getVehicleNumber() != null) {
-                for (ProductInput productInput : nonFuelTypeInput.getProducts()) {
-                    Integer creditId = productInput.getCreditId();
-                    CreditDetails creditDetailsForVehicle = creditRepository.findByIdAndCustomerId(creditId, customerId)
-                            .orElseThrow(() -> new ResourceNotFoundException("Credit not found for provided credit ID."));
-                    creditDetailsForVehicle.setVehicleNumber(nonFuelTypeInput.getVehicleNumber());
-                    creditRepository.save(creditDetailsForVehicle);
+
+                    Double price = productInput.getPrice();
+                    if (price != null) {
+                        totalAmountPerPump.put(
+                                petrolPumpId,
+                                totalAmountPerPump.getOrDefault(petrolPumpId, 0.0) + price
+                        );
+                    }
                 }
             }
         }
+        for (Map.Entry<Integer, Double> entry : totalAmountPerPump.entrySet()) {
+            Integer petrolPumpId = entry.getKey();
+            Double totalAmount = entry.getValue();
+
+            CreditAmount existingCreditAmount = creditAmountRepository
+                    .findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, petrolPumpId)
+                    .orElseThrow(() -> new ResourceNotFoundException("CreditAmount not found for pump ID: " + petrolPumpId));
+
+            existingCreditAmount.setTotalCreditGivenAmount(totalAmount);
+            existingCreditAmount.setStatus(EfuelConstants.PENDING);
+            creditAmountRepository.save(existingCreditAmount);
+        }
     }
+
 
     @Override
     @Transactional
@@ -1459,6 +1619,7 @@ public class CreditServiceImpl implements CreditService {
             AdvanceSalary advanceSalary = new AdvanceSalary();
             advanceSalary.setDate(advanceSalaryInput.getRequestedDate());
             advanceSalary.setStatus(EfuelConstants.PENDING);
+            advanceSalary.setPetrolPumpId(advanceSalaryInput.getPetrolPumpId());
             advanceSalary.setPurpose(advanceSalaryInput.getPurpose());
             advanceSalary.setRequestedAmount(advanceSalaryInput.getRequestedAmount());
             advanceSalary.setUser(user);
@@ -1476,7 +1637,7 @@ public class CreditServiceImpl implements CreditService {
 
 
     @Override
-    public List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId, String statusGroup, YearMonth month) {
+    public List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId,Integer petrolPumpId, String statusGroup, YearMonth month) {
         List<CreditDetails> creditDetailsList = (customerId != null)
                 ? creditRepository.findByCustomerIdOrderByCreatedDateDesc(customerId)
                 : creditRepository.findAllOrderByCreatedDateDesc();
@@ -1524,6 +1685,14 @@ public class CreditServiceImpl implements CreditService {
             log.info("Records after 'month' filter: {}", creditDetailsList.size());
         }
 
+        if (petrolPumpId != null) {
+            creditDetailsList = creditDetailsList.stream()
+                    .filter(cd -> cd.getPetrolPumpId() != null && petrolPumpId.equals(cd.getPetrolPumpId()))
+                    .collect(Collectors.toList());
+            log.info("Records after 'petrolPumpId' filter: {}", creditDetailsList.size());
+        }
+
+
         if (creditDetailsList.isEmpty()) {
             throw new ResourceNotFoundException("No data found for the given criteria.");
         }
@@ -1536,6 +1705,7 @@ public class CreditServiceImpl implements CreditService {
                     Map<String, Object> keyMap = new LinkedHashMap<>();
                     keyMap.put(EfuelConstants.CUSTOMER_ID, cd.getCustomer() != null ? cd.getCustomer().getId() : "Unknown ID");
                     keyMap.put(EfuelConstants.CUSTOMER_NAME, cd.getCustomer() != null ? cd.getCustomer().getName() : "Unknown Name");
+
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
@@ -1604,12 +1774,13 @@ public class CreditServiceImpl implements CreditService {
         List<Map<String, Object>> responseList = new ArrayList<>();
         List<CreditDetails> pendingCredits = creditRepository.findAllOrderByCreatedDateDesc()
                 .stream()
-                .filter(credit -> EfuelConstants.PENDING.equalsIgnoreCase(credit.getStatus().trim())) // âœ… Exclude approved
+                .filter(credit -> EfuelConstants.PENDING.equalsIgnoreCase(credit.getStatus().trim()))
                 .collect(Collectors.toList());
         List<Map<String, Object>> creditDetails = pendingCredits.stream()
                 .collect(Collectors.groupingBy(
                         credit -> Map.of(
                                 EfuelConstants.CUSTOMER_NAME, credit.getCustomer().getName(),
+                                EfuelConstants.PETROL_PUMP_ID,credit.getPetrolPumpId(),
                                 EfuelConstants.CUSTOMER_ID, credit.getCustomer().getId(),
                                 EfuelConstants.CREATED_BY, credit.getCreatedBy(),
                                 EfuelConstants.CREATED_DATE, formatDate(credit.getCreatedDate()),
@@ -1633,6 +1804,7 @@ public class CreditServiceImpl implements CreditService {
                     Map<String, Object> salaryMap = new LinkedHashMap<>();
                     salaryMap.put(EfuelConstants.REQUESTED_BY_USER_ID, salary.getUser().getId());
                     salaryMap.put(EfuelConstants.REQUESTED_PURPOSE, salary.getPurpose());
+                    salaryMap.put(EfuelConstants.PETROL_PUMP_ID,salary.getPetrolPumpId());
                     salaryMap.put(EfuelConstants.REQUESTED_ID, salary.getId());
                     salaryMap.put(EfuelConstants.REQUESTED_BY_USER, salary.getUser().getFullName());
                     salaryMap.put(EfuelConstants.REQUESTED_AMOUNT, salary.getRequestedAmount());
@@ -1678,7 +1850,7 @@ public class CreditServiceImpl implements CreditService {
         salaryDetails.put(EfuelConstants.REQUESTED_BY, advanceSalary.getUser().getFullName());
         salaryDetails.put(EfuelConstants.REQUESTED_AMOUNT, advanceSalary.getRequestedAmount());
         salaryDetails.put(EfuelConstants.PURPOSE, advanceSalary.getPurpose());
-
+        salaryDetails.put(EfuelConstants.PETROL_PUMP_ID,advanceSalary.getPetrolPumpId());
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         LocalDateTime requestedDate = advanceSalary.getDate() != null
                 ? advanceSalary.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
@@ -1741,6 +1913,9 @@ public class CreditServiceImpl implements CreditService {
         }
         if (input.getRequestedDate() != null) {
             advanceSalary.setDate(input.getRequestedDate());
+        }
+        if (input.getPetrolPumpId() != null) {
+            advanceSalary.setPetrolPumpId(input.getPetrolPumpId());
         }
         if (input.getPurpose() != null && !input.getPurpose().trim().isEmpty()) {
             advanceSalary.setPurpose(input.getPurpose());
@@ -1867,6 +2042,7 @@ public class CreditServiceImpl implements CreditService {
                 advanceSalary.getId(),
                 advanceSalary.getUser().getFullName(),
                 advanceSalary.getUser().getId(),
+                advanceSalary.getPetrolPumpId(),
                 advanceSalary.getRequestedAmount(),
                 advanceSalary.getDate(),
                 advanceSalary.getPurpose(),

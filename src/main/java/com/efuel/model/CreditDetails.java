@@ -29,6 +29,9 @@ public class CreditDetails {
     @Column(name = "driver_name")
     private String driverName;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @Column(name = "recipient_name")
     private String recipientName;
 

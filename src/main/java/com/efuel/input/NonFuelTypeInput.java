@@ -12,6 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 public class NonFuelTypeInput extends CreditInput {
+
     private List<ProductInput> products;
 
 }

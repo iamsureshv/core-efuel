@@ -19,6 +19,7 @@ import java.util.List;
 public class CreditCompletedDetailResponse {
     private String customerName;
     private String createdBy;
+    private Integer petrolPumpId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private Date createdDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
