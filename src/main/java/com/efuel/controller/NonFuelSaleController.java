@@ -41,9 +41,9 @@ public class NonFuelSaleController {
      * This api for get all sold non-fuel product list in specific day by specific customer attendant
      */
     @GetMapping("/soldnonfuelproduct")
-    public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer userId, @RequestParam(required = false) String soldDate){
+    public ResponseEntity<?> getAllSoldNonFuelProduct(@RequestParam(required = false) Integer userId, @RequestParam(required = false) Integer petrolPumpId, @RequestParam(required = false) String soldDate){
         try {
-            return ResponseEntity.ok(nonFuelSaleService.getCategoryWiseSales(userId,soldDate));
+            return ResponseEntity.ok(nonFuelSaleService.getCategoryWiseSales(userId, petrolPumpId, soldDate));
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
@@ -69,5 +69,25 @@ public class NonFuelSaleController {
             }
         }
     }
+
+
+
+    /*
+     * This api for edit non-fuel sale quanntity
+     */
+    @PutMapping("editnonfuelsalequantity")
+    public ResponseEntity<?> editNonFuelSaleQuantity(@RequestParam Integer quantity, @RequestParam String soldDate, @RequestParam String productType, @RequestParam String productName, @RequestParam Integer petrolPumpId){
+        try {
+            Map<String, Object> response = nonFuelSaleService.editQuantity(quantity, soldDate, productType, productName, petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

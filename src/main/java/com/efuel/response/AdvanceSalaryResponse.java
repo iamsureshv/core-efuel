@@ -22,4 +22,10 @@ public class AdvanceSalaryResponse {
     private String purpose;
     private String status;
     private String remarks;
+
+
+    public AdvanceSalaryResponse(String userName, Double requestedAmount) {
+        this.userName = userName;
+        this.requestedAmount = requestedAmount;
+    }
 }

@@ -13,7 +13,11 @@ public interface NonFuelSaleService {
 
     String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInput);
 
-    List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, String soldDate);
+    List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, Integer petrolPumpId, String soldDate);
 
    Map<String, Object> getMonthYearWithDates(Integer userId);
+
+   Map<String, Object> editQuantity(Integer quantity, String soldDate, String productType, String productName, Integer petrolPumpId);
 }
+
+

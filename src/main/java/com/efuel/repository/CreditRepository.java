@@ -3,6 +3,9 @@ package com.efuel.repository;
 import com.efuel.model.CreditDetails;
 import com.efuel.model.CreditRequestType;
 import com.efuel.model.User;
+import com.efuel.response.CreditGivenResponse;
+import com.efuel.response.FuelCreditResponse;
+import com.efuel.response.NonFuelCreditResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -79,4 +82,49 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
 
     List<CreditDetails> findByIdInAndCustomerId(List<Integer> creditIds, Integer customerId);
+
+    @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(ca.totalCreditGivenAmount)) " +
+            "FROM CreditAmount ca " +
+            "JOIN ca.customer c " +
+            "WHERE ca.petrolPumpId = :petrolPumpId " +
+            "AND FUNCTION('TO_CHAR', ca.completedDate, 'YYYY-MM-DD') = :completedDate " +
+            "AND ca.status = 'Completed' " +
+            "GROUP BY c.id, c.name")
+    List<CreditGivenResponse> findCreditGivenByPumpAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                                           @Param("completedDate") String completedDate);
+
+
+    @Query("SELECT new com.efuel.response.FuelCreditResponse(" +
+            "CAST(v.fuelType AS string), " +
+            "v.approvedLitres , " +
+            "cd.creditAmount) " +
+            "FROM CreditDetails cd " +
+            "JOIN cd.vehicleDetails v " +
+            "JOIN cd.customer c " +
+            "WHERE c.id = :customerId " +
+            "AND cd.petrolPumpId = :petrolPumpId " +
+            "AND cd.status = 'Approved' " +
+            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate ")
+    List<FuelCreditResponse> getFuelCreditDetails(@Param("customerId") Integer customerId,
+                                                  @Param("petrolPumpId") Integer petrolPumpId,
+                                                  @Param("completedDate") String completedDate);
+
+
+    @Query("SELECT new com.efuel.response.NonFuelCreditResponse(" +
+            "pd.productName, " +
+            "pd.approvedQuantity, " +
+            "cd.creditAmount) " +
+            "FROM CreditDetails cd " +
+            "JOIN cd.productDetails pd " +
+            "JOIN cd.customer c " +
+            "WHERE c.id = :customerId " +
+            "AND cd.petrolPumpId = :petrolPumpId " +
+            "AND cd.status = 'Approved' " +
+            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate " +
+            "AND pd.productCategory = 'NON_FUEL'")
+    List<NonFuelCreditResponse> getNonFuelCreditDetails(@Param("customerId") Integer customerId,
+                                                        @Param("petrolPumpId") Integer petrolPumpId,
+                                                        @Param("completedDate") String completedDate);
+
+
 }

@@ -1,0 +1,13 @@
+package com.efuel.service;
+
+import com.efuel.input.PaymentInput;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+@Service
+public interface PaymentService {
+
+    Map<String, Object> confirmPayment(PaymentInput paymentInput);
+
+}
