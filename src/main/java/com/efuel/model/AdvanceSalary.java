@@ -44,7 +44,6 @@ public class AdvanceSalary {
 	@Column(name = "remarks")
 	private String remarks;
 
-
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
 

@@ -79,7 +79,9 @@ public class EfuelConstants {
 	public static final String DIP ="Dip" ;
 	public static final String CUMULATIVE_SALES ="Cumulative sales" ;
 	public static final String APPROVED_PENDING ="Approved/Pending" ;
-    public static String DG_FUEL ="Dg fuel" ;
+	public static final String BASE64_INVOICE_PDF = "InvoicePdf";
+	public static final String INVOICE_PDF_FILE_NAME ="invoicePdfFileName" ;
+	public static String DG_FUEL ="Dg fuel" ;
     public static String OTHERS ="Others" ;
     public static String SALES = "Sales";
 	public static String TESTING ="Testing" ;

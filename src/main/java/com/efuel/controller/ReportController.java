@@ -1,28 +1,33 @@
 package com.efuel.controller;
 
+import com.efuel.input.CSOReportInput;
+import com.efuel.model.CSOReport;
+import com.efuel.response.CSOReportResponse;
+import com.efuel.response.ReportMonthSerialResponse;
 import com.efuel.response.StockReportResponse;
 import com.efuel.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/efuel")
 public class ReportController {
     private  final ReportService reportService;
+
     @GetMapping("/reportmonths")
-    public ResponseEntity<List<String>> getMonthList() {
-        List<String> months = reportService.getMonthList();
+    public ResponseEntity<List<Map<String, Object>>> getMonthList() {
+        List<Map<String, Object>> months = reportService.getMonthList();
         return ResponseEntity.ok(months);
     }
+
+
 
     @GetMapping("/getstockreport")
     public ResponseEntity<List<StockReportResponse>> getStockReport(
@@ -33,7 +38,38 @@ public class ReportController {
         return ResponseEntity.ok(report);
     }
 
+    @PostMapping("/createcsoreport")
+    public ResponseEntity<?> createReport(@RequestBody CSOReportInput requestInput) {
+        String resultMessage = reportService.createReport(requestInput);
 
+        if ("CSO report created successfully".equals(resultMessage)) {
+            return ResponseEntity.ok(Map.of("message", resultMessage));
+        } else {
+            return ResponseEntity.badRequest().body(Map.of("message", resultMessage));
+        }
+    }
 
+    @GetMapping("/getcsoreport")
+    public ResponseEntity<?> getCsoReportByPumpAndSerialNo(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String serialNo) {
+
+        CSOReportResponse response = reportService.getCsoReportByPumpAndSerialNo(petrolPumpId, serialNo);
+        if (response == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "No CSO report found for given petrol pump ID and serial number"));
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping ("/updatecsoreport")
+    public ResponseEntity<?> updateCsoReport( @RequestParam String  serialNo,@RequestBody CSOReportInput requestInput) {
+        String resultMessage = reportService.updateCsoReport(serialNo,requestInput);
+
+        if ("CSO report updated successfully".equals(resultMessage)) {
+            return ResponseEntity.ok(Map.of("message", resultMessage));
+        } else {
+            return ResponseEntity.badRequest().body(Map.of("message", resultMessage));
+        }
+    }
 
 }

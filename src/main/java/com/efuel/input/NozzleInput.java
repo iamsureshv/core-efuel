@@ -9,6 +9,10 @@ import lombok.*;
 @ToString
 public class NozzleInput {
 
+    private String nozzleNo;
+
+    private Double closingReading;
+
     private Integer nozzleId;
 
     private Integer nozzleNumber;

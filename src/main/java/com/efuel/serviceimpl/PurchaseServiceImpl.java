@@ -1,6 +1,8 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.RetrieveImageHelper;
+import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.FuelPurchaseInput;
 import com.efuel.input.FuelTypeInput;
 import com.efuel.input.NonFuelPurchaseInput;
@@ -11,6 +13,7 @@ import com.efuel.model.PurchaseFuelType;
 import com.efuel.model.PurchaseProduct;
 import com.efuel.repository.*;
 import com.efuel.response.MonthlyPurchaseResponse;
+import com.efuel.response.MultipleImageResponse;
 import com.efuel.response.PurchaseListResponse;
 import com.efuel.service.PurchaseService;
 import com.efuel.util.EfuelUtil;
@@ -27,6 +30,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -43,6 +48,8 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final PetrolPumpRepository petrolPumpRepository;
     private final PurchaseProductRepository purchaseProductRepository;
     private final DropDownRepository dropDownRepository;
+    private final UploadImageHelper uploadImageHelper;
+    private final RetrieveImageHelper retrieveImageHelper;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -53,14 +60,13 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (purchaseRepository.existsByInvoiceNo(fuelData.getInvoiceNo())) {
                 throw new RuntimeException("Invoice number already exists. Please use a unique invoice number.");
             }
-            if (invoicePdf != null && !invoicePdf.isEmpty()) {
-                File directory = new File(uploadPath);
-                if (!directory.exists()) {
-                    directory.mkdirs();
-                }
 
-                String storedFileName = EfuelUtil.saveFiles(directory, invoicePdf);
-                fuelData.setInvoicePdf(storedFileName);
+            if (invoicePdf != null && !invoicePdf.isEmpty()) {
+                MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(invoicePdf));
+                if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
+                    String filePath = response.getFileNames().get(0);
+                    fuelData.setInvoicePdf(filePath);
+                }
             }
             Optional<PetrolPump> optionalPump = petrolPumpRepository.findById(fuelData.getPetrolPumpId());
             if (optionalPump.isEmpty()) {
@@ -117,15 +123,12 @@ public class PurchaseServiceImpl implements PurchaseService {
             }
 
             if (invoicePdf != null && !invoicePdf.isEmpty()) {
-                File directory = new File(uploadPath);
-                if (!directory.exists()) {
-                    directory.mkdirs();
+                MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(invoicePdf));
+                if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
+                    String filePath = response.getFileNames().get(0);
+                    fuelData.setInvoicePdf(filePath);
                 }
-
-                String storedFileName = EfuelUtil.saveFiles(directory, invoicePdf);
-                fuelData.setInvoicePdf(storedFileName);
             }
-
             Optional<PetrolPump> optionalPump = petrolPumpRepository.findById(fuelData.getPetrolPumpId());
             if (optionalPump.isEmpty()) {
                 throw new RuntimeException("Petrol Pump not found with ID: " + fuelData.getPetrolPumpId());
@@ -234,7 +237,10 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(Integer purchaseId, String purchaseReqType) {
+    public List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(
+            Integer purchaseId,
+            String purchaseReqType
+    ) throws Exception {
         log.info("Fetching PurchaseDetails for ID: {}, Type: {}", purchaseId, purchaseReqType);
 
         List<PurchaseDetails> purchaseDetailsList =
@@ -249,62 +255,67 @@ public class PurchaseServiceImpl implements PurchaseService {
         PurchaseDetails sample = purchaseDetailsList.get(0);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-
         responseMap.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());
-        responseMap.put(EfuelConstants.INVOICE_PDF, sample.getInvoicePdf());
+        responseMap.put(EfuelConstants.INVOICE_PDF_FILE_NAME,sample.getInvoicePdf());
+
+        if (sample.getInvoicePdf() != null) {
+            String base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(sample.getInvoicePdf());
+            responseMap.put(EfuelConstants.INVOICE_PDF, base64Receipt);
+        }
 
         if (purchaseReqType.equalsIgnoreCase(EfuelConstants.FUEL)) {
             Map<String, Object> fuelData = new LinkedHashMap<>();
-            fuelData.put(EfuelConstants.VENDOR_NAME, sample.getVendorName());
+            fuelData.put(EfuelConstants.VENDOR_NAME,  sample.getVendorName());
             fuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate().format(formatter));
             fuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate().format(formatter));
-            fuelData.put(EfuelConstants.INVOICE_NO, sample.getInvoiceNo());
-            fuelData.put(EfuelConstants.ROUNDOFF, sample.getRoundOff());
-            fuelData.put(EfuelConstants.PURCHASE_ID, sample.getId());
+            fuelData.put(EfuelConstants.INVOICE_NO,   sample.getInvoiceNo());
+            fuelData.put(EfuelConstants.ROUNDOFF,     sample.getRoundOff());
+            fuelData.put(EfuelConstants.PURCHASE_ID,  sample.getId());
 
             responseMap.put(EfuelConstants.FUEL_DATA, fuelData);
 
-            List<Map<String, Object>> fuelTypes = sample.getFuelDetails().stream().map(fuel -> {
-                Map<String, Object> map = new LinkedHashMap<>();
-                map.put(EfuelConstants.ID, fuel.getId());
-                map.put(EfuelConstants.FUEL_TYPE, fuel.getFuelType());
-                map.put(EfuelConstants.LITRES, fuel.getLitres());
-                map.put(EfuelConstants.BASE_VALUE, fuel.getBaseValue());
-                map.put(EfuelConstants.VAT, fuel.getVat());
-                map.put(EfuelConstants.TCS, fuel.getTcs());
-                map.put(EfuelConstants.AMOUNT, fuel.getAmount());
-                return map;
+            List<Map<String,Object>> fuelTypes = sample.getFuelDetails().stream().map(f -> {
+                Map<String,Object> m = new LinkedHashMap<>();
+                m.put(EfuelConstants.ID,         f.getId());
+                m.put(EfuelConstants.FUEL_TYPE,  f.getFuelType());
+                m.put(EfuelConstants.LITRES,     f.getLitres());
+                m.put(EfuelConstants.BASE_VALUE, f.getBaseValue());
+                m.put(EfuelConstants.VAT,        f.getVat());
+                m.put(EfuelConstants.TCS,        f.getTcs());
+                m.put(EfuelConstants.AMOUNT,     f.getAmount());
+                return m;
             }).collect(Collectors.toList());
 
             responseMap.put(EfuelConstants.FUEL_TYPES, fuelTypes);
 
-        } else if (purchaseReqType.equalsIgnoreCase(EfuelConstants.NON_FUEL) || purchaseReqType.equalsIgnoreCase("Nonfuel")) {
+        } else if (purchaseReqType.equalsIgnoreCase(EfuelConstants.NON_FUEL)) {
             Map<String, Object> nonFuelData = new LinkedHashMap<>();
-            nonFuelData.put(EfuelConstants.VENDOR_NAME, sample.getVendorName());
-            nonFuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate().format(formatter));
-            nonFuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate().format(formatter));
-            nonFuelData.put(EfuelConstants.INVOICE_NO, sample.getInvoiceNo());
-            nonFuelData.put(EfuelConstants.ROUNDOFF, sample.getRoundOff());
+            nonFuelData.put(EfuelConstants.VENDOR_NAME,    sample.getVendorName());
+            nonFuelData.put(EfuelConstants.INVOICE_DATE,   sample.getInvoiceDate().format(formatter));
+            nonFuelData.put(EfuelConstants.DELIVERY_DATE,  sample.getDeliveryDate().format(formatter));
+            nonFuelData.put(EfuelConstants.INVOICE_NO,     sample.getInvoiceNo());
+            nonFuelData.put(EfuelConstants.ROUNDOFF,       sample.getRoundOff());
             nonFuelData.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());
-            nonFuelData.put(EfuelConstants.GROSS_AMOUNT, sample.getGrossAmount());
-            nonFuelData.put(EfuelConstants.SCHEMA_DISCOUNT, sample.getSchemaDiscount());
+            nonFuelData.put(EfuelConstants.GROSS_AMOUNT,   sample.getGrossAmount());
+            nonFuelData.put(EfuelConstants.SCHEMA_DISCOUNT,sample.getSchemaDiscount());
             nonFuelData.put(EfuelConstants.TAXABLE_AMOUNT, sample.getTaxableAmount());
-            nonFuelData.put(EfuelConstants.CGST, sample.getCgst());
-            nonFuelData.put(EfuelConstants.SGST, sample.getSgst());
-            nonFuelData.put(EfuelConstants.NETTOTAL, sample.getNetTotal());
+            nonFuelData.put(EfuelConstants.CGST,           sample.getCgst());
+            nonFuelData.put(EfuelConstants.SGST,           sample.getSgst());
+            nonFuelData.put(EfuelConstants.NETTOTAL,       sample.getNetTotal());
             nonFuelData.put(EfuelConstants.INVOICE_AMOUNT, sample.getInvoiceAmount());
-            nonFuelData.put(EfuelConstants.PURCHASE_ID, sample.getId());
+            nonFuelData.put(EfuelConstants.PURCHASE_ID,    sample.getId());
 
             responseMap.put(EfuelConstants.NON_FUEL_DATA, nonFuelData);
-            List<Map<String, Object>> products = sample.getProductDetails().stream().map(prod -> {
-                Map<String, Object> map = new LinkedHashMap<>();
-                map.put(EfuelConstants.ID, prod.getId());
-                map.put(EfuelConstants.PRODUCT_CATEGORY, prod.getProductCategory());
-                map.put(EfuelConstants.PRODUCT_TYPE, prod.getProductType());
-                map.put(EfuelConstants.PRODUCT_NAME, prod.getProductName());
-                map.put(EfuelConstants.PRICE, prod.getPrice());
-                map.put(EfuelConstants.UOMQUANTITY, prod.getUomQuantity());
-                return map;
+
+            List<Map<String,Object>> products = sample.getProductDetails().stream().map(p -> {
+                Map<String,Object> m = new LinkedHashMap<>();
+                m.put(EfuelConstants.ID,              p.getId());
+                m.put(EfuelConstants.PRODUCT_CATEGORY,p.getProductCategory());
+                m.put(EfuelConstants.PRODUCT_TYPE,    p.getProductType());
+                m.put(EfuelConstants.PRODUCT_NAME,    p.getProductName());
+                m.put(EfuelConstants.PRICE,           p.getPrice());
+                m.put(EfuelConstants.UOMQUANTITY,     p.getUomQuantity());
+                return m;
             }).collect(Collectors.toList());
 
             responseMap.put(EfuelConstants.PRODUCT_DETAILS, products);

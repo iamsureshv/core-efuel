@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -24,7 +26,6 @@ public class NozzleReadingInput {
 
     private String despensingUnitSno;
 
-    private Double nozzle1;
+    private List<NozzleInput> nozzle1;
 
-    private Double nozzle2;
 }
