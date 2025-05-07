@@ -20,6 +20,10 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
     @Query("SELECT n FROM NonFuelSale n WHERE (:userId IS NULL OR n.userId = :userId) AND (:petrolPumpId IS NULL OR n.petrolPumpId = :petrolPumpId) AND n.soldDate LIKE CONCAT(:soldDate, '%')")
     List<NonFuelSale> getByUserIdAndSoldDate(@Param("userId") Integer userId, @Param("petrolPumpId") Integer petrolPumpId, @Param("soldDate") String soldDate);
 
+
+    @Query("SELECT n FROM NonFuelSale n WHERE (:petrolPumpId IS NULL OR n.petrolPumpId = :petrolPumpId) AND n.soldDate LIKE CONCAT(:soldDate, '%')")
+    List<NonFuelSale> getByPetrolPumpIdAndSoldDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("soldDate") String soldDate);
+
     @Query("select n.soldDate from NonFuelSale n where n.userId = :userId")
     Set<String> getAllSoldDate(@Param("userId") Integer userId);
 

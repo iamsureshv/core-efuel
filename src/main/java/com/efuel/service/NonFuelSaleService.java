@@ -17,7 +17,9 @@ public interface NonFuelSaleService {
 
    Map<String, Object> getMonthYearWithDates(Integer userId);
 
-   Map<String, Object> editQuantity(Integer quantity, String soldDate, String productType, String productName, Integer petrolPumpId);
+   Map<String, Object> editQuantity(List<NonFuelSaleInput> nonFuelSaleInputs);
+
+   Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate);
 }
 
 
