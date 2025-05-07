@@ -21,7 +21,7 @@ public interface PurchaseService {
 
     List<MonthlyPurchaseResponse> getMonthlyPurchases();
 
-    List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(Integer purchaseId, String upperCase);
+    List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(Integer purchaseId, String upperCase) throws Exception;
 
     String updateFuelPurchase(FuelPurchaseInput fuelData, MultipartFile invoicePdf) throws IOException;
 

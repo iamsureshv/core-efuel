@@ -559,15 +559,14 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         }
 
         List<NozzleReading> existingReadings = nozzleReadingRepository.findByFuelSaleId(existingSale.getId());
-        for (NozzleReadingInput input : meterReadings) {
-            Map<String, Double> nozzleVolumes = new HashMap<>();
-            if (input.getNozzle1() != null) nozzleVolumes.put(EfuelConstants.NOZZLE1, input.getNozzle1());
-            if (input.getNozzle2() != null) nozzleVolumes.put(EfuelConstants.NOZZLE2, input.getNozzle2());
 
-            for (Map.Entry<String, Double> entry : nozzleVolumes.entrySet()) {
-                Integer nozzleNumber = EfuelConstants.NOZZLE1.equals(entry.getKey()) ? 1 : 2;
+        for (NozzleReadingInput input : meterReadings) {
+            if (input.getNozzle1() == null || input.getNozzle1().isEmpty()) continue;
+
+            for (NozzleInput nozzleInput : input.getNozzle1()) {
+                Integer nozzleNumber = Integer.parseInt(nozzleInput.getNozzleNo());
                 Nozzle nozzle = nozzleRepository.findByNozzleNumber(nozzleNumber);
-                if (nozzle == null) throw new RuntimeException("Nozzle not found: " + entry.getKey());
+                if (nozzle == null) throw new RuntimeException("Nozzle not found: " + nozzleNumber);
 
                 NozzleReading reading = existingReadings.stream()
                         .filter(r -> r.getNozzleId().equals(nozzle.getId()))
@@ -576,7 +575,7 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
 
                 reading.setNozzleId(nozzle.getId());
                 reading.setOpeningReading(input.getOpeningNozzleReading());
-                reading.setClosingReading(entry.getValue());
+                reading.setClosingReading(nozzleInput.getClosingReading());
                 reading.setSaleAmount(input.getSaleAmount());
                 reading.setFuelSaleId(existingSale.getId());
                 reading.setCreatedTime(reading.getCreatedTime() == null ? LocalDateTime.now() : reading.getCreatedTime());

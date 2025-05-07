@@ -1,5 +1,6 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,6 +25,15 @@ public class CSOReport {
     @Column(name = "to_date")
     private String toDate;
 
+    @Column(name = "opening_stock")
+    private Double openingStock;
+
+    @Column(name = "sales")
+    private Double sales;
+
+    @Column(name = "receipt")
+    private Double receipt;
+
     @Column(name = "serial_no")
     private String serialNo;
 
@@ -32,6 +42,30 @@ public class CSOReport {
 
     @Column(name = "shortage")
     private Double shortage;
+
+    @Column(name = "total")
+    private Double total;
+
+    @Column(name = "balance")
+    private Double balance;
+
+    @Column(name = "created_time", updatable = false)
+    private String createdTime;
+
+    @Column(name = "updated_time")
+    private String updatedTime;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+    }
+
 
 
 }
