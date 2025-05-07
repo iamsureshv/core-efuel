@@ -498,7 +498,7 @@ public class UserServiceImpl implements UserService {
                     )
             );
 
-//            // Daily Sales Report Images
+           // Daily Sales Report Images
             response.setDailySalesReport(
                     sales.stream()
                             .map(s -> {
