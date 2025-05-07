@@ -8,7 +8,7 @@
 
 class NetworkUrl {
   static const bool STUB_DATA = false;
-  static const String BASE_URL = 'http://192.168.1.4:9091/';
+  static const String BASE_URL = 'http://192.168.1.11:9091/';
   static const String USER_ID = "32";
   static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
@@ -68,6 +68,7 @@ class NetworkUrl {
   static const String addOtherExpensesUrl = "efuel/addotherexpenses";
   static const String updateOtherExpensesUrl = "efuel/updateotherexpenses";
   static const String otherExpensesListUrl = "efuel/otherexpenselist";
+  static const String createNonFuelSale = "efuel/nonFuelSale/createNonFuelSale";
 
   //
 }

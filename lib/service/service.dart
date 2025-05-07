@@ -258,8 +258,8 @@ class LoginService {
     }
   }
 
-
-   Future<GetCreateNonFuelDetails> getcreateNonFueldetails(String partUrl) async {
+  Future<GetCreateNonFuelDetails> getcreateNonFueldetails(
+      String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
@@ -287,7 +287,7 @@ class LoginService {
     }
   }
 
-   Future<DispensingUnitList> getDispensingUnitList(String partUrl) async {
+  Future<DispensingUnitList> getDispensingUnitList(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
@@ -315,7 +315,7 @@ class LoginService {
     }
   }
 
-Future<DispensingUnitDetails> getDispensingUnitDetils(String partUrl) async {
+  Future<DispensingUnitDetails> getDispensingUnitDetils(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
@@ -343,7 +343,6 @@ Future<DispensingUnitDetails> getDispensingUnitDetils(String partUrl) async {
     }
   }
 
-  
   Future<DensityRegisterDetail> getDensityDetails(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -10,7 +11,8 @@ class CreateNonFuelDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     var params = jsonEncode({
-      'partUrl': "efuel/salesCalculation/non-fuel-sales/grouped-by-date?date=23-04-2025",
+      'partUrl':
+          "efuel/salesCalculation/non-fuel-sales/grouped-by-date?date=05-05-2025",
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
@@ -33,12 +35,12 @@ class CreateNonFuelDetails extends ConsumerWidget {
                     final category = dataList[index];
                     final items = category.products ?? [];
 
-                    return _buildSalesCard(
-                      context,
-                      title: category.productCategory ?? "Unknown",
-                      items: items,
-                      total: "₹ ${items.fold<double>(0, (sum, item) => sum + (item.total ?? 0))}",
-                    );
+                    return _buildSalesCard(context,
+                        title: category.productCategory ?? "Unknown",
+                        items: items,
+                        total:
+                            "₹ ${items.fold<double>(0, (sum, item) => sum + (item.total ?? 0))}",
+                        ref: ref);
                   },
                 ),
               ),
@@ -55,9 +57,13 @@ class CreateNonFuelDetails extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child:  Text(
+                  child: Text(
                     "Continue",
-                    style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16),
                   ),
                 ),
               ),
@@ -68,12 +74,11 @@ class CreateNonFuelDetails extends ConsumerWidget {
     );
   }
 
-  Widget _buildSalesCard(
-    BuildContext context, {
-    required String title,
-    required List<dynamic> items,
-    required String total,
-  }) {
+  Widget _buildSalesCard(BuildContext context,
+      {required String title,
+      required List<dynamic> items,
+      required String total,
+      required WidgetRef ref}) {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: Constant.WHITE_PRIMARY,
@@ -87,16 +92,22 @@ class CreateNonFuelDetails extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(title,
-                    style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_600,
+                        Constant.CONTAINER_SIZE_20)),
                 GestureDetector(
                   onTap: () {
                     showModalBottomSheet(
                       context: context,
                       shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                        borderRadius:
+                            BorderRadius.vertical(top: Radius.circular(16)),
                       ),
                       isScrollControlled: true,
-                      builder: (_) => _buildEditBottomSheet(context, title, items),
+                      builder: (_) =>
+                          _buildEditBottomSheet(context, title, items, ref),
                     );
                   },
                   child: SvgPicture.asset("assets/svgs/edit.svg"),
@@ -105,16 +116,26 @@ class CreateNonFuelDetails extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             ...items.map((product) => _buildItemRow(
-                  product.productType ?? "",
-                  product.productName ?? "",
-                  (product.uomQty ?? 0).toString(),context
-                )),
+                product.productType ?? "",
+                product.productName ?? "",
+                (product.uomQty ?? 0).toString(),
+                context)),
             const Divider(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                 Text("Total", style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14)),
-                Text(total, style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+                Text("Total",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_14)),
+                Text(total,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16)),
               ],
             ),
           ],
@@ -123,7 +144,8 @@ class CreateNonFuelDetails extends ConsumerWidget {
     );
   }
 
-  Widget _buildItemRow(String brand, String product, String qty  , BuildContext context) {
+  Widget _buildItemRow(
+      String brand, String product, String qty, BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
@@ -133,23 +155,36 @@ class CreateNonFuelDetails extends ConsumerWidget {
             child: RichText(
               text: TextSpan(
                 text: "$brand\n",
-                style:AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_14),
                 children: [
                   TextSpan(
                     text: product,
-                    style:AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
                   ),
                 ],
               ),
             ),
           ),
-          Text(": $qty", style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),),
+          Text(
+            ": $qty",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildEditBottomSheet(BuildContext context, String title, List<dynamic> items) {
+  Widget _buildEditBottomSheet(
+      BuildContext context, String title, List<dynamic> items, WidgetRef ref) {
     final qtyControllers = items
         .map((e) => TextEditingController(text: e.uomQty?.toString() ?? "0"))
         .toList();
@@ -164,18 +199,22 @@ class CreateNonFuelDetails extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(10),
-          )),
+          Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(10),
+              )),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text("Edit $title",
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
               IconButton(
-                icon:const Icon(Icons.close),
+                icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -229,26 +268,91 @@ class CreateNonFuelDetails extends ConsumerWidget {
           }),
           const SizedBox(height: 16),
           Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Handle continue
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child:  Text(
-                    "Save Changes",
-                    style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
-                  ),
+            padding: const EdgeInsets.all(12.0),
+            child: ElevatedButton(
+              onPressed: () async {
+                // Handle continue
+
+                // final List<Map<String, Object>> params = [
+                //   {
+                //     "userId": 33,
+                //     "productCategory": "Beverages",
+                //     "productType": "Coca-Cola",
+                //     "productName": "Soft Drink",
+                //     "uomQty": 2.0,
+                //     "paymentType": "Cash",
+                //     "total": 100.0,
+                //     "petrolPumpId": 2,
+                //   },
+                //   {
+                //     "userId": 33,
+                //     "productCategory": "Snacks",
+                //     "productType": "Lays",
+                //     "productName": "chips",
+                //     "uomQty": 3.0,
+                //     "paymentType": "Card",
+                //     "total": 150.0,
+                //     "petrolPumpId": 2,
+                //   }
+                // ];
+
+                final params = {
+                  // 'jsonData': getRequestrBody(),
+                  'url':
+                      "efuel/nonfuelsale/editnonfuelsalequantity?quantity=4&soldDate=05-05-2025&productType=Servo&productName=4T&petrolPumpId=2"
+                };
+
+                final SuccessErrorMessageModel responseData;
+                responseData = await ref
+                    .read(updateCreditCustomerRequestProvider(params).future);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
+              child: Text(
+                "Save Changes",
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+
+  List<Map<String, Object>> getRequestrBody() {
+    final data = [
+      {
+        "userId": 33,
+        "productCategory": "Beverages",
+        "productType": "Coca-Cola",
+        "productName": "Soft Drink",
+        "uomQty": 2.0,
+        "paymentType": "Cash",
+        "total": 100.0,
+        "petrolPumpId": 2
+      },
+      {
+        "userId": 33,
+        "productCategory": "Snacks",
+        "productType": "Lays",
+        "productName": "chips",
+        "uomQty": 3.0,
+        "paymentType": "Card",
+        "total": 150.0,
+        "petrolPumpId": 2
+      }
+    ];
+    return data;
+  }
+
+  // getRequestrBody() {}
 }

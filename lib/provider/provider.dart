@@ -1163,8 +1163,8 @@ final getDensityListProvider =
   }
 });
 
-final getcreateNonFueldetails =
-    FutureProvider.family.autoDispose<GetCreateNonFuelDetails, String>((ref, params) async {
+final getcreateNonFueldetails = FutureProvider.family
+    .autoDispose<GetCreateNonFuelDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Utils.printLog("Api Starting Calling :::::");
 
@@ -1192,9 +1192,8 @@ final getcreateNonFueldetails =
   }
 });
 
-
-final getdispensingUnitList =
-    FutureProvider.family.autoDispose<DispensingUnitList, String>((ref, params) async {
+final getdispensingUnitList = FutureProvider.family
+    .autoDispose<DispensingUnitList, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Utils.printLog("Api Starting Calling :::::");
 
@@ -1221,8 +1220,8 @@ final getdispensingUnitList =
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-final getdispensingUnitDetail =
-    FutureProvider.family.autoDispose<DispensingUnitDetails, String>((ref, params) async {
+final getdispensingUnitDetail = FutureProvider.family
+    .autoDispose<DispensingUnitDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Utils.printLog("Api Starting Calling :::::");
 
@@ -1649,8 +1648,12 @@ final updateCreditCustomerRequestProvider =
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
+      List<Map<String, dynamic>>? body =
+          params['jsonData'] is List<Map<String, dynamic>>
+              ? params['jsonData'] as List<Map<String, dynamic>>
+              : null;
 
-      var body = (params['jsonData'] as List<Map<String, dynamic>>);
+      // var body = (params['jsonData'] as List<Map<String, dynamic>>) ?? "";
 
       String partUrl = params['url'] ?? '';
 
@@ -1659,6 +1662,37 @@ final updateCreditCustomerRequestProvider =
       var responseData = await loginService.updatefuelAndNonFuelServices(
         url,
         json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final editnonfuelsale =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      // Extracts the List<Map<String, dynamic>> from params
+      var body = (params['jsonData'] as List<
+          Map<String,
+              dynamic>>); // This assumes 'jsonData' holds the list of maps
+
+      String partUrl = params['url'] ?? '';
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+
+      var responseData = await loginService.updatefuelAndNonFuelServices(
+        url,
+        json.encode(body), // Sends the JSON-encoded body
       );
       return responseData;
     } catch (e) {
