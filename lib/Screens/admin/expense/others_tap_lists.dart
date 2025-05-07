@@ -28,20 +28,20 @@ class OthersTabListsScreen extends ConsumerStatefulWidget {
 }
 
 class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+  // final List<String> months = [
+  //   "January",
+  //   "February",
+  //   "March",
+  //   "April",
+  //   "May",
+  //   "June",
+  //   "July",
+  //   "August",
+  //   "September",
+  //   "October",
+  //   "November",
+  //   "December"
+  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +52,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
     });
 
     final selectedMonth = ref.watch(selectedFilterProvider);
+    final selectedStatus = ref.watch(selectedStatusProvider);
 
     final expenseList = ref.watch(getExpansesListProvider(params));
 
@@ -77,24 +78,70 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
 
             Utils.printLog("Selected Month $selectedMonth");
 
+            // purchaseList = purchaseList
+            //     .map((monthData) {
+            //       // If no month selected, use the original list
+            //       final useOriginalList =
+            //           selectedMonth == null || selectedMonth.trim().isEmpty;
+
+            //       final filteredPurchases = useOriginalList
+            //           ? (monthData.expenseList ?? <ExpenseList>[])
+            //           : (monthData.month?.split("-").first.toLowerCase() ==
+            //                   selectedMonth.toLowerCase()
+            //               ? (monthData.expenseList ?? <ExpenseList>[])
+            //               : <ExpenseList>[]);
+
+            //       filteredPurchases.sort((a, b) {
+            //         DateTime dateA = DateFormat("dd-MM-yyyy")
+            //             .parse(a.expenseDate ?? "01-01-1970");
+            //         DateTime dateB = DateFormat("dd-MM-yyyy")
+            //             .parse(b.expenseDate ?? "01-01-1970");
+            //         return dateB.compareTo(dateA);
+            //       });
+
+            //       return monthData.copyWith(expenseList: filteredPurchases);
+            //     })
+            //     .where((monthData) => monthData.expenseList?.isNotEmpty == true)
+            //     .toList();
+
             purchaseList = purchaseList
                 .map((monthData) {
-                  // If no month selected, use the original list
-                  final useOriginalList =
+                  final useOriginalMonth =
                       selectedMonth == null || selectedMonth.trim().isEmpty;
 
-                  final filteredPurchases = useOriginalList
-                      ? (monthData.expenseList ?? <ExpenseList>[])
-                      : (monthData.month?.split("-").first.toLowerCase() ==
-                              selectedMonth.toLowerCase()
-                          ? (monthData.expenseList ?? <ExpenseList>[])
-                          : <ExpenseList>[]);
+                  final useOriginalStatus =
+                      selectedStatus == null || selectedStatus.trim().isEmpty;
+
+                  final isMonthMatch = useOriginalMonth ||
+                      (monthData.month?.split("-").first.toLowerCase() ==
+                          selectedMonth.toLowerCase());
+
+                  final filteredPurchases =
+                      (monthData.expenseList ?? <ExpenseList>[])
+                          .where((expense) {
+                    // Filter by month
+                    if (!isMonthMatch) return false;
+
+                    // Filter by status
+                    if (useOriginalStatus) return true;
+
+                    final expenseStatus = expense.status?.toLowerCase() ?? '';
+                    final status = selectedStatus.toLowerCase();
+
+                    if (status == "approved" || status == "pending") {
+                      return expenseStatus == "approved/pending" ||
+                          expenseStatus == "approved" ||
+                          expenseStatus == "pending";
+                    } else {
+                      return expenseStatus == status;
+                    }
+                  }).toList();
 
                   filteredPurchases.sort((a, b) {
                     DateTime dateA = DateFormat("dd-MM-yyyy")
-                        .parse(a.expenseDate ?? "01-01-1970");
+                        .parse(a.createdDate ?? "01-01-1970");
                     DateTime dateB = DateFormat("dd-MM-yyyy")
-                        .parse(b.expenseDate ?? "01-01-1970");
+                        .parse(b.createdDate ?? "01-01-1970");
                     return dateB.compareTo(dateA);
                   });
 
@@ -185,6 +232,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                                 trailing: SvgPicture.asset(
                                     ImageAndSvgUtils.ARROW_FORWARD_IOS),
                                 onTap: () {
+                                  ref.invalidate(viewOtherExpansesListProvider);
                                   showDialog(
                                     context: context,
                                     barrierDismissible: false,

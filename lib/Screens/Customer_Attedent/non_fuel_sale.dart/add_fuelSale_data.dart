@@ -43,6 +43,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
       productType: "",
       uomQty: null,
       paymentType: "",
+      petrolPumpId: 2,
       total: 0.0,
     ));
   }
@@ -57,6 +58,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
         productType: "",
         uomQty: null,
         paymentType: "",
+        petrolPumpId: 2,
         total: 0.0,
       ));
     });
@@ -369,6 +371,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
         productName: productName ?? "",
         productType: productType ?? "",
         paymentType: paymentType,
+        petrolPumpId: 2,
         uomQty: double.tryParse(uomController.text) ?? 0.0,
         total: double.parse(
           calculateAmount().toStringAsFixed(2),

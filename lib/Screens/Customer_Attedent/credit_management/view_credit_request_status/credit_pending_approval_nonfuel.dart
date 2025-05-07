@@ -79,224 +79,233 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
       'creditReqType': "NON_FUEL"
     });
     final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "Credit Pending Approval",
-        backgroundColor: Constant.WHITE_SECONDARY,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.onBackPressed(context);
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: "Credit Pending Approval",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
             onPressed: () {
-              Utils.showCustomDialogueBox(
-                  context: context,
-                  title: "Confirm Deletion?",
-                  message:
-                      "Are you sure you want to delete this? This action cannot be undone.",
-                  onConfirm: () {
-                    Utils.printLog("Delete button clicked");
+              NavUtil.onBackPressed(context);
+            },
+          ),
+          actions: [
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+              onPressed: () {
+                Utils.showCustomDialogueBox(
+                    context: context,
+                    title: "Confirm Deletion?",
+                    message:
+                        "Are you sure you want to delete this? This action cannot be undone.",
+                    onConfirm: () {
+                      Utils.printLog("Delete button clicked");
 
-                    productDetials.when(
-                      data: (data) async {
-                        if (data == null || data.first.productDetails == null) {
-                          return;
-                        }
-                        Utils.printLog("Credit List $data");
-                        // Creating requestData from vehicleDetails
-                        List<Map<String, dynamic>> requestData =
-                            data.first.productDetails!.map((request) {
-                          return {
-                            "creditId": request.creditId,
-                          };
-                        }).toList();
+                      productDetials.when(
+                        data: (data) async {
+                          if (data == null ||
+                              data.first.productDetails == null) {
+                            return;
+                          }
+                          Utils.printLog("Credit List $data");
+                          // Creating requestData from vehicleDetails
+                          List<Map<String, dynamic>> requestData =
+                              data.first.productDetails!.map((request) {
+                            return {
+                              "creditId": request.creditId,
+                            };
+                          }).toList();
 
-                        try {
-                          setState(() {
-                            _isLoading = true;
-                          });
-                          final params = {
-                            'selectedId': widget.id,
-                            'requestData': requestData,
-                          };
-                          Utils.printLog("Json Params $params");
+                          try {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                            final params = {
+                              'selectedId': widget.id,
+                              'requestData': requestData,
+                            };
+                            Utils.printLog("Json Params $params");
 
-                          final responseData = await ref.read(
-                              deletePendingApprovalProvider(params).future);
+                            final responseData = await ref.read(
+                                deletePendingApprovalProvider(params).future);
 
-                          if (responseData != null) {
-                            String? message =
-                                responseData.message?.isNotEmpty == true
-                                    ? responseData.message
-                                    : responseData.error;
+                            if (responseData != null) {
+                              String? message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
 
-                            Utils.printLog("Final Message: $message");
+                              Utils.printLog("Final Message: $message");
 
-                            if (message != null && message.isNotEmpty) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                Utils.showToasts(
-                                    message, context, ToastGravity.CENTER);
-                                ref.invalidate(getCreditListProvider);
-                              });
-                            }
+                              if (message != null && message.isNotEmpty) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  Utils.showToasts(
+                                      message, context, ToastGravity.CENTER);
+                                  ref.invalidate(getCreditListProvider);
+                                });
+                              }
 
-                            if (mounted) {
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                              // ignore: use_build_context_synchronously
+                              NavUtil.onBackPressed(context);
+                            } else {
                               setState(() {
                                 _isLoading = false;
                               });
                             }
-                            // ignore: use_build_context_synchronously
-                            NavUtil.onBackPressed(context);
-                          } else {
+                          } catch (e) {
                             setState(() {
                               _isLoading = false;
                             });
+                            Utils.printLog(
+                                'Error in Deletion button onPressed: $e');
                           }
-                        } catch (e) {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                          Utils.printLog(
-                              'Error in Deletion button onPressed: $e');
-                        }
-                      },
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (err, stack) => Center(child: Text("$err")),
-                    );
-                  });
-            },
-          ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Stack(
-          children: [
-            Center(
-              child: productDetials.when(
-                data: (data) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.name,
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_24),
-                        ),
-                        Text(
-                          _formatDate(widget.date),
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_400,
-                              Constant.CONTAINER_SIZE_16),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildTotalAmountCard(
-                            calculatePrice(data.first.productDetails!)),
-                        const SizedBox(height: 16),
-                        _buildVehicleDetailsCard(data),
-                        const SizedBox(height: 8),
-                        Expanded(child: _buildLubricantsList(data)),
-                      ],
-                    ),
-                  );
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(child: Text("$err")),
-              ),
+                        },
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
+                        error: (err, stack) => Center(child: Text("$err")),
+                      );
+                    });
+              },
             ),
-            if (_isLoading)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                ),
-                child: SizedBox(
-                  child: Center(
-                    child: ColorLoader3(),
-                  ),
-                ),
-              ),
           ],
         ),
-      ),
-      bottomNavigationBar: Container(
-        margin: const EdgeInsets.all(0),
-        // color:
-        decoration: BoxDecoration(
+        body: Container(
           color: Constant.WHITE_SECONDARY,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 0,
-              blurRadius: 5,
-              offset: Offset(0, -3),
-            ),
-          ],
-        ),
-
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
-          child: ElevatedButton(
-            onPressed: () {
-              productDetials.when(
-                data: (data) {
-                  ref
-                      .read(selectedPendingNonFuelCreditProvider.notifier)
-                      .state = data;
-
-                  NavUtil.navigateToPushScreen(
-                      context, const NonFuelCreditRequestScreen(isEdit: true));
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(
-                    child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                )),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent, // Removes background color
-              shadowColor: Colors.transparent, // Removes elevation shadow
-              foregroundColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(
-                  color: Constant.GREEN_PRIMARY,
-                  width: 1.0,
+          child: Stack(
+            children: [
+              Center(
+                child: productDetials.when(
+                  data: (data) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.name,
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_24),
+                          ),
+                          Text(
+                            _formatDate(widget.date),
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_16),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildTotalAmountCard(
+                              calculatePrice(data.first.productDetails!)),
+                          const SizedBox(height: 16),
+                          _buildVehicleDetailsCard(data),
+                          const SizedBox(height: 8),
+                          Expanded(child: _buildLubricantsList(data)),
+                        ],
+                      ),
+                    );
+                  },
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (err, stack) => Center(child: Text("$err")),
                 ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-                SizedBox(width: Constant.SIZE_05),
-                Text("Edit",
+              if (_isLoading)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: SizedBox(
+                    child: Center(
+                      child: ColorLoader3(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: Container(
+          margin: const EdgeInsets.all(0),
+          // color:
+          decoration: BoxDecoration(
+            color: Constant.WHITE_SECONDARY,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                spreadRadius: 0,
+                blurRadius: 5,
+                offset: Offset(0, -3),
+              ),
+            ],
+          ),
+
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
+            child: ElevatedButton(
+              onPressed: () {
+                productDetials.when(
+                  data: (data) {
+                    ref
+                        .read(selectedPendingNonFuelCreditProvider.notifier)
+                        .state = data;
+
+                    NavUtil.navigateToPushScreen(context,
+                        const NonFuelCreditRequestScreen(isEdit: true));
+                  },
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (err, stack) => Center(
+                      child: Text(
+                    "$err",
                     style: AppStyles.customTextStyle(
-                        context,
-                        Constant.GREEN_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16)),
-              ],
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  )),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent, // Removes background color
+                shadowColor: Colors.transparent, // Removes elevation shadow
+                foregroundColor: Colors.transparent,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: const BorderSide(
+                    color: Constant.GREEN_PRIMARY,
+                    width: 1.0,
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+                  SizedBox(width: Constant.SIZE_05),
+                  Text("Edit",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.GREEN_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ),

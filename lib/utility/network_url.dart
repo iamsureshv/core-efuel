@@ -70,5 +70,7 @@ class NetworkUrl {
   static const String otherExpensesListUrl = "efuel/otherexpenselist";
   static const String createNonFuelSale = "efuel/nonFuelSale/createNonFuelSale";
 
-  //
+    static const String csoReportsUrl = "efuel/reportmonths";
+    static const String getCsoReportsUrl = "efuel/getstockreport";
+
 }

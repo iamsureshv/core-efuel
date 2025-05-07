@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -972,6 +973,24 @@ class ApprovedRequestFuelDetailsState
     );
   }
 
+  double getFuelPrice(
+      AsyncValue<List<PriceDetailsModel>> productPrices, fuelType) {
+    return productPrices.maybeWhen(
+      data: (prices) {
+        if (prices.isEmpty) return 0.0;
+
+        final fuelData = prices.firstWhere(
+          (element) => element.fuelType == fuelType,
+          orElse: () =>
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+        );
+
+        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+      },
+      orElse: () => 0.0,
+    );
+  }
+
   void _onSubmit(BuildContext context, WidgetRef ref,
       AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails) {
     fuelCreditDetails.when(
@@ -999,6 +1018,8 @@ class ApprovedRequestFuelDetailsState
 
           String givenLitresText =
               givenLitersControllers[creditId]?.text.trim() ?? "";
+
+          String fuelType = fuelTypeControllers[creditId]?.text.trim() ?? "";
           String approvedLitresText =
               approvedLitersControllers[creditId]?.text.trim() ?? "";
           String? requestedLitresText = isEdit
@@ -1040,9 +1061,18 @@ class ApprovedRequestFuelDetailsState
             break;
           }
           if (isEdit) {
+            final productPrices =
+                ref.watch(getProductPriceListProvider("Fuel"));
+            final pricePerLitre = getFuelPrice(productPrices, fuelType);
+
+            final totalAmount =
+                (double.tryParse(requestedLitresText!)! * pricePerLitre)
+                    .toStringAsFixed(2);
+
             requestData.add({
               "creditId": request.creditId,
               "vehicleId": request.vehicleId,
+              "totalAmount": totalAmount,
               "requestedLitres": requestedLitres,
             });
           } else {

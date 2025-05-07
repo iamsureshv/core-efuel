@@ -153,20 +153,12 @@ class _CreateAdvanceSalaryBottomSheetState
                     const SizedBox(width: 10),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize: const Size(double.infinity, 50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
+                        style: AppStyles.alertBoxButtonStyle(),
                         onPressed: () async {
                           if (_fromDateController.text != null &&
                               _fromDateController.text.isNotEmpty &&
                               _purposeController.text != null &&
                               _purposeController.text.isNotEmpty) {
-
-                                
                             FocusScope.of(context).unfocus();
                             await Utils.showCustomDialogueBox(
                                 context: context,
@@ -176,86 +168,70 @@ class _CreateAdvanceSalaryBottomSheetState
                                 onConfirm: () async {
                                   FocusScope.of(context).unfocus();
 
-                                  if (_fromDateController.text != null &&
-                                      _fromDateController.text.isNotEmpty &&
-                                      // _advanceAmountController
-                                      _purposeController.text != null &&
-                                      _purposeController.text.isNotEmpty) {
-                                    setState(() {
-                                      _isLoading = true;
-                                    });
-                                    try {
-                                      final params = {
-                                        'jsonData': getLeaveJsonData(),
-                                        'advanceSalaryId':
-                                            selectedAdvanceSalaryId,
-                                        'url': widget.isEdit
-                                            ? NetworkUrl.updateAdvancesalaryUrl
-                                            : NetworkUrl.createAdvancesalaryUrl,
-                                      };
-                                      Utils.printLog("Json Params $params");
+                                  setState(() {
+                                    _isLoading = true;
+                                  });
+                                  try {
+                                    final params = {
+                                      'jsonData': getLeaveJsonData(),
+                                      'advanceSalaryId':
+                                          selectedAdvanceSalaryId,
+                                      'url': widget.isEdit
+                                          ? NetworkUrl.updateAdvancesalaryUrl
+                                          : NetworkUrl.createAdvancesalaryUrl,
+                                    };
+                                    Utils.printLog("Json Params $params");
 
-                                      final SuccessErrorMessageModel
-                                          responseData;
+                                    final SuccessErrorMessageModel responseData;
 
-                                      if (widget.isEdit) {
-                                        responseData = await ref.read(
-                                            updateAdvanceSalaryProvider(params)
-                                                .future);
-                                      } else {
-                                        responseData = await ref.read(
-                                            createAdvanceSalaryProvider(params)
-                                                .future);
-                                      }
-
-                                      if (responseData != null) {
-                                        String? message =
-                                            responseData.message?.isNotEmpty ==
-                                                    true
-                                                ? responseData.message
-                                                : responseData.error;
-
-                                        Utils.printLog(
-                                            "Final Message: $message");
-
-                                        ref.invalidate(
-                                            getAdvanceSalaryListProvider);
-
-                                        if (message != null &&
-                                            message.isNotEmpty) {
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                            Utils.showToasts(message, context,
-                                                ToastGravity.CENTER);
-                                          });
-                                        }
-
-                                        // ref.invalidate(getShiftLitProvider);
-
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        }
-
-                                        // ignore: use_build_context_synchronously
-                                        NavUtil.onBackPressed(context);
-                                      }
-                                    } catch (e) {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                      Utils.printLog(
-                                          'Error in Deletion button onPressed: $e');
+                                    if (widget.isEdit) {
+                                      responseData = await ref.read(
+                                          updateAdvanceSalaryProvider(params)
+                                              .future);
+                                    } else {
+                                      responseData = await ref.read(
+                                          createAdvanceSalaryProvider(params)
+                                              .future);
                                     }
-                                  } else {
-                                    Fluttertoast.showToast(
-                                      msg: "Please select mandatory fields",
-                                      toastLength: Toast.LENGTH_SHORT,
-                                      gravity: ToastGravity.BOTTOM,
-                                      backgroundColor: Colors.red,
-                                      textColor: Colors.white,
-                                    );
+
+                                    if (responseData != null) {
+                                      String? message =
+                                          responseData.message?.isNotEmpty ==
+                                                  true
+                                              ? responseData.message
+                                              : responseData.error;
+
+                                      Utils.printLog("Final Message: $message");
+
+                                      ref.invalidate(
+                                          getAdvanceSalaryListProvider);
+
+                                      if (message != null &&
+                                          message.isNotEmpty) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          Utils.showToasts(message, context,
+                                              ToastGravity.CENTER);
+                                        });
+                                      }
+
+                                      // ref.invalidate(getShiftLitProvider);
+
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+
+                                      // ignore: use_build_context_synchronously
+                                      NavUtil.onBackPressed(context);
+                                    }
+                                  } catch (e) {
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                    Utils.printLog(
+                                        'Error in Deletion button onPressed: $e');
                                   }
                                 });
                           } else {
@@ -347,6 +323,12 @@ class _CreateAdvanceSalaryBottomSheetState
           readOnly: true,
           controller: selectedController,
           onTap: () => _selectDate(label),
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
           decoration: InputDecoration(
             suffixIcon: IconButton(
               icon: SvgPicture.asset(
@@ -445,6 +427,13 @@ class _CreateAdvanceSalaryBottomSheetState
           //   FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
           // ],
           // keyboardType: TextInputType.visiblePassword,
+
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
           decoration: InputDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(vertical: 10, horizontal: 10),

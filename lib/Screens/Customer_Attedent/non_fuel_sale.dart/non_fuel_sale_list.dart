@@ -129,21 +129,26 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
 
                   Map<String, List<Map<String, String>>> fullList = {};
 
-                  if (data.allDateWithMonth != null) {
-                    var monthItem = data.allDateWithMonth!;
-                    if (monthItem.month != null && monthItem.dateList != null) {
-                      fullList[monthItem.month!] =
-                          monthItem.dateList!.map((dateObj) {
-                        return {"date": dateObj.date ?? ""};
-                      }).toList();
-                    }
+                  if (data.dateList != null && data.month != null) {
+                    fullList[data.month!] = data.dateList!.map((dateObj) {
+                      return {"date": dateObj.date ?? ""};
+                    }).toList();
                   }
+                  // if (data.dateList != null) {
+                  //   var monthItem = data.dateList!;
+                  //   if (monthItem != null && monthItem != null) {
+                  //     fullList[monthItem] =
+                  //         monthItem!.map((dateObj) {
+                  //       return {"date": dateObj.date ?? ""};
+                  //     }).toList();
+                  //   }
+                  // }
 
                   Map<String, List<Map<String, String>>> filteredData = {};
                   if (selectedMonth == "All") {
                     filteredData = fullList;
                   } else {
-                    String formattedMonth = "$selectedMonth 2025";
+                    String formattedMonth = "$selectedMonth-2025";
                     if (fullList.containsKey(formattedMonth)) {
                       filteredData[formattedMonth] = fullList[formattedMonth]!;
                     }

@@ -92,9 +92,21 @@ class AddExpensesState extends ChangeNotifier {
 
   void setVolume(String value) {
     _volume = value;
-    _volumeError = _validateNumberField(value, "MS (In Liter)");
+    _volumeError = _validateVolumeField(value, "MS (In Liter)");
     notifyListeners();
   }
+
+  String? _validateVolumeField(String value, String fieldName) {
+  if (value.isEmpty) return "$fieldName is required.";
+
+  final numValue = double.tryParse(value);
+  if (numValue == null) return "Enter a valid number.";
+
+  if (numValue >= 500) return "$fieldName must be less than 500 liters.";
+
+  return null;
+}
+
 
   String? _validateNumberField(String value, String label) {
     if (value.trim().isEmpty) return "$label is required";

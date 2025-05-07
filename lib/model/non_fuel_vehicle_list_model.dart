@@ -4,6 +4,7 @@ class NonFuelVehicleListModel {
   String? createdBy;
   String? createdByEmailId;
   int? customerId;
+  int? petrolPumpId;
   List<Product> products;
 
   NonFuelVehicleListModel({
@@ -12,6 +13,7 @@ class NonFuelVehicleListModel {
     this.createdBy,
     this.createdByEmailId,
     this.customerId,
+    required this.petrolPumpId,
     required this.products,
   });
 
@@ -23,6 +25,7 @@ class NonFuelVehicleListModel {
       createdBy: json['createdBy'] ?? '',
       createdByEmailId: json['createdByEmailId'] ?? '',
       customerId: json['customerId'] ?? 0,
+      petrolPumpId: json['petrolPumpId'] ?? 0,
       products: (json['products'] as List<dynamic>)
           .map((item) =>
               Product.fromJson(item)) // Convert List of Maps to List<Product>
@@ -35,6 +38,7 @@ class NonFuelVehicleListModel {
         "createdBy": createdBy,
         "createdByEmailId": createdByEmailId,
         "customerId": customerId,
+        "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.updateToJson()).toList(),
       };
 
@@ -44,6 +48,7 @@ class NonFuelVehicleListModel {
         "createdBy": createdBy,
         "createdByEmailId": createdByEmailId,
         "customerId": customerId,
+        "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.toJson()).toList(),
       };
 }

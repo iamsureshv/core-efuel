@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
@@ -23,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 class AddComplainsBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -46,6 +48,7 @@ class _AddComplainsBottomSheetState
   File? receiptImage;
   int complainesId = 0;
   late String? originalImagePath;
+  String? receiptImageFile;
 
   final ImagePicker picker = ImagePicker();
   bool _isLoading = false;
@@ -87,14 +90,33 @@ class _AddComplainsBottomSheetState
     if (widget.isEdit) {
       final imagePath = widget.data?.toiletMaintannce?.fileName;
       final id = widget.data?.id;
+      final data = widget.data!;
 
       complainesId = id ?? 0;
       originalImagePath = imagePath;
 
       if (imagePath != null && imagePath.isNotEmpty) {
         receiptImage = File(imagePath);
+        receiptImageFile = data.toiletMaintannce?.image ?? "";
+      }
+
+      receiptImageFile = data.toiletMaintannce?.image ?? "";
+      if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
+        _base64ToFile(receiptImageFile!, 'bill_image.jpg').then((file) {
+          setState(() {
+            receiptImage = file;
+          });
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
       }
     }
+  }
+
+  Future<File> _base64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
   }
 
   @override
@@ -134,40 +156,50 @@ class _AddComplainsBottomSheetState
                 ),
                 SizedBox(height: 24),
                 receiptImage != null
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Constant.WHITE_SECONDARY,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.image, color: Colors.black54),
-                            const SizedBox(width: 10),
-                            // Show only the file name
-                            if (receiptImage != null)
-                              Expanded(
-                                child: Text(
-                                  receiptImage!.path.split('/').last,
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
+                    ? GestureDetector(
+                        onTap: () async {
+                          if (widget.isEdit) {
+                            showImagePopup(context, receiptImage);
+                          } else {
+                            showImagePopup(context, receiptImage);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.image, color: Colors.black54),
+                              const SizedBox(width: 10),
+                              // Show only the file name
+                              if (receiptImage != null)
+                                Expanded(
+                                  child: Text(
+                                    receiptImage!.path.split('/').last,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_400,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
                                   ),
                                 ),
+                              Utils.buildPopupMenu(
+                                context: context,
+                                onRemove: () {
+                                  setState(() {
+                                    receiptImage = null;
+                                  });
+                                  ref.invalidate(selectedImageProvider);
+                                },
                               ),
-                            Utils.buildPopupMenu(
-                              context: context,
-                              onRemove: () {
-                                setState(() {
-                                  receiptImage = null;
-                                });
-                                ref.invalidate(selectedImageProvider);
-                              },
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       )
                     : DottedBoxCaptureButton(
@@ -343,6 +375,117 @@ class _AddComplainsBottomSheetState
             ),
           )
       ],
+    );
+  }
+
+/**
+   * This method is used to show  profile image , 
+   * */
+  void showImagePopup(BuildContext context, var profile) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+          child: Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: Constant.CONATAINER_SIZE_400,
+                color: Constant.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                                left: Constant.CONTAINER_SIZE_20,
+                                top: Constant.CONTAINER_SIZE_40,
+                                bottom: Constant.CONTAINER_SIZE_20,
+                                right: Constant.CONTAINER_SIZE_20),
+                            child: Container(
+                              height: double.infinity,
+                              width: double.infinity,
+                              child: ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(Constant.SIZE_10),
+                                child: _buildImageWidget(profile),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: Constant.SIZE_07,
+                right: Constant.SIZE_05,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(Icons.close),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildImageWidget(dynamic profile) {
+    if (profile is File) {
+      return Image.file(
+        profile,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildFallbackImage();
+        },
+      );
+    } else if (profile is String && profile.contains(',')) {
+      try {
+        return Image.memory(
+          base64Decode(
+              profile.split(',').last), // support for data:image/png;base64,...
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return _buildFallbackImage();
+          },
+        );
+      } catch (_) {
+        return _buildFallbackImage();
+      }
+    } else if (profile is String) {
+      return Image.asset(
+        profile,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildFallbackImage();
+        },
+      );
+    } else {
+      return _buildFallbackImage();
+    }
+  }
+
+  Widget _buildFallbackImage() {
+    return Container(
+      color: Colors.grey[200],
+      child: const Center(
+        child: Icon(
+          Icons.broken_image,
+          color: Colors.grey,
+          size: 50,
+        ),
+      ),
     );
   }
 

@@ -47,6 +47,7 @@ class _FuelCreditRequestScreenState
         id: uuid.v4(),
         driverFullName: "",
         vehicleNumber: "",
+        petrolPumpId: 2,
         fuelType: null,
         fillType: "Vehicle",
         createdBy: "",
@@ -76,6 +77,7 @@ class _FuelCreditRequestScreenState
                 fuelType: item.fuelType,
                 fillType: item.fillType,
                 creditId: item.creditId,
+                petrolPumpId: 2,
                 createdBy: selectedCreditCustomer?.createdBy ?? "",
                 createdByEmailId:
                     selectedCreditCustomer?.createdByEmailId ?? "",
@@ -89,27 +91,6 @@ class _FuelCreditRequestScreenState
 
         originalVehicleList =
             List.from(vehicleList.map((e) => e.copy())); // make a deep copy
-        // vehicleList = editableVehicle.first.vehicleDetails?.map((item) {
-        //       return FuelCreditVehicleListModel(
-        //         id: item.creditId.toString(),
-        //         driverFullName: (item.driverName?.trim().isNotEmpty ?? false)
-        //             ? item.driverName!
-        //             : (item.recipientName ?? ''),
-        //         // driverFullName: item.driverName ?? item.recipientName ?? '',
-        //         vehicleNumber: item.vehicleNumber ?? "",
-        //         fuelType: item.fuelType,
-        //         fillType: item.fillType,
-        //         creditId: item.creditId,
-        //         createdBy: selectedCreditCustomer?.createdBy ?? "",
-        //         createdByEmailId:
-        //             selectedCreditCustomer?.createdByEmailId ?? "",
-        //         customerId: selectedCreditCustomer?.customerId.toString() ?? "",
-        //         requestedLiters: item.requestedLitres?.toString() ?? "",
-        //         fullTank: false,
-        //         price: null,
-        //       );
-        //     }).toList() ??
-        //     [];
       });
     }
   }
@@ -126,6 +107,7 @@ class _FuelCreditRequestScreenState
         creditId: null,
         createdByEmailId: "",
         customerId: "",
+        petrolPumpId: 2,
         requestedLiters: "",
         fullTank: false,
         price: null,
@@ -200,114 +182,134 @@ class _FuelCreditRequestScreenState
         ? ref.watch(selectedCreditListProvider)
         : ref.watch(selectedCreditCustomerProvider);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Fuel Credit Request",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            Utils.showCustomDialogueBox(
-              context: context,
-              title: StringsUtil.UNDO_HEADER,
-              message: StringsUtil.UNDO_MESSAGE,
-              onConfirm: () {
-                Future.delayed(const Duration(milliseconds: 50), () {
-                  NavUtil.onBackPressed(context);
-                });
-              },
-            );
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () {
+            Future.delayed(const Duration(milliseconds: 50), () {
+              NavUtil.onBackPressed(context);
+            });
           },
-        ),
-        actions: [
-          if (!widget.isEdit)
-            IconButton(
-              icon: Icon(Icons.add,
-                  color: Constant.GREEN_PRIMARY,
-                  size: Constant.CONTAINER_SIZE_30),
-              onPressed: addVehicle,
+        );
+
+        return false;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            "Fuel Credit Request",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
             ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
+            onPressed: () {
+              Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () {
+                  Future.delayed(const Duration(milliseconds: 50), () {
+                    NavUtil.onBackPressed(context);
+                  });
+                },
+              );
+            },
+          ),
+          actions: [
+            if (!widget.isEdit)
+              IconButton(
+                icon: Icon(Icons.add,
+                    color: Constant.GREEN_PRIMARY,
+                    size: Constant.CONTAINER_SIZE_30),
+                onPressed: addVehicle,
+              ),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _getSelectedCustomerName(selectedCredit, isEdit),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w600,
-                  Constant.CONTAINER_SIZE_24,
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _getSelectedCustomerName(selectedCredit, isEdit),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w600,
+                    Constant.CONTAINER_SIZE_24,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: vehicleList.length,
-                  padding: const EdgeInsets.only(bottom: 50),
-                  itemBuilder: (context, index) {
-                    return VehicleForm(
-                      index: index,
-                      vehicleData: vehicleList[index],
-                      isEdit: widget.isEdit,
-                      onRemove: index == 0
-                          ? null
-                          : () => removeVehicle(vehicleList[index].id),
-                      onUpdate: (updatedData) {
-                        setState(() {
-                          vehicleList[index] = updatedData;
-                        });
-                        Utils.printLog("Updated Vehicle List: $vehicleList");
-                      },
-                    );
-                  },
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: vehicleList.length,
+                    padding: const EdgeInsets.only(bottom: 50),
+                    itemBuilder: (context, index) {
+                      return VehicleForm(
+                        index: index,
+                        vehicleData: vehicleList[index],
+                        isEdit: widget.isEdit,
+                        onRemove: index == 0
+                            ? null
+                            : () => removeVehicle(vehicleList[index].id),
+                        onUpdate: (updatedData) {
+                          setState(() {
+                            vehicleList[index] = updatedData;
+                          });
+                          Utils.printLog("Updated Vehicle List: $vehicleList");
+                        },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: Constant.CONTAINER_SIZE_15,
-              vertical: Constant.CONTAINER_SIZE_10),
-          child: ElevatedButton(
-            onPressed: submitVehicleData,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_15,
+                vertical: Constant.CONTAINER_SIZE_10),
+            child: ElevatedButton(
+              onPressed: submitVehicleData,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                ),
+                padding: EdgeInsets.symmetric(
+                  vertical: Constant.CONTAINER_SIZE_15,
+                ),
               ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_15,
+              child: Text(
+                'Continue',
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16),
               ),
-            ),
-            child: Text(
-              'Continue',
-              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -397,6 +399,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
           customerId: selectedCreditCustomer?.customerId.toString() ?? "",
           requestedLiters: litresController.text,
           fullTank: fullTank,
+          petrolPumpId: 2,
           price: double.parse(
             calculateAmount().toStringAsFixed(2),
           ),
@@ -413,6 +416,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
           vehicleNumber: vehicleController.text.toUpperCase(),
           fuelType: fuelType,
           fillType: fillType,
+          petrolPumpId: 2,
           creditId: widget.vehicleData.creditId,
           createdBy: selectedCreditCustomer?.createdBy ?? "",
           createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",

@@ -92,10 +92,6 @@ class _ViewOtherExpensesBottomSheetState
     Utils.printLog("Params : $params");
     final expensData = ref.watch(viewOtherExpansesListProvider(params));
 
-    // get
-    final validationState = ref.watch(addExpensesProvider);
-    final selectedImage = ref.watch(selectedImageProvider);
-
     return Stack(
       children: [
         expensData.when(
@@ -199,14 +195,11 @@ class _ViewOtherExpensesBottomSheetState
                                     }
                                   });
                             },
-                            icon: Padding(
-                              padding: const EdgeInsets.only(right: 16),
-                              child: SvgPicture.asset(
-                                ImageAndSvgUtils.TRASH_BIN_SVG,
-                                color: Constant.RED_PRIMARY,
-                                width: 20,
-                                height: 20,
-                              ),
+                            icon: SvgPicture.asset(
+                              ImageAndSvgUtils.TRASH_BIN_SVG,
+                              color: Constant.RED_PRIMARY,
+                              width: 20,
+                              height: 20,
                             ),
                           ),
                         )
@@ -256,34 +249,40 @@ class _ViewOtherExpensesBottomSheetState
                       thickness: 0.5,
                     ),
                     SizedBox(height: 24),
-                    // if (data.billImage != null)
-                    //   Container(
-                    //     padding: const EdgeInsets.symmetric(
-                    //         horizontal: 12, vertical: 10),
-                    //     decoration: BoxDecoration(
-                    //       color: Constant.WHITE_SECONDARY,
-                    //       borderRadius: BorderRadius.circular(12),
-                    //     ),
-                    //     child: Row(
-                    //       children: [
-                    //         const Icon(Icons.image, color: Colors.black54),
-                    //         const SizedBox(width: 10),
-                    //         // Show only the file name
-                    //         Expanded(
-                    //           child: Text(
-                    //             data.billImage ?? "",
-                    //             style: AppStyles.customTextStyle(
-                    //               context,
-                    //               Constant.BLACK_PRIMARY,
-                    //               Constant.FONT_WEIGHT_400,
-                    //               Constant.CONTAINER_SIZE_14,
-                    //             ),
-                    //           ),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //   ),
-                    SizedBox(height: 24),
+                    if (data.billImageFile != null)
+                      // if (data.billImageFile != null)
+                      GestureDetector(
+                        onTap: () {
+                          showImagePopup(context, data.billImage);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.image, color: Colors.black54),
+                              const SizedBox(width: 10),
+                              // Show only the file name
+                              Expanded(
+                                child: Text(
+                                  data.billImageFile ?? "",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    // SizedBox(height: 24),
                     SizedBox(height: 32),
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -303,7 +302,7 @@ class _ViewOtherExpensesBottomSheetState
                                       fuelType: 'Ravi',
                                       child: AddOtherDGFuellingBottomSheet(
                                           data: data,
-                                          header: "Add Expense",
+                                          header: "Update Expense",
                                           isEdit: true),
                                     ),
                                   );
@@ -346,6 +345,89 @@ class _ViewOtherExpensesBottomSheetState
           ),
         )
       ],
+    );
+  }
+
+/**
+   * This method is used to show  profile image , 
+   * */
+  void showImagePopup(BuildContext context, var profile) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+          child: Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: Constant.CONATAINER_SIZE_400,
+                color: Constant.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                                left: Constant.CONTAINER_SIZE_20,
+                                top: Constant.CONTAINER_SIZE_40,
+                                bottom: Constant.CONTAINER_SIZE_20,
+                                right: Constant.CONTAINER_SIZE_20),
+                            child: Container(
+                              height: double.infinity,
+                              width: double.infinity,
+                              child: ClipRRect(
+                                  borderRadius:
+                                      BorderRadius.circular(Constant.SIZE_10),
+                                  child: (profile != null && profile.isNotEmpty)
+                                      ? Image.memory(
+                                          base64Decode(profile),
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                            return Container(
+                                              color: Colors.grey[200],
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.broken_image,
+                                                  color: Colors.grey,
+                                                  size: 50,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        )
+                                      : Image.asset(
+                                          ImageAndSvgUtils.NO_IMAGE_JPG,
+                                          fit: BoxFit.cover,
+                                        )),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: Constant.SIZE_07,
+                right: Constant.SIZE_05,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(Icons.close),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

@@ -78,141 +78,123 @@ class CreditPendingApprovedFuelState
 
     final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
     final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Credit Pending Approval",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.onBackPressed(context);
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            "Credit Pending Approval",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
             onPressed: () {
-              creditDetials.when(
-                data: (data) {
-                  if (data == null || data.isEmpty) {
-                    return Utils.showToasts("No credits available for delete",
-                        context, ToastGravity.CENTER);
-                  }
-                  return Utils.showCustomDialogueBox(
-                    context: context,
-                    title: "Confirm Deletion?",
-                    message:
-                        "Are you sure you want to delete this? This action cannot be undone.",
-                    onConfirm: () async {
-                      Utils.printLog("Delete button clicked");
+              NavUtil.onBackPressed(context);
+            },
+          ),
+          actions: [
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+              onPressed: () {
+                creditDetials.when(
+                  data: (data) {
+                    if (data == null || data.isEmpty) {
+                      return Utils.showToasts("No credits available for delete",
+                          context, ToastGravity.CENTER);
+                    }
+                    return Utils.showCustomDialogueBox(
+                      context: context,
+                      title: "Confirm Deletion?",
+                      message:
+                          "Are you sure you want to delete this? This action cannot be undone.",
+                      onConfirm: () async {
+                        Utils.printLog("Delete button clicked");
 
-                      creditDetials.when(
-                        data: (data) async {
-                          if (data == null ||
-                              data.first.vehicleDetails == null) {
-                            return;
-                          }
-                          Utils.printLog("Credit List $data");
-                          List<Map<String, dynamic>> requestData =
-                              data.first.vehicleDetails!.map((request) {
-                            return {
-                              "creditId": request.creditId,
-                            };
-                          }).toList();
+                        creditDetials.when(
+                          data: (data) async {
+                            if (data == null ||
+                                data.first.vehicleDetails == null) {
+                              return;
+                            }
+                            Utils.printLog("Credit List $data");
+                            List<Map<String, dynamic>> requestData =
+                                data.first.vehicleDetails!.map((request) {
+                              return {
+                                "creditId": request.creditId,
+                              };
+                            }).toList();
 
-                          try {
-                            setState(() {
-                              _isLoading = true;
-                            });
-                            final params = {
-                              'selectedId': widget.id,
-                              'requestData': requestData,
-                            };
-                            Utils.printLog("Json Params $params");
+                            try {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              final params = {
+                                'selectedId': widget.id,
+                                'requestData': requestData,
+                              };
+                              Utils.printLog("Json Params $params");
 
-                            final responseData = await ref.read(
-                                deletePendingApprovalProvider(params).future);
+                              final responseData = await ref.read(
+                                  deletePendingApprovalProvider(params).future);
 
-                            if (responseData != null) {
-                              String? message =
-                                  responseData.message?.isNotEmpty == true
-                                      ? responseData.message
-                                      : responseData.error;
+                              if (responseData != null) {
+                                String? message =
+                                    responseData.message?.isNotEmpty == true
+                                        ? responseData.message
+                                        : responseData.error;
 
-                              Utils.printLog("Final Message: $message");
+                                Utils.printLog("Final Message: $message");
 
-                              if (message != null && message.isNotEmpty) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  Utils.showToasts(
-                                      message, context, ToastGravity.CENTER);
-                                });
-                                ref.invalidate(getCreditListProvider);
-                              }
+                                if (message != null && message.isNotEmpty) {
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((_) {
+                                    Utils.showToasts(
+                                        message, context, ToastGravity.CENTER);
+                                  });
+                                  ref.invalidate(getCreditListProvider);
+                                }
 
-                              if (mounted) {
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+                                // ignore: use_build_context_synchronously
+                                NavUtil.onBackPressed(context);
+                              } else {
                                 setState(() {
                                   _isLoading = false;
                                 });
                               }
-                              // ignore: use_build_context_synchronously
-                              NavUtil.onBackPressed(context);
-                            } else {
+                            } catch (e) {
                               setState(() {
                                 _isLoading = false;
                               });
+                              Utils.printLog(
+                                  'Error in Deletion button onPressed: $e');
                             }
-                          } catch (e) {
-                            setState(() {
-                              _isLoading = false;
-                            });
-                            Utils.printLog(
-                                'Error in Deletion button onPressed: $e');
-                          }
-                        },
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (err, stack) => Center(child: Text("$err")),
-                      );
-                    },
-                  );
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(
-                  child: Text(
-                    "$err",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Stack(
-          children: [
-            creditDetials.when(
-              data: (data) {
-                if (data == null || data.isEmpty) {
-                  return Center(
+                          },
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
+                          error: (err, stack) => Center(child: Text("$err")),
+                        );
+                      },
+                    );
+                  },
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (err, stack) => Center(
                     child: Text(
-                      "No Data Available",
+                      "$err",
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
@@ -220,189 +202,208 @@ class CreditPendingApprovedFuelState
                         Constant.CONTAINER_SIZE_16,
                       ),
                     ),
-                  );
-                }
-                return Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          data.first.customerName ?? "",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_24,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _formatDate(data.first.createdDate!),
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_SECONDARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: data.first.vehicleDetails?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          if (data.first.vehicleDetails == null ||
-                              index >= data.first.vehicleDetails!.length) {
-                            return const SizedBox();
-                          }
-                          final item = data.first.vehicleDetails![index];
-                          return Container(
-                            decoration:
-                                AppStyles.listCardContainerDecoration(context),
-                            margin: const EdgeInsets.all(5),
-                            child: Theme(
-                              data: Theme.of(context)
-                                  .copyWith(dividerColor: Colors.transparent),
-                              child: ExpansionTile(
-                                key:
-                                    Key(item.vehicleNumber ?? index.toString()),
-                                initiallyExpanded: (index <
-                                        data.first.vehicleDetails!.length) &&
-                                    (selectedVehicle ==
-                                        data.first.vehicleDetails![index]
-                                            .toString()),
-                                onExpansionChanged: (isExpanded) {
-                                  setState(() {
-                                    selectedVehicle = isExpanded
-                                        ? data.first.vehicleDetails![index]
-                                            .toString()
-                                        : null;
-                                  });
-                                },
-                                title: Text(
-                                  "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
-
-                                  // "${index + 1}. ${item.vehicleNumber}",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_500,
-                                      Constant.CONTAINER_SIZE_18),
-                                ),
-                                children: [
-                                  buildRowsKeyValue(
-                                      "Driver Full Name",
-                                      item.driverName?.trim().isNotEmpty == true
-                                          ? item.driverName
-                                          : item.recipientName),
-                                  const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 8.0),
-                                    child: Divider(),
-                                  ),
-                                  buildRowsKeyValue("Fuel Type", item.fuelType),
-                                  const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 8.0),
-                                    child: Divider(),
-                                  ),
-                                  buildRowsKeyValue("Fill Type", item.fillType),
-                                  const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 8.0),
-                                    child: Divider(),
-                                  ),
-                                  buildRowsKeyValue(
-                                    "Litres",
-                                    item.price == 0.0
-                                        ? "Full Tank"
-                                        : item.requestedLitres.toString(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ]),
+                  ),
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
-              error: (err, stack) => Center(
-                  child: Text(
-                "$err",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              )),
             ),
-            if (_isLoading) Center(child: ColorLoader3())
           ],
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.symmetric(
-            horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
-        child: Row(
-          children: [
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () {
-                  creditDetials.when(
-                    data: (data) {
-                      if (data == null || data.isEmpty) {
-                        return Utils.showToasts(
-                            "No credits available for update",
-                            context,
-                            ToastGravity.CENTER);
-                      }
-                      ref.read(selectedPendingCreditProvider.notifier).state =
-                          data;
-                      NavUtil.navigateToPushScreen(
-                          context, const FuelCreditRequestScreen(isEdit: true));
-                    },
-                    loading: () => Center(child: ColorLoader3()),
-                    error: (err, stack) => Center(child: Text("$err")),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Stack(
+            children: [
+              creditDetials.when(
+                data: (data) {
+                  if (data == null || data.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Data Available",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            data.first.customerName ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_600,
+                              Constant.CONTAINER_SIZE_24,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatDate(data.first.createdDate!),
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemCount: data.first.vehicleDetails?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            if (data.first.vehicleDetails == null ||
+                                index >= data.first.vehicleDetails!.length) {
+                              return const SizedBox();
+                            }
+                            final item = data.first.vehicleDetails![index];
+                            return Container(
+                              decoration: AppStyles.listCardContainerDecoration(
+                                  context),
+                              margin: const EdgeInsets.all(5),
+                              child: Theme(
+                                data: Theme.of(context)
+                                    .copyWith(dividerColor: Colors.transparent),
+                                child: ExpansionTile(
+                                  key: Key(
+                                      item.vehicleNumber ?? index.toString()),
+                                  initiallyExpanded: (index <
+                                          data.first.vehicleDetails!.length) &&
+                                      (selectedVehicle ==
+                                          data.first.vehicleDetails![index]
+                                              .toString()),
+                                  onExpansionChanged: (isExpanded) {
+                                    setState(() {
+                                      selectedVehicle = isExpanded
+                                          ? data.first.vehicleDetails![index]
+                                              .toString()
+                                          : null;
+                                    });
+                                  },
+                                  title: Text(
+                                    "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
+
+                                    // "${index + 1}. ${item.vehicleNumber}",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_18),
+                                  ),
+                                  children: [
+                                    buildRowsKeyValue(
+                                        item.driverName?.trim().isNotEmpty ==
+                                                true
+                                            ? "Driver Full Name"
+                                            : "Recipient Name",
+                                        item.driverName?.trim().isNotEmpty ==
+                                                true
+                                            ? item.driverName
+                                            : item.recipientName),
+                                    const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                    buildRowsKeyValue(
+                                        "Fuel Type", item.fuelType),
+                                    const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                    buildRowsKeyValue(
+                                        "Fill Type", item.fillType),
+                                    const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                    buildRowsKeyValue(
+                                      "Litres",
+                                      item.price == 0.0
+                                          ? "Full Tank"
+                                          : item.requestedLitres.toString(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ]),
                   );
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Constant.WHITE_PRIMARY,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: Constant.GREEN_PRIMARY,
-                      width: 1.0,
-                    ),
+                loading: () => Center(child: ColorLoader3()),
+                error: (err, stack) => Center(
+                    child: Text(
+                  "$err",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                )),
+              ),
+              if (_isLoading) Center(child: ColorLoader3())
+            ],
+          ),
+        ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
+          child: Row(
+            children: [
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    creditDetials.when(
+                      data: (data) {
+                        if (data == null || data.isEmpty) {
+                          return Utils.showToasts(
+                              "No credits available for update",
+                              context,
+                              ToastGravity.CENTER);
+                        }
+                        ref.read(selectedPendingCreditProvider.notifier).state =
+                            data;
+                        NavUtil.navigateToPushScreen(context,
+                            const FuelCreditRequestScreen(isEdit: true));
+                      },
+                      loading: () => Center(child: ColorLoader3()),
+                      error: (err, stack) => Center(child: Text("$err")),
+                    );
+                  },
+                  style:  AppStyles.outlineButtonStyle(),
+                  child: Text(
+                    "Edit",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.GREEN_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16),
                   ),
                 ),
-                child: Text(
-                  "Edit",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

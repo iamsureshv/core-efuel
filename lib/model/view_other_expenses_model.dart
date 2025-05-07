@@ -5,6 +5,7 @@ class ViewOtherExpanseModel {
   String? description;
   String? expenseDate;
   String? billImage;
+  String? billImageFile;
 
   ViewOtherExpanseModel(
       {this.id,
@@ -12,7 +13,8 @@ class ViewOtherExpanseModel {
       this.amount,
       this.description,
       this.expenseDate,
-      this.billImage});
+      this.billImage,
+      this.billImageFile});
 
   ViewOtherExpanseModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -21,6 +23,7 @@ class ViewOtherExpanseModel {
     description = json['description'];
     expenseDate = json['expenseDate'];
     billImage = json['billImage'];
+    billImageFile = json['billImageFile'];
   }
 
   Map<String, dynamic> toJson() {
@@ -31,6 +34,8 @@ class ViewOtherExpanseModel {
     data['description'] = this.description;
     data['expenseDate'] = this.expenseDate;
     data['billImage'] = this.billImage;
+    data['billImageFile'] = this.billImageFile;
+
     return data;
   }
 }

@@ -1,9 +1,11 @@
+import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -19,9 +21,6 @@ class CertificateListScreen extends ConsumerStatefulWidget {
 class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
   @override
   Widget build(BuildContext context) {
-
-
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(
@@ -64,8 +63,10 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      NavUtil.navigateToPushScreen(
-                          context, DispensingUnitFormScreen(isEdit: false));
+                      _showFuelInputBottomSheet(
+                        context,
+                        "Add Certificates",
+                      );
                     },
                     style: AppStyles.alertBoxButtonStyle(),
                     icon: const Icon(
@@ -86,6 +87,18 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showFuelInputBottomSheet(BuildContext context, String filename) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (context) => FuelInputDialog(
+        fuelType: 'Ravi',
+        child: AddCertificateBottomSheet(header: filename, isEdit: false),
       ),
     );
   }

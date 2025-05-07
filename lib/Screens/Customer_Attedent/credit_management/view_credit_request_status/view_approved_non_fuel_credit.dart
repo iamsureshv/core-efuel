@@ -83,75 +83,81 @@ class CreditPendingApprovalState
       'creditReqType': "NON_FUEL"
     });
     final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "Credit Pending Approval",
-        backgroundColor: Constant.WHITE_SECONDARY,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.onBackPressed(context);
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: "Credit Pending Approval",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
+            onPressed: () {
+              NavUtil.onBackPressed(context);
+            },
+          ),
         ),
-      ),
-      body: Container(
-        child: Stack(
-          children: [
-            Center(
-              child: productDetials.when(
-                data: (data) {
-                  return Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.name,
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_24),
-                        ),
-                        Text(
-                          _formatDate(widget.date),
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_400,
-                              Constant.CONTAINER_SIZE_16),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildTotalAmountCard(),
-                        const SizedBox(height: 16),
-                        _buildVehicleDetailsCard(data),
-                        const SizedBox(height: 16),
-                        Expanded(child: _buildLubricantsList(data)),
-                      ],
+        body: Container(
+          child: Stack(
+            children: [
+              Center(
+                child: productDetials.when(
+                  data: (data) {
+                    return Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.name,
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_24),
+                          ),
+                          Text(
+                            _formatDate(widget.date),
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_16),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildTotalAmountCard(),
+                          const SizedBox(height: 16),
+                          _buildVehicleDetailsCard(data),
+                          const SizedBox(height: 16),
+                          Expanded(child: _buildLubricantsList(data)),
+                        ],
+                      ),
+                    );
+                  },
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (err, stack) => Center(
+                      child: Text(
+                    "$err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
                     ),
-                  );
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(
-                    child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                )),
-              ),
-            ),
-            if (_isLoading)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                  )),
                 ),
-                child: SizedBox(child: Center(child: ColorLoader3())),
               ),
-          ],
+              if (_isLoading)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: SizedBox(child: Center(child: ColorLoader3())),
+                ),
+            ],
+          ),
         ),
       ),
     );

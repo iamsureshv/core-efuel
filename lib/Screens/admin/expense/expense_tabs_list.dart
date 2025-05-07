@@ -28,6 +28,7 @@ import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -49,7 +50,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
   String? selectedMonth;
   String? selectedStatus;
-  List<String> statusList = [];
+  // List<String> statusList = [];
 
   final List<String> months = [
     "January",
@@ -65,6 +66,15 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
     "November",
     "December"
   ];
+
+  final List<String> statusList = ["Approved/Pending", "Rejected"];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,9 +104,14 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                       child: TextButton(
                         onPressed: () {
                           ref.read(selectedFilterProvider.notifier).state = '';
+                          ref.read(selectedStatusProvider.notifier).state = '';
+
+                          ref.invalidate(selectedFilterProvider);
+                          ref.invalidate(selectedStatusProvider);
                           setState(() {
                             selectedTab = StockTab.expanse;
                             selectedMonth = null;
+                            selectedStatus = null;
                           });
                         },
                         style: TextButton.styleFrom(
@@ -124,11 +139,14 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                       child: TextButton(
                         onPressed: () {
                           ref.read(selectedFilterProvider.notifier).state = '';
+                          ref.read(selectedStatusProvider.notifier).state = '';
+
                           ref.invalidate(selectedFilterProvider);
-                          // setState(() => selectedTab = StockTab.others);
+                          ref.invalidate(selectedStatusProvider);
                           setState(() {
                             selectedTab = StockTab.others;
                             selectedMonth = null;
+                            selectedStatus = null;
                           });
                         },
                         style: TextButton.styleFrom(
@@ -365,6 +383,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
     final expenseList = ref.watch(getExpansesListProvider(params));
     final selectedMonth = ref.watch(selectedFilterProvider);
+    final selectedStatus = ref.watch(selectedStatusProvider);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
@@ -385,19 +404,39 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
           }
 
           Utils.printLog("Selected Month $selectedMonth");
+          Utils.printLog("Selected Status $selectedStatus");
 
           purchaseList = purchaseList
               .map((monthData) {
-                // If no month selected, use the original list
-                final useOriginalList =
+                final useOriginalMonth =
                     selectedMonth == null || selectedMonth.trim().isEmpty;
 
-                final filteredPurchases = useOriginalList
-                    ? (monthData.expenseList ?? <ExpenseList>[])
-                    : (monthData.month?.split("-").first.toLowerCase() ==
-                            selectedMonth.toLowerCase()
-                        ? (monthData.expenseList ?? <ExpenseList>[])
-                        : <ExpenseList>[]);
+                final useOriginalStatus =
+                    selectedStatus == null || selectedStatus.trim().isEmpty;
+
+                final isMonthMatch = useOriginalMonth ||
+                    (monthData.month?.split("-").first.toLowerCase() ==
+                        selectedMonth.toLowerCase());
+
+                final filteredPurchases =
+                    (monthData.expenseList ?? <ExpenseList>[]).where((expense) {
+                  // Filter by month
+                  if (!isMonthMatch) return false;
+
+                  // Filter by status
+                  if (useOriginalStatus) return true;
+
+                  final expenseStatus = expense.status?.toLowerCase() ?? '';
+                  final status = selectedStatus.toLowerCase();
+
+                  if (status == "approved" || status == "pending") {
+                    return expenseStatus == "approved/pending" ||
+                        expenseStatus == "approved" ||
+                        expenseStatus == "pending";
+                  } else {
+                    return expenseStatus == status;
+                  }
+                }).toList();
 
                 filteredPurchases.sort((a, b) {
                   DateTime dateA = DateFormat("dd-MM-yyyy")
@@ -485,6 +524,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                               trailing: SvgPicture.asset(
                                   ImageAndSvgUtils.ARROW_FORWARD_IOS),
                               onTap: () {
+                                ref.invalidate(viewExpansesListProvider);
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,

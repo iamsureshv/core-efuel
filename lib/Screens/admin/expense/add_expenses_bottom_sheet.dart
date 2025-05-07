@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/model/add_purchase_model.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_expanse_model.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
@@ -55,13 +56,14 @@ class _AddDGFuellingBottomSheetState
 
   File? fuelVideo;
   int expanceId = 0;
-
+  bool isModift = true;
   final ImagePicker picker = ImagePicker();
   bool _isLoading = false;
   Future<void> captureReceipt() async {
     final imagePicker = ImagePicker();
     Utils.takePicture(context, imagePicker, (croppedImage) {
       setState(() {
+        isModift = false;
         receiptImage = File(croppedImage.path);
         ref
             .read(selectedImageProvider.notifier)
@@ -84,22 +86,72 @@ class _AddDGFuellingBottomSheetState
     super.initState();
 
     if (widget.isEdit && widget.data != null) {
+      // volumeController.addListener(() {
+      //   final amount = calculateAmount();
+      //   amountController.text = amount.toStringAsFixed(2);
+      // });
       final data = widget.data!;
       amountController.text = data.totalAmount?.toString() ?? '';
       volumeController.text = data.volume?.toString() ?? '';
-
       expanceId = data.expenseId ?? 0;
-      receiptImage = File(data.dgFuelReceiptFile ?? "");
+      // Base64 Image
       receiptImageFile = data.dgFuelReceipt ?? "";
-      fuelVideo = File(data.dgFuelVideoFile ?? "");
+      if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
+        _base64ToFile(receiptImageFile!, data.dgFuelReceipt ?? "Receipt.png")
+            .then((file) {
+          setState(() {
+            receiptImage = file;
+          });
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
+      }
+
+      // Base64 Video
       fuelVideoFile = data.dgFuelVideo ?? "";
+      if (fuelVideoFile != null && fuelVideoFile!.isNotEmpty) {
+        _base64ToFile(fuelVideoFile!, 'fuel_video.mp4').then((file) {
+          setState(() {
+            fuelVideo = file;
+          });
+        });
+      }
     }
+  }
+
+  Future<File> _base64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
+  }
+
+  double getFuelPrice(AsyncValue<List<PriceDetailsModel>> productPrices) {
+    return productPrices.maybeWhen(
+      data: (prices) {
+        if (prices.isEmpty) return 0.0;
+
+        final fuelData = prices.firstWhere(
+          (element) => element.fuelType == "HSD",
+          orElse: () =>
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+        );
+
+        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+      },
+      orElse: () => 0.0,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final validationState = ref.watch(addExpensesProvider);
 
+    final productPrices = ref.watch(getProductPriceListProvider("Fuel"));
+    final pricePerLitre = getFuelPrice(productPrices);
+
+    final volume = double.tryParse(volumeController.text) ?? 0.0;
+    final totalAmount = (volume * pricePerLitre).toStringAsFixed(2);
+    amountController.text = totalAmount;
     return Stack(
       children: [
         Padding(
@@ -143,9 +195,28 @@ class _AddDGFuellingBottomSheetState
                         "Enter Number",
                         volumeController,
                         validationState.volumeError,
-                        onChanged: (value) => ref
-                            .watch(addExpensesProvider.notifier)
-                            .setVolume(value),
+                        onChanged: (value) {
+                          final volume = double.tryParse(value) ?? 0.0;
+
+                          if (volume > 500) {
+                            volumeController.clear();
+
+                            ref
+                                .read(addExpensesProvider.notifier)
+                                .setVolume("");
+                            Utils.showToasts(
+                                "Volume must be less than or equal to 500 litres",
+                                context,
+                                ToastGravity.CENTER);
+                          } else {
+                            ref
+                                .read(addExpensesProvider.notifier)
+                                .setVolume(value);
+                          }
+                        },
+                        // onChanged: (value) => ref
+                        //     .watch(addExpensesProvider.notifier)
+                        //     .setVolume(value),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -155,6 +226,7 @@ class _AddDGFuellingBottomSheetState
                           "Total Amount*",
                           "Enter Number",
                           amountController,
+                          enabled: false,
                           validationState.totalAmountError, onChanged: (value) {
                         ref
                             .watch(addExpensesProvider.notifier)
@@ -168,17 +240,15 @@ class _AddDGFuellingBottomSheetState
                     ? GestureDetector(
                         onTap: () async {
                           if (widget.isEdit) {
-                            showImagePopup(context, receiptImageFile);
-
-                            // }
+                            showImagePopup(context, receiptImage);
                           } else {
                             showImagePopup(context, receiptImage);
-                            // show
                           }
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                            horizontal: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: Constant.WHITE_SECONDARY,
                             borderRadius: BorderRadius.circular(12),
@@ -220,41 +290,51 @@ class _AddDGFuellingBottomSheetState
                       ),
                 SizedBox(height: 24),
                 fuelVideo != null
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Constant.WHITE_SECONDARY,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.image, color: Colors.black54),
-                            const SizedBox(width: 10),
-                            // Show only the file name
-                            if (fuelVideo != null)
-                              Expanded(
-                                child: Text(
-                                  fuelVideo!.path.split('/').last,
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
+                    ? GestureDetector(
+                        onTap: () async {
+                          if (widget.isEdit) {
+                            showVideoPopup(context, fuelVideo!);
+                          } else {
+                            showVideoPopup(context, fuelVideo!);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.image, color: Colors.black54),
+                              const SizedBox(width: 10),
+                              // Show only the file name
+                              if (fuelVideo != null)
+                                Expanded(
+                                  child: Text(
+                                    fuelVideo!.path.split('/').last,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_400,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
                                   ),
                                 ),
-                              ),
 
-                            Utils.buildPopupMenu(
-                              context: context,
-                              onRemove: () {
-                                setState(() {
-                                  fuelVideo = null;
-                                });
-                                ref.invalidate(selectedImageProvider);
-                              },
-                            ),
-                          ],
+                              Utils.buildPopupMenu(
+                                context: context,
+                                onRemove: () {
+                                  setState(() {
+                                    fuelVideo = null;
+                                  });
+                                  ref.invalidate(selectedImageProvider);
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       )
                     : DottedBoxCaptureButton(
@@ -285,7 +365,7 @@ class _AddDGFuellingBottomSheetState
                         ),
                       ),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 10,
                     ),
                     Expanded(
@@ -309,88 +389,95 @@ class _AddDGFuellingBottomSheetState
                                 .login(context, volumeController.text,
                                     amountController.text);
                             if (isValid) {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: "Confirm Submission?",
-                                  message:
-                                      "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                                  onConfirm: () async {
-                                    if (receiptImage != null) {
-                                      if (mounted) {
-                                        setState(() {
-                                          _isLoading = true;
-                                        });
-                                      }
-
-                                      try {
-                                        final params = {
-                                          'jsonKey1': "dgFuellingInput",
-                                          'jsonData': widget.isEdit
-                                              ? getDespensingUnitJsonData()
-                                              : getDespensingUnitJsonData(),
-                                          'filekeyname1': "receiptImage",
-                                          "image1": receiptImage,
-                                          'filekeyname2': "fillingVideo",
-                                          "image2": fuelVideo,
-                                          'url': widget.isEdit
-                                              ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
-                                              : NetworkUrl.addExpensesUrl,
-                                        };
-                                        Utils.printLog("Json Params $params");
-
-                                        final SuccessErrorMessageModel
-                                            responseData;
-                                        if (widget.isEdit) {
-                                          responseData = await ref.read(
-                                              updateDgFuelProvider(params)
-                                                  .future);
-                                        } else {
-                                          responseData = await ref.read(
-                                              addExpensesToAPiProvider(params)
-                                                  .future);
+                              if (fuelVideo == null && receiptImage == null) {
+                                Utils.showToasts("Please upload documents",
+                                    context, ToastGravity.CENTER);
+                              } else {
+                                Utils.showCustomDialogueBox(
+                                    context: context,
+                                    title: "Confirm Submission?",
+                                    message:
+                                        "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+                                    onConfirm: () async {
+                                      if (receiptImage != null) {
+                                        if (mounted) {
+                                          setState(() {
+                                            _isLoading = true;
+                                          });
                                         }
-                                        if (responseData != null) {
-                                          String? message = responseData
-                                                      .message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
 
-                                          Utils.printLog(
-                                              "Final Message: $message");
+                                        try {
+                                          final params = {
+                                            'jsonKey1': "dgFuellingInput",
+                                            'jsonData': widget.isEdit
+                                                ? getDespensingUnitJsonData()
+                                                : getDespensingUnitJsonData(),
+                                            'filekeyname1': "receiptImage",
+                                            "image1": receiptImage,
+                                            'filekeyname2': "fillingVideo",
+                                            "image2": fuelVideo,
+                                            'url': widget.isEdit
+                                                ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
+                                                : NetworkUrl.addExpensesUrl,
+                                          };
+                                          Utils.printLog("Json Params $params");
 
-                                          if (message != null &&
-                                              message.isNotEmpty) {
-                                            WidgetsBinding.instance
-                                                .addPostFrameCallback((_) {
-                                              Utils.showToasts(message, context,
-                                                  ToastGravity.CENTER);
-                                              ref.invalidate(
-                                                  getExpansesListProvider);
+                                          final SuccessErrorMessageModel
+                                              responseData;
+                                          if (widget.isEdit) {
+                                            responseData = await ref.read(
+                                                updateDgFuelProvider(params)
+                                                    .future);
+                                          } else {
+                                            responseData = await ref.read(
+                                                addExpensesToAPiProvider(params)
+                                                    .future);
+                                          }
+                                          if (responseData != null) {
+                                            String? message = responseData
+                                                        .message?.isNotEmpty ==
+                                                    true
+                                                ? responseData.message
+                                                : responseData.error;
 
-                                              NavUtil.onBackPressed(context);
-                                              if (mounted) {
-                                                setState(() {
-                                                  _isLoading = false;
-                                                });
-                                              }
+                                            Utils.printLog(
+                                                "Final Message: $message");
+
+                                            if (message != null &&
+                                                message.isNotEmpty) {
+                                              WidgetsBinding.instance
+                                                  .addPostFrameCallback((_) {
+                                                Utils.showToasts(
+                                                    message,
+                                                    context,
+                                                    ToastGravity.CENTER);
+                                                ref.invalidate(
+                                                    getExpansesListProvider);
+
+                                                NavUtil.onBackPressed(context);
+                                                if (mounted) {
+                                                  setState(() {
+                                                    _isLoading = false;
+                                                  });
+                                                }
+                                              });
+                                            }
+                                          }
+                                        } catch (e) {
+                                          if (mounted) {
+                                            setState(() {
+                                              _isLoading = false;
                                             });
                                           }
                                         }
-                                      } catch (e) {
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        }
+                                      } else {
+                                        Utils.showToasts("please take selfie",
+                                            context, ToastGravity.CENTER);
                                       }
-                                    } else {
-                                      Utils.showToasts("please take selfie",
-                                          context, ToastGravity.CENTER);
-                                    }
 
-                                    // efuel/adddgfuel
-                                  });
+                                      // efuel/adddgfuel
+                                    });
+                              }
                             } else {
                               Utils.showToasts(
                                   "Please fill all mandatory fields",
@@ -445,7 +532,7 @@ class _AddDGFuellingBottomSheetState
     Utils.printLog("Adding dispensing unit");
 
     final data = {
-      "userId": 25,
+      "userId": 2,
       "petrolPumpId": 2,
       "litre": volumeController.text,
       "totalAmount": amountController.text
@@ -616,38 +703,95 @@ class _AddDGFuellingBottomSheetState
 
   Widget _buildImageWidget(dynamic profile) {
     if (profile is File) {
+      Utils.printLog("Image Is File $profile");
       return Image.file(
         profile,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
+        errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
       );
-    } else if (profile is String && profile.contains(',')) {
+    } else if (profile is String) {
       try {
-        return Image.memory(
-          base64Decode(
-              profile.split(',').last), // support for data:image/png;base64,...
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return _buildFallbackImage();
-          },
-        );
+        if (profile.contains(',') && profile.contains('base64')) {
+          // Handle prefixed base64 string (e.g., data:image/png;base64,...)
+          Utils.printLog("Image Is Prefixed Base64 $profile");
+          final base64Str = profile.split(',').last;
+          return Image.memory(
+            base64Decode(base64Str),
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+          );
+        } else if (_isBase64(profile)) {
+          // Handle raw base64 string
+          Utils.printLog("Image Is Raw Base64 $profile");
+          return Image.memory(
+            base64Decode(profile),
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+          );
+        } else {
+          // Treat as asset path
+          Utils.printLog("Image Is Asset $profile");
+          return Image.asset(
+            profile,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+          );
+        }
       } catch (_) {
         return _buildFallbackImage();
       }
-    } else if (profile is String) {
-      return Image.asset(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
     } else {
       return _buildFallbackImage();
     }
   }
+
+  /// Optional: A helper to loosely validate base64 strings
+  bool _isBase64(String str) {
+    final base64RegExp = RegExp(r'^[A-Za-z0-9+/=]+\s*$');
+    return base64RegExp.hasMatch(str) &&
+        str.length > 100; // add length to reduce false positives
+  }
+
+  // Widget _buildImageWidget(dynamic profile) {
+  //   if (profile is File) {
+  //     Utils.printLog("Image Is File $profile");
+  //     return Image.file(
+  //       profile,
+  //       fit: BoxFit.cover,
+  //       errorBuilder: (context, error, stackTrace) {
+  //         return _buildFallbackImage();
+  //       },
+  //     );
+  //   } else if (profile is String && profile.contains(',')) {
+
+  //     try {
+  //             Utils.printLog("Image Is Base64 $profile");
+
+  //       return Image.memory(
+  //         base64Decode(
+  //             profile.split(',').last), // support for data:image/png;base64,...
+  //         fit: BoxFit.cover,
+  //         errorBuilder: (context, error, stackTrace) {
+  //           return _buildFallbackImage();
+  //         },
+  //       );
+  //     } catch (_) {
+  //       return _buildFallbackImage();
+  //     }
+  //   } else if (profile is String) {
+  //           Utils.printLog("Image Is String $profile");
+
+  //     return Image.asset(
+  //       profile,
+  //       fit: BoxFit.cover,
+  //       errorBuilder: (context, error, stackTrace) {
+  //         return _buildFallbackImage();
+  //       },
+  //     );
+  //   } else {
+  //     return _buildFallbackImage();
+  //   }
+  // }
 
   Widget _buildFallbackImage() {
     return Container(

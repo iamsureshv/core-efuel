@@ -132,6 +132,7 @@ class _NonFuelCreditRequestScreenState
         createdBy: selectedCreditCustomer!.first.createdBy ?? "",
         createdByEmailId: selectedCreditCustomer.first.createdBy ?? "",
         customerId: selectedCreditCustomer.first.customerId,
+        petrolPumpId: 2,
         products: productList,
       );
     } else {
@@ -143,6 +144,7 @@ class _NonFuelCreditRequestScreenState
         createdBy: selectedCreditCustomer!.createdBy ?? "",
         createdByEmailId: selectedCreditCustomer.createdByEmailId ?? "",
         customerId: selectedCreditCustomer.id,
+        petrolPumpId: 2,
         products: productList,
       );
     }
@@ -171,158 +173,186 @@ class _NonFuelCreditRequestScreenState
     final selectedCredit = isEdit
         ? ref.watch(selectedPendingNonFuelCreditProvider)
         : ref.watch(selectedCreditCustomerProvider);
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Non Fuel Credit Request",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () async {
-            await Utils.showCustomDialogueBox(
-                context: context,
-                title: StringsUtil.UNDO_HEADER,
-                message: StringsUtil.UNDO_MESSAGE,
-                onConfirm: () {
-                  Future.delayed(const Duration(milliseconds: 100), () {
-                    NavUtil.onBackPressed(context);
-                  });
-                });
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () {
+            Future.delayed(const Duration(milliseconds: 50), () {
+              NavUtil.onBackPressed(context);
+            });
           },
-        ),
-        actions: [
-          if (!widget.isEdit)
-            IconButton(
-              icon: Icon(Icons.add,
-                  color: Constant.GREEN_PRIMARY,
-                  size: Constant.CONTAINER_SIZE_30),
-              onPressed: addProduct,
+        );
+
+        return false;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            "Non Fuel Credit Request",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
             ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _getSelectedCustomerName(selectedCredit, isEdit),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w600,
-                  Constant.CONTAINER_SIZE_24,
-                ),
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
+            onPressed: () async {
+              await Utils.showCustomDialogueBox(
+                  context: context,
+                  title: StringsUtil.UNDO_HEADER,
+                  message: StringsUtil.UNDO_MESSAGE,
+                  onConfirm: () {
+                    Future.delayed(const Duration(milliseconds: 50), () {
+                      NavUtil.onBackPressed(context);
+                    });
+                  });
+            },
+          ),
+          actions: [
+            if (!widget.isEdit)
+              IconButton(
+                icon: Icon(Icons.add,
+                    color: Constant.GREEN_PRIMARY,
+                    size: Constant.CONTAINER_SIZE_30),
+                onPressed: addProduct,
               ),
-              const SizedBox(height: 10),
-              Container(
-                decoration: AppStyles.listCardContainerDecoration(context),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: buildTextField(
-                                controller: driverController,
-                                label: "Driver Full Name*",
-                                hintText: "Enter Text"),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: buildTextField(
-                                controller: vehicleController,
-                                label: "Vehicle Number*",
-                                hintText: "Enter Number"),
-                          ),
-                        ],
-                      ),
-                    ],
+          ],
+        ),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _getSelectedCustomerName(selectedCredit, isEdit),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w600,
+                    Constant.CONTAINER_SIZE_24,
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Product List
-              Expanded(
-                child: ListView.builder(
-                  itemCount: productList.length,
-                  padding: const EdgeInsets.only(bottom: 40),
-                  itemBuilder: (context, index) {
-                    return ProductForm(
-                      product: productList[index],
-                      isEdit: isEdit,
-                      onRemove: index == 0 ? null : () => removeProduct(index),
-                      onUpdate: (updatedProduct) {
-                        setState(() {
-                          productList[index] = updatedProduct;
-                        });
-                      },
-                    );
-                  },
+                const SizedBox(height: 10),
+                Container(
+                  decoration: AppStyles.listCardContainerDecoration(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: buildTextField(
+                                  controller: driverController,
+                                  label: "Driver Full Name*",
+                                  hintText: "Enter Text"),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: buildTextField(
+                                  controller: vehicleController,
+                                  label: "Vehicle Number*",
+                                  hintText: "Enter Number"),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+
+                const SizedBox(height: 20),
+
+                // Product List
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: productList.length,
+                    padding: const EdgeInsets.only(bottom: 40),
+                    itemBuilder: (context, index) {
+                      return ProductForm(
+                        product: productList[index],
+                        isEdit: isEdit,
+                        onRemove:
+                            index == 0 ? null : () => removeProduct(index),
+                        onUpdate: (updatedProduct) {
+                          setState(() {
+                            productList[index] = updatedProduct;
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Floating Action Button
+        bottomNavigationBar: Container(
+          margin: const EdgeInsets.all(0),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_SECONDARY,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                spreadRadius: 0,
+                blurRadius: 5,
+                offset: Offset(0, -3),
               ),
             ],
           ),
-        ),
-      ),
-      // Floating Action Button
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
-      floatingActionButton: Container(
-        margin: const EdgeInsets.all(0),
-        color: Constant.WHITE_SECONDARY,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    'Total Amount: ${calculateTotalAmount().toStringAsFixed(2)}',
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Total Amount: ${calculateTotalAmount().toStringAsFixed(2)}',
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16),
+                    ),
+                  ],
+                ),
+                ElevatedButton(
+                  onPressed: submitData,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff06883E),
+                    foregroundColor: Constant.WHITE_PRIMARY,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    ),
+                  ),
+                  child: Text(
+                    StringsUtil.CONTINUE_LABEL,
                     style: AppStyles.customTextStyle(
                         context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
                         Constant.CONTAINER_SIZE_16),
                   ),
-                ],
-              ),
-              ElevatedButton(
-                onPressed: submitData,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff06883E),
-                  foregroundColor: Constant.WHITE_PRIMARY,
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                  ),
                 ),
-                child: Text(
-                  StringsUtil.CONTINUE_LABEL,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

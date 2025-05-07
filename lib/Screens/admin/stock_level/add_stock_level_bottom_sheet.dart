@@ -119,7 +119,7 @@ class _AddStockLevelBottomSheetState
                 ),
                 if (selectedLeaveType.isEmpty)
                   Text(
-                    "Add stock",
+                    widget.isEdit ? "Update Stock" : "Add Stock",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -381,7 +381,7 @@ class _AddStockLevelBottomSheetState
                     //       context, ToastGravity.CENTER);
                     // }
                   },
-                  child: Text("Submit",
+                  child: Text(widget.isEdit ? "Update" : "Submit",
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.WHITE_PRIMARY,

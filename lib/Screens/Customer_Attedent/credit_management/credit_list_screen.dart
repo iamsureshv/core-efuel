@@ -115,6 +115,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     });
     return WillPopScope(
       onWillPop: () async {
+        NavUtil.navigateToPushScreen(
+            context, CustomerAttendentDashboardScreen());
         return false;
       },
       child: Scaffold(
@@ -133,16 +135,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
             onPressed: () async {
-//     if(role == StringsUtil.ADMIN){
-// NavUtil.navigateToWithReplacement(context, DashboardScreen());
-//     }else{
-//      NavUtil.navigateToPushScreen(
-//                   context, CustomerAttendentDashboardScreen());
-//     }
               NavUtil.navigateToPushScreen(
                   context, CustomerAttendentDashboardScreen());
-
-// NavUtil.onBackPressed(context);
             },
           ),
         ),
@@ -1026,10 +1020,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     children: sortedKeys.expand((monthYear) {
                       // Sort items within the month by createdDate in descending order
                       groupedData[monthYear]!.sort((a, b) {
-                        DateTime dateA = DateFormat("dd-MM-yyyy")
-                            .parse(a.requestedDate!);
-                        DateTime dateB = DateFormat("dd-MM-yyyy")
-                            .parse(b.requestedDate!);
+                        DateTime dateA =
+                            DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
+                        DateTime dateB =
+                            DateFormat("dd-MM-yyyy").parse(b.requestedDate!);
                         return dateB.compareTo(dateA);
                       });
 

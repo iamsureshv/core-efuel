@@ -25,6 +25,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 
@@ -54,6 +56,7 @@ class _AddOtherDGFuellingBottomSheetState
 
   File? receiptImage;
   File? fuelVideo;
+  String? receiptImageFile;
 
   bool _isLoading = false;
   int expanceId = 0;
@@ -81,7 +84,24 @@ class _AddOtherDGFuellingBottomSheetState
       descriptionController.text = data.description ?? '';
       titleController.text = data.title ?? '';
       expanceId = data.id ?? 0;
+
+      receiptImageFile = data.billImage ?? "";
+      if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
+        _base64ToFile(receiptImageFile!, 'receipt_image.jpg').then((file) {
+          setState(() {
+            receiptImage = file;
+          });
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
+      }
     }
+  }
+
+  Future<File> _base64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
   }
 
   // @override
@@ -166,34 +186,32 @@ class _AddOtherDGFuellingBottomSheetState
                     ),
                   ],
                 ),
-                SizedBox(height: 24),
+                SizedBox(height: 16),
                 buildTextField(
                   context,
                   "Description*",
                   "Enter Number",
                   descriptionController,
                   validationState.descriptionError,
+                  isNumberEnable: false,
                   onChanged: (value) => ref
                       .watch(addExpensesProvider.notifier)
                       .setDescription(value),
                 ),
-                SizedBox(height: 24),
-
+                SizedBox(height: 16),
                 receiptImage != null
                     ? GestureDetector(
                         onTap: () async {
                           if (widget.isEdit) {
-                            // showImagePopup(context, receiptImageFile);
-
-                            // }
+                            showImagePopup(context, receiptImage);
                           } else {
                             showImagePopup(context, receiptImage);
-                            // show
                           }
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                            horizontal: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: Constant.WHITE_SECONDARY,
                             borderRadius: BorderRadius.circular(12),
@@ -234,11 +252,6 @@ class _AddOtherDGFuellingBottomSheetState
                         title: 'Please capture and upload the DG fuel receipt',
                         buttonText: 'Capture Receipt',
                       ),
-                // DottedBoxCaptureButton(
-                //   onPressed: captureReceipt,
-                //   title: 'Capture and upload physical Bill',
-                //   buttonText: 'Capture',
-                // ),
                 SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -419,8 +432,8 @@ class _AddOtherDGFuellingBottomSheetState
       "amount": amountController.text,
       "description": descriptionController.text,
       "expenseDate": dateController.text,
-      "petrolPumpId": 101,
-      "userId": 202
+      "petrolPumpId": 2,
+      "userId": 2
     };
     return data;
   }
@@ -440,63 +453,72 @@ class _AddOtherDGFuellingBottomSheetState
           ),
         ),
         const SizedBox(height: 5),
-        TextFormField(
-          readOnly: true,
-          controller: selectedController,
-          onTap: () => _selectDate(label),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: SvgPicture.asset(
-                ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
-                height: 18.8,
-                width: 15,
-              ),
-              onPressed: () => _selectDate(label),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.customTextStyle(
+        SizedBox(
+          height: 45,
+          child: TextFormField(
+            readOnly: true,
+            controller: selectedController,
+            onTap: () => _selectDate(label),
+            style: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
               Constant.CONTAINER_SIZE_14,
             ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
+            decoration: InputDecoration(
+              suffixIcon: IconButton(
+                icon: SvgPicture.asset(
+                  ImageAndSvgUtils.CALENDAR_SVG,
+                  color: const Color(0xFF666666),
+                  height: 18.8,
+                  width: 15,
+                ),
+                onPressed: () => _selectDate(label),
               ),
-            ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+              hintText: "DD/MM/YYYY",
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
               ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3, // Reduce border width here
+                ),
               ),
-            ),
 
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D), // Green Border when focused
+                  width: 1.5,
+                ),
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2, // Reduced width
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red, // Error color
+                  width: 1.5,
+                ),
               ),
             ),
           ),

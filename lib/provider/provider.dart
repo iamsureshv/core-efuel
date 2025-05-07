@@ -8,6 +8,7 @@ import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/cso_reports_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/densityList_model.dart';
 import 'package:efuelsoft/model/density_model.dart';
@@ -21,6 +22,7 @@ import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
 import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
+import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
 import 'package:efuelsoft/model/get_yesterday_sales_calculation_model.dart';
 import 'package:efuelsoft/model/meeter_reading_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
@@ -316,48 +318,7 @@ final getCreditListProvider =
   } else if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
-
-      // final selectedcreditRequest =
-      //     ref.watch(selectedCreditRequestTypeProvider);
-      // print("Selected Status Filter Key $selectedcreditRequest");
-
-      // final selectedMonth = ref.watch(selectedCreditMonthProvider);
-      // final selectedStock = ref.watch(selectedCreditStockProvider);
-      // Utils.printLog("Selected Filter $selectedMonth");
-      // String currentYear = DateTime.now().year.toString();
-      // String formattedFilter = "$selectedMonth-$currentYear";
-      // print("Selected Filter $selectedcreditRequest");
-      // var params = {
-      //    if (selectedcreditRequest.isNotEmpty)
-      //     'status': selectedcreditRequest.replaceAll('/', '%'),
-      //   if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
-      //   if (selectedMonth.isNotEmpty) "month": formattedFilter
-      // };
-      // Utils.printLog(" Before Qury String  ::::::::::::: $params");
-
-      // String queryString = Uri(queryParameters: params).query;
-      // Utils.printLog(" Before Qury String  ::::::::::::: $queryString");
-
-      //  String url = '${NetworkUrl.BASE_URL}efuel/getcreditlist?$queryString';
-      // Utils.printLog(" url ::::::::::::: $url");
-
-//       var params = {
-//         if (selectedcreditRequest.isNotEmpty)
-//           'status':
-//               selectedcreditRequest, // Keep it as is, without replacing '/'
-//         if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
-//         if (selectedMonth.isNotEmpty) "month": formattedFilter
-//       };
-
-//       Utils.printLog(" Before Query String  ::::::::::::: $params");
-
-// // Manually create the query string to prevent additional encoding
-//       String queryString =
-//           params.entries.map((e) => '${e.key}=${e.value}').join('&');
-
-//       Utils.printLog(" After Query String  ::::::::::::: $queryString");
-
-      String url = '${NetworkUrl.BASE_URL}efuel/getcreditlist?';
+      String url = '${NetworkUrl.BASE_URL}efuel/getcreditlist?petrolPumpId=2';
       Utils.printLog(" URL ::::::::::::: $url");
 
       return await loginService.getCreditListServices(url);
@@ -837,6 +798,48 @@ final getAllComplainesProvider =
         Utils.printLog("Responce in Provider:::::: $responseData");
         return responseData;
       }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getCSOReportsProvider =
+    FutureProvider.family<CSOReportsListModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getCSOReportsService(url);
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getCSOReportsViewProvider =
+    FutureProvider.family<List<GetCsoReportsViewModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String fromDate = decodedParams['fromDate'] ?? '';
+  String toDate = decodedParams['toDate'] ?? '';
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?fromDate=$fromDate&toDate=$toDate';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getCsoReportViewService(url);
     } catch (e) {
       throw e.toString();
     }

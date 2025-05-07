@@ -1,30 +1,10 @@
 class NonFuleSaleListModel {
-  AllDateWithMonth? allDateWithMonth;
-
-  NonFuleSaleListModel({this.allDateWithMonth});
-
-  NonFuleSaleListModel.fromJson(Map<String, dynamic> json) {
-    allDateWithMonth = json['all_date_with_month'] != null
-        ? new AllDateWithMonth.fromJson(json['all_date_with_month'])
-        : null;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.allDateWithMonth != null) {
-      data['all_date_with_month'] = this.allDateWithMonth!.toJson();
-    }
-    return data;
-  }
-}
-
-class AllDateWithMonth {
   String? month;
   List<DateList>? dateList;
 
-  AllDateWithMonth({this.month, this.dateList});
+  NonFuleSaleListModel({this.month, this.dateList});
 
-  AllDateWithMonth.fromJson(Map<String, dynamic> json) {
+  NonFuleSaleListModel.fromJson(Map<String, dynamic> json) {
     month = json['month'];
     if (json['date_list'] != null) {
       dateList = <DateList>[];

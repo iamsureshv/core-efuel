@@ -199,14 +199,11 @@ class _ViewDGFuellingBottomSheetState
                                     }
                                   });
                             },
-                            icon: Padding(
-                              padding: const EdgeInsets.only(right: 16),
-                              child: SvgPicture.asset(
-                                ImageAndSvgUtils.TRASH_BIN_SVG,
-                                color: Constant.RED_PRIMARY,
-                                width: 20,
-                                height: 20,
-                              ),
+                            icon: SvgPicture.asset(
+                              ImageAndSvgUtils.TRASH_BIN_SVG,
+                              color: Constant.RED_PRIMARY,
+                              width: 20,
+                              height: 20,
                             ),
                           ),
                         )
@@ -222,6 +219,7 @@ class _ViewDGFuellingBottomSheetState
                             "Enter Number",
                             litresController,
                             validationState.volumeError,
+                            enabled: false,
                             onChanged: (value) => ref
                                 .watch(addExpensesProvider.notifier)
                                 .setVolume(value),
@@ -235,7 +233,7 @@ class _ViewDGFuellingBottomSheetState
                               "Enter Number",
                               baseValueController,
                               validationState.totalAmountError,
-                              onChanged: (value) {
+                              enabled: false, onChanged: (value) {
                             ref
                                 .watch(addExpensesProvider.notifier)
                                 .setTotalAmount(value);
@@ -385,7 +383,15 @@ class _ViewDGFuellingBottomSheetState
               ),
             ),
           ),
-        )
+        ),
+        if (_isLoading)
+          SizedBox(
+            height: 320,
+            child: Center(
+              child: ColorLoader3(),
+            ),
+          )
+        // false
       ],
     );
   }
