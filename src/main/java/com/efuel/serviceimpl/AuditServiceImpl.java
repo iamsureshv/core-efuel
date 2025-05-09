@@ -52,9 +52,9 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public Map<String, Object> createAudit(String dhurvaAuditDetails, MultipartFile file) throws Exception {
+    public Map<String, Object> createAudit(String auditDetails, MultipartFile file) throws Exception {
         try {
-            AuditInput input = EfuelUtil.convertToJson(dhurvaAuditDetails, AuditInput.class);
+            AuditInput input = EfuelUtil.convertToJson(auditDetails, AuditInput.class);
 
             if (isAValidDhurvaInput(file, input)){
                 String auditDocName =  uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
@@ -128,9 +128,9 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public Map<String, Object> editAuditDetails(String dhurvaAuditDetails, MultipartFile file) throws Exception {
+    public Map<String, Object> editAuditDetails(String auditDetails, MultipartFile file) throws Exception {
         try {
-            AuditInput input = EfuelUtil.convertToJson(dhurvaAuditDetails, AuditInput.class);
+            AuditInput input = EfuelUtil.convertToJson(auditDetails, AuditInput.class);
             if (input != null && input.getId() != null){
                 Audit oldDhurvaAudit = auditRepository.findById(input.getId()).orElseThrow(()-> new RuntimeException("No audit dhurva audit is found"));
 

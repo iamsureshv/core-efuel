@@ -1,8 +1,6 @@
 package com.efuel.service;
 
-import com.efuel.input.AddUserInput;
-import com.efuel.input.DailyComplianceInput;
-import com.efuel.input.DispensingUnitInput;
+import com.efuel.input.*;
 import com.efuel.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,4 +40,9 @@ public interface UserService {
     Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception;
 
     Map<String, Object> getComplianceDetailsByDate(String date);
+
+    Map<String, Object> createAnnouncement(AnnouncementInput announcementInput);
+
+    //todo
+//    Map<String, Object> addCompetitor(List<CompetitorInput> competitorInputs);
 }

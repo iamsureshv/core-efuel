@@ -1,8 +1,10 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -28,5 +30,22 @@ public class Certificate {
 
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
+
+    @Column(name = "created_time")
+    private LocalDateTime createdTime;
+
+    @Column(name = "updated_time")
+    private LocalDateTime updatedTime;
+
+    @PrePersist
+    protected void onCreate() {
+        createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
 
 }

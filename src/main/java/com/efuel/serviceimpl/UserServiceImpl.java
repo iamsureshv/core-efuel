@@ -43,6 +43,7 @@ public class UserServiceImpl implements UserService {
     private final ComplianceRepository complianceRepository;
     private final SaleRepository saleRepository;
     private final DensityDetailsRepository densityDetailsRepository;
+    private final AnnouncementRepository announcementRepository;
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -285,7 +286,7 @@ public class UserServiceImpl implements UserService {
             List<String> certificatePdfList = uploadImageHelper.uploadImages(files).getFileNames();
             StringBuilder file = new StringBuilder();
             for (int i = 0; i< certificatePdfList.size(); i++){
-                    file.append(imagePath).append(certificatePdfList.get(i));
+                    file.append(certificatePdfList.get(i));
 
                     if (i  < certificatePdfList.size()-1){
                         file.append(",");
@@ -321,7 +322,7 @@ public class UserServiceImpl implements UserService {
 
                 StringBuilder filePaths = new StringBuilder();
                 for (int i = 0; i < uploadedFileNames.size(); i++) {
-                    filePaths.append(imagePath).append(uploadedFileNames.get(i));
+                    filePaths.append(uploadedFileNames.get(i));
                     if (i < uploadedFileNames.size() - 1) {
                         filePaths.append(",");
                     }
@@ -367,18 +368,20 @@ public class UserServiceImpl implements UserService {
                 List<CertificateResponse> responses = new ArrayList<>();
 
                 for (Certificate certificate : certificates) {
-                    List<String> base64Images = new ArrayList<>();
+                    List<ImageDetailsResponse> imageDetailsList = new ArrayList<>();
 
                     if (certificate.getCertificatePdf() != null) {
-                        String[] filePaths = certificate.getCertificatePdf().split(",");
+                        String[] fileNames = certificate.getCertificatePdf().split(",");
 
-                        for (String filePath : filePaths) {
+                        for (String fileName : fileNames) {
                             try {
-                                byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath.trim());
-                                String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-                                base64Images.add(base64Image);
+                                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(fileName.trim());
+                                ImageDetailsResponse imageDetails = new ImageDetailsResponse();
+                                imageDetails.setCertificateImages(base64Image);
+                                imageDetails.setImageName(fileName.trim());
+                                imageDetailsList.add(imageDetails);
                             } catch (Exception e) {
-                                log.error("Failed to process file: {}", filePath, e);
+                                log.error("Failed to process file: {}", fileName, e);
                             }
                         }
                     }
@@ -387,7 +390,7 @@ public class UserServiceImpl implements UserService {
                     response.setId(certificate.getId());
                     response.setCertificateName(certificate.getCertificateName());
                     response.setExpireDate(certificate.getExpireDate());
-                    response.setCertificateImages(base64Images);
+                    response.setImageDetails(imageDetailsList);
 
                     responses.add(response);
                 }
@@ -406,6 +409,7 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
 
     @Override
     public Map<String, Object> addDailyCompliance(String dailyComplianceData, MultipartFile file) throws Exception {
@@ -475,7 +479,6 @@ public class UserServiceImpl implements UserService {
     }
 
     public Map<String, Object> getComplianceDetailsByDate(String date) {
-
         try {
             Compliance compliance = complianceRepository.findByComplianceDate(date);
             List<Sale> sales = saleRepository.findBySaleDate(date);
@@ -490,52 +493,103 @@ public class UserServiceImpl implements UserService {
             response.setId(compliance.getId());
             response.setDate(dbDate);
 
-            // Toilet Maintenance Image
-            response.setToiletMaintannce(
-                    new ComplianceResponse.ImageDto(
-                            compliance.getToiletMaintenance(),
-                            retrieveImageHelper.getDecryptedImageAsBase64(compliance.getToiletMaintenance())
-                    )
-            );
+            // Toilet Maintenance Image (only if available)
+            if (compliance.getToiletMaintenance() != null && !compliance.getToiletMaintenance().isEmpty()) {
+                response.setToiletMaintannce(
+                        new ComplianceResponse.ImageDto(
+                                compliance.getToiletMaintenance(),
+                                retrieveImageHelper.getDecryptedImageAsBase64(compliance.getToiletMaintenance())
+                        )
+                );
+            }
 
-           // Daily Sales Report Images
+            // Daily Sales Report Images
             response.setDailySalesReport(
                     sales.stream()
-                            .map(s -> {
+                            .map(Sale::getDailySalesReport)
+                            .filter(image -> image != null && !image.isEmpty())
+                            .map(image -> {
                                 try {
                                     return new ComplianceResponse.ImageDto(
-                                            s.getDailySalesReport(),
-                                            retrieveImageHelper.getDecryptedImageAsBase64(s.getDailySalesReport())
+                                            image,
+                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
                                     );
                                 } catch (Exception e) {
-                                    throw new RuntimeException(e);
+                                    return null; // skip problematic images
                                 }
                             })
+                            .filter(Objects::nonNull)
                             .collect(Collectors.toList())
             );
 
             // Density Register Images
             response.setDensityRegister(
                     densities.stream()
-                            .map(d -> {
+                            .map(DensityDetails::getImage)
+                            .filter(image -> image != null && !image.isEmpty())
+                            .map(image -> {
                                 try {
                                     return new ComplianceResponse.ImageDto(
-                                            d.getImage(),
-                                            retrieveImageHelper.getDecryptedImageAsBase64(d.getImage())
+                                            image,
+                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
                                     );
                                 } catch (Exception e) {
-                                    throw new RuntimeException(e);
+                                    return null; // skip problematic images
                                 }
                             })
+                            .filter(Objects::nonNull)
                             .collect(Collectors.toList())
             );
 
             return Map.of("compliance_list", response);
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
+
+    @Override
+    public Map<String, Object> createAnnouncement(AnnouncementInput announcementInput) {
+        try {
+            if (announcementInput == null || announcementInput.getDescription() == null || announcementInput.getPetrolPumpId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Announcement announcement = Announcement.builder()
+                    .description(announcementInput.getDescription())
+                    .petrolPumpId(announcementInput.getPetrolPumpId())
+                    .build();
+            announcementRepository.save(announcement);
+            return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on creating announcement for staff {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    //todo
+//    @Override
+//    public Map<String, Object> addCompetitor(List<CompetitorInput> competitorInputs) {
+//        try {
+//            if (CollectionUtils.isNotEmpty(competitorInputs)){
+//                List<Competitor> competitors = new ArrayList<>();
+//                for (CompetitorInput competitorInput : competitorInputs){
+//                    Competitor competitor = Competitor.builder()
+//                            .competitorName(competitorInput.getCompetitorName())
+//                            .competitorType(competitorInput.getCompetitorType())
+//                            .totalPurchaseVolume(competitorInput.getTotalPurchaseVolume())
+//                            .build();
+//
+//                }
+//            }else {
+//                return Map.of(EfuelConstants.MESSAGE, "please give competitor details", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//            }
+//        } catch (Exception e) {
+//            log.error("Error on adding competitor {}", e.getMessage());
+//            throw e;
+//        }
+//        return Map.of();
+//    }
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

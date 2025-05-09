@@ -20,5 +20,7 @@ public class CertificateResponse {
 
     private String expireDate;
 
-    private List<String> certificateImages;
+    private List<ImageDetailsResponse> imageDetails;
+
+
 }

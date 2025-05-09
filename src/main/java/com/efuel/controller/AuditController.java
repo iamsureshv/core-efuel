@@ -31,9 +31,9 @@ public class AuditController {
 
 
     @PostMapping("/createaudit")
-    public ResponseEntity<?> createDhurvaAudit(@RequestPart String dhurvaAuditData, @RequestPart(required = false) MultipartFile file) throws Exception {
+    public ResponseEntity<?> createDhurvaAudit(@RequestPart String auditDetails, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
-            Map<String,Object> response = auditService.createAudit(dhurvaAuditData, file);
+            Map<String,Object> response = auditService.createAudit(auditDetails, file);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
@@ -45,7 +45,7 @@ public class AuditController {
     }
 
 
-    @GetMapping("/gatallauditdate")
+    @GetMapping("/getallauditdate")
     public ResponseEntity<?> getAllDhurvAuditDate(@RequestParam Integer petrolPumpId, @RequestParam String auditReportType){
         try {
             Map<String,Object> response = auditService.getAllDateOfAudit(petrolPumpId, auditReportType);
@@ -60,7 +60,7 @@ public class AuditController {
     }
 
 
-    @GetMapping("/gatauditdetails")
+    @GetMapping("/getauditdetails")
     public ResponseEntity<?> getAllDhurvAuditDetails(@RequestParam Integer petrolPumpId, @RequestParam String date, @RequestParam String auditReportType){
         try {
             Map<String,Object> response = auditService.getAuditDetails(date, petrolPumpId, auditReportType);
@@ -76,9 +76,9 @@ public class AuditController {
 
 
     @PutMapping("/editaudit")
-    public ResponseEntity<?> editAudit(@RequestPart String dhurvaAuditData, @RequestPart(required = false) MultipartFile file) throws Exception {
+    public ResponseEntity<?> editAudit(@RequestPart String auditDetails, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
-            Map<String,Object> response = auditService.editAuditDetails(dhurvaAuditData, file);
+            Map<String,Object> response = auditService.editAuditDetails(auditDetails, file);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
