@@ -219,7 +219,7 @@ public class StockController {
     }
 
 
-    //todo
+
     /*
      * This api for get all meeter reading
      */
