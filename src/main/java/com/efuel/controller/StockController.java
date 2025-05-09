@@ -75,7 +75,7 @@ public class StockController {
     /*
      * This api for add fuel stock
      */
-    @PostMapping("/addFuelStock")
+    @PostMapping("/addfuelstock")
     public ResponseEntity<?> addFuelStock(@RequestBody FuelStockInput fuelStockInput){
         try {
             Map<String, Object> response = stockService.createFuelStock(fuelStockInput);
@@ -94,7 +94,7 @@ public class StockController {
     /*
      * This api for update fuel stock
      */
-    @PostMapping("/updateFuelStock")
+    @PostMapping("/updatefuelstock")
     public ResponseEntity<?> updateFuelStock(@RequestBody FuelStockInput fuelStockInput){
         try {
             Map<String, Object> response = stockService.updateFuelStock(fuelStockInput);
@@ -112,7 +112,7 @@ public class StockController {
     /*
      * This api for add non-fuel stock
      */
-    @PostMapping("/addNonFuelStock")
+    @PostMapping("/addnonfuelstock")
     public ResponseEntity<?> addNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
         try {
             Map<String, Object> response = stockService.createNonFuelStock(nonFuelStockInput);
@@ -130,7 +130,7 @@ public class StockController {
     /*
      * This api for update non-fuel stock
      */
-    @PostMapping("/updateNonFuelStock")
+    @PostMapping("/updatenonfuelstock")
     public ResponseEntity<?> updateNonFuelStock(@RequestBody NonFuelStockInput nonFuelStockInput){
         try {
             Map<String, Object> response = stockService.updateNonFuelStock(nonFuelStockInput);
@@ -148,7 +148,7 @@ public class StockController {
     /*
      * This api for remove non-fuel stock
      */
-    @DeleteMapping("/removeStock")
+    @DeleteMapping("/removestock")
     public ResponseEntity<?> removeNonFuelStock(@RequestParam Integer id, @RequestParam String stockType){
         try {
             Map<String, Object> response = stockService.inActiveStock(id,stockType);
