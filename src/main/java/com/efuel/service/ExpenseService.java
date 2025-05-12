@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.util.List;
 
 @Service
@@ -28,4 +29,9 @@ public interface ExpenseService {
     ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId);
 
     void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception;
+
+
+    byte[] exportExpenseDetailsToExcel(Integer petrolPumpId, String startDate, String endDate);
+
+    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate);
 }

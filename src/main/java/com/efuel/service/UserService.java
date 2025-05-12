@@ -44,5 +44,5 @@ public interface UserService {
     Map<String, Object> createAnnouncement(AnnouncementInput announcementInput);
 
     //todo
-//    Map<String, Object> addCompetitor(List<CompetitorInput> competitorInputs);
+    Map<String, Object> addCompetitor(List<CompetitorInput> competitorInputs);
 }

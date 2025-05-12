@@ -21,7 +21,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query("SELECT DISTINCT f FROM FuelStockLog f WHERE f.saleId = :saleId")
     List<FuelStockLog> findByFuelSaleId(@Param("saleId") Integer saleId);
-    
+
     @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
             "FROM fuel_stock_log fsl " +
             "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
