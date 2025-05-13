@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface NozzleRepository extends JpaRepository<Nozzle, Integer> {
 
-    List<Nozzle> findByDispensingUnitId(Integer id);
+    List<Nozzle> findByDispensingUnitId(Integer dispensingUnitId);
 
 
     @Query("SELECT n, d.unitSerialNo FROM Nozzle n JOIN n.dispensingUnit d " +

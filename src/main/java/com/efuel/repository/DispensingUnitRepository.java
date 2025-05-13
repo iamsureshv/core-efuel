@@ -1,7 +1,6 @@
 package com.efuel.repository;
 
 import com.efuel.model.DispensingUnit;
-import com.efuel.response.DispensingUnitResponse;
 import com.efuel.response.SalesCalculationNozzleResponse;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, Integer> {
@@ -21,7 +21,6 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 			+ "WHERE du.petrol_pump_id = :petrolPumpId", nativeQuery = true)
 	List<Object[]> findDispensingUnitWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
 
-	List<DispensingUnit> findByPetrolPumpId(Integer petrolPumpId);
 
 	@Query("SELECT d.unitSerialNo FROM DispensingUnit d WHERE d.petrolPumpId = :petrolPumpId")
 	List<String> findUnitSerialNosByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);

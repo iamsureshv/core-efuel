@@ -23,6 +23,21 @@ public class Payment {
     @Column(name = "amount")
     private Double amount;
 
+    @Column(name = "upi")
+    private String upi;
+
+    @Column(name = "payment_image")
+    private String paymentImage;
+
+    @Column(name = "payment_screenshot")
+    private String paymentScreenshot;
+
+    @Column(name = "carry_forward")
+    private Double carryForward;
+
+    @Column(name = "utr_no")
+    private  Double utrNo;
+
     @Column(name = "transaction_number")
     private String transactionNumber;
 
@@ -31,6 +46,9 @@ public class Payment {
 
     @Column(name = "remark")
     private String remark;
+
+    @Column(name = "sales_calculation_id")
+    private Integer salesCalculationId;
 
     @Column(name = "status")
     private String status;

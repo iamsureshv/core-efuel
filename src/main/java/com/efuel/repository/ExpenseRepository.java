@@ -22,4 +22,6 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
 
     Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
+
+    List<ExpenseDetails> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
 }

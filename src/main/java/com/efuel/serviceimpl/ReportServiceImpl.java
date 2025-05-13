@@ -35,85 +35,80 @@ public class ReportServiceImpl implements ReportService {
     private final ReportPetrolPumpRepository reportPetrolPumpRepository;
 
     public List<Map<String, Object>> getMonthList() {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        Map<String, List<String>> monthMap = new LinkedHashMap<>();
-        Month[] months = Month.values();
-        for (Month month : months) {
-            monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), new ArrayList<>());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // Fix: Correct date format
+        Map<String, Set<String>> monthMap = new LinkedHashMap<>(); // Changed to Set for uniqueness
+
+        // Initialize month map
+        for (Month month : Month.values()) {
+            monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), new LinkedHashSet<>()); // Ensures unique serial numbers
         }
 
         List<CSOReport> reports = reportRepository.findAll();
         for (CSOReport report : reports) {
             try {
-                LocalDate fromDate = LocalDate.parse(report.getFromDate(), formatter);
-                String monthName = fromDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-                monthMap.get(monthName).add(report.getSerialNo());
+                String reportDateStr = report.getFromDate();
+                if (reportDateStr != null && !reportDateStr.trim().isEmpty()) { // Added null check
+                    LocalDate fromDate = LocalDate.parse(reportDateStr, formatter);
+                    String monthName = fromDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+
+                    // Debugging
+                    System.out.println("Parsed Date: " + reportDateStr + ", Month: " + monthName);
+
+                    monthMap.get(monthName).add(report.getSerialNo()); // Ensures unique values
+                } else {
+                    System.err.println("Invalid or empty date: " + reportDateStr);
+                }
             } catch (Exception e) {
-                System.err.println("Invalid date format: " + report.getFromDate());
+                System.err.println("Error parsing date: " + report.getFromDate() + " - " + e.getMessage());
             }
         }
+
+        // Convert to response format
         List<Map<String, Object>> response = new ArrayList<>();
-        for (Map.Entry<String, List<String>> entry : monthMap.entrySet()) {
+        for (Map.Entry<String, Set<String>> entry : monthMap.entrySet()) {
             Map<String, Object> item = new HashMap<>();
             item.put("month", entry.getKey());
-            item.put("serialNos", entry.getValue().isEmpty() ? null : entry.getValue());
+            item.put("serialNos", entry.getValue().isEmpty() ? null : new ArrayList<>(entry.getValue())); // Convert Set back to List for response
             response.add(item);
         }
 
         return response;
     }
 
-    @Override
-    public List<StockReportResponse> getStockReport(LocalDate fromDate, LocalDate toDate) {
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-
+    public List<StockReportResponse> getStockReport(String fromDate, String toDate) {
+        List<CSOReport> reports = reportRepository.findReportsByDateRange(fromDate, toDate);
         List<FuelStockLog> allLogs = fuelStockLogRepository.findAll();
-        List<SalesCalculation> salesCalculations = salesCalculationRepository.findAll(); // FIX: Fetch sales data
+        List<SalesCalculation> salesCalculations = salesCalculationRepository.findAll();
 
         Map<String, StockReportResponse> groupedByFuelType = new HashMap<>();
 
-        allLogs.stream()
-                .filter(log -> {
-                    try {
-                        LocalDateTime createdDateTime = LocalDateTime.parse(log.getCreatedTime(), dateTimeFormatter);
-                        LocalDate createdDate = createdDateTime.toLocalDate();
-                        return !createdDate.isBefore(fromDate) && !createdDate.isAfter(toDate);
-                    } catch (Exception e) {
-                        return false;
-                    }
-                })
-                .forEach(log -> {
-                    String fuelType = log.getFuelStock() != null ? log.getFuelStock().getFuelType() : "Unknown";
+        reports.forEach(report -> {
+            String fuelType = Optional.ofNullable(report.getFuelType()).orElse("Unknown");
 
-                    StockReportResponse response = groupedByFuelType.getOrDefault(fuelType, new StockReportResponse());
+            StockReportResponse response = groupedByFuelType.getOrDefault(fuelType, new StockReportResponse());
 
-                    double openingStock = log.getOpeningStock() != null ? log.getOpeningStock() : 0.0;
-                    double receipt = log.getReceipt() != null ? log.getReceipt() : 0.0;
-                    double total = openingStock + receipt;
+            // Handle potential null values safely
+            double openingStock = Optional.ofNullable(report.getOpeningStock()).orElse(0.0);
+            double receipt = Optional.ofNullable(report.getReceipt()).orElse(0.0);
+            double total = openingStock + receipt;
 
-                    double saleStock = salesCalculations.stream()
-                            .filter(s -> s.getTankNumber() != null && s.getTankNumber().equals(log.getTankNumber()))
-                            .map(s -> s.getCumulativeSales() != null ? s.getCumulativeSales() : 0.0)
-                            .findFirst()
-                            .orElse(0.0);
+            double saleStock = salesCalculations.stream()
+                    .filter(s -> Objects.equals(s.getTankNumber(), report.getSerialNo()))
+                    .map(s -> Optional.ofNullable(s.getCumulativeSales()).orElse(0.0))
+                    .findFirst()
+                    .orElse(0.0);
 
-                    double balance = total - saleStock;
+            double balance = total - saleStock;
 
-                    if (response.getOpeningStock() == null) response.setOpeningStock(0.0);
-                    if (response.getReceipt() == null) response.setReceipt(0.0);
-                    if (response.getSaleStock() == null) response.setSaleStock(0.0);
-                    if (response.getTotal() == null) response.setTotal(0.0);
-                    if (response.getBalance() == null) response.setBalance(0.0);
+            response.setFuelType(fuelType);
+            response.setOpeningStock(response.getOpeningStock() != null ? response.getOpeningStock() + openingStock : openingStock);
+            response.setReceipt(response.getReceipt() != null ? response.getReceipt() + receipt : receipt);
+            response.setSaleStock(response.getSaleStock() != null ? response.getSaleStock() + saleStock : saleStock);
+            response.setTotal(response.getTotal() != null ? response.getTotal() + total : total);
+            response.setBalance(response.getBalance() != null ? response.getBalance() + balance : balance);
 
-                    response.setFuelType(fuelType);
-                    response.setOpeningStock(response.getOpeningStock() + openingStock);
-                    response.setReceipt(response.getReceipt() + receipt);
-                    response.setSaleStock(response.getSaleStock() + saleStock);
-                    response.setTotal(response.getTotal() + total);
-                        response.setBalance(response.getBalance() + balance);
-
-                    groupedByFuelType.put(fuelType, response);
-                });
+            groupedByFuelType.put(fuelType, response);
+        });
 
         List<String> fuelTypesToMultiply = Arrays.asList("MS", "HSD", "XP 95", "XG");
         fuelTypesToMultiply.forEach(fuelType -> {
@@ -129,7 +124,6 @@ public class ReportServiceImpl implements ReportService {
 
         return new ArrayList<>(groupedByFuelType.values());
     }
-
     @Override
     public String createReport(CSOReportInput requestInput) {
         if (requestInput == null
@@ -198,7 +192,7 @@ public class ReportServiceImpl implements ReportService {
         CSOReportResponse response = new CSOReportResponse();
         response.setFromDate(base.getFromDate());
         response.setToDate(base.getToDate());
-        response.setSerialNumber(Double.valueOf(base.getSerialNo()));
+        response.setSerialNumber(base.getSerialNo());
 
         List<CSODetailResponse> detailList = filteredReports.stream().map(r -> {
             CSODetailResponse detail = new CSODetailResponse();

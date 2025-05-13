@@ -23,6 +23,12 @@ public class PetrolPumpRequest {
 
     private String zipCode;
 
+    private String mobile;
+
+    private Double latitude;
+
+    private Double longitude;
+
     private String companyEmail;
 
     private Integer userId;

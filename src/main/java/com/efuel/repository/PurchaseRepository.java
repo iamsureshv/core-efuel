@@ -21,4 +21,11 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
                                                   @Param("endDateTime") LocalDateTime endDateTime);
 
 
+    @Query("SELECT p FROM PurchaseDetails p "
+            + "LEFT JOIN FETCH p.fuelDetails "
+            + "LEFT JOIN FETCH p.productDetails "
+            + "WHERE p.id = :purchaseId AND p.purchaseRequestType = :purchaseReqType")
+    List<PurchaseDetails> findByIdAndPurchaseRequestTypeWithDetails(
+            @Param("purchaseId") Integer purchaseId,
+            @Param("purchaseReqType") String purchaseReqType);
 }

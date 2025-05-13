@@ -2,18 +2,16 @@ package com.efuel.controller;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import com.efuel.input.DipInput;
+import com.efuel.input.SalesCalculationInput;
+import com.efuel.response.SalesExpensesResponse;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.efuel.response.ProductCategoryDTO;
 import com.efuel.response.SalesCalculationNozzleResponse;
@@ -87,5 +85,53 @@ public class SalesCalculationController {
 
 		return ResponseEntity.ok(Map.of("status", 200, "message", "Data fetched successfully", "data", result));
 	}
+
+   @GetMapping("/getsalesexpense")
+	public ResponseEntity<?> getExpenseDetails(@RequestParam Integer petrolPumpId) {
+		SalesExpensesResponse summary = salesCalculationService.getExpenseSummary(petrolPumpId);
+		return ResponseEntity.ok(summary);
+	}
+
+	@PostMapping("/addsalescalculation")
+	public ResponseEntity<?> addSalesCalculation(
+			@RequestParam Integer petrolPumpId,
+			@RequestParam Integer userId,
+			@RequestPart("SalesCalculationJson") String salesCalculationJson) {
+
+		try {
+			ObjectMapper objectMapper = new ObjectMapper();
+			objectMapper.findAndRegisterModules();
+			SalesCalculationInput salesCalculationInput = objectMapper.readValue(salesCalculationJson, SalesCalculationInput.class);
+
+			if (salesCalculationInput == null || salesCalculationInput.getFuelSaleRequests() == null) {
+				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
+			}
+
+			String result = salesCalculationService.saveSalesCalculation(petrolPumpId,userId, salesCalculationInput);
+			return ResponseEntity.ok(Collections.singletonMap("message", result));
+
+		} catch (JsonProcessingException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Collections.singletonMap("error", "Invalid JSON format: " + e.getMessage()));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Collections.singletonMap("error", e.getMessage()));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap("error", "Failed to save sales calculation: " + e.getMessage()));
+		}
+	}
+
+	@PostMapping("/closingvolume")
+	public ResponseEntity<?> storeDipData(@RequestParam Integer petrolPumpId,@RequestBody List<DipInput> dipInputs) {
+		try {
+			String result = salesCalculationService.storeDipData(petrolPumpId,dipInputs);
+			return ResponseEntity.ok(Collections.singletonMap("message", result));
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError()
+					.body("Failed to store dip data: " + e.getMessage());
+		}
+	}
+
 
 }

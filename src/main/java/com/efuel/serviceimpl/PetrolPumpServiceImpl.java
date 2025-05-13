@@ -1,18 +1,9 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.input.ExcelRowData;
-import com.efuel.input.PetrolPumpExcelDto;
-import com.efuel.input.PetrolPumpRequest;
-import com.efuel.model.PetrolPump;
-import com.efuel.model.PetrolPumpEmployee;
-import com.efuel.model.Role;
-import com.efuel.model.Roles;
-import com.efuel.model.User;
-import com.efuel.repository.PetrolPumpEmployeeRepository;
-import com.efuel.repository.PetrolPumpRepository;
-import com.efuel.repository.RoleRepository;
-import com.efuel.repository.UserRepository;
+import com.efuel.input.*;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.service.PetrolPumpService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,11 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -46,6 +33,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final UserRepository userRepository;
 	private final RoleRepository roleRepository;
 	private final PasswordEncoder encoder;
+	private final  PetrolPumpOperationalHoursRepository petrolPumpOperationalHoursRepository;
+	private final DealerMarginRepository dealerMarginRepository;
+	private final  NonFuelStockRepository nonfuelStockRepository;
+	private final FuelStockRepository fuelStockRepository;
+	private final FuelDetailsTableRepository fuelDetailsTableRepository;
+	private final TransactionTypeRepository transactionTypeRepository;
+	private final ProductsDetailsRepository productsDetailsRepository;
+	private final AdminApprovalsRepository adminApprovalsRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -256,6 +251,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		for (int i = 0; i < savedUsers.size(); i++) {
 			PetrolPumpExcelDto dto = newEntries.get(i);
 			PetrolPump pump = PetrolPump.builder().petrolPumpName(dto.getCompanyName()).address(dto.getAddress())
+					.subscribed(true)
 					.companyEmail(dto.getEmailId()).OMC("") // Fill if needed
 					.build();
 			pumpsToSave.add(pump);
@@ -274,6 +270,148 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		return "Upload successful. Records inserted: " + savedUsers.size();
 	}
+
+	@Transactional
+	@Override
+	public String performInitialSetup(InitialSetUpInput req) {
+
+
+		if (req.getRequest() == null) {
+			throw new IllegalArgumentException("Pump details are missing in request.");
+		}
+
+		PetrolPumpRequest pumpRequest = req.getRequest();
+		PetrolPump pump = new PetrolPump();
+		pump.setLatitude(pumpRequest.getLatitude());
+		pump.setLongitude(pumpRequest.getLongitude());
+		pump.setPetrolPumpName(pumpRequest.getPetrolPumpName());
+		pump.setAddress(pumpRequest.getAddress());
+		pump.setCity(pumpRequest.getCity());
+		pump.setState(pumpRequest.getState());
+		pump.setOMC(pumpRequest.getOMC());
+		pump.setCompanyEmail(pumpRequest.getCompanyEmail());
+		pump.setZipCode(pumpRequest.getZipCode());
+
+		PetrolPump savedPump = petrolPumpRepository.save(pump);
+
+		List<String> fuelTypes = Optional.ofNullable(req.getFuelTypes())
+				.map(types -> Arrays.asList(types.split(",")))
+				.orElse(Collections.emptyList());
+
+		List<FuelDetailsTable> fuelDetailsList = fuelTypes.stream().map(fuelType -> {
+			FuelDetailsTable fuelDetails = new FuelDetailsTable();
+			fuelDetails.setFuleType(fuelType.trim());
+			fuelDetails.setPetrolPumpId(savedPump.getId());
+			fuelDetails.setQuantity("0");
+			return fuelDetails;
+		}).collect(Collectors.toList());
+
+		fuelDetailsTableRepository.saveAll(fuelDetailsList);
+
+		List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
+				.map(products -> Arrays.asList(products.split(",")))
+				.orElse(Collections.emptyList());
+
+		List<ProductsDetails> productsList = productNames.stream().map(productName -> {
+			ProductsDetails product = new ProductsDetails();
+			product.setProductName(productName.trim());
+			product.setPetrolPumpId(savedPump.getId());
+			return product;
+		}).collect(Collectors.toList());
+
+		productsDetailsRepository.saveAll(productsList);
+
+		List<FuelStockInput> fuelInputs = Optional.ofNullable(req.getFuelStorage()).orElse(Collections.emptyList());
+		List<FuelStock> fuelStocks = fuelInputs.stream().map(input -> {
+			FuelStock stock = new FuelStock();
+			stock.setFuelType(input.getFuelType());
+			stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+			stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+			stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+			stock.setPetrolPumpId(savedPump.getId());
+			return stock;
+		}).collect(Collectors.toList());
+
+		fuelStockRepository.saveAll(fuelStocks);
+
+		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
+		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
+			FuelDetailsTable price = new FuelDetailsTable();
+			price.setFuleType(input.getFuelType());
+			price.setPrice(Optional.ofNullable(input.getPrice()).orElse("0"));
+			return price;
+		}).collect(Collectors.toList());
+
+		fuelDetailsTableRepository.saveAll(fuelPrices);
+
+		List<DealerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getDealerMargin()).orElse(Collections.emptyList());
+		List<DealerMargin> dealerMargins = dealerMarginInputs.stream().map(input -> {
+			DealerMargin margin = new DealerMargin();
+			margin.setFuelType(input.getFuelType());
+			margin.setNumber(Optional.ofNullable(input.getNumber()).orElse(null));
+			return margin;
+		}).collect(Collectors.toList());
+
+		dealerMarginRepository.saveAll(dealerMargins);
+
+		List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
+		List<NonFuelStock> nonFuelStocks = nonFuelInputs.stream().map(input -> {
+			NonFuelStock nonFuelStock = new NonFuelStock();
+			nonFuelStock.setProductCategory(input.getCategory());
+			nonFuelStock.setProductName(input.getProductName());
+			nonFuelStock.setProductType(input.getProductType());
+			nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0));
+			nonFuelStock.setExpiryDay(input.getExpirationDate());
+			nonFuelStock.setPrice(input.getPrice());
+			return nonFuelStock;
+		}).collect(Collectors.toList());
+
+		nonfuelStockRepository.saveAll(nonFuelStocks);
+
+		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
+
+		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
+			PetrolPumpOperationalHours shift = new PetrolPumpOperationalHours();
+			shift.setShift1Start(hourInput.getShift1Start());
+			shift.setShift1End(hourInput.getShift1End());
+			shift.setShift2Start(hourInput.getShift2Start());
+			shift.setShift2End(hourInput.getShift2End());
+			shift.setShift3Start(hourInput.getShift3Start());
+			shift.setShift3End(hourInput.getShift3End());
+			shift.setPetrolPumpId(savedPump.getId());
+			return shift;
+		}).collect(Collectors.toList());
+
+		petrolPumpOperationalHoursRepository.saveAll(shifts);
+
+		List<String> transactionList = Optional.ofNullable(req.getPaymentMethod())
+				.map(methods -> Arrays.asList(methods.split(",")))
+				.orElse(Collections.emptyList());
+
+		List<TransactionType> transactions = transactionList.stream().map(method -> {
+			TransactionType transaction = new TransactionType();
+			transaction.setPaymentType(method);
+			transaction.setPetrolPumpId(savedPump.getId());
+			return transaction;
+		}).collect(Collectors.toList());
+		transactionTypeRepository.saveAll(transactions);
+		List<String> adminApprovalsList = Optional.ofNullable(req.getAdminApprovals())
+				.map(approvals -> Arrays.asList(approvals.split(",")))
+				.orElse(Collections.emptyList());
+
+		List<AdminApprovals> approvals = adminApprovalsList.stream().map(approval -> {
+			AdminApprovals adminApproval = new AdminApprovals();
+			adminApproval.setApproveMandatory(approval.trim());
+			adminApproval.setPetrolPumpId(savedPump.getId());
+			return adminApproval;
+		}).collect(Collectors.toList());
+
+		adminApprovalsRepository.saveAll(approvals);
+
+		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
+	}
+
+
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {
 		List<PetrolPumpExcelDto> list = new ArrayList<>();

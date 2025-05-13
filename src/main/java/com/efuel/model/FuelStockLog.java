@@ -21,8 +21,10 @@ public class FuelStockLog {
 
     @Column(name = "current_stock")
     private Double currentStock;
+
     @Column(name = "opening_stock")
     private Double openingStock;
+
     @Column(name = "closing_stock")
     private Double closingStock;
 

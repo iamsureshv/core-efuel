@@ -10,7 +10,7 @@ import java.util.List;
 public class CSOReportResponse {
      private String fromDate;
      private String  toDate;
-     private Double serialNumber;
+     private String serialNumber;
      private List<CSODetailResponse> csoDetailResponse;
 
 }

@@ -31,6 +31,10 @@ public class FuelDetailsTable {
 	private String fuleType;
 	@Column(name = "quantity")
 	private String quantity;
+
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
+
 	@Column(name = "price")
 	private String price;
 	@Column(name = "created_time")

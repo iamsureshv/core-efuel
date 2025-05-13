@@ -6,11 +6,13 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "purchase_details")
@@ -72,6 +74,8 @@ public class PurchaseDetails {
     @JoinColumn(name = "petrol_pump_id", referencedColumnName = "id")
     private PetrolPump petrolPump;
 
+
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;
@@ -89,10 +93,14 @@ public class PurchaseDetails {
     protected void onUpdate() {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
     }
-    @OneToMany(mappedBy = "purchaseDetails", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<PurchaseProduct> productDetails;
 
     @OneToMany(mappedBy = "purchaseDetails", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<PurchaseFuelType> fuelDetails;
+    @BatchSize(size = 10)
+    private Set<PurchaseProduct> productDetails;
+
+    @OneToMany(mappedBy = "purchaseDetails", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @BatchSize(size = 10)
+    private Set<PurchaseFuelType> fuelDetails;
+
 
 }
