@@ -273,7 +273,16 @@ public class StockServiceImpl implements StockService {
             if (petrolPumpId == null || yesterdayDate == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            List<TankAndStockResponse> response =fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, yesterdayDate, fuelType);
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            LocalDate toDate = LocalDate.parse(yesterdayDate, formatter);
+            LocalDate startDate = toDate.minusDays(30);
+
+            List<String> last30Dates = fuelStockLogRepository.findLast30DaysCreatedDates(petrolPumpId, fuelType, startDate.format(formatter), toDate.format(formatter));
+
+            System.err.println(last30Dates.get(0));
+
+            List<TankAndStockResponse> response =fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, fuelType, last30Dates.get(0));
             if (CollectionUtils.isNotEmpty(response)){
                 return Map.of(EfuelConstants.MESSAGE, "All tank and fuel stock log for specific day", EfuelConstants.FUEL_STOCK_LOG, response, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
             }
@@ -284,14 +293,32 @@ public class StockServiceImpl implements StockService {
         }
     }
 
-@Override
-public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
-    try {
+
+    @Override
+    public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, String date) {
+        try {
         if (petrolPumpId == null || fuelType == null || date == null) {
             throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
         }
 
-        List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate toDate = LocalDate.parse(date, formatter);
+        LocalDate startDate = toDate.minusDays(30);
+
+        List<String> dates = nozzleReadingRepository.findAllLast30Dates(
+                petrolPumpId,
+                fuelType,
+                startDate.format(formatter),
+                toDate.format(formatter)
+        );
+
+        if (CollectionUtils.isEmpty(dates)) {
+            return Map.of(EfuelConstants.MESSAGE, "No meter reading data available for the last 30 days");
+        }
+
+        List<Object[]> results = nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(
+                petrolPumpId, fuelType, dates.get(0)
+        );
 
         if (CollectionUtils.isEmpty(results)) {
             return Map.of(EfuelConstants.MESSAGE, "No meter reading available");
@@ -300,14 +327,10 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
 
         for (Object[] row : results) {
-            Integer id = (Integer) row[0];
             Integer nozzleId = (Integer) row[1];
             Double openingReading = row[2] != null ? ((Number) row[2]).doubleValue() : null;
             Double closingReading = row[3] != null ? ((Number) row[3]).doubleValue() : null;
-            String readingDate = (String) row[4];
-            Double saleAmount = row[5] != null ? ((Number) row[5]).doubleValue() : null;
             Double saleVolume = row[6] != null ? ((Number) row[6]).doubleValue() : null;
-            Integer fuelSaleId = (Integer) row[7];
             Integer nozzleNumber = (Integer) row[10];
             String fuel = (String) row[11];
             String unitSerialNo = (String) row[12];
@@ -338,10 +361,13 @@ public Map<String, Object> meeterReading(Integer petrolPumpId, String fuelType, 
         );
 
     } catch (Exception e) {
-        log.error("Error on getting meter reading: {}", e.getMessage(), e);
-        throw e;
+         log.error("Error on getting meter reading: {}", e.getMessage(), e);
+            throw e;
+        }
     }
-}
+
+
+
     @Override
     public String saveDailySalesData(List<DailySalesInput> salesInputList) throws Exception {
         if (salesInputList == null || salesInputList.isEmpty()) {

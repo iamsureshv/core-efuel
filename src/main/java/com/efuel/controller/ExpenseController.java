@@ -1,5 +1,6 @@
 package com.efuel.controller;
 
+import com.efuel.constants.EfuelConstants;
 import com.efuel.input.AddOtherExpensesInput;
 import com.efuel.input.DGFuelingInput;
 import com.efuel.response.*;
@@ -7,17 +8,22 @@ import com.efuel.service.ExpenseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/expence")
 @RequiredArgsConstructor
 public class ExpenseController {
 
@@ -171,6 +177,46 @@ public class ExpenseController {
             response.put("message", "Error deleting expense: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+
+    @GetMapping(value = "/export")
+    public ResponseEntity<ByteArrayResource> exportToExcel(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String startDate,
+            @RequestParam String endDate,
+            @RequestParam String type
+    ) {
+        try {
+            if (EfuelConstants.MONTHLY_EXPENSE.equalsIgnoreCase(type)){
+                byte[] generateExcel = expenseService.exportExpenseDetailsToExcel(petrolPumpId, startDate, endDate);
+                ByteArrayResource resource = new ByteArrayResource(generateExcel);
+
+                HttpHeaders headers = new HttpHeaders();
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=expense_details.xlsx");
+
+                return ResponseEntity.ok()
+                        .headers(headers)
+//                        .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(resource);
+            }else if (EfuelConstants.MONTHLY_EXPENSE_PROOF.equalsIgnoreCase(type)){
+                byte[] generateExcel = expenseService.exportExpenseDetailsToPdf(petrolPumpId, startDate, endDate);
+                ByteArrayResource resource = new ByteArrayResource(generateExcel);
+
+                HttpHeaders headers = new HttpHeaders();
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=expense_details_proof.pdf");
+                return ResponseEntity.ok()
+                        .headers(headers)
+                        .contentType(MediaType.APPLICATION_PDF)
+                        .body(resource);
+            }else {
+                throw new IllegalArgumentException("Invalid expense type: " + type);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
 }

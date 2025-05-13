@@ -4,10 +4,14 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.ProfitAndLossInput;
 import com.efuel.service.ProfitAndLossService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -57,5 +61,25 @@ public class ProfitLossController {
         }
 
     }
+
+    @GetMapping("/getReport")
+    public ResponseEntity<ByteArrayResource> getReport(@RequestParam Integer petrolPumpId, @RequestParam String startDate, @RequestParam String endDate) throws IOException {
+        try {
+
+            byte [] generateExcel = profitAndLossService.generateExcelForProfitAndLoss(petrolPumpId, startDate, endDate);
+            ByteArrayResource resource = new ByteArrayResource(generateExcel);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=expense_details.xlsx");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(resource);
+        }catch (RuntimeException e){
+            throw new RuntimeException(e);
+        }
+    }
+
 
 }

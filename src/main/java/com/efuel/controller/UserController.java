@@ -1,10 +1,7 @@
 package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.input.AddUserInput;
-import com.efuel.input.AnnouncementInput;
-import com.efuel.input.DispensingUnitInput;
-import com.efuel.input.PetrolPumpRequest;
+import com.efuel.input.*;
 import com.efuel.model.User;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
@@ -326,10 +323,33 @@ public class UserController {
         }
     }
 
+    /*
+        This api for add announcement  details of a petrol pump
+    */
     @PostMapping("createannouncement")
     public ResponseEntity<?> createAnnouncement(@RequestBody AnnouncementInput announcementInput){
         try {
             Map<String, Object> response = userService.createAnnouncement(announcementInput);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+        This api for add CompetitorDetails  details of a petrol pump
+    */
+    @PostMapping("addcompetitor")
+    public ResponseEntity<?> addCompetitorDetails(@RequestBody List<CompetitorInput> competitorInputs){
+        try {
+            Map<String, Object> response = userService.addCompetitor(competitorInputs);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             log.info(e.getMessage());

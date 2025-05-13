@@ -19,20 +19,30 @@ public class Competitor {
     private Integer id;
     @Column(name = "competitor_name")
     private String competitorName;
+    @Column(name = "month")
+    private String month;
+    @Column(name = "fuel")
+    private String fuel;
+    @Column(name = "total_purchase_volume")
+    private String totalPurchaseVolume;
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+    @Column(name = "date")
+    private String date;
     @Column(name = "created_time")
-    private LocalDateTime createdTime;
+    private String createdTime;
     @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
+    private String updatedTime;
 
     @PrePersist
     protected void onCreate() {
-        createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
     }
 
     @PreUpdate
     protected void onUpdate() {
-        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
     }
 
 }
