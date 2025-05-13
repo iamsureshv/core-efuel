@@ -20,4 +20,5 @@ public class ProfitAndLossResponse {
     private Double dealerMargin;
     private Double expense;
     private Double profitAndLoss;
+    private String submitDate;
 }

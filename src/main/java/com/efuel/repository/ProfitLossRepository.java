@@ -16,8 +16,32 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
     @Query("SELECT DISTINCT p.monthYear FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear IN :monthYears ORDER BY p.monthYear DESC")
     List<String> findExistingMonthYears(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYears") List<String> monthYears);
 
-    @Query("Select new com.efuel.response.ProfitAndLossResponse(pl.id, pl.fuelType, pl.salesVolume, pl.stockVolume, pl.salesMargin, pl.dealerMargin, pl.expense, pl.profitAndLoss) " +
+    @Query("Select new com.efuel.response.ProfitAndLossResponse(pl.id, pl.fuelType, pl.salesVolume, pl.stockVolume, pl.salesMargin, pl.dealerMargin, pl.expense, pl.profitAndLoss, null) " +
             "FROM ProfitLoss pl " +
             "WHERE pl.monthYear = :monthYear")
     List<ProfitAndLossResponse> findByMonthYear(@Param("monthYear") String monthYear);
+
+
+    @Query("""
+    SELECT new com.efuel.response.ProfitAndLossResponse(
+        null,
+        p.fuelType,
+        p.salesVolume,
+        p.stockVolume,
+        p.salesMargin,
+        p.dealerMargin,
+        p.expense,
+        p.profitAndLoss,
+        p.submitDate
+    )
+    FROM ProfitLoss p
+    WHERE p.petrolPumpId = :petrolPumpId
+      AND p.submitDate BETWEEN :startDate AND :endDate
+    """)
+    List<ProfitAndLossResponse> fetchProfitLossDataForExport(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startDate") String startDate,
+            @Param("endDate") String endDate
+    );
+
 }
