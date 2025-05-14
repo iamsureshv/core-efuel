@@ -88,7 +88,6 @@ class _ViewOtherExpensesBottomSheetState
       'partUrl': NetworkUrl.viewOtherExpensesUrl
     });
 
-    // efuel/getotherexpenses?expenseId=2&petrolPumpId=2
     Utils.printLog("Params : $params");
     final expensData = ref.watch(viewOtherExpansesListProvider(params));
 

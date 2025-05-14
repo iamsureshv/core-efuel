@@ -1,15 +1,22 @@
 class ViewNonFuelPurchase {
   int? petrolPumpId;
   String? invoicePdf;
+  String? invoicePdfFileName;
   FuelData? fuelData;
+
   List<FuelTypes>? fuelTypes;
 
   ViewNonFuelPurchase(
-      {this.petrolPumpId, this.invoicePdf, this.fuelData, this.fuelTypes});
+      {this.petrolPumpId,
+      this.invoicePdf,
+      this.invoicePdfFileName,
+      this.fuelData,
+      this.fuelTypes});
 
   ViewNonFuelPurchase.fromJson(Map<String, dynamic> json) {
     petrolPumpId = json['petrolPumpId'];
     invoicePdf = json['invoicePdf'];
+    invoicePdfFileName = json['invoicePdfFileName'];
     fuelData = json['fuelData'] != null
         ? new FuelData.fromJson(json['fuelData'])
         : null;
@@ -25,6 +32,7 @@ class ViewNonFuelPurchase {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['petrolPumpId'] = this.petrolPumpId;
     data['invoicePdf'] = this.invoicePdf;
+    data['invoicePdfFileName'] = this.invoicePdfFileName;
     if (this.fuelData != null) {
       data['fuelData'] = this.fuelData!.toJson();
     }

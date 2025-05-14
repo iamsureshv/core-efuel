@@ -17,10 +17,6 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // var params = {
-
-    // };
-
     var params = jsonEncode({
       "purchaseId": purchaseId,
       "requestedType": "Fuel",
@@ -120,7 +116,9 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            (fuelData.invoicePdf ?? 'N/A').split("\\").last,
+                            (fuelData.invoicePdfFileName ?? 'N/A')
+                                .split("\\")
+                                .last,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,

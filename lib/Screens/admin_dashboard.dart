@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
+import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
@@ -10,8 +11,10 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -95,9 +98,14 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          SvgPicture.asset(
-            ImageAndSvgUtils.NOTIFICATION_SVG,
-            color: Colors.black,
+          GestureDetector(
+            onTap: () {
+              NavUtil.navigateToPushScreen(context, AdminNotificationScreen());
+            },
+            child: SvgPicture.asset(
+              ImageAndSvgUtils.NOTIFICATION_SVG,
+              color: Constant.WHITE_PRIMARY,
+            ),
           ),
           const SizedBox(width: 12),
         ],
@@ -141,42 +149,12 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                       _buildfuelStockSection(
                         context,
                         "Fuel Stock Levels",
-                        [
-                          // "MS / Tank 1\n19.12 KL",
-                          {
-                            "itemName": "MS",
-                            "subType": "Tank 1",
-                            "quantity": "19.12 KL",
-                          },
-                          {
-                            "itemName": "MS",
-                            "subType": "Tank 2",
-                            "quantity": "10 KL",
-                          },
-                          {
-                            "itemName": "XP 95",
-                            "subType": "n5 ",
-                            "quantity": "5 KL",
-                          },
-                        ],
                         addButton: true,
                       ),
                       const SizedBox(height: 16),
                       _buildStockSection(
                         context,
                         "Non-fuel Stock",
-                        [
-                          {
-                            "itemName": "Motul",
-                            "subType": "7100 4T Synthetic",
-                            "quantity": "57",
-                          },
-                          {
-                            "itemName": "Castrol",
-                            "subType": "Power1 4T",
-                            "quantity": "32",
-                          },
-                        ],
                         addButton: true,
                       ),
                     ],
@@ -347,10 +325,11 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildfuelStockSection(
     BuildContext context,
-    String title,
-    List<Map<String, String>> items, {
+    String title, {
     bool addButton = false,
   }) {
+    final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -378,33 +357,165 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ...items.map((item) {
-                return Container(
-                  height: 100,
-                  width: 150,
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 4)
-                    ],
+        fuelStockLevel.when(
+          data: (stockList) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...stockList.fuelStockList!.map((item) {
+                  return Container(
+                    height: 100,
+                    width: 150,
+                    margin: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black12, blurRadius: 4)
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "${item.fuelType ?? ''} / ",
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                            Text(
+                              item.tank.toString() ?? '',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(
+                          height: Constant.SIZE_06,
+                        ),
+                        Text(
+                          item.tankCapacity.toString() ?? '',
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_20,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                if (addButton)
+                  Container(
+                    height: 100,
+                    width: 150,
+                    margin: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black12, blurRadius: 4)
+                      ],
+                    ),
+                    child: const Icon(Icons.add, color: Colors.green, size: 30),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
+              ],
+            ),
+          ),
+          loading: () => Center(
+            child: ColorLoader3(),
+          ),
+          error: (err, stack) => Center(
+            child: Text("Error: $err"),
+          ),
+        )
+      ],
+    );
+  }
+
+  Widget _buildStockSection(
+    BuildContext context,
+    String title, {
+    bool addButton = false,
+  }) {
+    final nonFuelStocksAsync = ref.watch(getNonFuelStockLevelsProvider(""));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_24,
+              ),
+            ),
+            Text(
+              "View All",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.GREEN_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        nonFuelStocksAsync.when(
+          data: (stockList) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...?stockList.nonFuelStockList?.expand<Widget>((item) {
+                  final category = item.category ?? '';
+                  final types = item.productType ?? [];
+
+                  return types.map<Widget>((ptype) {
+                    final productTypeName = ptype.productType ?? '';
+                    final quantity = ptype.product?.isNotEmpty == true
+                        ? ptype.product!.first.quantity?.toString() ?? '-'
+                        : '-';
+
+                    return Container(
+                      height: 115,
+                      width: 150,
+                      margin: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black12, blurRadius: 4)
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "${item['itemName'] ?? ''} / ",
+                            category,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,
@@ -412,165 +523,51 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                               Constant.CONTAINER_SIZE_16,
                             ),
                           ),
+                          const SizedBox(height: 6),
                           Text(
-                            item['subType'] ?? '',
+                            productTypeName,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
                               Constant.FONT_WEIGHT_400,
-                              Constant.CONTAINER_SIZE_12,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            quantity,
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_600,
+                              Constant.CONTAINER_SIZE_20,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(
-                        height: Constant.SIZE_06,
-                      ),
-                      Text(
-                        "${item['quantity'] ?? ''}",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_600,
-                          Constant.CONTAINER_SIZE_20,
-                        ),
-                      ),
-                    ],
+                    );
+                  });
+                }).toList(),
+                if (addButton)
+                  Container(
+                    height: 115,
+                    width: 150,
+                    margin: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black12, blurRadius: 4)
+                      ],
+                    ),
+                    child: const Icon(Icons.add, color: Colors.green, size: 30),
                   ),
-                );
-              }).toList(),
-              if (addButton)
-                Container(
-                  height: 100,
-                  width: 150,
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 4)
-                    ],
-                  ),
-                  child: const Icon(Icons.add, color: Colors.green, size: 30),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStockSection(
-    BuildContext context,
-    String title,
-    List<Map<String, String>> items, {
-    bool addButton = false,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_600,
-                Constant.CONTAINER_SIZE_24,
-              ),
+              ],
             ),
-            Text(
-              "View All",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.GREEN_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ...items.map((item) {
-                return Container(
-                  height: 115,
-                  width: 150,
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 4)
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        item['itemName'] ?? '',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                      SizedBox(
-                        height: Constant.SIZE_06,
-                      ),
-                      Text(
-                        item['subType'] ?? '',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_SECONDARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_14,
-                        ),
-                      ),
-                      SizedBox(
-                        height: Constant.SIZE_06,
-                      ),
-                      Text(
-                        " ${item['quantity'] ?? ''}",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_600,
-                          Constant.CONTAINER_SIZE_20,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              if (addButton)
-                Container(
-                  height: 115,
-                  width: 150,
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 4)
-                    ],
-                  ),
-                  child: const Icon(Icons.add, color: Colors.green, size: 30),
-                ),
-            ],
           ),
+          loading: () => Center(child: ColorLoader3()),
+          error: (err, stack) => Center(child: Text("Error: $err")),
         ),
       ],
     );

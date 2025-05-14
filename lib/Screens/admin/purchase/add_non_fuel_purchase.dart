@@ -112,6 +112,10 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.nonFuelEditData!.nonFuelData!;
 
+        ref
+            .read(selectedImageProvider.notifier)
+            .setImage(File(widget.nonFuelEditData!.invoicePdfFileName!));
+
         // Invoice text fields
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
@@ -227,7 +231,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () async {
-              bool hasChanges = !MapEquality().equals(_initialValues, {
+              bool hasChanges = !const MapEquality().equals(_initialValues, {
                 "vendorName": vendorNameController.text,
                 "invoiceNo": invoiceNoController.text,
                 "invoiceDate": invoiceDateController.text,
@@ -324,7 +328,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   if (selectedImage != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
+                        horizontal: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Constant.WHITE_SECONDARY,
                         borderRadius: BorderRadius.circular(12),

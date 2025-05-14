@@ -1,15 +1,22 @@
 class CSOReportsListModel {
-  final List<String> months;
+  String? month;
+  List<String>? serialNos;
 
-  CSOReportsListModel({required this.months});
+  CSOReportsListModel({this.month, this.serialNos});
 
-  factory CSOReportsListModel.fromJson(List<dynamic> json) {
-    return CSOReportsListModel(
-      months: json.map((e) => e.toString()).toList(),
-    );
+  CSOReportsListModel.fromJson(Map<String, dynamic> json) {
+    month = json['month'];
+    if (json['serialNos'] != null) {
+      serialNos = List<String>.from(json['serialNos']);
+    } else {
+      serialNos = null;
+    }
   }
 
-  List<dynamic> toJson() {
-    return months;
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['month'] = this.month;
+    data['serialNos'] = this.serialNos;
+    return data;
   }
 }

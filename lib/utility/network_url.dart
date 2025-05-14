@@ -8,7 +8,8 @@
 
 class NetworkUrl {
   static const bool STUB_DATA = false;
-  static const String BASE_URL = 'http://192.168.1.8:9091/';
+
+  static const String BASE_URL = 'http://192.168.1.30:9091/';
   static const String USER_ID = "32";
   static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
@@ -32,7 +33,6 @@ class NetworkUrl {
   static const String addDespensingUnitUrl = "efuel/user/adddispensingunit";
   static const String updateDespensingUnitUrl =
       "efuel/user/updatedispensingunit";
-
   static const String addPurchaseUrl = "efuel/fuelpurchase";
   static const String updatePurchaseUrl = "efuel/updatefuelpurchase";
   static const String addNonFuelPurchaseUrl = "efuel/nonfuelpurchase";
@@ -45,20 +45,15 @@ class NetworkUrl {
   static const String addDsrUrl = "efuel/stock/submitdsr";
   static const String updateDsrUrl = "efuel/stock/updatedsr";
   static const String downloadDsrUrl = "efuel/stock/downloaddsr";
-
   static const String downloadDensityUrl =
       "efuel/densityDetails/export-density-details";
-
   static const String downloadPurchaseUrl = "efuel/download";
-
   static const String createdensityRegister = "efuel/densityDetails/register";
   static const String editDensiity = "efuel/densityDetails/update";
   static const String allComplainesUrl = "efuel/user/getallcompiancedate";
   static const String createComplainesUrl = "efuel/user/createcompliance";
   static const String editComplainesUrl = "efuel/user/editcompliance";
-
   static const String viewComplainesUrl = "efuel/user/getallcompliancedetails";
-
   static const String addExpensesUrl = "efuel/adddgfuel";
   static const String updateExpensesUrl = "efuel/updatedgfuel";
   static const String expensesListUrl = "efuel/dgfuellist";
@@ -70,8 +65,47 @@ class NetworkUrl {
   static const String otherExpensesListUrl = "efuel/otherexpenselist";
   // static const String createNonFuelSale = "efuel/nonfuelfale/createnonfuelsale";
 
-    static const String csoReportsUrl = "efuel/reportmonths";
-    static const String getCsoReportsUrl = "efuel/getstockreport";
+    // static const String csoReportsUrl = "efuel/reportmonths";
+    // static const String getCsoReportsUrl = "efuel/getstockreport";
     static const String createInitialSetup ="efuel/admin/initialsetup";
+  static const String getAllCertificateUrl = "efuel/user/getallcertificate";
+  static const String viewCertificateUrl = "efuel/user/getcertificate";
+  static const String deleteCertificateUrl = "efuel/user/deletecertificate";
+  static const String addCertificateUrl = "efuel/user/certificateupload";
+  static const String updateCertificateUrl = "efuel/user/updatecertificate";
+//CSO Reports
+  static const String csoReportsUrl = "efuel/reportmonths";
+  static const String getCsoReportsUrl = "efuel/getstockreport";
+  static const String createCsoReportsUrl = "efuel/createcsoreport";
+  static const String updateCsoReportsUrl = "efuel/updatecsoreport";
 
+  static const String viewCsoReportsUrl = "efuel/getcsoreport";
+  //Audit Reports
+  static const String getAllAuditReportsUrl = "efuel/audit/types";
+  static const String getAllAuditDateUrl = "efuel/audit/getallauditdate";
+  static const String addAuditReportUrl = "efuel/audit/createaudit";
+  static const String updateAuditReportUrl = "efuel/audit/editaudit";
+  static const String viewAuditReportUrl = "efuel/audit/getauditdetails";
+
+  static const String createAnnounceMentUrl = "efuel/user/createannouncement";
+
+  // profit and loss
+  static const String getProfitLossUrl =
+      "efuel/profitloss/getprofitlossmonthyear";
+  static const String viewProfitLossUrl =
+      "efuel/profitloss/getprofitlossdetails";
+  static const String downloadProfitLossUrl = "efuel/profitloss/getReport";
+
+  //competitor
+  static const String getPrimaryCompitatorUrl =
+      "efuel/competitor/getcompetitornames";
+  static const String getCompitatorPerformanceUrl =
+      "efuel/competitor/getcompetitorperformance";
+  static const String addCompitatorUrl = "efuel/competitor/addcompetitor";
+  static const String getEditCompitatorUrl =
+      "efuel/competitor/getcompetitorfuelpurchasevolume";
+  static const String updateCompitatorUrl = "efuel/competitor/editcompetitor";
+  static const String deleteCompitatorUrl = "efuel/competitor/removecompetitor";
+  static const String downloadExpenseUrl =
+      "efuel/expence/generateexpensereport";
 }

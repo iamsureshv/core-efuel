@@ -2,12 +2,14 @@ import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selectImageProvider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
@@ -41,9 +43,11 @@ class _PreviewDailySalesScreenState
 
   @override
   Widget build(BuildContext context) {
-    final selectedImage = ref.watch(selectedImageProvider);
-
+    // final selectedImage = ref.watch(selectedImageProvider);
     final salesDataList = widget.salesDataList;
+    final selectedImage =
+        ref.watch(fuelTypeImageProvider)[salesDataList.first.fuelType];
+
     final createdDate = widget.createdDate;
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -102,10 +106,6 @@ class _PreviewDailySalesScreenState
                                       : Constant.BLACK_PRIMARY,
                                   FontWeight.w400,
                                   Constant.CONTAINER_SIZE_14),
-                              // style: TextStyle(
-                              //   color: isSelected ? Colors.white : Colors.black,
-                              //   fontWeight: FontWeight.bold,
-                              // ),
                             ),
                           ),
                         ),
@@ -120,31 +120,81 @@ class _PreviewDailySalesScreenState
                   child: Column(
                     children: [
                       _buildSectionTitle("Invoice PDF"),
+                      // if (selectedImage != null)
+                      //   Container(
+                      //     padding: const EdgeInsets.symmetric(
+                      //         horizontal: 12, vertical: 10),
+                      //     decoration: BoxDecoration(
+                      //       color: Constant.WHITE_SECONDARY,
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //     child: Row(
+                      //       children: [
+                      //         const Icon(Icons.image, color: Colors.black54),
+                      //         const SizedBox(width: 10),
+                      //         // Show only the file name
+                      //         Expanded(
+                      //           child: Text(
+                      //             selectedImage.path.split('/').last,
+                      //             style: AppStyles.customTextStyle(
+                      //               context,
+                      //               Constant.BLACK_PRIMARY,
+                      //               Constant.FONT_WEIGHT_400,
+                      //               Constant.CONTAINER_SIZE_14,
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+
                       if (selectedImage != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              Expanded(
-                                child: Text(
-                                  selectedImage.path.split('/').last,
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
+                        GestureDetector(
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => Dialog(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Image.file(selectedImage),
                                 ),
                               ),
-                            ],
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Constant.WHITE_SECONDARY,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.image, color: Colors.black54),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    selectedImage.path.split('/').last,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_400,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                                ),
+                                Utils.buildPopupMenu(
+                                  context: context,
+                                  onRemove: () {
+                                    ref.invalidate(selectedImageProvider);
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                     ],
@@ -172,7 +222,6 @@ class _PreviewDailySalesScreenState
                                       Constant.BLACK_PRIMARY,
                                       FontWeight.w600,
                                       Constant.CONTAINER_SIZE_20),
-                                  // style: TextStyle(fontWeight: FontWeight.bold)
                                 ),
                               ),
                               ...salesDataList[selectedIndex]
@@ -290,74 +339,83 @@ class _PreviewDailySalesScreenState
               vertical: Constant.SIZE_08),
           child: ElevatedButton(
             onPressed: () async {
-              final selectedImage = ref.watch(selectedImageProvider);
-              Utils.printLog("Submitting fuel Purchase $salesDataList");
-              if (selectedImage != null) {
-                if (mounted) {
-                  setState(() {
-                    _isLoading = true;
-                  });
-                }
+              await Utils.showCustomDialogueBox(
+                context: context,
+                title: 'Confirm Submission?',
+                message:
+                    'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
+                onConfirm: () async {
+                  final networkConnected = await ref
+                      .read(networkProvider.notifier)
+                      .isNetworkAvailable();
 
-                final List<Map<String, dynamic>> salesDataJsonList =
-                    salesDataList.map((e) => e.toJson()).toList();
-
-                Utils.printLog("Final Data $salesDataJsonList");
-                try {
-                  final params = {
-                    'petrolPumpID': 2,
-                    'userId': 45,
-                    'fuelDataKey': "dailySalesData",
-                    'jsonInvoiceData':
-                        widget.isEdit ? salesDataJsonList : salesDataJsonList,
-                    'filekeyname': "dailySalesReportImage",
-                    "invoicePdf": selectedImage,
-                    'url': widget.isEdit
-                        ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=2"
-                        : NetworkUrl.addDsrUrl,
-                  };
-                  Utils.printLog("Json Params $params");
-                  final SuccessErrorMessageModel responseData;
-                  if (widget.isEdit) {
-                    responseData =
-                        await ref.read(updateDsrProvider(params).future);
+                  if (!networkConnected) {
+                    Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+                    return;
                   } else {
-                    responseData =
-                        await ref.read(addDsrProvider(params).future);
-                  }
-
-                  if (responseData != null) {
-                    String? message = responseData.message?.isNotEmpty == true
-                        ? responseData.message
-                        : responseData.error;
-
-                    Utils.printLog("Final Message: $message");
-
-                    if (message != null && message.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Utils.showToasts(message, context, ToastGravity.CENTER);
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                        }
-                        NavUtil.navigateToPushScreen(
-                            context, const SalesListTabScreen());
-                        ref.invalidate(getDailySalesRegisterProvider);
+                    Utils.printLog("Submitting fuel Purchase $salesDataList");
+                    if (mounted) {
+                      setState(() {
+                        _isLoading = true;
                       });
                     }
+                    final List<Map<String, dynamic>> salesDataJsonList =
+                        salesDataList.map((e) => e.toJson()).toList();
+
+                    Utils.printLog("Final Data $salesDataJsonList");
+                    try {
+                      final params = {
+                        'petrolPumpID': 2,
+                        'userId': 45,
+                        'fuelDataKey': "dailySalesData",
+                        'jsonInvoiceData': salesDataJsonList,
+                        'url': widget.isEdit
+                            ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=2"
+                            : NetworkUrl.addDsrUrl,
+                      };
+                      Utils.printLog("Json Params $params");
+                      final SuccessErrorMessageModel responseData;
+                      if (widget.isEdit) {
+                        responseData =
+                            await ref.read(updateDsrProvider(params).future);
+                      } else {
+                        responseData =
+                            await ref.read(addDsrProvider(params).future);
+                      }
+
+                      if (responseData != null) {
+                        String? message =
+                            responseData.message?.isNotEmpty == true
+                                ? responseData.message
+                                : responseData.error;
+
+                        Utils.printLog("Final Message: $message");
+
+                        if (message != null && message.isNotEmpty) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            Utils.showToasts(
+                                message, context, ToastGravity.CENTER);
+                            if (mounted) {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                            }
+                            NavUtil.navigateToPushScreen(
+                                context, const SalesListTabScreen());
+                            ref.invalidate(getDailySalesRegisterProvider);
+                          });
+                        }
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        setState(() {
+                          _isLoading = false;
+                        });
+                      }
+                    }
                   }
-                } catch (e) {
-                  if (mounted) {
-                    setState(() {
-                      _isLoading = false;
-                    });
-                  }
-                }
-              } else {
-                Utils.showToasts(
-                    "please upload invoice PDF", context, ToastGravity.CENTER);
-              }
+                },
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff06883E),

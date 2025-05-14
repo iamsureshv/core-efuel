@@ -1,7 +1,22 @@
-import 'package:efuelsoft/Screens/admin/ceritficate/cretificates_list.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
+import 'package:efuelsoft/Screens/admin/advance_salary/advance_salary_list.dart';
+import 'package:efuelsoft/Screens/admin/announcements/new_announcements_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/audit_reports/all_audit_reports_list.dart';
+import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
+import 'package:efuelsoft/Screens/admin/compitator_analysis/compitator_analysis_screen.dart';
+import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
+import 'package:efuelsoft/Screens/admin/dealer_margin/dealer_margin_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
+import 'package:efuelsoft/Screens/admin/fuel_price/fuel_price_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -64,11 +79,18 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     }
   }
 
+  final List<String> creditRequestList = [
+    "Monthly Expense",
+    "Monthly Proof of Expense",
+  ];
+
+  String? selectedCreditRequest;
+
   final List<DrawerOption> options = [
     DrawerOption(
         label: "shift",
         svgPath: "assets/svgs/On shift.svg",
-        screen: DashboardScreen()),
+        screen: OnShiftScreen()),
     DrawerOption(
         label: "Daily Compliances",
         svgPath: "assets/svgs/Complioance.svg",
@@ -80,19 +102,19 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "CSO Report",
         svgPath: "assets/svgs/Report.svg",
-        screen: DashboardScreen()),
+        screen: CSOReoprtsList()),
     DrawerOption(
         label: "Audit Report",
         svgPath: "assets/svgs/Audit.svg",
-        screen: DashboardScreen()),
+        screen: AllAuditReportsList()),
     DrawerOption(
         label: "Profit & Loss",
         svgPath: "assets/svgs/profit_loss.svg",
-        screen: DashboardScreen()),
+        screen: ProfitAndLostList()),
     DrawerOption(
         label: "Competitor",
         svgPath: "assets/svgs/Competitor.svg",
-        screen: DashboardScreen()),
+        screen: CompetitorAnalysisScreen()),
     DrawerOption(
         label: "Announcement",
         svgPath: "assets/svgs/announcement.svg",
@@ -100,11 +122,11 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "Adavance Salary",
         svgPath: "assets/svgs/Advance Loan.svg",
-        screen: DashboardScreen()),
+        screen: AdvanceSalaryListScreen()),
     DrawerOption(
         label: "Certificate",
         svgPath: "assets/svgs/Certificate.svg",
-        screen: CertificateListScreen()),
+        screen: CertificateList()),
     DrawerOption(
         label: "GST Report",
         svgPath: "assets/svgs/GST_Report.svg",
@@ -116,7 +138,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "Dispensing Unit",
         svgPath: "assets/svgs/dispensing unit.svg",
-        screen: DashboardScreen()),
+        screen: DispensingUnitListScreen(isFirstTime: false)),
     DrawerOption(
         label: "Fuel Price",
         svgPath: "assets/svgs/FuelPrice.svg",
@@ -147,7 +169,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      AvatarScreen(),
+                      const AvatarScreen(),
                       SizedBox(width: Constant.CONTAINER_SIZE_10),
                       Expanded(
                         child: Column(
@@ -188,7 +210,6 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                   ),
                 ),
               ),
-              // Use ListView.builder directly without wrapping it in Expanded
               SizedBox(
                 height: Constant.CONTAINER_SIZE_10,
               ),
@@ -196,16 +217,12 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: ListView.builder(
-                    physics: AlwaysScrollableScrollPhysics(),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     shrinkWrap:
                         true, // Makes ListView take only the necessary space
                     itemCount: options.length,
                     itemBuilder: (context, index) {
                       return ListTile(
-                        // leading: SvgPicture.asset(
-                        //   options[index].svgPath,
-
-                        // ),
                         title: Column(
                           children: [
                             Row(
@@ -234,12 +251,102 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                         ImageAndSvgUtils.ARROW_FORWARD_IOS)),
                               ],
                             ),
-                            Divider()
+                            const Divider()
                           ],
                         ),
                         onTap: () {
-                          NavUtil.navigateToPushScreen(
-                              context, options[index].screen);
+                          if (options[index].label == "Announcement") {
+                            Utils.showAnimatedBottomDialog(
+                              context: context,
+                              header: "Announcement",
+                              child: AnnounceMentBottomSheet(
+                                header: "Announcement",
+                                isEdit: false,
+                              ),
+                            );
+                          } else if (options[index].label == "GST Report") {
+                            showModalBottomSheet(
+                              context: context,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(24)),
+                              ),
+                              isScrollControlled: true,
+                              builder: (context) => const DateRangeBottomSheet(
+                                  screenFrom: "GST Report"),
+                            );
+                          } else if (options[index].label == "Income Tax") {
+                            showCreditStatusAndRequestBottomSheet(
+                              context: context,
+                              title: "Income Tax",
+                              items: creditRequestList,
+                              selectedValue: selectedCreditRequest,
+                              selectedFilter:
+                                  selectedCreditRequest != null ? true : false,
+                              onItemSelected: (value) {
+                                Utils.printLog("Selected Income Tax $value");
+
+                                setState(() {
+                                  selectedCreditRequest = value;
+                                });
+
+                                Future.delayed(const Duration(milliseconds: 50),
+                                    () {
+                                  if (selectedCreditRequest ==
+                                      "Monthly Expense") {
+                                    // Utils.printLog("Hello");
+
+                                    showModalBottomSheet(
+                                      context: context,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                            top: Radius.circular(24)),
+                                      ),
+                                      isScrollControlled: true,
+                                      builder: (context) =>
+                                          const DateRangeBottomSheet(
+                                              screenFrom: "Monthly Expense"),
+                                    );
+                                  } else {
+                                    Utils.printLog("Welcofe");
+                                    showModalBottomSheet(
+                                      context: context,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                            top: Radius.circular(24)),
+                                      ),
+                                      isScrollControlled: true,
+                                      builder: (context) =>
+                                          const DateRangeBottomSheet(
+                                              screenFrom:
+                                                  "Monthly Proof of Expense"),
+                                    );
+                                  }
+                                });
+                              },
+                            );
+                          } else if (options[index].label == "Fuel Price") {
+                            Utils.showAnimatedBottomDialog(
+                              context: context,
+                              header: "Fuel Price",
+                              child: FuelPriceBottomSheet(
+                                header: "Fuel Price",
+                                isEdit: false,
+                              ),
+                            );
+                          } else if (options[index].label == "Dealer Margin") {
+                            Utils.showAnimatedBottomDialog(
+                              context: context,
+                              header: "Dealer Margin",
+                              child: DealerMarginBottomSheet(
+                                header: "Dealer Margin",
+                                isEdit: false,
+                              ),
+                            );
+                          } else {
+                            NavUtil.navigateToPushScreen(
+                                context, options[index].screen);
+                          }
                         },
                       );
                     },

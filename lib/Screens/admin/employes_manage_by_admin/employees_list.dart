@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -71,20 +72,9 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   String? selectedStatus;
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
-  // String? selectedMonth;
-  // String? selectedStatus;
+
   @override
   Widget build(BuildContext context) {
-    // List<Employee> filteredEmployees = allEmployees.where((employee) {
-    //   final matchesSearch =
-    //       employee.name.toLowerCase().contains(searchQuery.toLowerCase());
-    //   final matchesStatus =
-    //       selectedStatus == 'All' || employee.status == selectedStatus;
-    //   final matchesDesignation = selectedDesignation == 'All' ||
-    //       employee.designation == selectedDesignation;
-    //   return matchesSearch && matchesStatus && matchesDesignation;
-    // }).toList();
-
     bool isFilterMatch(String? selectedValue, String actualValue) {
       return selectedValue == null ||
           selectedValue == 'All' ||
@@ -102,16 +92,6 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     }).toList();
 
     return Scaffold(
-      // appBar: AppBar(
-      //   title: const Text('Employees', style: TextStyle(fontWeight: FontWeight.bold)),
-      //   centerTitle: true,
-      //   actions: const [
-      //     Padding(
-      //       padding: EdgeInsets.only(right: 16),
-      //       child: Icon(Icons.download, color: Colors.green),
-      //     )
-      //   ],
-      // ),
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -127,14 +107,24 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
-           NavUtil.navigateToWithReplacement(context, DashboardScreen());
+            NavUtil.navigateToWithReplacement(context, DashboardScreen());
           },
         ),
         actions: [
           IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            onPressed: () {},
-          ),
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "employee"),
+                );
+              },
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS))
         ],
       ),
       body: Container(
@@ -217,12 +207,11 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
-          NavUtil.navigateToPushScreen(context,AddEmployeeScreen()
-);
+          NavUtil.navigateToPushScreen(context, AddEmployeeScreen());
         },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),
-     bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
+      bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
     );
   }
 
@@ -271,30 +260,28 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                   overflow: TextOverflow.ellipsis),
             ),
             selectedFilter!
-    ? GestureDetector(
-        onTap: () {
-          if (title == "Select Status") {
-            setState(() {
-              selectedStatus = null;
-            });
-          } else {
-            setState(() {
-              selectedDesignation = null;
-            });
-          }
-        },
-        child: Container(
-          alignment: Alignment.center, 
-        
-          color: Colors.transparent,  
-          child: SvgPicture.asset(
-            ImageAndSvgUtils.CLOSE_SVG,
-            height: 13,
-            width: 13,
-          ),
-        ),
-      )
-
+                ? GestureDetector(
+                    onTap: () {
+                      if (title == "Select Status") {
+                        setState(() {
+                          selectedStatus = null;
+                        });
+                      } else {
+                        setState(() {
+                          selectedDesignation = null;
+                        });
+                      }
+                    },
+                    child: Container(
+                      alignment: Alignment.center,
+                      color: Colors.transparent,
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.CLOSE_SVG,
+                        height: 13,
+                        width: 13,
+                      ),
+                    ),
+                  )
                 : GestureDetector(
                     onTap: () {
                       showSelectionBottomSheet(

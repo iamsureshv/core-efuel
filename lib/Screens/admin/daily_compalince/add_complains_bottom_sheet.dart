@@ -65,24 +65,6 @@ class _AddComplainsBottomSheetState
     });
   }
 
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   if (widget.isEdit) {
-  //     final imagePath = widget.data?.toiletMaintannce?.fileName;
-
-  //     final id = widget.data?.id;
-
-  //     complainesId = id ?? 0;
-  //     Utils.printLog("Selected Image $imagePath");
-
-  //     if (imagePath != null && imagePath.isNotEmpty) {
-  //       receiptImage = File(imagePath);
-  //     }
-  //   }
-  // }
-
   @override
   void initState() {
     super.initState();
@@ -102,7 +84,7 @@ class _AddComplainsBottomSheetState
 
       receiptImageFile = data.toiletMaintannce?.image ?? "";
       if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
-        _base64ToFile(receiptImageFile!, 'bill_image.jpg').then((file) {
+        _base64ToFile(receiptImageFile!, imagePath!).then((file) {
           setState(() {
             receiptImage = file;
           });
@@ -249,11 +231,14 @@ class _AddComplainsBottomSheetState
                           ),
                           onPressed: () {
                             if (receiptImage != null) {
-                              if (widget.isEdit &&
-                                  receiptImage!.path == originalImagePath) {
-                                Utils.showToasts("No changes detected", context,
-                                    ToastGravity.CENTER);
-                                return;
+                              if (widget.isEdit) {
+                                if (receiptImage == null ||
+                                    receiptImage!.path.split('/').last ==
+                                        originalImagePath) {
+                                  Utils.showToasts("No changes detected",
+                                      context, ToastGravity.CENTER);
+                                  return;
+                                }
                               }
                               Utils.showCustomDialogueBox(
                                   context: context,

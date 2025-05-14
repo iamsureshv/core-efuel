@@ -28,25 +28,9 @@ class OthersTabListsScreen extends ConsumerStatefulWidget {
 }
 
 class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
-  // final List<String> months = [
-  //   "January",
-  //   "February",
-  //   "March",
-  //   "April",
-  //   "May",
-  //   "June",
-  //   "July",
-  //   "August",
-  //   "September",
-  //   "October",
-  //   "November",
-  //   "December"
-  // ];
-
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      // 'year': "2025",
       'id': "33",
       'partUrl': NetworkUrl.otherExpensesListUrl,
     });
@@ -65,7 +49,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
             if (purchaseList.isEmpty) {
               return Center(
                 child: Text(
-                  "No expenses available",
+                  "No Expenses available",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
@@ -75,34 +59,6 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                 ),
               );
             }
-
-            Utils.printLog("Selected Month $selectedMonth");
-
-            // purchaseList = purchaseList
-            //     .map((monthData) {
-            //       // If no month selected, use the original list
-            //       final useOriginalList =
-            //           selectedMonth == null || selectedMonth.trim().isEmpty;
-
-            //       final filteredPurchases = useOriginalList
-            //           ? (monthData.expenseList ?? <ExpenseList>[])
-            //           : (monthData.month?.split("-").first.toLowerCase() ==
-            //                   selectedMonth.toLowerCase()
-            //               ? (monthData.expenseList ?? <ExpenseList>[])
-            //               : <ExpenseList>[]);
-
-            //       filteredPurchases.sort((a, b) {
-            //         DateTime dateA = DateFormat("dd-MM-yyyy")
-            //             .parse(a.expenseDate ?? "01-01-1970");
-            //         DateTime dateB = DateFormat("dd-MM-yyyy")
-            //             .parse(b.expenseDate ?? "01-01-1970");
-            //         return dateB.compareTo(dateA);
-            //       });
-
-            //       return monthData.copyWith(expenseList: filteredPurchases);
-            //     })
-            //     .where((monthData) => monthData.expenseList?.isNotEmpty == true)
-            //     .toList();
 
             purchaseList = purchaseList
                 .map((monthData) {
@@ -153,7 +109,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
             if (purchaseList.isEmpty) {
               return Center(
                 child: Text(
-                  "No expenses available",
+                  "No Expenses available",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
@@ -260,7 +216,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           loading: () => Center(child: ColorLoader3()),
           error: (error, stackTrace) => Center(
             child: Text(
-              "Error loading data",
+              "Error loading expenses",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,

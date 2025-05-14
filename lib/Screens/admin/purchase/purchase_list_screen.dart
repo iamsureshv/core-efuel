@@ -590,13 +590,18 @@ class RequestCard extends ConsumerWidget {
           ),
           onTap: () {
             Utils.printLog("selectedd r$category");
+            ref.invalidate(selectedImageProvider);
+
             if (category == "Fuel") {
+              ref.invalidate(getFuelPurchaseListProvider);
               NavUtil.navigateToPushScreen(
                   context,
                   FuelPurchasePreviewScreen(
                     purchaseId: creditId,
                   ));
             } else {
+              // ref.invalidate(getNonFuelPurchaseListProvider);
+
               NavUtil.navigateToPushScreen(
                   context,
                   NonFuelPurchasePreviewScreen(

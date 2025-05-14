@@ -103,6 +103,23 @@ class _ViewDGFuellingBottomSheetState
             litresController.text = data.volume.toString();
             baseValueController.text = data.totalAmount.toString();
 
+            // if (data != null) {
+            //   return SizedBox(
+            //     height: 200,
+            //     child: Center(
+            //       child: Text(
+            //         "No Data Found",
+            //         style: AppStyles.customTextStyle(
+            //           context,
+            //           Constant.BLACK_PRIMARY,
+            //           FontWeight.w500,
+            //           Constant.CONTAINER_SIZE_16,
+            //         ),
+            //       ),
+            //     ),
+            //   );
+            // }
+
             return Padding(
               padding: const EdgeInsets.only(
                 left: 16,
@@ -139,74 +156,77 @@ class _ViewDGFuellingBottomSheetState
                             ),
                           ),
                         ),
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: IconButton(
-                            onPressed: () {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: "Confirm Deletion?",
-                                  message:
-                                      "Are you sure you want to delete this? This action cannot be undone.",
-                                  onConfirm: () async {
-                                    Utils.printLog("Delete button clicked");
-
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                    }
-                                    final params = {
-                                      'selectedId': data.expenseId,
-                                      'partUrl': NetworkUrl.deleteExpensesUrl
-                                    };
-                                    Utils.printLog("Json Params $params");
-
-                                    final responseData = await ref.read(
-                                        deleteExpansesProvider(params).future);
-
-                                    if (responseData != null) {
-                                      String? message =
-                                          responseData.message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
-
-                                      Utils.printLog("Final Message: $message");
-
-                                      if (message != null &&
-                                          message.isNotEmpty) {
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                          Utils.showToasts(message, context,
-                                              ToastGravity.CENTER);
-                                          ref.invalidate(
-                                              getExpansesListProvider);
-                                        });
-                                      }
+                        if (data.expenseId != null)
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: IconButton(
+                              onPressed: () {
+                                Utils.showCustomDialogueBox(
+                                    context: context,
+                                    title: "Confirm Deletion?",
+                                    message:
+                                        "Are you sure you want to delete this? This action cannot be undone.",
+                                    onConfirm: () async {
+                                      Utils.printLog("Delete button clicked");
 
                                       if (mounted) {
+                                        setState(() {
+                                          _isLoading = true;
+                                        });
+                                      }
+                                      final params = {
+                                        'selectedId': data.expenseId,
+                                        'partUrl': NetworkUrl.deleteExpensesUrl
+                                      };
+                                      Utils.printLog("Json Params $params");
+
+                                      final responseData = await ref.read(
+                                          deleteExpansesProvider(params)
+                                              .future);
+
+                                      if (responseData != null) {
+                                        String? message =
+                                            responseData.message?.isNotEmpty ==
+                                                    true
+                                                ? responseData.message
+                                                : responseData.error;
+
+                                        Utils.printLog(
+                                            "Final Message: $message");
+
+                                        if (message != null &&
+                                            message.isNotEmpty) {
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback((_) {
+                                            Utils.showToasts(message, context,
+                                                ToastGravity.CENTER);
+                                            ref.invalidate(
+                                                getExpansesListProvider);
+                                          });
+                                        }
+
+                                        if (mounted) {
+                                          setState(() {
+                                            _isLoading = false;
+                                          });
+                                        }
+                                        // ignore: use_build_context_synchronously
+                                        NavUtil.onBackPressed(context);
+                                      } else {
                                         setState(() {
                                           _isLoading = false;
                                         });
                                       }
-                                      // ignore: use_build_context_synchronously
-                                      NavUtil.onBackPressed(context);
-                                    } else {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }
-                                  });
-                            },
-                            icon: SvgPicture.asset(
-                              ImageAndSvgUtils.TRASH_BIN_SVG,
-                              color: Constant.RED_PRIMARY,
-                              width: 20,
-                              height: 20,
+                                    });
+                              },
+                              icon: SvgPicture.asset(
+                                ImageAndSvgUtils.TRASH_BIN_SVG,
+                                color: Constant.RED_PRIMARY,
+                                width: 20,
+                                height: 20,
+                              ),
                             ),
-                          ),
-                        )
+                          )
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -372,14 +392,17 @@ class _ViewDGFuellingBottomSheetState
               child: ColorLoader3(),
             ),
           ),
-          error: (error, stack) => Center(
-            child: Text(
-              "$error",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
+          error: (error, stack) => SizedBox(
+            height: 200,
+            child: Center(
+              child: Text(
+                "$error",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
               ),
             ),
           ),

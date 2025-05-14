@@ -1,18 +1,21 @@
 class ViewNonFuelPurchaseModel {
   int? petrolPumpId;
   String? invoicePdf;
+  String? invoicePdfFileName;
   NonFuelData? nonFuelData;
   List<ProductDetails>? productDetails;
 
   ViewNonFuelPurchaseModel(
       {this.petrolPumpId,
       this.invoicePdf,
+      this.invoicePdfFileName,
       this.nonFuelData,
       this.productDetails});
 
   ViewNonFuelPurchaseModel.fromJson(Map<String, dynamic> json) {
     petrolPumpId = json['petrolPumpId'];
     invoicePdf = json['invoicePdf'];
+    invoicePdfFileName = json['invoicePdfFileName'];
     nonFuelData = json['nonFuelData'] != null
         ? new NonFuelData.fromJson(json['nonFuelData'])
         : null;
@@ -28,6 +31,7 @@ class ViewNonFuelPurchaseModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['petrolPumpId'] = this.petrolPumpId;
     data['invoicePdf'] = this.invoicePdf;
+    data['invoicePdfFileName'] = this.invoicePdfFileName;
     if (this.nonFuelData != null) {
       data['nonFuelData'] = this.nonFuelData!.toJson();
     }
@@ -72,20 +76,20 @@ class NonFuelData {
       this.purchaseId});
 
   NonFuelData.fromJson(Map<String, dynamic> json) {
-    vendorName = json['vendorName']??"";
-    invoiceDate = json['invoiceDate']??"";
-    deliveryDate = json['deliveryDate']??"";
-    invoiceNo = json['invoiceNo']??"";
-    roundOff = json['roundOff']??0.0;
-    petrolPumpId = json['petrolPumpId']??0;
-    grossAmount = json['grossAmount']??0.0;
-    schemaDiscount = json['schemaDiscount']??0.0;
-    taxableAmount = json['taxableAmount']??0.0;
-    cgst = json['cgst']??0.0;
-    sgst = json['sgst']??0.0;
-    netTotal = json['netTotal']??0.0;
-    invoiceAmount = json['invoiceAmount']??0.0;
-    purchaseId = json['purchaseId']??0;
+    vendorName = json['vendorName'] ?? "";
+    invoiceDate = json['invoiceDate'] ?? "";
+    deliveryDate = json['deliveryDate'] ?? "";
+    invoiceNo = json['invoiceNo'] ?? "";
+    roundOff = json['roundOff'] ?? 0.0;
+    petrolPumpId = json['petrolPumpId'] ?? 0;
+    grossAmount = json['grossAmount'] ?? 0.0;
+    schemaDiscount = json['schemaDiscount'] ?? 0.0;
+    taxableAmount = json['taxableAmount'] ?? 0.0;
+    cgst = json['cgst'] ?? 0.0;
+    sgst = json['sgst'] ?? 0.0;
+    netTotal = json['netTotal'] ?? 0.0;
+    invoiceAmount = json['invoiceAmount'] ?? 0.0;
+    purchaseId = json['purchaseId'] ?? 0;
   }
 
   Map<String, dynamic> toJson() {
@@ -125,12 +129,12 @@ class ProductDetails {
       this.uomQuantity});
 
   ProductDetails.fromJson(Map<String, dynamic> json) {
-    id = json['id']??0;
-    productCategory = json['productCategory']??"";
-    productType = json['productType']??"";
-    productName = json['productName']??"";
-    price = json['price']??0.0;
-    uomQuantity = json['uomQuantity']??0.0;
+    id = json['id'] ?? 0;
+    productCategory = json['productCategory'] ?? "";
+    productType = json['productType'] ?? "";
+    productName = json['productName'] ?? "";
+    price = json['price'] ?? 0.0;
+    uomQuantity = json['uomQuantity'] ?? 0.0;
   }
 
   Map<String, dynamic> toJson() {

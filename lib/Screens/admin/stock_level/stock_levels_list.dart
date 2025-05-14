@@ -7,6 +7,7 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -211,7 +212,6 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
                           );
                         },
                       );
-                      // Handle edit logic
                     },
                     onRemove: () {
                       Utils.showCustomDialogueBox(
@@ -288,7 +288,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
           ],
         ),
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("Error: $err")),
     );
   }
@@ -377,26 +377,27 @@ class FuelCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: 10,
-            top: 4,
-            child: PopupMenuButton<String>(
-              icon: const Icon(Icons.more_horiz, size: 18),
-              onSelected: (String result) {
-                if (result == 'edit') {
-                  onEdit();
-                } else if (result == 'remove') {
-                  onRemove();
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                const PopupMenuItem<String>(
+            right: 0,
+            top: 0,
+            child: Utils.buildPopupMenus(
+              context: context,
+              menuItems: [
+                PopupMenuEntryData(
+                  label: 'Edit',
+                  iconAsset: ImageAndSvgUtils.EDIT_SVG,
                   value: 'edit',
-                  child: Text('Edit'),
+                  onTap: () {
+                    onEdit();
+                  },
                 ),
-                const PopupMenuItem<String>(
+                PopupMenuEntryData(
+                  label: 'Remove',
+                  iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
                   value: 'remove',
-                  child: Text('Remove'),
-                ),
+                  onTap: () {
+                    onRemove();
+                  },
+                )
               ],
             ),
           ),
@@ -529,7 +530,7 @@ class _NonFuelStockGroupedViewState
                                             .viewInsets
                                             .bottom),
                                     child: AddStockLevelBottomSheet(
-                                        selectedLeaveType: 'Fuel Stock',
+                                        selectedLeaveType: 'Non-fuel Stock',
                                         isEdit: true,
                                         nonFuelStock: product),
                                   );
@@ -701,27 +702,52 @@ class NonFuelCard extends StatelessWidget {
             ),
           ),
 
+          // Positioned(
+          //   right: 10,
+          //   top: 4,
+          //   child: PopupMenuButton<String>(
+          //     icon: const Icon(Icons.more_horiz, size: 18),
+          //     onSelected: (String result) {
+          //       if (result == 'edit') {
+          //         onEdit();
+          //       } else if (result == 'remove') {
+          //         onRemove();
+          //       }
+          //     },
+          //     itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+          //       const PopupMenuItem<String>(
+          //         value: 'edit',
+          //         child: Text('Edit'),
+          //       ),
+          //       const PopupMenuItem<String>(
+          //         value: 'remove',
+          //         child: Text('Remove'),
+          //       ),
+          //     ],
+          //   ),
+          // ),
           Positioned(
-            right: 10,
-            top: 4,
-            child: PopupMenuButton<String>(
-              icon: const Icon(Icons.more_horiz, size: 18),
-              onSelected: (String result) {
-                if (result == 'edit') {
-                  onEdit();
-                } else if (result == 'remove') {
-                  onRemove();
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                const PopupMenuItem<String>(
+            right: 0,
+            top: 0,
+            child: Utils.buildPopupMenus(
+              context: context,
+              menuItems: [
+                PopupMenuEntryData(
+                  label: 'Edit',
+                  iconAsset: ImageAndSvgUtils.EDIT_SVG,
                   value: 'edit',
-                  child: Text('Edit'),
+                  onTap: () {
+                    onEdit();
+                  },
                 ),
-                const PopupMenuItem<String>(
+                PopupMenuEntryData(
+                  label: 'Remove',
+                  iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
                   value: 'remove',
-                  child: Text('Remove'),
-                ),
+                  onTap: () {
+                    onRemove();
+                  },
+                )
               ],
             ),
           ),

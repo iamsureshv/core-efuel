@@ -60,6 +60,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Select date range for report download',
@@ -82,8 +84,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                 ),
                 const SizedBox(height: 24),
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween, // Align buttons to right
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
                       child: OutlinedButton(
@@ -102,68 +103,179 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () async {
-                          if (invoiceDateController.text.isNotEmpty &&
-                              delivaryDateController.text.isNotEmpty) {
-                            setState(() {
-                              _isLoading = true;
-                            });
+                          final startDate = invoiceDateController.text;
+                          final endDate = delivaryDateController.text;
+                          const petrolPumpId = '2';
 
-                            String partUrl = '';
-                            if (widget.screenFrom == "density") {
-                              partUrl = NetworkUrl.downloadDensityUrl;
-                            } else if (widget.screenFrom == "sales") {
-                              partUrl = NetworkUrl.downloadDsrUrl;
-                            } else {
-                              partUrl = NetworkUrl.downloadPurchaseUrl;
+                          if (startDate.isEmpty || endDate.isEmpty) {
+                            Utils.showToasts("Please select both dates",
+                                context, ToastGravity.CENTER);
+                            return;
+                          }
+
+                          setState(() => _isLoading = true);
+
+                          try {
+                            String baseUrl;
+
+                            switch (widget.screenFrom) {
+                              case "density":
+                                baseUrl = "${NetworkUrl.downloadDensityUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+
+                              case "sales":
+                                baseUrl = "${NetworkUrl.downloadDsrUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate";
+                                break;
+
+                              case "Monthly Expense":
+                              case "Monthly Proof of Expense":
+                                baseUrl = "${NetworkUrl.downloadExpenseUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&type=${widget.screenFrom}"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+
+                              case "profitAndLoss":
+                                baseUrl = "${NetworkUrl.downloadExpenseUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&type=${widget.screenFrom}"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+                              default:
+                                baseUrl = "${NetworkUrl.downloadPurchaseUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate";
+                                break;
                             }
 
-                            final params = {
-                              "petrolPumpId":
-                                  widget.screenFrom == "density" ? "1" : '',
-                              "startDate": invoiceDateController.text,
-                              "endDate": delivaryDateController.text,
-                              "url": partUrl
-                            };
+                            final params = {"url": baseUrl};
+                            final Uint8List fileBytes = await ref.read(
+                                downloadPurchaseListProvider(params).future);
 
-                            try {
-                              Uint8List fileBytes = await ref.read(
-                                  downloadPurchaseListProvider(params).future);
+                            final directory =
+                                await getApplicationDocumentsDirectory();
+                            final fileExtension =
+                                widget.screenFrom == "Monthly Proof of Expense"
+                                    ? "pdf"
+                                    : "xlsx";
+                            final filePath =
+                                '${directory.path}/${widget.screenFrom}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
 
-                              final directory =
-                                  await getApplicationDocumentsDirectory();
-                              final filePath =
-                                  '${directory.path}/purchase_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
-                              final file = File(filePath);
-                              await file.writeAsBytes(fileBytes);
+                            final file = File(filePath);
+                            await file.writeAsBytes(fileBytes);
+                            await OpenFile.open(filePath);
 
-                              await OpenFile.open(filePath);
-
+                            if (mounted) {
                               // ignore: use_build_context_synchronously
                               Utils.showToasts("Download complete", context,
                                   ToastGravity.CENTER);
-                              setState(() {
-                                _isLoading = false;
-                              });
+                              setState(() => _isLoading = false);
                               // ignore: use_build_context_synchronously
                               NavUtil.onBackPressed(context);
-
-                              if (mounted) setState(() {});
-                              ref.invalidate(getDespensingUnitListProvider);
-                            } catch (e) {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                              Utils.showToasts(
-                                  // ignore: use_build_context_synchronously
-                                  e.toString(),
-                                  context,
-                                  ToastGravity.CENTER);
                             }
-                          } else {
-                            Utils.showToasts("Please select both dates",
-                                context, ToastGravity.CENTER);
+
+                            ref.invalidate(getDespensingUnitListProvider);
+                          } catch (e) {
+                            setState(() => _isLoading = false);
+                            Utils.showToasts(
+                                e.toString(),
+                                // ignore: use_build_context_synchronously
+                                context,
+                                ToastGravity.CENTER);
                           }
                         },
+
+                        // onPressed: () async {
+                        //   if (invoiceDateController.text.isNotEmpty &&
+                        //       delivaryDateController.text.isNotEmpty) {
+                        //     setState(() {
+                        //       _isLoading = true;
+                        //     });
+
+                        //     String baseUrl = '';
+                        //     final startDate = invoiceDateController.text;
+                        //     final endDate = delivaryDateController.text;
+                        //     const petrolPumpId = '2';
+
+                        //     switch (widget.screenFrom) {
+                        //       case "density":
+                        //         baseUrl = "${NetworkUrl.downloadDensityUrl}"
+                        //             "?startDate=$startDate"
+                        //             "&endDate=$endDate"
+                        //             "&petrolPumpId=$petrolPumpId";
+                        //         break;
+                        //       case "sales":
+                        //         baseUrl = "${NetworkUrl.downloadDsrUrl}"
+                        //             "?startDate=$startDate"
+                        //             "&endDate=$endDate";
+                        //         break;
+                        //       case "Monthly Expense":
+                        //       case "Monthly Proof of Expense":
+                        //         baseUrl = "${NetworkUrl.downloadExpenseUrl}"
+                        //             "?startDate=$startDate"
+                        //             "&endDate=$endDate"
+                        //             "&type=${widget.screenFrom}"
+                        //             "&petrolPumpId=$petrolPumpId";
+                        //         break;
+
+                        //       default:
+                        //         baseUrl = "${NetworkUrl.downloadPurchaseUrl}"
+                        //             "?startDate=$startDate"
+                        //             "&endDate=$endDate";
+                        //         break;
+                        //     }
+
+                        //     final params = {"url": baseUrl};
+
+                        //     try {
+                        //       Uint8List fileBytes = await ref.read(
+                        //           downloadPurchaseListProvider(params).future);
+
+                        //       final directory =
+                        //           await getApplicationDocumentsDirectory();
+                        //       final filePath = widget.screenFrom ==
+                        //               "Monthly Proof of Expense"
+                        //           ? '${directory.path}/${widget.screenFrom}${DateTime.now().millisecondsSinceEpoch}.pdf'
+                        //           : '${directory.path}/${widget.screenFrom}${DateTime.now().millisecondsSinceEpoch}.xlsx';
+                        //       final file = File(filePath);
+                        //       await file.writeAsBytes(fileBytes);
+
+                        //       await OpenFile.open(filePath);
+
+                        //       // ignore: use_build_context_synchronously
+                        //       Utils.showToasts("Download complete", context,
+                        //           ToastGravity.CENTER);
+                        //       setState(() {
+                        //         _isLoading = false;
+                        //       });
+                        //       // ignore: use_build_context_synchronously
+                        //       NavUtil.onBackPressed(context);
+
+                        //       if (mounted) setState(() {});
+                        //       ref.invalidate(getDespensingUnitListProvider);
+                        //     } catch (e) {
+                        //       setState(() {
+                        //         _isLoading = false;
+                        //       });
+                        //       Utils.showToasts(
+                        //           // ignore: use_build_context_synchronously
+                        //           e.toString(),
+                        //           context,
+                        //           ToastGravity.CENTER);
+                        //     }
+                        //   } else {
+                        //     Utils.showToasts("Please select both dates",
+                        //         context, ToastGravity.CENTER);
+                        //   }
+                        // },
+
                         style: AppStyles.alertBoxButtonStyle(),
                         child: Text(
                           "Download",
@@ -177,9 +289,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               ],
             ),
           ),
-          if (!_isLoading)
-            Container(
-                height: 200, child: Center(child: DownloadProgressScreen())),
+          if (_isLoading)
+            Container(height: 200, child: Center(child: ColorLoader3())),
         ],
       ),
     );

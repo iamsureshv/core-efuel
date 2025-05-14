@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selectImageProvider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -78,6 +79,11 @@ class _ViewDailySalesRegisterState
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             onPressed: () {
+              // ref.invalidate(fuelTypeImageProvider);
+              // ref.invalidate(getTankAndStockProvider);
+              // ref.invalidate(getMeterReadingProvider);
+              // ref.invalidate(getDailySalesProvider);
+
               nonFuelSaleDetailsAsync.whenOrNull(data: (data) {
                 if (data.isNotEmpty) {
                   NavUtil.navigateToPushScreen(

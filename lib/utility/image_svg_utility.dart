@@ -40,4 +40,12 @@ class ImageAndSvgUtils {
   static const CANCEL_ICON = "assets/svgs/cancel.svg";
   static const PETROL_PUMP = "assets/svgs/petrol_pump.svg";
   static const ADD_PLUS = "assets/svgs/add_plus.svg";
+  static const IDENTITY_PROOF_SVG = "assets/svgs/identity_proof.svg";
+  static const BLANK_CHECK_SVG = "assets/svgs/blank_check.svg";
+  static const PAN_CARD_SVG = "assets/svgs/pan_card.svg";
+  static const AADHAR_CARD_SVG = "assets/svgs/aadhar_card.svg";
+  static const PASS_BOOK_SVG = "assets/svgs/pass_book.svg";
+  static const POLICE_VERIFICATION_SVG = "assets/svgs/police_verification.svg";
+
+  static const IMG_PLACEHOLDER = "assets/svgs/image_placeholder.svg";
 }

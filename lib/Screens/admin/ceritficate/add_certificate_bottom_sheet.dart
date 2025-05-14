@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
 import 'package:efuelsoft/model/add_purchase_model.dart';
+import 'package:efuelsoft/model/certificate_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_expanse_model.dart';
@@ -30,11 +32,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:collection/collection.dart';
 
 class AddCertificateBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
-  final ViewExpensesModel? data;
+  final CertificateData? data;
 
   AddCertificateBottomSheet({
     super.key,
@@ -50,49 +53,64 @@ class AddCertificateBottomSheet extends ConsumerStatefulWidget {
 
 class _AddCertificateBottomSheetState
     extends ConsumerState<AddCertificateBottomSheet> {
-  final TextEditingController volumeController = TextEditingController();
-  final TextEditingController amountController = TextEditingController();
+  final TextEditingController certificateController = TextEditingController();
   final TextEditingController dateController = TextEditingController();
-
-  File? receiptImage;
-  String? receiptImageFile;
-
-  File? fuelVideo;
-  int expanceId = 0;
-  bool isModift = true;
-   bool _isLoading = false;
+  int certificateId = 0;
+  List<File> receiptImages = [];
+  bool _isLoading = false;
   Future<void> captureReceipt() async {
     final imagePicker = ImagePicker();
     Utils.takePicture(context, imagePicker, (croppedImage) {
       setState(() {
-        isModift = false;
-        receiptImage = File(croppedImage.path);
-        ref
-            .read(selectedImageProvider.notifier)
-            .setImage(File(croppedImage.path));
+        receiptImages.add(File(croppedImage.path));
       });
     });
   }
 
+  Map<String, String> _initialValues = {};
+
   @override
   void initState() {
     super.initState();
+    if (widget.isEdit) {
+      final certificateDate = widget.data;
+      certificateId = certificateDate?.id ?? 0;
+      certificateController.text = certificateDate?.certificateName ?? "";
+      dateController.text = certificateDate?.expireDate ?? "";
 
-    if (widget.isEdit && widget.data != null) {
-      final data = widget.data!;
-      amountController.text = data.totalAmount?.toString() ?? '';
-      volumeController.text = data.volume?.toString() ?? '';
-      expanceId = data.expenseId ?? 0;
-       receiptImageFile = data.dgFuelReceipt ?? "";
-      if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
-        _base64ToFile(receiptImageFile!, data.dgFuelReceipt ?? "Receipt.png")
-            .then((file) {
-          setState(() {
-            receiptImage = file;
-          });
-          ref.read(selectedImageProvider.notifier).setImage(file);
-        });
+      if (certificateDate?.imageDetails != null &&
+          certificateDate!.imageDetails!.isNotEmpty) {
+        _loadAllBase64Images(certificateDate.imageDetails!);
       }
+
+      _initialValues = {
+        "certificateName": certificateController.text,
+        "date": dateController.text,
+      };
+    }
+  }
+
+  Future<void> _loadAllBase64Images(List<ImageDetails> imageDetails) async {
+    List<File> tempFiles = [];
+
+    for (var detail in imageDetails) {
+      final base64Str = detail.certificateImages;
+      final fileName = detail.imageName ?? 'Receipt.png';
+
+      if (base64Str != null && base64Str.isNotEmpty) {
+        try {
+          final file = await _base64ToFile(base64Str, fileName);
+          tempFiles.add(file);
+        } catch (e) {
+          debugPrint("Error decoding base64 image: $e");
+        }
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        receiptImages = tempFiles;
+      });
     }
   }
 
@@ -102,7 +120,6 @@ class _AddCertificateBottomSheetState
     final file = File('${dir.path}/$fileName');
     return await file.writeAsBytes(bytes);
   }
- 
 
   @override
   Widget build(BuildContext context) {
@@ -147,10 +164,9 @@ class _AddCertificateBottomSheetState
                     Expanded(
                       child: buildTextField(
                           context,
-                          "Total Amount*",
+                          "Certificate Name*",
                           "Enter Number",
-                          amountController,
-                          enabled: false,
+                          certificateController,
                           validationState.totalAmountError, onChanged: (value) {
                         ref
                             .watch(addExpensesProvider.notifier)
@@ -159,41 +175,57 @@ class _AddCertificateBottomSheetState
                     ),
                   ],
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
-                      child: _buildDateField("From Date", dateController),
+                      child: _buildDateField("Expiry Date*", dateController),
                     )
                   ],
                 ),
-                SizedBox(height: 24),
-                receiptImage != null
-                    ? GestureDetector(
+                const SizedBox(height: 24),
+                if (receiptImages.length < 2)
+                  DottedBoxCaptureButton(
+                    onPressed: captureReceipt,
+                    title: 'Please capture and upload the certificate',
+                    buttonText: 'Capture Receipt',
+                  ),
+                const SizedBox(height: 12),
+                if (receiptImages.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: receiptImages.map((image) {
+                      final fileName = image.path.split('/').last;
+
+                      return GestureDetector(
                         onTap: () async {
-                          if (widget.isEdit) {
-                            showImagePopup(context, receiptImage);
+                          if (fileName.isNotEmpty) {
+                            showImagePopup(context, image);
                           } else {
-                            showImagePopup(context, receiptImage);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Image not available')),
+                            );
                           }
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.only(left: 12),
                           decoration: BoxDecoration(
                             color: Constant.WHITE_SECONDARY,
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          margin: const EdgeInsets.symmetric(vertical: 6),
                           child: Row(
                             children: [
-                              const Icon(Icons.image, color: Colors.black54),
+                              SvgPicture.asset(
+                                ImageAndSvgUtils.IMG_PLACEHOLDER,
+                                color: Constant.BLACK_SECONDARY,
+                              ),
                               const SizedBox(width: 10),
-                              // Show only the file name
-                              if (receiptImage != null)
+                              if (fileName.isNotEmpty)
                                 Expanded(
                                   child: Text(
-                                    receiptImage!.path.split('/').last,
+                                    fileName,
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
@@ -206,20 +238,16 @@ class _AddCertificateBottomSheetState
                                 context: context,
                                 onRemove: () {
                                   setState(() {
-                                    receiptImage = null;
+                                    receiptImages.remove(image);
                                   });
-                                  ref.invalidate(selectedImageProvider);
                                 },
                               ),
                             ],
                           ),
                         ),
-                      )
-                    : DottedBoxCaptureButton(
-                        onPressed: captureReceipt,
-                        title: 'Please capture and upload the DG fuel receipt',
-                        buttonText: 'Capture Receipt',
-                      ),
+                      );
+                    }).toList(),
+                  ),
                 SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -229,7 +257,9 @@ class _AddCertificateBottomSheetState
                         height: 48,
                         child: OutlinedButton(
                           style: AppStyles.outlineButtonStyle(),
-                          onPressed: () {},
+                          onPressed: () {
+                            NavUtil.onBackPressed(context);
+                          },
                           child: Text(
                             'Cancel',
                             style: AppStyles.customTextStyle(
@@ -263,16 +293,27 @@ class _AddCertificateBottomSheetState
                           onPressed: () {
                             bool isValid = ref
                                 .watch(addExpensesProvider.notifier)
-                                .login(context, volumeController.text,
-                                    amountController.text);
+                                .validateCertificates(
+                                    context, certificateController.text);
                             if (isValid) {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: "Confirm Submission?",
-                                  message:
-                                      "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                                  onConfirm: () async {
-                                    if (receiptImage != null) {
+                              bool hasChanges =
+                                  !MapEquality().equals(_initialValues, {
+                                "certificateName": certificateController.text,
+                                "date": dateController.text,
+                                // "fuelVideo": fuelVideoFile ?? "",
+                              });
+                              if (widget.isEdit && !hasChanges) {
+                                Utils.showToasts("No changes detected", context,
+                                    ToastGravity.CENTER);
+                                return;
+                              }
+                              if (receiptImages.isNotEmpty) {
+                                Utils.showCustomDialogueBox(
+                                    context: context,
+                                    title: "Confirm Submission?",
+                                    message:
+                                        "You have uploaded the image. Do you want to submit it now?",
+                                    onConfirm: () async {
                                       if (mounted) {
                                         setState(() {
                                           _isLoading = true;
@@ -281,17 +322,15 @@ class _AddCertificateBottomSheetState
 
                                       try {
                                         final params = {
-                                          'jsonKey1': "dgFuellingInput",
+                                          'jsonKey1': "certificateData",
                                           'jsonData': widget.isEdit
-                                              ? getDespensingUnitJsonData()
-                                              : getDespensingUnitJsonData(),
-                                          'filekeyname1': "receiptImage",
-                                          "image1": receiptImage,
-                                          'filekeyname2': "fillingVideo",
-                                          "image2": fuelVideo,
+                                              ? getUpdateCertificateJsonData()
+                                              : getCreateCertificateJsonData(),
+                                          'filekeyname3': "files",
+                                          "image3": receiptImages,
                                           'url': widget.isEdit
-                                              ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
-                                              : NetworkUrl.addExpensesUrl,
+                                              ? NetworkUrl.updateCertificateUrl
+                                              : NetworkUrl.addCertificateUrl,
                                         };
                                         Utils.printLog("Json Params $params");
 
@@ -299,11 +338,11 @@ class _AddCertificateBottomSheetState
                                             responseData;
                                         if (widget.isEdit) {
                                           responseData = await ref.read(
-                                              updateDgFuelProvider(params)
+                                              updateCertificateProvider(params)
                                                   .future);
                                         } else {
                                           responseData = await ref.read(
-                                              addExpensesToAPiProvider(params)
+                                              addCertificateAPiProvider(params)
                                                   .future);
                                         }
                                         if (responseData != null) {
@@ -323,14 +362,16 @@ class _AddCertificateBottomSheetState
                                               Utils.showToasts(message, context,
                                                   ToastGravity.CENTER);
                                               ref.invalidate(
-                                                  getExpansesListProvider);
+                                                  getAllCertificateProvider);
 
-                                              NavUtil.onBackPressed(context);
                                               if (mounted) {
                                                 setState(() {
                                                   _isLoading = false;
                                                 });
                                               }
+
+                                              NavUtil.navigateToPushScreen(
+                                                  context, CertificateList());
                                             });
                                           }
                                         }
@@ -341,13 +382,11 @@ class _AddCertificateBottomSheetState
                                           });
                                         }
                                       }
-                                    } else {
-                                      Utils.showToasts("please take selfie",
-                                          context, ToastGravity.CENTER);
-                                    }
-
-                                    // efuel/adddgfuel
-                                  });
+                                    });
+                              } else {
+                                Utils.showToasts("please upload certificate",
+                                    context, ToastGravity.CENTER);
+                              }
                             } else {
                               Utils.showToasts(
                                   "Please fill all mandatory fields",
@@ -383,6 +422,45 @@ class _AddCertificateBottomSheetState
           )
       ],
     );
+  }
+
+  void _showImagePopup(File image) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: Image.file(image),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Close'),
+          )
+        ],
+      ),
+    );
+  }
+
+  Map<String, dynamic> getUpdateCertificateJsonData() {
+    Utils.printLog("Adding dispensing unit");
+
+    final data = {
+      "id": certificateId,
+      "petrolPumpId": 2,
+      "certificateName": certificateController.text,
+      "expireDate": dateController.text
+    };
+    return data;
+  }
+
+  Map<String, dynamic> getCreateCertificateJsonData() {
+    Utils.printLog("Adding dispensing unit");
+
+    final data = {
+      "petrolPumpId": 2,
+      "certificateName": certificateController.text,
+      "expireDate": dateController.text
+    };
+    return data;
   }
 
   Widget _buildDateField(
@@ -476,7 +554,6 @@ class _AddCertificateBottomSheetState
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
-
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(
@@ -486,14 +563,10 @@ class _AddCertificateBottomSheetState
       maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
-        print('Selected Date: $date');
-
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
-        if (label == "From Date") {
-          setState(() {
-            dateController.text = formattedDate;
-          });
-        }
+        setState(() {
+          dateController.text = formattedDate;
+        });
       },
       currentTime: now,
       locale: picker.LocaleType.en,
@@ -511,18 +584,6 @@ class _AddCertificateBottomSheetState
       print('Error writing video to file: $e');
       return null;
     }
-  }
-
-  Map<String, dynamic> getDespensingUnitJsonData() {
-    Utils.printLog("Adding dispensing unit");
-
-    final data = {
-      "userId": 2,
-      "petrolPumpId": 2,
-      "litre": volumeController.text,
-      "totalAmount": amountController.text
-    };
-    return data;
   }
 
   Widget buildTextField(
@@ -561,10 +622,9 @@ class _AddCertificateBottomSheetState
             textCapitalization: TextCapitalization.characters,
             enabled: enabled,
             inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
               FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
             ],
-            keyboardType: TextInputType.number,
+            keyboardType: TextInputType.name,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(horizontal: 10),
               hintText: hintText,

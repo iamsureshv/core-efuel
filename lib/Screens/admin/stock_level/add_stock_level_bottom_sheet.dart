@@ -85,6 +85,11 @@ class _AddStockLevelBottomSheetState
 
     if (widget.nonFuelStock != null) {
       stockId = widget.nonFuelStock!.id;
+      _productNameController.text = widget.nonFuelStock!.productName ?? "";
+      _uomQuantityController.text =
+          widget.nonFuelStock!.quantity.toString() ?? "";
+      _priceController.text = widget.nonFuelStock!.price.toString();
+      _fromDateController.text = widget.nonFuelStock!.expiryDay ?? "";
     }
     selectedLeaveType = widget.selectedLeaveType;
   }
@@ -134,7 +139,7 @@ class _AddStockLevelBottomSheetState
                 const SizedBox(height: 10),
                 if (selectedLeaveType == "Fuel Stock") ...[
                   Text(
-                    "Add Fuel Stock",
+                    widget.isEdit ? "Update Fuel Stock" : "Add Fuel Stock",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -200,7 +205,9 @@ class _AddStockLevelBottomSheetState
                   const SizedBox(height: 10),
                 ] else if (selectedLeaveType == "Non-fuel Stock") ...[
                   Text(
-                    "Non-fuel Stock Request",
+                    widget.isEdit
+                        ? "Update Non-fuel Stock Request"
+                        : "Add Non-fuel Stock Request",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -298,89 +305,94 @@ class _AddStockLevelBottomSheetState
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: () async {
-                    // bool validation = ref
-                    //     .read(fuelAndNonFuelStockProvider)
-                    //     .validateStockLevel(
-                    //       context,
-                    //       _currentLevelController.text,
-                    //       _tankNumberController.text,
-                    //       _tankCapacityController.text,
-                    //     );
+                  onPressed: selectedLeaveType.isEmpty
+                      ? null
+                      : () async {
+                          // bool validation = ref
+                          //     .read(fuelAndNonFuelStockProvider)
+                          //     .validateStockLevel(
+                          //       context,
+                          //       _currentLevelController.text,
+                          //       _tankNumberController.text,
+                          //       _tankCapacityController.text,
+                          //     );
 
-                    // bool validation = ref
-                    //     .read(fuelAndNonFuelStockProvider)
-                    //     .validateNonFuelStockLevel(
-                    //       context,
-                    //       _productNameController.text,
-                    //       _uomQuantityController.text,
-                    //       _priceController.text,
-                    //     );
-                    // validation = true;
-                    // if (validation) {
-                    setState(() {
-                      _isLoading = true;
-                    });
-                    try {
-                      final params = {
-                        'jsonData': selectedLeaveType == "Fuel Stock"
-                            ? getFuelData()
-                            : getNonFuelData(),
-                        'url': selectedLeaveType == "Fuel Stock"
-                            ? widget.isEdit
-                                ? NetworkUrl.updateFuelStockUrl
-                                : NetworkUrl.createFuelStockUrl
-                            : widget.isEdit
-                                ? NetworkUrl.updateNonFuelStockUrl
-                                : NetworkUrl.createNonFuelStockUrl,
-                      };
-                      Utils.printLog("Json Params $params");
-                      final SuccessErrorMessageModel responseData;
-
-                      if (selectedLeaveType == "Fuel Stock") {
-                        responseData = await ref
-                            .read(leaveShiftRequestProvider(params).future);
-                      } else {
-                        responseData = await ref
-                            .read(leaveShiftRequestProvider(params).future);
-                      }
-                      if (responseData != null) {
-                        String? message =
-                            responseData.message?.isNotEmpty == true
-                                ? responseData.message
-                                : responseData.error;
-
-                        Utils.printLog("Final Message: $message");
-
-                        if (message != null && message.isNotEmpty) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            Utils.showToasts(
-                                message, context, ToastGravity.CENTER);
-                          });
-                        }
-
-                        ref.invalidate(getFuelStockLevelsProvider);
-
-                        if (mounted) {
+                          // bool validation = ref
+                          //     .read(fuelAndNonFuelStockProvider)
+                          //     .validateNonFuelStockLevel(
+                          //       context,
+                          //       _productNameController.text,
+                          //       _uomQuantityController.text,
+                          //       _priceController.text,
+                          //     );
+                          // validation = true;
+                          // if (validation) {
                           setState(() {
-                            _isLoading = false;
+                            _isLoading = true;
                           });
-                        }
+                          try {
+                            final params = {
+                              'jsonData': selectedLeaveType == "Fuel Stock"
+                                  ? getFuelData()
+                                  : getNonFuelData(),
+                              'url': selectedLeaveType == "Fuel Stock"
+                                  ? widget.isEdit
+                                      ? NetworkUrl.updateFuelStockUrl
+                                      : NetworkUrl.createFuelStockUrl
+                                  : widget.isEdit
+                                      ? NetworkUrl.updateNonFuelStockUrl
+                                      : NetworkUrl.createNonFuelStockUrl,
+                            };
+                            Utils.printLog("Json Params $params");
+                            final SuccessErrorMessageModel responseData;
 
-                        // ignore: use_build_context_synchronously
-                        NavUtil.onBackPressed(context);
-                      }
-                    } catch (e) {
-                      setState(() {
-                        _isLoading = false;
-                      });
-                      Utils.printLog('Error in Deletion button onPressed: $e');
-                    }
-                    // } else {
-                    //   Utils.showToasts("Please select mandatory fields",
-                    //       context, ToastGravity.CENTER);
-                    // }
-                  },
+                            if (selectedLeaveType == "Fuel Stock") {
+                              responseData = await ref.read(
+                                  leaveShiftRequestProvider(params).future);
+                            } else {
+                              responseData = await ref.read(
+                                  leaveShiftRequestProvider(params).future);
+                            }
+                            if (responseData != null) {
+                              String? message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
+
+                              Utils.printLog("Final Message: $message");
+
+                              if (message != null && message.isNotEmpty) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  Utils.showToasts(
+                                      message, context, ToastGravity.CENTER);
+                                });
+                              }
+                              ref.invalidate(getNonFuelStockLevelsProvider);
+
+                              ref.invalidate(getFuelStockLevelsProvider);
+
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+
+                              // ignore: use_build_context_synchronously
+                              NavUtil.onBackPressed(context);
+                            }
+                          } catch (e) {
+                            setState(() {
+                              _isLoading = false;
+                            });
+                            Utils.printLog(
+                                'Error in Deletion button onPressed: $e');
+                          }
+                          // } else {
+                          //   Utils.showToasts("Please select mandatory fields",
+                          //       context, ToastGravity.CENTER);
+                          // }
+                        },
                   child: Text(widget.isEdit ? "Update" : "Submit",
                       style: AppStyles.customTextStyle(
                           context,
@@ -531,6 +543,12 @@ class _AddStockLevelBottomSheetState
         const SizedBox(height: 5),
         TextField(
           controller: controller,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
           ],
@@ -637,6 +655,12 @@ class _AddStockLevelBottomSheetState
         TextFormField(
           readOnly: true,
           controller: selectedController,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
           onTap: () => _selectDate(label),
           decoration: InputDecoration(
             suffixIcon: IconButton(
@@ -711,7 +735,7 @@ class _AddStockLevelBottomSheetState
       showTitleActions: true,
       onConfirm: (date) {
         Utils.printLog('Selected Date: $date');
-        String formattedDate = DateFormat('dd-MM-yyyy').format(date);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(date);
         setState(() {
           _fromDateController.text = formattedDate;
         });
@@ -740,7 +764,7 @@ class _AddStockLevelBottomSheetState
       if (widget.isEdit) "id": stockId,
       "fuelType": productType,
       "tankCapacity": double.tryParse(_tankCapacityController.text),
-      "stockLevel": double.tryParse(_currentLevelController.text),
+      "currentStock": double.tryParse(_currentLevelController.text),
       "petrolPumpId": 2,
       "tankNumber": int.tryParse(_tankNumberController.text)
     };

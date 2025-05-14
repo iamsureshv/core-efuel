@@ -15,6 +15,7 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -104,6 +105,7 @@ class Utils {
         DateFormat('dd-MM-yyyy'),
         DateFormat('dd-MM-yyyy HH:mm'),
         DateFormat('dd-MM-yyyy HH:mm:ss'),
+        DateFormat('dd/mm/yyyy')
       ];
 
       DateTime? parsedDate;
@@ -415,6 +417,44 @@ class Utils {
     );
   }
 
+  static void showAnimatedBottomDialog({
+    required BuildContext context,
+    required String header,
+    required Widget child,
+    String fuelType = 'Ravi',
+    bool dismissible = true,
+  }) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: dismissible,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: FuelInputDialog(
+              fuelType: fuelType,
+              child: child,
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curvedValue = Curves.easeOut.transform(animation.value) - 1.0;
+
+        return Transform.translate(
+          offset: Offset(0, curvedValue * -300),
+          child: Opacity(
+            opacity: animation.value,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
   static showToasts(String msg, BuildContext context, position,
       {int durationInSeconds = 4}) {
     FToast fToast = FToast();
@@ -430,7 +470,7 @@ class Utils {
           style: AppStyles.customTextStyle(
             context,
             Constant.WHITE_PRIMARY,
-            Constant.FONT_WEIGHT_500,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
           textAlign: TextAlign.center,
@@ -923,99 +963,83 @@ class Utils {
     );
   }
 
-  // static Future<void> showCustomDialogueBox({
-  //   required BuildContext context,
-  //   required String title,
-  //   required String message,
-  //   required VoidCallback onConfirm,
-  // }) async {
-  //   showDialog(
-  //     context: context,
-  //     barrierDismissible: false,
-  //     builder: (BuildContext context) {
-  //       return Dialog(
-  //         surfaceTintColor: Constant.WHITE_PRIMARY,
-  //         insetPadding: EdgeInsets.all(Constant.SIZE_15),
-  //         shape:
-  //             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-  //         child: Padding(
-  //           padding: const EdgeInsets.all(16.0),
-  //           child: Column(
-  //             mainAxisSize: MainAxisSize.min,
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               // Title
-  //               Text(
-  //                 title,
-  //                 style: AppStyles.customTextStyle(
-  //                     context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-  //               ),
-  //               const SizedBox(height: 10.0),
+  static Widget buildPopupMenus({
+    required BuildContext context,
+    required List<PopupMenuEntryData> menuItems,
+  }) {
+    return Theme(
+      data: Theme.of(context).copyWith(
+        popupMenuTheme: PopupMenuThemeData(
+          color: Constant.WHITE_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+      ),
+      child: PopupMenuButton<String>(
+        surfaceTintColor: Constant.WHITE_PRIMARY,
+        offset: const Offset(-27, 25),
+        onSelected: (value) {
+          final selectedItem =
+              menuItems.firstWhere((item) => item.value == value);
+          selectedItem.onTap();
+        },
+        itemBuilder: (context) {
+          List<PopupMenuEntry<String>> items = [];
 
-  //               // Message
-  //               Text(
-  //                 message,
-  //                 style: AppStyles.customTextStyle(
-  //                     context, const Color(0xFF666666), FontWeight.w400, 16),
-  //                 textAlign: TextAlign.left,
-  //               ),
-  //               const SizedBox(height: 20.0),
+          for (int i = 0; i < menuItems.length; i++) {
+            final item = menuItems[i];
 
-  //               // Buttons Row
-  //               Row(
-  //                 mainAxisAlignment: MainAxisAlignment.end,
-  //                 children: [
-  //                   Expanded(
-  //                     child: OutlinedButton(
-  //                       onPressed: () {
-  //                         NavUtil.onBackPressed(context);
-  //                       },
-  //                       style: AppStyles.outlineButtonStyle(),
-  //                       child: Text(
-  //                         'No',
-  //                         style: AppStyles.customTextStyle(context,
-  //                             const Color(0xFF268F5D), FontWeight.w500, 16),
-  //                       ),
-  //                     ),
-  //                   ),
-  //                   const SizedBox(width: 20.0),
-  //                   Expanded(
-  //                     child: ElevatedButton(
-  //                       onPressed: () {
-  //                         Navigator.pop(context); // Close dialog
-  //                         onConfirm(); // Execute callback function
-  //                       },
-  //                       style: title == "Confirm Deletion?"
-  //                           ? AppStyles.alertDeleteBoxButtonStyle()
-  //                           : AppStyles.alertBoxButtonStyle(),
-  //                       child: title == "Confirm Deletion?"
-  //                           ? Text(
-  //                               'Delete',
-  //                               style: AppStyles.customTextStyle(
-  //                                   context,
-  //                                   Constant.WHITE_PRIMARY,
-  //                                   FontWeight.w500,
-  //                                   16),
-  //                             )
-  //                           : Text(
-  //                               'Yes',
-  //                               style: AppStyles.customTextStyle(
-  //                                   context,
-  //                                   Constant.WHITE_PRIMARY,
-  //                                   FontWeight.w500,
-  //                                   16),
-  //                             ),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+            // Determine text color
+            Color textColor;
+            if (item.label.toLowerCase().contains("remove") ||
+                item.label.toLowerCase().contains("delete")) {
+              textColor = Colors.red;
+            } else if (item.label.toLowerCase().contains("edit")) {
+              textColor = Colors.green;
+            } else {
+              textColor = Constant.BLACK_PRIMARY;
+            }
+
+            items.add(
+              PopupMenuItem<String>(
+                height: 25,
+                value: item.value,
+                child: Row(
+                  children: [
+                    SvgPicture.asset(item.iconAsset),
+                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    Text(
+                      item.label,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        textColor,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+
+            if (i < menuItems.length - 1) {
+              items.add(const PopupMenuDivider(height: 5.5));
+            }
+          }
+
+          return items;
+        },
+        icon: const Icon(Icons.more_vert),
+      ),
+    );
+  }
 
   static Widget buildPopupMenu({
     required BuildContext context,
@@ -1450,4 +1474,18 @@ class Utils {
       ],
     );
   }
+}
+
+class PopupMenuEntryData {
+  final String label;
+  final String iconAsset;
+  final String value;
+  final VoidCallback onTap;
+
+  PopupMenuEntryData({
+    required this.label,
+    required this.iconAsset,
+    required this.value,
+    required this.onTap,
+  });
 }

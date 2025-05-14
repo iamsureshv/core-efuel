@@ -103,9 +103,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                 initiallyExpanded:
                                     selectedVehicle == vehicleNumber,
                                 title: Text(
-                                  "${index + 1}. ${vehicle.vehicleNumber?.trim().isNotEmpty == true ? vehicle.vehicleNumber : vehicle.driverFullName}",
-
-                                  // "${index + 1}. ${vehicleNumber != null || vehicleNumber.isNotEmpty ? vehicleNumber : vehicle.driverFullName}",
+                                  "${index + 1}. ${vehicle.vehicleNumber.trim().isNotEmpty == true ? vehicle.vehicleNumber : vehicle.driverFullName}",
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,

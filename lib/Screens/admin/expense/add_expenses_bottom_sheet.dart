@@ -27,6 +27,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:collection/collection.dart';
 
 class AddDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -81,23 +82,22 @@ class _AddDGFuellingBottomSheetState
     }
   }
 
+  Map<String, String> _initialValues = {};
+
   @override
   void initState() {
     super.initState();
 
     if (widget.isEdit && widget.data != null) {
-      // volumeController.addListener(() {
-      //   final amount = calculateAmount();
-      //   amountController.text = amount.toStringAsFixed(2);
-      // });
       final data = widget.data!;
       amountController.text = data.totalAmount?.toString() ?? '';
       volumeController.text = data.volume?.toString() ?? '';
       expanceId = data.expenseId ?? 0;
-      // Base64 Image
+
       receiptImageFile = data.dgFuelReceipt ?? "";
       if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
-        _base64ToFile(receiptImageFile!, data.dgFuelReceipt ?? "Receipt.png")
+        _base64ToFile(
+                receiptImageFile!, data.dgFuelReceiptFile ?? "Receipt.png")
             .then((file) {
           setState(() {
             receiptImage = file;
@@ -106,15 +106,22 @@ class _AddDGFuellingBottomSheetState
         });
       }
 
-      // Base64 Video
       fuelVideoFile = data.dgFuelVideo ?? "";
       if (fuelVideoFile != null && fuelVideoFile!.isNotEmpty) {
-        _base64ToFile(fuelVideoFile!, 'fuel_video.mp4').then((file) {
+        _base64ToFile(fuelVideoFile!, data.dgFuelVideoFile ?? 'fuel_video.mp4')
+            .then((file) {
           setState(() {
             fuelVideo = file;
           });
         });
       }
+      Utils.printLog("$receiptImageFile");
+
+      _initialValues = {
+        "volume": volumeController.text,
+        "receiptImage": receiptImageFile ?? "",
+        "fuelVideo": fuelVideoFile ?? "",
+      };
     }
   }
 
@@ -389,6 +396,18 @@ class _AddDGFuellingBottomSheetState
                                 .login(context, volumeController.text,
                                     amountController.text);
                             if (isValid) {
+                              bool hasChanges =
+                                  !MapEquality().equals(_initialValues, {
+                                "volume": volumeController.text,
+                                "receiptImage": receiptImageFile ?? "",
+                                "fuelVideo": fuelVideoFile ?? "",
+                              });
+                              if (widget.isEdit && !hasChanges) {
+                                Utils.showToasts("No changes detected", context,
+                                    ToastGravity.CENTER);
+                                return;
+                              }
+
                               if (fuelVideo == null && receiptImage == null) {
                                 Utils.showToasts("Please upload documents",
                                     context, ToastGravity.CENTER);
@@ -486,7 +505,7 @@ class _AddDGFuellingBottomSheetState
                             }
                           },
                           child: Text(
-                            'Submit',
+                            widget.isEdit ? 'Update' : 'Submit',
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
@@ -751,47 +770,7 @@ class _AddDGFuellingBottomSheetState
     return base64RegExp.hasMatch(str) &&
         str.length > 100; // add length to reduce false positives
   }
-
-  // Widget _buildImageWidget(dynamic profile) {
-  //   if (profile is File) {
-  //     Utils.printLog("Image Is File $profile");
-  //     return Image.file(
-  //       profile,
-  //       fit: BoxFit.cover,
-  //       errorBuilder: (context, error, stackTrace) {
-  //         return _buildFallbackImage();
-  //       },
-  //     );
-  //   } else if (profile is String && profile.contains(',')) {
-
-  //     try {
-  //             Utils.printLog("Image Is Base64 $profile");
-
-  //       return Image.memory(
-  //         base64Decode(
-  //             profile.split(',').last), // support for data:image/png;base64,...
-  //         fit: BoxFit.cover,
-  //         errorBuilder: (context, error, stackTrace) {
-  //           return _buildFallbackImage();
-  //         },
-  //       );
-  //     } catch (_) {
-  //       return _buildFallbackImage();
-  //     }
-  //   } else if (profile is String) {
-  //           Utils.printLog("Image Is String $profile");
-
-  //     return Image.asset(
-  //       profile,
-  //       fit: BoxFit.cover,
-  //       errorBuilder: (context, error, stackTrace) {
-  //         return _buildFallbackImage();
-  //       },
-  //     );
-  //   } else {
-  //     return _buildFallbackImage();
-  //   }
-  // }
+ 
 
   Widget _buildFallbackImage() {
     return Container(

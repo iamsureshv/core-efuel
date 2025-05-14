@@ -124,6 +124,21 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
     return isValid;
   }
 
+  void initializeErrorsForFuelItems(int itemCount) {
+    state = state.copyWith(
+      openingStockErrors: List.filled(itemCount, null),
+      receiptErrors: List.filled(itemCount, null),
+      shortageErrors: List.filled(itemCount, null),
+      nozzleNumberErrors: List.filled(itemCount, null),
+      fuelTypeErrors: List.filled(itemCount, null),
+      overrideOpenStockErrors: true,
+      overrideReceptErrors: true,
+      overrideShortageErrors: true,
+      overrideNozzleErrors: true,
+      overrideFuelErrors: true,
+    );
+  }
+
   void updateNozzleNumberAt(int index, String value) {
     final updatedErrors = List<String?>.from(state.nozzleNumberErrors);
     if (updatedErrors.length <= index) {

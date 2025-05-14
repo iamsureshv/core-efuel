@@ -1,10 +1,20 @@
+import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class StockVariationScreen extends StatelessWidget {
+class StockVariationScreen extends ConsumerStatefulWidget {
   const StockVariationScreen({super.key});
 
+  @override
+  ConsumerState<StockVariationScreen> createState() =>
+      _StockVariationScreenState();
+}
+
+class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   @override
   Widget build(BuildContext context) {
     final stockData = {
@@ -20,13 +30,9 @@ class StockVariationScreen extends StatelessWidget {
         StockEntry(date: '29/10/2024', values: [6.65, 83.35, -95.67, 0.7]),
       ]
     };
+    // final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: Colors.green,
-        child: const Icon(Icons.add),
-      ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Column(
@@ -79,10 +85,24 @@ class _MonthSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
-          child: Text(month,
-              style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Container(
+            width: double.infinity,
+            decoration: AppStyles.listCardHeaderContainerDecoration(context),
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+              child: Text(
+                month,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ),
         ),
         ...entries.map((entry) => _StockItem(entry: entry)).toList(),
       ],
@@ -99,92 +119,69 @@ class _StockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueStyles = [
-      const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.purple, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.pink, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.blue, fontWeight: FontWeight.w600),
+      AppStyles.customTextStyle(
+        context,
+        Constant.GREEN_PRIMARY,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_14,
+      ),
+      AppStyles.customTextStyle(
+        context,
+        Constant.containerColor,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_14,
+      ),
+      AppStyles.customTextStyle(
+        context,
+        Constant.blue,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_14,
+      ),
+      AppStyles.customTextStyle(
+        context,
+        Constant.RED_PRIMARY,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_14,
+      ),
     ];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 4)],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                entry.date,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-            ),
-            ...entry.values.asMap().entries.map((e) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+    return GestureDetector(
+      onTap: () {
+        NavUtil.navigateToPushScreen(
+            context,
+            ViewStockVariationDetails(
+              salesDate: entry.date,
+            ));
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
+          decoration: AppStyles.listCardContainerDecoration(context),
+          child: Row(
+            children: [
+              Expanded(
                 child: Text(
-                  e.value.toStringAsFixed(2),
-                  style: valueStyles[e.key],
+                  entry.date,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
                 ),
-              );
-            }).toList(),
-            const Icon(Icons.chevron_right, color: Colors.grey),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Custom Toggle Tabs
-class _TabSwitcher extends StatelessWidget {
-  const _TabSwitcher();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      margin: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        children: [
-          _TabButton(label: 'Current stock', selected: false),
-          _TabButton(label: 'Stock Variation', selected: true),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  final String label;
-  final bool selected;
-
-  const _TabButton({required this.label, required this.selected});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: selected ? Colors.green : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : Colors.black,
-              fontWeight: FontWeight.w600,
-            ),
+              ),
+              ...entry.values.asMap().entries.map((e) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    e.value.toStringAsFixed(2),
+                    style: valueStyles[e.key],
+                  ),
+                );
+              }).toList(),
+              const Icon(Icons.chevron_right, color: Colors.grey),
+            ],
           ),
         ),
       ),
@@ -285,15 +282,15 @@ class _LegendRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: const [
-        _DotLabel(label: 'MS'),
+    return const Row(
+      children: [
+        _DotLabel(label: 'MS', color: Constant.GREEN_PRIMARY),
         SizedBox(width: 8),
-        _DotLabel(label: 'XP 95'),
+        _DotLabel(label: 'XP 95', color: Constant.blue),
         SizedBox(width: 8),
-        _DotLabel(label: 'HSD'),
+        _DotLabel(label: 'HSD', color: Constant.containerColor),
         SizedBox(width: 8),
-        _DotLabel(label: 'XG'),
+        _DotLabel(label: 'XG', color: Constant.RED_PRIMARY),
       ],
     );
   }
@@ -301,17 +298,25 @@ class _LegendRow extends StatelessWidget {
 
 class _DotLabel extends StatelessWidget {
   final String label;
+  final Color color;
 
-  const _DotLabel({required this.label});
+  const _DotLabel({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const CircleAvatar(radius: 4, backgroundColor: Colors.black),
+        CircleAvatar(radius: 4, backgroundColor: color),
         const SizedBox(width: 4),
-        Text(label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_12,
+          ),
+        ),
       ],
     );
   }

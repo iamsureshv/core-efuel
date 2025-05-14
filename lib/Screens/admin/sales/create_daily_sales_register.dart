@@ -12,6 +12,7 @@ import 'package:efuelsoft/provider/DailySalesRegisterProvider/daily_sales_regist
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/provider/selectImageProvider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -21,19 +22,17 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 class CreateDailySalesRegister extends ConsumerStatefulWidget {
   const CreateDailySalesRegister(
@@ -133,7 +132,6 @@ class _CreateDailySalesRegisterState
 
   Map<String, List<Map<String, dynamic>>> fuelData = {};
   List<Map<String, dynamic>> formattedData = [];
-
   String _formatApiDate() {
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
     return "${yesterday.day.toString().padLeft(2, '0')}-"
@@ -142,9 +140,7 @@ class _CreateDailySalesRegisterState
   }
 
   String createdDate = "";
-
   String selectedTabName = "MS";
-  bool _isLoading = false;
   int selectedTabIndex = 0;
 
   @override
@@ -152,41 +148,45 @@ class _CreateDailySalesRegisterState
     super.initState();
 
     if (widget.isEdit && widget.report != null) {
-      createdDate =
-          widget.report![selectedTabIndex].saleDate ?? _formatApiDate();
+      final reports = widget.report!;
+      for (final report in reports) {
+        prefillControllersFromSalesData(report);
+      }
 
-      prefillControllersFromSalesData(widget.report![selectedTabIndex]);
-    }
-  }
+      setState(() {
+        createdDate = reports.first.saleDate ?? _formatApiDate();
+      });
 
-  bool _validateFields() {
-    final tab = selectedTabName;
+      for (final report in reports) {
+        final base64Data = report.dailySalesReport;
+        final fuelTypes = report.fuelTypes;
 
-    // // Return true if no data exists for selected tab (optional safety)
-    // if (!dippingControllers.containsKey(tab)) return true;
-
-    for (var tank in dippingControllers[tab]!.keys) {
-      if (getReceiptController(tab, tank).text.isEmpty ||
-          getTestingQuantitySalesController(tab, tank).text.isEmpty) {
-        return false;
+        if (base64Data != null && base64Data.isNotEmpty && fuelTypes != null) {
+          for (final fuel in fuelTypes) {
+            final fuelTypeName = fuel.group;
+            if (fuelTypeName != null) {
+              _storeImageFromBase64(base64Data, fuelTypeName);
+            }
+          }
+        }
       }
     }
-    return true;
   }
 
-  // bool _validateFields() {
-  //   for (var tab in dippingControllers.keys) {
-  //     for (var tank in dippingControllers[tab]!.keys) {
-  //       if (getDippingController(tab, tank).text.isEmpty ||
-  //           getWaterDippingController(tab, tank).text.isEmpty ||
-  //           getReceiptController(tab, tank).text.isEmpty ||
-  //           getTestingQuantitySalesController(tab, tank).text.isEmpty) {
-  //         return false;
-  //       }
-  //     }
-  //   }
-  //   return true;
-  // }
+  Future<void> _storeImageFromBase64(String base64Data, String fuelType) async {
+    try {
+      final bytes = base64Decode(base64Data);
+
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fuelType.jpg');
+
+      await file.writeAsBytes(bytes);
+
+      ref.read(fuelTypeImageProvider.notifier).setImage(fuelType, file);
+    } catch (e) {
+      print('Error decoding base64 image: $e');
+    }
+  }
 
   void prefillControllersFromSalesData(ViewDailySalesRegisterModel data) {
     for (var entry in data.fuelTypes ?? []) {
@@ -211,7 +211,7 @@ class _CreateDailySalesRegisterState
         getReceiptController(fuelType, tankNumber).text =
             stock.receipt?.toString() ?? '';
         getTotalStockController(fuelType, tankNumber).text =
-            stock.closingStock?.toString() ?? ''; // You had currentStock
+            stock.closingStock?.toString() ?? '';
       }
 
       for (var sales in salesDetails) {
@@ -234,7 +234,7 @@ class _CreateDailySalesRegisterState
 
   @override
   Widget build(BuildContext context) {
-    final selectedImage = ref.watch(selectedImageProvider);
+    final selectedImage = ref.watch(fuelTypeImageProvider)[selectedTabName];
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -281,38 +281,56 @@ class _CreateDailySalesRegisterState
                               Constant.CONTAINER_SIZE_20),
                         ),
                         const SizedBox(height: 16),
-                        const DottedBoxCaptureButton(),
+                        DottedBoxCaptureButton(selecedType: selectedTabName),
                         const SizedBox(height: 10),
                         if (selectedImage != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Constant.WHITE_SECONDARY,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.image, color: Colors.black54),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    selectedImage.path.split('/').last,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
+                          GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => Dialog(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Image.file(selectedImage),
                                   ),
                                 ),
-                                Utils.buildPopupMenu(
-                                  context: context,
-                                  onRemove: () {
-                                    ref.invalidate(selectedImageProvider);
-                                  },
-                                ),
-                              ],
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Constant.WHITE_SECONDARY,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.image,
+                                      color: Colors.black54),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      selectedImage.path.split('/').last,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_400,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                  ),
+                                  Utils.buildPopupMenu(
+                                    context: context,
+                                    onRemove: () {
+                                      ref.invalidate(selectedImageProvider);
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         const SizedBox(height: 36),
@@ -335,64 +353,77 @@ class _CreateDailySalesRegisterState
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () async {
-              if (selectedImage == null) {
-                Utils.showToasts("Please fill in all required fields.", context,
-                    ToastGravity.CENTER);
-
-                return;
-              }
-
-//               final dips = ref.watch(fuelDipProvider);
-//               final List<SalesEntry> salesEntries = [];
-
-// // Filter only the selected fuel type
-//               final selectedFuel = dips.firstWhere(
-//                 (fuel) => fuel.fuelType == selectedTabName,
-//                 // orElse: () => null,
-//               );
-
-//               if (selectedFuel != null) {
-//                 final entry = SalesEntry(
-//                   fuelType: selectedFuel.fuelType,
-//                   dipDetails: selectedFuel.dipDetails ?? [],
-//                   stockDetails: selectedFuel.stockDetails ?? [],
-//                   sales: selectedFuel.sales ?? [],
-//                 );
-
-//                 salesEntries.add(entry);
-//               }
-
-//               print(salesEntries);
               final dips = ref.watch(fuelDipProvider);
+              final images = ref.read(fuelTypeImageProvider);
               final List<SalesEntry> salesEntries = [];
 
               for (final fuel in dips) {
-                final entry = SalesEntry(
-                    fuelType: fuel.fuelType,
-                    dipDetails: fuel.dipDetails ?? [],
-                    stockDetails: fuel.stockDetails ?? [],
-                    sales: fuel.sales ?? []);
+                final dipEmpty =
+                    (fuel.dipDetails == null || fuel.dipDetails!.isEmpty);
+                final stockEmpty =
+                    (fuel.stockDetails == null || fuel.stockDetails!.isEmpty);
+                final salesEmpty = (fuel.sales == null || fuel.sales!.isEmpty);
+                final imageFile = images[fuel.fuelType];
 
-                // Replace existing entry for fuelType if needed
-                final existingIndex =
-                    salesEntries.indexWhere((e) => e.fuelType == fuel.fuelType);
-                if (existingIndex != -1) {
-                  salesEntries[existingIndex] = entry;
-                } else {
+                final bool anyFieldFilled = !dipEmpty ||
+                    !stockEmpty ||
+                    !salesEmpty ||
+                    imageFile != null;
+                final bool allFieldsFilled = !dipEmpty &&
+                    !stockEmpty &&
+                    !salesEmpty &&
+                    imageFile != null;
+
+                // ✅ If any field is filled but not all — show error
+                if (anyFieldFilled && !allFieldsFilled) {
+                  Utils.showToasts(
+                    "Please complete all fields for fuel type: ${fuel.fuelType}",
+                    context,
+                    ToastGravity.CENTER,
+                  );
+                  return;
+                }
+
+                // ✅ Only include fully filled entries
+                if (allFieldsFilled) {
+                  String base64Image = '';
+                  if (imageFile != null) {
+                    final bytes = await imageFile.readAsBytes();
+                    base64Image = base64Encode(bytes);
+                  }
+
+                  final entry = SalesEntry(
+                    fuelType: fuel.fuelType,
+                    dipDetails: fuel.dipDetails!,
+                    stockDetails: fuel.stockDetails!,
+                    sales: fuel.sales!,
+                    dailySalesReportImage: base64Image,
+                  );
+
                   salesEntries.add(entry);
                 }
               }
 
-              // // Print the formatted data after handling duplicates
-              print(salesEntries);
+              // ✅ No validation errors, proceed
+              Utils.printLog("Sales Entry $salesEntries");
+
+              if (salesEntries.isEmpty) {
+                Utils.showToasts(
+                  "Please fill at least one complete fuel type entry.",
+                  context,
+                  ToastGravity.CENTER,
+                );
+                return;
+              }
 
               NavUtil.navigateToPushScreen(
-                  context,
-                  PreviewDailySalesScreen(
-                    salesDataList: salesEntries,
-                    isEdit: widget.isEdit,
-                    createdDate: createdDate,
-                  ));
+                context,
+                PreviewDailySalesScreen(
+                  salesDataList: salesEntries,
+                  isEdit: widget.isEdit,
+                  createdDate: createdDate,
+                ),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff06883E),
@@ -637,7 +668,8 @@ class _CreateDailySalesRegisterState
           fuelType: selectedTabName,
           newDipList: dipDetails,
           newStockList: stockDetails,
-          newSalesList: salesDetails, // <-- new addition
+          newSalesList: salesDetails,
+          // dailySalesReportImage
         );
   }
 
@@ -1103,20 +1135,6 @@ class _CreateDailySalesRegisterState
   }
 
   Widget _buildTabButtons() {
-    // List<String> fuelTypes = [];
-    // if (widget.isEdit) {
-    //   fuelTypes = widget.report!.fuelTypes
-    //           ?.map((entry) => entry.group ?? '')
-    //           .toList() ??
-    //       [];
-    // } else {
-    //   final dropdownData = ref.watch(dropdownProvider);
-
-    //   fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-    //       .where((item) => item != "CNG" && item != "Others")
-    //       .toList();
-    // }
-
     List<String> fuelTypes = [];
     if (widget.isEdit) {
       for (var reportItem in widget.report!) {
@@ -1154,6 +1172,11 @@ class _CreateDailySalesRegisterState
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
+        // ref.inv
+        // ref.invalidate(fuelTypeImageProvider);
+        ref.invalidate(getTankAndStockProvider);
+        ref.invalidate(getMeterReadingProvider);
+        ref.invalidate(getDailySalesProvider);
         setState(() {
           selectedTabIndex = index;
           selectedTabName = title;
@@ -1298,8 +1321,8 @@ class _CreateDailySalesRegisterState
 }
 
 class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key});
-
+  const DottedBoxCaptureButton({super.key, required this.selecedType});
+  final String selecedType;
   @override
   ConsumerState<DottedBoxCaptureButton> createState() =>
       _DottedBoxCaptureButtonState();
@@ -1334,9 +1357,7 @@ class _DottedBoxCaptureButtonState
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  takePicture(
-                    context,
-                  );
+                  takePicture(context, widget.selecedType);
                 },
                 icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
                 label: Text(
@@ -1356,14 +1377,12 @@ class _DottedBoxCaptureButtonState
     );
   }
 
-  void takePicture(
-    BuildContext context,
-  ) {
+  void takePicture(BuildContext context, String fuelType) {
     final imagePicker = ImagePicker();
     Utils.takePicture(context, imagePicker, (croppedImage) {
       ref
-          .read(selectedImageProvider.notifier)
-          .setImage(File(croppedImage.path));
+          .read(fuelTypeImageProvider.notifier)
+          .setImage(fuelType, File(croppedImage.path));
     });
   }
 }

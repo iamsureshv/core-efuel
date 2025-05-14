@@ -21,8 +21,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
 
 class DispensingUnitListScreen extends ConsumerStatefulWidget {
-  const DispensingUnitListScreen({Key? key}) : super(key: key);
-
+  const DispensingUnitListScreen({Key? key, required this.isFirstTime})
+      : super(key: key);
+  final bool isFirstTime;
   @override
   ConsumerState<DispensingUnitListScreen> createState() =>
       _DispensingUnitListScreenState();
@@ -201,6 +202,7 @@ class _DispensingUnitListScreenState
                   ),
                 ),
               ),
+              if(widget.isFirstTime)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

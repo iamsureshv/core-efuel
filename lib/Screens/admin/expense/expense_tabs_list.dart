@@ -84,7 +84,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
               NavUtil.navigateToPushScreen(context, DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: "Expanse",
+        title: "Expense",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: SafeArea(
@@ -392,7 +392,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
           if (purchaseList.isEmpty) {
             return Center(
               child: Text(
-                "No expenses available",
+                "No Expenses available",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
@@ -454,7 +454,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
           if (purchaseList.isEmpty) {
             return Center(
               child: Text(
-                "No purchase available",
+                "No Expenses available",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,

@@ -1,9 +1,13 @@
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,41 +26,12 @@ enum CreditTab { customerList, creditHistory }
 class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   CreditTab selectedTab = CreditTab.customerList;
 
-  final List<Map<String, String>> stubCustomers = [
-    {'name': 'Kiran Kumar', 'company': 'Company Name'},
-    {'name': 'Suresh', 'company': ''},
-    {'name': 'Shreedhar', 'company': 'Company Name'},
-  ];
-
-  final List<Map<String, String>> stubCreditHistory = [
-    {'title': 'Kiran Kumar', 'amount': '₹1,200', 'date': '01 Apr 2024'},
-    {'title': 'Suresh', 'amount': '₹800', 'date': '28 Mar 2024'},
-    {'title': 'Shreedhar', 'amount': '₹3,000', 'date': '25 Mar 2024'},
-  ];
-
   // String? _searchWord;
   final TextEditingController _searchWord = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   centerTitle: true,
-      //   backgroundColor: Colors.white,
-      //   elevation: 0,
-      //   title: const Text(
-      //     'Credit',
-      //     style: TextStyle(
-      //         fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-      //   ),
-      //   actions: [
-      //     IconButton(
-      //       icon: const Icon(Icons.download_outlined, color: Colors.green),
-      //       onPressed: () {},
-      //     ),
-      //   ],
-      // ),
-
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -72,16 +47,24 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
-            // NavUtil.navigateToPushScreen(
-            //     context, AdminD());
             NavUtil.onBackPressed(context);
           },
         ),
         actions: [
           IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            onPressed: () {},
-          ),
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "credit"),
+                );
+              },
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS))
         ],
       ),
       body: Container(
@@ -159,52 +142,10 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0.1, 0),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  );
-                },
-                child: Padding(
-                  key: ValueKey(selectedTab),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: selectedTab == CreditTab.customerList
-                      ? ListView.builder(
-                          key: const ValueKey('customerList'),
-                          itemCount: stubCustomers.length,
-                          itemBuilder: (context, index) {
-                            final customer = stubCustomers[index];
-                            return CustomerCard(
-                              name: customer['name'] ?? '',
-                              company: customer['company']?.isNotEmpty == true
-                                  ? customer['company']
-                                  : null,
-                            );
-                          },
-                        )
-                      : ListView.builder(
-                          key: const ValueKey('creditHistory'),
-                          itemCount: stubCreditHistory.length,
-                          itemBuilder: (context, index) {
-                            final history = stubCreditHistory[index];
-                            return CreditHistoryCard(
-                              title: history['title'] ?? '',
-                              amount: history['amount'] ?? '',
-                              date: history['date'] ?? '',
-                            );
-                          },
-                        ),
-                ),
-              ),
-            ),
+              child: selectedTab == CreditTab.customerList
+                  ? buildCustomerList()
+                  : buildCreditHistory(),
+            )
           ],
         ),
       ),
@@ -214,22 +155,154 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {},
+        onPressed: () {
+          NavUtil.navigateToPushScreen(
+            context,
+            const AddCreditCustomerScreen(),
+          );
+        },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),
       bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
     );
   }
 
+  // Customer list widget
+  Widget buildCustomerList() {
+    return ref.watch(getCreditCustomerListProvider("")).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return const Center(child: Text("No Data Available"));
+            }
+
+            final filteredData = data.where((item) {
+              return (item.createdBy
+                          ?.toLowerCase()
+                          .contains(_searchWord.text) ??
+                      false) ||
+                  (item.customerName
+                          ?.toLowerCase()
+                          .contains(_searchWord.text) ??
+                      false);
+            }).toList();
+
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
+            }
+
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.1, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Padding(
+                key: const ValueKey('customerList'),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ListView.builder(
+                  itemCount: filteredData.length,
+                  itemBuilder: (context, index) {
+                    final customer = filteredData[index];
+                    return CustomerCard(
+                      name: customer.customerName ?? '',
+                      company: customer.companyName?.isNotEmpty == true
+                          ? customer.companyName
+                          : null,
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        );
+  }
+
+  // Credit history widget (replace stub data with provider if needed)
+  Widget buildCreditHistory() {
+    return ref.watch(getCreditListProvider("")).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return const Center(child: Text("No Credit History Available"));
+            }
+
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.1, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Padding(
+                key: const ValueKey('creditHistory'),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ListView.builder(
+                  itemCount: data.length,
+                  itemBuilder: (context, index) {
+                    final history = data[index];
+                    return CreditHistoryCard(
+                      title: history.customerName ?? '',
+                      amount: history.createdDate ?? '',
+                      date: history.status ?? '',
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        );
+  }
+
   Widget _buildSearchBar() {
     return TextField(
-      // onSubmitted: (value) {
-      //   Utils.printLog("selectedsearchData ::: $value ");
-      //   ref.read(selectedsearchData.notifier).state = value;
-      //   final String searchedWord = ref.watch(selectedsearchData);
-      //   Utils.printLog("SEARCHWORD  ::::::::: $searchedWord");
-      //   ref.invalidate(getCreditCustomerListProvider(searchedWord));
-      // },
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],

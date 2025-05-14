@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class GetCsoReportsViewModel {
   String? fuelType;
   double? openingStock;
@@ -7,7 +5,7 @@ class GetCsoReportsViewModel {
   double? total;
   double? saleStock;
   double? balance;
-  TextEditingController? shortage;
+  String? shortage;
 
   GetCsoReportsViewModel({
     this.fuelType,

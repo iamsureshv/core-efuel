@@ -1,5 +1,7 @@
 import 'dart:convert';
+// import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
+import 'package:efuelsoft/Screens/admin/cso_reports/view_cso_reports.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -8,6 +10,7 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,23 +23,6 @@ class CSOReoprtsList extends ConsumerStatefulWidget {
 }
 
 class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
-  String selectedMonth = "All";
-
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
-
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
@@ -81,11 +67,11 @@ class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
                   }
 
                   return ListView.builder(
-                    itemCount: data.months.length,
+                    itemCount: data.length,
                     padding: EdgeInsets.only(
                         top: Constant.SIZE_08, left: 5, right: 5),
                     itemBuilder: (context, monthIndex) {
-                      final month = data.months[monthIndex];
+                      final month = data[monthIndex];
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -94,14 +80,33 @@ class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
                                 vertical: 4.0, horizontal: Constant.SIZE_08),
                             child: GestureDetector(
                               onTap: () {
-                                ref.invalidate(viewComplainesProvider);
-                                NavUtil.navigateToPushScreen(
-                                  context,
-                                  const PurchaseTabScreen(
-                                    isEdit: false,
-                                    isSelected: StockTab.firstHalf,
-                                  ),
-                                );
+                                final serialNo = (month.serialNos == null ||
+                                        month.serialNos!.isEmpty)
+                                    ? "0"
+                                    : month.serialNos!.first;
+
+                                Utils.printLog(serialNo);
+
+                                if (serialNo == "0") {
+                                  NavUtil.navigateToPushScreen(
+                                    context,
+                                    CSOReportTabScreen(
+                                        isEdit: false,
+                                        selectedMonth: month.month ?? ""
+                                        // isSelected: StockTab.firstHalf,
+                                        ),
+                                  );
+                                } else {
+                                  ref.invalidate(viewCSOReportsProvider);
+
+                                  NavUtil.navigateToPushScreen(
+                                    context,
+                                    ViewCsoReportScreen(
+                                        isEdit: false,
+                                        serialNo: serialNo,
+                                        selectedMonth: month.month ?? ""),
+                                  );
+                                }
                               },
                               child: Container(
                                 decoration:
@@ -109,7 +114,7 @@ class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
                                         context),
                                 child: ListTile(
                                   title: Text(
-                                    month,
+                                    month.month ?? "",
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
@@ -145,6 +150,26 @@ class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
           ],
         ),
       ),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      // floatingActionButton: Padding(
+      //   padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+      //   child: FloatingActionButton(
+      //     backgroundColor: Constant.GREEN_PRIMARY,
+      //     foregroundColor: Constant.WHITE_PRIMARY,
+      //     onPressed: () {
+      //       NavUtil.navigateToPushScreen(
+      //         context,
+      //         CSOReportTabScreen(
+      //           isEdit: false,
+      //           // isSelected: StockTab.firstHalf,
+      //         ),
+      //       );
+      //     },
+      //     shape: const CircleBorder(),
+      //     child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+      //   ),
+      // ),
+      // floatingActionButton: ,
     );
   }
 }

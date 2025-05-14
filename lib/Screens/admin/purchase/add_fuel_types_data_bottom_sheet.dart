@@ -54,10 +54,11 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     return Stack(
       children: [
         Padding(
-          padding: EdgeInsets.only(
+          padding: const EdgeInsets.only(
             left: 16,
             right: 16,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            top: 10,
+            bottom: 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

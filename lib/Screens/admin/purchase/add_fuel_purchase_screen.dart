@@ -44,6 +44,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:collection/collection.dart';
 
 class FuelPurchaseScreen extends ConsumerStatefulWidget {
   const FuelPurchaseScreen({super.key, required this.isEdit, this.fuelData});
@@ -71,6 +72,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
   List<Map<String, dynamic>> selectedFuelTypes = [];
 
+  Map<String, String> _initialValues = {};
+
   @override
   void initState() {
     super.initState();
@@ -83,7 +86,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.fuelData!.fuelData!;
 
-        // Invoice text fields
+        ref
+            .read(selectedImageProvider.notifier)
+            .setImage(File(widget.fuelData!.invoicePdfFileName!));
+
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
         invoiceDateController.text = data.invoiceDate ?? '';
@@ -115,11 +121,17 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
           );
           fuelNotifier.addOrUpdate(entry);
         }
+
+        _initialValues = {
+          "vendorName": vendorNameController.text,
+          "invoiceNo": invoiceNoController.text,
+          "invoiceDate": invoiceDateController.text,
+          "deliveryDate": delivaryDateController.text,
+          "roundOff": roundOffController.text,
+        };
       }
     });
   }
-
-  // final List<String> fuelTypes = ["MS", "XP 95", "HSD", "XG"];
 
   @override
   Widget build(BuildContext context) {
@@ -146,31 +158,24 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               horizontal: Constant.CONTAINER_SIZE_15,
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
-            // onPressed: () {
-            //   final invoiceNotifier = ref.watch(invoiceProvider.notifier);
-
-            //   final isValid = invoiceNotifier.validate(
-            //       vendorNameController.text,
-            //       invoiceNoController.text,
-            //       roundOffController.text);
-            //   if (isValid) {
-            //     NavUtil.navigateToPushScreen(
-            //         context,
-            //         PreviewFuelPurchaseScreen(
-            //           isEdit: widget.isEdit,
-            //           jsonInvoiceData: ref.read(invoiceProvider).toJson(),
-            //           fuelTypeData: addFuelTypeJsonData(),
-            //         ));
-            //   } else {
-            //     Utils.showToasts("Please fill all mandatory fields", context,
-            //         ToastGravity.CENTER);
-            //   }
-            // },
             onPressed: () {
-              final invoiceNotifier = ref.watch(invoiceProvider.notifier);
+              bool hasChanges = !MapEquality().equals(_initialValues, {
+                "vendorName": vendorNameController.text,
+                "invoiceNo": invoiceNoController.text,
+                "invoiceDate": invoiceDateController.text,
+                "deliveryDate": delivaryDateController.text,
+                "roundOff": roundOffController.text,
+              });
+
               final fuelList = ref.watch(fuelListProvider);
 
               Utils.printLog("Fuel  type List $fuelList");
+
+              if (widget.isEdit && !hasChanges) {
+                Utils.showToasts(
+                    "No changes detected", context, ToastGravity.CENTER);
+                return;
+              }
 
               if (vendorNameController.text.isEmpty ||
                   invoiceNoController.text.isEmpty ||
@@ -253,7 +258,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                   if (selectedImage != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
+                        horizontal: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Constant.WHITE_SECONDARY,
                         borderRadius: BorderRadius.circular(12),

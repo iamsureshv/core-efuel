@@ -97,16 +97,15 @@ class AddExpensesState extends ChangeNotifier {
   }
 
   String? _validateVolumeField(String value, String fieldName) {
-  if (value.isEmpty) return "$fieldName is required.";
+    if (value.isEmpty) return "$fieldName is required.";
 
-  final numValue = double.tryParse(value);
-  if (numValue == null) return "Enter a valid number.";
+    final numValue = double.tryParse(value);
+    if (numValue == null) return "Enter a valid number.";
 
-  if (numValue >= 500) return "$fieldName must be less than 500 liters.";
+    if (numValue >= 500) return "$fieldName must be less than 500 liters.";
 
-  return null;
-}
-
+    return null;
+  }
 
   String? _validateNumberField(String value, String label) {
     if (value.trim().isEmpty) return "$label is required";
@@ -150,6 +149,21 @@ class AddExpensesState extends ChangeNotifier {
     setTitle(title);
     setTotalAmount(amount);
     setDescription(description);
+
+    if (isValids) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  bool validateCertificates(
+    BuildContext context,
+    String title,
+  ) {
+    // setTitle(title);
+    setTotalAmount(title);
+    // setDescription(description);
 
     if (isValids) {
       return true;

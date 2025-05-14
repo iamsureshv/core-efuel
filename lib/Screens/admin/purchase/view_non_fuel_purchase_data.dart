@@ -98,7 +98,7 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            (fuelData.invoicePdf ?? 'N/A').split("\\").last,
+                            (fuelData.invoicePdfFileName ?? 'N/A').split("\\").last,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,

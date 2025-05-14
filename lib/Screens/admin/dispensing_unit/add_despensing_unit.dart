@@ -562,8 +562,8 @@ class _DispensingUnitFormScreenState
                           });
                         }
                         ref.invalidate(getDespensingUnitListProvider);
-                        NavUtil.navigateToWithReplacement(
-                            context, const DispensingUnitListScreen());
+                        NavUtil.navigateToWithReplacement(context,
+                            const DispensingUnitListScreen(isFirstTime: true));
                       });
                     }
                   }

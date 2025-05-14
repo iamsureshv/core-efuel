@@ -29,6 +29,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:collection/collection.dart';
 
 class AddOtherDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -73,6 +74,8 @@ class _AddOtherDGFuellingBottomSheetState
     });
   }
 
+  Map<String, String> _initialValues = {};
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +97,13 @@ class _AddOtherDGFuellingBottomSheetState
           ref.read(selectedImageProvider.notifier).setImage(file);
         });
       }
+
+      _initialValues = {
+        "title": titleController.text,
+        "date": dateController.text,
+        "description": descriptionController.text,
+        "amount": amountController.text,
+      };
     }
   }
 
@@ -103,19 +113,6 @@ class _AddOtherDGFuellingBottomSheetState
     final file = File('${dir.path}/$fileName');
     return await file.writeAsBytes(bytes);
   }
-
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   if (widget.isEdit) {
-  //     amountController.text = widget.data!.amount.toString();
-  //     dateController.text = widget.data!.expenseDate.toString();
-  //     descriptionController.text = widget.data!.description.toString();
-  //     titleController.text = widget.data!.title.toString();
-  //     expanceId = widget.data!.id ?? 0;
-  //   }
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +179,7 @@ class _AddOtherDGFuellingBottomSheetState
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildDateField("From Date", dateController),
+                      child: _buildDateField("Date*", dateController),
                     ),
                   ],
                 ),
@@ -249,10 +246,10 @@ class _AddOtherDGFuellingBottomSheetState
                       )
                     : DottedBoxCaptureButton(
                         onPressed: captureReceipt,
-                        title: 'Please capture and upload the DG fuel receipt',
+                        title: 'Capture and upload physical Bill',
                         buttonText: 'Capture Receipt',
                       ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -276,9 +273,7 @@ class _AddOtherDGFuellingBottomSheetState
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 10,
-                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: SizedBox(
                         height: 48,
@@ -295,6 +290,25 @@ class _AddOtherDGFuellingBottomSheetState
                             ),
                           ),
                           onPressed: () {
+                            bool hasChanges =
+                                !MapEquality().equals(_initialValues, {
+                              "title": titleController.text,
+                              "date": dateController.text,
+                              "description": descriptionController.text,
+                              "amount": amountController.text,
+                            });
+
+                            if (widget.isEdit && !hasChanges) {
+                              Utils.showToasts("No changes detected", context,
+                                  ToastGravity.CENTER);
+                              return;
+                            }
+                            if (receiptImage == null) {
+                              Utils.showToasts("Please upload documents",
+                                  context, ToastGravity.CENTER);
+                              return;
+                            }
+
                             bool isValid = ref
                                 .watch(addExpensesProvider.notifier)
                                 .validateOtherExpenses(
@@ -642,11 +656,11 @@ class _AddOtherDGFuellingBottomSheetState
         print('Selected Date: $date');
 
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
-        if (label == "From Date") {
+        // if (label == "From Date") {
           setState(() {
             dateController.text = formattedDate;
           });
-        }
+        // }
       },
       currentTime: now,
       locale: picker.LocaleType.en,

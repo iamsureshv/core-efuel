@@ -470,17 +470,18 @@ class ApiHelper {
   }
 
   Future asyncPostPurchaseMultipleUploadHelper(
-    String url,
-    String fuelDataKey,
-    String fuelDate,
-    int petrolPumpID,
-    String imageKey1,
-    File? invoicePdf,
-    String fuelTypeKey,
-    String fuelTypeData,
-    String imageKey2,
-    File image2,
-  ) async {
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      int petrolPumpID,
+      String imageKey1,
+      File? invoicePdf,
+      String fuelTypeKey,
+      String fuelTypeData,
+      String imageKey2,
+      File image2,
+      String imageKey3,
+      List<File> image3) async {
     var response;
 
     try {
@@ -507,7 +508,7 @@ class ApiHelper {
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
-      if (invoicePdf != null) {
+      if (invoicePdf != null && invoicePdf.path.isNotEmpty) {
         Utils.printLog("Image 1  : ${invoicePdf}");
         Utils.printLog("Image 1 Key  : ${imageKey1}");
 
@@ -521,6 +522,18 @@ class ApiHelper {
 
         var pic = await http.MultipartFile.fromPath(imageKey2, image2.path);
         request.files.add(pic);
+      }
+      if (image3.isNotEmpty) {
+        for (int i = 0; i < image3.length; i++) {
+          File file = image3[i];
+          if (file.path.isNotEmpty) {
+            Utils.printLog("Image 3 [$i] : $file");
+            Utils.printLog("Image 3 Key : $imageKey3");
+
+            var pic = await http.MultipartFile.fromPath(imageKey3, file.path);
+            request.files.add(pic);
+          }
+        }
       }
 
       response = await request.send();
@@ -545,7 +558,9 @@ class ApiHelper {
       String fuelTypeKey,
       String fuelTypeData,
       String imageKey2,
-      File? image2) async {
+      File? image2,
+      String imageKey3,
+      List<File> image3) async {
     var response;
 
     try {
@@ -571,7 +586,7 @@ class ApiHelper {
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
 
-      if (invoicePdf != null) {
+      if (invoicePdf != null && invoicePdf.path.isNotEmpty) {
         Utils.printLog("Image 1  : ${invoicePdf}");
         Utils.printLog("Image 1 Key  : ${imageKey1}");
 
@@ -587,36 +602,19 @@ class ApiHelper {
         request.files.add(pic);
       }
 
-      // Add text fields
-      // Utils.printLog("Fuel Invoice Data : ${fuelDate}");
-      // Utils.printLog("Fuel Key Name : ${fuelDataKey}");
-      // Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
-      // Utils.printLog("Fuel Type Key Name : ${fuelTypeKey}");
-      // Utils.printLog("Fuel Type Data : ${fuelTypeData}");
-      // Utils.printLog("Invoice Pdf : ${invoicePdf}");
+      if (image3.isNotEmpty) {
+        for (int i = 0; i < image3.length; i++) {
+          File file = image3[i];
+          if (file.path.isNotEmpty) {
+            Utils.printLog("Image 3 [$i] : $file");
+            Utils.printLog("Image 3 Key : $imageKey3");
 
-      // // request.fields[fuelDataKey] = fuelDate;
-      // // request.fields["petrolPumpId"] = petrolPumpID.toString();
+            var pic = await http.MultipartFile.fromPath(imageKey3, file.path);
+            request.files.add(pic);
+          }
+        }
+      }
 
-      // // request.fields[fuelDataKey] = fuelDate;
-      // // request.fields[fuelTypeKey] = fuelTypeData;
-      // if (fuelDate.isNotEmpty) {
-      //   request.fields[fuelDataKey] = fuelDate;
-      // }
-
-      // if (petrolPumpID != null) {
-      //   request.fields["petrolPumpId"] = petrolPumpID.toString();
-      // }
-      // if (fuelTypeData.isNotEmpty) {
-      //   request.fields[fuelTypeKey] = fuelTypeData;
-      // }
-      // request.headers['Content-Type'] = 'application/form-data';
-      // request.headers['Accept'] = '*/*';
-
-      // if (invoicePdf != null) {
-      //   var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
-      //   request.files.add(pic);
-      // }
       response = await request.send();
       print(response);
     } on TimeoutException catch (_) {
