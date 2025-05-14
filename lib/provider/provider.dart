@@ -17,6 +17,7 @@ import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
 import 'package:efuelsoft/model/dispensingUnitDetails.dart';
 import 'package:efuelsoft/model/dispensing_unitList_model.dart';
+import 'package:efuelsoft/model/expenseSalecalculation.dart';
 import 'package:efuelsoft/model/expenses_list_model.dart';
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
@@ -32,6 +33,7 @@ import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/purchase_list_model.dart';
 import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
+import 'package:efuelsoft/model/successModel.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
 import 'package:efuelsoft/model/view_complaines_model.dart';
@@ -1223,6 +1225,36 @@ final getdispensingUnitList = FutureProvider.family
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+
+final getExpensesSaleCalculation = FutureProvider.family
+    .autoDispose<ExpenseSaleCalCulation, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getExpensesSaleCalculation(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getdispensingUnitDetail = FutureProvider.family
     .autoDispose<DispensingUnitDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
@@ -1644,6 +1676,35 @@ final creditNonFuelCustomerRequestProvider =
   }
 });
 
+
+final initialSetupRequestProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      var body = (params['jsonData'] as Map<String, dynamic>); // ✅ correct cast
+
+      String partUrl = params['url'] ?? '';
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+      Utils.printLog("Submitting to URL: $url");
+      var responseData = await loginService.creditCustomerRequestServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in initialSetupRequestProvider: $e');
+      throw ('Failed to submit initial setup');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+
 final updateCreditCustomerRequestProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -1663,6 +1724,39 @@ final updateCreditCustomerRequestProvider =
       String url = '${NetworkUrl.BASE_URL}$partUrl';
       Utils.printLog("url ::::::::::::: $url");
       var responseData = await loginService.updatefuelAndNonFuelServices(
+        url,
+        json.encode(body),
+      );
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+
+final editnonfuelsalecreate =
+    FutureProvider.family<SuccessModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      List<Map<String, dynamic>>? body =
+          params['jsonData'] is List<Map<String, dynamic>>
+              ? params['jsonData'] as List<Map<String, dynamic>>
+              : null;
+
+      // var body = (params['jsonData'] as List<Map<String, dynamic>>) ?? "";
+
+      String partUrl = params['url'] ?? '';
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.editfuelAndNonFuelServices(
         url,
         json.encode(body),
       );

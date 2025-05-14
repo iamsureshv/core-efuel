@@ -1,6 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
 
-class FuelAndExpenseScreen extends StatelessWidget {
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class FuelAndExpenseScreen extends ConsumerWidget {
   const FuelAndExpenseScreen({super.key});
 
   Widget _buildInfoRow(String title, String value, {bool isCurrency = false}) {
@@ -33,31 +39,51 @@ class FuelAndExpenseScreen extends StatelessWidget {
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 12),
-          ...children,
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return 
-    
-     
-       ListView(
-        children: [
-          _buildCard("DG Fuel", [
-            _buildInfoRow("Volume", "10"),
-            _buildInfoRow("HSD", "800", isCurrency: true),
-          ]),
-          _buildCard("Expense", [
-            _buildInfoRow("Sweets for Diwali", "2,000", isCurrency: true),
-          ]),
-        ],
-      );
-    
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tabParams = jsonEncode({
+      'partUrl': "efuel/salesCalculation/getsalesexpense?petrolPumpId=2",
+    });
+
+    final expensesSaleCalculation = ref.watch(getExpensesSaleCalculation(tabParams));
+
+    return expensesSaleCalculation.when(
+      data: (response) {
+        Utils.printLog("ExpensesSaleCalculation ::: $response");
+Utils.printLog("ExpensesSaleCalculation ::: ${jsonEncode(response.toJson())}");
+
+        final dgFuelList = response.dgFuelingResponses??[];
+        final otherExpensesList = response.otherExpenses??[];
+
+        return ListView(
+          children: [
+            if (dgFuelList.isNotEmpty)
+              _buildCard("DG Fuel", [
+                _buildInfoRow("Volume", dgFuelList[0].volume.toString()),
+                _buildInfoRow("HSD", dgFuelList[0].amount.toString(), isCurrency: true),
+              ]),
+            if (otherExpensesList.isNotEmpty)
+              _buildCard("Expense", [
+                for (final expense in otherExpensesList)
+                  _buildInfoRow(expense.title??"", expense.amount.toString(), isCurrency: true),
+              ]),
+          ],
+        );
+      },
+      loading: () =>  Center(child: ColorLoader3()),
+      error: (err, stack) => Center(child: Text("Error: $err")),
+    );
   }
 }

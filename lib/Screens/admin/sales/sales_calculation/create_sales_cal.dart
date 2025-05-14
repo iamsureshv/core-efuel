@@ -1,6 +1,7 @@
 
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_fuelSale_data.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/fuel_salesCalculation_details.dart';
@@ -8,16 +9,21 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/nonfuel_saleCalc
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/payment_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/saleCalculation_details_screen.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/sales_summary_reportTab.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -30,7 +36,11 @@ _SalesCalculationPageState createState() => _SalesCalculationPageState();
 class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPage> with TickerProviderStateMixin {
   late TabController _mainTabController;
   late TabController _subTabController;
-
+  late TextEditingController uomController;
+  String? productCategory;
+  String? productName;
+  String? productType;
+  String? paymentType;
   final List<String> mainTabs = ["Fuel Sales", "Non-fuel Sales", "Credit", "Expense" , "Payment" ];
   final List<String> subTabs = ["3453456", "3453455", "Closing Volume"];
 
@@ -136,13 +146,397 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
     );
   }
 
-  void showAddNonFuelBottomSheet(BuildContext context) {
+//   void showAddNonFuelBottomSheet(BuildContext context) {
+//   String? selectedCategory = "Lubricant";
+//   String? selectedBrand;
+//   String? selectedType;
+//   String? selectedPayment;
+//   final qtyController = TextEditingController();
+//   final totalController = TextEditingController(text: "Automatically Calculated");
+
+//   showModalBottomSheet(
+//     context: context,
+//     isScrollControlled: true,
+//     shape: RoundedRectangleBorder(
+//       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+//     ),
+//     builder: (context) {
+//       return Padding(
+//         padding: EdgeInsets.only(
+//           bottom: MediaQuery.of(context).viewInsets.bottom,
+//           top: 16,
+//           left: 16,
+//           right: 16,
+//         ),
+//         child: StatefulBuilder(
+//           builder: (context, setState) {
+//             return SingleChildScrollView(
+//               child: Column(
+//                 mainAxisSize: MainAxisSize.min,
+//                 children: [
+//                   // Handle bar
+//                   Container(
+//                     width: 40,
+//                     height: 4,
+//                     margin: EdgeInsets.only(bottom: 16),
+//                     decoration: BoxDecoration(
+//                       color: Colors.grey[400],
+//                       borderRadius: BorderRadius.circular(2),
+//                     ),
+//                   ),
+//                   Row(
+//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                     children: [
+//                       Text("Add Non-fuel", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+//                       IconButton(
+//                         icon: Icon(Icons.close),
+//                         onPressed: () => Navigator.pop(context),
+//                       ),
+//                     ],
+//                   ),
+//                   SizedBox(height: 12),
+
+//                   Row(
+//                     children: [
+//                       Expanded(
+//                         child: _buildDropdown(
+//                           "Product Category*",
+//                           selectedCategory,
+//                           ["Lubricant"],
+//                           (val) => setState(() => selectedCategory = val),
+//                         ),
+//                       ),
+//                       SizedBox(width: 12),
+//                       Expanded(
+//                         child: _buildDropdown(
+//                           "Brand*",
+//                           selectedBrand,
+//                           ["Please Select", "Motul", "Castrol"],
+//                           (val) => setState(() => selectedBrand = val),
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                   SizedBox(height: 16),
+//                   Row(
+//                     children: [
+//                       Expanded(
+//                         child: _buildDropdown(
+//                           "Product Type*",
+//                           selectedType,
+//                           ["Please Select", "Oil", "Coolant"],
+//                           (val) => setState(() => selectedType = val),
+//                         ),
+//                       ),
+//                       SizedBox(width: 12),
+//                       Expanded(
+//                         child: _buildTextField("UOM / Qty*", qtyController, isNumber: true),
+//                       ),
+//                     ],
+//                   ),
+//                   SizedBox(height: 16),
+//                   Row(
+//                     children: [
+//                       Expanded(
+//                         child: _buildDropdown(
+//                           "Payment Type*",
+//                           selectedPayment,
+//                           ["Please Select", "Cash", "UPI", "Card"],
+//                           (val) => setState(() => selectedPayment = val),
+//                         ),
+//                       ),
+//                       SizedBox(width: 12),
+//                       Expanded(
+//                         child: _buildTextField("Total*", totalController, enabled: false),
+//                       ),
+//                     ],
+//                   ),
+//                   SizedBox(height: 24),
+//                   SizedBox(
+//                     width: double.infinity,
+//                     height: 48,
+//                     child: ElevatedButton(
+//                       onPressed: () async{
+//                         // Your save logic
+//                         print("Category: $selectedCategory");
+//                         print("Brand: $selectedBrand");
+//                         print("Type: $selectedType");
+//                         print("Qty: ${qtyController.text}");
+//                         print("Payment: $selectedPayment");
+//                         Navigator.pop(context);
+
+// final data=[{
+//   {
+//     "productCategory": "Beverages",
+//     "brand": "Coca-Cola",
+//     "productType": "Soft Drink",
+//     "uomQty": 2.0,
+//     "paymentType": "Cash",
+//     "total": 100.0
+//   },
+// }];
+
+//                         try {
+//                   final params = {
+//                    "jsonData":data,
+                 
+//                     'url':  NetworkUrl.createNonFuelSale,
+//                   };
+//                   Utils.printLog("Json Params $params");
+//                   final SuccessErrorMessageModel responseData;
+                 
+//                     responseData =
+//                         await ref.read(creditNonFuelCustomerRequestProvider(params).future);
+                  
+
+//                   if (responseData != null) {
+//                     String? message = responseData.message?.isNotEmpty == true
+//                         ? responseData.message
+//                         : responseData.error;
+
+//                     Utils.printLog("Final Message: $message");
+
+//                     if (message != null && message.isNotEmpty) {
+//                       WidgetsBinding.instance.addPostFrameCallback((_) {
+//                         Utils.showToasts(message, context, ToastGravity.CENTER);
+                      
+//                       });
+//                     }
+//                   }
+//                 } catch (e) {
+//                   if (mounted) {
+//                     setState(() {
+//                       // _isLoading = false;
+//                     });
+//                   }
+//                 }
+//                       },
+//                       style: ElevatedButton.styleFrom(
+//                         backgroundColor: Constant.GREEN_PRIMARY,
+//                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+//                       ),
+//                       child: Text("Add", style: TextStyle(color: Colors.white)),
+//                     ),
+//                   ),
+//                   SizedBox(height: 16),
+//                 ],
+//               ),
+//             );
+//           },
+//         ),
+//       );
+//     },
+//   );
+// }
+
+ Widget buildDropdownField(BuildContext context,
+      {required String label,
+      required String selectedValue,
+      required String selecedType,
+      required Function(String) onSelected,
+      bool isDisabled = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        GestureDetector(
+          onTap: isDisabled
+              ? () {
+                  Utils.showToasts("Please select Product Category first.",
+                      context, ToastGravity.CENTER);
+                }
+              : () {
+                  ref.invalidate(searchQueryProvider);
+                  showModalBottomSheet(
+                    backgroundColor: Constant.WHITE_PRIMARY,
+                    context: context,
+                    isScrollControlled: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                    builder: (context) => CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      onSelected: onSelected,
+                    ),
+                  );
+                },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDisabled ? Colors.grey : const Color(0xFF666666),
+                width: 0.3,
+              ),
+              color: isDisabled ? Colors.grey[200] : Colors.white,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedValue.isEmpty ? "Please Select" : selectedValue,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down,
+                    color: isDisabled ? Colors.grey : Colors.black),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildTextField(
+      {required String label,
+      required String hintText,
+      required TextEditingController controller}) {
+    bool isNumericField = label == "UOM/Qty*";
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 45,
+          child: TextField(
+            controller: controller,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            textCapitalization: TextCapitalization.characters,
+
+            inputFormatters: isNumericField
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : [
+                    FilteringTextInputFormatter.deny(
+                        StringsUtil.EMOJI_DENY_REGEX)
+                  ],
+            keyboardType: isNumericField
+                ? TextInputType.number // Number keyboard for numeric input
+                : TextInputType.text, // Default keyboard for other inputs
+            decoration: InputDecoration(
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+              hintText: hintText,
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3,
+                ),
+              ),
+
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D),
+                  width: 1.5,
+                ),
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2,
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+
+void showAddNonFuelBottomSheet(BuildContext context) {
   String? selectedCategory = "Lubricant";
   String? selectedBrand;
   String? selectedType;
   String? selectedPayment;
   final qtyController = TextEditingController();
   final totalController = TextEditingController(text: "Automatically Calculated");
+ double getFuelPrice() {
+    final productPrices = ref.watch(getProductPriceListProvider("Non-Fuel"));
+
+    if (productCategory == null) return 0.0;
+
+    return productPrices.maybeWhen(
+      data: (prices) {
+        if (prices.isEmpty) return 0.0;
+
+        final fuelData = prices.firstWhere(
+          (element) =>
+              element.productCategory == productCategory &&
+              element.productName == productName &&
+              element.productType == productType,
+          orElse: () => PriceDetailsModel(
+              quantity: "1L", productCategory: "", price: "0.0"),
+        );
+
+        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+      },
+      orElse: () => 0.0,
+    );
+  }
+  double calculateAmount(String qtyText) {
+    double litres = double.tryParse(qtyText) ?? 0.0;
+    double pricePerLitre = getFuelPrice();
+    return litres * pricePerLitre;
+  }
+
+  
 
   showModalBottomSheet(
     context: context,
@@ -164,7 +558,6 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Handle bar
                   Container(
                     width: 40,
                     height: 4,
@@ -185,59 +578,113 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                     ],
                   ),
                   SizedBox(height: 12),
-
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildDropdown(
-                          "Product Category*",
-                          selectedCategory,
-                          ["Lubricant"],
-                          (val) => setState(() => selectedCategory = val),
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: buildDropdownField(
+                              context,
+                              label: "Product Category*",
+                              selectedValue: productCategory ?? "",
+                              selecedType: "product_category",
+                              onSelected: (val) {
+                                setState(() {
+                                  productCategory = val;
+                                  productName = '';
+                                  productType = '';
+                                });
+                                ref.read(dropdownProvider.notifier).updateDropdowns(val);
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: buildDropdownField(
+                              context,
+                              label: "Product Type*",
+                              selectedValue: productType ?? "",
+                              selecedType: "product_type",
+                              onSelected: (val) => setState(() => productType = val),
+                              isDisabled: productCategory == null || productCategory!.isEmpty,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _buildDropdown(
-                          "Brand*",
-                          selectedBrand,
-                          ["Please Select", "Motul", "Castrol"],
-                          (val) => setState(() => selectedBrand = val),
-                        ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: buildDropdownField(
+                              context,
+                              label: "Product name*",
+                              selectedValue: productName ?? "",
+                              selecedType: "product_name",
+                              onSelected: (val) => setState(() => productName = val),
+                              isDisabled: productCategory == null || productCategory!.isEmpty,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: buildTextField(
+                              controller: qtyController,
+                              label: "UOM/Qty*",
+                              hintText: "Enter Number",
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildDropdown(
-                          "Product Type*",
-                          selectedType,
-                          ["Please Select", "Oil", "Coolant"],
-                          (val) => setState(() => selectedType = val),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _buildTextField("UOM / Qty*", qtyController, isNumber: true),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildDropdown(
-                          "Payment Type*",
-                          selectedPayment,
-                          ["Please Select", "Cash", "UPI", "Card"],
-                          (val) => setState(() => selectedPayment = val),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _buildTextField("Total*", totalController, enabled: false),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: buildDropdownField(
+                              context,
+                              label: "Payment Type*",
+                              selectedValue: paymentType ?? "",
+                              selecedType: "paymentType",
+                              onSelected: (val) => setState(() => paymentType = val),
+                              isDisabled: productCategory == null || productCategory!.isEmpty,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Amount*",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    FontWeight.w400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                                  alignment: Alignment.topLeft,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(color: Colors.grey),
+                                    color: Colors.grey[200],
+                                  ),
+                                  child: Text(
+                                    calculateAmount(qtyController.text).toStringAsFixed(2),
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w400,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -246,60 +693,107 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () async{
-                        // Your save logic
-                        print("Category: $selectedCategory");
-                        print("Brand: $selectedBrand");
-                        print("Type: $selectedType");
-                        print("Qty: ${qtyController.text}");
-                        print("Payment: $selectedPayment");
-                        Navigator.pop(context);
+                      onPressed: () async {
+// final data=[{
+//   {
+//     "productCategory": "Beverages",
+//     "brand": "Coca-Cola",
+//     "productType": "Soft Drink",
+//     "uomQty": 2.0,
+//     "paymentType": "Cash",
+//     "total": 100.0
+//   },
+// }];
 
-final data=[{
-  {
-    "productCategory": "Beverages",
-    "brand": "Coca-Cola",
-    "productType": "Soft Drink",
-    "uomQty": 2.0,
-    "paymentType": "Cash",
-    "total": 100.0
-  },
-}];
-
-                        try {
-                  final params = {
-                   "jsonData":data,
+//                         try {
+//                   final params = {
+//                    "jsonData":data,
                  
-                    'url':  NetworkUrl.createNonFuelSale,
-                  };
-                  Utils.printLog("Json Params $params");
-                  final SuccessErrorMessageModel responseData;
+//                     'url':  NetworkUrl.createNonFuelSale,
+//                   };
+//                   Utils.printLog("Json Params $params");
+//                   final SuccessErrorMessageModel responseData;
                  
-                    responseData =
-                        await ref.read(creditNonFuelCustomerRequestProvider(params).future);
+//                     responseData =
+//                         await ref.read(creditNonFuelCustomerRequestProvider(params).future);
                   
 
-                  if (responseData != null) {
-                    String? message = responseData.message?.isNotEmpty == true
-                        ? responseData.message
-                        : responseData.error;
+//                   if (responseData != null) {
+//                     String? message = responseData.message?.isNotEmpty == true
+//                         ? responseData.message
+//                         : responseData.error;
 
-                    Utils.printLog("Final Message: $message");
+//                     Utils.printLog("Final Message: $message");
 
-                    if (message != null && message.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Utils.showToasts(message, context, ToastGravity.CENTER);
+//                     if (message != null && message.isNotEmpty) {
+//                       WidgetsBinding.instance.addPostFrameCallback((_) {
+//                         Utils.showToasts(message, context, ToastGravity.CENTER);
                       
-                      });
-                    }
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    setState(() {
-                      // _isLoading = false;
-                    });
-                  }
-                }
+//                       });
+//                     }
+//                   }
+//                 } catch (e) {
+//                   if (mounted) {
+//                     setState(() {
+//                       // _isLoading = false;
+//                     });
+//                   }
+//                 }
+
+
+                        final double? qty = double.tryParse(qtyController.text);
+// final data=[{
+//   {
+//     "productCategory": "Beverages",
+//     "brand": "Coca-Cola",
+//     "productType": "Soft Drink",
+//     "uomQty": 2.0,
+//     "paymentType": "Cash",
+//     "total": 100.0
+//   },
+// }];
+                        final data = [
+                          {
+                            "productCategory": productCategory ?? "",
+                            "brand": selectedBrand ?? "",
+                            "productType": productType ?? "",
+                            "uomQty": qty ?? 0.0,
+                            "paymentType": paymentType ?? "",
+                            "total": calculateAmount(qtyController.text),
+                          },
+                        ];
+
+                        try {
+                          final params = {
+                            "jsonData": data,
+                            'url': NetworkUrl.createNonFuelSaleUrl,
+                          };
+
+                          Utils.printLog("Json Params $params");
+
+                          final SuccessErrorMessageModel responseData =
+                              await ref.read(creditNonFuelCustomerRequestProvider(params).future);
+
+                          if (responseData != null) {
+                            String? message = responseData.message?.isNotEmpty == true
+                                ? responseData.message
+                                : responseData.error;
+
+                            if (message != null && message.isNotEmpty) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                Utils.showToasts(message, context, ToastGravity.CENTER);
+                              });
+                            }
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            setState(() {
+                              // handle error or loading state
+                            });
+                          }
+                        }
+
+                        Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Constant.GREEN_PRIMARY,
@@ -320,286 +814,8 @@ final data=[{
 }
 
 
-//   void showAddNonFuelDialog(BuildContext context) {
-//   String? selectedCategory = "Lubricant";
-//   String? selectedBrand;
-//   String? selectedType;
-//   String? selectedPayment;
-//   final qtyController = TextEditingController();
-//   final totalController = TextEditingController(text: "Automatically Calculated");
 
-//   showDialog(
-//     context: context,
-//     barrierDismissible: false,
-//     builder: (context) {
-//       return Padding(
-//         padding: const EdgeInsets.all(8.0),
-//         child: Dialog(
-//           backgroundColor: Constant.WHITE_PRIMARY,
-//           insetPadding: EdgeInsets.all(5), // removes default margin from dialog
-//           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-//           child: StatefulBuilder(
-//             builder: (context, setState) {
-//               return SingleChildScrollView(
-//                 child: Padding(
-//                   padding: const EdgeInsets.all(8.0),
-//                   child: Column(
-//                     mainAxisSize: MainAxisSize.min,
-//                     children: [
-//                       // Close and Title Row
-//                       Row(
-//                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                         children: [
-//                           const Padding(
-//                             padding: EdgeInsets.all(16),
-//                             child: Text(
-//                               "Add Non-fuel",
-//                               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-//                             ),
-//                           ),
-//                           IconButton(
-//                             icon: const Icon(Icons.close),
-//                             onPressed: () => Navigator.pop(context),
-//                           ),
-//                         ],
-//                       ),
-                          
-//                       const SizedBox(height: 12),
-                          
-//                       // First Row
-//                       Row(
-//                         children: [
-//                           Expanded(
-//                             child: _buildDropdown(
-//                               "Product Category*",
-//                               selectedCategory,
-//                               ["Lubricant"],
-//                               (val) => setState(() => selectedCategory = val),
-//                             ),
-//                           ),
-//                           const SizedBox(width: 12),
-//                           Expanded(
-//                             child: _buildDropdown(
-//                               "Brand*",
-//                               selectedBrand,
-//                               ["Please Select", "Motul", "Castrol"],
-//                               (val) => setState(() => selectedBrand = val),
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                       const SizedBox(height: 16),
-                          
-//                       // Second Row
-//                       Row(
-//                         children: [
-//                           Expanded(
-//                             child: _buildDropdown(
-//                               "Product Type*",
-//                               selectedType,
-//                               ["Please Select", "Oil", "Coolant"],
-//                               (val) => setState(() => selectedType = val),
-//                             ),
-//                           ),
-//                           const SizedBox(width: 12),
-//                           Expanded(
-//                             child: _buildTextField("UOM / Qty*", qtyController, isNumber: true),
-//                           ),
-//                         ],
-//                       ),
-//                       const SizedBox(height: 16),
-                          
-//                       // Third Row
-//                       Row(
-//                         children: [
-//                           Expanded(
-//                             child: _buildDropdown(
-//                               "Payment Type*",
-//                               selectedPayment,
-//                               ["Please Select", "Cash", "UPI", "Card"],
-//                               (val) => setState(() => selectedPayment = val),
-//                             ),
-//                           ),
-//                           const SizedBox(width: 12),
-//                           Expanded(
-//                             child: _buildTextField("Total*", totalController, enabled: false),
-//                           ),
-//                         ],
-//                       ),
-//                       const SizedBox(height: 24),
-                          
-//                       // Add Button
-//                       SizedBox(
-//                         width: double.infinity,
-//                         height: 48,
-//                         child: ElevatedButton(
-//                           onPressed: () {
-//                             // Your save logic
-//                             print("Category: $selectedCategory");
-//                             print("Brand: $selectedBrand");
-//                             print("Type: $selectedType");
-//                             print("Qty: ${qtyController.text}");
-//                             print("Payment: $selectedPayment");
-//                             Navigator.pop(context);
-//                           },
-//                           style: ElevatedButton.styleFrom(
-//                             backgroundColor: Constant.GREEN_PRIMARY,
-//                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-//                           ),
-//                           child: const Text("Add", style: TextStyle(color: Colors.white)),
-//                         ),
-//                       ),
-//                       const SizedBox(height: 12),
-//                     ],
-//                   ),
-//                 ),
-//               );
-//             },
-//           ),
-//         ),
-//       );
-//     },
-//   );
-// }
 
-//   void showAddNonFuelDialog(BuildContext context) {
-//   String? selectedCategory = "Lubricant";
-//   String? selectedBrand;
-//   String? selectedType;
-//   String? selectedPayment;
-//   final qtyController = TextEditingController();
-//   final totalController = TextEditingController(text: "Automatically Calculated");
-
-//   showDialog(
-//     context: context,
-//     barrierDismissible: false,
-//     builder: (context) {
-//       return Dialog(
-//         backgroundColor: Constant.WHITE_PRIMARY,
-//         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-//         child: StatefulBuilder(
-//           builder: (context, setState) {
-//             return Padding(
-//               padding: const EdgeInsets.all(8),
-//               child: SingleChildScrollView(
-//                 child: Column(
-//                   mainAxisSize: MainAxisSize.min,
-//                   children: [
-//                     // Close button
-//                     Row(
-//                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                       children: [
-//                            const Text(
-//                       "Add Non-fuel",
-//                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-//                     ),
-//                         Align(
-//                           alignment: Alignment.topRight,
-//                           child: IconButton(
-//                             icon: const Icon(Icons.close),
-//                             onPressed: () => Navigator.pop(context),
-//                           ),
-//                         ),
-//                       ],
-//                     ),
-
-//                     // Title
-                 
-//                     const SizedBox(height: 20),
-
-//                     // First Row
-//                     Row(
-//                       children: [
-//                         Expanded(
-//                           child: _buildDropdown(
-//                             "Product Category*",
-//                             selectedCategory,
-//                             ["Lubricant"],
-//                             (val) => setState(() => selectedCategory = val),
-//                           ),
-//                         ),
-//                         const SizedBox(width: 12),
-//                         Expanded(
-//                           child: _buildDropdown(
-//                             "Brand*",
-//                             selectedBrand,
-//                             ["Please Select", "Motul", "Castrol"],
-//                             (val) => setState(() => selectedBrand = val),
-//                           ),
-//                         ),
-//                       ],
-//                     ),
-//                     const SizedBox(height: 16),
-
-//                     // Second Row
-//                     Row(
-//                       children: [
-//                         Expanded(
-//                           child: _buildDropdown(
-//                             "Product Type*",
-//                             selectedType,
-//                             ["Please Select", "Oil", "Coolant"],
-//                             (val) => setState(() => selectedType = val),
-//                           ),
-//                         ),
-//                         const SizedBox(width: 12),
-//                         Expanded(
-//                           child: _buildTextField("UOM / Qty*", qtyController, isNumber: true),
-//                         ),
-//                       ],
-//                     ),
-//                     const SizedBox(height: 16),
-
-//                     // Third Row
-//                     Row(
-//                       children: [
-//                         Expanded(
-//                           child: _buildDropdown(
-//                             "Payment Type*",
-//                             selectedPayment,
-//                             ["Please Select", "Cash", "UPI", "Card"],
-//                             (val) => setState(() => selectedPayment = val),
-//                           ),
-//                         ),
-//                         const SizedBox(width: 12),
-//                         Expanded(
-//                           child: _buildTextField("Total*", totalController, enabled: false),
-//                         ),
-//                       ],
-//                     ),
-//                     const SizedBox(height: 24),
-
-//                     // Add Button
-//                     SizedBox(
-//                       width: double.infinity,
-//                       height: 48,
-//                       child: ElevatedButton(
-//                         onPressed: () {
-//                           // Your save logic here
-//                           print("Category: $selectedCategory");
-//                           print("Brand: $selectedBrand");
-//                           print("Type: $selectedType");
-//                           print("Qty: ${qtyController.text}");
-//                           print("Payment: $selectedPayment");
-//                           Navigator.pop(context);
-//                         },
-//                         style: ElevatedButton.styleFrom(
-//                           backgroundColor: Constant.GREEN_PRIMARY,
-//                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-//                         ),
-//                         child: const Text("Add", style: TextStyle(color: Colors.white)),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       );
-//     },
-//   );
-// }
 
 Widget _buildDropdown(String label, String? selected, List<String> items, Function(String?) onChanged) {
   return Column(
@@ -750,7 +966,7 @@ Widget _buildTextField(String label, TextEditingController controller, {bool isN
                 CreateNonFuelDetails(),
                 CreditDetailsTab(),
                 FuelAndExpenseScreen(),
-                PaymentDetailsScreen(),
+                SalesPaymentForm(),
                 // SalesSummaryReporttab(),
              
               ],

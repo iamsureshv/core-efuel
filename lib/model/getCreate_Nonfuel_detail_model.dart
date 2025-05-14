@@ -1,70 +1,67 @@
-
 class GetCreateNonFuelDetails {
-    int? status;
-    String? message;
-    List<Data>? data;
+  String? status;
+  String? message;
+  List<NonFuelSale>? nonFuelSales;
 
-    GetCreateNonFuelDetails({this.status, this.message, this.data});
+  GetCreateNonFuelDetails({this.status, this.message, this.nonFuelSales});
 
-    GetCreateNonFuelDetails.fromJson(Map<String, dynamic> json) {
-        status = json["status"];
-        message = json["message"];
-        data = json["data"] == null ? null : (json["data"] as List).map((e) => Data.fromJson(e)).toList();
-    }
-
-    Map<String, dynamic> toJson() {
-        final Map<String, dynamic> _data = <String, dynamic>{};
-        _data["status"] = status;
-        _data["message"] = message;
-        if(data != null) {
-            _data["data"] = data?.map((e) => e.toJson()).toList();
-        }
-        return _data;
-    }
+  factory GetCreateNonFuelDetails.fromJson(Map<String, dynamic> json) {
+    return GetCreateNonFuelDetails(
+      status: json["status"],
+      message: json["message"],
+      nonFuelSales: (json["Non_fuel_Sale"] as List?)
+          ?.map((e) => NonFuelSale.fromJson(e))
+          .toList(),
+    );
+  }
 }
 
-class Data {
-    String? productCategory;
-    List<Products>? products;
+class NonFuelSale {
+  String? category;
+  List<ProductType>? productType;
 
-    Data({this.productCategory, this.products});
+  NonFuelSale({this.category, this.productType});
 
-    Data.fromJson(Map<String, dynamic> json) {
-        productCategory = json["productCategory"];
-        products = json["products"] == null ? null : (json["products"] as List).map((e) => Products.fromJson(e)).toList();
-    }
-
-    Map<String, dynamic> toJson() {
-        final Map<String, dynamic> _data = <String, dynamic>{};
-        _data["productCategory"] = productCategory;
-        if(products != null) {
-            _data["products"] = products?.map((e) => e.toJson()).toList();
-        }
-        return _data;
-    }
+  factory NonFuelSale.fromJson(Map<String, dynamic> json) {
+    return NonFuelSale(
+      category: json["category"],
+      productType: (json["productType"] as List?)
+          ?.map((e) => ProductType.fromJson(e))
+          .toList(),
+    );
+  }
 }
 
-class Products {
-    String? productType;
-    String? productName;
-    double? uomQty;
-    double? total;
+class ProductType {
+  String? productType;
+  List<Product>? product;
 
-    Products({this.productType, this.productName, this.uomQty, this.total});
+  ProductType({this.productType, this.product});
 
-    Products.fromJson(Map<String, dynamic> json) {
-        productType = json["productType"];
-        productName = json["productName"];
-        uomQty = json["uomQty"];
-        total = json["total"];
-    }
+  factory ProductType.fromJson(Map<String, dynamic> json) {
+    return ProductType(
+      productType: json["productType"],
+      product: (json["product"] as List?)
+          ?.map((e) => Product.fromJson(e))
+          .toList(),
+    );
+  }
+}
 
-    Map<String, dynamic> toJson() {
-        final Map<String, dynamic> _data = <String, dynamic>{};
-        _data["productType"] = productType;
-        _data["productName"] = productName;
-        _data["uomQty"] = uomQty;
-        _data["total"] = total;
-        return _data;
-    }
+class Product {
+  String? productName;
+  double? uomQty;
+  double? total;
+  String? paymentType;
+
+  Product({this.productName, this.uomQty, this.total, this.paymentType});
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      productName: json["productName"],
+      uomQty: (json["uomQty"] as num?)?.toDouble(),
+      total: (json["total"] as num?)?.toDouble(),
+      paymentType: json["paymentType"],
+    );
+  }
 }

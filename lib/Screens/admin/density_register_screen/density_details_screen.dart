@@ -389,7 +389,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                   height: Constant.CONTAINER_SIZE_40,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? Constant.BLACK_SECONDARY
+                        ? Constant.BLACK_PRIMARY
                         : Colors.transparent,
                     border:
                         Border.all(width: 1, color: Constant.BLACK_SECONDARY),
@@ -509,7 +509,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                   children: [
                     _buildSectionCard(
                       context,
-                      title: "Tanker Details",
+                      title: "Morning Density Check",
                       child: Column(
                         children: data.tankerDetails?.map((tank) {
                               return Column(
@@ -519,15 +519,19 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium),
+
                                   _buildRow(
                                       "Observed Density",
                                       tank.observedDensity,
                                       context),
+                                      Divider(),
                                   _buildRow("Temperature", tank.observedTemp,
                                       context),
+                                        Divider(),
                                   _buildRow("Density at 15°C",
                                       tank.densityAt15DegCel, context),
-                                  const Divider(),
+                                  // const Divider(),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_16,)
                                 ],
                               );
                             }).toList() ??
@@ -542,18 +546,24 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         children: [
                           _buildRow("Receipt Quantity",
                               data.receiptDetails?.receiptQuantity, context),
+                                const Divider(),
                           _buildRow("Chamber 1", data.receiptDetails?.chamber1,
                               context),
+                                const Divider(),
                           _buildRow("Chamber 2", data.receiptDetails?.chamber2,
                               context),
+                                const Divider(),
                           _buildRow("Chamber 3", data.receiptDetails?.chamber3,
                               context),
+                                const Divider(),
                           _buildRow("Chamber 4", data.receiptDetails?.chamber4,
                               context),
+                                const Divider(),
                           _buildRow(
                               "Density at 15°C (Challan)",
                               data.receiptDetails?.density15DegCelPerChalan,
                               context),
+                              SizedBox(height: Constant.CONTAINER_SIZE_16,)
                         ],
                       ),
                     ),
@@ -565,10 +575,13 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         children: [
                           _buildRow("Observed Density",
                               data.preDecantation?.observedDensity, context),
+                                const Divider(),
                           _buildRow("Temperature",
                               data.preDecantation?.observedTempreture, context),
+                                const Divider(),
                           _buildRow("Density at 15°C",
                               data.preDecantation?.densityAt15DegCel, context),
+                              SizedBox(height:  Constant.CONTAINER_SIZE_16)
                         ],
                       ),
                     ),
@@ -580,10 +593,13 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         children: [
                           _buildRow("Observed Density",
                               data.postDecantation?.observedDensity, context),
+                                const Divider(),
                           _buildRow("Temperature",
                               data.postDecantation?.observedTempreture, context),
+                                const Divider(),
                           _buildRow("Density at 15°C",
                               data.postDecantation?.densityAt15DegCel, context),
+                              SizedBox(height: Constant.CONTAINER_SIZE_16,)
                         ],
                       ),
                     ),

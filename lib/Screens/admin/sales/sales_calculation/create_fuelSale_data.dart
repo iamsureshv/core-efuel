@@ -8,11 +8,13 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 class CreateFuelsaleData extends ConsumerStatefulWidget {
   @override
@@ -192,6 +194,12 @@ class FuelSalescalculationDetailsState
     );
   }
 
+  
+String getFormattedDate(DateTime date) {
+  final DateFormat formatter = DateFormat('dd-MM-yyyy');
+  return formatter.format(date);
+}
+
   Widget _buildNozzleSection({
     required String nozzle,
     required String opening,
@@ -302,6 +310,7 @@ class FuelSalescalculationDetailsState
 
   @override
   Widget build(BuildContext context) {
+    
     final tabParams = jsonEncode({
       'partUrl': "efuel/salesCalculation/dispensing-units?petrolPumpId=2",
     });
@@ -317,7 +326,8 @@ class FuelSalescalculationDetailsState
         }
 
         return Scaffold(
-          body: subTabs.isEmpty
+          body:
+           subTabs.isEmpty
               ? const Center(child: Text("No dispensing units found."))
               : Column(
                   children: [
@@ -367,10 +377,14 @@ class FuelSalescalculationDetailsState
                         controller: _subTabController,
                         children: List.generate(subTabs.length, (index) {
                           final selectedDispenseUnit = subTabs[index];
-                          final date = "29-04-2025";
+                          final now = DateTime.now();
+final formattedDate = getFormattedDate(now);
+print(formattedDate); // Output: e.g., "14-05-2025"
+
+
                           final params = jsonEncode({
                             'partUrl':
-                                "efuel/salesCalculation/listOfNozzles?petrolpumpId=2&dispensingUnit=$selectedDispenseUnit&date=$date",
+                                "efuel/salesCalculation/listOfNozzles?petrolpumpId=2&dispensingUnit=$selectedDispenseUnit&date=$formattedDate",
                           });
 
                           final dispensingUnitListDetails =
@@ -404,7 +418,7 @@ class FuelSalescalculationDetailsState
           ),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () =>  Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("Error: $err")),
     );
   }

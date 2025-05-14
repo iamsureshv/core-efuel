@@ -1,104 +1,85 @@
+
+import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
 
-class FuelStorageCapacitySection extends StatefulWidget {
+
+class FuelStorageCapacitySection extends ConsumerStatefulWidget {
   @override
   _FuelStorageCapacitySectionState createState() =>
       _FuelStorageCapacitySectionState();
 }
 
 class _FuelStorageCapacitySectionState
-    extends State<FuelStorageCapacitySection> {
-  final List<String> fuelTypes = [
-    'MS',
-    'XP 95',
-    'HSD',
-    'XG',
-    'CNG',
-    'LPG',
-    'Others'
-  ];
+    extends ConsumerState<FuelStorageCapacitySection> {
+  final List<String> fuelTypes = ['MS', 'XP 95', 'HSD', 'XG', 'CNG', 'LPG', 'Others'];
 
-  // Lists to hold controllers for each row
-  final List<TextEditingController> tankNoControllers = [
-    TextEditingController(),
-  ];
-  final List<TextEditingController> tankCapacityControllers = [
-    TextEditingController(),
-  ];
-  final List<TextEditingController> availableFuelControllers = [
-    TextEditingController(),
-  ];
-  final List<String?> selectedFuelTypes = [null];
+  final List<TextEditingController> tankNoControllers = [];
+  final List<TextEditingController> tankCapacityControllers = [];
+  final List<TextEditingController> availableFuelControllers = [];
+  final List<String?> selectedFuelTypes = [];
 
   @override
   void dispose() {
-    // Dispose all controllers to prevent memory leaks
-    for (var controller in tankNoControllers) {
-      controller.dispose();
-    }
-    for (var controller in tankCapacityControllers) {
-      controller.dispose();
-    }
-    for (var controller in availableFuelControllers) {
+    for (final controller in [
+      ...tankNoControllers,
+      ...tankCapacityControllers,
+      ...availableFuelControllers
+    ]) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  void _addFuelTank() {
-    setState(() {
+  void _syncControllers(List<FuelTank> tanks) {
+    while (tankNoControllers.length < tanks.length) {
       tankNoControllers.add(TextEditingController());
       tankCapacityControllers.add(TextEditingController());
       availableFuelControllers.add(TextEditingController());
       selectedFuelTypes.add(null);
-    });
-  }
+    }
 
-  void _removeFuelTank(int index) {
-    setState(() {
-      tankNoControllers[index].dispose();
-      tankCapacityControllers[index].dispose();
-      availableFuelControllers[index].dispose();
-
-      tankNoControllers.removeAt(index);
-      tankCapacityControllers.removeAt(index);
-      availableFuelControllers.removeAt(index);
-      selectedFuelTypes.removeAt(index);
-    });
+    for (int i = 0; i < tanks.length; i++) {
+      tankNoControllers[i].text = tanks[i].tankNo;
+      tankCapacityControllers[i].text = tanks[i].tankCapacity;
+      availableFuelControllers[i].text = tanks[i].availableFuel;
+      selectedFuelTypes[i] = tanks[i].fuelType;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final tanks = ref.watch(fuelTankProvider);
+    final tankNotifier = ref.read(fuelTankProvider.notifier);
+    _syncControllers(tanks);
+
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-           Text(
+          Text(
             "What is the capacity of each fuel tank at your station?",
-           style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_18,
-                ),
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_18,
+            ),
           ),
           const SizedBox(height: 8),
-          for (int i = 0; i < tankNoControllers.length; i++) ...[
-          if(i>0 )     Divider(height: 2),
+          for (int i = 0; i < tanks.length; i++) ...[
+            if (i > 0) Divider(height: 2),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                  if (i > 0)
+                if (i > 0)
                   Column(
                     children: [
-                      // const SizedBox(height: 32),
-                      
                       IconButton(
-                        icon: const Icon(Icons.remove_circle,
-                            color: Colors.red),
-                        onPressed: () => _removeFuelTank(i),
+                        icon: const Icon(Icons.remove_circle, color: Colors.red),
+                        onPressed: () => tankNotifier.removeTank(i),
                         tooltip: 'Remove this tank',
                       ),
                     ],
@@ -129,9 +110,16 @@ class _FuelStorageCapacitySectionState
                                 ))
                             .toList(),
                         onChanged: (val) {
-                          setState(() {
-                            selectedFuelTypes[i] = val;
-                          });
+                          selectedFuelTypes[i] = val;
+                          tankNotifier.updateTank(
+                            i,
+                            FuelTank(
+                              fuelType: val,
+                              tankNo: tankNoControllers[i].text,
+                              tankCapacity: tankCapacityControllers[i].text,
+                              availableFuel: availableFuelControllers[i].text,
+                            ),
+                          );
                         },
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
@@ -166,12 +154,21 @@ class _FuelStorageCapacitySectionState
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 10),
                         ),
+                        onChanged: (val) {
+                          tankNotifier.updateTank(
+                            i,
+                            FuelTank(
+                              fuelType: selectedFuelTypes[i],
+                              tankNo: val,
+                              tankCapacity: tankCapacityControllers[i].text,
+                              availableFuel: availableFuelControllers[i].text,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
                 ),
-              
-              
               ],
             ),
             const SizedBox(height: 12),
@@ -198,6 +195,17 @@ class _FuelStorageCapacitySectionState
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 10),
                         ),
+                        onChanged: (val) {
+                          tankNotifier.updateTank(
+                            i,
+                            FuelTank(
+                              fuelType: selectedFuelTypes[i],
+                              tankNo: tankNoControllers[i].text,
+                              tankCapacity: val,
+                              availableFuel: availableFuelControllers[i].text,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -224,6 +232,17 @@ class _FuelStorageCapacitySectionState
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 10),
                         ),
+                        onChanged: (val) {
+                          tankNotifier.updateTank(
+                            i,
+                            FuelTank(
+                              fuelType: selectedFuelTypes[i],
+                              tankNo: tankNoControllers[i].text,
+                              tankCapacity: tankCapacityControllers[i].text,
+                              availableFuel: val,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -236,14 +255,18 @@ class _FuelStorageCapacitySectionState
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: _addFuelTank,
-                icon:  Icon(Icons.add, color: Constant.GREEN_PRIMARY),
-                label:  Text(
+                onPressed: () => tankNotifier.addTank(),
+                icon: Icon(Icons.add, color: Constant.GREEN_PRIMARY),
+                label: Text(
                   "Add",
-                  style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_14),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_14),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side:  const BorderSide(color:Constant.GREEN_PRIMARY),
+                  side: const BorderSide(color: Constant.GREEN_PRIMARY),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -251,7 +274,6 @@ class _FuelStorageCapacitySectionState
               ),
             ),
           ),
-        
         ],
       ),
     );

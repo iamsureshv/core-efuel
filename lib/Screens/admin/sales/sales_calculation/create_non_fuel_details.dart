@@ -1,18 +1,39 @@
 import 'dart:convert';
+import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
+import 'package:efuelsoft/model/successModel.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
+
+// Helper class to include productType with each product
+class ProductWithType {
+  final String productType;
+  final Product product;
+
+  ProductWithType(this.productType, this.product);
+}
 
 class CreateNonFuelDetails extends ConsumerWidget {
+
+String getFormattedDate(DateTime date) {
+  final DateFormat formatter = DateFormat('dd-MM-yyyy');
+  return formatter.format(date);
+}
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+     final now = DateTime.now();
+final formattedDate = getFormattedDate(now);
+print(formattedDate); // Output: e.g., "14-05-2025"
     var params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/non-fuel-sales/grouped-by-date?date=05-05-2025",
+          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=$formattedDate",
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
@@ -23,8 +44,15 @@ class CreateNonFuelDetails extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text("Error: $error")),
         data: (response) {
-          final dataList = response.data ?? [];
-
+          final dataList = response.nonFuelSales ?? [];
+if (dataList.isEmpty) {
+  return const Center(
+    child: Text(
+      "No non-fuel sales data available.",
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+    ),
+  );
+}
           return Column(
             children: [
               Expanded(
@@ -33,14 +61,24 @@ class CreateNonFuelDetails extends ConsumerWidget {
                   itemCount: dataList.length,
                   itemBuilder: (context, index) {
                     final category = dataList[index];
-                    final items = category.products ?? [];
+                  final List<ProductWithType> items = category.productType
+    ?.expand((pt) => pt.product
+            ?.map((p) => ProductWithType(pt.productType ?? "", p))
+            .toList() ??
+        [])
+    .toList()
+    .cast<ProductWithType>() ?? [];
 
-                    return _buildSalesCard(context,
-                        title: category.productCategory ?? "Unknown",
-                        items: items,
-                        total:
-                            "₹ ${items.fold<double>(0, (sum, item) => sum + (item.total ?? 0))}",
-                        ref: ref);
+
+                    final total = "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
+
+                    return _buildSalesCard(
+                      context,
+                      title: category.category ?? "Unknown",
+                      items: items,
+                      total: total,
+                      ref: ref,
+                    );
                   },
                 ),
               ),
@@ -76,7 +114,7 @@ class CreateNonFuelDetails extends ConsumerWidget {
 
   Widget _buildSalesCard(BuildContext context,
       {required String title,
-      required List<dynamic> items,
+      required List<ProductWithType> items,
       required String total,
       required WidgetRef ref}) {
     return Card(
@@ -115,10 +153,10 @@ class CreateNonFuelDetails extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            ...items.map((product) => _buildItemRow(
-                product.productType ?? "",
-                product.productName ?? "",
-                (product.uomQty ?? 0).toString(),
+            ...items.map((item) => _buildItemRow(
+                item.productType,
+                item.product.productName ?? "",
+                (item.product.uomQty ?? 0).toString(),
                 context)),
             const Divider(),
             Row(
@@ -183,10 +221,11 @@ class CreateNonFuelDetails extends ConsumerWidget {
     );
   }
 
-  Widget _buildEditBottomSheet(
-      BuildContext context, String title, List<dynamic> items, WidgetRef ref) {
+  Widget _buildEditBottomSheet(BuildContext context, String title,
+      List<ProductWithType> items, WidgetRef ref) {
     final qtyControllers = items
-        .map((e) => TextEditingController(text: e.uomQty?.toString() ?? "0"))
+        .map((e) =>
+            TextEditingController(text: e.product.uomQty?.toString() ?? "0"))
         .toList();
 
     return Padding(
@@ -230,14 +269,14 @@ class CreateNonFuelDetails extends ConsumerWidget {
                   Expanded(
                     child: RichText(
                       text: TextSpan(
-                        text: "${item.productType ?? ""}\n",
+                        text: "${item.productType}\n",
                         style: const TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.bold,
                             fontSize: 14),
                         children: [
                           TextSpan(
-                            text: item.productName ?? "",
+                            text: item.product.productName ?? "",
                             style: const TextStyle(
                               color: Colors.black87,
                               fontSize: 13,
@@ -271,40 +310,44 @@ class CreateNonFuelDetails extends ConsumerWidget {
             padding: const EdgeInsets.all(12.0),
             child: ElevatedButton(
               onPressed: () async {
-                // Handle continue
 
-                // final List<Map<String, Object>> params = [
-                //   {
-                //     "userId": 33,
-                //     "productCategory": "Beverages",
-                //     "productType": "Coca-Cola",
-                //     "productName": "Soft Drink",
-                //     "uomQty": 2.0,
-                //     "paymentType": "Cash",
-                //     "total": 100.0,
-                //     "petrolPumpId": 2,
-                //   },
-                //   {
-                //     "userId": 33,
-                //     "productCategory": "Snacks",
-                //     "productType": "Lays",
-                //     "productName": "chips",
-                //     "uomQty": 3.0,
-                //     "paymentType": "Card",
-                //     "total": 150.0,
-                //     "petrolPumpId": 2,
-                //   }
-                // ];
 
+                  final List<Map<String, dynamic>> updatedData = [];
+
+  for (int i = 0; i < items.length; i++) {
+    final qty = double.tryParse(qtyControllers[i].text.trim()) ?? 0.0;
+    final product = items[i];
+
+    updatedData.add({
+      "productName": product.product.productName,
+      "productType": product.productType,
+      "quantity": qty,
+      "petrolPumpId": 2,
+      "soldDate": "05-05-2025",
+    });
+  }
                 final params = {
-                  // 'jsonData': getRequestrBody(),
+                  "jsonData":updatedData,
                   'url':
-                      "efuel/nonfuelsale/editnonfuelsalequantity?quantity=4&soldDate=05-05-2025&productType=Servo&productName=4T&petrolPumpId=2"
+                      "efuel/nonfuelsale/editnonfuelsalequantity"
                 };
-
-                final SuccessErrorMessageModel responseData;
+      try{
+  final SuccessModel responseData;
                 responseData = await ref
-                    .read(updateCreditCustomerRequestProvider(params).future);
+                    .read(editnonfuelsalecreate(params).future);
+                    if(responseData.status== "success"){
+                      NavUtil.onBackPressed(context);
+   var params = jsonEncode({
+      'partUrl':
+          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=05-05-2025",
+    });
+
+  ref.invalidate(getcreateNonFueldetails(params));
+                    }
+      }catch(e){
+
+      }
+              
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Constant.GREEN_PRIMARY,
@@ -323,6 +366,8 @@ class CreateNonFuelDetails extends ConsumerWidget {
               ),
             ),
           ),
+          SizedBox(height: Constant.CONTAINER_SIZE_10,)
+          
         ],
       ),
     );
@@ -330,29 +375,21 @@ class CreateNonFuelDetails extends ConsumerWidget {
 
   List<Map<String, Object>> getRequestrBody() {
     final data = [
-      {
-        "userId": 33,
-        "productCategory": "Beverages",
-        "productType": "Coca-Cola",
-        "productName": "Soft Drink",
-        "uomQty": 2.0,
-        "paymentType": "Cash",
-        "total": 100.0,
-        "petrolPumpId": 2
-      },
-      {
-        "userId": 33,
-        "productCategory": "Snacks",
-        "productType": "Lays",
-        "productName": "chips",
-        "uomQty": 3.0,
-        "paymentType": "Card",
-        "total": 150.0,
-        "petrolPumpId": 2
-      }
-    ];
+  {
+    "productName": "4T",
+    "productType":"Servo",
+    "quantity": 10.0,
+    "petrolPumpId":2 ,
+    "soldDate":"05-05-2025"                     
+    },
+  {
+    "productName": "IT500-SLK",
+    "productType":"Exide",
+    "quantity": 30.0, 
+    "petrolPumpId":2,
+    "soldDate":"05-05-2025"      
+  }
+];
     return data;
   }
-
-  // getRequestrBody() {}
 }
