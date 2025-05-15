@@ -343,24 +343,7 @@ public class UserController {
     }
 
 
-    /*
-        This api for add CompetitorDetails  details of a petrol pump
-    */
-    @PostMapping("addcompetitor")
-    public ResponseEntity<?> addCompetitorDetails(@RequestBody List<CompetitorInput> competitorInputs){
-        try {
-            Map<String, Object> response = userService.addCompetitor(competitorInputs);
-            return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
-            log.info(e.getMessage());
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }
-        }
-    }
+
 
 
 }

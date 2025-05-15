@@ -1,7 +1,6 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,8 +19,6 @@ public class DipLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
-
 
     @Column(name = "dip_id")
     private Integer dipId;

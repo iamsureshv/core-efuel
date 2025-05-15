@@ -20,7 +20,6 @@ public class FuelStock {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
     @Column(name = "fuel_type")
     private String fuelType;
     @Column(name = "tank_capacity")

@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Integer> {
@@ -21,22 +22,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query("SELECT DISTINCT f FROM FuelStockLog f WHERE f.saleId = :saleId")
     List<FuelStockLog> findByFuelSaleId(@Param("saleId") Integer saleId);
-
-    @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
-            "FROM fuel_stock_log fsl " +
-            "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
-            "WHERE fs.petrol_pump_id = :petrolPumpId " +
-            "AND fs.fuel_type = :fuelType " +
-            "AND TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI') " +
-            "BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY') " +
-            "ORDER BY createdDate DESC",
-            nativeQuery = true)
-    List<String> findLast30DaysCreatedDates(@Param("petrolPumpId") Integer petrolPumpId,
-                                            @Param("fuelType") String fuelType,
-                                            @Param("startDate") String startDate,
-                                            @Param("endDate") String endDate);
-
-
 
     @Query("SELECT f.tankNumber FROM FuelStockLog f WHERE f.fuelStockId = :fuelStockId")
     List<Integer> findTankNumbersByFuelStockId(@Param("fuelStockId") Integer fuelStockId);
@@ -57,5 +42,21 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT f.openingStock FROM FuelStockLog f WHERE f.fuelStock.petrolPumpId = :petrolPumpId AND f.createdTime = :date")
     Double findOpeningBalanceByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 
+    @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
+            "FROM fuel_stock_log fsl " +
+            "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
+            "WHERE fs.petrol_pump_id = :petrolPumpId " +
+            "AND fs.fuel_type = :fuelType " +
+            "AND TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI') " +
+            "BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY') " +
+            "ORDER BY createdDate DESC",
+            nativeQuery = true)
+    List<String> findLast30DaysCreatedDates(@Param("petrolPumpId") Integer petrolPumpId,
+                                            @Param("fuelType") String fuelType,
+                                            @Param("startDate") String startDate,
+                                            @Param("endDate") String endDate);
+
+
+    Optional<FuelStockLog> findByFuelStockId(Integer id);
 }
 

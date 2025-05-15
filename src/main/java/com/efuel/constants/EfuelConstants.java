@@ -200,6 +200,8 @@ public class EfuelConstants {
 	public static String IMAGE_TYPE_EFUEL = "efuel";
 	public static final String DISPENSING_UNIT= "dispensing-unit";
 
+	public static final String Licence_Fee_OMC_Charges = "Licence fee & OMC charges";
+
 	public static String S3_BUCKET_PROFILE_UPLOAD_PATH = "/efuel/profile/";
 	public static String S3_BUCKET_EFUEL_UPLOAD_PATH = "/efuel/petrolbunk/";
 	public static final String CERTIFICATE_NOT_FOUNND = "Certificate not found";

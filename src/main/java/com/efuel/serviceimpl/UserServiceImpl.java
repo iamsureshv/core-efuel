@@ -568,33 +568,6 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Override
-    public Map<String, Object> addCompetitor(List<CompetitorInput> competitorInputs) {
-        try {
-            if (CollectionUtils.isNotEmpty(competitorInputs)){
-                List<Competitor> competitors = new ArrayList<>();
-                for (CompetitorInput competitorInput : competitorInputs){
-                    Competitor competitor = Competitor.builder()
-                            .competitorName(competitorInput.getCompetitorName())
-                            .totalPurchaseVolume(competitorInput.getTotalPurchaseVolume())
-                            .fuel(competitorInput.getFuel())
-                            .petrolPumpId(competitorInput.getPetrolPumpId())
-                            .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-                            .build();
-                    competitors.add(competitor);
-                }
-                competitorRepository.saveAll(competitors);
-                return Map.of(EfuelConstants.MESSAGE, "Competitor analysis data submitted successfully",EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }else {
-                return Map.of(EfuelConstants.MESSAGE, "please give competitor details", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }
-        } catch (Exception e) {
-            log.error("Error on adding competitor {}", e.getMessage());
-            throw e;
-        }
-    }
-
-
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
         return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()
                 || files.stream().allMatch(MultipartFile::isEmpty);

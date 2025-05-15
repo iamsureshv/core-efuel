@@ -1,47 +1,54 @@
-package com.efuel.repository;
-
-import com.efuel.model.ProfitLoss;
-import com.efuel.response.ProfitAndLossResponse;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Set;
-
-@Repository
-public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer> {
-
-    @Query("SELECT DISTINCT p.monthYear FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear IN :monthYears ORDER BY p.monthYear DESC")
-    List<String> findExistingMonthYears(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYears") List<String> monthYears);
-
-    @Query("Select new com.efuel.response.ProfitAndLossResponse(pl.id, pl.fuelType, pl.salesVolume, pl.stockVolume, pl.salesMargin, pl.dealerMargin, pl.expense, pl.profitAndLoss, null) " +
-            "FROM ProfitLoss pl " +
-            "WHERE pl.monthYear = :monthYear")
-    List<ProfitAndLossResponse> findByMonthYear(@Param("monthYear") String monthYear);
-
-
-    @Query("""
-    SELECT new com.efuel.response.ProfitAndLossResponse(
-        null,
-        p.fuelType,
-        p.salesVolume,
-        p.stockVolume,
-        p.salesMargin,
-        p.dealerMargin,
-        p.expense,
-        p.profitAndLoss,
-        p.submitDate
-    )
-    FROM ProfitLoss p
-    WHERE p.petrolPumpId = :petrolPumpId
-      AND p.submitDate BETWEEN :startDate AND :endDate
-    """)
-    List<ProfitAndLossResponse> fetchProfitLossDataForExport(
-            @Param("petrolPumpId") Integer petrolPumpId,
-            @Param("startDate") String startDate,
-            @Param("endDate") String endDate
-    );
-
-}
+//TODO
+//package com.efuel.repository;
+//
+//import com.efuel.model.ProfitLoss;
+//import com.efuel.response.ProfitAndLossResponse;
+//import org.springframework.data.jpa.repository.JpaRepository;
+//import org.springframework.data.jpa.repository.Query;
+//import org.springframework.data.repository.query.Param;
+//import org.springframework.stereotype.Repository;
+//
+//import java.util.List;
+//import java.util.Set;
+//
+//@Repository
+//public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer> {
+//
+//    @Query("SELECT DISTINCT p.monthYear FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear IN :monthYears ORDER BY p.monthYear DESC")
+//    List<String> findExistingMonthYears(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYears") List<String> monthYears);
+//
+//    //TODO
+////    @Query("Select new com.efuel.response.ProfitAndLossResponse(pl.id, pld.fuelType, pld.salesVolume, pld.salesMargin, pld.dealerMargin, pl.expense, pl.profitAndLoss, null) " +
+////            "FROM ProfitLoss pl " +
+////            "Left join ProfitLossData pld on pld.profitLossId = pl.id" +
+////            "WHERE pl.monthYear = :monthYear")
+////    List<ProfitAndLossResponse> findByMonthYear(@Param("monthYear") String monthYear);
+//
+//
+//
+//
+//
+//
+////    @Query("""
+////    SELECT new com.efuel.response.ProfitAndLossResponse(
+////        null,
+////        p.fuelType,
+////        p.salesVolume,
+////        p.stockVolume,
+////        p.salesMargin,
+////        p.dealerMargin,
+////        p.expense,
+////        p.profitAndLoss,
+////        p.submitDate
+////    )
+////    FROM ProfitLoss p
+////    WHERE p.petrolPumpId = :petrolPumpId
+////      AND p.submitDate BETWEEN :startDate AND :endDate
+////    """)
+////    List<ProfitAndLossResponse> fetchProfitLossDataForExport(
+////            @Param("petrolPumpId") Integer petrolPumpId,
+////            @Param("startDate") String startDate,
+////            @Param("endDate") String endDate
+////    );
+//
+//}
