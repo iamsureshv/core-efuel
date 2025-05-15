@@ -180,7 +180,7 @@ public class ExpenseController {
     }
 
 
-    @GetMapping(value = "/export")
+    @GetMapping(value = "/generateexpensereport")
     public ResponseEntity<ByteArrayResource> exportToExcel(
             @RequestParam Integer petrolPumpId,
             @RequestParam String startDate,
@@ -208,7 +208,7 @@ public class ExpenseController {
                 headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=expense_details_proof.pdf");
                 return ResponseEntity.ok()
                         .headers(headers)
-                        .contentType(MediaType.APPLICATION_PDF)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(resource);
             }else {
                 throw new IllegalArgumentException("Invalid expense type: " + type);

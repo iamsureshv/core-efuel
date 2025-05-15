@@ -153,11 +153,13 @@ public class StockServiceImpl implements StockService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
+            FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId()).orElseThrow(() -> new RuntimeException("Stock log not found"));
             Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
-//            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStock::setCurrentStock);
             Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
             Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
             fuelStockRepository.save(fuelStock);
+            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStockLog::setCurrentStock);
+            fuelStockLogRepository.save(fuelStockLog);
             return Map.of(EfuelConstants.MESSAGE,"Fuel stock updated successfully");
         }catch (Exception e){
             log.error("Error on updating stock for non fuel {} :", e.getMessage());

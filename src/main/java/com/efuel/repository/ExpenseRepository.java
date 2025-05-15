@@ -50,4 +50,10 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             @Param("startDate") String startDate,
             @Param("endDate") String endDate
     );
+
+
+
+    @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :pumpId AND e.expenseType = 'Dg fuel' AND e.expenseDate BETWEEN :start AND :end")
+    List<ExpenseDetails> findDGExpenseByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
+
 }
