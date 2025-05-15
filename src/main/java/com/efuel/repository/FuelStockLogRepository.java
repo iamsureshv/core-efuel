@@ -58,5 +58,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
 
     Optional<FuelStockLog> findByFuelStockId(Integer id);
+
+    int countTankNumbersByFuelStockId(Integer fuelStockId);
 }
 

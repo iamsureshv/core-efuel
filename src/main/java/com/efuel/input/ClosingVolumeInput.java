@@ -10,7 +10,7 @@ import java.util.List;
 public class ClosingVolumeInput {
     private String fuelType;
     private Double closingVolume;
-    private Integer fuelStockId;
+    private List<Integer> fuelStockIds;
     private Integer petrolPumpId;
     private List<Integer> tankNumbers;
 }
