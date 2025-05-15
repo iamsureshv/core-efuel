@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {
@@ -58,5 +59,21 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			"JOIN n.dispensingUnit du " +
 			"WHERE du.petrolPumpId = :petrolPumpId AND nr.date = :date")
 	List<NozzleReading> findByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+         
+	@Query(value = """
+    SELECT DISTINCT nr.date
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN dispensing_unit d ON n.dispensing_unit_id = d.id
+    WHERE n.fuel_type = :fuelType
+      AND d.petrol_pump_id = :petrolPumpId
+      AND TO_DATE(nr.date, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY')
+    ORDER BY nr.date DESC
+""", nativeQuery = true)
+	List<String> findAllLast30Dates(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("fuelType") String fuelType,
+			@Param("startDate") String startDate,
+			@Param("endDate") String endDate);
 
 }

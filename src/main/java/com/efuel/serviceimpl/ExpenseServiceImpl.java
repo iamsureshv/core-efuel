@@ -13,21 +13,34 @@ import com.efuel.repository.UserRepository;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
 import com.efuel.util.EfuelUtil;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -307,6 +320,143 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseRepository.save(existingExpense);
 
     }
+
+
+
+    public byte[] exportExpenseDetailsToExcel(Integer petrolPumpId, String startDate, String endDate) {
+        if (petrolPumpId == null || petrolPumpId <= 0) {
+            throw new IllegalArgumentException("Invalid petrol pump ID");
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate start;
+        LocalDate end;
+
+        try {
+            start = LocalDate.parse(startDate, formatter);
+            end = LocalDate.parse(endDate, formatter);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Dates must be in dd-MM-yyyy format");
+        }
+
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("Start date must not be after end date");
+        }
+
+        // Convert to strings again if needed for DB query
+        String formattedStart = start.format(formatter);
+        String formattedEnd = end.format(formatter);
+        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Expense Details");
+
+            // Header
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue("Title");
+            headerRow.createCell(1).setCellValue("Description");
+            headerRow.createCell(2).setCellValue("Amount");
+            headerRow.createCell(3).setCellValue("date");
+
+            // Data
+            int rowIdx = 1;
+            for (ExpenseDetailsResponse expense : expenses) {
+                Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(expense.getTitle());
+                row.createCell(1).setCellValue(expense.getDescription());
+                row.createCell(2).setCellValue(expense.getAmount());
+                row.createCell(3).setCellValue(expense.getExpenseDate());
+            }
+//            workbook.write(out);
+            try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                workbook.write(bos);
+                return bos.toByteArray();
+            } finally {
+                workbook.close();
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to export expense details to Excel", e);
+        }
+    }
+
+
+//    @Override
+//    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
+//        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
+//
+//        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+//            PdfWriter writer = new PdfWriter(out);
+//            PdfDocument pdfDoc = new PdfDocument(writer);
+//            Document document = new Document(pdfDoc);
+//
+//            document.add(new Paragraph("Monthly Proof of Expense"));
+//            document.add(new Paragraph("From: " + startDate + " To: " + endDate));
+//            document.add(new Paragraph("\n"));
+//
+//            Table table = new Table(4);
+//            table.addHeaderCell("Title");
+//            table.addHeaderCell("Description");
+//            table.addHeaderCell("Amount");
+//            table.addHeaderCell("Date");
+//
+//            for (ExpenseDetailsResponse expense : expenses) {
+//                table.addCell(expense.getTitle());
+//                table.addCell(expense.getDescription());
+//                table.addCell(String.valueOf(expense.getAmount()));
+//                table.addCell(expense.getExpenseDate());
+//            }
+//
+//            document.add(table);
+//            document.close();
+//
+//            return out.toByteArray();
+//        } catch (IOException e) {
+//            throw new RuntimeException("Failed to generate PDF", e);
+//        }
+//    }
+
+
+
+    @Override
+    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
+        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
+
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            PdfWriter writer = new PdfWriter(out);
+            PdfDocument pdfDoc = new PdfDocument(writer);
+            Document document = new Document(pdfDoc);
+
+            document.add(new Paragraph("Monthly Proof of Expense"));
+            document.add(new Paragraph("From: " + startDate + " To: " + endDate));
+            document.add(new Paragraph("\n"));
+
+            Table table = new Table(4);
+            table.addHeaderCell("Title");
+            table.addHeaderCell("Description");
+            table.addHeaderCell("Amount");
+            table.addHeaderCell("Date");
+
+            for (ExpenseDetailsResponse expense : expenses) {
+                // Use null-safe handling
+                String title = expense.getTitle() != null ? expense.getTitle() : "";
+                String description = expense.getDescription() != null ? expense.getDescription() : "";
+                String amount = expense.getAmount() != null ? String.valueOf(expense.getAmount()) : "0.00";
+                String date = expense.getExpenseDate() != null ? expense.getExpenseDate() : "";
+
+                table.addCell(title);
+                table.addCell(description);
+                table.addCell(amount);
+                table.addCell(date);
+            }
+
+            document.add(table);
+            document.close();
+
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to generate PDF", e);
+        }
+    }
+
 
 
 }

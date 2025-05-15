@@ -81,6 +81,8 @@ public class EfuelConstants {
 	public static final String APPROVED_PENDING ="Approved/Pending" ;
 	public static final String BASE64_INVOICE_PDF = "InvoicePdf";
 	public static final String INVOICE_PDF_FILE_NAME ="invoicePdfFileName" ;
+	public static final String MONTHLY_EXPENSE = "Monthly Expense";
+	public static final String MONTHLY_EXPENSE_PROOF = "Monthly Proof of Expense";
 	public static String DG_FUEL ="Dg fuel" ;
     public static String OTHERS ="Others" ;
     public static String SALES = "Sales";
