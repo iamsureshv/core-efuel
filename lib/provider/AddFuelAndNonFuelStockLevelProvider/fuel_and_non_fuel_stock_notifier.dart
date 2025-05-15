@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../utility/strings_utility.dart';
-
-final RegExp _emailRegExp = RegExp(
-  r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-  caseSensitive: false,
-  multiLine: false,
-);
-
+ 
+ 
 /**
  * class ShiftLeaveRequestState
  * Created On 12th June 2024

@@ -21,9 +21,13 @@ class ImageAndSvgUtils {
   static const ARROW_DOWN_SVG = "assets/svgs/arrow_down.svg";
   static const CLOSE_SVG = "assets/svgs/close.svg";
   static const FILTER_SVG = "assets/svgs/Filter.svg";
+  static const SETTING_SVG = "assets/svgs/setting.svg";
 
   static const HEART_BEAT = "assets/svgs/heart_beat.svg";
   static const APPROVALS_SVG = "assets/svgs/approvals.svg";
+  static const APPROVALS_ALERT_SVG = "assets/svgs/notification_alert.svg";
+  static const TRANSACTION_SVG = "assets/svgs/transaction.svg";
+
   static const DENSITY_SVG = "assets/svgs/density.svg";
   static const LOCATION_SVG = "assets/svgs/location.svg";
   static const SALES_SVG = "assets/svgs/sales.svg";

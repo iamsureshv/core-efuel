@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
+import 'package:efuelsoft/Screens/admin/OCR/scann_recepit_screen.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
+import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
 import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
@@ -185,7 +185,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => AddEmployeeScreen(),
+              builder: (_) => DashboardReportsScreen(),
             );
           case '/main':
             return MaterialPageRoute(

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
+import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
@@ -1397,23 +1398,40 @@ class Utils {
     Color selectedColor = Constant.GREEN_PRIMARY;
     Color unselectedColor = Constant.BLACK_SECONDARY;
 
+    // Helper method for icon with top line
+    Widget buildNavIcon(String asset, int index) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 3,
+            width: 30,
+            color: currentIndex == index ? selectedColor : Colors.transparent,
+          ),
+          const SizedBox(height: 4),
+          SvgPicture.asset(
+            asset,
+            color: currentIndex == index ? selectedColor : unselectedColor,
+          ),
+        ],
+      );
+    }
+
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       currentIndex: currentIndex,
       backgroundColor: Constant.WHITE_SECONDARY,
       onTap: (index) {
-        if (index == currentIndex) {
-          return;
-        }
+        if (index == currentIndex) return;
         ref.read(bottomNavigationProvider.notifier).state = index;
 
         switch (index) {
           case 0:
-            Utils.printLog(" Util role  :$role");
+            Utils.printLog("Util role: $role");
             NavUtil.navigateToPushScreen(context, DashboardScreen());
             break;
           case 1:
-            NavUtil.navigateToPushScreen(context, DashboardScreen());
+            NavUtil.navigateToPushScreen(context, DashboardReportsScreen());
             break;
           case 2:
             NavUtil.navigateToPushScreen(context, EmployeesScreen());
@@ -1428,47 +1446,37 @@ class Utils {
       },
       selectedItemColor: selectedColor,
       unselectedItemColor: unselectedColor,
-      selectedLabelStyle: AppStyles.customTextStyle(context, selectedColor,
-          Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_12),
+      selectedLabelStyle: AppStyles.customTextStyle(
+        context,
+        selectedColor,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_12,
+      ),
       unselectedLabelStyle: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_SECONDARY,
-          Constant.FONT_WEIGHT_400,
-          Constant.CONTAINER_SIZE_12),
+        context,
+        Constant.BLACK_SECONDARY,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_12,
+      ),
       items: <BottomNavigationBarItem>[
         BottomNavigationBarItem(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.HOME_ICON,
-            color: currentIndex == 0 ? selectedColor : unselectedColor,
-          ),
+          icon: buildNavIcon(ImageAndSvgUtils.HOME_ICON, 0),
           label: StringsUtil.HOME_TEXT,
         ),
         BottomNavigationBarItem(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.DASHBOARD_ICON,
-            color: currentIndex == 1 ? selectedColor : unselectedColor,
-          ),
+          icon: buildNavIcon(ImageAndSvgUtils.DASHBOARD_ICON, 1),
           label: "Dashboard",
         ),
         BottomNavigationBarItem(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.EMPLOYEES_ICON,
-            color: currentIndex == 2 ? selectedColor : unselectedColor,
-          ),
+          icon: buildNavIcon(ImageAndSvgUtils.EMPLOYEES_ICON, 2),
           label: "Employee",
         ),
         BottomNavigationBarItem(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.CREDIT_ICON,
-            color: currentIndex == 3 ? selectedColor : unselectedColor,
-          ),
+          icon: buildNavIcon(ImageAndSvgUtils.CREDIT_ICON, 3),
           label: "Credit",
         ),
         BottomNavigationBarItem(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.PURCHASE_ICON,
-            color: currentIndex == 4 ? selectedColor : unselectedColor,
-          ),
+          icon: buildNavIcon(ImageAndSvgUtils.PURCHASE_ICON, 4),
           label: "Purchase",
         ),
       ],

@@ -1,12 +1,15 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,22 +79,6 @@ class _AdvanceSalaryListScreenState
 
   @override
   Widget build(BuildContext context) {
-    bool isFilterMatch(String? selectedValue, String actualValue) {
-      return selectedValue == null ||
-          selectedValue == 'All' ||
-          selectedValue == actualValue;
-    }
-
-    List<Employee> filteredEmployees = allEmployees.where((employee) {
-      final matchesSearch =
-          employee.name.toLowerCase().contains(searchQuery.toLowerCase());
-      final matchesStatus = isFilterMatch(selectedStatus, employee.status);
-      final matchesDesignation =
-          isFilterMatch(selectedDesignation, employee.designation);
-
-      return matchesSearch && matchesStatus && matchesDesignation;
-    }).toList();
-
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
@@ -131,11 +118,7 @@ class _AdvanceSalaryListScreenState
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: filteredEmployees.length,
-                itemBuilder: (context, index) =>
-                    _buildEmployeeCard(filteredEmployees[index]),
-              ),
+              child: _buildEmployeeCard(),
             ),
           ],
         ),
@@ -148,6 +131,12 @@ class _AdvanceSalaryListScreenState
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
+      style: AppStyles.customTextStyle(
+        context,
+        Constant.BLACK_PRIMARY,
+        FontWeight.w500,
+        Constant.CONTAINER_SIZE_18,
+      ),
       keyboardType: TextInputType.visiblePassword,
       controller: _searchWord,
       onChanged: (value) => setState(() => searchQuery = value),
@@ -168,7 +157,6 @@ class _AdvanceSalaryListScreenState
                 ),
                 onPressed: () {
                   _searchWord.clear();
-                  // ref.invalidate(searchQueryProvider);
                 },
               )
             : const SizedBox(),
@@ -214,68 +202,171 @@ class _AdvanceSalaryListScreenState
     );
   }
 
-  Widget _buildEmployeeCard(Employee employee) {
-    return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      child: ListTile(
-        leading: CircleAvatar(backgroundImage: NetworkImage(employee.imageUrl)),
-        title: Text(
-          employee.name,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_18,
+  Widget _buildEmployeeCard() {
+    return ref.watch(getCreditCustomerListProvider("")).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return const Center(child: Text("No Data Available"));
+            }
+
+            final filteredData = data.where((item) {
+              return (item.createdBy
+                          ?.toLowerCase()
+                          .contains(_searchWord.text) ??
+                      false) ||
+                  (item.customerName
+                          ?.toLowerCase()
+                          .contains(_searchWord.text) ??
+                      false);
+            }).toList();
+
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
+            }
+
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.1, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Padding(
+                key: const ValueKey('customerList'),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ListView.builder(
+                  itemCount: filteredData.length,
+                  itemBuilder: (context, index) {
+                    final customer = filteredData[index];
+                    var name = customer.customerName ?? '';
+                    var company = customer.companyName?.isNotEmpty == true
+                        ? customer.companyName
+                        : null;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration:
+                          AppStyles.listCardContainerDecoration(context),
+                      child: ListTile(
+                        title: Text(
+                          name,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_18,
+                          ),
+                        ),
+                        subtitle: company != null
+                            ? Text(
+                                company,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF666666),
+                                  FontWeight.w500,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              )
+                            : null,
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {},
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
           ),
-        ),
-        subtitle: Text(
-          employee.designation,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_SECONDARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Container(
-            //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            //   decoration: BoxDecoration(
-            //     color: employee.status == 'In Shift'
-            //         ? Constant.TINT_COLOR
-            //         : Constant.WHITE_SECONDARY_2,
-            //     borderRadius: BorderRadius.circular(8),
-            //   ),
-            //   child: Text(
-            //     employee.status,
-            //     style: AppStyles.customTextStyle(
-            //       context,
-            //       employee.status == 'In Shift'
-            //           ? Constant.WHITE_PRIMARY
-            //           : Constant.BLACK_PRIMARY,
-            //       FontWeight.w500,
-            //       Constant.CONTAINER_SIZE_14,
-            //     ),
-            //     // style: TextStyle(
-            //     //   color: employee.status == 'In Shift'
-            //     //       ? Colors.green
-            //     //       : Colors.grey,
-            //     //   fontWeight: FontWeight.w600,
-            //     // ),
-            //   ),
-            // ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Constant.BLACK_SECONDARY,
-            )
-          ],
-        ),
-      ),
-    );
+        );
+    // Container(
+    //   decoration: AppStyles.listCardContainerDecoration(context),
+    //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+    //   child: ListTile(
+    //     leading: CircleAvatar(backgroundImage: NetworkImage(employee.imageUrl)),
+    //     title: Text(
+    //       employee.name,
+    //       style: AppStyles.customTextStyle(
+    //         context,
+    //         Constant.BLACK_PRIMARY,
+    //         FontWeight.w500,
+    //         Constant.CONTAINER_SIZE_18,
+    //       ),
+    //     ),
+    //     subtitle: Text(
+    //       employee.designation,
+    //       style: AppStyles.customTextStyle(
+    //         context,
+    //         Constant.BLACK_SECONDARY,
+    //         FontWeight.w500,
+    //         Constant.CONTAINER_SIZE_14,
+    //       ),
+    //     ),
+    //     trailing: Row(
+    //       mainAxisSize: MainAxisSize.min,
+    //       children: [
+    //         // Container(
+    //         //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    //         //   decoration: BoxDecoration(
+    //         //     color: employee.status == 'In Shift'
+    //         //         ? Constant.TINT_COLOR
+    //         //         : Constant.WHITE_SECONDARY_2,
+    //         //     borderRadius: BorderRadius.circular(8),
+    //         //   ),
+    //         //   child: Text(
+    //         //     employee.status,
+    //         //     style: AppStyles.customTextStyle(
+    //         //       context,
+    //         //       employee.status == 'In Shift'
+    //         //           ? Constant.WHITE_PRIMARY
+    //         //           : Constant.BLACK_PRIMARY,
+    //         //       FontWeight.w500,
+    //         //       Constant.CONTAINER_SIZE_14,
+    //         //     ),
+    //         //     // style: TextStyle(
+    //         //     //   color: employee.status == 'In Shift'
+    //         //     //       ? Colors.green
+    //         //     //       : Colors.grey,
+    //         //     //   fontWeight: FontWeight.w600,
+    //         //     // ),
+    //         //   ),
+    //         // ),
+    //         const SizedBox(width: 8),
+    //         Icon(
+    //           Icons.arrow_forward_ios,
+    //           size: 16,
+    //           color: Constant.BLACK_SECONDARY,
+    //         )
+    //       ],
+    //     ),
+    //   ),
+    // );
   }
 }

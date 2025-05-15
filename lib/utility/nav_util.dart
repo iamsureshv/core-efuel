@@ -12,50 +12,27 @@ import 'package:flutter/material.dart';
 class NavUtil {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-  /**
-   * @param BuildContext and Screen name
-   *     this method is used to naviagte from one screen to another screen
-   *    it will not remove back screens
-   *  @return void
-   * */
+  /// Navigate to screen without clearing back stack
   static void navigateToPushScreen(BuildContext context, screen) {
     Navigator.of(context).push(createRoute(screen));
   }
 
-  /**
-   *
-   * This method to call stateful widget screen. Which will clear previous screen.
-   *   */
+  /// Navigate with replacement (replaces current screen)
   static void navigateToWithReplacement(
       BuildContext context, StatefulWidget statefulWidget) {
-    // Navigator.pushReplacement(
-    //   context,
-    //   MaterialPageRoute(
-    //     builder: (context) => statefulWidget,
-    //   ),
-    // );
     Navigator.of(context).pushReplacement(createRoute(statefulWidget));
   }
 
-  /**
-   * This method will clear the current screen or closes the screen.
-   * */
+  /// Pops the current screen
   static void onBackPressed(context) {
     Navigator.of(context).pop();
   }
 
-  /** @copyright KSNALabs
-   * params context and Screen class name as statefulWidget
-   * date - 18-06-2024
-   * return navigation
-   **/
-  // static void navigationToWithReplacement(
-  //     BuildContext context, StatefulWidget statefulWidget) {
-  //   Navigator.pushReplacement(
-  //     context,
-  //     MaterialPageRoute(
-  //       builder: (context) => statefulWidget,
-  //     ),
-  //   );
-  // }
+  /// Clear all previous routes, navigate to a fresh screen (like login)
+  static void clearAndNavigateTo(BuildContext context, Widget screen) {
+    Navigator.of(context).pushAndRemoveUntil(
+      createRoute(screen),
+      (Route<dynamic> route) => false, // removes all previous routes
+    );
+  }
 }
