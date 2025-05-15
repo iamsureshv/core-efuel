@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -127,6 +128,10 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                                         @Param("petrolPumpId") Integer petrolPumpId,
                                                         @Param("completedDate") String completedDate);
 
+
+    @Query(value = "SELECT SUM(credit_given_amount) FROM credit_amount WHERE petrol_pump_id = :petrolPumpId AND DATE(created_date) = :date", nativeQuery = true)
+    Double findTotalCreditGivenAmountByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                                           @Param("date") LocalDate date);
 
 
 }

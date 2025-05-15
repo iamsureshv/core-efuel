@@ -36,4 +36,6 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
     @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :pumpId AND n.soldDate BETWEEN :start AND :end")
     List<NonFuelSale> findByPumpAndSoldDateRange(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
 
+    List<NonFuelSale> findByPetrolPumpIdAndSoldDate(Integer petrolPumpId, String soldDate);
+
 }

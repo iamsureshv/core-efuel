@@ -174,4 +174,25 @@ public class UploadImageHelper {
 //		}
 //	}
 
+
+	public String saveBase64Image(String base64Image) {
+		try {
+			base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+
+			byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+
+			File directory = new File(uploadPath);
+			if (!directory.exists()) directory.mkdirs();
+
+			String fileName = UUID.randomUUID().toString() + ".png";
+			Path filePath = Paths.get(uploadPath, fileName);
+			Files.write(filePath, imageBytes);
+
+			return fileName; // ✅ Return stored filename
+		} catch (IOException e) {
+			throw new RuntimeException("Failed to store base64 image: " + e.getMessage());
+		}
+	}
+
+
 }

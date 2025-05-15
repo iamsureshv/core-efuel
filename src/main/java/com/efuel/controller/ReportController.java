@@ -33,8 +33,8 @@ public class ReportController {
 
     @GetMapping("/getstockreport")
     public ResponseEntity<List<StockReportResponse>> getStockReport(
-            @RequestParam("fromDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate fromDate,
-            @RequestParam("toDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate toDate) {
+            @RequestParam("fromDate") @DateTimeFormat(pattern = "dd/MM/yyyy") String fromDate,
+            @RequestParam("toDate") @DateTimeFormat(pattern = "dd/MM/yyyy") String toDate) {
 
         List<StockReportResponse> report = reportService.getStockReport(fromDate, toDate);
         return ResponseEntity.ok(report);
@@ -63,7 +63,7 @@ public class ReportController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping ("/updatecsoreport")
+    @PutMapping("/updatecsoreport")
     public ResponseEntity<?> updateCsoReport( @RequestParam String  serialNo,@RequestBody CSOReportInput requestInput) {
         String resultMessage = reportService.updateCsoReport(serialNo,requestInput);
 

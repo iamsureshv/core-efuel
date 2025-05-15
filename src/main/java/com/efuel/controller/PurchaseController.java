@@ -128,19 +128,23 @@ public class PurchaseController {
     public ResponseEntity<?> getFuelPurchaseDetailsByIdAndType(
             @RequestParam Integer purchaseId,
             @RequestParam(required = false) String purchaseReqType) {
-
         try {
             if (purchaseReqType == null || purchaseReqType.trim().isEmpty()) {
-                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "purchaseReqType must not be null or empty"));
+                return ResponseEntity.badRequest()
+                        .body(Collections.singletonMap("error", "purchaseReqType must not be null or empty"));
             }
+
             List<Map<String, Object>> response = purchaseService.getFuelPurchaseDetailsByPurchaseIdAndType(
                     purchaseId, purchaseReqType.trim());
+
             if (response.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Collections.singletonMap("message", "No matching records found"));
             }
+
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            log.error("Error fetching purchase details", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "Failed to fetch fuel purchase details"));
         }

@@ -38,6 +38,12 @@ public class PetrolPump {
 	@Column(name = "city")
 	private String city;
 
+	@Column(name = "latitude")
+	private Double latitude;
+
+	@Column(name = "longitude")
+	private Double longitude;
+
 	@Column(name = "zip_code")
 	private String zipCode;
 
@@ -46,7 +52,6 @@ public class PetrolPump {
 
 	@Column(name = "mobile")
 	private String mobile;
-
 
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;

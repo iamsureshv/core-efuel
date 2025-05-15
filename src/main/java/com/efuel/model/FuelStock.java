@@ -26,8 +26,12 @@ public class FuelStock {
     private Double tankCapacity;
     @Column(name = "tank")
     private Integer tankNumber;
+
+    @Column(name = "current_stock")
+    private Double currentStock;
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
+
     @Column(name = "status")
     private String status;
 

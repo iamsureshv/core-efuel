@@ -1,10 +1,8 @@
 package com.efuel.controller;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import com.efuel.input.InitialSetUpInput;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.efuel.repository.PetrolPumpEmployeeRepository;
@@ -15,6 +13,9 @@ import com.efuel.service.PetrolPumpService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @Slf4j
@@ -28,4 +29,14 @@ public class AdminController {
 	public String uploadExcelforAdmin(@RequestPart MultipartFile file) {
 		return petrolPumpService.uploadPetrolPumpData(file);
 	}
+
+	@PostMapping("/initialsetup")
+	public ResponseEntity<?> initialSetup(@RequestBody InitialSetUpInput req) {
+		String message = petrolPumpService.performInitialSetup(req);
+		Map<String, String> response = new HashMap<>();
+		response.put("message", "Initial setup done successfully");
+
+		return ResponseEntity.ok(response);
+	}
+
 }

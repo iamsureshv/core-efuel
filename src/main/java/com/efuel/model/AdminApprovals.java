@@ -7,23 +7,22 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "petrol_pump_fuel_price")
+@Table(name = "admin_approvals")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class PetrolPumpFuelPrice {
+public class AdminApprovals {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY )
     private Integer id;
 
-    @Column(name = "fuel_type")
-    private String fuelType;
-
-    @Column(name = "price")
-    private Double price;
+    @Column(name = "approve_mandatory")
+    private String approveMandatory;
 
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
+
+
 }

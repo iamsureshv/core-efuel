@@ -11,6 +11,7 @@ import java.util.List;
 @Repository
 public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
 
+
     @Query("""
     SELECT f FROM FuelSale f
     WHERE f.date BETWEEN :start AND :end
@@ -21,5 +22,8 @@ public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
           AND n.nozzle.dispensingUnit.petrolPumpId = :pumpId
     )
 """)    List<FuelSale> findFuelSalesWithNozzleByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
+
+    @Query("SELECT fs FROM FuelSale fs WHERE fs.dispensingUnit = :dispensingUnit AND fs.date = :date")
+    FuelSale findByDispensingUnitAndDate(String dispensingUnit, String date);
 
 }

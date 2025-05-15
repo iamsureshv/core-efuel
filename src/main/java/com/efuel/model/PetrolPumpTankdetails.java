@@ -12,39 +12,39 @@ import java.time.LocalDateTime;
 @Data
 public class PetrolPumpTankdetails {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-	@Column(name = "fuel_type")
-	private String fuelType;
+    @Column(name = "fuel_type")
+    private String fuelType;
 
-	@Column(name = "tank_number")
-	private String tankNumber;
+    @Column(name = "tank_number")
+    private String tankNumber;
 
-	@Column(name = "tank_capacity")
-	private Double tankCapacity;
+    @Column(name = "tank_capacity")
+    private Double tankCapacity;
 
-	@Column(name = "petrol_pump_id")
-	private Integer petrolPumpId;
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
 
-	@Column(name = "available_fuel")
-	private Double availableFuel;
+    @Column(name = "available_fuel")
+    private Double availableFuel;
 
-	@Column(name = "created_time")
-	private LocalDateTime createdTime;
+    @Column(name = "created_time")
+    private LocalDateTime createdTime;
 
-	@Column(name = "updated_time")
-	private LocalDateTime updatedTime;
+    @Column(name = "updated_time")
+    private LocalDateTime updatedTime;
 
-	@PrePersist
-	protected void onCreate() {
-		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-	}
+    @PrePersist
+    protected void onCreate() {
+        createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
 
-	@PreUpdate
-	protected void onUpdate() {
-		updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-	}
+    @PreUpdate
+    protected void onUpdate() {
+        updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+    }
 }

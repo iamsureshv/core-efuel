@@ -7,21 +7,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "petrol_pump_fuel_type")
+@Table(name = "dealer_margin")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class PetrolPumpFuelType {
-
+public class DealerMargin {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private  Integer id;
-
+    private Integer id;
     @Column(name = "fuel_type")
     private String fuelType;
-
-    @Column(name = "petrol_pump_id")
-    private Integer petrolPumpId;
-
+    @Column(name = "number")
+    private Double number;
 }
