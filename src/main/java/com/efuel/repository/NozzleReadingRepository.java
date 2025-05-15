@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -42,6 +41,25 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
             @Param("petrolPumpId") Integer petrolPumpId
     );
 
+
+	@Query(value = """
+    SELECT nr.*
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    WHERE n.petrol_pump_id = :petrolPumpId
+    AND nr.date LIKE CONCAT(:date, '%')
+""", nativeQuery = true)
+	List<NozzleReading> findByPetrolPumpIdAndCreatedTime(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("date") String date
+	);
+
+	@Query("SELECT nr FROM NozzleReading nr " +
+			"JOIN nr.nozzle n " +
+			"JOIN n.dispensingUnit du " +
+			"WHERE du.petrolPumpId = :petrolPumpId AND nr.date = :date")
+	List<NozzleReading> findByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+         
 	@Query(value = """
     SELECT DISTINCT nr.date
     FROM nozzle_reading nr

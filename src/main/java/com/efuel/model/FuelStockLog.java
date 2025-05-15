@@ -2,10 +2,7 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "fuel_stock_log")
@@ -13,6 +10,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class FuelStockLog {
 
     @Id
@@ -21,8 +19,10 @@ public class FuelStockLog {
 
     @Column(name = "current_stock")
     private Double currentStock;
+
     @Column(name = "opening_stock")
     private Double openingStock;
+
     @Column(name = "closing_stock")
     private Double closingStock;
 

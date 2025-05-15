@@ -23,9 +23,9 @@ public interface PurchaseService {
 
     List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(Integer purchaseId, String upperCase) throws Exception;
 
-    String updateFuelPurchase(FuelPurchaseInput fuelData, MultipartFile invoicePdf) throws IOException;
+    String updateFuelPurchase(FuelPurchaseInput fuelData, MultipartFile invoicePdf) throws Exception;
 
-    String updateNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) throws IOException;
+    String updateNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) throws Exception;
 
     List<PurchaseDetails> getPurchasesBetweenDates(LocalDate startDate, LocalDate endDate);
 

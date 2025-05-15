@@ -15,7 +15,7 @@ public interface ReportService {
     List<Map<String, Object>> getMonthList();
 
 
-    List<StockReportResponse> getStockReport(LocalDate fromDate, LocalDate toDate);
+    List<StockReportResponse> getStockReport(String fromDate, String toDate);
 
     String createReport(CSOReportInput requestInput);
 

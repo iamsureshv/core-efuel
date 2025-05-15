@@ -32,4 +32,7 @@ public class ProductsDetails {
 
     @Column(name = "price")
     private String price;
+
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
 }
