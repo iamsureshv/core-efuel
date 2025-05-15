@@ -108,7 +108,7 @@ public class SalesCalculationController {
 			}
 
 			String result = salesCalculationService.saveSalesCalculation(petrolPumpId, userId, salesCalculationInput);
-			
+
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
 				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());
 			}

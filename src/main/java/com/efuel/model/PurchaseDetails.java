@@ -34,11 +34,12 @@ public class PurchaseDetails {
     @Column(name = "vendor_name")
     private String vendorName;
 
+
     @Column(name = "invoice_date")
-    private LocalDate invoiceDate;
+    private String invoiceDate;
 
     @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
+    private String deliveryDate;
 
     @Column(name = "invoice_no", unique = true)
     private String invoiceNo;
@@ -66,6 +67,7 @@ public class PurchaseDetails {
 
     @Column(name = "round_off")
     private Double roundOff;
+
 
     @Column(name = "invoice_amount")
     private Double invoiceAmount;

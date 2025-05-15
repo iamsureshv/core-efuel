@@ -18,9 +18,9 @@ public class FuelPurchaseInput {
     private String invoicePdf;
     private String vendorName;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
-    private LocalDate invoiceDate;
+    private String invoiceDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
-    private LocalDate deliveryDate;
+    private String deliveryDate;
     private String invoiceNo;
     private Double roundOff;
     private Integer petrolPumpId;
