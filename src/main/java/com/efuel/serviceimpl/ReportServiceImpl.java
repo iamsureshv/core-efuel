@@ -246,15 +246,16 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public void generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-        LocalDate start = LocalDate.parse(startDate, formatter);
-        LocalDate end = LocalDate.parse(endDate, formatter);
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+////        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+//
+//        LocalDate start = LocalDate.parse(startDate, formatter);
+//        LocalDate end = LocalDate.parse(endDate, formatter);
+//        System.err.println(start + " "+ end);
 
         Workbook workbook = new XSSFWorkbook();
 
-        addPurchaseSheet(workbook, petrolPumpId, start, end);
+        addPurchaseSheet(workbook, petrolPumpId, startDate, endDate);
         addDGExpenseSheet(workbook, petrolPumpId, startDate, endDate);
         addFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
         addNonFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
@@ -265,7 +266,7 @@ public class ReportServiceImpl implements ReportService {
         workbook.close();
     }
 
-    private void addPurchaseSheet(Workbook workbook, Integer pumpId, LocalDate start, LocalDate end) {
+    private void addPurchaseSheet(Workbook workbook, Integer pumpId, String start, String end) {
         List<PurchaseDetails> data = purchaseRepository.findByPumpAndDateRange(pumpId, start, end);
         System.out.println("Purchase: "+data.size());
         Sheet sheet = workbook.createSheet("Purchase");

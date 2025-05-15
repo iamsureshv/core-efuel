@@ -34,8 +34,9 @@ public class PurchaseDetails {
     @Column(name = "vendor_name")
     private String vendorName;
 
-    @Column(name = "invoice_date")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private LocalDate invoiceDate;
+
 
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
