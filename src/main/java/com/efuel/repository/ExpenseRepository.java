@@ -25,11 +25,9 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
 
+
     List<ExpenseDetails> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
 
-    @Query("SELECT SUM(e.totalAmount) FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.expenseDate = :expenseDate")
-    Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);
-  
     @Query("""
     SELECT new com.efuel.response.ExpenseDetailsResponse(
         e.id,
@@ -51,9 +49,9 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             @Param("endDate") String endDate
     );
 
-
+    @Query("SELECT SUM(e.totalAmount) FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.expenseDate = :expenseDate")
+    Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);
 
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :pumpId AND e.expenseType = 'Dg fuel' AND e.expenseDate BETWEEN :start AND :end")
     List<ExpenseDetails> findDGExpenseByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
-
 }

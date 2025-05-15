@@ -23,7 +23,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT DISTINCT f FROM FuelStockLog f WHERE f.saleId = :saleId")
     List<FuelStockLog> findByFuelSaleId(@Param("saleId") Integer saleId);
 
-
     @Query("SELECT f.tankNumber FROM FuelStockLog f WHERE f.fuelStockId = :fuelStockId")
     List<Integer> findTankNumbersByFuelStockId(@Param("fuelStockId") Integer fuelStockId);
 
@@ -59,5 +58,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
 
     Optional<FuelStockLog> findByFuelStockId(Integer id);
+
+    int countTankNumbersByFuelStockId(Integer fuelStockId);
 }
 
