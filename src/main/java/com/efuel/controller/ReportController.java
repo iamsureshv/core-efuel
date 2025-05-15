@@ -6,11 +6,13 @@ import com.efuel.response.CSOReportResponse;
 import com.efuel.response.ReportMonthSerialResponse;
 import com.efuel.response.StockReportResponse;
 import com.efuel.service.ReportService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -72,4 +74,14 @@ public class ReportController {
         }
     }
 
+
+    @GetMapping("/generategstreport")
+    public ResponseEntity<?> generateExcelReport(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String startDate,
+            @RequestParam String endDate,
+            HttpServletResponse response) throws IOException {
+        reportService.generateGSTExcelReport(petrolPumpId, startDate, endDate, response);
+        return ResponseEntity.ok().build();
+    }
 }

@@ -19,6 +19,6 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
 
     Optional<AdvanceSalary> findByUserIdAndStatus(Integer userId, String pending);
 
-    @Query("SELECT a FROM AdvanceSalary a WHERE FUNCTION('TO_CHAR', a.createdTime, 'YYYY-MM-DD') = :date AND a.petrolPumpId = :petrolPumpId")
+    @Query("SELECT a FROM AdvanceSalary a WHERE FUNCTION('TO_CHAR', a.createdTime, 'YYYY-MM-DD') = :date AND a.petrolPumpId = :petrolPumpId AND a.status ='Approved'")
     List<AdvanceSalary> findByCreatedDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId );
 }

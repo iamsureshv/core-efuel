@@ -378,5 +378,12 @@ public class EfuelUtil {
     }
 
 
+    public static String getMonthNameFromDate(String date) {
+        // Assumes date is in "dd-MM-yyyy" format
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate localDate = LocalDate.parse(date, formatter);
+       // return localDate.getMonth().name().substring(0, 1) + localDate.getMonth().name().substring(1).toLowerCase();
+        return localDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    }
 
 }

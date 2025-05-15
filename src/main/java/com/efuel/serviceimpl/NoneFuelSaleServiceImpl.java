@@ -33,7 +33,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         try {
             ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
             for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
-                if (isAValidInput(nonFuelSaleInput)) {
+                if (!isAValidInput(nonFuelSaleInput)) {
                     throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
                 }
                 NonFuelSale nonFuelSale = NonFuelSale.builder()
@@ -253,9 +253,9 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
 
     private static boolean isAValidInput(NonFuelSaleInput noneFuelSaleInput) {
-        return noneFuelSaleInput == null || noneFuelSaleInput.getProductName() == null || noneFuelSaleInput.getPaymentType() == null ||
-                noneFuelSaleInput.getProductType() == null || noneFuelSaleInput.getProductCategory() == null ||
-                noneFuelSaleInput.getUomQty() == null || noneFuelSaleInput.getTotal() == null || noneFuelSaleInput.getUserId() == null || noneFuelSaleInput.getPetrolPumpId() == null;
+        return noneFuelSaleInput != null || noneFuelSaleInput.getProductName() != null || noneFuelSaleInput.getPaymentType() != null ||
+                noneFuelSaleInput.getProductType() != null || noneFuelSaleInput.getProductCategory() != null ||
+                noneFuelSaleInput.getUomQty() != null || noneFuelSaleInput.getTotal() != null || noneFuelSaleInput.getUserId() != null || noneFuelSaleInput.getPetrolPumpId() != null;
     }
 }
 

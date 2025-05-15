@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,6 +20,11 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     @Query("SELECT p FROM PurchaseDetails p WHERE p.createdTime BETWEEN :startDateTime AND :endDateTime")
     List<PurchaseDetails> getRecordsByCreatedDate(@Param("startDateTime") LocalDateTime startDateTime,
                                                   @Param("endDateTime") LocalDateTime endDateTime);
+
+
+    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :pumpId AND p.invoiceDate BETWEEN :start AND :end")
+    List<PurchaseDetails> findByPumpAndDateRange(@Param("pumpId") Integer pumpId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
 
 
 }

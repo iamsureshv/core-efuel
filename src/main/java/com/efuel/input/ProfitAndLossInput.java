@@ -6,20 +6,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProfitAndLossInput {
 
-    private String fuelType;
-    private Double salesVolume;
-    private Double stockVolume;
-    private Double salesMargin;
-    private Double dealerMargin;
-    private Double expense;
-    private Double profitAndLoss;
+    private Integer id;
     private Integer petrolPumpId;
     private String monthYear;
+    private Double profitAndLoss;
+    private Double dealerMargin;
+    private Double expense;
+    List<ProfitAndLossDataInput> profitAndLossDataInputs;
 
 }

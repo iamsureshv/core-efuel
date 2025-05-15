@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Integer> {
@@ -37,5 +38,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
                                             @Param("endDate") String endDate);
 
 
+    Optional<FuelStockLog> findByFuelStockId(Integer id);
 }
 
