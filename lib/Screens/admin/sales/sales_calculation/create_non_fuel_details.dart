@@ -82,29 +82,29 @@ if (dataList.isEmpty) {
                   },
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Handle continue
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    "Continue",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.all(12.0),
+              //   child: ElevatedButton(
+              //     onPressed: () {
+              //       // Handle continue
+              //     },
+              //     style: ElevatedButton.styleFrom(
+              //       backgroundColor: Constant.GREEN_PRIMARY,
+              //       minimumSize: const Size(double.infinity, 48),
+              //       shape: RoundedRectangleBorder(
+              //         borderRadius: BorderRadius.circular(8),
+              //       ),
+              //     ),
+              //     child: Text(
+              //       "Continue",
+              //       style: AppStyles.customTextStyle(
+              //           context,
+              //           Constant.WHITE_PRIMARY,
+              //           Constant.FONT_WEIGHT_500,
+              //           Constant.CONTAINER_SIZE_16),
+              //     ),
+              //   ),
+              // ),
             ],
           );
         },
@@ -117,6 +117,7 @@ if (dataList.isEmpty) {
       required List<ProductWithType> items,
       required String total,
       required WidgetRef ref}) {
+     final iSeditnonfuelsaleCal=  ref.watch(editnonfuelsaleCal);
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: Constant.WHITE_PRIMARY,
@@ -135,7 +136,7 @@ if (dataList.isEmpty) {
                         Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_600,
                         Constant.CONTAINER_SIZE_20)),
-                GestureDetector(
+               if(iSeditnonfuelsaleCal) GestureDetector(
                   onTap: () {
                     showModalBottomSheet(
                       context: context,
@@ -373,23 +374,23 @@ if (dataList.isEmpty) {
     );
   }
 
-  List<Map<String, Object>> getRequestrBody() {
-    final data = [
-  {
-    "productName": "4T",
-    "productType":"Servo",
-    "quantity": 10.0,
-    "petrolPumpId":2 ,
-    "soldDate":"05-05-2025"                     
-    },
-  {
-    "productName": "IT500-SLK",
-    "productType":"Exide",
-    "quantity": 30.0, 
-    "petrolPumpId":2,
-    "soldDate":"05-05-2025"      
-  }
-];
-    return data;
-  }
+//   List<Map<String, Object>> getRequestrBody() {
+//     final data = [
+//   {
+//     "productName": "4T",
+//     "productType":"Servo",
+//     "quantity": 10.0,
+//     "petrolPumpId":2 ,
+//     "soldDate":"05-05-2025"                     
+//     },
+//   {
+//     "productName": "IT500-SLK",
+//     "productType":"Exide",
+//     "quantity": 30.0, 
+//     "petrolPumpId":2,
+//     "soldDate":"05-05-2025"      
+//   }
+// ];
+//     return data;
+//   }
 }

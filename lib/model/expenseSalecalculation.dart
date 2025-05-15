@@ -29,31 +29,40 @@ class ExpenseSaleCalCulation {
 
 class AdvanceSalary {
     int? id;
+    String? userName;
     int? userId;
     int? petrolPumpId;
     double? requestedAmount;
     String? requestedDate;
     String? purpose;
+    dynamic status;
+    dynamic remarks;
 
-    AdvanceSalary({this.id, this.userId, this.petrolPumpId, this.requestedAmount, this.requestedDate, this.purpose});
+    AdvanceSalary({this.id, this.userName, this.userId, this.petrolPumpId, this.requestedAmount, this.requestedDate, this.purpose, this.status, this.remarks});
 
     AdvanceSalary.fromJson(Map<String, dynamic> json) {
         id = json["id"];
+        userName = json["userName"];
         userId = json["userId"];
         petrolPumpId = json["petrolPumpId"];
         requestedAmount = json["requestedAmount"];
         requestedDate = json["requestedDate"];
         purpose = json["purpose"];
+        status = json["status"];
+        remarks = json["remarks"];
     }
 
     Map<String, dynamic> toJson() {
         final Map<String, dynamic> _data = <String, dynamic>{};
         _data["id"] = id;
+        _data["userName"] = userName;
         _data["userId"] = userId;
         _data["petrolPumpId"] = petrolPumpId;
         _data["requestedAmount"] = requestedAmount;
         _data["requestedDate"] = requestedDate;
         _data["purpose"] = purpose;
+        _data["status"] = status;
+        _data["remarks"] = remarks;
         return _data;
     }
 }

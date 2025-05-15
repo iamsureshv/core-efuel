@@ -178,8 +178,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
         onPressed: () {
           ref.invalidate(fuelTypeImageProvider);
           selectedTab == StockTab.currentStock
-              ? NavUtil.navigateToPushScreen(
-                  context, CreateSalesCalculationPage())
+              ?{    ref.read(editnonfuelsaleCal.notifier).state=true,    NavUtil.navigateToPushScreen(
+                  context, CreateSalesCalculationPage())}
               : NavUtil.navigateToPushScreen(
                   context,
                   const CreateDailySalesRegister(

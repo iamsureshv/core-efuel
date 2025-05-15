@@ -9,6 +9,7 @@ import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
 import 'package:efuelsoft/model/compitator_list_model.dart';
 import 'package:efuelsoft/model/compitator_performance_list_model.dart';
+import 'package:efuelsoft/model/creditSaleCalculation.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/cso_reports_list_model.dart';
@@ -1548,6 +1549,36 @@ final getExpensesSaleCalculation = FutureProvider.family
       Utils.printLog("get call started==url==$url");
 
       var responseData = await loginService.getExpensesSaleCalculation(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+
+final getCreditSaleCalCulation = FutureProvider.family
+    .autoDispose<CreditSaleCalculation, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getCreditSaleCalculation(url);
       Utils.printLog("Responce in Provider:::::: $responseData");
       return responseData;
     } catch (e) {
@@ -3516,6 +3547,7 @@ final loadingProvider = StateNotifierProvider<LoadingNotifier, bool>((ref) {
 final alertMessageProvider = StateProvider<String?>((ref) => null);
 
 final authProvider = StateProvider<bool>((ref) => false);
+final editnonfuelsaleCal = StateProvider<bool>((ref) => false);
 
 final bottomNavigationProvider = StateProvider<int>((ref) => 0);
 final intialsetupindex = StateProvider<int>((ref) => 0);

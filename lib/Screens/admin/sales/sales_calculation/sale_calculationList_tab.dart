@@ -278,6 +278,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                           child: GestureDetector(
                             onTap: () {
                               ref.invalidate(getNonFuelSaleProvider);
+                              ref.read(editnonfuelsaleCal.notifier).state=false;
                               NavUtil.navigateToPushScreen(context, SalesCalculationPage());
                             },
                             child: Container(

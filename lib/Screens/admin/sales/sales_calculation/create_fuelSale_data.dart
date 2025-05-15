@@ -395,27 +395,7 @@ print(formattedDate); // Output: e.g., "14-05-2025"
                     ),
                   ],
                 ),
-          bottomNavigationBar: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Constant.GREEN_PRIMARY,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  "Continue",
-                  style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                      Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
-                ),
-              ),
-            ),
-          ),
+         
         );
       },
       loading: () =>  Center(child: ColorLoader3()),

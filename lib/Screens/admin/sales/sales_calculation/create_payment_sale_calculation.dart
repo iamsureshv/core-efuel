@@ -369,15 +369,7 @@ class _SalesPaymentFormState extends State<SalesPaymentForm> {
               ],
             ),
           ),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              onPressed: () {},
-              child: const Text("Continue"),
-            ),
-          ),
+         
         ],
       ),
     );

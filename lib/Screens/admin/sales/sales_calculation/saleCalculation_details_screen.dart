@@ -447,6 +447,7 @@
 
 
 
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/fuel_salesCalculation_details.dart';
@@ -647,7 +648,7 @@ class _SalesCalculationPageState extends State<SalesCalculationPage> with Ticker
               controller: _mainTabController,
               children: [
                 FuelSalescalculationDetails(),
-                NonfuelSalecalculationDetails(),
+                CreateNonFuelDetails(),
                 CreditDetailsTab(),
                 FuelAndExpenseScreen(),
                 PaymentDetailsScreen(),

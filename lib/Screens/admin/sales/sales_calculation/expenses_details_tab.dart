@@ -72,13 +72,30 @@ Utils.printLog("ExpensesSaleCalculation ::: ${jsonEncode(response.toJson())}");
             if (dgFuelList.isNotEmpty)
               _buildCard("DG Fuel", [
                 _buildInfoRow("Volume", dgFuelList[0].volume.toString()),
-                _buildInfoRow("HSD", dgFuelList[0].amount.toString(), isCurrency: true),
+                _buildInfoRow("Amount", dgFuelList[0].amount.toString(), isCurrency: true),
+                Divider()
               ]),
             if (otherExpensesList.isNotEmpty)
               _buildCard("Expense", [
                 for (final expense in otherExpensesList)
                   _buildInfoRow(expense.title??"", expense.amount.toString(), isCurrency: true),
+                  Divider()
               ]),
+
+                  if ((response.advanceSalary ?? []).isNotEmpty)
+      _buildCard("Advance Salary", [
+        for (final salary in response.advanceSalary!)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildInfoRow(salary.userName ?? "",  salary.requestedAmount.toString(), isCurrency: true),
+              // _buildInfoRow("Requested Amount", salary.requestedAmount.toString(), isCurrency: true),
+              // _buildInfoRow("Requested Date", salary.requestedDate ?? ""),
+              // _buildInfoRow("Purpose", salary.purpose ?? ""),
+              const Divider(),
+            ],
+          ),
+      ]),
           ],
         );
       },

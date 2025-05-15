@@ -9,7 +9,7 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.1.30:9091/';
+  static const String BASE_URL = 'http://192.168.1.13:9091/';
   static const String USER_ID = "32";
   static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
@@ -106,6 +106,6 @@ class NetworkUrl {
       "efuel/competitor/getcompetitorfuelpurchasevolume";
   static const String updateCompitatorUrl = "efuel/competitor/editcompetitor";
   static const String deleteCompitatorUrl = "efuel/competitor/removecompetitor";
-  static const String downloadExpenseUrl =
-      "efuel/expence/generateexpensereport";
+  static const String downloadExpenseUrl ="efuel/expence/generateexpensereport";
+  static const String creditsaleCalculationUrl ="efuel/getcredits";
 }

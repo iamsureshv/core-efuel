@@ -9,6 +9,7 @@ import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
 import 'package:efuelsoft/model/compitator_list_model.dart';
 import 'package:efuelsoft/model/compitator_performance_list_model.dart';
+import 'package:efuelsoft/model/creditSaleCalculation.dart';
 import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/cso_reports_list_model.dart';
@@ -343,6 +344,35 @@ class LoginService {
         // if (decodedData.containsKey("message")) {
         ExpenseSaleCalCulation parsedModel =
             ExpenseSaleCalCulation.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+  
+
+Future<CreditSaleCalculation> getCreditSaleCalculation(String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+   Utils.printLog('Parsed JSON: In Services');
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        CreditSaleCalculation parsedModel =
+            CreditSaleCalculation.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
         // } else if (decodedData.containsKey("error")) {
