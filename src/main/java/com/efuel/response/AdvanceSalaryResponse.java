@@ -13,7 +13,6 @@ import java.util.Date;
 @NoArgsConstructor
 @Getter
 @Setter
-@JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AdvanceSalaryResponse {
     private Integer id;

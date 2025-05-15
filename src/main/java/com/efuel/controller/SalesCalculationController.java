@@ -4,17 +4,17 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import com.efuel.input.ClosingVolumeInput;
 import com.efuel.input.DipInput;
+import com.efuel.input.FuelStockInput;
 import com.efuel.input.SalesCalculationInput;
-import com.efuel.response.SalesExpensesResponse;
+import com.efuel.response.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.efuel.response.ProductCategoryDTO;
-import com.efuel.response.SalesCalculationNozzleResponse;
 import com.efuel.service.SaleCalculationService;
 import com.efuel.serviceimpl.SalesCalculationServiceImpl;
 
@@ -107,8 +107,13 @@ public class SalesCalculationController {
 				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
 			}
 
-			String result = salesCalculationService.saveSalesCalculation(petrolPumpId,userId, salesCalculationInput);
-			return ResponseEntity.ok(Collections.singletonMap("message", result));
+			String result = salesCalculationService.saveSalesCalculation(petrolPumpId, userId, salesCalculationInput);
+			
+			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
+				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());
+			}
+
+			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation and closing volume saved successfully"));
 
 		} catch (JsonProcessingException e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -122,15 +127,27 @@ public class SalesCalculationController {
 		}
 	}
 
-	@PostMapping("/closingvolume")
-	public ResponseEntity<?> storeDipData(@RequestParam Integer petrolPumpId,@RequestBody List<DipInput> dipInputs) {
-		try {
-			String result = salesCalculationService.storeDipData(petrolPumpId,dipInputs);
-			return ResponseEntity.ok(Collections.singletonMap("message", result));
-		} catch (Exception e) {
-			return ResponseEntity.internalServerError()
-					.body("Failed to store dip data: " + e.getMessage());
-		}
+	@GetMapping("/fuelsale")
+	public ResponseEntity<SalesDispensingUnitResponse> getDispensingUnitDetails(@RequestParam Integer petrolPumpId,
+																				@RequestParam(required = false) String dispensingUnit,
+																				@RequestParam(required = false) String filter,
+																				@RequestParam String date) {
+		SalesDispensingUnitResponse response = salesCalculationService.getFuelSaleDetails(petrolPumpId, dispensingUnit,filter, date);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	@GetMapping("/payment")
+	public  ResponseEntity<List<SalesPaymentResponse>> getPaymentDetails(@RequestParam Integer petrolPumpId,
+																   @RequestParam String date){
+		List<SalesPaymentResponse> response =salesCalculationService.getPaymentDetails(petrolPumpId,date);
+		return new ResponseEntity<>(response,HttpStatus.OK);
+	}
+
+	@GetMapping("/reportsummary")
+	public ResponseEntity<SummaryReportResponse> getSummaryReport(@RequestParam Integer petrolPumpId,
+																  @RequestParam String date){
+		SummaryReportResponse response=salesCalculationService.getSummaryReport(petrolPumpId,date);
+        return new ResponseEntity<>(response,HttpStatus.OK);
 	}
 
 

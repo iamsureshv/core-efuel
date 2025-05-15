@@ -237,29 +237,26 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<PetrolPump> pumpsToSave = new ArrayList<>();
 		List<PetrolPumpEmployee> mappings = new ArrayList<>();
 
-		// Step 1: Save Users
 		for (PetrolPumpExcelDto dto : newEntries) {
 			User user = User.builder().fullName(dto.getFullName()).emailId(dto.getEmailId()).mobile(dto.getMobile())
 					.companyName(dto.getCompanyName()).address(dto.getAddress()).role(adminRole).status("ACTIVE")
-					.password(encoder.encode(dto.getPassword())).build();
+					.password(encoder.encode("1234567")).isSubscribed(Boolean.TRUE).build();
 			usersToSave.add(user);
 		}
 
 		List<User> savedUsers = userRepository.saveAll(usersToSave);
 
-		// Step 2: Save Pumps
 		for (int i = 0; i < savedUsers.size(); i++) {
 			PetrolPumpExcelDto dto = newEntries.get(i);
 			PetrolPump pump = PetrolPump.builder().petrolPumpName(dto.getCompanyName()).address(dto.getAddress())
-					.subscribed(true)
-					.companyEmail(dto.getEmailId()).OMC("") // Fill if needed
+					.companyEmail(dto.getEmailId()).OMC("")
 					.build();
 			pumpsToSave.add(pump);
 		}
 
 		List<PetrolPump> savedPumps = petrolPumpRepository.saveAll(pumpsToSave);
 
-		// Step 3: Save Mappings
+
 		for (int i = 0; i < savedUsers.size(); i++) {
 			PetrolPumpEmployee mapping = PetrolPumpEmployee.builder().employeeId(savedUsers.get(i).getId())
 					.petrolPumpId(savedPumps.get(i).getId()).build();
@@ -302,7 +299,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			FuelDetailsTable fuelDetails = new FuelDetailsTable();
 			fuelDetails.setFuleType(fuelType.trim());
 			fuelDetails.setPetrolPumpId(savedPump.getId());
-			fuelDetails.setQuantity("0");
+			fuelDetails.setQuantity("1L");
 			return fuelDetails;
 		}).collect(Collectors.toList());
 
@@ -338,9 +335,13 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
 			FuelDetailsTable price = new FuelDetailsTable();
 			price.setFuleType(input.getFuelType());
-			price.setPrice(Optional.ofNullable(input.getPrice()).orElse("0"));
+			price.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
+			price.setPetrolPumpId(savedPump.getId());
 			return price;
 		}).collect(Collectors.toList());
+
+		fuelDetailsTableRepository.saveAll(fuelPrices);
+
 
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 

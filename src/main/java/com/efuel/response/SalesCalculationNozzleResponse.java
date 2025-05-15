@@ -1,15 +1,12 @@
 package com.efuel.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class SalesCalculationNozzleResponse {
 	private String dispensingUnitId;
 	private Integer NozzleId;

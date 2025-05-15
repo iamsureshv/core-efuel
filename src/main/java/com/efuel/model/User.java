@@ -60,6 +60,9 @@ public class User {
 	@Column(name = "password")
 	private String password;
 
+	@Column(name = "is_subscribed")
+	private Boolean isSubscribed;
+
 	@ManyToOne
 	@JoinColumn(name = "role_id")
 	private Role role;

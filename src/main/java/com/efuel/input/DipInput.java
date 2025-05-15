@@ -14,6 +14,4 @@ public class DipInput {
     private Integer tankNumber;
     private Double dip;
     private Double waterDip;
-    private String fuelType;
-
 }

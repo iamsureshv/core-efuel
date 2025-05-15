@@ -53,9 +53,6 @@ public class PetrolPump {
 	@Column(name = "mobile")
 	private String mobile;
 
-	@Column(name = "subscribed")
-	private Boolean subscribed;
-
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
 

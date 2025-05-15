@@ -28,8 +28,7 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 	@Query("SELECT new com.efuel.response.SalesCalculationNozzleResponse("
 			+ "d.unitSerialNo, n.id, n.nozzleNumber , null, n.fuelType, f.price ) " + "FROM Nozzle n "
 			+ "JOIN n.dispensingUnit d " + "JOIN FuelDetailsTable f ON f.fuleType = n.fuelType "
-			+ "WHERE d.unitSerialNo = :dispensingUnitId AND d.petrolPumpId =:petrolPumpId")
+			+ "WHERE d.unitSerialNo = :dispensingUnitId AND d.petrolPumpId =:petrolPumpId and f.petrolPumpId =:petrolPumpId")
 	List<SalesCalculationNozzleResponse> getSalesCalculationNozzleDataByDispensingUnitId(
 			@Param("dispensingUnitId") String dispensingUnitId, @Param("petrolPumpId") Integer petrolPumpId);
-
 }

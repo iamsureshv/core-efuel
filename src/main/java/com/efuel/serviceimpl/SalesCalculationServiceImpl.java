@@ -2,6 +2,7 @@ package com.efuel.serviceimpl;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,6 +20,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.util.EfuelUtil;
+import jakarta.transaction.Transactional;
 import org.apache.xmlbeans.impl.xb.xsdschema.Public;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -43,11 +45,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final FuelDetailsRepository fuelDetailsRepository;
 	private final FuelSaleRepository fuelSaleRepository;
 	private final SaleCalculationRepository saleCalculationRepository;
+	private final FuelDetailsTableRepository fuelDetailsTableRepository;
 	private final PaymentRepository paymentRepository;
 	private final NozzleRepository nozzleRepository;
 	private final UploadImageHelper uploadImageHelper;
-	private final DipRepository dipRepository;
-	private final TankRepository tankRepository;
+	private final FuelStockRepository fuelStockRepository;
+	private final CreditRepository creditRepository;
+	private final FuelStockLogRepository fuelStockLogRepository;
 
 	@Value("${shift.upload.path}")
 	private String uploadPath;
@@ -116,8 +120,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			Integer petrolPumpId, String date) {
 		List<SalesCalculationNozzleResponse> nozzleDetails = dispensingUnitRepository
 				.getSalesCalculationNozzleDataByDispensingUnitId(dispensingUnitId, petrolPumpId);
+		nozzleDetails.stream().forEach(sc->System.err.println(sc));
+		System.err.println("SalesCalculationNozzleResponse get successfully");
+
 		List<Integer> nozzleIds = nozzleDetails.stream().map(SalesCalculationNozzleResponse::getNozzleId)
 				.collect(Collectors.toList());
+		System.err.println("NOZEL IDS"+nozzleIds);
+
 		Map<Integer, Double> readingMap = getNearestClosingReadingsMap(nozzleIds, date);
 		nozzleDetails.forEach(nozzle -> {
 			Double closingReading = readingMap.getOrDefault(nozzle.getNozzleId(), 0.0);
@@ -208,13 +217,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			Integer saleCalculationId = saleCalculation.getId();
 
 			for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
-			String dispensingUnitId = fuelSaleRequest.getDispensingUnit();
+			String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
 
-			List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitId(Integer.valueOf(dispensingUnitId)))
+			List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
 					.orElse(Collections.emptyList());
 
 			if (nozzles.isEmpty()) {
-				throw new IllegalArgumentException("No nozzles found for Dispensing Unit ID: " + dispensingUnitId);
+				throw new IllegalArgumentException("No nozzles found for Dispensing Unit ID: " + dispensingUnitNo);
 			}
 
 			Set<Integer> validNozzleIds = nozzles.stream()
@@ -226,7 +235,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				if (!validNozzleIds.contains(reading.getNozzleId())) {
 					throw new IllegalArgumentException("Invalid nozzleId " + reading.getNozzleId() +
-							" for dispensing unit " + dispensingUnitId);
+							" for dispensing unit " + dispensingUnitNo);
 				}
 
 				NozzleReading nozzleReading = NozzleReading.builder()
@@ -235,7 +244,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.closingReading(reading.getClosingReading())
 						.saleVolume(reading.getSaleVolume())
 						.saleAmount(reading.getSaleAmount())
-						.date(fuelSaleRequest.getDate())
+						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.fuelSaleId(fuelSaleId)
 						.salesCalculationId(saleCalculationId)
 						.build();
@@ -281,30 +290,115 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return "Sales calculation saved successfully. ";
 	}
 
-	@Override
-	public String storeDipData(Integer petrolPumpId,List<DipInput> dipRequests) {
-		for (DipInput dipRequest : dipRequests) {
-			Dip dip = Dip.builder()
-					.dip(dipRequest.getDip())
-					.waterDip(dipRequest.getWaterDip())
-					.build();
+	public String storeStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs) {
+		for (ClosingVolumeInput input : closingVolumeInputs) {
+			FuelStock fuelStock = fuelStockRepository.findById(input.getFuelStockId())
+					.orElseThrow(() -> new IllegalArgumentException("FuelStockId " + input.getFuelStockId() + " not found."));
 
-			dipRepository.save(dip);
+			if (!fuelStock.getFuelType().equalsIgnoreCase(input.getFuelType())) {
+				throw new IllegalArgumentException("FuelType mismatch for FuelStockId " + input.getFuelStockId() +
+						". Expected: " + fuelStock.getFuelType() + ", Provided: " + input.getFuelType());
+			}
+			if (input.getClosingVolume() == null || input.getClosingVolume() < 0) {
+				throw new IllegalArgumentException("Invalid closing volume for FuelStockId " + input.getFuelStockId());
+			}
+			if (input.getTankNumbers() != null && !input.getTankNumbers().isEmpty()) {
+				List<Integer> validTankNumbers = fuelStockLogRepository.findTankNumbersByFuelStockId(input.getFuelStockId());
 
-			for (DipInput tankNumber : dipRequests) {
-				Tank tank = Tank.builder()
-						.fuelType(dipRequest.getFuelType())
-						.tankNumber(tankNumber.getTankNumber())
-						.petrolPumpId(petrolPumpId)
+				for (Integer tankNumber : input.getTankNumbers()) {
+					if (!validTankNumbers.contains(tankNumber)) {
+						throw new IllegalArgumentException("Invalid tank number " + tankNumber +
+								" for FuelStockId " + input.getFuelStockId());
+					}
+					FuelStockLog log = FuelStockLog.builder()
+							.fuelStockId(fuelStock.getId())
+							.closingStock(input.getClosingVolume())
+							.tankNumber(tankNumber)
+							.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+							.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+							.build();
+					fuelStockLogRepository.save(log);
+				}
+			} else {
+				FuelStockLog log = FuelStockLog.builder()
+						.fuelStockId(fuelStock.getId())
+						.closingStock(input.getClosingVolume())
+						.tankNumber(fuelStock.getTankNumber())
+						.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+						.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.build();
-
-				tankRepository.save(tank);
+				fuelStockLogRepository.save(log);
 			}
 		}
-
-		return "Dip and Tank data stored successfully.";
+		return "Closing volume stored successfully.";
 	}
 
+	@Transactional
+	public SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit,String filter, String date) {
+		SalesDispensingUnitResponse response = new SalesDispensingUnitResponse();
+
+		if ("closing".equalsIgnoreCase(filter)) {
+			List<Object[]> results = fuelStockLogRepository.getClosingVolumeByFuelTypeAndDate(petrolPumpId, date);
+
+			if (results.isEmpty()) {
+				throw new RuntimeException("No closing volume records found for Petrol Pump ID: " + petrolPumpId + " on date: " + date);
+			}
+
+			List<ClosingVolumeResponse> closingVolumes = results.stream().map(obj -> {
+				ClosingVolumeResponse closingResponse = new ClosingVolumeResponse();
+				closingResponse.setFuelType((String) obj[0]);
+				closingResponse.setClosingVolume((Double) obj[1]);
+				return closingResponse;
+			}).collect(Collectors.toList());
+
+			response.setDispensingUnitNo("closing");
+			response.setClosingVolumeResponses(closingVolumes);
+
+			return response;
+		}
+
+
+		FuelSale fuelSale = fuelSaleRepository.findByDispensingUnitAndDate(dispensingUnit, date);
+		if (fuelSale == null) {
+			throw new RuntimeException("Fuel sale not found for this dispensing unit and date");
+		}
+
+		List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(fuelSale.getId());
+
+		List<SaleDetailsResponse> salesList = readings.stream().map(reading -> {
+			SaleDetailsResponse sale = new SaleDetailsResponse();
+			sale.setNozzleNo(reading.getNozzle().getNozzleNumber());
+			sale.setClosingNozzleReading(reading.getClosingReading());
+			sale.setOpeningNozzleReading(reading.getOpeningReading());
+			sale.setSalesVolume(reading.getSaleVolume());
+			sale.setSalesAmount(reading.getSaleAmount());
+			return sale;
+		}).collect(Collectors.toList());
+
+		try {
+			String filePath = uploadPath + File.separator + fuelSale.getReceiptCopy();
+			Path path = Paths.get(filePath);
+
+			if (!Files.exists(path)) {
+				System.err.println("File not found: " + path.toAbsolutePath());
+				response.setReceiptCopy(null);
+			} else {
+				byte[] imageBytes = Files.readAllBytes(path);
+				String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+				response.setReceiptCopy(base64Image);
+			}
+
+		} catch (IOException e) {
+			System.err.println("Error reading receipt file: " + e.getMessage());
+			e.printStackTrace();
+			response.setReceiptCopy(null);
+		}
+
+		response.setDispensingUnitNo(fuelSale.getDispensingUnit());
+		response.setSales(salesList);
+
+		return response;
+	}
 
 	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId) {
 		FuelSale fuelSale = new FuelSale();
@@ -322,7 +416,123 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return fuelSale.getId();
 	}
 
+	@Override
+	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
+		List<Payment> payments = paymentRepository.findByPetrolPumpIdAndCreatedTime(petrolPumpId, date);
 
+		return payments.stream().map(payment -> {
+			SalesPaymentResponse response = new SalesPaymentResponse();
+			response.setPaymentType(payment.getPaymentType());
+			response.setAmount(payment.getAmount());
+
+			try {
+				String filePath = uploadPath + File.separator + payment.getPaymentImage();
+				Path path = Paths.get(filePath);
+
+				if (!Files.exists(path)) {
+					System.err.println("File not found: " + path.toAbsolutePath());
+					response.setPaymentImage(null);
+				} else {
+					byte[] imageBytes = Files.readAllBytes(path);
+					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+					response.setPaymentImage(base64Image);
+				}
+
+			} catch (IOException e) {
+				System.err.println("Error reading payment image file: " + e.getMessage());
+				e.printStackTrace();
+				response.setPaymentImage(null);
+			}
+
+			return response;
+		}).collect(Collectors.toList());
+	}
+
+	@Override
+	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
+		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		LocalDate localDate = LocalDate.parse(date, formatter);
+
+		Double openingBalance = fuelStockLogRepository.findOpeningBalanceByPetrolPumpIdAndDate(petrolPumpId, date);
+		summaryReportResponse.setOpeningBalance(openingBalance != null ? openingBalance : 0.0);
+
+
+		List<NozzleReading> fuelSales = nozzleReadingRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+		List<FuelDetailsTable> fuelPrices = fuelDetailsTableRepository.findFuelPricesByDate(localDate);
+
+		List<FuelSaleResponse> fuelSaleResponses = Collections.emptyList();
+		if (!fuelSales.isEmpty() && !fuelPrices.isEmpty()) {
+			fuelSaleResponses = fuelSales.stream().map(sale -> {
+				FuelSaleResponse response = new FuelSaleResponse();
+				Nozzle nozzle = nozzleRepository.findById(sale.getNozzleId()).orElse(null);
+				if (nozzle == null) return null;
+				response.setFuelType(nozzle.getFuelType());
+
+				Double fuelPricePerLitre = fuelPrices.stream()
+						.filter(price -> price.getFuleType().equals(nozzle.getFuelType()))
+						.map(price -> Double.parseDouble(price.getPrice()))
+						.findFirst()
+						.orElse(0.0);
+
+				if (fuelPricePerLitre <= 0 || sale.getSaleAmount() == null || sale.getSaleAmount() <= 0) return null;
+
+				response.setQuantity(sale.getSaleAmount() / fuelPricePerLitre);
+				response.setSalesAmount(sale.getSaleAmount());
+
+				return response;
+			}).filter(Objects::nonNull).collect(Collectors.toList());
+		}
+		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
+		List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findByPetrolPumpIdAndSoldDate(petrolPumpId, date);
+		List<NonFuelSaleResponse> nonFuelSaleResponses = Collections.emptyList();
+		if (nonFuelSales != null && !nonFuelSales.isEmpty()) {
+			nonFuelSaleResponses = nonFuelSales.stream().map(nf -> {
+				NonFuelSaleResponse nfResponse = new NonFuelSaleResponse();
+				nfResponse.setProductCategory(nf.getProductCategory());
+				nfResponse.setUomQty(nf.getUomQty());
+				nfResponse.setTotal(nf.getTotal());
+				return nfResponse;
+			}).collect(Collectors.toList());
+		}
+		summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
+
+
+		Double creditPaymentReceived = paymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, date);
+		summaryReportResponse.setCreditPaymentReceived(creditPaymentReceived != null ? creditPaymentReceived : 0.0);
+
+		Double creditGivenExpenses = creditRepository.findTotalCreditGivenAmountByPetrolPumpIdAndDate(petrolPumpId, localDate);
+		summaryReportResponse.setCreditGivenAndExpenses(creditGivenExpenses != null ? creditGivenExpenses : 0.0);
+
+		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+		summaryReportResponse.setExpenses(expenses != null ? expenses : 0.0);
+
+		Double total = calculateTotal(summaryReportResponse);
+		summaryReportResponse.setTotal(total);
+
+		Double onlinePayment = paymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, date);
+		summaryReportResponse.setOnlinePayment(onlinePayment != null ? onlinePayment : 0.0);
+
+
+		return summaryReportResponse;
+	}
+
+	private Double calculateTotal(SummaryReportResponse report) {
+		double fuelSalesTotal = report.getFuelSaleResponses().stream()
+				.mapToDouble(FuelSaleResponse::getSalesAmount)
+				.sum();
+
+		double nonFuelSalesTotal = report.getNonFuelSaleResponses().stream()
+				.mapToDouble(NonFuelSaleResponse::getTotal)
+				.sum();
+
+		double creditReceived = report.getCreditPaymentReceived() != null ? report.getCreditPaymentReceived() : 0.0;
+		double creditGiven = report.getCreditGivenAndExpenses() != null ? report.getCreditGivenAndExpenses() : 0.0;
+		double expenses = report.getExpenses() != null ? report.getExpenses() : 0.0;
+
+		return fuelSalesTotal + nonFuelSalesTotal + creditReceived - creditGiven - expenses;
+	}
 
 
 

@@ -3,13 +3,12 @@ package com.efuel.service;
 import java.util.List;
 import java.util.Map;
 
+import com.efuel.input.ClosingVolumeInput;
 import com.efuel.input.DipInput;
+import com.efuel.input.FuelStockInput;
 import com.efuel.input.SalesCalculationInput;
-import com.efuel.response.SalesExpensesResponse;
+import com.efuel.response.*;
 import org.springframework.stereotype.Service;
-
-import com.efuel.response.ProductCategoryDTO;
-import com.efuel.response.SalesCalculationNozzleResponse;
 
 @Service
 public interface SaleCalculationService {
@@ -26,5 +25,11 @@ public interface SaleCalculationService {
 
 	String saveSalesCalculation(Integer petrolPumpId,Integer userId, SalesCalculationInput salesCalculationInput);
 
-	String storeDipData(Integer petrolPumpId,List<DipInput> dipRequest);
+	String storeStockData(Integer petrolPumpId,List<ClosingVolumeInput> closingVolumeInputs);
+
+	SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit,String filter, String date);
+
+	List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date);
+
+    SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date);
 }

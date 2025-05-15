@@ -51,6 +51,7 @@ public class CreditServiceImpl implements CreditService {
     private final CreditAmountRepository creditAmountRepository;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final PaymentRepository paymentRepository;
+
     @Value("${shift.upload.path}")
     private String uploadPath;
 
@@ -100,12 +101,15 @@ public class CreditServiceImpl implements CreditService {
                 Customer customer = customerRepository.findById(request.getCustomerId())
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
 
-                User createdByUser = userRepository.findByEmailId(request.getCreatedByEmailId())
-                        .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND));
-
-                if (createdByUser.getRole().getId() != 1 && createdByUser.getRole().getId() != 2 && createdByUser.getRole().getId() != 3) {
-                    throw new RuntimeException(EfuelConstants.CREATOR_MUST_BE_MANAGER_CA_ADMIN);
+                Optional<User> optionalUser = userRepository.findByEmailId(request.getCreatedByEmailId());
+                if (optionalUser.isEmpty()) {
+                    log.error("Creator not found for email: " + request.getCreatedByEmailId());
+                    return EfuelConstants.ERROR_CREDIT_INITIATING;
                 }
+                User createdByUser = optionalUser.get();
+                String status = (createdByUser.getRole().getId() == 3) ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
+
+
 
                 VehicleDetails vehicleDetails = new VehicleDetails();
                 vehicleDetails.setAmount(request.getPrice());
@@ -122,7 +126,7 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setCreatedBy(request.getCreatedBy());
                 creditDetails.setCustomer(customer);
                 creditDetails.setUser(createdByUser);
-                creditDetails.setStatus(EfuelConstants.PENDING);
+                creditDetails.setStatus(status);
                 creditDetails.setPetrolPumpId(request.getPetrolPumpId());
                 creditDetails.setCreditRequestType(CreditRequestType.FUEL);
                 creditDetails.setCreatedDate(new Date());
@@ -165,32 +169,38 @@ public class CreditServiceImpl implements CreditService {
         Set<String> vehicleNumbers = new HashSet<>();
         Integer customerId = null;
         Integer petrolPumpId = null;
+
         try {
             for (NonFuelTypeInput request : requests) {
                 log.info("Processing request for vehicle number: {}", request.getVehicleNumber());
 
+                // Validate customer and createdByEmailId
                 if (request.getCustomerId() == null || request.getCreatedByEmailId() == null) {
                     throw new IllegalArgumentException(EfuelConstants.CUSTOMER_ID_AND_EMAIL_ID_NOT_NULL);
                 }
 
+                // Prevent duplicate vehicle numbers
                 if (!vehicleNumbers.add(request.getVehicleNumber())) {
                     throw new EfuelException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
                 }
+
                 if (customerId == null) customerId = request.getCustomerId();
                 if (petrolPumpId == null) petrolPumpId = request.getPetrolPumpId();
+
                 Customer customer = customerRepository.findById(request.getCustomerId())
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND_FOR_THIS_ID + request.getCustomerId()));
 
                 log.info("Customer found: {}, ID: {}", customer.getName(), customer.getId());
 
-                User createdByUser = userRepository.findFirstByEmailId(request.getCreatedByEmailId())
-                        .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND_WITH_EMAIL_ID + request.getCreatedByEmailId()));
+                User createdByUser = userRepository.findByEmailId(request.getCreatedByEmailId())
+                        .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND));
 
-                log.info("Creator found: {}, ID: {}", createdByUser.getFullName(), createdByUser.getId());
+                String status = (createdByUser.getRole().getId() == 3) ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
 
                 if (!isValidRole(createdByUser.getRole().getId())) {
                     throw new RuntimeException(EfuelConstants.CREATOR_MUST_BE_MANAGER_CA_ADMIN);
                 }
+
                 List<CreditDetails> creditDetailsList = new ArrayList<>();
 
                 for (ProductInput product : request.getProducts()) {
@@ -205,14 +215,13 @@ public class CreditServiceImpl implements CreditService {
                     productDetails.setUomQuantity(product.getUomQuantity());
 
                     ProductDetails saved = productRepository.save(productDetails);
-
                     log.info("Product saved: {}, ID: {}", saved.getProductName(), saved.getId());
 
                     CreditDetails creditDetails = new CreditDetails();
                     creditDetails.setDriverName(request.getDriverFullName());
                     creditDetails.setVehicleNumber(request.getVehicleNumber());
                     creditDetails.setCreatedBy(request.getCreatedBy());
-                    creditDetails.setStatus(EfuelConstants.PENDING);
+                    creditDetails.setStatus(status);  // ✅ Set status based on creator role
                     creditDetails.setPetrolPumpId(request.getPetrolPumpId());
                     creditDetails.setCreditAmount(product.getPrice());
                     creditDetails.setCreditRequestType(CreditRequestType.NON_FUEL);
@@ -223,7 +232,6 @@ public class CreditServiceImpl implements CreditService {
 
                     creditRepository.save(creditDetails);
                     creditDetailsList.add(creditDetails);
-
                     log.info("Credit saved for product: {}, Credit ID: {}", saved.getProductName(), creditDetails.getId());
                 }
 

@@ -4,6 +4,7 @@ import com.efuel.model.ExpenseDetails;
 import com.efuel.response.DGFuelingResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,4 +25,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
 
     List<ExpenseDetails> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
+
+    @Query("SELECT SUM(e.totalAmount) FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.expenseDate = :expenseDate")
+    Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);
 }

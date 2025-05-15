@@ -1,15 +1,16 @@
 package com.efuel.model;
 
+import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "payment")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter
+@Setter
 public class Payment {
 
 
@@ -61,5 +62,23 @@ public class Payment {
 
     @Column(name = "credit_customer_id")
     private Integer creditCustomerId;
+
+    @Column(name = "created_time", updatable = false)
+    private String createdTime;
+
+    @Column(name = "updated_time")
+    private String updatedTime;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+    }
+
 
 }

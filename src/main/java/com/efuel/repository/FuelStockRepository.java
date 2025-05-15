@@ -42,5 +42,4 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
             @Param("fuelType") String fuelType,
             @Param("yesterdayDate") String yesterdayDate
     );
-
 }

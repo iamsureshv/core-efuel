@@ -26,7 +26,7 @@ public class PurchaseDetails {
     private Integer id;
 
     @Column(name = "invoice_pdf")
-    private String invoicePdf; // File path or Base64 string
+    private String invoicePdf;
 
     @Column(name = "purchase_request_type")
     private String purchaseRequestType;
