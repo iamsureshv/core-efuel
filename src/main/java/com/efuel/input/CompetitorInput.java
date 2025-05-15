@@ -19,4 +19,5 @@ public class CompetitorInput {
     private String month;
     private String fuel;
     private String totalPurchaseVolume;
+    private Integer petrolPumpId;
 }

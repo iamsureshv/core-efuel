@@ -38,9 +38,6 @@ public interface NozzleRepository extends JpaRepository<Nozzle, Integer> {
             @Param("date") String date
     );
 
-
-
-
     Nozzle findByNozzleNumber(Integer nozzleNumber);
 
     List<Nozzle> findByDispensingUnitId(Integer id);

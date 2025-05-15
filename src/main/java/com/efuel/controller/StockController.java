@@ -205,9 +205,9 @@ public class StockController {
      * This api for get all tank by fuel type and petrol pump id
      */
     @GetMapping("/getalltankandfuelstock")
-    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam String fuelType, @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") String yesterdayDate){
+    public ResponseEntity<?> getAllTankByFuelAndPetrolPumpId(@RequestParam Integer petrolPumpId, @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") String yesterdayDate, @RequestParam String fuelType){
         try {
-            Map<String,Object> response = stockService.getTankAndFuelStockLogByDate(petrolPumpId,fuelType,yesterdayDate);
+            Map<String,Object> response = stockService.getTankAndFuelStockLogByDate(petrolPumpId,yesterdayDate,fuelType);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
