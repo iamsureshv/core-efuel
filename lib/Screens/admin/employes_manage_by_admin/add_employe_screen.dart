@@ -1,87 +1,109 @@
+import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
-class AddEmployeeScreen extends StatefulWidget {
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
+
+class AddEmployeeScreen extends ConsumerStatefulWidget {
   @override
   _AddEmployeeScreenState createState() => _AddEmployeeScreenState();
 }
 
-class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
+  final _dateController = TextEditingController();
+  final _aadharController = TextEditingController();
+  final _panController = TextEditingController();
+
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _secondaryContactController = TextEditingController();
+  final _bloodGroupController = TextEditingController();
   String? _selectedDesignation;
   DateTime? _selectedDate;
-  final TextEditingController _dateController = TextEditingController();
 
-  final TextEditingController _customerNameController = TextEditingController();
-  final TextEditingController _companyNameController = TextEditingController();
-  final TextEditingController _phoneNumberController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
-  final TextEditingController _tankCapacityController = TextEditingController();
-  final TextEditingController _vehicleNumberController =
-      TextEditingController();
   String? productType;
-  String? productName;
-  String? productCategory;
+
   @override
   void dispose() {
     _dateController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedDate = picked;
-        _dateController.text = DateFormat('dd/MM/yyyy').format(picked);
-      });
-    }
-  }
-
-  Widget _buildUploadSection(String title, String hint, {Widget? image}) {
-    return Card(
+  Widget _buildUploadSection(
+      String title, String hint, TextEditingController controller,
+      {Widget? image}) {
+    return Container(
       margin: const EdgeInsets.symmetric(vertical: 10),
+      decoration: AppStyles.listCardContainerDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (image != null)
-              SizedBox(height: 100, child: image)
-            else
-              const SizedBox(height: 0),
             Text(
               title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
-            Text(hint),
-            const SizedBox(height: 10),
-            TextFormField(
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Enter Number',
-              ),
+            Row(
+              children: [
+                if (image != null)
+                  SizedBox(height: 100, child: image)
+                else
+                  const SizedBox(height: 0),
+                Expanded(
+                    child: Text(
+                  hint,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14),
+                )),
+              ],
+            ),
+            _buildTextField(
+              "$title Number*",
+              controller,
+              null,
+              onChanged: (value) => {},
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () {},
-              icon: const Icon(Icons.upload),
-              label: const Text("Upload"),
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.UPLOAD_SVG,
+                color: Constant.GREEN_PRIMARY,
+                height: 15,
+                width: 15,
+              ),
+              label: Text(
+                'Upload',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Colors.green),
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
             ),
           ],
         ),
@@ -91,6 +113,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final formState = ref.watch(addEmployeeProvider);
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
@@ -105,212 +128,249 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         backgroundColor: Constant.GREEN_PRIMARY,
       ),
       body: Container(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 160,
+        color: Constant.WHITE_SECONDARY,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 160,
+              decoration: const BoxDecoration(
                 color: Constant.GREEN_PRIMARY,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Colors.grey,
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.green,
-                      ),
-                      child: const Text("Upload Photo"),
-                    )
-                  ],
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(30),
+                  bottomRight: Radius.circular(30),
                 ),
               ),
-
-              _sectionCard(
-                title: 'Vehicle Information',
-                trailing: IconButton(
-                  icon: SvgPicture.asset(ImageAndSvgUtils.ADD_PLUS,
-                      color: Colors.green),
-                  onPressed: () {},
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: buildDropdownField(
-                            context,
-                            label: "Fuel Type*",
-                            selectedValue: productType ?? "",
-                            selecedType: "fuel_type",
-                            onSelected: (val) {
-                              setState(() => productType = val);
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            "Vehicle Number*",
-                            _vehicleNumberController,
-                            null,
-                            onChanged: (value) => {},
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: buildDropdownField(
-                            context,
-                            label: "Fuel Type*",
-                            selectedValue: productType ?? "",
-                            selecedType: "fuel_type",
-                            onSelected: (val) {
-                              setState(() => productType = val);
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildTextField(
-                            "Tank Capacity*",
-                            _tankCapacityController,
-                            null,
-                            onChanged: (value) => {},
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              // Padding(
-              //   padding: const EdgeInsets.all(16.0),
-              //   child: Column(
-              //     crossAxisAlignment: CrossAxisAlignment.start,
-              //     children: [
-              //       const Text("Employee Details",
-              //           style: TextStyle(
-              //               fontSize: 18, fontWeight: FontWeight.bold)),
-              //       const SizedBox(height: 16),
-              //       Row(
-              //         children: [
-              //           Expanded(
-              //             child: DropdownButtonFormField<String>(
-              //               decoration: const InputDecoration(
-              //                   labelText: 'Designation*'),
-              //               value: _selectedDesignation,
-              //               items: ['Manager', 'Staff']
-              //                   .map((e) =>
-              //                       DropdownMenuItem(value: e, child: Text(e)))
-              //                   .toList(),
-              //               onChanged: (value) =>
-              //                   setState(() => _selectedDesignation = value),
-              //             ),
-              //           ),
-              //           const SizedBox(width: 10),
-              //           const Expanded(
-              //             child: TextField(
-              //               decoration:
-              //                   InputDecoration(labelText: 'Full Name*'),
-              //             ),
-              //           ),
-              //         ],
-              //       ),
-              //       const SizedBox(height: 10),
-              //       Row(
-              //         children: const [
-              //           Expanded(
-              //             child: TextField(
-              //               keyboardType: TextInputType.phone,
-              //               decoration:
-              //                   InputDecoration(labelText: 'Phone Number*'),
-              //             ),
-              //           ),
-              //           SizedBox(width: 10),
-              //           Expanded(
-              //             child: TextField(
-              //               keyboardType: TextInputType.phone,
-              //               decoration: InputDecoration(
-              //                   labelText: 'Secondary Contact*'),
-              //             ),
-              //           ),
-              //         ],
-              //       ),
-              //       const SizedBox(height: 10),
-              //       Row(
-              //         children: [
-              //           const Expanded(
-              //             child: TextField(
-              //               decoration:
-              //                   InputDecoration(labelText: 'Blood Group*'),
-              //             ),
-              //           ),
-              //           const SizedBox(width: 10),
-              //           Expanded(
-              //             child: TextField(
-              //               controller: _dateController,
-              //               readOnly: true,
-              //               decoration: const InputDecoration(
-              //                 labelText: 'Date of joining*',
-              //                 suffixIcon: Icon(Icons.calendar_today),
-              //               ),
-              //               onTap: _pickDate,
-              //             ),
-              //           ),
-              //         ],
-              //       ),
-              //     ],
-              //   ),
-              // ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    _sectionCard(
-                      title: 'Bank Pass Book',
-                      child: _uploadCard(
-                        icon: ImageAndSvgUtils.PASS_BOOK_SVG,
-                        text:
-                            'Upload the bank passbook to verify the account details.',
-                      ),
-                    ),
-
-                    _sectionCard(
-                      title: 'Police Verification',
-                      child: _uploadCard(
-                        icon: ImageAndSvgUtils.POLICE_VERIFICATION_SVG,
-                        text: 'Upload the police verification certificate',
-                      ),
-                    ),
-                    // _buildUploadSection("Aadhar Card",
-                    //     "Upload the employee's aadhar card for verification",
-                    //     image:
-                    //         SvgPicture.asset(ImageAndSvgUtils.AADHAR_CARD_SVG)),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircleAvatar(
+                    radius: 40,
+                    backgroundColor: Constant.BLACK_SECONDARY,
                   ),
-                  child: const Text("Submit", style: TextStyle(fontSize: 16)),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.green,
+                    ),
+                    child: const Text("Upload Photo"),
+                  ),
+                ],
+              ),
+            ),
+
+            // Container(
+            //   height: 160,
+            //   color: Constant.GREEN_PRIMARY,
+            //   child: Column(
+            //     mainAxisAlignment: MainAxisAlignment.center,
+            //     children: [
+            //       const CircleAvatar(
+            //         radius: 40,
+            //         backgroundColor: Colors.grey,
+            //       ),
+            //       const SizedBox(height: 8),
+            //       ElevatedButton(
+            //         onPressed: () {},
+            //         style: ElevatedButton.styleFrom(
+            //           backgroundColor: Colors.white,
+            //           foregroundColor: Colors.green,
+            //         ),
+            //         child: const Text("Upload Photo"),
+            //       )
+            //     ],
+            //   ),
+            // ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _sectionCard(
+                        title: 'Employee Details',
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: buildDropdownField(
+                                    context,
+                                    label: "Designation*",
+                                    selectedValue: productType ?? "",
+                                    selecedType: "fuel_type",
+                                    onSelected: (val) {
+                                      setState(() => productType = val);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildTextField(
+                                    "Full Name*",
+                                    _nameController,
+                                    formState.fullNameError,
+                                    onChanged: (value) => {
+                                      ref
+                                          .watch(addEmployeeProvider)
+                                          .setFullName(value)
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildTextField(
+                                    "Phone Number*",
+                                    _phoneController,
+                                    formState.phoneNumberError,
+                                    onChanged: (value) => {
+                                      ref
+                                          .watch(addEmployeeProvider)
+                                          .setPhoneNumber(value)
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildTextField(
+                                    "Secondary Contact*",
+                                    _secondaryContactController,
+                                    formState.secondaryContactError,
+                                    onChanged: (value) => {
+                                      ref
+                                          .watch(addEmployeeProvider)
+                                          .setsecondaryContact(value)
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildTextField(
+                                    "Blood Group*",
+                                    _bloodGroupController,
+                                    formState.bloodGroupError,
+                                    onChanged: (value) => {
+                                      ref
+                                          .watch(addEmployeeProvider)
+                                          .setbloodGroup(value)
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildDateField(
+                                      "Date of Joining", _dateController),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        children: [
+                          _buildUploadSection(
+                            "Aadhar Card",
+                            "Upload the employee's aadhar card for verification",
+                            _aadharController,
+                            image: SvgPicture.asset(
+                                ImageAndSvgUtils.IDENTITY_PROOF_SVG),
+                          ),
+                          _buildUploadSection(
+                            "Pan Card",
+                            "Upload the employee's PAN card for verification",
+                            _panController,
+                            image: SvgPicture.asset(
+                                ImageAndSvgUtils.IDENTITY_PROOF_SVG),
+                          ),
+                          _sectionCard(
+                            title: 'Bank Pass Book',
+                            child: _uploadCard(
+                              icon: ImageAndSvgUtils.PASS_BOOK_SVG,
+                              text:
+                                  'Upload the bank passbook to verify the account details.',
+                            ),
+                          ),
+                          _sectionCard(
+                            title: 'Police Verification',
+                            child: _uploadCard(
+                              icon: ImageAndSvgUtils.POLICE_VERIFICATION_SVG,
+                              text:
+                                  'Upload the police verification certificate',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              )
-            ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.all(0),
+        color: Constant.WHITE_PRIMARY,
+        height: Constant.CONTAINER_SIZE_50,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_15,
+              vertical: Constant.SIZE_05),
+          child: ElevatedButton(
+            onPressed: () {
+              bool validation = ref.read(addEmployeeProvider).validateEmployee(
+                  context,
+                  _nameController.text,
+                  _phoneController.text,
+                  _secondaryContactController.text,
+                  _bloodGroupController.text);
+
+              if (validation) {
+                Utils.showCustomDialogueBox(
+                    context: context,
+                    title: "Confirm Submission?",
+                    message:
+                        "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
+                    onConfirm: () {
+                      Utils.showToasts("Employee has been successfully added",
+                          context, ToastGravity.CENTER);
+                    });
+                Utils.printLog("Success");
+              } else {
+                Utils.printLog("Error");
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xff06883E),
+              foregroundColor: Constant.WHITE_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              ),
+              padding: EdgeInsets.symmetric(
+                vertical: Constant.CONTAINER_SIZE_12,
+              ),
+            ),
+            child: Text(
+              "Submit",
+              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+            ),
           ),
         ),
       ),
@@ -466,11 +526,123 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     );
   }
 
+  Widget _buildDateField(
+      String label, TextEditingController selectedController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 45,
+          child: TextFormField(
+            readOnly: true,
+            controller: selectedController,
+            onTap: () => _selectDate(label),
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            decoration: InputDecoration(
+              suffixIcon: IconButton(
+                icon: SvgPicture.asset(
+                  ImageAndSvgUtils.CALENDAR_SVG,
+                  color: const Color(0xFF666666),
+                  height: 18.8,
+                  width: 15,
+                ),
+                onPressed: () => _selectDate(label),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+              hintText: "DD/MM/YYYY",
+              hintStyle: AppStyles.customTextStyle(
+                context,
+                const Color(0xFFC6C6C6),
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              // Default Border
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.3, // Reduce border width here
+                ),
+              ),
+
+              // Focused Border (When clicked)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF007A4D), // Green Border when focused
+                  width: 1.5,
+                ),
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF666666),
+                  width: 0.2, // Reduced width
+                ),
+              ),
+
+              // Error Border
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.red, // Error color
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _selectDate(String label) async {
+    DateTime now = DateTime.now();
+
+    picker.DatePicker.showDatePicker(
+      context,
+      theme: const picker.DatePickerTheme(
+        containerHeight: 210.0,
+      ),
+      minTime: now.add(const Duration(days: 0)),
+      maxTime: DateTime(2100, 12, 31),
+      showTitleActions: true,
+      onConfirm: (date) {
+        print('Selected Date: $date');
+
+        String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+        setState(() {
+          _dateController.text = formattedDate;
+        });
+      },
+      currentTime: now,
+      locale: picker.LocaleType.en,
+    );
+  }
+
   Widget _buildTextField(
     String label,
     controller,
     String? errorText, {
-    // bool isReadOnly = false,
     required Function(String) onChanged,
   }) {
     return Column(
@@ -549,130 +721,3 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     );
   }
 }
-
-
-
-
-
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// class AddEmployeeScreen extends ConsumerStatefulWidget{
-// _AddEmployeeState createState() => _AddEmployeeState();
-// }
-// class _AddEmployeeState extends ConsumerState<AddEmployeeScreen> {
-
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('Add Employee'),
-//         leading: const BackButton(),
-//       ),
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           children: [
-//             const CircleAvatar(
-//               radius: 40,
-//               backgroundColor: Colors.grey,
-//               child: Icon(Icons.person, size: 40, color: Colors.white),
-//             ),
-//             const SizedBox(height: 8),
-//             ElevatedButton(
-//               onPressed: () {},
-//               child: const Text('Upload Photo'),
-//             ),
-//             const SizedBox(height: 24),
-
-//             // Employee Details
-//             Card(
-//               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-//               elevation: 3,
-//               child: Padding(
-//                 padding: const EdgeInsets.all(16),
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     const Text('Employee Details', style: TextStyle(fontWeight: FontWeight.bold)),
-//                     const SizedBox(height: 16),
-//                     DropdownButtonFormField<String>(
-//                       items: ['Manager', 'Staff'].map((e) {
-//                         return DropdownMenuItem(value: e, child: Text(e));
-//                       }).toList(),
-//                       onChanged: (value) {},
-//                       decoration: const InputDecoration(labelText: 'Designation'),
-//                     ),
-//                     const SizedBox(height: 12),
-//                     const TextField(decoration: InputDecoration(labelText: 'Full Name')),
-//                     const SizedBox(height: 12),
-//                     const TextField(decoration: InputDecoration(labelText: 'Phone Number')),
-//                     const SizedBox(height: 12),
-//                     const TextField(decoration: InputDecoration(labelText: 'Secondary Contact')),
-//                     const SizedBox(height: 12),
-//                     const TextField(decoration: InputDecoration(labelText: 'Email Address')),
-//                     const SizedBox(height: 12),
-//                     TextField(
-//                       decoration: const InputDecoration(
-//                         labelText: 'Date of Joining',
-//                         suffixIcon: Icon(Icons.calendar_today),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//             const SizedBox(height: 24),
-
-//             // Upload Sections
-//             UploadSection(title: 'Pan Card', hint: 'Upload the employee\'s PAN card file'),
-//             UploadSection(title: 'Aadhar Card', hint: 'Upload the employee\'s aadhar card file'),
-//             UploadSection(title: 'Bank Pass Book', hint: 'Upload bank passbook or info file'),
-//             UploadSection(title: 'Police Verification', hint: 'Upload police verification certificate'),
-
-//             const SizedBox(height: 24),
-//             ElevatedButton(
-//               onPressed: () {},
-//               style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-//               child: const Text('Submit'),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-// class UploadSection extends StatelessWidget {
-//   final String title;
-//   final String hint;
-
-//   const UploadSection({super.key, required this.title, required this.hint});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Card(
-//       margin: const EdgeInsets.symmetric(vertical: 8),
-//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-//       elevation: 2,
-//       child: Padding(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-//             const SizedBox(height: 8),
-//             Text(hint, style: const TextStyle(color: Colors.grey)),
-//             const SizedBox(height: 12),
-//             ElevatedButton.icon(
-//               onPressed: () {},
-//               icon: const Icon(Icons.upload),
-//               label: const Text('Upload'),
-//             )
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }

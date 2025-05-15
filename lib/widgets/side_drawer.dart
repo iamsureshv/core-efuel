@@ -15,6 +15,7 @@ import 'package:efuelsoft/Screens/admin/fuel_price/fuel_price_bottom_sheet.dart'
 import 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -45,15 +46,8 @@ class DrawerScreen extends ConsumerStatefulWidget {
 }
 
 class _DrawerScreenState extends ConsumerState<DrawerScreen> {
-  int apartmentId = 0;
-  String imageUrl = '';
-  String baseImageIssueApi = '';
   String userName = "";
   String userType = "";
-  String? userEmailId;
-  int userId = 0;
-  String parsedRoles = '';
-  var registrationState;
 
   @override
   void initState() {
@@ -88,7 +82,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
 
   final List<DrawerOption> options = [
     DrawerOption(
-        label: "shift",
+        label: "Shift",
         svgPath: "assets/svgs/On shift.svg",
         screen: OnShiftScreen()),
     DrawerOption(
@@ -144,7 +138,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
         svgPath: "assets/svgs/FuelPrice.svg",
         screen: DashboardScreen()),
     DrawerOption(
-        label: "Dealer Margin",
+        label: "Sales Margin",
         svgPath: "assets/svgs/Dealer Margin.svg",
         screen: DashboardScreen()),
   ];
@@ -334,12 +328,13 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                 isEdit: false,
                               ),
                             );
-                          } else if (options[index].label == "Dealer Margin") {
+                          } else if (options[index].label == "Sales Margin") {
+                            ref.invalidate(addExpensesProvider);
                             Utils.showAnimatedBottomDialog(
                               context: context,
-                              header: "Dealer Margin",
+                              header: "Sales Margin",
                               child: DealerMarginBottomSheet(
-                                header: "Dealer Margin",
+                                header: "Sales Margin",
                                 isEdit: false,
                               ),
                             );

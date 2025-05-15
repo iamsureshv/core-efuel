@@ -49,7 +49,7 @@ import 'package:collection/collection.dart';
 
 class NonFuelPurchaseScreen extends ConsumerStatefulWidget {
   const NonFuelPurchaseScreen(
-      {super.key, required this.isEdit, required this.nonFuelEditData});
+      {super.key, required this.isEdit, this.nonFuelEditData});
 
   final bool isEdit;
   final ViewNonFuelPurchaseModel? nonFuelEditData;

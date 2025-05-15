@@ -63,11 +63,8 @@ class NetworkUrl {
   static const String addOtherExpensesUrl = "efuel/addotherexpenses";
   static const String updateOtherExpensesUrl = "efuel/updateotherexpenses";
   static const String otherExpensesListUrl = "efuel/otherexpenselist";
-  // static const String createNonFuelSale = "efuel/nonfuelfale/createnonfuelsale";
 
-    // static const String csoReportsUrl = "efuel/reportmonths";
-    // static const String getCsoReportsUrl = "efuel/getstockreport";
-    static const String createInitialSetup ="efuel/admin/initialsetup";
+  static const String createInitialSetup = "efuel/admin/initialsetup";
   static const String getAllCertificateUrl = "efuel/user/getallcertificate";
   static const String viewCertificateUrl = "efuel/user/getcertificate";
   static const String deleteCertificateUrl = "efuel/user/deletecertificate";
