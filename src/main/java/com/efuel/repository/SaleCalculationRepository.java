@@ -2,9 +2,11 @@ package com.efuel.repository;
 
 import com.efuel.model.SaleCalculation;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,4 +17,22 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     List<SaleCalculation> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 
     Optional<SaleCalculation> findByPetrolPumpIdAndStoredDate(Integer petrolPumpId, String todaysDate);
+
+    @Query("SELECT sc FROM SaleCalculation sc " +
+            "WHERE sc.petrolPumpId = :petrolPumpId " +
+            "AND sc.id = :salesCalculationId " +
+            "AND TO_CHAR(CAST(sc.storedDate AS DATE), 'DD-MM-YYYY') = :date")
+    Optional<SaleCalculation> findByPetrolPumpIdAndStoredDateAndId(@Param("petrolPumpId") Integer petrolPumpId,
+                                                                   @Param("date") String date,
+                                                                   @Param("salesCalculationId") Integer salesCalculationId);
+
+    @Modifying
+    @Query("DELETE FROM SaleCalculation sc " +
+            "WHERE sc.petrolPumpId = :petrolPumpId " +
+            "AND sc.id = :salesCalculationId " +
+            "AND TO_CHAR(CAST(sc.storedDate AS DATE), 'DD-MM-YYYY') = :date")
+    void deleteByPetrolPumpIdAndSalesCalculationIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                                          @Param("salesCalculationId") Integer salesCalculationId,
+                                                          @Param("date") String date);
+
 }

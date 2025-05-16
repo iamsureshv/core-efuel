@@ -14,4 +14,5 @@ public class SalesPaymentResponse {
     private String paymentType;
     private Double amount;
     private String paymentImage;
+    private String paymentImageFile;
 }
