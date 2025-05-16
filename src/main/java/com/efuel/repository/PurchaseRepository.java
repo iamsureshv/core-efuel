@@ -36,4 +36,28 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> findByIdAndPurchaseRequestTypeWithDetails(
             @Param("purchaseId") Integer purchaseId,
             @Param("purchaseReqType") String purchaseReqType);
+
+
+
+    @Query("SELECT pd FROM PurchaseDetails pd " +
+            "LEFT JOIN FETCH pd.fuelDetails fd " +
+            "WHERE pd.petrolPump.id = :pumpId " +
+            "AND pd.createdTime BETWEEN :startDate AND :endDate")
+    List<PurchaseDetails> findAllByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
+                                                      @Param("startDate") LocalDateTime startDate,
+                                                      @Param("endDate") LocalDateTime endDate);
+
+
+
+    @Query("SELECT pd FROM PurchaseDetails pd " +
+            "LEFT JOIN FETCH pd.productDetails pp " +
+            "WHERE pd.petrolPump.id = :pumpId " +
+            "AND pd.createdTime BETWEEN :startDate AND :endDate")
+    List<PurchaseDetails> findAllLubPurchaseByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
+                                                      @Param("startDate") LocalDateTime startDate,
+                                                      @Param("endDate") LocalDateTime endDate);
+
+
+
+
 }

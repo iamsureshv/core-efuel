@@ -43,4 +43,8 @@ public interface UserService {
 
     Map<String, Object> createAnnouncement(AnnouncementInput announcementInput);
 
+    Map<String, Object> getAdminProfileDetails(Integer UserId, Integer petrolPumpId) throws Exception;
+
+    Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception;
+
 }

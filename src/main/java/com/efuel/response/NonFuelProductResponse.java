@@ -13,6 +13,8 @@ public class NonFuelProductResponse {
 
     private Integer id;
     private String productName;
+    private String productCategory;
+    private String productType;
     private Integer quantity;
     private String expiryDay;
     private Double price;

@@ -15,7 +15,7 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
 
     @Query("Select new com.efuel.response.NonFuelStockResponse(n.id, n.productCategory, n.productType, n.productName, n.quantity, n.expiryDay, n.price) " +
             "from NonFuelStock n " +
-            "where n.petrolPumpId = :petrolPumpId and Lower(n.status) = 'active'")
+            "where n.petrolPumpId = :petrolPumpId and n.status = 'ACTIVE'")
     List<NonFuelStockResponse> getAllNonFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
 

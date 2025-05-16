@@ -568,6 +568,67 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public Map<String, Object> getAdminProfileDetails(Integer userId, Integer petrolPumpId) throws Exception {
+        try {
+            if (userId == null || petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not fount"));
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(()-> new RuntimeException("Petrol Pump Not found"));
+            ProfileResponse profileResponse = new ProfileResponse();
+            profileResponse.setUserId(user.getId());
+            profileResponse.setFullName(user.getFullName());
+            profileResponse.setMobileNo(user.getMobile());
+            profileResponse.setCompanyEmail(petrolPump.getCompanyEmail());
+            profileResponse.setRole(user.getRole().getRoleName().toString());
+            profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()): null);
+            PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
+            petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
+            petrolPumpResponse.setPetrolPumpName(petrolPump.getPetrolPumpName());
+            AdminProfileResponse adminProfileResponse  = new AdminProfileResponse();
+            adminProfileResponse.setProfileResponse(profileResponse);
+            adminProfileResponse.setPetrolPumpResponse(petrolPumpResponse);
+            return Map.of(EfuelConstants.MESSAGE, "Admin And petroil pump and subscription details", "user_profile_response", adminProfileResponse, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting profile details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception {
+        try {
+            UserInput input = EfuelUtil.convertToJson(userData, UserInput.class);
+            if (input == null || input.getUserId() ==  null || input.getPetrolPumpId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            User user = userRepository.findById(input.getUserId()).orElseThrow(()-> new RuntimeException("User not found"));
+
+            Optional.ofNullable(input.getMobile()).ifPresent(user::setMobile);
+            Optional.ofNullable(input.getFullName()).ifPresent(user::setFullName);
+            if (file != null && !file.isEmpty()){
+                user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+            }
+            userRepository.save(user);
+
+            if (input.getCompanyEmail() != null){
+                PetrolPump petrolPump = petrolPumpRepository.findById(input.getPetrolPumpId()).orElseThrow(()-> new RuntimeException("PetrolPump not found"));
+
+                petrolPump.setCompanyEmail(input.getCompanyEmail());
+                petrolPumpRepository.save(petrolPump);
+            }
+
+            return Map.of(EfuelConstants.MESSAGE, "Profile has been updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on editing admin profile: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
         return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()
                 || files.stream().allMatch(MultipartFile::isEmpty);

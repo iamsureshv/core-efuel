@@ -84,6 +84,23 @@ public class StockServiceImpl implements StockService {
                 throw new RuntimeException("Fuel stock data not available");
             }
 
+//            Map<String, Map<String, List<NonFuelProductResponse>>> groupedMap = responses.stream()
+//                    .collect(Collectors.groupingBy(
+//                            NonFuelStockResponse::getProductCategory,
+//                            Collectors.groupingBy(
+//                                    NonFuelStockResponse::getProductType,
+//                                    Collectors.mapping(r -> new NonFuelProductResponse(
+//                                            r.getId(),
+//                                            r.getProductName(),
+//                                            r.getProductCategory(r.getProductCategory()),
+//                                            r.getProductType(r.getProductType()),
+//                                            r.getQuantity(),
+//                                            r.getExpiryDay(),
+//                                            r.getPrice()
+//                                    ), Collectors.toList())
+//                            )
+//                    ));
+
             Map<String, Map<String, List<NonFuelProductResponse>>> groupedMap = responses.stream()
                     .collect(Collectors.groupingBy(
                             NonFuelStockResponse::getProductCategory,
@@ -92,12 +109,15 @@ public class StockServiceImpl implements StockService {
                                     Collectors.mapping(r -> new NonFuelProductResponse(
                                             r.getId(),
                                             r.getProductName(),
+                                            r.getProductCategory(),
+                                            r.getProductType(),
                                             r.getQuantity(),
                                             r.getExpiryDay(),
                                             r.getPrice()
                                     ), Collectors.toList())
                             )
                     ));
+
             List<NonFuelStockCategory> categoryGroupList = groupedMap.entrySet().stream()
                     .map(categoryEntry -> {
                         String category = categoryEntry.getKey();

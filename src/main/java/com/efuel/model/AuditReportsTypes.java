@@ -9,7 +9,8 @@ public enum AuditReportsTypes {
     Yearly_Professional_Tax,
     Income_Tax_Forms_and_Receipt,
     DU_Maintenance_Report,
-    Electrical_Audit_Report;
+    Electrical_Audit_Report,
+    Other;
 
 
     @Override
