@@ -52,10 +52,45 @@ public class UserController {
     /*
    This API works in the case of getting all the details of an employee
     */
-    @GetMapping("/employee")
-    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId){
+    @GetMapping("/viewallemployee")
+    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId, @RequestParam String date) throws Exception {
         try {
-            Map<String, Object> response = userService.getAllEmployee(petrolPumpId);
+            Map<String, Object> response = userService.getAllEmployee(petrolPumpId, date);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+  This API works in the case of getting all the document details of an employee
+   */
+    @GetMapping("/employeedocument")
+    public ResponseEntity<?> getAllEmployeeDocument(@RequestParam Integer userId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllEmployeePanAddharPolicVerification(userId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This API works in the case of getting all the attendance details of an employee
+    */
+    @GetMapping("/getemployeeattendance")
+    public ResponseEntity<?> getEmployeeAttendanceDetails(@RequestParam Integer userId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAttendanceDetails(userId);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
@@ -377,5 +412,65 @@ public class UserController {
             }
         }
     }
+
+
+    /*
+       This api for add Employee  details of a petrol pump
+   */
+    @PostMapping("/addemployee")
+    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails){
+        try {
+            Map<String, Object> response = userService.addEmployee(employeedetails);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+       This api for remove Employee  details of a petrol pump
+   */
+    @DeleteMapping("/removeemployee")
+    public ResponseEntity<?> removeEmployee(@RequestParam Integer employeeId){
+        try {
+            Map<String, Object> response = userService.removeEmployee(employeeId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+      This api for update Employee  details of a petrol pump
+  */
+    @PutMapping("/updateemployee")
+    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails){
+        try {
+            Map<String, Object> response = userService.editEmployee(employeedetails);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

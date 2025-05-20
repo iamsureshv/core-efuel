@@ -41,6 +41,12 @@ public class Shift {
     @Column(name = "shift_end_selfie")
     private String shiftEndSelfie;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
+    @Column(name = "shiftDate")
+    private String shiftDate;
+
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;

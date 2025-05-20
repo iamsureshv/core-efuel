@@ -17,4 +17,5 @@ public class AttendanceDetailsResponse {
     private String startDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     private String endDate;
+    private String date;
 }

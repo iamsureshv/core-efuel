@@ -1,6 +1,7 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.MailHelper;
 import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.*;
@@ -9,11 +10,13 @@ import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
+import com.efuel.util.PasswordGenerator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -45,6 +48,10 @@ public class UserServiceImpl implements UserService {
     private final DensityDetailsRepository densityDetailsRepository;
     private final AnnouncementRepository announcementRepository;
     private final CompetitorRepository competitorRepository;
+    private final PasswordGenerator passwordGenerator;
+    private final PasswordEncoder passwordEncoder;
+    private final MailHelper mailHelper;
+    private final AttendanceDetailsRepository attendanceDetailsRepository;
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -80,38 +87,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Map<String, Object> getAllEmployee(Integer petrolPumpId) {
+    public Map<String, Object> getAllEmployee(Integer petrolPumpId, String todayDate) throws Exception {
         try {
-            if (petrolPumpId == null) {
+            if (petrolPumpId == null || todayDate == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            List<Object[]> rawData = userRepository.getRawEmployeeData(petrolPumpId);
-
-            if (CollectionUtils.isEmpty(rawData)) {
-                throw new RuntimeException("Employee not found");
+            List<EmployeeResponse> responses = userRepository.getAllEmployeeByPetrolPumpId(petrolPumpId, todayDate);
+            System.err.println(responses.size());
+            if (CollectionUtils.isNotEmpty(responses)){
+                for (EmployeeResponse employeeResponse : responses){
+                    System.err.println(employeeResponse.getProfilePicture());
+                    employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
+                }
+                return Map.of(EfuelConstants.MESSAGE, "All employee list", "employee_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
-
-            List<EmployeeResponse> employeeResponses = rawData.stream().map(obj -> {
-                return new EmployeeResponse(
-                        obj[0] != null ? (Integer) obj[0] : null,              // id
-                        obj[1] != null ? obj[1].toString() : null,            // emailId
-                        obj[2] != null ? obj[2].toString() : null,            // fullName
-                        obj[3] != null ? obj[3].toString() : null,            // mobile
-                        obj[4] != null ? obj[4].toString() : null,            // companyName
-                        obj[5] != null ? obj[5].toString() : null,            // address
-                        obj[6] != null ? obj[6].toString() : null,            // profilePicture
-                        obj[7] != null ? obj[7].toString() : null,            // gender
-                        obj[8] != null ? obj[8].toString() : null,            // status
-                        obj[9] != null ? obj[9].toString() : null             // roleName (enum stored as string)
-                );
-            }).toList();
-
-            return Map.of(
-                    EfuelConstants.MESSAGE, "All employee list",
-                    "Employee_list", employeeResponses
-            );
-
+            return Map.of(EfuelConstants.MESSAGE, "All employee list", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error in fetching employee details: {}", e.getMessage(), e);
             throw e;
@@ -624,6 +615,195 @@ public class UserServiceImpl implements UserService {
             return Map.of(EfuelConstants.MESSAGE, "Profile has been updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on editing admin profile: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public Map<String, Object> addEmployee(String employeeData) {
+        try {
+            EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
+            if (input != null){
+                User admin = userRepository.findById(input.getAdminId()).orElseThrow(() -> new RuntimeException("Admin not found"));
+                String adminEmail = admin.getEmailId();
+                System.err.println(adminEmail);
+                String password = PasswordGenerator.generateRandomPassword();
+                System.err.println(password);
+                User user = User.builder()
+                        .mobile(input.getPhone())
+                        .secondaryContact(input.getSecondaryPhone())
+                        .designation(input.getDesignation())
+                        .fullName(input.getFullName())
+                        .bloodGroup(input.getBloodGroup())
+                        .dateOfJoining(input.getDateOfJoin())
+                        .profilePicture(uploadImageHelper.saveBase64Image(input.getProfileBase64()))
+                        .panCardNo(input.getPanCardInput().getPanNo())
+                        .panCardDoc(uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64()))
+                        .aadharCardNo(input.getAadharInput().getAddharNo())
+                        .aadharCardDoc(uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64()))
+                        .bankPassbook(uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64()))
+                        .policeVerificationDoc(uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64()))
+                        .password(passwordEncoder.encode(password))
+                        .status(EfuelConstants.STATUS_ACTIVE)
+                        .build();
+
+                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)){
+                    Role role = roleRepository.findById(1).orElseThrow(()-> new RuntimeException("Role Not found"));
+                    user.setRole(role);
+                }
+
+                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)){
+                    Role role = roleRepository.findById(2).orElseThrow(()-> new RuntimeException("Role Not found"));
+                    user.setRole(role);
+                }
+
+                User saveUser = userRepository.save(user);
+
+                PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
+                        .employeeId(user.getId())
+                        .petrolPumpId(input.getPetrolPumpId())
+                        .build();
+                petrolPumpEmployeeRepository.save(petrolPumpEmployee);
+
+                String messageBody = "Hii, This password: "+ password+" is for Employee: "+ saveUser.getFullName();
+                String messageSubject = saveUser.getFullName()+"'s password details";
+
+//                mailHelper.sendEmailForPass(adminEmail,messageBody,messageSubject);
+
+                return Map.of(EfuelConstants.MESSAGE, "Employee added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Please provide valid details for adding a employee.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on adding employee to a petrol pump: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> removeEmployee(Integer employeeId) {
+        try {
+            if (employeeId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findById(employeeId).orElseThrow(()-> new RuntimeException("Employee not found"));
+            user.setStatus(EfuelConstants.STATUS_INACTIVE);
+            userRepository.save(user);
+            return Map.of(EfuelConstants.MESSAGE,"User has been removed successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on removing employee: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> editEmployee(String employeeData) {
+        try {
+            EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
+            if (input != null){
+                if (input.getEmployeeId() == null){
+                    throw new RuntimeException("Please provide employee id for update");
+                }
+                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(()-> new RuntimeException("Employee not found"));
+                Optional.ofNullable(input.getPhone()).ifPresent(employee::setMobile);
+                Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
+                Optional.ofNullable(input.getDesignation()).ifPresent(designation ->{
+                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)){
+                        Role role = roleRepository.findById(1).orElse(null);
+                        employee.setDesignation(input.getDesignation());
+                        employee.setRole(role);
+                    }
+                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)){
+                        Role role = roleRepository.findById(2).orElse(null);
+                        employee.setDesignation(input.getDesignation());
+                        employee.setRole(role);
+                    }
+                });
+                Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
+                Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
+                Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
+                Optional.ofNullable(input.getProfileBase64()).ifPresent(base64 -> {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getProfilePicture());
+                    String profileFileName = uploadImageHelper.saveBase64Image(base64);
+                    employee.setProfilePicture(profileFileName);
+                });
+                Optional.ofNullable(input.getPanCardInput().getPanNo()).ifPresent(employee::setPanCardNo);
+                Optional.ofNullable(input.getPanCardInput().getPanBase64()).ifPresent(base64 ->{
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getPanCardDoc());
+                    String panDocName = uploadImageHelper.saveBase64Image(base64);
+                    employee.setPanCardDoc(panDocName);
+                });
+                Optional.ofNullable(input.getAadharInput().getAddharNo()).ifPresent(employee::setAadharCardNo);
+                Optional.ofNullable(input.getAadharInput().getAddharBase64()).ifPresent(base64->{
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getAadharCardDoc());
+                    String aadharDocName = uploadImageHelper.saveBase64Image(base64);
+                    employee.setAadharCardDoc(aadharDocName);
+                });
+                Optional.ofNullable(input.getBankPassbookInput().getBankPassbookBase64()).ifPresent(base64->{
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getBankPassbook());
+                    String bankDocName = uploadImageHelper.saveBase64Image(base64);
+                    employee.setBankPassbook(bankDocName);
+                });
+                Optional.ofNullable(input.getPoliceVerificationInput().getPoliceVerificationBase64()).ifPresent(base64->{
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getPoliceVerificationDoc());
+                    String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
+                    employee.setPoliceVerificationDoc(policeVerificationDoc);
+                });
+
+                userRepository.save(employee);
+
+                return Map.of(EfuelConstants.MESSAGE, "Employee has been updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating employee details: {}",e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception {
+        try {
+            if (userId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+            EmployeeResponse employeeResponse = EmployeeResponse.builder()
+                    .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPanCardDoc())))
+                    .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getAadharCardDoc())))
+                    .policeVerificationResponse(new PoliceVerificationResponse(user.getPoliceVerificationDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPoliceVerificationDoc())))
+                    .bankPassbookResponse(new BankPassbookResponse(user.getBankPassbook(), retrieveImageHelper.getDecryptedImageAsBase64(user.getBankPassbook())))
+                    .build();
+            return Map.of(EfuelConstants.MESSAGE, "employee document response", "employee_doc_list", employeeResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting Employee documents: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAttendanceDetails(Integer userId) {
+        try {
+            if (userId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
+            List<AttendanceDetails> attendanceDetails = attendanceDetailsRepository.findByUserId(userId);
+            if (CollectionUtils.isNotEmpty(attendanceDetails)){
+                List<AttendanceDetailsResponse> responses = attendanceDetails.stream()
+                        .map(attendance -> AttendanceDetailsResponse.builder()
+                                .id(attendance.getId())
+                                .status(attendance.getStatus().equalsIgnoreCase("Ongoing")? "InShift":attendance.getStatus())
+                                .startDate(attendance.getStartDate() != null ? attendance.getStartDate().format(formatter) : null)
+                                .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null)
+                                .date(attendance.getDate() != null ? attendance.getDate() : null)
+                                .build())
+                        .toList();
+                return Map.of(EfuelConstants.MESSAGE, "Attendance details", "attendance_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Attendance details not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting attendance details: {}", e.getMessage());
             throw e;
         }
     }

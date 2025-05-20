@@ -15,7 +15,7 @@ public interface UserService {
 
     User createUser(AddUserInput request);
 
-    Map<String, Object> getAllEmployee(Integer petrolPumpId);
+    Map<String, Object> getAllEmployee(Integer petrolPumpId, String todayDate) throws Exception;
 
     Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception;
 
@@ -47,4 +47,13 @@ public interface UserService {
 
     Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception;
 
+    Map<String, Object> addEmployee(String employeeData);
+
+    Map<String, Object> removeEmployee(Integer employeeId);
+
+    Map<String, Object> editEmployee(String employeeData);
+
+    Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception;
+
+    Map<String, Object> getAttendanceDetails(Integer userId);
 }

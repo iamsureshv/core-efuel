@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.AttendanceDetails;
 import com.efuel.model.User;
+import com.efuel.response.AttendanceDetailsResponse;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -35,4 +36,7 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
     void deleteByLeaveId(Integer leaveId);
 
     Optional<Object> findByLeaveId(Integer leaveId);
+
+//    @Query("Select new com.efuel.response.AttendanceDetailsResponse(a.id, )")
+//    List<AttendanceDetailsResponse> findByEmployeeId(Integer userId);
 }
