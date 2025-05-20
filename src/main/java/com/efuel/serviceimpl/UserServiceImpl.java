@@ -15,12 +15,20 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -807,6 +815,113 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public byte[] getAttendanceExcel(Integer userId, String fromDate, String toDate) throws IOException {
+        if (userId == null || fromDate == null || toDate == null) {
+            throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
+        List<AttendanceDetailsExcelResponse> attendanceDetails = attendanceDetailsRepository
+                .findByUserIdAndStartDateAndToDate(userId, fromDate, toDate);
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Attendance Report");
+
+            // Header
+            Row header = sheet.createRow(0);
+            String[] columns = {"ID", "Status", "Start Time", "End Time", "Date", "Full Name", "Designation"};
+            for (int i = 0; i < columns.length; i++) {
+                header.createCell(i).setCellValue(columns[i]);
+            }
+
+            // Data Rows
+            int rowIdx = 1;
+            for (AttendanceDetailsExcelResponse response : attendanceDetails) {
+                Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(response.getId());
+                row.createCell(1).setCellValue(response.getStatus());
+                row.createCell(2).setCellValue(response.getStartDate() != null ? response.getStartDate().format(formatter) : "00:00 am");
+                row.createCell(3).setCellValue(response.getEndDate() != null ? response.getEndDate().format(formatter) : "00:00 pm");
+                row.createCell(4).setCellValue(response.getDate());
+                row.createCell(5).setCellValue(response.getFullName());
+                row.createCell(6).setCellValue(response.getDesignation());
+            }
+
+            // Autosize columns
+            for (int i = 0; i < columns.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            log.error("Error generating attendance Excel report: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) {
+        try {
+            if (petrolPumpId == null || fromDate == null || toDate == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<AttendanceDetailsExcelResponse> responses =
+                    attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(petrolPumpId, fromDate, toDate);
+
+            Map<String, List<AttendanceDetailsExcelResponse>> groupedByDate =
+                    responses.stream().collect(Collectors.groupingBy(AttendanceDetailsExcelResponse::getDate));
+
+            try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                Sheet sheet = workbook.createSheet("Employee Attendance");
+
+                // Create header row
+                Row headerRow = sheet.createRow(0);
+                String[] headers = {"Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"};
+                for (int i = 0; i < headers.length; i++) {
+                    Cell cell = headerRow.createCell(i);
+                    cell.setCellValue(headers[i]);
+                }
+
+                int rowNum = 1;
+
+                for (Map.Entry<String, List<AttendanceDetailsExcelResponse>> entry : groupedByDate.entrySet()) {
+                    String date = entry.getKey();
+                    List<AttendanceDetailsExcelResponse> list = entry.getValue();
+
+                    for (AttendanceDetailsExcelResponse item : list) {
+                        Row row = sheet.createRow(rowNum++);
+                        row.createCell(0).setCellValue(date);
+                        row.createCell(1).setCellValue(item.getStatus());
+                        row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
+                        row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
+                        row.createCell(4).setCellValue(item.getFullName());
+                        row.createCell(5).setCellValue(item.getDesignation());
+                    }
+                }
+
+                // Autosize columns
+                for (int i = 0; i < headers.length; i++) {
+                    sheet.autoSizeColumn(i);
+                }
+
+                workbook.write(out);
+                return out.toByteArray();
+
+            } catch (IOException e) {
+                log.error("Error writing Excel: {}", e.getMessage());
+                throw new RuntimeException("Error generating Excel file", e);
+            }
+
+        } catch (Exception e) {
+            log.error("Error on generating employee excel report: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

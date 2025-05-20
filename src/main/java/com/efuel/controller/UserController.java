@@ -7,8 +7,8 @@ import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -98,6 +98,63 @@ public class UserController {
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
+        }
+    }
+
+
+    /*
+    This API works in the case of getting all the attendance details of an employee in excel format
+    */
+    @GetMapping("/getallemployeeexcel")
+    public ResponseEntity<ByteArrayResource> getAllEmployeeDetailsExcel(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String fromDate,
+            @RequestParam String toDate) throws Exception {
+        try {
+            byte[] excelBytes = userService.getEmployeeExcel(petrolPumpId, fromDate, toDate);
+            ByteArrayResource resource = new ByteArrayResource(excelBytes);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDisposition(ContentDisposition.builder("attachment")
+                    .filename("Employee_Report.xlsx")
+                    .build());
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(resource.contentLength())
+                    .body(resource);
+
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /*
+    This API works in the case of getting all the attendance details of an employee in excel format
+    */
+    @GetMapping("/getemployeeattendanceexcel")
+    public ResponseEntity<ByteArrayResource> getEmployeeAttendanceDetailsExcel(
+            @RequestParam Integer userId,
+            @RequestParam String fromDate,
+            @RequestParam String toDate) throws Exception {
+        try {
+            byte[] excelBytes = userService.getAttendanceExcel(userId, fromDate, toDate);
+            ByteArrayResource resource = new ByteArrayResource(excelBytes);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDisposition(ContentDisposition.builder("attachment")
+                    .filename("Attendance_Report.xlsx")
+                    .build());
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(resource.contentLength())
+                    .body(resource);
+
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
         }
     }
 
