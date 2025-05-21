@@ -1,5 +1,6 @@
 package com.efuel.repository;
 
+import com.amazonaws.services.ec2.model.Purchase;
 import com.efuel.model.PurchaseDetails;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,4 +32,11 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> findByIdAndPurchaseRequestTypeWithDetails(
             @Param("purchaseId") Integer purchaseId,
             @Param("purchaseReqType") String purchaseReqType);
+
+    @Query(value = "SELECT SUM(invoice_amount) FROM purchase_details " +
+            "WHERE petrol_pump_id = :petrolPumpId " +
+            "AND EXTRACT(MONTH FROM created_time) = :month", nativeQuery = true)
+    Double getTotalPurchase(@Param("petrolPumpId") Integer petrolPumpId,
+                            @Param("month") Integer month);
+
 }

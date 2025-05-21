@@ -21,9 +21,9 @@ public class NozzleReading extends BaseModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-
     @Column(name = "nozzle_id")
     private Integer nozzleId;
+
     @Column(name = "opening_reading")
     private Double openingReading;
     @Column(name = "closing_reading")

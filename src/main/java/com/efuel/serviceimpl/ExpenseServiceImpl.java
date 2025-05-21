@@ -69,7 +69,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
             expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-
+           expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 
             if (receiptImage != null && !receiptImage.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));

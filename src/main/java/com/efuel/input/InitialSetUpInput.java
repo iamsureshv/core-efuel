@@ -18,12 +18,9 @@ public class InitialSetUpInput {
     private PetrolPumpRequest request;
     private String fuelTypes;
     private String nonFuelProducts;
-
     private List<FuelStockInput> fuelStorage;
     private List<NonFuelStockInput> nonFuelStock;
-
     private List<OperationHourInput> operationHours;
-
     private List<FuelPriceInput> fuelPrice;
     private List<DealerMarginInput> dealerMargin;
 

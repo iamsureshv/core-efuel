@@ -251,8 +251,4 @@ public class SalesCalculationController {
 		return ResponseEntity.ok("Sales calculation deleted successfully.");
 	}
 
-
-
-
-
 }

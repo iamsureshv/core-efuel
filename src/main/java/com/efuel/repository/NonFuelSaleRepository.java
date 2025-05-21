@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -38,5 +39,14 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 
     @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :petrolPumpId AND n.soldDate = :soldDate")
     List<NonFuelSale> findByPetrolPumpIdAndSoldDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("soldDate") String soldDate);
+
+    @Query(value = "SELECT SUM(uom_qty) FROM non_fuel_sales " +
+            "WHERE petrol_pump_id = :petrolPumpId " +
+            "AND TO_DATE(sold_date, 'DD-MM-YYYY') >= TO_DATE(:startDate, 'DD-MM-YYYY')",
+            nativeQuery = true)
+    Double getNonFuelQty(@Param("petrolPumpId") Integer petrolPumpId,
+                         @Param("startDate") String startDate);
+
+
 
 }

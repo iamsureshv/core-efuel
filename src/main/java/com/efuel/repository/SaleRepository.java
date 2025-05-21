@@ -59,5 +59,6 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     List<Sale> findBySaleDate(String date);
 
 
-//    List<PurchaseDetails> getRecordsByCreatedDate(LocalDateTime startDateTime, LocalDateTime endDateTime);
+
+
 }
