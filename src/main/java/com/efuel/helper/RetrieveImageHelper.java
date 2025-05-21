@@ -87,8 +87,13 @@ public class RetrieveImageHelper {
 
 
     public String getDecryptedImageAsBase64(String fileName) throws Exception {
-        byte[] imageData = loadAndDecryptImage(fileName);
-        return Base64.getEncoder().encodeToString(imageData);
+        try {
+            byte[] imageData = loadAndDecryptImage(fileName);
+            return Base64.getEncoder().encodeToString(imageData);
+        } catch (Exception e) {
+            log.warn("Decryption failed for file: {}. Falling back to base64 read. Error: {}", fileName, e.getMessage());
+            return encodeFileToBase64(uploadPath + fileName);
+        }
     }
 
 

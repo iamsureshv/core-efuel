@@ -68,7 +68,6 @@ public class PurchaseDetails {
     @Column(name = "round_off")
     private Double roundOff;
 
-
     @Column(name = "invoice_amount")
     private Double invoiceAmount;
 

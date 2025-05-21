@@ -22,8 +22,13 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> getRecordsByCreatedDate(@Param("startDateTime") LocalDateTime startDateTime,
                                                   @Param("endDateTime") LocalDateTime endDateTime);
 
-    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :pumpId AND p.invoiceDate BETWEEN :start AND :end")
-    List<PurchaseDetails> findByPumpAndDateRange(@Param("pumpId") Integer pumpId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+    @Query("SELECT p FROM PurchaseDetails p JOIN FETCH p.petrolPump pp WHERE pp.id = :pumpId AND p.invoiceDate BETWEEN :start AND :end")
+    List<PurchaseDetails> findByPumpAndDateRange(
+            @Param("pumpId") Integer pumpId,
+            @Param("start") String start,
+            @Param("end") String end
+    );
+
 
     @Query("SELECT p FROM PurchaseDetails p "
             + "LEFT JOIN FETCH p.fuelDetails "
@@ -38,5 +43,25 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
             "AND EXTRACT(MONTH FROM created_time) = :month", nativeQuery = true)
     Double getTotalPurchase(@Param("petrolPumpId") Integer petrolPumpId,
                             @Param("month") Integer month);
+
+
+    @Query("SELECT pd FROM PurchaseDetails pd " +
+            "LEFT JOIN FETCH pd.fuelDetails fd " +
+            "WHERE pd.petrolPump.id = :pumpId " +
+            "AND pd.createdTime BETWEEN :startDate AND :endDate")
+    List<PurchaseDetails> findAllByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
+                                                      @Param("startDate") LocalDateTime startDate,
+                                                      @Param("endDate") LocalDateTime endDate);
+
+
+
+    @Query("SELECT pd FROM PurchaseDetails pd " +
+            "LEFT JOIN FETCH pd.productDetails pp " +
+            "WHERE pd.petrolPump.id = :pumpId " +
+            "AND pd.createdTime BETWEEN :startDate AND :endDate")
+    List<PurchaseDetails> findAllLubPurchaseByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
+                                                      @Param("startDate") LocalDateTime startDate,
+                                                      @Param("endDate") LocalDateTime endDate);
+
 
 }

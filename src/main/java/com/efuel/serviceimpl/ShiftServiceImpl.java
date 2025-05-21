@@ -8,6 +8,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ShiftService;
+import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -122,6 +123,8 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         shift.setStatus("Ongoing");
+        shift.setPetrolPumpId(shiftRequest.getPetrolPumpId());
+        shift.setShiftDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
         Shift savedShift = shiftRepository.save(shift);
         ShiftResponse response = createShiftResponse(savedShift, true, false);
         log.info("ShiftResponse for startShift: " + response);
@@ -129,6 +132,7 @@ public class ShiftServiceImpl implements ShiftService {
         AttendanceDetails attendance = new AttendanceDetails();
         attendance.setStatus("Ongoing");
         attendance.setStartDate(shift.getShiftStartTime());
+        attendance.setDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
         attendance.setEndDate(null);
         attendance.setUser(user);
         attendanceDetailsRepository.save(attendance);

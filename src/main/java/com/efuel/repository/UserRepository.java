@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.User;
+import com.efuel.response.EmployeeResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -33,4 +34,40 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<String> findExistingEmails(@Param("emails") List<String> emails);
 
 	Optional<User> findByEmailIdOrMobile(String emailId, String mobile);
+
+//	@Query("Select new com.efuel.response.EmployeeResponse(u.id, u.fullName, u.profilePicture, u.designation, s.status) " +
+//			"FROM User u " +
+//			"Left join PetrolPumpEmployee pe on pe.employeeId = u.id " +
+//			"Left join Shift s on s.user.id = u.id " +
+//			"WHERE pe.petrolPumpId = :petrolPumpId AND s.shiftDate = :todayDate")
+//	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
+
+	@Query("""
+    SELECT new com.efuel.response.EmployeeResponse(
+        u.id,
+        u.fullName,
+        u.profilePicture,
+        u.designation,
+        u.mobile,
+        u.secondaryContact,
+        u.bloodGroup,
+        u.dateOfJoining,
+        null,
+        CASE 
+            WHEN s.status = 'Ongoing' THEN 'InShift'
+            WHEN s.id IS NOT NULL THEN 'OffShift'
+            ELSE 'OffShift'
+        END,
+        null,
+        null,
+        null,
+        null
+    )
+    FROM User u
+    JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id
+    LEFT JOIN Shift s ON s.user.id = u.id AND s.shiftDate = :todayDate AND s.petrolPumpId = :petrolPumpId
+    WHERE pe.petrolPumpId = :petrolPumpId
+""")
+	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
+
 }

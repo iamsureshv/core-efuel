@@ -1,0 +1,77 @@
+package com.efuel.helper;
+
+import com.efuel.constants.EfuelConstants;
+import com.efuel.model.User;
+import com.efuel.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+@RequiredArgsConstructor
+public class MailHelper {
+
+
+    private final JavaMailSender mailSender;
+
+    private final UserRepository userRepository;
+
+    @Value("${spring.mail.username}")
+    private String fromEmail;
+    private static final String EMAIL_REGEX = "^[a-zA-Z0-9_+&-]+(?:\\.[a-zA-Z0-9_+&-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$";
+    private static final Pattern pattern = Pattern.compile(EMAIL_REGEX);
+
+    public static boolean isValidEmail(String email) {
+        if (email == null) {
+            return false;
+        }
+        Matcher matcher = pattern.matcher(email);
+        return matcher.matches();
+    }
+
+    public static Integer getSixDigitRandomNumber() {
+        Random random = new Random();
+        Integer randomNumber = 1000 + random.nextInt(9000); // Generates a random 4-digit number
+        return randomNumber;
+    }
+
+    public Boolean sendEmailForNewPassword(String toEmail, String subject, String body) {
+        if (isValidEmail(toEmail)) {
+            try {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom(fromEmail);
+                message.setTo(toEmail);
+                message.setText(body);
+                message.setSubject(subject);
+                mailSender.send(message);
+                System.err.println("mail send");
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    @Async
+    public void sendEmailForPass(String to, String body, String subject) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(fromEmail);
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(body);
+
+        // Send the email asynchronously
+        mailSender.send(message);
+    }
+}

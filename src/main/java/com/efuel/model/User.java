@@ -42,6 +42,9 @@ public class User {
 	@Column(name = "mobile", unique = true)
 	private String mobile;
 
+	@Column(name = "secondary_contact")
+	private String secondaryContact;
+
 	@Column(name = "company_name")
 	private String companyName;
 
@@ -62,6 +65,33 @@ public class User {
 
 	@Column(name = "is_subscribed")
 	private Boolean isSubscribed;
+
+	@Column(name = "designation")
+	private String designation;
+
+	@Column(name = "blood_group")
+	private String bloodGroup;
+
+	@Column(name = "date_of_joining")
+	private String dateOfJoining;
+
+	@Column(name = "pan_card_no")
+	private String panCardNo;
+
+	@Column(name = "pan_card_doc")
+	private String panCardDoc;
+
+	@Column(name = "aadhar_card_no")
+	private String aadharCardNo;
+
+	@Column(name = "aadhar_card_doc")
+	private String aadharCardDoc;
+
+	@Column(name = "bank_passbook")
+	private String bankPassbook;
+
+	@Column(name = "police_verification_doc")
+	private String policeVerificationDoc;
 
 	@ManyToOne
 	@JoinColumn(name = "role_id")

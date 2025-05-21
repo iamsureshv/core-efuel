@@ -22,4 +22,7 @@ public class ShiftRequestInput {
     private String action;
     private String month;
     private LocationInput location;
+
+    private Integer petrolPumpId;
+
 }

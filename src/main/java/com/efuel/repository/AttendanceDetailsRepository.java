@@ -2,6 +2,8 @@ package com.efuel.repository;
 
 import com.efuel.model.AttendanceDetails;
 import com.efuel.model.User;
+import com.efuel.response.AttendanceDetailsExcelResponse;
+import com.efuel.response.AttendanceDetailsResponse;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -35,4 +37,47 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
     void deleteByLeaveId(Integer leaveId);
 
     Optional<Object> findByLeaveId(Integer leaveId);
+
+
+    @Query("SELECT new com.efuel.response.AttendanceDetailsExcelResponse(" +
+            "a.id, " +
+            "a.status, " +
+            "a.startDate, " +
+            "a.endDate, " +
+            "a.date, " +
+            "a.user.fullName, " +
+            "a.user.designation) " +
+            "FROM AttendanceDetails a " +
+            "WHERE a.user.id = :userId " +
+            "AND a.date BETWEEN :fromDate AND :toDate")
+    List<AttendanceDetailsExcelResponse> findByUserIdAndStartDateAndToDate(
+            @Param("userId") Integer userId,
+            @Param("fromDate") String fromDate,
+            @Param("toDate") String toDate);
+
+
+
+    @Query("""
+        SELECT new com.efuel.response.AttendanceDetailsExcelResponse(
+            a.id,
+            CASE
+                WHEN a.status = 'Ongoing' THEN 'InShift'
+                WHEN a.id IS NOT NULL THEN 'OffShift'
+                ELSE 'OffShift'
+            END,
+            a.startDate,
+            a.endDate,
+            COALESCE(a.date, :fromDate),
+            u.fullName,
+            u.designation
+        )
+        FROM PetrolPumpEmployee pe
+        JOIN User u ON u.id = pe.employeeId
+        LEFT JOIN AttendanceDetails a ON a.user.id = u.id AND a.date BETWEEN :fromDate AND :toDate
+        WHERE pe.petrolPumpId = :petrolPumpId
+       """)
+    List<AttendanceDetailsExcelResponse> findByPetrolPumpIdAndStartDateAndToDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                                                                 @Param("fromDate") String fromDate,
+                                                                                 @Param("toDate") String toDate);
+
 }

@@ -31,6 +31,9 @@ public class AttendanceDetails {
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private LocalDateTime endDate;
 
+	@Column(name = "attendance_date")
+	private String date;
+
 	@ManyToOne
 	@JoinColumn(name = "user_id", nullable = false)
 	@JsonBackReference

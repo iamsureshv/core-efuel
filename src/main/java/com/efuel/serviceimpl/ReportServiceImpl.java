@@ -246,15 +246,16 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public void generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-        LocalDate start = LocalDate.parse(startDate, formatter);
-        LocalDate end = LocalDate.parse(endDate, formatter);
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+////        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+//
+//        LocalDate start = LocalDate.parse(startDate, formatter);
+//        LocalDate end = LocalDate.parse(endDate, formatter);
+//        System.err.println(start + " "+ end);
 
         Workbook workbook = new XSSFWorkbook();
 
-        addPurchaseSheet(workbook, petrolPumpId, start, end);
+        addPurchaseSheet(workbook, petrolPumpId, startDate, endDate);
         addDGExpenseSheet(workbook, petrolPumpId, startDate, endDate);
         addFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
         addNonFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
@@ -265,30 +266,65 @@ public class ReportServiceImpl implements ReportService {
         workbook.close();
     }
 
-    private void addPurchaseSheet(Workbook workbook, Integer pumpId, LocalDate start, LocalDate end) {
-        List<PurchaseDetails> data = purchaseRepository.findByPumpAndDateRange(pumpId, start, end);
-        System.out.println("Purchase: "+data.size());
-        Sheet sheet = workbook.createSheet("Purchase");
+    private void addPurchaseSheet(Workbook workbook, Integer pumpId, String start, String end) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate startDate = LocalDate.parse(start, formatter);
+        LocalDate endDate = LocalDate.parse(end, formatter).plusDays(1); // inclusive
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atStartOfDay();
 
-        Row header = sheet.createRow(0);
-        header.createCell(0).setCellValue("Invoice No");
-        header.createCell(1).setCellValue("Vendor");
-        header.createCell(2).setCellValue("Invoice Date");
-        header.createCell(3).setCellValue("Gross");
-        header.createCell(4).setCellValue("CGST");
-        header.createCell(5).setCellValue("SGST");
-        header.createCell(6).setCellValue("Total");
+        List<PurchaseDetails> purchases = purchaseRepository.findAllByPumpIdAndDateRange(pumpId, startDateTime, endDateTime);
 
-        int i = 1;
-        for (PurchaseDetails p : data) {
-            Row row = sheet.createRow(i++);
-            row.createCell(0).setCellValue(safeString(p.getInvoiceNo()));
-            row.createCell(1).setCellValue(safeString(p.getVendorName()));
-            row.createCell(2).setCellValue(p.getInvoiceDate() != null ? p.getInvoiceDate().toString() : "");
-            row.createCell(3).setCellValue(safeDouble(p.getGrossAmount()));
-            row.createCell(4).setCellValue(safeDouble(p.getCgst()));
-            row.createCell(5).setCellValue(safeDouble(p.getSgst()));
-            row.createCell(6).setCellValue(safeDouble(p.getInvoiceAmount()));
+        // MS HSD Purchase Sheet
+        Sheet fuelSheet = workbook.createSheet("MS HSD Purchase");
+        Row fuelHeader = fuelSheet.createRow(0);
+        String[] fuelCols = {"Invoice No", "Invoice Date", "Vendor", "Fuel Type", "Litres", "Base Value", "VAT", "TCS", "Amount"};
+        for (int i = 0; i < fuelCols.length; i++) {
+            fuelHeader.createCell(i).setCellValue(fuelCols[i]);
+        }
+
+        int fuelRowNum = 1;
+        for (PurchaseDetails pd : purchases) {
+            if (pd.getFuelDetails() != null) {
+                for (PurchaseFuelType fuel : pd.getFuelDetails()) {
+                    Row row = fuelSheet.createRow(fuelRowNum++);
+                    row.createCell(0).setCellValue(safeString(pd.getInvoiceNo()));
+                    row.createCell(1).setCellValue(safeString(pd.getInvoiceDate()));
+                    row.createCell(2).setCellValue(safeString(pd.getVendorName()));
+                    row.createCell(3).setCellValue(safeString(fuel.getFuelType()));
+                    row.createCell(4).setCellValue(safeDouble(fuel.getLitres()));
+                    row.createCell(5).setCellValue(safeDouble(fuel.getBaseValue()));
+                    row.createCell(6).setCellValue(safeDouble(fuel.getVat()));
+                    row.createCell(7).setCellValue(safeDouble(fuel.getTcs()));
+                    row.createCell(8).setCellValue(safeDouble(fuel.getAmount()));
+                }
+            }
+        }
+
+        // Lubricant Purchase Sheet
+        Sheet lubeSheet = workbook.createSheet("Lubricant Purchase");
+        Row lubeHeader = lubeSheet.createRow(0);
+        String[] lubeCols = {"Date","Invoice No", "Gross Amount", "Schema Discount", "Taxable Amount", "Cgst", "Sgst", "Net Total", "Round Off", "Invoice Amount"};
+        for (int i = 0; i < lubeCols.length; i++) {
+            lubeHeader.createCell(i).setCellValue(lubeCols[i]);
+        }
+
+        List<PurchaseDetails> LubPurchases = purchaseRepository.findAllLubPurchaseByPumpIdAndDateRange(pumpId, startDateTime, endDateTime);
+        int lubeRowNum = 1;
+        for (PurchaseDetails pd : LubPurchases) {
+            if (pd.getProductDetails() != null) {
+                        Row row = lubeSheet.createRow(lubeRowNum++);
+                        row.createCell(0).setCellValue(safeString(pd.getInvoiceDate()));
+                        row.createCell(1).setCellValue(safeString(pd.getInvoiceNo()));
+                        row.createCell(2).setCellValue(safeDouble(pd.getGrossAmount()));
+                        row.createCell(3).setCellValue(safeDouble(pd.getSchemaDiscount()));
+                        row.createCell(4).setCellValue(safeDouble(pd.getTaxableAmount()));
+                        row.createCell(5).setCellValue(safeDouble(pd.getCgst()));
+                        row.createCell(6).setCellValue(safeDouble(pd.getSgst()));
+                        row.createCell(7).setCellValue(safeDouble(pd.getNetTotal()));
+                        row.createCell(8).setCellValue(safeDouble(pd.getRoundOff()));
+                        row.createCell(9).setCellValue(safeDouble(pd.getInvoiceAmount()));
+            }
         }
     }
 
@@ -300,44 +336,57 @@ public class ReportServiceImpl implements ReportService {
         Row header = sheet.createRow(0);
         header.createCell(0).setCellValue("Date");
         header.createCell(1).setCellValue("Volume");
-        header.createCell(2).setCellValue("Amount");
-        header.createCell(3).setCellValue("Title");
+        header.createCell(2).setCellValue("Unit price");
+        header.createCell(3).setCellValue("Amount");
+
 
         int i = 1;
         for (ExpenseDetails d : data) {
             Row row = sheet.createRow(i++);
             row.createCell(0).setCellValue(d.getExpenseDate() != null ? d.getExpenseDate() : "");
             row.createCell(1).setCellValue(safeDouble(d.getVolume()));
-            row.createCell(2).setCellValue(safeDouble(d.getTotalAmount()));
-            row.createCell(3).setCellValue(safeString(d.getTitle()));
+            row.createCell(2).setCellValue(safeDouble(d.getTotalAmount()/d.getVolume()));
+            row.createCell(3).setCellValue(safeDouble(d.getTotalAmount()));
         }
     }
 
     private void addFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
-        List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
-        System.out.println("Fuel sale: "+fuelSales.size());
-        Sheet sheet = workbook.createSheet("Fuel Sale & Nozzle");
-        Row header = sheet.createRow(0);
-        header.createCell(0).setCellValue("Date");
-        header.createCell(1).setCellValue("Dispensing Unit");
-        header.createCell(2).setCellValue("Opening Reading");
-        header.createCell(3).setCellValue("Closing Reading");
-        header.createCell(4).setCellValue("Volume");
-        header.createCell(5).setCellValue("Amount");
 
-        int rowIndex = 1;
-        for (FuelSale f : fuelSales) {
-            List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(f.getId());
-            for (NozzleReading r : readings) {
-                Row row = sheet.createRow(rowIndex++);
-                row.createCell(0).setCellValue(safeString(f.getDate()));
-                row.createCell(1).setCellValue(safeString(f.getDispensingUnit()));
-                row.createCell(2).setCellValue(safeDouble(r.getOpeningReading()));
-                row.createCell(3).setCellValue(safeDouble(r.getClosingReading()));
-                row.createCell(4).setCellValue(safeDouble(r.getSaleVolume()));
-                row.createCell(5).setCellValue(safeDouble(r.getSaleAmount()));
+        String [] fuelType = {"MS", "HSD", "XP95", "XD"};
+        String [] data = {"Date", "Rate", "Nozzle Sales", "Amount", "Cumulative Amount"};
+        Sheet fuelSheet = workbook.createSheet("Fuel Sales");
+        Row fuelHeader = fuelSheet.createRow(0);
+        Row sabHeader = fuelSheet.createRow(1);
+        for (int i = 0; i < fuelType.length; i ++){
+            fuelHeader.createCell(i).setCellValue(fuelType[i]);
+            for (int j = 0; j < data.length; j++) {
+                sabHeader.createCell(j).setCellValue(data[j]);
             }
         }
+//        List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
+//        System.out.println("Fuel sale: "+fuelSales.size());
+//        Sheet sheet = workbook.createSheet("Fuel Sale & Nozzle");
+//        Row header = sheet.createRow(0);
+//        header.createCell(0).setCellValue("Date");
+//        header.createCell(1).setCellValue("Dispensing Unit");
+//        header.createCell(2).setCellValue("Opening Reading");
+//        header.createCell(3).setCellValue("Closing Reading");
+//        header.createCell(4).setCellValue("Volume");
+//        header.createCell(5).setCellValue("Amount");
+//
+//        int rowIndex = 1;
+//        for (FuelSale f : fuelSales) {
+//            List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(f.getId());
+//            for (NozzleReading r : readings) {
+//                Row row = sheet.createRow(rowIndex++);
+//                row.createCell(0).setCellValue(safeString(f.getDate()));
+//                row.createCell(1).setCellValue(safeString(f.getDispensingUnit()));
+//                row.createCell(2).setCellValue(safeDouble(r.getOpeningReading()));
+//                row.createCell(3).setCellValue(safeDouble(r.getClosingReading()));
+//                row.createCell(4).setCellValue(safeDouble(r.getSaleVolume()));
+//                row.createCell(5).setCellValue(safeDouble(r.getSaleAmount()));
+//            }
+//        }
     }
 
     private void addNonFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {

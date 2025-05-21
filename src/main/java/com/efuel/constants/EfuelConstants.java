@@ -206,4 +206,6 @@ public class EfuelConstants {
 	public static String S3_BUCKET_PROFILE_UPLOAD_PATH = "/efuel/profile/";
 	public static String S3_BUCKET_EFUEL_UPLOAD_PATH = "/efuel/petrolbunk/";
 	public static final String CERTIFICATE_NOT_FOUNND = "Certificate not found";
+    public static final String Manager = "Manager";
+	public static final String Customer_Attendant = "Customer Attendant";
 }
