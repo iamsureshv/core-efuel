@@ -42,4 +42,6 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
             @Param("fuelType") String fuelType,
             @Param("yesterdayDate") String yesterdayDate
     );
-}
+
+    @Query("SELECT f.tankNumber FROM FuelStock f WHERE f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
+    Integer findTankNumberByFuelType(@Param("fuelType") String fuelType, @Param("petrolPumpId") Integer petrolPumpId);}

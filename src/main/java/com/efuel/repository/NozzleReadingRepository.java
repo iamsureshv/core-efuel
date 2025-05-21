@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
@@ -55,11 +56,12 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("date") String date
 	);
 
-	@Query("SELECT nr FROM NozzleReading nr " +
+	@Query("SELECT nr.saleAmount, nr.nozzleId FROM NozzleReading nr " +
 			"JOIN nr.nozzle n " +
 			"JOIN n.dispensingUnit du " +
-			"WHERE du.petrolPumpId = :petrolPumpId AND nr.date = :date")
-	List<NozzleReading> findByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+			"WHERE du.petrolPumpId = :petrolPumpId " +
+			"AND TO_DATE(nr.date, 'DD-MM-YYYY') = TO_DATE(:date, 'DD-MM-YYYY')")
+	List<Object[]> findByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 
 	@Query(value = """
     SELECT DISTINCT nr.date
@@ -77,4 +79,5 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("startDate") String startDate,
 			@Param("endDate") String endDate);
 
+	Optional<NozzleReading> findBySalesCalculationIdAndNozzleId(Integer salesCalculationId, Integer nozzleId);
 }

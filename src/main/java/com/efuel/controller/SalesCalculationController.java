@@ -2,6 +2,7 @@ package com.efuel.controller;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 import com.efuel.input.ClosingVolumeInput;
@@ -128,27 +129,130 @@ public class SalesCalculationController {
 	}
 
 	@GetMapping("/fuelsale")
-	public ResponseEntity<SalesDispensingUnitResponse> getDispensingUnitDetails(@RequestParam Integer petrolPumpId,
-																				@RequestParam(required = false) String dispensingUnit,
-																				@RequestParam(required = false) String filter,
-																				@RequestParam String date) {
-		SalesDispensingUnitResponse response = salesCalculationService.getFuelSaleDetails(petrolPumpId, dispensingUnit,filter, date);
-		return new ResponseEntity<>(response, HttpStatus.OK);
+	public ResponseEntity<?> getDispensingUnitDetails(@RequestParam Integer petrolPumpId,
+													  @RequestParam(required = false) String dispensingUnit,
+													  @RequestParam(required = false) String filter,
+													  @RequestParam String date) {
+		try {
+			SalesDispensingUnitResponse response = salesCalculationService.getFuelSaleDetails(petrolPumpId, dispensingUnit, filter, date);
+
+			if (response != null) {
+				Map<String, Object> successResponse = new HashMap<>();
+				successResponse.put("status", "success");
+				successResponse.put("data", response);
+				return ResponseEntity.ok(successResponse);
+			}
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(Collections.singletonMap("error", "Fuel sale details not found for the given criteria."));
+
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap("error", "Failed to fetch fuel sale details: " + e.getMessage()));
+		}
 	}
+
+
+
+
 
 	@GetMapping("/payment")
-	public  ResponseEntity<List<SalesPaymentResponse>> getPaymentDetails(@RequestParam Integer petrolPumpId,
-																   @RequestParam String date){
-		List<SalesPaymentResponse> response =salesCalculationService.getPaymentDetails(petrolPumpId,date);
-		return new ResponseEntity<>(response,HttpStatus.OK);
+	public ResponseEntity<?> getPaymentDetails(@RequestParam Integer petrolPumpId,
+											   @RequestParam String date) {
+		try {
+			List<SalesPaymentResponse> response = salesCalculationService.getPaymentDetails(petrolPumpId, date);
+
+			if (response == null || response.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+						.body(Collections.singletonMap("error", "Fuel sale details not found for the given criteria."));
+			}
+
+			return ResponseEntity.ok(response);
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap("error", "Failed to fetch payment details: " + e.getMessage()));
+		}
 	}
 
+
 	@GetMapping("/reportsummary")
-	public ResponseEntity<SummaryReportResponse> getSummaryReport(@RequestParam Integer petrolPumpId,
-																  @RequestParam String date){
-		SummaryReportResponse response=salesCalculationService.getSummaryReport(petrolPumpId,date);
-        return new ResponseEntity<>(response,HttpStatus.OK);
+	public ResponseEntity<?> getSummaryReport(@RequestParam Integer petrolPumpId,
+											  @RequestParam String date) {
+		try {
+			if (petrolPumpId == null || petrolPumpId <= 0) {
+				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid Petrol Pump ID"));
+			}
+			DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			try {
+				LocalDate parsedDate = LocalDate.parse(date, inputFormatter);
+			} catch (DateTimeParseException e) {
+				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid date format. Use dd-MM-yyyy."));
+			}
+			SummaryReportResponse response = salesCalculationService.getSummaryReport(petrolPumpId, date);
+
+			if (response == null) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+						.body(Collections.singletonMap("error", "No summary report found for Petrol Pump ID: " + petrolPumpId + " on date: " + date));
+			}
+			Map<String, Object> successResponse = new HashMap<>();
+			successResponse.put("status", "success");
+			successResponse.put("data", response);
+			return ResponseEntity.ok(successResponse);
+
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap("error", "Failed to fetch summary report: " + e.getMessage()));
+		}
 	}
+
+
+	@PutMapping("/editsalescalculation")
+	public ResponseEntity<?> editSalesCalculation(
+			@RequestParam Integer petrolPumpId,
+			@RequestParam Integer salesCalculationId,
+			@RequestPart("SalesCalculationJson") String salesCalculationJson) {
+
+		try {
+			ObjectMapper objectMapper = new ObjectMapper();
+			objectMapper.findAndRegisterModules();
+			SalesCalculationInput salesCalculationInput = objectMapper.readValue(salesCalculationJson, SalesCalculationInput.class);
+
+			if (salesCalculationInput == null || salesCalculationInput.getFuelSaleRequests() == null) {
+				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
+			}
+
+			String result = salesCalculationService.editSalesCalculation(petrolPumpId, salesCalculationId, salesCalculationInput);
+
+			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
+				salesCalculationService.editStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());
+			}
+
+			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation and closing volume updated successfully"));
+
+		} catch (JsonProcessingException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Collections.singletonMap("error", "Invalid JSON format: " + e.getMessage()));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Collections.singletonMap("error", e.getMessage()));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap("error", "Failed to save sales calculation: " + e.getMessage()));
+		}
+	}
+
+	@DeleteMapping("/deleteSalesCalculation")
+	public ResponseEntity<String> deleteSalesCalculation(@RequestParam Integer petrolPumpId,
+														 @RequestParam Integer salesCalculationId,
+														 @RequestParam String date) {
+		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		String formattedDate = LocalDate.parse(date, inputFormatter).format(inputFormatter);
+
+		salesCalculationService.deleteSalesCalculation(petrolPumpId, salesCalculationId, formattedDate);
+		return ResponseEntity.ok("Sales calculation deleted successfully.");
+	}
+
+
+
 
 
 }

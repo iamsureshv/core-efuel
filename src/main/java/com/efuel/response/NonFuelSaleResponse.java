@@ -17,16 +17,10 @@ public class NonFuelSaleResponse {
 
     private String productCategory;
 
-    private String brand;
-
-    private String productType;
-
     private Double uomQty; // Unit of Measurement or Quantity
 
     private String paymentType;
 
     private Double total;
 
-    public NonFuelSaleResponse(String category, List<ProductTypeGroup> productTypeGroups) {
-    }
 }

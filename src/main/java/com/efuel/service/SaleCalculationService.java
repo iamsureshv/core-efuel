@@ -1,11 +1,10 @@
 package com.efuel.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import com.efuel.input.ClosingVolumeInput;
-import com.efuel.input.DipInput;
-import com.efuel.input.FuelStockInput;
 import com.efuel.input.SalesCalculationInput;
 import com.efuel.response.*;
 import org.springframework.stereotype.Service;
@@ -32,4 +31,10 @@ public interface SaleCalculationService {
 	List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date);
 
     SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date);
+
+	String editSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput);
+
+	String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs);
+
+	void deleteSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, String storedDate);
 }
