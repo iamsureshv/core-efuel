@@ -27,7 +27,8 @@ public class TransactionServiceImpl implements TransactionService {
             if (petrolPumpId == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            List<TransactionType> transactionTypesList = transactionTypeRepository.findByPetrolPumpId(petrolPumpId);
+            List<TransactionType> transactionTypesList = transactionTypeRepository.
+                    findByPetrolPumpId(petrolPumpId);
 
             if (CollectionUtils.isNotEmpty(transactionTypesList)){
                 return Map.of(EfuelConstants.MESSAGE, "All transaction type list", "Transaction_type_list", transactionTypesList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

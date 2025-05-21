@@ -61,4 +61,15 @@ public interface UserService {
     byte[] getAttendanceExcel(Integer userId, String fromDate, String toDate) throws IOException;
 
     byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate);
+
+    Map<String, Object> getAllAcceptedTransactionType(Integer petrolPumpId);
+
+    Map<String, Object> activeOrInactiveTransactionType(Integer id, Boolean isActive);
+
+    Map<String, Object> getDgFuelAndExpenseStatus(Integer petrolPumpId);
+
+    Map<String, Object> activeOrInactiveDgFuelAndExpenseStatus(Integer id, Boolean isActive);
+
+    Map<String, Object> notificationSettingsForDensityRegister(Integer petrolPumpId, String notificationType);
+
 }
