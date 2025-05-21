@@ -79,6 +79,17 @@ public class AuditServiceImpl implements AuditService {
                                 .build();
                         auditRepository.save(audit);
                         return Map.of(EfuelConstants.MESSAGE, "Submission successfull, The "+ input.getAuditReportType()+ " audit been uploaded", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+                    case "Other":
+                        audit = Audit.builder()
+                                .auditType(input.getAuditReportType())
+                                .auditRemark(input.getAuditRemark())
+                                .auditDocName(auditDocName)
+                                .date(input.getDate())
+                                .petrolPumpId(input.getPetrolPumpId())
+                                .build();
+                        auditRepository.save(audit);
+                        return Map.of(EfuelConstants.MESSAGE, "Submission successfull, The "+ input.getAuditReportType()+ " audit been uploaded", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
                     default:
                         throw new RuntimeException("Please provide a valid audit report type");
                 }
@@ -132,16 +143,16 @@ public class AuditServiceImpl implements AuditService {
         try {
             AuditInput input = EfuelUtil.convertToJson(auditDetails, AuditInput.class);
             if (input != null && input.getId() != null){
-                Audit oldDhurvaAudit = auditRepository.findById(input.getId()).orElseThrow(()-> new RuntimeException("No audit dhurva audit is found"));
+                Audit audit = auditRepository.findById(input.getId()).orElseThrow(()-> new RuntimeException("No audit dhurva audit is found"));
 
-                Optional.ofNullable(input.getAuditRemark()).ifPresent(oldDhurvaAudit::setAuditRemark);
-
+                Optional.ofNullable(input.getAuditRemark()).ifPresent(audit::setAuditRemark);
+                Optional.ofNullable(input.getAuditReportType()).ifPresent(audit::setAuditType);
                 if (file != null && !file.isEmpty()){
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+oldDhurvaAudit.getAuditDocName());
-                    oldDhurvaAudit.setAuditDocName(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                    EfuelUtil.deleteImageFromFileSystem(imagePath+audit.getAuditDocName());
+                    audit.setAuditDocName(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
                 }
 
-                auditRepository.save(oldDhurvaAudit);
+                auditRepository.save(audit);
 
                 return Map.of(EfuelConstants.MESSAGE, "Audit report updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }

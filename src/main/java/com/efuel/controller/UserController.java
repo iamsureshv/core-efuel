@@ -7,8 +7,8 @@ import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -52,10 +52,10 @@ public class UserController {
     /*
    This API works in the case of getting all the details of an employee
     */
-    @GetMapping("/employee")
-    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId){
+    @GetMapping("/viewallemployee")
+    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId, @RequestParam String date) throws Exception {
         try {
-            Map<String, Object> response = userService.getAllEmployee(petrolPumpId);
+            Map<String, Object> response = userService.getAllEmployee(petrolPumpId, date);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
@@ -63,6 +63,98 @@ public class UserController {
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
+        }
+    }
+
+    /*
+  This API works in the case of getting all the document details of an employee
+   */
+    @GetMapping("/employeedocument")
+    public ResponseEntity<?> getAllEmployeeDocument(@RequestParam Integer userId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllEmployeePanAddharPolicVerification(userId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This API works in the case of getting all the attendance details of an employee
+    */
+    @GetMapping("/getemployeeattendance")
+    public ResponseEntity<?> getEmployeeAttendanceDetails(@RequestParam Integer userId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAttendanceDetails(userId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+    This API works in the case of getting all the attendance details of an employee in excel format
+    */
+    @GetMapping("/getallemployeeexcel")
+    public ResponseEntity<ByteArrayResource> getAllEmployeeDetailsExcel(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String fromDate,
+            @RequestParam String toDate) throws Exception {
+        try {
+            byte[] excelBytes = userService.getEmployeeExcel(petrolPumpId, fromDate, toDate);
+            ByteArrayResource resource = new ByteArrayResource(excelBytes);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDisposition(ContentDisposition.builder("attachment")
+                    .filename("Employee_Report.xlsx")
+                    .build());
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(resource.contentLength())
+                    .body(resource);
+
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /*
+    This API works in the case of getting all the attendance details of an employee in excel format
+    */
+    @GetMapping("/getemployeeattendanceexcel")
+    public ResponseEntity<ByteArrayResource> getEmployeeAttendanceDetailsExcel(
+            @RequestParam Integer userId,
+            @RequestParam String fromDate,
+            @RequestParam String toDate) throws Exception {
+        try {
+            byte[] excelBytes = userService.getAttendanceExcel(userId, fromDate, toDate);
+            ByteArrayResource resource = new ByteArrayResource(excelBytes);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDisposition(ContentDisposition.builder("attachment")
+                    .filename("Attendance_Report.xlsx")
+                    .build());
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(resource.contentLength())
+                    .body(resource);
+
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -160,7 +252,7 @@ public class UserController {
     /*
     This api for upload certificate of petrol pump
      */
-    @PostMapping("certificateupload")
+    @PostMapping("/certificateupload")
     public ResponseEntity<?> uploadCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
         try {
             Map<String, Object> response = userService.uploadCertificate(certificateData,files);
@@ -178,7 +270,7 @@ public class UserController {
     /*
     This api for update certificate of petrol pump
      */
-    @PutMapping("updatecertificate")
+    @PutMapping("/updatecertificate")
     public ResponseEntity<?> updateCertificate(@RequestPart String certificateData, @RequestPart(required = false) List<MultipartFile> files) throws Exception {
         try {
             Map<String, Object> response = userService.updatedCertificate(certificateData,files);
@@ -201,7 +293,7 @@ public class UserController {
     /*
     This api for update certificate of petrol pump
      */
-    @DeleteMapping("deletecertificate")
+    @DeleteMapping("/deletecertificate")
     public ResponseEntity<?> deleteCertificate(@RequestParam(required = false) Integer certificateId) throws Exception {
         try {
             Map<String, Object> response = userService.deleteCertificate(certificateId);
@@ -224,7 +316,7 @@ public class UserController {
     /*
     This api for get all certificate of petrol pump
      */
-    @GetMapping("getallcertificate")
+    @GetMapping("/getallcertificate")
     public ResponseEntity<?> getAllCertificate(@RequestParam(required = false) Integer petrolPumpId) throws Exception {
         try {
             Map<String, Object> response = userService.getAllCertificate(petrolPumpId);
@@ -246,7 +338,7 @@ public class UserController {
     /*
     This api for create compliance of petrol pump
      */
-    @PostMapping("createcompliance")
+    @PostMapping("/createcompliance")
     public ResponseEntity<?> createCompliance(@RequestPart String dailyComplianceData, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
             Map<String, Object> response = userService.addDailyCompliance(dailyComplianceData, file);
@@ -266,7 +358,7 @@ public class UserController {
     /*
     This api for get all compliance dates of petrol pump
      */
-    @GetMapping("getallcompiancedate")
+    @GetMapping("/getallcompiancedate")
     public ResponseEntity<?> getAllComplianceDate(@RequestParam(required = false) Integer petrolPumpId) throws Exception {
         try {
             Map<String, Object> response = userService.getAllComplianceDats(petrolPumpId);
@@ -287,7 +379,7 @@ public class UserController {
     /*
     This api for create compliance of petrol pump
      */
-    @PutMapping("editcompliance")
+    @PutMapping("/editcompliance")
     public ResponseEntity<?> editCompliance(@RequestPart String dailyComplianceData, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
             Map<String, Object> response = userService.editDailyCompliance(dailyComplianceData, file);
@@ -307,7 +399,7 @@ public class UserController {
     /*
     This api for get all compliance  details of a petrol pump
      */
-    @GetMapping("getallcompliancedetails")
+    @GetMapping("/getallcompliancedetails")
     public ResponseEntity<?> getAllComplianceDetails(@RequestParam(required = false) String date) throws Exception {
         try {
             Map<String, Object> response = userService.getComplianceDetailsByDate(date);
@@ -326,7 +418,7 @@ public class UserController {
     /*
         This api for add announcement  details of a petrol pump
     */
-    @PostMapping("createannouncement")
+    @PostMapping("/createannouncement")
     public ResponseEntity<?> createAnnouncement(@RequestBody AnnouncementInput announcementInput){
         try {
             Map<String, Object> response = userService.createAnnouncement(announcementInput);
@@ -343,7 +435,99 @@ public class UserController {
     }
 
 
+    /*
+    This api for get admin profile details of a petrol pump
+     */
+    @GetMapping("/getadminprofiledetails")
+    public ResponseEntity<?> getAdminProfileDetails(@RequestParam(required = false) Integer userId, Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAdminProfileDetails(userId, petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
+    @PutMapping("/updateadminprofile")
+    public ResponseEntity<?>  updateAdminProfile(@RequestPart String userData, @RequestPart(required = false) MultipartFile file) throws Exception {
+        try {
+            Map<String, Object> response = userService.editAdminProfile(userData, file);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+       This api for add Employee  details of a petrol pump
+   */
+    @PostMapping("/addemployee")
+    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails){
+        try {
+            Map<String, Object> response = userService.addEmployee(employeedetails);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+       This api for remove Employee  details of a petrol pump
+   */
+    @DeleteMapping("/removeemployee")
+    public ResponseEntity<?> removeEmployee(@RequestParam Integer employeeId){
+        try {
+            Map<String, Object> response = userService.removeEmployee(employeeId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+      This api for update Employee  details of a petrol pump
+  */
+    @PutMapping("/updateemployee")
+    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails){
+        try {
+            Map<String, Object> response = userService.editEmployee(employeedetails);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
 
 }

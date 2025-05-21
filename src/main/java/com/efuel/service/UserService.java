@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.management.MemoryUsage;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,7 @@ public interface UserService {
 
     User createUser(AddUserInput request);
 
-    Map<String, Object> getAllEmployee(Integer petrolPumpId);
+    Map<String, Object> getAllEmployee(Integer petrolPumpId, String todayDate) throws Exception;
 
     Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception;
 
@@ -43,4 +44,21 @@ public interface UserService {
 
     Map<String, Object> createAnnouncement(AnnouncementInput announcementInput);
 
+    Map<String, Object> getAdminProfileDetails(Integer UserId, Integer petrolPumpId) throws Exception;
+
+    Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception;
+
+    Map<String, Object> addEmployee(String employeeData);
+
+    Map<String, Object> removeEmployee(Integer employeeId);
+
+    Map<String, Object> editEmployee(String employeeData);
+
+    Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception;
+
+    Map<String, Object> getAttendanceDetails(Integer userId);
+
+    byte[] getAttendanceExcel(Integer userId, String fromDate, String toDate) throws IOException;
+
+    byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate);
 }

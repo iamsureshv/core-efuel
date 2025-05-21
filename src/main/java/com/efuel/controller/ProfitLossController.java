@@ -2,7 +2,7 @@
 //
 //import com.efuel.constants.EfuelConstants;
 //import com.efuel.input.ProfitAndLossInput;
-//import com.efuel.service.ProfitAndLossService;
+////import com.efuel.service.ProfitAndLossService;
 //import lombok.RequiredArgsConstructor;
 //import org.springframework.core.io.ByteArrayResource;
 //import org.springframework.http.HttpHeaders;
@@ -46,52 +46,52 @@
 //            }
 //        }
 //    }
-
-
-    //TODO
 //
-//    @GetMapping("/getprofitlossdetails")
-//    public ResponseEntity<?> getProfitLossDetails(@RequestParam String monthYear) {
-//        try {
-//            Map<String, Object> response = profitAndLossService.getProfitAndLossDetails(monthYear);
-//            return ResponseEntity.ok(response);
-//        } catch (RuntimeException e) {
-//            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-//            } else {
-//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-//            }
-//        }
 //
-//    }
+//    //TODO
+////
+////    @GetMapping("/getprofitlossdetails")
+////    public ResponseEntity<?> getProfitLossDetails(@RequestParam String monthYear) {
+////        try {
+////            Map<String, Object> response = profitAndLossService.getProfitAndLossDetails(monthYear);
+////            return ResponseEntity.ok(response);
+////        } catch (RuntimeException e) {
+////            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+////                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+////            } else {
+////                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+////            }
+////        }
+////
+////    }
+////
+////    @GetMapping("/getReport")
+////    public ResponseEntity<ByteArrayResource> getReport(@RequestParam Integer petrolPumpId, @RequestParam String startDate, @RequestParam String endDate) throws IOException {
+////        try {
+////
+////            byte [] generateExcel = profitAndLossService.generateExcelForProfitAndLoss(petrolPumpId, startDate, endDate);
+////            ByteArrayResource resource = new ByteArrayResource(generateExcel);
+////
+////            HttpHeaders headers = new HttpHeaders();
+////            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=profitansloss_details.xlsx");
+////
+////            return ResponseEntity.ok()
+////                    .headers(headers)
+////                    .contentType(MediaType.MULTIPART_FORM_DATA)
+////                    .body(resource);
+////        }catch (RuntimeException e){
+////            throw new RuntimeException(e);
+////        }
+////    }
+////
+////    @PutMapping("/updatetprofitandloss")
+////    public ResponseEntity<?> updateProfitAndLoss(@RequestBody List<ProfitAndLossInput> inputs){
+////        try {
+////            Map<String, Object> response = profitAndLossService.editProfitAndLoss(inputs);
+////            return ResponseEntity.ok(response);
+////        } catch (RuntimeException e) {
+////            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+////        }
+////    }
 //
-//    @GetMapping("/getReport")
-//    public ResponseEntity<ByteArrayResource> getReport(@RequestParam Integer petrolPumpId, @RequestParam String startDate, @RequestParam String endDate) throws IOException {
-//        try {
-//
-//            byte [] generateExcel = profitAndLossService.generateExcelForProfitAndLoss(petrolPumpId, startDate, endDate);
-//            ByteArrayResource resource = new ByteArrayResource(generateExcel);
-//
-//            HttpHeaders headers = new HttpHeaders();
-//            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=profitansloss_details.xlsx");
-//
-//            return ResponseEntity.ok()
-//                    .headers(headers)
-//                    .contentType(MediaType.MULTIPART_FORM_DATA)
-//                    .body(resource);
-//        }catch (RuntimeException e){
-//            throw new RuntimeException(e);
-//        }
-//    }
-//
-//    @PutMapping("/updatetprofitandloss")
-//    public ResponseEntity<?> updateProfitAndLoss(@RequestBody List<ProfitAndLossInput> inputs){
-//        try {
-//            Map<String, Object> response = profitAndLossService.editProfitAndLoss(inputs);
-//            return ResponseEntity.ok(response);
-//        } catch (RuntimeException e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-//        }
-//    }
-
 //}

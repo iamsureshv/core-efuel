@@ -2069,13 +2069,14 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(date, petrolPumpId);
 
             DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             LocalDate d = LocalDate.parse(date, inputFormatter);
             String formattedDate = d.format(outputFormatter);
+            String dateFormat =date.replace("/","-");
 
+            List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(dateFormat, petrolPumpId);
             List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate,petrolPumpId);
             List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, formattedDate);
             for (CreditGivenResponse response : creditGivenResponses){

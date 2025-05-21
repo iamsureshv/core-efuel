@@ -1,34 +1,43 @@
 package com.efuel.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.*;
+import org.mockito.internal.matchers.NotNull;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class EmployeeResponse {
 
     private Integer id;
 
-    private String emailId;
-
     private String fullName;
-
-    private String mobile;
-
-    private String companyName;
-
-    private String address;
 
     private String profilePicture;
 
-    private String gender;
+    private String designation;
 
-    private String status;
+    private String primaryContact;
 
-    private String role;
+    private String secondaryContact;
+
+    private String bloodGroup;
+
+    private String dateOfJoining;
+
+    private String base64Image;
+
+    private String shiftStatus;
+
+    private PanResponse panResponse;
+
+    private AadharResponse aadharResponse;
+
+    private PoliceVerificationResponse policeVerificationResponse;
+
+    private BankPassbookResponse bankPassbookResponse;
 
 }
