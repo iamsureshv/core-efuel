@@ -3,6 +3,7 @@ package com.efuel.repository;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.model.Payment;
 import com.efuel.response.CreditPaymentResponse;
+import com.efuel.response.PaymentReportResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,4 +32,28 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
 
 
     Optional<Payment> findBySalesCalculationIdAndPaymentType(Integer salesCalculationId, String paymentType);
+
+    @Query("""
+    SELECT new com.efuel.response.PaymentReportResponse(
+        u.fullName,
+        p.amount,
+        p.date,
+        p.paymentType,
+        p.transactionNumber,
+        p.remark,
+        FUNCTION('TO_CHAR', FUNCTION('TO_DATE', p.date, 'DD-MM-YYYY'), 'FMMonth-YYYY')
+    )
+    FROM Payment p
+    JOIN User u ON u.id = p.userId
+    WHERE p.petrolPumpId = :petrolPumpId
+    AND p.creditCustomerId = :creditCustomerId
+    AND FUNCTION('TO_DATE', p.date, 'DD-MM-YYYY') >= FUNCTION('TO_DATE', :fromDate, 'DD-MM-YYYY')
+    ORDER BY FUNCTION('TO_DATE', p.date, 'DD-MM-YYYY') DESC
+""")
+    List<PaymentReportResponse> getLast6MonthsPaymentReport(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("creditCustomerId") Integer creditCustomerId,
+            @Param("fromDate") String fromDate
+    );
+
 }
