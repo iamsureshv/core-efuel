@@ -5,7 +5,6 @@ import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.d
 import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_complaines_model.dart';
-// import 'package:efuelsoft/model/view_daily_complaines_model.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
@@ -19,6 +18,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -136,15 +136,16 @@ class _AddComplainsBottomSheetState
                     Constant.CONTAINER_SIZE_20,
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 receiptImage != null
                     ? GestureDetector(
                         onTap: () async {
-                          if (widget.isEdit) {
-                            showImagePopup(context, receiptImage);
-                          } else {
-                            showImagePopup(context, receiptImage);
-                          }
+                          NavUtil.navigateToPushScreen(
+                            context,
+                            ImagePreviewPage(
+                              imageUrls: [receiptImage ?? ''],
+                            ),
+                          );
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -366,113 +367,113 @@ class _AddComplainsBottomSheetState
 /**
    * This method is used to show  profile image , 
    * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_10),
-                                child: _buildImageWidget(profile),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  // void showImagePopup(BuildContext context, var profile) {
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (BuildContext context) {
+  //       return Dialog(
+  //         shape:
+  //             RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+  //         child: Stack(
+  //           children: [
+  //             Container(
+  //               width: double.infinity,
+  //               height: Constant.CONATAINER_SIZE_400,
+  //               color: Constant.transparent,
+  //               child: Column(
+  //                 mainAxisSize: MainAxisSize.min,
+  //                 children: [
+  //                   Expanded(
+  //                     child: GestureDetector(
+  //                       onTap: () {},
+  //                       child: Center(
+  //                         child: Padding(
+  //                           padding: EdgeInsets.only(
+  //                               left: Constant.CONTAINER_SIZE_20,
+  //                               top: Constant.CONTAINER_SIZE_40,
+  //                               bottom: Constant.CONTAINER_SIZE_20,
+  //                               right: Constant.CONTAINER_SIZE_20),
+  //                           child: Container(
+  //                             height: double.infinity,
+  //                             width: double.infinity,
+  //                             child: ClipRRect(
+  //                               borderRadius:
+  //                                   BorderRadius.circular(Constant.SIZE_10),
+  //                               child: _buildImageWidget(profile),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //             Positioned(
+  //               top: Constant.SIZE_07,
+  //               right: Constant.SIZE_05,
+  //               child: GestureDetector(
+  //                 onTap: () {
+  //                   Navigator.pop(context);
+  //                 },
+  //                 child: const Icon(Icons.close),
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
-  Widget _buildImageWidget(dynamic profile) {
-    if (profile is File) {
-      return Image.file(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
-    } else if (profile is String && profile.contains(',')) {
-      try {
-        return Image.memory(
-          base64Decode(
-              profile.split(',').last), // support for data:image/png;base64,...
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return _buildFallbackImage();
-          },
-        );
-      } catch (_) {
-        return _buildFallbackImage();
-      }
-    } else if (profile is String) {
-      return Image.asset(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
-    } else {
-      return _buildFallbackImage();
-    }
-  }
+  // Widget _buildImageWidget(dynamic profile) {
+  //   if (profile is File) {
+  //     return Image.file(
+  //       profile,
+  //       fit: BoxFit.cover,
+  //       errorBuilder: (context, error, stackTrace) {
+  //         return _buildFallbackImage();
+  //       },
+  //     );
+  //   } else if (profile is String && profile.contains(',')) {
+  //     try {
+  //       return Image.memory(
+  //         base64Decode(
+  //             profile.split(',').last), // support for data:image/png;base64,...
+  //         fit: BoxFit.cover,
+  //         errorBuilder: (context, error, stackTrace) {
+  //           return _buildFallbackImage();
+  //         },
+  //       );
+  //     } catch (_) {
+  //       return _buildFallbackImage();
+  //     }
+  //   } else if (profile is String) {
+  //     return Image.asset(
+  //       profile,
+  //       fit: BoxFit.cover,
+  //       errorBuilder: (context, error, stackTrace) {
+  //         return _buildFallbackImage();
+  //       },
+  //     );
+  //   } else {
+  //     return _buildFallbackImage();
+  //   }
+  // }
 
-  Widget _buildFallbackImage() {
-    return Container(
-      color: Colors.grey[200],
-      child: const Center(
-        child: Icon(
-          Icons.broken_image,
-          color: Colors.grey,
-          size: 50,
-        ),
-      ),
-    );
-  }
+  // Widget _buildFallbackImage() {
+  //   return Container(
+  //     color: Colors.grey[200],
+  //     child: const Center(
+  //       child: Icon(
+  //         Icons.broken_image,
+  //         color: Colors.grey,
+  //         size: 50,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Map<String, dynamic> getUpdateComplainesJsonData() {
     Utils.printLog("Adding dispensing unit");

@@ -10,6 +10,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,7 +161,12 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
           const SizedBox(height: 12),
           GestureDetector(
             onTap: () {
-              showImagePopup(context, filePath);
+              NavUtil.navigateToPushScreen(
+                context,
+                ImagePreviewPage(
+                  imageUrls: [filePath],
+                ),
+              );
             },
             child: Container(
               padding: const EdgeInsets.all(12),
@@ -192,207 +198,3 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
     );
   }
 }
-
-/**
-   * This method is used to show  profile image , 
-   * */
-void showImagePopup(BuildContext context, var profile) {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-        child: Stack(
-          children: [
-            Container(
-              width: double.infinity,
-              height: Constant.CONATAINER_SIZE_400,
-              color: Constant.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {},
-                      child: Center(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                              left: Constant.CONTAINER_SIZE_20,
-                              top: Constant.CONTAINER_SIZE_40,
-                              bottom: Constant.CONTAINER_SIZE_20,
-                              right: Constant.CONTAINER_SIZE_20),
-                          child: Container(
-                            height: double.infinity,
-                            width: double.infinity,
-                            child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_10),
-                                child: (profile != null && profile.isNotEmpty)
-                                    ? Image.memory(
-                                        base64Decode(profile),
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) {
-                                          return Container(
-                                            color: Colors.grey[200],
-                                            child: const Center(
-                                              child: Icon(
-                                                Icons.broken_image,
-                                                color: Colors.grey,
-                                                size: 50,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      )
-                                    : Image.asset(
-                                        ImageAndSvgUtils.NO_IMAGE_JPG,
-                                        fit: BoxFit.cover,
-                                      )),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: Constant.SIZE_07,
-              right: Constant.SIZE_05,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: const Icon(Icons.close),
-              ),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
-//   Widget build(BuildContext context) {
-//     var params = jsonEncode(
-//         {'date': widget.date, 'partUrl': NetworkUrl.viewComplainesUrl});
-//     Utils.printLog("Params : $params");
-//     final complainesData = ref.watch(viewComplainesProvider(params));
-
-//     return Scaffold(
-//       backgroundColor: const Color(0xFFF5F5F5),
-//       appBar: AppBar(
-//         backgroundColor: Colors.transparent,
-//         elevation: 0,
-//         leading: const Icon(Icons.arrow_back, color: Colors.black),
-//         title: const Text(
-//           'Compliance Photos',
-//           style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-//         ),
-//         actions: [
-//           GestureDetector(
-//             onTap: () {
-//               complainesData.whenOrNull(data: (data) {
-//                 if (data != null) {
-//                   showDialog(
-//                     context: context,
-//                     barrierDismissible: false,
-//                     barrierColor: Colors.black54,
-//                     builder: (context) => FuelInputDialog(
-//                       fuelType: 'Ravi',
-//                       child: AddComplainsBottomSheet(
-//                           header: 'filename', isEdit: true),
-//                     ),
-//                   );
-//                 }
-//               });
-//             },
-//             child: const Padding(
-//               padding: EdgeInsets.only(right: 16),
-//               child: Icon(Icons.edit, color: Color(0xFF0B9444)),
-//             ),
-//           )
-//         ],
-//       ),
-//       body: complainesData.when(
-//         data: (data) {
-//           return Padding(
-//             padding: const EdgeInsets.all(16.0),
-//             child: ListView(
-//               children: [
-//                 Text(
-//                   data.complianceList!.date ?? "",
-//                   style: const TextStyle(
-//                       fontSize: 20, fontWeight: FontWeight.bold),
-//                 ),
-//                 const SizedBox(height: 20),
-//                 buildSection('Daily Sales Report',
-//                     data.complianceList!.dailySalesReport!.first.fileName!),
-//                 const SizedBox(height: 16),
-//                 buildSection('Density Register',
-//                     data.complianceList!.densityRegister!.first.fileName!),
-//                 const SizedBox(height: 16),
-//                 buildSection('Toilet Maintenance Record',
-//                     data.complianceList!.toiletMaintannce!.fileName!),
-//               ],
-//             ),
-//           );
-//         },
-//         loading: () => Center(child: ColorLoader3()),
-//         error: (error, stackTrace) => Center(
-//           child: Text(
-//             "Error loading data",
-//             style: AppStyles.customTextStyle(
-//               context,
-//               Constant.BLACK_PRIMARY,
-//               FontWeight.w500,
-//               Constant.CONTAINER_SIZE_16,
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget buildSection(String title, String imageName) {
-//     return Container(
-//       padding: const EdgeInsets.all(16),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(16),
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Text(
-//             title,
-//             style: const TextStyle(
-//               fontWeight: FontWeight.bold,
-//               fontSize: 16,
-//             ),
-//           ),
-//           const SizedBox(height: 12),
-//           Container(
-//             padding: const EdgeInsets.all(12),
-//             decoration: BoxDecoration(
-//               color: const Color(0xFFF1F1F1),
-//               borderRadius: BorderRadius.circular(12),
-//             ),
-//             child: Row(
-//               children: [
-//                 const Icon(Icons.image, size: 24),
-//                 const SizedBox(width: 8),
-//                 Text(
-//                   imageName,
-//                   style: const TextStyle(fontSize: 14),
-//                 ),
-//               ],
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

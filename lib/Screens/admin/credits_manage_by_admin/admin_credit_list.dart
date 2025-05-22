@@ -1,5 +1,7 @@
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_transaction.dart';
 import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -35,36 +37,37 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Credit",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
+        title: Center(
+          child: Text(
+            "Credit",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
         ),
-        leading: IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
+        automaticallyImplyLeading: false,
+        leading: const IconButton(
+          icon: SizedBox.shrink(),
+          onPressed: null,
         ),
         actions: [
           IconButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  isScrollControlled: true,
-                  builder: (context) =>
-                      const DateRangeBottomSheet(screenFrom: "credit"),
-                );
-              },
-              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS))
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                isScrollControlled: true,
+                builder: (context) =>
+                    const DateRangeBottomSheet(screenFrom: "employee"),
+              );
+            },
+            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+          ),
         ],
       ),
       body: Container(
@@ -222,6 +225,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                   itemBuilder: (context, index) {
                     final customer = filteredData[index];
                     return CustomerCard(
+                      customerData: customer,
                       name: customer.customerName ?? '',
                       company: customer.companyName?.isNotEmpty == true
                           ? customer.companyName
@@ -447,14 +451,19 @@ class CreditHistoryCard extends StatelessWidget {
   }
 }
 
-class CustomerCard extends StatelessWidget {
+class CustomerCard extends ConsumerWidget {
   final String name;
   final String? company;
+  final CreditApprovalListModel customerData;
 
-  const CustomerCard({super.key, required this.name, this.company});
+  const CustomerCard(
+      {super.key,
+      required this.name,
+      this.company,
+      required this.customerData});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       // padding: const EdgeInsets.all(10),
@@ -481,7 +490,10 @@ class CustomerCard extends StatelessWidget {
               )
             : null,
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
+        onTap: () {
+          NavUtil.navigateToPushScreen(
+              context, TransactionDetailsScreen(customerData: customerData));
+        },
       ),
     );
   }

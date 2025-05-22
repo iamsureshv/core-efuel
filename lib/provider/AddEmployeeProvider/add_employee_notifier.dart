@@ -12,7 +12,7 @@ class AddEmployeeState extends ChangeNotifier {
   String _secondaryContact = '';
   String _bloodGroup = '';
   String _dateOfJoin = '';
-  String _uomQuantity = '';
+  String _designation = '';
   String _price = '';
 
   String get fullName => _fullName;
@@ -20,7 +20,7 @@ class AddEmployeeState extends ChangeNotifier {
   String get secondaryContact => _secondaryContact;
   String get bloodGroup => _bloodGroup;
   String get dateOfJoin => _dateOfJoin;
-  String get uomQuandity => _uomQuantity;
+  String get uomQuandity => _designation;
   String get price => _price;
 
   // Error messages
@@ -30,7 +30,7 @@ class AddEmployeeState extends ChangeNotifier {
 
   String? _dateOfJoinError;
   String? _bloodGroupError;
-  String? _uomQuantityError;
+  String? _designationError;
   String? _priceError;
 
   String? get fullNameError => _fullNameError;
@@ -39,8 +39,20 @@ class AddEmployeeState extends ChangeNotifier {
 
   String? get bloodGroupError => _bloodGroupError;
   String? get dateOfJoinError => _dateOfJoinError;
-  String? get uomQuantityError => _uomQuantityError;
+  String? get designationError => _designationError;
   String? get priceError => _priceError;
+
+  String _aadharNumber = '';
+  String _panNumber = '';
+
+  String? _aadharNumberError;
+  String? _panNumberError;
+
+  String get aadharNumber => _aadharNumber;
+  String get panNumber => _panNumber;
+
+  String? get aadharNumberError => _aadharNumberError;
+  String? get panNumberError => _panNumberError;
 
   void setFullName(String value) {
     _fullName = value;
@@ -65,24 +77,36 @@ class AddEmployeeState extends ChangeNotifier {
   void _validatePhoneNumber() {
     if (_phoneNumber.isEmpty) {
       _phoneNumberError = "Phone number is required";
+    } else if (!RegExp(r'^[6-9]\d{9}$').hasMatch(_phoneNumber)) {
+      _phoneNumberError = "Enter valid 10-digit phone number";
     } else {
       _phoneNumberError = null;
     }
   }
-
-  void setsecondaryContact(String value) {
+   void setsecondaryContact(String value) {
     _secondaryContact = value;
     _validatesecondaryContact();
     notifyListeners();
   }
 
   void _validatesecondaryContact() {
-    if (_secondaryContact.isEmpty) {
-      _secondaryContactError = "Secondary contact is required";
+    if (_secondaryContact.isNotEmpty &&
+        !RegExp(r'^[6-9]\d{9}$').hasMatch(_secondaryContact)) {
+      _secondaryContactError = "Enter valid 10-digit phone number";
     } else {
       _secondaryContactError = null;
     }
   }
+
+ 
+
+  // void _validatesecondaryContact() {
+  //   if (_secondaryContact.isEmpty) {
+  //     _secondaryContactError = "Secondary contact is required";
+  //   } else {
+  //     _secondaryContactError = null;
+  //   }
+  // }
 
   void setbloodGroup(String value) {
     _bloodGroup = value;
@@ -112,17 +136,17 @@ class AddEmployeeState extends ChangeNotifier {
     }
   }
 
-  void setUomQuantity(String value) {
-    _uomQuantity = value;
-    _validateUomQuantity();
+  void setDesignation(String value) {
+    _designation = value;
+    _validateDesignation();
     notifyListeners();
   }
 
-  void _validateUomQuantity() {
-    if (_uomQuantity.isEmpty) {
-      _uomQuantityError = "Uom quantity is required";
+  void _validateDesignation() {
+    if (_designation.isEmpty) {
+      _designationError = "Designation required";
     } else {
-      _uomQuantityError = null;
+      _designationError = null;
     }
   }
 
@@ -140,19 +164,67 @@ class AddEmployeeState extends ChangeNotifier {
     }
   }
 
+  void setAadharNumber(String value) {
+    _aadharNumber = value;
+    _validateAadharNumber();
+    notifyListeners();
+  }
+
+  void _validateAadharNumber() {
+    if (_aadharNumber.isEmpty) {
+      _aadharNumberError = "Aadhar number is required";
+    } else if (!RegExp(r'^\d{12}$').hasMatch(_aadharNumber)) {
+      _aadharNumberError = "Invalid Aadhar number";
+    } else {
+      _aadharNumberError = null;
+    }
+  }
+
+  void setPanNumber(String value) {
+    _panNumber = value;
+    _validatePanNumber();
+    notifyListeners();
+  }
+
+  void _validatePanNumber() {
+    if (_panNumber.isEmpty) {
+      _panNumberError = "PAN number is required";
+    } else if (!RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$')
+        .hasMatch(_panNumber.toUpperCase())) {
+      _panNumberError = "Invalid PAN number";
+    } else {
+      _panNumberError = null;
+    }
+  }
+
   bool get isFuelStockValid {
     return _fullNameError == null &&
         _phoneNumberError == null &&
         _bloodGroupError == null &&
-        _secondaryContactError == null;
+        dateOfJoinError == null &&
+        designationError == null &&
+        _secondaryContactError == null &&
+        _aadharNumberError == null &&
+        _panNumberError == null;
   }
+  // bool get isFuelStockValid {
+  //   return _fullNameError == null &&
+  //       _phoneNumberError == null &&
+  //       _bloodGroupError == null &&
+  //       dateOfJoinError == null &&
+  //       designationError == null &&
+  //       _secondaryContactError == null;
+  // }
 
-  bool validateEmployee(BuildContext context, String name, String phone,
-      String secondaryContact, String blood) {
+  bool validateEmployee(BuildContext context, String designation, String name,
+      String phone, String secondaryContact, String blood, String date) {
+    setDesignation(designation);
     setFullName(name);
     setPhoneNumber(phone);
     setsecondaryContact(secondaryContact);
     setbloodGroup(blood);
+    setdateOfJoin(date);
+
     if (isFuelStockValid) {
       return true;
     } else {

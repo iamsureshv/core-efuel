@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/CommonScreens/login_user_profile.dart';
+import 'package:efuelsoft/Screens/admin/profile/login_user_profile.dart';
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
@@ -535,7 +535,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                               Constant.CONTAINER_SIZE_14,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
                             quantity,
                             style: AppStyles.customTextStyle(

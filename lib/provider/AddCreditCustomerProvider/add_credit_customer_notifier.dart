@@ -1,0 +1,348 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class CreditCustomerFormState {
+  // Customer Information
+  final String? customerNameNumber;
+  final String? customerNameNumberError;
+  final String? companyName;
+  final String? companyNameError;
+
+  // New fields
+  final String? phoneNumber;
+  final String? phoneNumberError;
+  final String? address;
+  final String? addressError;
+  final String? creditLimitAmount;
+  final String? creditLimitAmountError;
+  final String? startDate;
+  final String? startDateError;
+  final String? endDate;
+  final String? endDateError;
+  final String? repaymentType;
+  final String? repaymentTypeError;
+  final String? interestRate;
+  final String? interestRateError;
+
+  // Vehicle list
+  final List<String?> vehicleNumberErrors;
+  final List<String?> tankCapacityErrors;
+  final List<String?> fuelTypeErrors;
+  final List<String?> vehicleTypeErrors;
+
+  CreditCustomerFormState({
+    this.customerNameNumber,
+    this.customerNameNumberError,
+    this.companyName,
+    this.companyNameError,
+    this.phoneNumber,
+    this.phoneNumberError,
+    this.address,
+    this.addressError,
+    this.creditLimitAmount,
+    this.creditLimitAmountError,
+    this.startDate,
+    this.startDateError,
+    this.endDate,
+    this.endDateError,
+    this.repaymentType,
+    this.repaymentTypeError,
+    this.interestRate,
+    this.interestRateError,
+    this.vehicleNumberErrors = const [],
+    this.tankCapacityErrors = const [],
+    this.fuelTypeErrors = const [],
+    this.vehicleTypeErrors = const [],
+  });
+
+  CreditCustomerFormState copyWith({
+    String? customerNameNumber,
+    String? customerNameNumberError,
+    bool overridecustomerNameError = false,
+    String? companyName,
+    String? companyNameError,
+    bool overrideCompanyNameError = false,
+    String? phoneNumber,
+    String? phoneNumberError,
+    String? address,
+    String? addressError,
+    String? creditLimitAmount,
+    String? creditLimitAmountError,
+    String? startDate,
+    String? startDateError,
+    String? endDate,
+    String? endDateError,
+    String? repaymentType,
+    String? repaymentTypeError,
+    String? interestRate,
+    String? interestRateError,
+    List<String?>? vehicleNumberErrors,
+    List<String?>? fuelTypeErrors,
+    List<String?>? tankCapacityErrors,
+    List<String?>? vehicleTypeErrors,
+    bool overridevehicleErrors = false,
+    bool overrideTankCapacityErrors = false,
+    bool overrideFuelErrors = false,
+    bool overrideVehicleTypeErrors = false,
+  }) {
+    return CreditCustomerFormState(
+      customerNameNumber: customerNameNumber ?? this.customerNameNumber,
+      customerNameNumberError: overridecustomerNameError
+          ? customerNameNumberError
+          : this.customerNameNumberError,
+      companyName: companyName ?? this.companyName,
+      companyNameError:
+          overrideCompanyNameError ? companyNameError : this.companyNameError,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      phoneNumberError: phoneNumberError ?? this.phoneNumberError,
+      address: address ?? this.address,
+      addressError: addressError ?? this.addressError,
+      creditLimitAmount: creditLimitAmount ?? this.creditLimitAmount,
+      creditLimitAmountError:
+          creditLimitAmountError ?? this.creditLimitAmountError,
+      startDate: startDate ?? this.startDate,
+      startDateError: startDateError ?? this.startDateError,
+      endDate: endDate ?? this.endDate,
+      endDateError: endDateError ?? this.endDateError,
+      repaymentType: repaymentType ?? this.repaymentType,
+      repaymentTypeError: repaymentTypeError ?? this.repaymentTypeError,
+      interestRate: interestRate ?? this.interestRate,
+      interestRateError: interestRateError ?? this.interestRateError,
+      vehicleNumberErrors: overridevehicleErrors
+          ? vehicleNumberErrors ?? []
+          : this.vehicleNumberErrors,
+      tankCapacityErrors: overrideTankCapacityErrors
+          ? tankCapacityErrors ?? []
+          : this.tankCapacityErrors,
+      fuelTypeErrors:
+          overrideFuelErrors ? fuelTypeErrors ?? [] : this.fuelTypeErrors,
+      vehicleTypeErrors: overrideVehicleTypeErrors
+          ? vehicleTypeErrors ?? []
+          : this.vehicleTypeErrors,
+    );
+  }
+}
+
+class CreditCustomerFormNotifier
+    extends StateNotifier<CreditCustomerFormState> {
+  CreditCustomerFormNotifier() : super(CreditCustomerFormState());
+
+  bool validateForm({
+    required String customerNameNumber,
+    required String companyName,
+    required String phoneNumber,
+    required String address,
+    required String creditLimitAmount,
+    required String startDate,
+    required String endDate,
+    required String repaymentType,
+    required String interestRate,
+    required List<String?> vehicleType,
+    required List<TextEditingController> vehicleControllers,
+    required List<String?> fuelTypes,
+    required List<TextEditingController> tankCapacityControllers,
+  }) {
+    bool isValid = true;
+
+    String? customerNameError =
+        customerNameNumber.trim().isEmpty ? "Customer name is required" : null;
+    String? companyNameError =
+        companyName.trim().isEmpty ? "Company name is required" : null;
+    String? phoneError =
+        phoneNumber.trim().isEmpty ? "Phone number is required" : null;
+    String? addressError =
+        address.trim().isEmpty ? "Address is required" : null;
+    String? creditLimitError =
+        creditLimitAmount.trim().isEmpty ? "Credit limit is required" : null;
+    String? startDateError =
+        startDate.trim().isEmpty ? "Start date is required" : null;
+    String? endDateError =
+        endDate.trim().isEmpty ? "End date is required" : null;
+    String? repaymentError =
+        repaymentType.trim().isEmpty ? "Repayment type is required" : null;
+    String? interestRateError =
+        interestRate.trim().isEmpty ? "Interest rate is required" : null;
+
+    final vehicleErrors = <String?>[];
+    final vehicleTypeErrors = <String?>[];
+    final tankCapacityErrors = <String?>[];
+    final fuelTypeErrors = <String?>[];
+
+    for (int i = 0; i < vehicleControllers.length; i++) {
+      final vehicle = vehicleControllers[i].text;
+      final fuel = fuelTypes[i];
+      final type = vehicleType[i];
+      final tankCapacity = tankCapacityControllers[i].text;
+
+      vehicleErrors.add(vehicle.isEmpty ? "Vehicle number required" : null);
+      fuelTypeErrors
+          .add(fuel == null || fuel.isEmpty ? "Fuel type required" : null);
+      vehicleTypeErrors
+          .add(type == null || type.isEmpty ? "Vehicle type required" : null);
+      tankCapacityErrors
+          .add(tankCapacity.isEmpty ? "Tank capacity required" : null);
+
+      if (vehicle.isEmpty ||
+          fuel == null ||
+          fuel.isEmpty ||
+          type == null ||
+          type.isEmpty ||
+          tankCapacity.isEmpty) {
+        isValid = false;
+      }
+    }
+
+    if ([
+      customerNameError,
+      companyNameError,
+      phoneError,
+      addressError,
+      creditLimitError,
+      startDateError,
+      endDateError,
+      repaymentError,
+      interestRateError
+    ].any((e) => e != null)) {
+      isValid = false;
+    }
+
+    state = state.copyWith(
+      customerNameNumber: customerNameNumber,
+      customerNameNumberError: customerNameError,
+      companyName: companyName,
+      companyNameError: companyNameError,
+      phoneNumber: phoneNumber,
+      phoneNumberError: phoneError,
+      address: address,
+      addressError: addressError,
+      creditLimitAmount: creditLimitAmount,
+      creditLimitAmountError: creditLimitError,
+      startDate: startDate,
+      startDateError: startDateError,
+      endDate: endDate,
+      endDateError: endDateError,
+      repaymentType: repaymentType,
+      repaymentTypeError: repaymentError,
+      interestRate: interestRate,
+      interestRateError: interestRateError,
+      vehicleNumberErrors: vehicleErrors,
+      tankCapacityErrors: tankCapacityErrors,
+      fuelTypeErrors: fuelTypeErrors,
+      vehicleTypeErrors: vehicleTypeErrors,
+      overridecustomerNameError: true,
+      overrideCompanyNameError: true,
+      overridevehicleErrors: true,
+      overrideFuelErrors: true,
+      overrideTankCapacityErrors: true,
+      overrideVehicleTypeErrors: true,
+    );
+
+    return isValid;
+  }
+
+  // === Individual field updaters ===
+
+  void updateCustomerName(String value) {
+    final error = value.trim().isEmpty ? "Customer name is required" : null;
+    state = state.copyWith(
+        customerNameNumber: value, customerNameNumberError: error);
+  }
+
+  void updateCompanyName(String value) {
+    final error = value.trim().isEmpty ? "Company name is required" : null;
+    state = state.copyWith(companyName: value, companyNameError: error);
+  }
+
+  void updatePhoneNumber(String value) {
+    final error = value.trim().isEmpty ? "Phone number is required" : null;
+    state = state.copyWith(phoneNumber: value, phoneNumberError: error);
+  }
+
+  void updateAddress(String value) {
+    final error = value.trim().isEmpty ? "Address is required" : null;
+    state = state.copyWith(address: value, addressError: error);
+  }
+
+  void updateCreditLimitAmount(String value) {
+    final error =
+        value.trim().isEmpty ? "Credit limit amount is required" : null;
+    state =
+        state.copyWith(creditLimitAmount: value, creditLimitAmountError: error);
+  }
+
+  void updateStartDate(String value) {
+    final error = value.trim().isEmpty ? "Start date is required" : null;
+    state = state.copyWith(startDate: value, startDateError: error);
+  }
+
+  void updateEndDate(String value) {
+    final error = value.trim().isEmpty ? "End date is required" : null;
+    state = state.copyWith(endDate: value, endDateError: error);
+  }
+
+  void updateRepaymentType(String value) {
+    final error = value.trim().isEmpty ? "Repayment type is required" : null;
+    state = state.copyWith(repaymentType: value, repaymentTypeError: error);
+  }
+
+  void updateInterestRate(String value) {
+    final error = value.trim().isEmpty ? "Interest rate is required" : null;
+    state = state.copyWith(interestRate: value, interestRateError: error);
+  }
+
+  // === List of field updaters ===
+
+  void updateVehicleNumberAt(int index, String value) {
+    final errors = [...state.vehicleNumberErrors];
+    if (index >= errors.length) {
+      errors.length = index + 1;
+    }
+    errors[index] = value.trim().isEmpty ? "Vehicle number required" : null;
+
+    state = state.copyWith(
+      vehicleNumberErrors: errors,
+      overridevehicleErrors: true,
+    );
+  }
+
+  void updateFuelTypeAt(int index, String? value) {
+    final errors = [...state.fuelTypeErrors];
+    if (index >= errors.length) {
+      errors.length = index + 1;
+    }
+    errors[index] =
+        value == null || value.trim().isEmpty ? "Fuel type required" : null;
+
+    state = state.copyWith(
+      fuelTypeErrors: errors,
+      overrideFuelErrors: true,
+    );
+  }
+
+  void updateTankCapacityAt(int index, String value) {
+    final errors = [...state.tankCapacityErrors];
+    if (index >= errors.length) {
+      errors.length = index + 1;
+    }
+    errors[index] = value.trim().isEmpty ? "Tank capacity required" : null;
+
+    state = state.copyWith(
+      tankCapacityErrors: errors,
+      overrideTankCapacityErrors: true,
+    );
+  }
+
+  void updateVehicleTypeAt(int index, String? value) {
+    final errors = [...state.vehicleTypeErrors];
+    if (index >= errors.length) {
+      errors.length = index + 1;
+    }
+    errors[index] =
+        value == null || value.trim().isEmpty ? "Vehicle type required" : null;
+
+    state = state.copyWith(
+      vehicleTypeErrors: errors,
+      overrideVehicleTypeErrors: true,
+    );
+  }
+}

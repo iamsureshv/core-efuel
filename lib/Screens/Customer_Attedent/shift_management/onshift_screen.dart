@@ -306,47 +306,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                       ),
                     ),
                   ),
-                  // Expanded(
-                  //   child: shiftListAsync.when(
-                  //     data: (shiftList) {
-                  //       if (shiftList.isEmpty) {
-                  //         // Show message when no shifts are available
-                  //         return Center(
-                  //           child: Text(
-                  //             "No shifts available",
-                  //             style: AppStyles.customTextStyle(
-                  //               context,
-                  //               Constant.BLACK_SECONDARY,
-                  //               FontWeight.w500,
-                  //               Constant.CONTAINER_SIZE_20,
-                  //             ),
-                  //           ),
-                  //         );
-                  //       }
-                  //       return ListView.builder(
-                  //         padding: EdgeInsets.only(bottom: height * 0.05),
-                  //         itemCount: shiftList.length,
-                  //         itemBuilder: (context, index) {
-                  //           final shift = shiftList[index];
-                  //           return _buildShiftCard(shift, shift.id!,
-                  //               shift.startDate!, shift.status!, height);
-                  //         },
-                  //       );
-                  //     },
-                  //     loading: () => Center(child: ColorLoader3()),
-                  //     error: (error, stack) => Center(
-                  //       child: Text(
-                  //         "$error",
-                  //         style: AppStyles.customTextStyle(
-                  //           context,
-                  //           Constant.BLACK_PRIMARY,
-                  //           FontWeight.w500,
-                  //           Constant.CONTAINER_SIZE_16,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
+                  
                 ],
               ),
             ),

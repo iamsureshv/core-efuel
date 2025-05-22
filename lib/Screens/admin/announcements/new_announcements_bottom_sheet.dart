@@ -178,7 +178,7 @@ class _AnnounceMentBottomSheetState
                                         };
 
                                         final responseData = await ref.read(
-                                            createAnnounceMentProvider(params)
+                                            createPostApiProvider(params)
                                                 .future);
 
                                         if (responseData != null) {

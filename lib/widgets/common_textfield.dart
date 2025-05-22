@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+
+class CommonTextFieldWidget extends ConsumerWidget {
+  final String placeholder;
+  final String? errorText;
+  final TextEditingController controller;
+  final Function(String) onChanged;
+  final String? header;
+  final bool isReadOnly;
+  final bool isNumberEnable;
+  final bool autoCapital;
+
+  const CommonTextFieldWidget({
+    super.key,
+    required this.placeholder,
+    this.errorText,
+    required this.controller,
+    required this.onChanged,
+    this.header,
+    this.isReadOnly = false,
+    this.isNumberEnable = false,
+    this.autoCapital = true,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (header != null && header!.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: Constant.SIZE_05),
+            child: Text(
+              header!,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+        TextField(
+          controller: controller,
+          readOnly: isReadOnly,
+          keyboardType:
+              isNumberEnable ? TextInputType.number : TextInputType.text,
+          textCapitalization: autoCapital
+              ? TextCapitalization.sentences
+              : TextCapitalization.none,
+          inputFormatters: [
+            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
+            if (isNumberEnable) FilteringTextInputFormatter.digitsOnly,
+          ],
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.symmetric(
+              vertical: Constant.CONTAINER_SIZE_10,
+              horizontal: Constant.CONTAINER_SIZE_10,
+            ),
+            hintText: placeholder,
+            hintStyle: AppStyles.customTextStyle(
+              context,
+              Constant.GREYISH_BLUE,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            filled: true,
+            fillColor: Constant.WHITE_PRIMARY,
+            errorText:
+                (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
+            errorStyle: TextStyle(
+              height: Constant.SIZE_00,
+              fontSize: Constant.SIZE_00,
+              color: Constant.transparent,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(
+                Constant.CONTAINER_SIZE_10,
+              ),
+              borderSide: const BorderSide(
+                color: Constant.BLACK_SECONDARY,
+                width: 0.3,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(
+                Constant.CONTAINER_SIZE_10,
+              ),
+              borderSide: const BorderSide(
+                color: Constant.GREEN_PRIMARY,
+                width: 1.5,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(
+                Constant.CONTAINER_SIZE_10,
+              ),
+              borderSide: const BorderSide(
+                color: Constant.BLACK_SECONDARY,
+                width: 0.2,
+              ),
+            ),
+          ),
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}

@@ -267,7 +267,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                               ),
                               isScrollControlled: true,
                               builder: (context) => const DateRangeBottomSheet(
-                                  screenFrom: "GST Report"),
+                                  screenFrom: "gstReport"),
                             );
                           } else if (options[index].label == "Income Tax") {
                             showCreditStatusAndRequestBottomSheet(

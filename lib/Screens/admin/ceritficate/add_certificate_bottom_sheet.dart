@@ -21,6 +21,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -200,7 +201,12 @@ class _AddCertificateBottomSheetState
                       return GestureDetector(
                         onTap: () async {
                           if (fileName.isNotEmpty) {
-                            showImagePopup(context, image);
+                            NavUtil.navigateToPushScreen(
+                              context,
+                              ImagePreviewPage(
+                                imageUrls: [image],
+                              ),
+                            );
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -423,23 +429,7 @@ class _AddCertificateBottomSheetState
       ],
     );
   }
-
-  void _showImagePopup(File image) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: Image.file(image),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
-          )
-        ],
-      ),
-    );
-  }
-
+ 
   Map<String, dynamic> getUpdateCertificateJsonData() {
     Utils.printLog("Adding dispensing unit");
 
@@ -686,129 +676,129 @@ class _AddCertificateBottomSheetState
 /**
    * This method is used to show  profile image , 
    * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_10),
-                                child: _buildImageWidget(profile),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  // void showImagePopup(BuildContext context, var profile) {
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (BuildContext context) {
+  //       return Dialog(
+  //         shape:
+  //             RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+  //         child: Stack(
+  //           children: [
+  //             Container(
+  //               width: double.infinity,
+  //               height: Constant.CONATAINER_SIZE_400,
+  //               color: Constant.transparent,
+  //               child: Column(
+  //                 mainAxisSize: MainAxisSize.min,
+  //                 children: [
+  //                   Expanded(
+  //                     child: GestureDetector(
+  //                       onTap: () {},
+  //                       child: Center(
+  //                         child: Padding(
+  //                           padding: EdgeInsets.only(
+  //                               left: Constant.CONTAINER_SIZE_20,
+  //                               top: Constant.CONTAINER_SIZE_40,
+  //                               bottom: Constant.CONTAINER_SIZE_20,
+  //                               right: Constant.CONTAINER_SIZE_20),
+  //                           child: Container(
+  //                             height: double.infinity,
+  //                             width: double.infinity,
+  //                             child: ClipRRect(
+  //                               borderRadius:
+  //                                   BorderRadius.circular(Constant.SIZE_10),
+  //                               child: _buildImageWidget(profile),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //             Positioned(
+  //               top: Constant.SIZE_07,
+  //               right: Constant.SIZE_05,
+  //               child: GestureDetector(
+  //                 onTap: () {
+  //                   Navigator.pop(context);
+  //                 },
+  //                 child: const Icon(Icons.close),
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
-  Widget _buildImageWidget(dynamic profile) {
-    if (profile is File) {
-      Utils.printLog("Image Is File $profile");
-      return Image.file(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-      );
-    } else if (profile is String) {
-      try {
-        if (profile.contains(',') && profile.contains('base64')) {
-          // Handle prefixed base64 string (e.g., data:image/png;base64,...)
-          Utils.printLog("Image Is Prefixed Base64 $profile");
-          final base64Str = profile.split(',').last;
-          return Image.memory(
-            base64Decode(base64Str),
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        } else if (_isBase64(profile)) {
-          // Handle raw base64 string
-          Utils.printLog("Image Is Raw Base64 $profile");
-          return Image.memory(
-            base64Decode(profile),
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        } else {
-          // Treat as asset path
-          Utils.printLog("Image Is Asset $profile");
-          return Image.asset(
-            profile,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        }
-      } catch (_) {
-        return _buildFallbackImage();
-      }
-    } else {
-      return _buildFallbackImage();
-    }
-  }
+  // Widget _buildImageWidget(dynamic profile) {
+  //   if (profile is File) {
+  //     Utils.printLog("Image Is File $profile");
+  //     return Image.file(
+  //       profile,
+  //       fit: BoxFit.cover,
+  //       errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+  //     );
+  //   } else if (profile is String) {
+  //     try {
+  //       if (profile.contains(',') && profile.contains('base64')) {
+  //         // Handle prefixed base64 string (e.g., data:image/png;base64,...)
+  //         Utils.printLog("Image Is Prefixed Base64 $profile");
+  //         final base64Str = profile.split(',').last;
+  //         return Image.memory(
+  //           base64Decode(base64Str),
+  //           fit: BoxFit.cover,
+  //           errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+  //         );
+  //       } else if (_isBase64(profile)) {
+  //         // Handle raw base64 string
+  //         Utils.printLog("Image Is Raw Base64 $profile");
+  //         return Image.memory(
+  //           base64Decode(profile),
+  //           fit: BoxFit.cover,
+  //           errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+  //         );
+  //       } else {
+  //         // Treat as asset path
+  //         Utils.printLog("Image Is Asset $profile");
+  //         return Image.asset(
+  //           profile,
+  //           fit: BoxFit.cover,
+  //           errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+  //         );
+  //       }
+  //     } catch (_) {
+  //       return _buildFallbackImage();
+  //     }
+  //   } else {
+  //     return _buildFallbackImage();
+  //   }
+  // }
 
-  /// Optional: A helper to loosely validate base64 strings
-  bool _isBase64(String str) {
-    final base64RegExp = RegExp(r'^[A-Za-z0-9+/=]+\s*$');
-    return base64RegExp.hasMatch(str) &&
-        str.length > 100; // add length to reduce false positives
-  }
+  // /// Optional: A helper to loosely validate base64 strings
+  // bool _isBase64(String str) {
+  //   final base64RegExp = RegExp(r'^[A-Za-z0-9+/=]+\s*$');
+  //   return base64RegExp.hasMatch(str) &&
+  //       str.length > 100; // add length to reduce false positives
+  // }
 
-  Widget _buildFallbackImage() {
-    return Container(
-      color: Colors.grey[200],
-      child: const Center(
-        child: Icon(
-          Icons.broken_image,
-          color: Colors.grey,
-          size: 50,
-        ),
-      ),
-    );
-  }
+  // Widget _buildFallbackImage() {
+  //   return Container(
+  //     color: Colors.grey[200],
+  //     child: const Center(
+  //       child: Icon(
+  //         Icons.broken_image,
+  //         color: Colors.grey,
+  //         size: 50,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   void showVideoPopup(BuildContext context, File videoFile) {
     showDialog(

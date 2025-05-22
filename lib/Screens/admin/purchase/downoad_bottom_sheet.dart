@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/download_progress_bar_widget.dart';
@@ -20,23 +22,14 @@ import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
-
-// void showDateRangeBottomSheet(BuildContext context) {
-//   showModalBottomSheet(
-//     context: context,
-//     shape: const RoundedRectangleBorder(
-//       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-//     ),
-//     isScrollControlled: true,
-//     builder: (context) => const DateRangeBottomSheet(),
-//   );
-// }
+import 'package:permission_handler/permission_handler.dart' as ps;
 
 class DateRangeBottomSheet extends ConsumerStatefulWidget {
-  const DateRangeBottomSheet({super.key, required this.screenFrom});
+  const DateRangeBottomSheet(
+      {super.key, required this.screenFrom, this.userId});
 
   final String screenFrom;
-
+  final int? userId;
   @override
   ConsumerState<DateRangeBottomSheet> createState() =>
       _DateRangeBottomSheetState();
@@ -106,6 +99,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                           final startDate = invoiceDateController.text;
                           final endDate = delivaryDateController.text;
                           const petrolPumpId = '2';
+                          final userId = widget.userId;
 
                           if (startDate.isEmpty || endDate.isEmpty) {
                             Utils.showToasts("Please select both dates",
@@ -132,6 +126,21 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                     "&endDate=$endDate";
                                 break;
 
+                              case "employee":
+                                baseUrl = "${NetworkUrl.downloadEmployeeUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+
+                              case "employeeAttendance":
+                                baseUrl =
+                                    "${NetworkUrl.downloadEmployeeAttendanceUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&userId=$userId";
+                                break;
+
                               case "Monthly Expense":
                               case "Monthly Proof of Expense":
                                 baseUrl = "${NetworkUrl.downloadExpenseUrl}"
@@ -148,40 +157,53 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                     "&type=${widget.screenFrom}"
                                     "&petrolPumpId=$petrolPumpId";
                                 break;
+
+                              case "gstReport":
+                                baseUrl = "${NetworkUrl.downloadGstUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
                               default:
                                 baseUrl = "${NetworkUrl.downloadPurchaseUrl}"
                                     "?startDate=$startDate"
                                     "&endDate=$endDate";
                                 break;
                             }
-
                             final params = {"url": baseUrl};
                             final Uint8List fileBytes = await ref.read(
                                 downloadPurchaseListProvider(params).future);
 
-                            final directory =
-                                await getApplicationDocumentsDirectory();
-                            final fileExtension =
-                                widget.screenFrom == "Monthly Proof of Expense"
-                                    ? "pdf"
-                                    : "xlsx";
-                            final filePath =
-                                '${directory.path}/${widget.screenFrom}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
+                            await _downloadPdf(fileBytes);
 
-                            final file = File(filePath);
-                            await file.writeAsBytes(fileBytes);
-                            await OpenFile.open(filePath);
+                            // final params = {"url": baseUrl};
+                            // final Uint8List fileBytes = await ref.read(
+                            //     downloadPurchaseListProvider(params).future);
 
-                            if (mounted) {
-                              // ignore: use_build_context_synchronously
-                              Utils.showToasts("Download complete", context,
-                                  ToastGravity.CENTER);
-                              setState(() => _isLoading = false);
-                              // ignore: use_build_context_synchronously
-                              NavUtil.onBackPressed(context);
-                            }
+                            // await _downloadPdf(fileBytes);
+                            // final directory =
+                            //     await getApplicationDocumentsDirectory();
+                            // final fileExtension =
+                            //     widget.screenFrom == "Monthly Proof of Expense"
+                            //         ? "pdf"
+                            //         : "xlsx";
+                            // final filePath =
+                            //     '${directory.path}/${widget.screenFrom}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
 
-                            ref.invalidate(getDespensingUnitListProvider);
+                            // final file = File(filePath);
+                            // await file.writeAsBytes(fileBytes);
+                            // await OpenFile.open(filePath);
+
+                            // if (mounted) {
+                            //   // ignore: use_build_context_synchronously
+                            //   Utils.showToasts("Download complete", context,
+                            //       ToastGravity.CENTER);
+                            //   setState(() => _isLoading = false);
+                            //   // ignore: use_build_context_synchronously
+                            //   NavUtil.onBackPressed(context);
+                            // }
+
+                            // ref.invalidate(getDespensingUnitListProvider);
                           } catch (e) {
                             setState(() => _isLoading = false);
                             Utils.showToasts(
@@ -295,6 +317,157 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       ),
     );
   }
+
+  /**
+ * this methos used to store file in local storage
+ */
+
+  Future<void> _downloadPdf(Uint8List byteArray) async {
+    var now = DateTime.now();
+    var formatter = DateFormat('yyyy-MM-dd_hh-mm-ss');
+    String formattedDate = formatter.format(now);
+
+    final String fileExtension =
+        widget.screenFrom == "Monthly Proof of Expense" ? "pdf" : "xlsx";
+    final String baseFileName = widget.screenFrom;
+
+    try {
+      if (Utils.isiOSDevice) {
+        // iOS: Save in app document directory
+        final directory = await getApplicationDocumentsDirectory();
+        final savePath =
+            '${directory.path}/$baseFileName-$formattedDate.$fileExtension';
+
+        final file = File(savePath);
+        await file.writeAsBytes(byteArray);
+
+        Utils.printLog("iOS file saved at: $savePath");
+
+        Utils.showToasts(
+          "File downloaded successfully",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+
+        // Utils.showNotification(file.path, savePath.split('/').last,
+        //     flutterLocalNotificationsPlugin);
+
+        await OpenFile.open(savePath);
+      } else {
+        // Android: Save in public Downloads directory
+        final hasPermission = await Utils.requestStoragePermission();
+
+        // final hasPermission =
+        //     await Utils.requestStoragePermission(ps.Permission.manageExternalStorage);
+
+        if (!hasPermission) {
+          Utils.printLog("Storage permission denied");
+          return;
+        }
+
+        final Directory downloadsDir =
+            Directory('/storage/emulated/0/Download');
+
+        if (!downloadsDir.existsSync()) {
+          downloadsDir.createSync(recursive: true);
+        }
+
+        int count = 1;
+        String filePath =
+            '${downloadsDir.path}/$baseFileName$count.$fileExtension';
+
+        // Avoid overwriting existing files
+        while (File(filePath).existsSync()) {
+          count++;
+          filePath = '${downloadsDir.path}/$baseFileName$count.$fileExtension';
+        }
+
+        final file = File(filePath);
+        await file.writeAsBytes(byteArray);
+
+        Utils.printLog("Android file saved at: $filePath");
+        Utils.showToasts(
+          "File downloaded successfully",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+        // Utils.showNotification(file.path, filePath.split('/').last,
+        //     flutterLocalNotificationsPlugin);
+        await OpenFile.open(filePath);
+
+        // Optional delay to avoid race condition before opening
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+    } catch (e) {
+      Utils.printLog("Error saving file: $e");
+      Utils.showToasts("Failed to download file", context, ToastGravity.CENTER);
+    }
+  }
+
+  // Future<void> _downloadPdf(List<int> byteArray) async {
+  // Future<void> _downloadPdf(Uint8List byteArray) async {
+  //   var now = DateTime.now();
+  //   var formatter = DateFormat('yyyy-MM-dd_hh-mm-ss');
+  //   String formattedDate = formatter.format(now);
+  //   if (Utils.isiOSDevice) {
+  //     final directory = await getApplicationDocumentsDirectory();
+  //     final savePath =
+  //         '${directory.path}/${widget.screenFrom}-${formattedDate}.pdf';
+  //     Utils.printLog("pdf path ::::  ${savePath}");
+  //     final file = File(savePath);
+  //     Uint8List bytes = Uint8List.fromList(byteArray);
+  //     await file.writeAsBytes(bytes);
+
+  //     Utils.printLog(" downloadedd :::::::::  ${savePath}");
+
+  //     Utils.showToasts(
+  //         "File downloaded successfully", context, ToastGravity.CENTER);
+
+  //     Utils.showNotification(
+  //         file.path, savePath.split('/').last, flutterLocalNotificationsPlugin);
+  //   } else {
+  //     try {
+  //       if (await Utils.requestPermission(
+  //           ps.Permission.manageExternalStorage)) {
+  //         Directory downloadsDir = Directory(StringsUtil.STORE_PATH_FILE);
+
+  //         if (!downloadsDir.existsSync()) {
+  //           downloadsDir.createSync(recursive: true);
+  //         }
+  //         String baseFileName = widget.screenFrom;
+  //         final fileExtension =
+  //             widget.screenFrom == "Monthly Proof of Expense" ? "pdf" : "xlsx";
+  //         int count = 1;
+  //         String filePath =
+  //             '${downloadsDir.path}/$baseFileName$count$fileExtension';
+
+  //         while (File(filePath).existsSync()) {
+  //           count++;
+  //           filePath = '${downloadsDir.path}/$baseFileName$count$fileExtension';
+  //         }
+
+  //         File file = File(filePath);
+  //         await file.writeAsBytes(byteArray);
+  //         Utils.showNotification(file.path, filePath.split('/').last,
+  //             flutterLocalNotificationsPlugin);
+  //         Utils.printLog("File saved successfully at: $filePath");
+  //         Utils.showToasts(
+  //           "File downloaded successfully",
+  //           // ignore: use_build_context_synchronously
+  //           context,
+  //           ToastGravity.CENTER,
+  //         );
+  //         await OpenFile.open(filePath);
+  //       } else {
+  //         Utils.printLog("Storage permission denied");
+  //       }
+  //     } catch (e) {
+  //       Utils.printLog("Error saving file: $e");
+  //     }
+  //   }
+  // }
 
   Widget _buildDateField(
       String label, TextEditingController selectedController) {

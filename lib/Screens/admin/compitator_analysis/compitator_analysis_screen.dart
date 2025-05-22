@@ -5,12 +5,12 @@ import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filte
 import 'package:efuelsoft/Screens/admin/compitator_analysis/add_compitator_analysis_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/delete_compitator_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/update_compitator_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/fuel_price/fuel_price_bottom_sheet.dart';
 import 'package:efuelsoft/model/compitator_performance_list_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -30,27 +30,6 @@ class CompetitorAnalysisScreen extends ConsumerStatefulWidget {
 
 class _CompetitorAnalysisScreenState
     extends ConsumerState<CompetitorAnalysisScreen> {
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
-
-  final List<String> competitorRequestList = [
-    "Add Competitor",
-    "Edit Competitor",
-    "Remove Competitor"
-  ];
-
   String? selectedCompetitorRequestListRequest;
 
   String? selectedMonth = "All";
@@ -81,7 +60,7 @@ class _CompetitorAnalysisScreenState
               showCreditStatusAndRequestBottomSheet(
                 context: context,
                 title: "Competitor Analysis",
-                items: competitorRequestList,
+                items: ListUtil.competitorRequestList,
                 selectedValue: selectedCompetitorRequestListRequest,
                 selectedFilter:
                     selectedCompetitorRequestListRequest != null ? true : false,
@@ -284,6 +263,7 @@ class _CompetitorAnalysisScreenState
   }
 
   Widget _buildMonthTabs() {
+    final months = ListUtil.monthList;
     return Row(
       children: [
         Expanded(
@@ -475,15 +455,16 @@ class _CompetitorAnalysisScreenState
       },
       loading: () => Center(child: ColorLoader3()),
       error: (e, s) => Center(
-          child: Text(
-        "Error loading performance",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_SECONDARY,
-          FontWeight.w500,
-          Constant.CONTAINER_SIZE_20,
+        child: Text(
+          "Error loading performance",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
+          ),
         ),
-      )),
+      ),
     );
   }
 }

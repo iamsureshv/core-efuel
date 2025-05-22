@@ -32,6 +32,9 @@ import 'package:intl/intl.dart';
 import 'package:location/location.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:permission_handler/permission_handler.dart' as ps;
+import 'package:device_info_plus/device_info_plus.dart';
+
 import 'package:scroll_screenshot/scroll_screenshot.dart';
 
 /**
@@ -98,6 +101,78 @@ class Utils {
     }
     return false;
   }
+
+  /**
+   * this method will request permission before download
+   * */
+  // static Future<bool> requestPermission(ps.Permission permission) async {
+  //   if (permission == ps.Permission.manageExternalStorage) {
+  //     // iOS doesn't support manageExternalStorage, so return true for storage
+  //     return true;
+  //   }
+
+  //   final result = await permission.request();
+  //   switch (result) {
+  //     case ps.PermissionStatus.granted:
+  //     case ps.PermissionStatus.limited:
+  //       return true; // Permission granted or limited access granted
+  //     case ps.PermissionStatus.denied:
+  //     case ps.PermissionStatus.restricted:
+  //     case ps.PermissionStatus.permanentlyDenied:
+  //     case ps.PermissionStatus.provisional:
+  //       return false; // Permission denied or restricted
+  //   }
+  // }
+
+  static Future<bool> requestStoragePermission() async {
+    if (Platform.isIOS) return true;
+
+    final DeviceInfoPlugin deviceInfoPlugin = DeviceInfoPlugin();
+    final androidInfo = await deviceInfoPlugin.androidInfo;
+    // Utils.printLog("Android Info $androidInfo");
+
+    final sdkInt = androidInfo.version.sdkInt;
+    Utils.printLog("SdkVerison $sdkInt");
+
+    if (sdkInt >= 30) {
+      // Android 11+ (Scoped Storage)
+      return await ps.Permission.manageExternalStorage.request().isGranted;
+    } else {
+      // Android < 11
+      return await ps.Permission.storage.request().isGranted;
+    }
+  }
+
+  // Future<bool> requestStoragePermission() async {
+  //   if (Platform.isIOS) return true;
+
+  //   if (Platform.isAndroid && androidInfo.version.sdkInt >= 30) {
+  //     return await ps.Permission.manageExternalStorage.request().isGranted;
+  //   } else {
+  //     return await ps.Permission.storage.request().isGranted;
+  //   }
+  // }
+
+  // static Future<bool> requestPermission(ps.Permission permission) async {
+  //   if (Platform.isIOS) {
+  //     return true; // iOS uses app sandbox and doesn't need this
+  //   }
+
+  //   // Actually request permission even for manageExternalStorage
+  //   final result = await permission.request();
+
+  //   switch (result) {
+  //     case ps.PermissionStatus.granted:
+  //     case ps.PermissionStatus.limited:
+  //       return true;
+  //     case ps.PermissionStatus.denied:
+  //     case ps.PermissionStatus.restricted:
+  //     case ps.PermissionStatus.permanentlyDenied:
+  //     case ps.PermissionStatus.provisional:
+  //     default:
+  //       return false;
+  //   }
+  // }
 
   static String toSlashDateFormat(String inputDate) {
     try {
@@ -777,6 +852,19 @@ class Utils {
     }
   }
 
+  // static Future<List<T>> loadJsonDataList<T>(String fileName, String key,
+  //     T Function(Map<String, dynamic>) fromJson) async {
+  //   try {
+  //     final jsonString =
+  //         await rootBundle.loadString('assets/stub_data/$fileName');
+  //     final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
+  //     final List<dynamic> listData = jsonData[key] as List<dynamic>;
+  //     return listData.map((e) => fromJson(e as Map<String, dynamic>)).toList();
+  //   } catch (e) {
+  //     throw 'Failed to load data list from local file: $e';
+  //   }
+  // }
+
   static Future<T> loadJsonDataobject<T>(String fileName, String key,
       T Function(Map<String, dynamic>) fromJson) async {
     try {
@@ -967,6 +1055,7 @@ class Utils {
   static Widget buildPopupMenus({
     required BuildContext context,
     required List<PopupMenuEntryData> menuItems,
+    required Color color,
   }) {
     return Theme(
       data: Theme.of(context).copyWith(
@@ -1037,7 +1126,10 @@ class Utils {
 
           return items;
         },
-        icon: const Icon(Icons.more_vert),
+        icon: Icon(
+          Icons.more_vert,
+          color: color,
+        ),
       ),
     );
   }

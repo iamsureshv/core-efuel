@@ -3,10 +3,11 @@ import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/widgets.dart';
@@ -71,210 +72,219 @@ class _SalesAndPurchaseReportsScreenState
             Container(
               decoration: AppStyles.listCardContainerDecoration(context),
               padding: EdgeInsets.all(10),
-              child: Column(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              setState(() => selectedStockTab = StockTab.fuel);
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor: selectedStockTab == StockTab.fuel
-                                  ? Constant.GREEN_PRIMARY
-                                  : Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                            ),
-                            child: Text(
-                              'Fuel',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                selectedStockTab == StockTab.fuel
-                                    ? Constant.WHITE_PRIMARY
-                                    : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_16,
-                              ),
+              child: Column(children: [
+                Container(
+                  // decoration: BoxDecoration(
+                  //   color: Colors.grey.shade200,
+                  //   borderRadius: BorderRadius.circular(25),
+                  // ),
+                  height: 34,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () {
+                            setState(() => selectedStockTab = StockTab.fuel);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor: selectedStockTab == StockTab.fuel
+                                ? Constant.GREEN_PRIMARY
+                                : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(50),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              setState(
-                                  () => selectedStockTab = StockTab.nonFuel);
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor:
-                                  selectedStockTab == StockTab.nonFuel
-                                      ? Constant.GREEN_PRIMARY
-                                      : Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                            ),
-                            child: Text(
-                              'Non-fuel',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                selectedStockTab == StockTab.nonFuel
-                                    ? Constant.WHITE_PRIMARY
-                                    : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_16,
-                              ),
+                          child: Text(
+                            'Fuel',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedStockTab == StockTab.fuel
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Filters
-
-                  // Tab content
-                  selectedStockTab == StockTab.fuel
-                      ? Container(
-                          height: 60,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: buildDropdownField(
-                                  context,
-                                  label: "Fuel Type*",
-                                  selectedValue: selectedFuelType ?? "",
-                                  selecedType: "fuel_type",
-                                  errorText: null,
-                                  onSelected: (val) {
-                                    setState(() => selectedFuelType = val);
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Container(
-                                  height: Constant.CONTAINER_SIZE_48,
-                                  margin: EdgeInsets.only(
-                                      bottom: Constant.CONTAINER_SIZE_10),
-                                  child: _buildSelectionField(
-                                    context: context,
-                                    title: "Select Month",
-                                    items: months,
-                                    selectedValue: selectedMonth,
-                                    selectedFilter:
-                                        selectedMonth != null ? true : false,
-                                    onItemSelected: (value) {
-                                      Utils.printLog("Selected Month $value");
-                                      setState(() {
-                                        selectedMonth = value;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        )
-                      : Container(
-                          height: 60,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: buildDropdownField(
-                                  context,
-                                  label: "Fuel Type*",
-                                  selectedValue: selectedFuelType ?? "",
-                                  selecedType: "fuel_type",
-                                  errorText: null,
-                                  onSelected: (val) {
-                                    setState(() => selectedFuelType = val);
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Container(
-                                  height: Constant.CONTAINER_SIZE_48,
-                                  margin: EdgeInsets.only(
-                                      bottom: Constant.CONTAINER_SIZE_10),
-                                  child: _buildSelectionField(
-                                    context: context,
-                                    title: "Select Month",
-                                    items: months,
-                                    selectedValue: selectedMonth,
-                                    selectedFilter:
-                                        selectedMonth != null ? true : false,
-                                    onItemSelected: (value) {
-                                      Utils.printLog("Selected Month $value");
-                                      setState(() {
-                                        selectedMonth = value;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                  SizedBox(height: 12),
-                  AspectRatio(
-                    aspectRatio: 1.7,
-                    child: BarChart(
-                      BarChartData(
-                        alignment: BarChartAlignment.spaceAround,
-                        maxY: 100,
-                        barTouchData: BarTouchData(enabled: false),
-                        titlesData: FlTitlesData(
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              getTitlesWidget: (value, _) => Text(
-                                  value.toInt().toString(),
-                                  style: const TextStyle(fontSize: 10)),
-                              interval: 20,
-                            ),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              getTitlesWidget: (value, _) => Text(
-                                  months[value.toInt()],
-                                  style: const TextStyle(fontSize: 12)),
-                            ),
-                          ),
-                          rightTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          topTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                        ),
-                        barGroups: List.generate(months.length, (i) {
-                          return BarChartGroupData(x: i, barRods: [
-                            BarChartRodData(
-                                toY: salesData[i],
-                                color: Colors.green,
-                                width: 10),
-                            BarChartRodData(
-                                toY: purchaseData[i],
-                                color: Colors.black,
-                                width: 10),
-                          ]);
-                        }),
                       ),
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () {
+                            setState(() => selectedStockTab = StockTab.nonFuel);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor:
+                                selectedStockTab == StockTab.nonFuel
+                                    ? Constant.GREEN_PRIMARY
+                                    : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(50),
+                            ),
+                          ),
+                          child: Text(
+                            'Non-fuel',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedStockTab == StockTab.nonFuel
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Filters
+
+                // Tab content
+
+                selectedStockTab == StockTab.fuel
+                    ? Container(
+                        height: 60,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 100,
+                              child: buildDropdownField(
+                                context,
+                                label: "Fuel Type*",
+                                selectedValue: selectedFuelType ?? "",
+                                selecedType: "fuel_type",
+                                errorText: null,
+                                onSelected: (val) {
+                                  setState(() => selectedFuelType = val);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 100,
+                              height: Constant.CONTAINER_SIZE_48,
+                              margin: EdgeInsets.only(
+                                  bottom: Constant.CONTAINER_SIZE_10),
+                              child: _buildSelectionField(
+                                context: context,
+                                title: "Select",
+                                items: ListUtil.monthList,
+                                selectedValue: selectedMonth,
+                                selectedFilter:
+                                    selectedMonth != null ? true : false,
+                                onItemSelected: (value) {
+                                  Utils.printLog("Selected Month $value");
+                                  setState(() {
+                                    selectedMonth = value;
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Container(
+                        height: 60,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 100,
+                              child: buildDropdownField(
+                                context,
+                                label: "Fuel Type*",
+                                selectedValue: selectedFuelType ?? "",
+                                selecedType: "fuel_type",
+                                errorText: null,
+                                onSelected: (val) {
+                                  setState(() => selectedFuelType = val);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 100,
+                              height: Constant.CONTAINER_SIZE_48,
+                              margin: EdgeInsets.only(
+                                  bottom: Constant.CONTAINER_SIZE_10),
+                              child: _buildSelectionField(
+                                context: context,
+                                title: "Select",
+                                items: months,
+                                selectedValue: selectedMonth,
+                                selectedFilter:
+                                    selectedMonth != null ? true : false,
+                                onItemSelected: (value) {
+                                  Utils.printLog("Selected Month $value");
+                                  setState(() {
+                                    selectedMonth = value;
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                const SizedBox(height: 12),
+
+                AspectRatio(
+                  aspectRatio: 1.7,
+                  child: BarChart(
+                    BarChartData(
+                      alignment: BarChartAlignment.spaceAround,
+                      maxY: 100,
+                      barTouchData: BarTouchData(enabled: false),
+                      borderData: FlBorderData(show: false),
+                      gridData: const FlGridData(show: false),
+                      titlesData: FlTitlesData(
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 28,
+                            getTitlesWidget: (value, _) => Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                            interval: 20,
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            getTitlesWidget: (value, _) => Text(
+                              months[value.toInt()],
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                      ),
+                      barGroups: List.generate(months.length, (i) {
+                        return BarChartGroupData(x: i, barRods: [
+                          BarChartRodData(
+                            toY: salesData[i],
+                            color: Colors.green,
+                            width: 10,
+                          ),
+                          BarChartRodData(
+                            toY: purchaseData[i],
+                            color: Colors.black,
+                            width: 10,
+                          ),
+                        ]);
+                      }),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ]),
             ),
 
             SizedBox(height: 16),
@@ -356,10 +366,12 @@ class _SalesAndPurchaseReportsScreenState
               child: Column(
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
+                    // decoration: BoxDecoration(
+                    //   color: Colors.grey.shade200,
+                    //   borderRadius: BorderRadius.circular(25),
+                    // ),
+                    height: 34,
+
                     child: Row(
                       children: [
                         Expanded(
@@ -373,7 +385,7 @@ class _SalesAndPurchaseReportsScreenState
                                       ? Constant.GREEN_PRIMARY
                                       : Colors.transparent,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(50),
                               ),
                             ),
                             child: Text(
@@ -401,7 +413,7 @@ class _SalesAndPurchaseReportsScreenState
                                       ? Constant.GREEN_PRIMARY
                                       : Colors.transparent,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(50),
                               ),
                             ),
                             child: Text(
@@ -420,11 +432,8 @@ class _SalesAndPurchaseReportsScreenState
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
                   SizedBox(height: 12),
-
                   ListView.separated(
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
@@ -457,65 +466,8 @@ class _SalesAndPurchaseReportsScreenState
                           ),
                         ],
                       );
-                      //  Row(
-                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //   children: [
-                      //     Text(item['date'] ?? ''),
-                      //     const Text(':'),
-                      //     Text(
-                      //       item['amount'] ?? '',
-                      //       style: TextStyle(fontWeight: FontWeight.bold),
-                      //     ),
-                      //   ],
-                      // );
                     },
                   ),
-                  // AspectRatio(
-                  //   aspectRatio: 1.7,
-                  //   child: BarChart(
-                  //     BarChartData(
-                  //       alignment: BarChartAlignment.spaceAround,
-                  //       maxY: 100,
-                  //       barTouchData: BarTouchData(enabled: false),
-                  //       titlesData: FlTitlesData(
-                  //         leftTitles: AxisTitles(
-                  //           sideTitles: SideTitles(
-                  //             showTitles: true,
-                  //             reservedSize: 28,
-                  //             getTitlesWidget: (value, _) => Text(
-                  //                 value.toInt().toString(),
-                  //                 style: const TextStyle(fontSize: 10)),
-                  //             interval: 20,
-                  //           ),
-                  //         ),
-                  //         bottomTitles: AxisTitles(
-                  //           sideTitles: SideTitles(
-                  //             showTitles: true,
-                  //             getTitlesWidget: (value, _) => Text(
-                  //                 months[value.toInt()],
-                  //                 style: const TextStyle(fontSize: 12)),
-                  //           ),
-                  //         ),
-                  //         rightTitles: AxisTitles(
-                  //             sideTitles: SideTitles(showTitles: false)),
-                  //         topTitles: AxisTitles(
-                  //             sideTitles: SideTitles(showTitles: false)),
-                  //       ),
-                  //       barGroups: List.generate(months.length, (i) {
-                  //         return BarChartGroupData(x: i, barRods: [
-                  //           BarChartRodData(
-                  //               toY: salesData[i],
-                  //               color: Colors.green,
-                  //               width: 10),
-                  //           BarChartRodData(
-                  //               toY: purchaseData[i],
-                  //               color: Colors.black,
-                  //               width: 10),
-                  //         ]);
-                  //       }),
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
             ),
@@ -563,7 +515,7 @@ class _SalesAndPurchaseReportsScreenState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  selectedValue.isEmpty ? "Please Select" : selectedValue,
+                  selectedValue.isEmpty ? "Select" : selectedValue,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

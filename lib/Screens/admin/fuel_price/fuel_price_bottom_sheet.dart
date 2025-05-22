@@ -185,7 +185,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                     };
 
                                     final responseData = await ref.read(
-                                        createAnnounceMentProvider(params)
+                                        createPostApiProvider(params)
                                             .future);
 
                                     if (responseData != null) {

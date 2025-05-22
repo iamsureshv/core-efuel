@@ -50,7 +50,8 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   }
 
   FetchpetrolPumpID() async {
-    await SharedPreferenceUtils.getIntValuesSF("PETROLPUMPID").then((petrolpumpId) {
+    await SharedPreferenceUtils.getIntValuesSF("PETROLPUMPID")
+        .then((petrolpumpId) {
       Utils.printLog("petrolpumpId   ::: $petrolpumpId");
       setState(() {
         petrolpumpID = petrolpumpId;
@@ -80,10 +81,12 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
       child: Container(
         height: 30,
         padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_12,
-          vertical: Constant.CONTAINER_SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12,
+            vertical: Constant.CONTAINER_SIZE_10),
         decoration: BoxDecoration(
-          color: selectedValue != null ? const Color(0xFFEAF7F1) : Constant.WHITE_PRIMARY,
+          color: selectedValue != null
+              ? const Color(0xFFEAF7F1)
+              : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
         ),
@@ -92,12 +95,12 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
           children: [
             Expanded(
               child: Text(selectedValue ?? title,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_14),
-                overflow: TextOverflow.ellipsis),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14),
+                  overflow: TextOverflow.ellipsis),
             ),
             selectedFilter!
                 ? GestureDetector(
@@ -109,7 +112,8 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                         });
                       } else {
                         setState(() {
-                          ref.read(selectedMonthProvider.notifier).state = 'All';
+                          ref.read(selectedMonthProvider.notifier).state =
+                              'All';
                         });
                       }
                     },
@@ -214,10 +218,12 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
               // Filtering
               final Map<String, List<Map<String, String>>> filteredData = {};
               fullList.forEach((month, dates) {
-                bool isMonthMatched = selectedMonth == "All" || month.toLowerCase() == "$selectedMonth 2025".toLowerCase();
+                bool isMonthMatched = selectedMonth == "All" ||
+                    month.toLowerCase() == "$selectedMonth 2025".toLowerCase();
                 if (isMonthMatched) {
                   final filteredDates = dates.where((dateObj) {
-                    if (selectedStatus == null || selectedStatus!.isEmpty) return true;
+                    if (selectedStatus == null || selectedStatus!.isEmpty)
+                      return true;
                     return dateObj["status"] == selectedStatus;
                   }).toList();
                   if (filteredDates.isNotEmpty) {
@@ -231,10 +237,10 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                   child: Text(
                     "No Data Found",
                     style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_18),
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_18),
                   ),
                 );
               }
@@ -242,13 +248,16 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
               // Build UI
               return ListView.builder(
                 itemCount: filteredData.keys.length,
-                padding: EdgeInsets.only(top: Constant.SIZE_08, left: 5, right: 5),
+                padding:
+                    EdgeInsets.only(top: Constant.SIZE_08, left: 5, right: 5),
                 itemBuilder: (context, monthIndex) {
                   String month = filteredData.keys.elementAt(monthIndex);
 
                   // Capitalize the month name
-                  String formattedMonth = month.split(" ")
-                      .map((e) => e[0].toUpperCase() + e.substring(1).toLowerCase())
+                  String formattedMonth = month
+                      .split(" ")
+                      .map((e) =>
+                          e[0].toUpperCase() + e.substring(1).toLowerCase())
                       .join(" ");
 
                   List<Map<String, String>> salesList = filteredData[month]!;
@@ -258,9 +267,11 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                     children: [
                       Container(
                         width: double.infinity,
-                        decoration: AppStyles.listCardHeaderContainerDecoration(context),
+                        decoration: AppStyles.listCardHeaderContainerDecoration(
+                            context),
                         padding: const EdgeInsets.all(12),
-                        margin: EdgeInsets.symmetric(vertical: Constant.SIZE_05, horizontal: 8),
+                        margin: EdgeInsets.symmetric(
+                            vertical: Constant.SIZE_05, horizontal: 8),
                         child: Text(
                           formattedMonth, // This will show the month in capitalized format
                           style: AppStyles.customTextStyle(
@@ -278,20 +289,24 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                           child: GestureDetector(
                             onTap: () {
                               ref.invalidate(getNonFuelSaleProvider);
+
                               ref.read(editnonfuelsaleCal.notifier).state=false;
                               NavUtil.navigateToPushScreen(context, SalesCalculationPage());
+
                             },
                             child: Container(
-                              decoration: AppStyles.listCardContainerDecoration(context),
+                              decoration: AppStyles.listCardContainerDecoration(
+                                  context),
                               child: ListTile(
                                 title: Column(
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal:    8.0),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8.0),
                                       child: Align(
                                         alignment: Alignment.centerLeft,
                                         child: Text(
-                                          sale['date']??"",
+                                          sale['date'] ?? "",
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Constant.BLACK_PRIMARY,
@@ -301,37 +316,44 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                                         ),
                                       ),
                                     ),
-
-                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal:    8.0),
-                                       child: Align(
-                                            alignment: Alignment.centerLeft,
-                                         child: Text(
-                                          sale['user']??"N/A",
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8.0),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          sale['user'] ?? "N/A",
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Constant.BLACK_PRIMARY,
                                             Constant.FONT_WEIGHT_400,
                                             Constant.CONTAINER_SIZE_14,
                                           ),
-                                                                             ),
-                                       ),
-                                     ),
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     sale["status"] == "Not Submitted"
-                                        ? Text(sale["status"]??"" ,   style: AppStyles.customTextStyle(
-        context,
-        sale['status'] == "Not Submitted" ? Constant.RED_PRIMARY : Colors.black, // or any other color
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),)
+                                        ? Text(
+                                            sale["status"] ?? "",
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              sale['status'] == "Not Submitted"
+                                                  ? Constant.RED_PRIMARY
+                                                  : Colors
+                                                      .black, // or any other color
+                                              Constant.FONT_WEIGHT_400,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          )
                                         : SizedBox.shrink(),
-                                        SizedBox(width:Constant.SIZE_05),
-                                    SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                                    SizedBox(width: Constant.SIZE_05),
+                                    SvgPicture.asset(
+                                        ImageAndSvgUtils.ARROW_FORWARD_IOS),
                                   ],
                                 ),
                               ),
