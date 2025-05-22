@@ -1,5 +1,6 @@
 package com.efuel.controller;
 
+import com.efuel.response.CreditAndPaymentResponse;
 import com.efuel.response.SaleAndPurchaseResponse;
 import com.efuel.service.DashboardService;
 import lombok.RequiredArgsConstructor;
@@ -26,5 +27,12 @@ public class DashboardController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/creditandpayment")
+    public ResponseEntity<?> getCreditAndPaymentDashboard(@RequestParam Integer petrolPumpId,@RequestParam String action)
+    {
+        CreditAndPaymentResponse creditAndPaymentResponse=dashboardService.getCreditAndPayment(petrolPumpId,action);
+        return ResponseEntity.ok(creditAndPaymentResponse);
+
+    }
 
 }

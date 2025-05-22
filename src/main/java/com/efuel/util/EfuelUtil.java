@@ -269,14 +269,6 @@ public class EfuelUtil {
         return istTime.format(formatter);
     }
 
-    public static String changeCurrentTimeToLocalDateFromGmtToISTInString(int monthsAgo) {
-        LocalDateTime gmtTime = LocalDateTime.now(ZoneOffset.UTC).minusMonths(monthsAgo);
-        ZoneId istZone = ZoneId.of("Asia/Kolkata");
-        LocalDateTime istTime = gmtTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone).toLocalDateTime();
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-        return istTime.format(formatter);
-    }
 
 
 

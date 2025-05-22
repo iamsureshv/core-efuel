@@ -15,7 +15,7 @@ public class SaleAndPurchaseResponse {
     private String stock_type;
     private Double total_sales_kl;
     private Double total_purchase_kl;
-//    private List<MonthWiseSalesAndPurchaseResponse> monthly_data;
-//    private List<DayWiseSalesAndPurchaseResponse> daily_transactions;
+    private List<MonthWiseSalesAndPurchaseResponse> monthly_data;
+    private List<DayWiseSalesAndPurchaseResponse> daily_transactions;
 
 }

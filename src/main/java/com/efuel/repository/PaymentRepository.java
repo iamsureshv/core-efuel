@@ -23,9 +23,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
     List<CreditPaymentResponse> getApprovedPaymentsByDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 
 
-    @Query("SELECT SUM(p.amount) FROM Payment p WHERE p.petrolPumpId = :petrolPumpId AND p.date = :date")
-    Double findTotalByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
-                                          @Param("date") String date);
+
 
     @Query("SELECT SUM(p.amount) " +
             "FROM Payment p " +

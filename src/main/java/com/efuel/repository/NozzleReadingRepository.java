@@ -94,5 +94,17 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 												 @Param("date") String date);
 
 
+	@Query(value = "SELECT TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
+			"COALESCE(SUM(nr.sale_amount), 0) " +
+			"FROM nozzle_reading nr " +
+			"JOIN nozzle n ON nr.nozzle_id = n.id " +
+			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
+			"WHERE du.petrol_pump_id = :petrolPumpId AND n.fuel_type = :fuelType " +
+			"GROUP BY TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') " +
+			"ORDER BY saleMonth DESC", nativeQuery = true)
+	List<Object[]> getMonthWiseSales(@Param("petrolPumpId") Integer petrolPumpId,
+									 @Param("fuelType") String fuelType);
+
+
 
 }

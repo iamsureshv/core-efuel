@@ -643,7 +643,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 		String paymentDate = date.replace("-", "/");
-		Double onlinePayment = paymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
+		Double onlinePayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
 		onlinePayment = (onlinePayment != null) ? onlinePayment : 0.0;
 		summaryReportResponse.setOnlinePayment(onlinePayment);
 

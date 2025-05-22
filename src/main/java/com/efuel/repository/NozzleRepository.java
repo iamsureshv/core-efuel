@@ -41,4 +41,7 @@ public interface NozzleRepository extends JpaRepository<Nozzle, Integer> {
     Nozzle findByNozzleNumber(Integer nozzleNumber);
 
     List<Nozzle> findByDispensingUnitId(Integer id);
+
+
+
 }

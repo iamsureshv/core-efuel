@@ -52,6 +52,7 @@ public class CreditServiceImpl implements CreditService {
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final PaymentRepository paymentRepository;
     private final PetrolPumpRepository petrolPumpRepository;
+    private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -568,7 +569,7 @@ public class CreditServiceImpl implements CreditService {
 
 
     @Override
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public Customer addCustomerAndVehicles(Integer userId, CustomerVehicleInput request) throws Exception {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException(EfuelConstants.USER_NOT_FOUND));
@@ -616,24 +617,22 @@ public class CreditServiceImpl implements CreditService {
             String uploadedBlankChequeFileName = uploadImageHelper.uploadImages(blankChequeFiles).getFileNames().get(0);
             customer.setBlankChequeFilename(uploadedBlankChequeFileName);
         }
-
-        List<VehicleDetails> vehicles = new ArrayList<>();
+        Customer savedCustomer = customerRepository.save(customer);
+        List<VehicleDetailsTable> vehicles = new ArrayList<>();
         if (request.getVehicles() != null) {
             for (VehicleInput vehicleInput : request.getVehicles()) {
-                VehicleDetails vehicle = new VehicleDetails();
+                VehicleDetailsTable vehicle = new VehicleDetailsTable();
                 vehicle.setVehicleType(vehicleInput.getVehicleType());
                 vehicle.setVehicleNumber(vehicleInput.getVehicleNumber());
                 vehicle.setPetrolPumpId(vehicle.getPetrolPumpId());
-                vehicle.setFuelType(FuelType.valueOf(vehicleInput.getFuelType().toUpperCase()));
+                vehicle.setFuelType(vehicleInput.getFuelType());
                 vehicle.setTankCapacity(vehicleInput.getTankCapacity());
-                vehicle.setCustomer(customer);
+                vehicle.setCustomerId(savedCustomer.getId());
                 vehicles.add(vehicle);
             }
         }
 
-        customer.setVehicles(vehicles);
-        Customer savedCustomer = customerRepository.save(customer);
-        vehicleRepository.saveAll(vehicles);
+        vehicleDetailsTableRepository.saveAll(vehicles);
 
         CreditDetails creditDetails = new CreditDetails();
         creditDetails.setCustomer(savedCustomer);

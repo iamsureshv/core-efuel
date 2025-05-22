@@ -62,6 +62,14 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> findAllLubPurchaseByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
                                                       @Param("startDate") LocalDateTime startDate,
                                                       @Param("endDate") LocalDateTime endDate);
+    @Query("SELECT TO_CHAR(pd.createdTime, 'YYYY-MM') AS purchaseMonth, SUM(pd.invoiceAmount) " +
+            "FROM PurchaseDetails pd " +
+            "WHERE pd.petrolPump.id = :petrolPumpId AND pd.purchaseRequestType = :type " +
+            "GROUP BY TO_CHAR(pd.createdTime, 'YYYY-MM') " +
+            "ORDER BY purchaseMonth DESC")
+    List<Object[]> getMonthWisePurchase(@Param("petrolPumpId") Integer petrolPumpId,
+                                        @Param("type") String type);
 
-
+    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :petrolPumpId AND p.purchaseRequestType = :type")
+    List<PurchaseDetails> findAllByPetrolPumpIdAndType(@Param("petrolPumpId") Integer petrolPumpId, @Param("type") String type);
 }

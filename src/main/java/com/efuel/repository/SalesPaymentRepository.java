@@ -14,4 +14,9 @@ public interface SalesPaymentRepository extends JpaRepository<SalesPayment,Integ
     List<SalesPayment> findByPetrolPumpIdAndCreatedTime(@Param("petrolPumpId")Integer petrolPumpId,@Param("date") String date);
 
     Optional<SalesPayment> findBySalesCalculationIdAndPaymentType(Integer salesCalculationId, String paymentType);
+
+    @Query("SELECT SUM(p.amount) FROM SalesPayment p WHERE p.petrolPumpId = :petrolPumpId AND p.createdTime LIKE CONCAT(:date, '%')")
+    Double findTotalByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                          @Param("date") String date);
+
 }
