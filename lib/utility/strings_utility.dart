@@ -157,6 +157,8 @@ class StringsUtil {
   static const UNDO_HEADER = "Unsaved Changes Detected";
   static const UNDO_MESSAGE = "Unsaved Changes Detected";
 
+  static const STORE_PATH_FILE = '/storage/emulated/0/Download';
+
   static final EMOJI_DENY_REGEX = RegExp(
       r'[\u{1F600}-\u{1F64F}]'
       r'|[\u{1F300}-\u{1F5FF}]'

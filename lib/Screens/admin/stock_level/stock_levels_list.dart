@@ -381,6 +381,7 @@ class FuelCard extends StatelessWidget {
             top: 0,
             child: Utils.buildPopupMenus(
               context: context,
+              color: Constant.BLACK_PRIMARY,
               menuItems: [
                 PopupMenuEntryData(
                   label: 'Edit',
@@ -429,8 +430,10 @@ class _NonFuelStockGroupedViewState
         if (groupedData == null || groupedData.isEmpty) {
           return const Center(child: Text("No Data Found"));
         }
-
-        final selectedCategory = groupedData[selectedCategoryIndex];
+        final safeIndex = selectedCategoryIndex >= groupedData.length
+            ? 0
+            : selectedCategoryIndex;
+        final selectedCategory = groupedData[safeIndex];
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,6 +733,7 @@ class NonFuelCard extends StatelessWidget {
             right: 0,
             top: 0,
             child: Utils.buildPopupMenus(
+              color: Constant.BLACK_PRIMARY,
               context: context,
               menuItems: [
                 PopupMenuEntryData(

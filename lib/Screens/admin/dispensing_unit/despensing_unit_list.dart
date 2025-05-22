@@ -51,14 +51,10 @@ class _DispensingUnitListScreenState
     final units = ref.watch(getDespensingUnitListProvider(""));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.navigateToPushScreen(
-            context,
-            const DispensingUnitScreen(),
-          ),
+          onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Dispensing Unit",
@@ -73,19 +69,68 @@ class _DispensingUnitListScreenState
               Expanded(
                 child: units.when(
                   data: ((data) {
-                    if (data.dispensingUnit == null) {
+                    final dispensingUnit = data.dispensingUnit;
+
+                    if (dispensingUnit == null || dispensingUnit.isEmpty) {
                       return Center(
-                        child: Text(
-                          "No Data Found",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Center(
+                                child: SvgPicture.asset(
+                                    ImageAndSvgUtils.PETROL_PUMP),
+                              ),
+                              SizedBox(height: Constant.CONTAINER_SIZE_30),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: Constant.CONTAINER_SIZE_20),
+                                child: Text(
+                                  "Please enter the Serial Number of the dispensing unit to proceed.",
+                                  textAlign: TextAlign.center,
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_SECONDARY,
+                                      FontWeight.w400,
+                                      Constant.CONTAINER_SIZE_16),
+                                ),
+                              ),
+                              SizedBox(height: Constant.CONTAINER_SIZE_30),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: Constant.CONTAINER_SIZE_20),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      NavUtil.navigateToPushScreen(
+                                          context,
+                                          DispensingUnitFormScreen(
+                                              isEdit: false));
+                                    },
+                                    style: AppStyles.alertBoxButtonStyle(),
+                                    icon: const Icon(
+                                      Icons.add,
+                                      color: Constant.WHITE_PRIMARY,
+                                    ),
+                                    label: Text(
+                                      "Add Dispensing Unit SNo",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.WHITE_PRIMARY,
+                                          FontWeight.w500,
+                                          Constant.CONTAINER_SIZE_16),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
                     }
+
                     return StatefulBuilder(
                       builder: (context, setState) {
                         final Set<int> expandedIndices = {};
@@ -202,68 +247,78 @@ class _DispensingUnitListScreenState
                   ),
                 ),
               ),
-              if(widget.isFirstTime)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                      child: SizedBox(
-                    width: double.infinity,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          await Utils.showCustomDialogueBox(
-                              context: context,
-                              title: "Confirm Dispensing Unit Details",
-                              message:
-                                  "Please confirm that the dispensing unit and fuel type details are accurate before exploring the home page. Do you wish to proceed",
-                              onConfirm: () {
-                                NavUtil.navigateToWithReplacement(
-                                    context, DashboardScreen());
-                              });
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff06883E),
-                          foregroundColor: Constant.WHITE_PRIMARY,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_10),
+              if (widget.isFirstTime)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                        child: SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding:
+                            EdgeInsets.symmetric(vertical: Constant.SIZE_08),
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            await Utils.showCustomDialogueBox(
+                                context: context,
+                                title: "Confirm Dispensing Unit Details",
+                                message:
+                                    "Please confirm that the dispensing unit and fuel type details are accurate before exploring the home page. Do you wish to proceed",
+                                onConfirm: () {
+                                  NavUtil.navigateToWithReplacement(
+                                      context, DashboardScreen());
+                                });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xff06883E),
+                            foregroundColor: Constant.WHITE_PRIMARY,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                  Constant.CONTAINER_SIZE_10),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              vertical: Constant.CONTAINER_SIZE_10,
+                            ),
                           ),
-                          padding: EdgeInsets.symmetric(
-                            vertical: Constant.CONTAINER_SIZE_10,
+                          child: Text(
+                            'Explore',
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16),
                           ),
-                        ),
-                        child: Text(
-                          'Explore',
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16),
                         ),
                       ),
-                    ),
-                  )),
-                ],
-              ),
+                    )),
+                  ],
+                ),
             ],
           ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
-        child: FloatingActionButton(
-          backgroundColor: Constant.GREEN_PRIMARY,
-          foregroundColor: Constant.WHITE_PRIMARY,
-          onPressed: () {
-            NavUtil.navigateToPushScreen(
-                context, DispensingUnitFormScreen(isEdit: false));
-          },
-          shape: const CircleBorder(),
-          child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-        ),
+      floatingActionButton: units.maybeWhen(
+        data: (data) {
+          final dispensingUnit = data.dispensingUnit;
+          if (dispensingUnit == null || dispensingUnit.isEmpty) {
+            return Container();
+          }
+          return Padding(
+            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
+            child: FloatingActionButton(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              foregroundColor: Constant.WHITE_PRIMARY,
+              onPressed: () {
+                NavUtil.navigateToPushScreen(
+                    context, DispensingUnitFormScreen(isEdit: false));
+              },
+              shape: const CircleBorder(),
+              child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+            ),
+          );
+        },
+        orElse: () => null,
       ),
     );
   }

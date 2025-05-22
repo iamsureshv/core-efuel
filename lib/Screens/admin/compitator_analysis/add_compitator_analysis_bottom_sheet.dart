@@ -18,12 +18,13 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
@@ -111,20 +112,6 @@ class _AddCompitatorAnalysisBottomSheetState
     super.initState();
   }
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
   String? selectedMonth;
 
   @override
@@ -191,7 +178,7 @@ class _AddCompitatorAnalysisBottomSheetState
                       child: _buildDropdownCard(
                         context,
                         title: "Month",
-                        items: months,
+                        items: ListUtil.monthList,
                         selectedValue: selectedMonth,
                         onItemSelected: (val) =>
                             setState(() => selectedMonth = val),
@@ -398,7 +385,7 @@ class _AddCompitatorAnalysisBottomSheetState
                                     };
 
                                     final responseData = await ref.read(
-                                        createAnnounceMentProvider(params)
+                                        createPostApiProvider(params)
                                             .future);
 
                                     if (responseData != null) {

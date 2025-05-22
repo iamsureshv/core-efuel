@@ -28,15 +28,26 @@ class _DashboardReportsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
-      appBar: CustomAppBar(
-        leading: Container(),
-        title: Text(
-          "Dashboard",
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
-        ),
-        isCenter: true,
+      appBar: AppBar(
+        surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
+        centerTitle: true,
+        leading: Opacity(opacity: 0, child: Container()),
+        title: Center(
+          child: Text(
+            "Dashboard",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+        ),
+        automaticallyImplyLeading: false,
+        actions:[
+           Opacity(opacity: 0, child: Container()),
+        ]
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,

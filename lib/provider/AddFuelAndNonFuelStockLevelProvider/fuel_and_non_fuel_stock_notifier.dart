@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
- 
- 
 /**
  * class ShiftLeaveRequestState
  * Created On 12th June 2024
@@ -12,6 +10,7 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   String _tankNumber = '';
   String _tankCapacity = '';
   String _currentStockLevel = '';
+  String _fuelType = '';
 
   // String _fromDate = '';
   // String _toDate = '';
@@ -23,7 +22,7 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   String get tankNumber => _tankNumber;
   String get tankCapacity => _tankCapacity;
   String get currentStockLevel => _currentStockLevel;
-  // String get toDate => _toDate;
+  String get fuelType => _fuelType;
   // String get purpose => _purpose;
   String get productName => _productName;
   String get expirationDate => _expirationDate;
@@ -34,8 +33,8 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   String? _tankNumberError;
   String? _tankCapacityError;
   String? _currentStockLevelError;
+  String? _fuelTypeError;
 
-  // String? _toDateError;
   String? _expirationDateError;
   String? _productNameError;
   String? _uomQuantityError;
@@ -44,6 +43,7 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   String? get tankNumberError => _tankNumberError;
   String? get tankCapacityError => _tankCapacityError;
   String? get currentStockLevelError => _currentStockLevelError;
+  String? get fuelTypeError => _fuelTypeError;
 
   String? get productNameError => _productNameError;
   String? get expirationDateError => _expirationDateError;
@@ -61,6 +61,20 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
       _tankNumberError = "Tank number is required";
     } else {
       _tankNumberError = null;
+    }
+  }
+
+  void setFuelType(String value) {
+    _fuelType = value;
+    _validateFuelType();
+    notifyListeners();
+  }
+
+  void _validateFuelType() {
+    if (_fuelType.isEmpty) {
+      _fuelTypeError = "Fuel type is required";
+    } else {
+      _fuelTypeError = null;
     }
   }
 
@@ -151,17 +165,20 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   bool get isFuelStockValid {
     return _tankNumberError == null &&
         _tankCapacityError == null &&
+        _fuelTypeError == null &&
         _currentStockLevelError == null;
   }
 
   bool get isNonFuelValid {
     return _productNameError == null &&
         _uomQuantityError == null &&
+        _expirationDateError == null &&
         _priceError == null;
   }
 
-  bool validateStockLevel(BuildContext context, String tankNumber,
-      String tankCapacity, String currentStockLevel) {
+  bool validateStockLevel(BuildContext context, String fuelType,
+      String tankNumber, String tankCapacity, String currentStockLevel) {
+    setFuelType(fuelType);
     setTankNumber(tankNumber);
     setTankCapacity(tankCapacity);
     setCurrentStockLevel(currentStockLevel);
@@ -174,9 +191,10 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
   }
 
   bool validateNonFuelStockLevel(BuildContext context, String productName,
-      String uomQuandity, String price) {
+      String uomQuandity, String expiryDate, String price) {
     setProductName(productName);
     setUomQuantity(uomQuandity);
+    setExpirationDate(expiryDate);
     setPrice(price);
 
     if (isNonFuelValid) {

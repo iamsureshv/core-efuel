@@ -108,7 +108,7 @@ dependencies:
   flutter_widget_to_image: ^0.0.1
   carousel_slider: ^5.0.0
   video_player: ^2.9.2
-  google_mlkit_text_recognition: ^0.15.0
+  google_mlkit_text_recognition: ^0.14.0
    
   
   

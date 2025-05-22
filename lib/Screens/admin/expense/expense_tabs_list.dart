@@ -552,12 +552,12 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
         loading: () => Center(child: ColorLoader3()),
         error: (error, stack) => Center(
           child: Text(
-            "$error",
+            "No Expenses available",
             style: AppStyles.customTextStyle(
               context,
-              Constant.BLACK_PRIMARY,
+              Constant.BLACK_SECONDARY,
               FontWeight.w500,
-              Constant.CONTAINER_SIZE_16,
+              Constant.CONTAINER_SIZE_20,
             ),
           ),
         ),

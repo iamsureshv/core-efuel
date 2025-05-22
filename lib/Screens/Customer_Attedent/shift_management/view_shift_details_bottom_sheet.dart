@@ -273,10 +273,9 @@ class _ViewShiftBottomSheetSheetState
       },
       loading: () =>
           SizedBox(height: 350, child: Center(child: ColorLoader3())),
-      error: (error, stack) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
+      error: (error, stack) => SizedBox(
+        height: 350,
+     
         child: Center(child: Text("Error: $error")),
       ),
     );

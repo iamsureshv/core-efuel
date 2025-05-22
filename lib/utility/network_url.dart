@@ -9,8 +9,31 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.1.13:9091/';
+  static const String BASE_URL = 'http://192.168.141.240:9091/';
   static const String USER_ID = "32";
+  static const String profileUrl = "efuel/user/getadminprofiledetails";
+
+  static const String allTransactionUrl =
+      "efuel/user/getalltransactiontypedetails";
+
+  static const String confirmPaymentUrl = "efuel/payment/confirmpaymennt";
+
+  static const String allDgFuelAndExpenseUrl = "efuel/user/getdgfuelandexpense";
+  static const String updateDgFuelAndExpenseUrl =
+      "efuel/user/activeanddeactiveadminapproval";
+  static const String updateTransactionUrl =
+      "efuel/user/activeanddeactivetransactiontype";
+
+  static const String updateNotificationSettingsUrl =
+      "efuel/user/notificationsettings";
+
+  //credit Customer
+
+  static const String addCreditCustomerUrl = "efuel/add";
+  static const String addReceivedPaymentUrl =
+      "efuel/payment/getallrecivedpayment";
+
+  // ACTIVE
   static const String shiftStartAndEndUrl = "efuel/shift";
   static const String shiftLeaveRequestUrl = "efuel/leave";
   static const String updateLeaveRequestUrl = "efuel/updateleave";
@@ -105,4 +128,17 @@ class NetworkUrl {
   static const String deleteCompitatorUrl = "efuel/competitor/removecompetitor";
   static const String downloadExpenseUrl =
       "efuel/expence/generateexpensereport";
+
+  static const String downloadGstUrl = "efuel/generategstreport";
+  static const String addEmployeeUrl = "efuel/user/addemployee";
+  static const String updateEmployeeUrl = "efuel/user/updateemployee";
+  static const String allEmployeeUrl = "efuel/user/viewallemployee";
+  static const String viewEmployeeUrl = "efuel/user/employeedocument";
+  static const String employeeAttendanceUrl =
+      "efuel/user/getemployeeattendance";
+
+  static const String deleteEmployeeUrl = "efuel/user/removeemployee";
+  static const String downloadEmployeeUrl = "efuel/user/getallemployeeexcel";
+  static const String downloadEmployeeAttendanceUrl =
+      "efuel/user/getemployeeattendanceexcel";
 }

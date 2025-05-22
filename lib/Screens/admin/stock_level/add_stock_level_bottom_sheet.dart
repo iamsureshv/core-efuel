@@ -1,24 +1,21 @@
 import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_notifier.dart';
 import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/common_datefield.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
@@ -43,60 +40,104 @@ class AddStockLevelBottomSheet extends ConsumerStatefulWidget {
 
 class _AddStockLevelBottomSheetState
     extends ConsumerState<AddStockLevelBottomSheet> {
-  final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _purposeController = TextEditingController();
-  final TextEditingController _tankNumberController = TextEditingController();
-  final TextEditingController _tankCapacityController = TextEditingController();
-  final TextEditingController _currentLevelController = TextEditingController();
-// Non-fuel stock fields
-  final TextEditingController _uomQuantityController = TextEditingController();
-  final TextEditingController _expirationDateController =
-      TextEditingController();
-  final TextEditingController _priceController = TextEditingController();
-  final TextEditingController _productNameController = TextEditingController();
+  final _fromDateController = TextEditingController();
+  final _toDateController = TextEditingController();
+  final _purposeController = TextEditingController();
+  final _tankNumberController = TextEditingController();
+  final _tankCapacityController = TextEditingController();
+  final _currentLevelController = TextEditingController();
+  final _uomQuantityController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _productNameController = TextEditingController();
 
   String? selectedProductCategory;
   String? selectedProductType;
   String? selectedProductName;
-  String currentMonth = '';
-  String currentDate = '';
-  bool _isLoading = false;
   String selectedLeaveType = '';
-  String? selectedHalfDay;
-  DateTime? selectedDate;
+  String fuelType = '';
+  bool _isLoading = false;
 
   String? productType;
   String? productName;
   String? productCategory;
   int? stockId;
+
+  // For Fuel
+  String? _initialFuelType;
+  String? _initialTankNumber;
+  String? _initialTankCapacity;
+  String? _initialCurrentStock;
+
+// For Non-Fuel
+  String? _initialProductName;
+  String? _initialUomQuantity;
+  String? _initialPrice;
+  String? _initialExpiryDate;
+  String? _initialProductCategory;
+  String? _initialProductType;
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
-    if (widget.fuelStock != null) {
-      stockId = widget.fuelStock!.id;
-      productType = widget.fuelStock!.fuelType;
-      _tankNumberController.text = widget.fuelStock!.tank.toString();
-      _tankCapacityController.text = widget.fuelStock!.tankCapacity.toString();
-      _currentLevelController.text = widget.fuelStock!.currentStock.toString();
+    final fuelStock = widget.fuelStock;
+    final nonFuelStock = widget.nonFuelStock;
+
+    // if (fuelStock != null) {
+    //   stockId = fuelStock.id;
+    //   fuelType = fuelStock.fuelType ?? "";
+    //   _tankNumberController.text = fuelStock.tank.toString();
+    //   _tankCapacityController.text = fuelStock.tankCapacity.toString();
+    //   _currentLevelController.text = fuelStock.currentStock.toString();
+    // }
+
+    // if (nonFuelStock != null) {
+    //   stockId = nonFuelStock.id;
+    //   _productNameController.text = nonFuelStock.productName ?? "";
+    //   _uomQuantityController.text = nonFuelStock.quantity?.toString() ?? "";
+    //   _priceController.text = nonFuelStock.price.toString();
+    //   _fromDateController.text = nonFuelStock.expiryDay ?? "";
+    // }
+
+    if (fuelStock != null) {
+      stockId = fuelStock.id;
+      fuelType = fuelStock.fuelType ?? "";
+      _tankNumberController.text = fuelStock.tank.toString();
+      _tankCapacityController.text = fuelStock.tankCapacity.toString();
+      _currentLevelController.text = fuelStock.currentStock.toString();
+
+      // Save initial values for comparison
+      _initialFuelType = fuelStock.fuelType;
+      _initialTankNumber = fuelStock.tank.toString();
+      _initialTankCapacity = fuelStock.tankCapacity.toString();
+      _initialCurrentStock = fuelStock.currentStock.toString();
     }
 
-    if (widget.nonFuelStock != null) {
-      stockId = widget.nonFuelStock!.id;
-      _productNameController.text = widget.nonFuelStock!.productName ?? "";
-      _uomQuantityController.text =
-          widget.nonFuelStock!.quantity.toString() ?? "";
-      _priceController.text = widget.nonFuelStock!.price.toString();
-      _fromDateController.text = widget.nonFuelStock!.expiryDay ?? "";
+    if (nonFuelStock != null) {
+      stockId = nonFuelStock.id;
+      _productNameController.text = nonFuelStock.productName ?? "";
+      _uomQuantityController.text = nonFuelStock.quantity?.toString() ?? "";
+      _priceController.text = nonFuelStock.price.toString();
+      _fromDateController.text = nonFuelStock.expiryDay ?? "";
+
+      // productCategory = nonFuelStock.productCategory;
+      // productType = nonFuelStock.productType;
+
+      // Save initial values
+      _initialProductName = nonFuelStock.productName ?? "";
+      _initialUomQuantity = nonFuelStock.quantity?.toString() ?? "";
+      _initialPrice = nonFuelStock.price.toString();
+      _initialExpiryDate = nonFuelStock.expiryDay ?? "";
+      // _initialProductCategory = nonFuelStock.productCategory;
+      // _initialProductType = nonFuelStock.productType;
     }
+
     selectedLeaveType = widget.selectedLeaveType;
   }
 
   @override
   Widget build(BuildContext context) {
-    final fuelANdNonFuelStock = ref.watch(fuelAndNonFuelStockProvider);
+    final stockProvider = ref.watch(fuelAndNonFuelStockProvider);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -112,342 +153,330 @@ class _AddStockLevelBottomSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 50,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.grey,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                if (selectedLeaveType.isEmpty)
-                  Text(
-                    widget.isEdit ? "Update Stock" : "Add Stock",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
-                  ),
-                if (selectedLeaveType.isEmpty) const SizedBox(height: 10),
-                if (selectedLeaveType.isEmpty) _buildRadioOption("Fuel Stock"),
-                if (selectedLeaveType.isEmpty)
-                  _buildRadioOption("Non-fuel Stock"),
+                _buildTopHandle(),
+                _buildHeader(context),
                 const SizedBox(height: 10),
-                if (selectedLeaveType == "Fuel Stock") ...[
-                  Text(
-                    widget.isEdit ? "Update Fuel Stock" : "Add Fuel Stock",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: buildDropdownField(
-                          context,
-                          label: "Fuel Type*",
-                          selectedValue: productType ?? "",
-                          selecedType: "fuel_type",
-                          onSelected: (val) {
-                            setState(() => productType = val);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildTextField(
-                          "Tank No*",
-                          _tankNumberController,
-                          fuelANdNonFuelStock.tankNumberError,
-                          onChanged: (value) => ref
-                              .read(fuelAndNonFuelStockProvider)
-                              .setTankNumber(value),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          "Tank Capacity*",
-                          _tankCapacityController,
-                          fuelANdNonFuelStock.tankCapacityError,
-                          onChanged: (value) => ref
-                              .read(fuelAndNonFuelStockProvider)
-                              .setTankCapacity(value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildTextField(
-                          "Current Stock Level*",
-                          _currentLevelController,
-                          fuelANdNonFuelStock.currentStockLevelError,
-                          onChanged: (value) => ref
-                              .read(fuelAndNonFuelStockProvider)
-                              .setCurrentStockLevel(value),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ] else if (selectedLeaveType == "Non-fuel Stock") ...[
-                  Text(
-                    widget.isEdit
-                        ? "Update Non-fuel Stock Request"
-                        : "Add Non-fuel Stock Request",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: buildDropdownField(
-                          context,
-                          label: "Product Category*",
-                          selectedValue: productCategory ?? "",
-                          selecedType: "product_category",
-                          onSelected: (val) {
-                            setState(() => productCategory = val);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: buildDropdownField(
-                          context,
-                          label: "Product Type*",
-                          selectedValue: productType ?? "",
-                          selecedType: "product_type",
-                          onSelected: (val) {
-                            setState(() => productType = val);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _buildTextField(
-                    "Product Name*",
-                    _productNameController,
-                    fuelANdNonFuelStock.productNameError,
-                    onChanged: (value) => ref
-                        .read(fuelAndNonFuelStockProvider)
-                        .setProductName(value),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          "UOM/Quantity*",
-                          _uomQuantityController,
-                          fuelANdNonFuelStock.uomQuantityError,
-                          onChanged: (value) => ref
-                              .read(fuelAndNonFuelStockProvider)
-                              .setUomQuantity(value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildDateField(
-                            "Expiration Date*", _fromDateController),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          "Price*",
-                          _priceController,
-                          fuelANdNonFuelStock.priceError,
-                          onChanged: (value) => ref
-                              .read(fuelAndNonFuelStockProvider)
-                              .setPrice(value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(),
-                      ),
-                    ],
-                  ),
+                if (selectedLeaveType.isEmpty) ...[
+                  _buildRadioOption("Fuel Stock"),
+                  _buildRadioOption("Non-fuel Stock"),
                   const SizedBox(height: 10),
                 ],
+                if (selectedLeaveType == "Fuel Stock")
+                  _buildFuelForm(stockProvider),
+                if (selectedLeaveType == "Non-fuel Stock")
+                  _buildNonFuelForm(stockProvider),
                 const SizedBox(height: 10),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    minimumSize: const Size(double.infinity, 50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: selectedLeaveType.isEmpty
-                      ? null
-                      : () async {
-                          // bool validation = ref
-                          //     .read(fuelAndNonFuelStockProvider)
-                          //     .validateStockLevel(
-                          //       context,
-                          //       _currentLevelController.text,
-                          //       _tankNumberController.text,
-                          //       _tankCapacityController.text,
-                          //     );
-
-                          // bool validation = ref
-                          //     .read(fuelAndNonFuelStockProvider)
-                          //     .validateNonFuelStockLevel(
-                          //       context,
-                          //       _productNameController.text,
-                          //       _uomQuantityController.text,
-                          //       _priceController.text,
-                          //     );
-                          // validation = true;
-                          // if (validation) {
-                          setState(() {
-                            _isLoading = true;
-                          });
-                          try {
-                            final params = {
-                              'jsonData': selectedLeaveType == "Fuel Stock"
-                                  ? getFuelData()
-                                  : getNonFuelData(),
-                              'url': selectedLeaveType == "Fuel Stock"
-                                  ? widget.isEdit
-                                      ? NetworkUrl.updateFuelStockUrl
-                                      : NetworkUrl.createFuelStockUrl
-                                  : widget.isEdit
-                                      ? NetworkUrl.updateNonFuelStockUrl
-                                      : NetworkUrl.createNonFuelStockUrl,
-                            };
-                            Utils.printLog("Json Params $params");
-                            final SuccessErrorMessageModel responseData;
-
-                            if (selectedLeaveType == "Fuel Stock") {
-                              responseData = await ref.read(
-                                  leaveShiftRequestProvider(params).future);
-                            } else {
-                              responseData = await ref.read(
-                                  leaveShiftRequestProvider(params).future);
-                            }
-                            if (responseData != null) {
-                              String? message =
-                                  responseData.message?.isNotEmpty == true
-                                      ? responseData.message
-                                      : responseData.error;
-
-                              Utils.printLog("Final Message: $message");
-
-                              if (message != null && message.isNotEmpty) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  Utils.showToasts(
-                                      message, context, ToastGravity.CENTER);
-                                });
-                              }
-                              ref.invalidate(getNonFuelStockLevelsProvider);
-
-                              ref.invalidate(getFuelStockLevelsProvider);
-
-                              if (mounted) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                              }
-
-                              // ignore: use_build_context_synchronously
-                              NavUtil.onBackPressed(context);
-                            }
-                          } catch (e) {
-                            setState(() {
-                              _isLoading = false;
-                            });
-                            Utils.printLog(
-                                'Error in Deletion button onPressed: $e');
-                          }
-                          // } else {
-                          //   Utils.showToasts("Please select mandatory fields",
-                          //       context, ToastGravity.CENTER);
-                          // }
-                        },
-                  child: Text(widget.isEdit ? "Update" : "Submit",
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.WHITE_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16)),
-                ),
+                _buildSubmitButton(context),
               ],
             ),
           ),
         ),
-        if (_isLoading)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: SizedBox(height: 330, child: Center(child: ColorLoader3())),
-          ),
-        Positioned(
-          top: -50,
-          right: 12,
-          child: GestureDetector(
-            onTap: () {
-              Utils.printLog("Bottom cloase button clicked");
-              setState(() {
-                _fromDateController.clear();
-                _toDateController.clear();
-                _purposeController.clear();
-                selectedLeaveType = '';
-              });
-              Navigator.of(context, rootNavigator: true).pop();
-            },
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 5,
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.close,
-                size: 24,
-                color: Colors.black,
-              ),
-            ),
-          ),
-        ),
+        if (_isLoading) _buildLoader(),
+        _buildCloseButton(context),
       ],
     );
   }
+
+  Widget _buildTopHandle() => Center(
+        child: Container(
+          width: 50,
+          height: 5,
+          decoration: BoxDecoration(
+            color: Colors.grey,
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+
+  Widget _buildHeader(BuildContext context) => selectedLeaveType.isEmpty
+      ? Text(
+          widget.isEdit ? "Update Stock" : "Add Stock",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        )
+      : const SizedBox();
+
+  Widget _buildFuelForm(FuelAndNonFuelStockState fuelProvider) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle("Fuel"),
+          Row(
+            children: [
+              Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Fuel Type*",
+                  selectedValue: fuelType ?? "",
+                  selecedType: "fuel_type",
+                  onSelected: (val) {
+                    ref.read(fuelAndNonFuelStockProvider).setFuelType(val);
+                    setState(() => fuelType = val);
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CommonTextFieldWidget(
+                  header: "Tank No*",
+                  placeholder: "Enter Number*",
+                  errorText: fuelProvider.tankNumberError,
+                  controller: _tankNumberController,
+                  onChanged: (value) => fuelProvider.setTankNumber(value),
+                  isNumberEnable: true,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: CommonTextFieldWidget(
+                  header: "Tank Capacity*",
+                  placeholder: "Enter Number*",
+                  errorText: fuelProvider.tankCapacityError,
+                  controller: _tankCapacityController,
+                  onChanged: (value) => fuelProvider.setTankCapacity(value),
+                  isNumberEnable: true,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CommonTextFieldWidget(
+                  header: "Current Stock Level*",
+                  placeholder: "Enter Number*",
+                  errorText: fuelProvider.currentStockLevelError,
+                  controller: _currentLevelController,
+                  onChanged: (value) =>
+                      fuelProvider.setCurrentStockLevel(value),
+                  isNumberEnable: true,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+
+  Widget _buildNonFuelForm(FuelAndNonFuelStockState nonFuelProvider) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle("Non-fuel"),
+          Row(
+            children: [
+              Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Product Category*",
+                  selectedValue: productCategory ?? "",
+                  selecedType: "product_category",
+                  onSelected: (val) => setState(() => productCategory = val),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Product Type*",
+                  selectedValue: productType ?? "",
+                  selecedType: "product_type",
+                  onSelected: (val) => setState(() => productType = val),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          CommonTextFieldWidget(
+            header: "Product Name",
+            placeholder: "Enter Name*",
+            errorText: nonFuelProvider.productNameError,
+            controller: _productNameController,
+            onChanged: (value) => nonFuelProvider.setProductName(value),
+            isNumberEnable: false,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: CommonTextFieldWidget(
+                  header: "UOM/Quantity*",
+                  placeholder: "Enter Number",
+                  errorText: nonFuelProvider.uomQuantityError,
+                  controller: _uomQuantityController,
+                  onChanged: (value) => nonFuelProvider.setUomQuantity(value),
+                  isNumberEnable: true,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: CommonDateFieldWidget(
+                header: "Expiration Date*",
+                controller: _fromDateController,
+                errorText: nonFuelProvider.expirationDateError,
+                onTaped: (label) {
+                  _selectDate(label);
+                  nonFuelProvider.setExpirationDate(label);
+                },
+              )),
+            ],
+          ),
+          const SizedBox(height: 10),
+          CommonTextFieldWidget(
+            header: "Price*",
+            placeholder: "Enter Number",
+            errorText: nonFuelProvider.priceError,
+            controller: _priceController,
+            onChanged: (value) => nonFuelProvider.setPrice(value),
+            isNumberEnable: true,
+          ),
+        ],
+      );
+
+  Widget _buildSubmitButton(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Constant.GREEN_PRIMARY,
+        minimumSize: const Size(double.infinity, 50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      onPressed: selectedLeaveType.isEmpty ? null : _handleSubmit,
+      child: Text(
+        widget.isEdit ? "Update" : "Submit",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.WHITE_PRIMARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_16,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSubmit() async {
+    final provider = ref.read(fuelAndNonFuelStockProvider);
+    final isFuel = selectedLeaveType == "Fuel Stock";
+
+    final isValid = isFuel
+        ? provider.validateStockLevel(
+            context,
+            fuelType,
+            _currentLevelController.text,
+            _tankNumberController.text,
+            _tankCapacityController.text,
+          )
+        : provider.validateNonFuelStockLevel(
+            context,
+            _productNameController.text,
+            _uomQuantityController.text,
+            _fromDateController.text,
+            _priceController.text,
+          );
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+      return;
+    }
+
+    final isChanged = isFuel
+        ? _initialFuelType != fuelType ||
+            _initialTankNumber != _tankNumberController.text ||
+            _initialTankCapacity != _tankCapacityController.text ||
+            _initialCurrentStock != _currentLevelController.text
+        : _initialProductName != _productNameController.text ||
+            _initialUomQuantity != _uomQuantityController.text ||
+            _initialPrice != _priceController.text ||
+            _initialExpiryDate != _fromDateController.text ||
+            _initialProductCategory != productCategory ||
+            _initialProductType != productType;
+
+    if (widget.isEdit && !isChanged) {
+      Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'jsonData': isFuel ? getFuelData() : getNonFuelData(),
+        'url': isFuel
+            ? (widget.isEdit
+                ? NetworkUrl.updateFuelStockUrl
+                : NetworkUrl.createFuelStockUrl)
+            : (widget.isEdit
+                ? NetworkUrl.updateNonFuelStockUrl
+                : NetworkUrl.createNonFuelStockUrl),
+      };
+
+      final response = await ref.read(leaveShiftRequestProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+      if (message?.isNotEmpty == true) {
+        Utils.showToasts(
+          message!,
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+      }
+
+      ref.invalidate(getFuelStockLevelsProvider);
+      ref.invalidate(getNonFuelStockLevelsProvider);
+      if (mounted) NavUtil.onBackPressed(context);
+    } catch (e) {
+      Utils.printLog('Submit Error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Widget _buildSectionTitle(String label) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          widget.isEdit ? "Update $label Stock" : "Add $label Stock",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+      );
+
+  Widget _buildLoader() => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: SizedBox(height: 320, child: Center(child: ColorLoader3())),
+      );
+
+  Widget _buildCloseButton(BuildContext context) => Positioned(
+        top: -50,
+        right: 12,
+        child: GestureDetector(
+          onTap: () {
+            _fromDateController.clear();
+            _toDateController.clear();
+            _purposeController.clear();
+            selectedLeaveType = '';
+            Navigator.of(context, rootNavigator: true).pop();
+          },
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 5)],
+            ),
+            child: const Icon(Icons.close, size: 24, color: Colors.black),
+          ),
+        ),
+      );
 
   Widget buildDropdownField(BuildContext context,
       {required String label,
@@ -521,89 +550,6 @@ class _AddStockLevelBottomSheetState
     );
   }
 
-  Widget _buildTextField(
-    String label,
-    controller,
-    String? errorText, {
-    // bool isReadOnly = false,
-    required Function(String) onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextField(
-          controller: controller,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-          ],
-          keyboardType: TextInputType.visiblePassword,
-          decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "Enter Number",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            errorText: errorText,
-            // Default Border
-            // border: const OutlineInputBorder(),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            errorStyle: const TextStyle(
-              color: Colors.transparent,
-              fontSize: 0,
-            ),
-          ),
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-
   Widget _buildRadioOption(String title) {
     return GestureDetector(
       onTap: () {
@@ -636,93 +582,6 @@ class _AddStockLevelBottomSheetState
     );
   }
 
-  // Show the second bottom sheet for Half a Day selection
-  Widget _buildDateField(
-      String label, TextEditingController selectedController) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextFormField(
-          readOnly: true,
-          controller: selectedController,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          onTap: () => _selectDate(label),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: SvgPicture.asset(
-                ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
-                height: 18.8,
-                width: 15,
-              ),
-              onPressed: () => _selectDate(label),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
     picker.DatePicker.showDatePicker(
@@ -747,12 +606,13 @@ class _AddStockLevelBottomSheetState
 
   Map<String, dynamic> getNonFuelData() {
     final data = {
-      if (widget.isEdit) "id": 7,
+      if (widget.isEdit) "id": stockId,
       "category": productCategory,
       "productType": productType,
       "productName": _productNameController.text,
       "quantity": _uomQuantityController.text,
       "expirationDate": _fromDateController.text,
+      "petrolPumpId": 2,
       "price": _priceController.text
     };
 
@@ -762,7 +622,7 @@ class _AddStockLevelBottomSheetState
   Map<String, dynamic> getFuelData() {
     final data = {
       if (widget.isEdit) "id": stockId,
-      "fuelType": productType,
+      "fuelType": fuelType,
       "tankCapacity": double.tryParse(_tankCapacityController.text),
       "currentStock": double.tryParse(_currentLevelController.text),
       "petrolPumpId": 2,
@@ -770,15 +630,5 @@ class _AddStockLevelBottomSheetState
     };
 
     return data;
-  }
-
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    _fromDateController.dispose();
-    _toDateController.dispose();
-    _purposeController.dispose();
-    selectedLeaveType = '';
-    super.dispose();
   }
 }

@@ -1,50 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
-import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
-// import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
+import 'package:efuelsoft/model/user_profile_model.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class UpdateProfileBottomSheet extends ConsumerStatefulWidget {
   final String header;
-  final CertificateData? data;
+  final ProfileResponse? profile;
 
   UpdateProfileBottomSheet({
     super.key,
     required this.header,
-    this.data,
+    this.profile,
   });
 
   @override
@@ -56,11 +30,39 @@ class _UpdateProfileBottomSheetState
     extends ConsumerState<UpdateProfileBottomSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final _fullNameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  File? imageFile;
 
   @override
   void initState() {
     super.initState();
+
+    _fullNameController.text = widget.profile?.fullName ?? "";
+    _phoneController.text = widget.profile?.mobileNo ?? "";
+    _emailController.text = widget.profile?.companyEmail ?? "";
+    if (widget.profile?.base64Image != null &&
+        widget.profile!.base64Image!.isNotEmpty) {
+      base64ToFile(widget.profile!.base64Image!, "profile_image.jpg")
+          .then((file) {
+        setState(() {
+          imageFile = file;
+        });
+      });
+    }
     _tabController = TabController(length: 2, vsync: this);
+  }
+
+  Future<File> base64ToFile(String base64String, String fileName) async {
+    try {
+      final bytes = base64Decode(base64String);
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$fileName');
+      return await file.writeAsBytes(bytes);
+    } catch (e) {
+      throw Exception("Failed to convert base64 to file: $e");
+    }
   }
 
   @override
@@ -132,7 +134,7 @@ class _UpdateProfileBottomSheetState
                 height: _tabController.index == 0 ? 350 : null,
                 child: TabBarView(
                   controller: _tabController,
-                  physics: const NeverScrollableScrollPhysics(), // optional
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
                     _buildProfileImageTab(),
                     _buildOtherInformationTab(),
@@ -146,19 +148,60 @@ class _UpdateProfileBottomSheetState
     );
   }
 
+  Widget _buildLogoutButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Constant.GREEN_PRIMARY,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () {
+            Utils.showCustomDialogueBox(
+              context: context,
+              title: "Confirm Logout?",
+              message: "Are you sure you want to logout?",
+              onConfirm: () {
+                // NavUtil.clearAndNavigateTo(context, LoginScreen());
+              },
+            );
+          },
+          icon: const Icon(Icons.logout, color: Colors.white),
+          label: const Text('Logout', style: TextStyle(color: Colors.white)),
+        ),
+      ),
+    );
+  }
+
   Widget _buildProfileImageTab() {
     return Column(
       children: [
         const SizedBox(height: 16),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset(
-            'assets/images/person.jpg',
-            height: 250,
-            width: double.infinity,
-            fit: BoxFit.cover,
+        if (imageFile != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.file(
+              imageFile!,
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          )
+        else
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.asset(
+              ImageAndSvgUtils.PLASEHOLDER_JPG,
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
         const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
@@ -189,11 +232,26 @@ class _UpdateProfileBottomSheetState
       child: Column(
         children: [
           const SizedBox(height: 12),
-          _buildTextField('Full Name*', 'Suresh Kumar'),
+          CommonTextFieldWidget(
+            header: "Full Name*",
+            placeholder: 'Enter Text',
+            controller: _fullNameController,
+            onChanged: (val) {},
+          ),
           const SizedBox(height: 12),
-          _buildTextField('Mobile Number*', '9876543210'),
+          CommonTextFieldWidget(
+            header: "Mobile Number*",
+            placeholder: 'Enter Text',
+            controller: _phoneController,
+            onChanged: (val) {},
+          ),
           const SizedBox(height: 12),
-          _buildTextField('Company Email*', 'xyz123@gmail.com'),
+          CommonTextFieldWidget(
+            header: "Company Email*",
+            placeholder: 'Enter Text',
+            controller: _emailController,
+            onChanged: (val) {},
+          ),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -217,30 +275,6 @@ class _UpdateProfileBottomSheetState
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildTextField(String label, String initialValue) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 8),
-        TextFormField(
-          initialValue: initialValue,
-          decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            filled: true,
-            fillColor: const Color(0xFFF8F8F4),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

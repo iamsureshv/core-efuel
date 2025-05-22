@@ -1,8 +1,12 @@
+import 'package:efuelsoft/Screens/admin/profile/approve_settings_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/profile/notification_settings_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/profile/transaction_bottom_sheet.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,20 +47,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingsTile(
                 icon: ImageAndSvgUtils.NOTIFICATION_SVG,
                 title: 'Notification',
-                onTap: () {},
+                onTap: () {
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "Notification Settings",
+                    child: const NotificationSettingsBottomSheet(
+                      header: "Notification Settings",
+                      isEdit: false,
+                    ),
+                  );
+                },
               ),
               const DividerWidget(),
               SettingsTile(
                 icon: ImageAndSvgUtils.APPROVALS_ALERT_SVG,
                 title: 'Approval',
-                onTap: () {},
+                onTap: () {
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "Approve Settings",
+                    child: const ApproveSettingsBottomSheet(
+                      header: "Approve Settings",
+                      isEdit: false,
+                    ),
+                  );
+                },
               ),
               const DividerWidget(),
 
               SettingsTile(
                 icon: ImageAndSvgUtils.TRANSACTION_SVG,
                 title: 'Transactions',
-                onTap: () {},
+                onTap: () {
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "Transaction",
+                    child: const TransactionBottomSheet(
+                      header: "Transaction",
+                      isEdit: false,
+                    ),
+                  );
+                },
               ),
             ],
           ),

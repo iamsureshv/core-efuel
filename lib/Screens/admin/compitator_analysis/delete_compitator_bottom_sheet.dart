@@ -23,7 +23,7 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_dropdown_bottom_sheet.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
@@ -339,89 +339,3 @@ class _DeleteCompitatorBottomSheetState
     );
   }
 }
-
-//   Widget _buildDropdownCard(
-//     BuildContext context, {
-//     required String title,
-//     required List<String> items,
-//     required List<String> selectedValues, // change from single string
-//     required Function(List<String>)
-//         onItemsSelected, // updated to accept multiple
-//   }) {
-//     return StatefulBuilder(
-//       builder: (context, setState) {
-//         double contentHeight = (items.length * 50) + 50;
-//         double maxHeight = 400;
-//         return Stack(
-//           clipBehavior: Clip.none,
-//           children: [
-//             Container(
-//               height: contentHeight > maxHeight ? maxHeight : contentHeight,
-//               decoration: BoxDecoration(
-//                 borderRadius: BorderRadius.vertical(
-//                   top: Radius.circular(Constant.CONTAINER_SIZE_16),
-//                 ),
-//                 color: Constant.WHITE_PRIMARY,
-//               ),
-//               child: Column(
-//                 children: [
-//                   Expanded(
-//                     child: Scrollbar(
-//                       thumbVisibility: true,
-//                       thickness: Constant.SIZE_04,
-//                       radius: Radius.circular(Constant.SIZE_08),
-//                       child: SingleChildScrollView(
-//                         child: Column(
-//                           children: [
-//                             ListView.builder(
-//                               shrinkWrap: true,
-//                               physics: const NeverScrollableScrollPhysics(),
-//                               itemCount: items.length,
-//                               itemBuilder: (context, index) {
-//                                 final item = items[index];
-//                                 final isSelected =
-//                                     selectedValues.contains(item);
-//                                 return ListTile(
-//                                   title: Text(
-//                                     item,
-//                                     style: AppStyles.customTextStyle(
-//                                       context,
-//                                       Constant.BLACK_PRIMARY,
-//                                       Constant.FONT_WEIGHT_400,
-//                                       Constant.CONTAINER_SIZE_16,
-//                                     ),
-//                                   ),
-//                                   trailing: Checkbox(
-//                                     value: isSelected,
-//                                     activeColor: Constant.GREEN_PRIMARY,
-//                                     onChanged: (checked) {
-//                                       setState(() {
-//                                         if (checked == true) {
-//                                           selectedValues.add(item);
-//                                         } else {
-//                                           selectedValues.remove(item);
-//                                         }
-//                                       });
-//                                       onItemsSelected(selectedValues);
-//                                     },
-//                                   ),
-//                                   contentPadding: const EdgeInsets.symmetric(
-//                                       horizontal: 16, vertical: 0),
-//                                   visualDensity: VisualDensity.compact,
-//                                 );
-//                               },
-//                             ),
-//                           ],
-//                         ),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             )
-//           ],
-//         );
-//       },
-//     );
-//   }
-// }

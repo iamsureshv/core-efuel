@@ -216,12 +216,12 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           loading: () => Center(child: ColorLoader3()),
           error: (error, stackTrace) => Center(
             child: Text(
-              "Error loading expenses",
+              "No Expenses available",
               style: AppStyles.customTextStyle(
                 context,
-                Constant.BLACK_PRIMARY,
+                Constant.BLACK_SECONDARY,
                 FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
+                Constant.CONTAINER_SIZE_20,
               ),
             ),
           ),
