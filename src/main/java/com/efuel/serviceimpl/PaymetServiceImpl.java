@@ -6,13 +6,18 @@ import com.efuel.model.Customer;
 import com.efuel.model.Payment;
 import com.efuel.repository.CustomerRepository;
 import com.efuel.repository.PaymentRepository;
+import com.efuel.response.PaymentReportResponse;
 import com.efuel.service.PaymentService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -71,6 +76,32 @@ public class PaymetServiceImpl implements PaymentService {
             throw e;
         }
         return Map.of();
+    }
+
+    @Override
+    public Map<String, Object> getAllPaymentReceived(Integer petrolPumpId, Integer customerId) {
+        try {
+            if (petrolPumpId == null || customerId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            // Calculate 6 months ago
+            LocalDate sixMonthsAgo = LocalDate.now().minusMonths(6);
+            String sixMonthsAgoStr = sixMonthsAgo.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+            // Call repository method
+            List<PaymentReportResponse> responses = paymentRepository.getLast6MonthsPaymentReport(
+                    petrolPumpId,
+                    customerId,
+                    sixMonthsAgoStr
+            );
+            if (CollectionUtils.isNotEmpty(responses)){
+                return Map.of(EfuelConstants.MESSAGE, "Last 6 month payment history", "payment_recive_list",responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "payment history not available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting payment recived data: {}", e.getMessage());
+            throw e;
+        }
     }
 
     private static boolean isAValidPaymentInput(PaymentInput paymentInput) {

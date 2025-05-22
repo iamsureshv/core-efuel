@@ -23,6 +23,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class UserController {
 
+    public static final String YOUR_GIVEN_NOTIFICATION_TYPE_AND_EXISTING_NOTIFICATION_TYPE_IS_SAME_PLEASE_PROVIDE_DIFFERENT_NOTIFICATION_TYPE = "Your given notification type and existing notification type is same please provide different notification type";
+    public static final String YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS = "Your given status and existing status is same please provide different status";
     private final UserService userService;
     private final PetrolPumpService petrolPumpService;
 
@@ -524,6 +526,112 @@ public class UserController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
             else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+   This api for get all Transaction type  details of a petrol pump
+    */
+    @GetMapping("/getalltransactiontypedetails")
+    public ResponseEntity<?> getAllTransactionTypeDetails(@RequestParam Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getAllAcceptedTransactionType(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+      This api for active and deactivate transaction type of petrol pump
+  */
+    @PutMapping("/activeanddeactivetransactiontype")
+    public ResponseEntity<?> activeAndDeactivateTransactionType(@RequestParam Integer id, @RequestParam Boolean isActive){
+        try {
+            Map<String, Object> response = userService.activeOrInactiveTransactionType(id, isActive);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+   This api for get Dgfuel and Expense status of a petrol pump
+    */
+    @GetMapping("/getdgfuelandexpense")
+    public ResponseEntity<?> getDgFuelAndExpenseStatus(@RequestParam Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = userService.getDgFuelAndExpenseStatus(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    /*
+     This api for active and deactivate admin approvals of petrol pump
+ */
+    @PutMapping("/activeanddeactiveadminapproval")
+    public ResponseEntity<?> activeAndDeactivateDgFuelAndExpenseStatus(@RequestParam Integer id, @RequestParam Boolean isActive){
+        try {
+            Map<String, Object> response = userService.activeOrInactiveDgFuelAndExpenseStatus(id, isActive);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
+   This api for active and deactivate admin approvals of petrol pump
+*/
+    @PutMapping("/notificationsettings")
+    public ResponseEntity<?> notificationSetting(@RequestParam Integer petrolPumpId, @RequestParam String notificationType){
+        try {
+            Map<String, Object> response = userService.notificationSettingsForDensityRegister(petrolPumpId, notificationType);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(YOUR_GIVEN_NOTIFICATION_TYPE_AND_EXISTING_NOTIFICATION_TYPE_IS_SAME_PLEASE_PROVIDE_DIFFERENT_NOTIFICATION_TYPE)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }

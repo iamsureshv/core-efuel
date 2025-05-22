@@ -23,4 +23,7 @@ public class TransactionType {
 
     @Column(name = "petrol_pump")
     private Integer petrolPumpId;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
 }

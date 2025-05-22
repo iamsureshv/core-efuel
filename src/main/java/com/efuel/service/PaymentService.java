@@ -10,4 +10,6 @@ public interface PaymentService {
 
     Map<String, Object> confirmPayment(PaymentInput paymentInput);
 
+    Map<String, Object> getAllPaymentReceived(Integer petrolPumpId, Integer customerId);
+
 }

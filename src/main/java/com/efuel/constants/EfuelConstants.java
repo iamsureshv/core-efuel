@@ -83,6 +83,7 @@ public class EfuelConstants {
 	public static final String INVOICE_PDF_FILE_NAME ="invoicePdfFileName" ;
 	public static final String MONTHLY_EXPENSE = "Monthly Expense";
 	public static final String MONTHLY_EXPENSE_PROOF = "Monthly Proof of Expense";
+	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";
 	public static String DG_FUEL ="Dg fuel" ;
     public static String OTHERS ="Others" ;
     public static String SALES = "Sales";
@@ -207,4 +208,7 @@ public class EfuelConstants {
 	public static final String CERTIFICATE_NOT_FOUNND = "Certificate not found";
     public static final String Manager = "Manager";
 	public static final String Customer_Attendant = "Customer Attendant";
+	public static final String TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID = "Transaction type not found for this id: ";
+	public static final String ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID = "Admin approval not found for this id: ";
+
 }

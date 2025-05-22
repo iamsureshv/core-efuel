@@ -50,6 +50,19 @@ public class PaymentController {
     }
 
 
+    @GetMapping("/getallrecivedpayment")
+    public ResponseEntity<?> getAllReceivedPayment(@RequestParam Integer petrolPumpId, @RequestParam Integer customerId){
+        try {
+            Map<String, Object> response =  paymentService.getAllPaymentReceived(petrolPumpId, customerId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
 
 }

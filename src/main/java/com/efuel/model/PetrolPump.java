@@ -53,6 +53,9 @@ public class PetrolPump {
 	@Column(name = "mobile")
 	private String mobile;
 
+	@Column(name = "notification_type")
+	private String notificationType;
+
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
 
