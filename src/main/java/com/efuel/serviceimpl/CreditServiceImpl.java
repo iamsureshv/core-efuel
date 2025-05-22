@@ -599,7 +599,7 @@ public class CreditServiceImpl implements CreditService {
         customer.setLimitAmount(request.getCreditLimitAmount());
         customer.setRepaymentTerm(request.getRepaymentTerms());
         customer.setInterestRate(request.getInterestRate());
-
+        customer.setPetrolPumpId(request.getPetrolPumpId());
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         customer.setStartDate(LocalDate.parse(request.getCreditStartDate(), formatter));
         customer.setEndDate(LocalDate.parse(request.getCreditEndDate(), formatter));

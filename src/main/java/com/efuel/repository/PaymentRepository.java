@@ -29,7 +29,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             "WHERE p.status = 'Approved' AND p.date = :date AND p.petrolPumpId = :petrolPumpId")
     Double getSaleApprovedPaymentsByDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 
-    Optional<Payment> findBySalesCalculationIdAndPaymentType(Integer salesCalculationId, String paymentType);
+//    Optional<Payment> findBySalesCalculationIdAndPaymentType(Integer salesCalculationId, String paymentType);
 
     @Query("""
     SELECT new com.efuel.response.PaymentReportResponse(

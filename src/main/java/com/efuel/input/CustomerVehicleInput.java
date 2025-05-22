@@ -19,6 +19,7 @@ public class CustomerVehicleInput {
     private String companyName;
     private String phoneNumber;
     private String address;
+    private Integer petrolPumpId;
     private MultipartFile identityProofFile;
     private MultipartFile blankChequeFile;
     private String status;

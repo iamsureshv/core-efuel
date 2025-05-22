@@ -86,7 +86,6 @@ public class EfuelConstants {
   public static final CharSequence UNAUTHORIZED_CREATOR ="Unauthorized creator" ;
   public static String DG_FUEL ="Dg fuel" ;
 	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";
-	public static String DG_FUEL ="Dg fuel" ;
     public static String OTHERS ="Others" ;
     public static String SALES = "Sales";
 	public static String TESTING ="Testing" ;

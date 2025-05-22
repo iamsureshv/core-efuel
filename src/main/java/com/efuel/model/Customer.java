@@ -71,6 +71,9 @@ public class Customer {
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
 
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
+
 	@PrePersist
 	protected void onCreate() {
 		createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
