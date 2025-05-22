@@ -39,6 +39,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+
     @Value("${shift.upload.path}")
     private String imagePath;
 
@@ -60,6 +61,8 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final MailHelper mailHelper;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
+    private final TransactionTypeRepository transactionTypeRepository;
+    private final AdminApprovalsRepository adminApprovalsRepository;
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -582,6 +585,7 @@ public class UserServiceImpl implements UserService {
             profileResponse.setCompanyEmail(petrolPump.getCompanyEmail());
             profileResponse.setRole(user.getRole().getRoleName().toString());
             profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()): null);
+            profileResponse.setNotificationType(petrolPump.getNotificationType());
             PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
             petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
             petrolPumpResponse.setPetrolPumpName(petrolPump.getPetrolPumpName());
@@ -922,6 +926,98 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public Map<String, Object> getAllAcceptedTransactionType(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<TransactionTypeResponse> responses = transactionTypeRepository.getAllTransactionTypeByPetrolPumpId(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(responses)){
+                return Map.of(EfuelConstants.MESSAGE, "All accepted transaction type", "transaction_type_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No transaction type found for this petrol pump", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting accepted transaction type: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> activeOrInactiveTransactionType(Integer id, Boolean isActive) {
+        try {
+            if (id == null || isActive == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            TransactionType transactionType = transactionTypeRepository.findById(id).orElseThrow(()-> new RuntimeException(EfuelConstants.TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID +id));
+            if (transactionType.getIsActive() == isActive){
+                throw new RuntimeException("Your given status and existing status is same please provide different status");
+            }
+            transactionType.setIsActive(isActive);
+            transactionTypeRepository.save(transactionType);
+            return Map.of(EfuelConstants.MESSAGE, "Payment status updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on activate or deactivate transaction type: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getDgFuelAndExpenseStatus(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<AdminApprovals> adminApprovals = adminApprovalsRepository.findByPetrolPumpIdOrderByIdAsc(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(adminApprovals)){
+                return Map.of(EfuelConstants.MESSAGE, "Dg fuel and Expense status", "dgFuel_expense_list", adminApprovals, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Dg fuel and Expense status not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting Dg fuel and expense status details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> activeOrInactiveDgFuelAndExpenseStatus(Integer id, Boolean isActive) {
+        try {
+            if (id == null || isActive == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            AdminApprovals adminApprovals = adminApprovalsRepository.findById(id).orElseThrow(()-> new RuntimeException(EfuelConstants.ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID +id));
+            if (adminApprovals.getIsActive() == isActive){
+                throw new RuntimeException("Your given status and existing status is same please provide different status");
+            }
+            adminApprovals.setIsActive(isActive);
+            adminApprovalsRepository.save(adminApprovals);
+            return Map.of(EfuelConstants.MESSAGE, "Dgfuel or expense status updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating Dgfuel and Expense status: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> notificationSettingsForDensityRegister(Integer petrolPumpId, String notificationType) {
+        try {
+            if (petrolPumpId == null || notificationType == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(()-> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID +petrolPumpId));
+            if (notificationType.equalsIgnoreCase(Optional.ofNullable(petrolPump.getNotificationType()).orElse(""))){
+                throw new RuntimeException("Your given notification type and existing notification type is same please provide different notification type");
+            }
+            petrolPump.setNotificationType(notificationType);
+            petrolPumpRepository.save(petrolPump);
+            return Map.of(EfuelConstants.MESSAGE, "notification sets successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on setting notification for density register: {}", e.getMessage());
+            throw e;
+        }
+    }
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

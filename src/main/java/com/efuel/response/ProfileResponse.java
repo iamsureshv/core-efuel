@@ -17,5 +17,6 @@ public class ProfileResponse {
     private String companyEmail;
     private String role;
     private String base64Image;
+    private String NotificationType;
 
 }
