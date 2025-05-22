@@ -23,7 +23,9 @@ public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
     )
 """)    List<FuelSale> findFuelSalesWithNozzleByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
 
-    @Query("SELECT fs FROM FuelSale fs WHERE fs.dispensingUnit = :dispensingUnit AND fs.date = :date")
-    FuelSale findByDispensingUnitAndDate(String dispensingUnit, String date);
+    @Query("SELECT fs FROM FuelSale fs WHERE fs.dispensingUnit = :dispensingUnit AND fs.date LIKE CONCAT(:date, '%')")
+    FuelSale findByDispensingUnitAndDate(@Param("dispensingUnit") String dispensingUnit,
+                                         @Param("date") String date);
+
 
 }

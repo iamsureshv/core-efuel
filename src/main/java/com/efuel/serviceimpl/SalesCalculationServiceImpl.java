@@ -46,6 +46,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final UploadImageHelper uploadImageHelper;
 	private final FuelStockRepository fuelStockRepository;
 	private final CreditRepository creditRepository;
+	private final SalesPaymentRepository salesPaymentRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 
 	@Value("${shift.upload.path}")
@@ -205,6 +206,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 		Integer userRoleId = user.getRole().getId();
+
 		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findByPetrolPumpIdAndStoredDate(petrolPumpId, EfuelUtil.getTodaysDate());
 		if (existingCalculation.isPresent()) {
 			throw new RuntimeException("Sales calculation for " + EfuelUtil.getTodaysDate() + " already exists. You can only add one calculation per day.");
@@ -264,15 +266,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				payment.setPaymentImage(storedImage);
 			}
 
-			Payment entity = Payment.builder()
+			SalesPayment salesPayment=SalesPayment.builder()
+					.paymentImage(payment.getPaymentImage())
 					.paymentType(payment.getPaymentType())
 					.amount(payment.getAmount())
-					.paymentImage(payment.getPaymentImage())
 					.utrNo(payment.getUtrNo())
 					.salesCalculationId(saleCalculationId)
 					.petrolPumpId(petrolPumpId)
 					.build();
-			paymentRepository.save(entity);
+			salesPaymentRepository.save(salesPayment);
 		});
 
 		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
@@ -281,16 +283,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				upiPayment.setPaymentImage(storedImage);
 			}
 
-			Payment entity = Payment.builder()
+			SalesPayment salesPayment=SalesPayment.builder()
+					.paymentImage(upiPayment.getPaymentImage())
 					.paymentType(upiPayment.getPaymentType())
-					.upi(upiPayment.getUpi())
 					.amount(upiPayment.getAmount())
 					.carryForward(upiPayment.getCarryForward())
 					.salesCalculationId(saleCalculationId)
-					.paymentImage(upiPayment.getPaymentImage())
 					.petrolPumpId(petrolPumpId)
 					.build();
-			paymentRepository.save(entity);
+			salesPaymentRepository.save(salesPayment);
 		});
 
 		return "Sales calculation saved successfully.";
@@ -337,7 +338,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				FuelStockLog log = FuelStockLog.builder()
 						.fuelStockId(fuelStockId)
 						.closingStock(input.getClosingVolume())
-						.tankNumber(tankNumber)  // ✅ Properly assigns the tank number
+						.tankNumber(tankNumber)
 						.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.build();
@@ -435,7 +436,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	@Override
 	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
-		List<Payment> payments = paymentRepository.findByPetrolPumpIdAndCreatedTime(petrolPumpId, date);
+		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndCreatedTime(petrolPumpId, date);
 
 		return payments.stream().map(payment -> {
 			SalesPaymentResponse response = new SalesPaymentResponse();
@@ -601,7 +602,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						}
 						response.setFuelType(nozzle.getFuelType());
 
-						String priceStr = fuelDetailsTableRepository.findPriceByFuelType(nozzle.getFuelType(), petrolPumpId);
+						List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(nozzle.getFuelType(), petrolPumpId);
+						String priceStr = (priceList != null && !priceList.isEmpty()) ? priceList.get(0) : null;
 						Double fuelPrice = (priceStr != null) ? Double.parseDouble(priceStr) : null;
 
 						if (fuelPrice == null || fuelPrice <= 0) {
@@ -640,11 +642,14 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		summaryReportResponse.setNonFuelSaleResponses(!nonFuelSaleResponses.isEmpty() ? nonFuelSaleResponses : new ArrayList<>());
 
 
-		Double onlinePayment = paymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, date);
+		String paymentDate = date.replace("-", "/");
+		Double onlinePayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
 		onlinePayment = (onlinePayment != null) ? onlinePayment : 0.0;
 		summaryReportResponse.setOnlinePayment(onlinePayment);
 
-		List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, date);
+
+
+		List<CreditGivenResponse> creditGivenResponses = creditRepository.findSaleCreditGivenByPumpAndDate(petrolPumpId, date);
 		Double totalCreditGiven = creditGivenResponses.stream()
 				.mapToDouble(res -> res.getAmount() != null ? -Math.abs(res.getAmount()) : 0.0)
 				.sum();
@@ -654,6 +659,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		expenses = (expenses != null) ? -Math.abs(expenses) : 0.0;
 		summaryReportResponse.setExpenses(expenses);
 
+		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
+		creditPayment = (creditPayment != null) ? Math.max(creditPayment, 0.0) : 0.0;
+		summaryReportResponse.setCreditPaymentReceived(creditPayment);
 
 		Double totalNonFuelSales = summaryReportResponse.getNonFuelSaleResponses().stream()
 				.mapToDouble(res -> res.getTotal() != null ? res.getTotal() : 0.0)
@@ -724,10 +732,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-			Optional<Payment> existingPaymentOpt = paymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
+			Optional<SalesPayment> existingPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
 
 			if (existingPaymentOpt.isPresent()) {
-				Payment existingPayment = existingPaymentOpt.get();
+				SalesPayment existingPayment = existingPaymentOpt.get();
 				existingPayment.setAmount(payment.getAmount());
 
 				if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
@@ -735,17 +743,17 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					existingPayment.setPaymentImage(storedImage);
 				}
 
-				paymentRepository.save(existingPayment);
+				salesPaymentRepository.save(existingPayment);
 			} else {
 				throw new RuntimeException("No payment found for type: " + payment.getPaymentType());
 			}
 		});
 
 		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-			Optional<Payment> existingUpiPaymentOpt = paymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+			Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
 
 			if (existingUpiPaymentOpt.isPresent()) {
-				Payment existingUpiPayment = existingUpiPaymentOpt.get();
+				SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
 				existingUpiPayment.setAmount(upiPayment.getAmount());
 				existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
 
@@ -754,7 +762,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					existingUpiPayment.setPaymentImage(storedImage);
 				}
 
-				paymentRepository.save(existingUpiPayment);
+				salesPaymentRepository.save(existingUpiPayment);
 			} else {
 				throw new RuntimeException("No UPI payment found for type: " + upiPayment.getPaymentType());
 			}

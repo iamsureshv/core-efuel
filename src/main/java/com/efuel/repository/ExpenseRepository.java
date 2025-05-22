@@ -49,7 +49,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             @Param("endDate") String endDate
     );
 
-    @Query("SELECT SUM(e.totalAmount) FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.expenseDate = :expenseDate")
+    @Query(value = "SELECT SUM(e.total_amount) FROM expense_details e WHERE e.petrol_pump_id = :petrolPumpId AND TO_DATE(e.expense_date, 'DD-MM-YYYY') = TO_DATE(:expenseDate, 'DD-MM-YYYY')", nativeQuery = true)
     Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);
 
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :pumpId AND e.expenseType = 'Dg fuel' AND e.expenseDate BETWEEN :start AND :end")

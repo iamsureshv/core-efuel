@@ -5,6 +5,7 @@ import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.service.PetrolPumpService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -278,7 +279,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 
 		PetrolPumpRequest pumpRequest = req.getRequest();
-		PetrolPump pump = new PetrolPump();
+		PetrolPump pump;
+
+		if (pumpRequest.getPetrolPumpId() != null) {
+			pump = petrolPumpRepository.findById(pumpRequest.getPetrolPumpId())
+					.orElseThrow(() -> new EntityNotFoundException("Petrol pump with ID " + pumpRequest.getPetrolPumpId() + " not found."));
+		} else {
+			pump = new PetrolPump();
+		}
 		pump.setLatitude(pumpRequest.getLatitude());
 		pump.setLongitude(pumpRequest.getLongitude());
 		pump.setPetrolPumpName(pumpRequest.getPetrolPumpName());
@@ -311,7 +319,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		List<ProductsDetails> productsList = productNames.stream().map(productName -> {
 			ProductsDetails product = new ProductsDetails();
-			product.setProductName(productName.trim());
+			product.setProductCategory(productName.trim());
 			product.setPetrolPumpId(savedPump.getId());
 			return product;
 		}).collect(Collectors.toList());

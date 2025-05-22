@@ -46,14 +46,9 @@ public class VehicleDetails {
     @Column(name = "amount")
     private Double amount;
 
-    @Column(name = "vehicle_type")
-    private String vehicleType;
-
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
-    @Column(name = "tank_capacity")
-    private Double tankCapacity;
 
     @Column(name = "vehicle_number")
     private String vehicleNumber;

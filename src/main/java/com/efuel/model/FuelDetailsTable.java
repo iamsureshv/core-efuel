@@ -29,6 +29,7 @@ public class FuelDetailsTable {
 	private Integer id;
 	@Column(name = "fuel_type")
 	private String fuleType;
+
 	@Column(name = "quantity")
 	private String quantity;
 
@@ -37,8 +38,10 @@ public class FuelDetailsTable {
 
 	@Column(name = "price")
 	private String price;
+
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
+
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
 

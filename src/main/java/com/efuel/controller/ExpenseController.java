@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/efuel/expence")
+@RequestMapping("/efuel/expense")
 @RequiredArgsConstructor
 public class ExpenseController {
 

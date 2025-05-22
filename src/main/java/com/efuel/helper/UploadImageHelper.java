@@ -188,7 +188,7 @@ public class UploadImageHelper {
 			Path filePath = Paths.get(uploadPath, fileName);
 			Files.write(filePath, imageBytes);
 
-			return fileName; // ✅ Return stored filename
+			return fileName;
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to store base64 image: " + e.getMessage());
 		}

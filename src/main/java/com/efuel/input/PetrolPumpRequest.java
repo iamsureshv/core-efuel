@@ -13,6 +13,8 @@ public class PetrolPumpRequest {
 
     private String petrolPumpName;
 
+    private Integer petrolPumpId;
+
     private String OMC;
 
     private  String address;
