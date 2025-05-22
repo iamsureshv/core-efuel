@@ -535,7 +535,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
                               Constant.CONTAINER_SIZE_14,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
                             quantity,
                             style: AppStyles.customTextStyle(
