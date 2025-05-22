@@ -135,6 +135,8 @@ class Constant {
   static const Color WHITE_SECONDARY_2 = Color(0xFFE8E8E8);
   static const Color GREYISH_BLUE = Color(0xFFC6C6C6);
 
+
+
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;
   static const FontWeight FONT_WEIGHT_200 = FontWeight.w200;

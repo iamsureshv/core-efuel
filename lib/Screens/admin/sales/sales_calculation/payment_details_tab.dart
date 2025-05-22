@@ -1,7 +1,17 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
 
-class PaymentDetailsScreen extends StatelessWidget {
-  const PaymentDetailsScreen({super.key});
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+class PaymentDetailsScreen extends ConsumerStatefulWidget{
+@override
+  PaymentDetailsState createState() => PaymentDetailsState();
+}
+class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
+int?petrolpumpID ;
 
   final List<Map<String, dynamic>> payments = const [
     {
@@ -20,6 +30,10 @@ class PaymentDetailsScreen extends StatelessWidget {
       "file": "IMG20241232_97867",
     },
   ];
+
+  initState(){
+       FetchpetrolPumpID();
+  }
 
   Widget _buildInfoRow(String label, String value, {bool isCurrency = false}) {
     return Padding(
@@ -80,9 +94,37 @@ class PaymentDetailsScreen extends StatelessWidget {
       ),
     );
   }
+    String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd-MM-yyyy');
+    return formatter.format(date);
+  }
+
+    FetchpetrolPumpID() async {
+    //  var params = jsonEncode({
+    //   'partUrl':
+    //       "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=$petrolpumpID",
+    // });
+    //   ref.invalidate(getDensityListProvider(params));
+    await SharedPreferenceUtils.getIntValuesSF("PETROLPUMPID")
+        .then((petrolpumpId) {
+      Utils.printLog("petrolpumpId   ::: $petrolpumpId");
+      setState(() {
+        petrolpumpID = petrolpumpId;
+        Utils.printLog("petrolpumpID   ::: $petrolpumpID");
+      });
+    });
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context ) {
+ 
+ final tabParams = jsonEncode({
+      'partUrl': "/efuel/salesCalculation/payment?petrolPumpId=$petrolpumpID&date=$getFormattedDate",
+    });
+
+    final expensesSaleCalculation = ref.watch(getSaleCalculationPaymentDetail(tabParams));
+
+
     return 
   
    ListView(

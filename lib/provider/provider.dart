@@ -36,6 +36,7 @@ import 'package:efuelsoft/model/get_yesterday_sales_calculation_model.dart';
 import 'package:efuelsoft/model/meeter_reading_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
+import 'package:efuelsoft/model/paymentDetail_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/purchase_list_model.dart';
@@ -1559,7 +1560,34 @@ final getExpensesSaleCalculation = FutureProvider.family
   }
 });
 
+final getSaleCalculationPaymentDetail = FutureProvider.family
+    .autoDispose<PayMentDetailSaleCalculation, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
 
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getSalePaymentDetail(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
 final getCreditSaleCalCulation = FutureProvider.family
     .autoDispose<CreditSaleCalculation, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);

@@ -22,8 +22,8 @@ class CreateFuelsaleData extends ConsumerStatefulWidget {
       FuelSalescalculationDetailsState();
 }
 
-class FuelSalescalculationDetailsState
-    extends ConsumerState<CreateFuelsaleData> with TickerProviderStateMixin {
+class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
+    with TickerProviderStateMixin {
   late TabController _subTabController;
   final List<String> subTabs = [];
   bool isDataLoaded = false;
@@ -80,14 +80,18 @@ class FuelSalescalculationDetailsState
                       color: Constant.WHITE_PRIMARY,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: AppStyles.listCardContainerDecoration(context),
+                        decoration:
+                            AppStyles.listCardContainerDecoration(context),
                         child: Column(
                           children: [
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text("Image",
-                                  style: AppStyles.customTextStyle(context,
-                                      Constant.BLACK_PRIMARY, FontWeight.w600, 20)),
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w600,
+                                      20)),
                             ),
                             const SizedBox(height: 16),
                             DottedBoxCaptureButton(),
@@ -102,7 +106,8 @@ class FuelSalescalculationDetailsState
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.image, color: Colors.black54),
+                                    const Icon(Icons.image,
+                                        color: Colors.black54),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
@@ -169,9 +174,13 @@ class FuelSalescalculationDetailsState
                                 children: [
                                   _buildNozzleSection(
                                     nozzle: item.nozzleNumber?.toString() ?? "",
-                                    opening: item.closingReading?.toString() ?? "",
-                                    dispensingUnit: item.dispensingUnitId.toString() ?? "",
-                                    pricePerLiter: double.tryParse(item.perLiterPrice) ?? 0.0,
+                                    opening:
+                                        item.closingReading?.toString() ?? "",
+                                    dispensingUnit:
+                                        item.dispensingUnitId.toString() ?? "",
+                                    pricePerLiter:
+                                        double.tryParse(item.perLiterPrice) ??
+                                            0.0,
                                   ),
                                   const SizedBox(height: 20),
                                   Divider()
@@ -194,11 +203,10 @@ class FuelSalescalculationDetailsState
     );
   }
 
-  
-String getFormattedDate(DateTime date) {
-  final DateFormat formatter = DateFormat('dd-MM-yyyy');
-  return formatter.format(date);
-}
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd-MM-yyyy');
+    return formatter.format(date);
+  }
 
   Widget _buildNozzleSection({
     required String nozzle,
@@ -235,12 +243,18 @@ String getFormattedDate(DateTime date) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField("Dispensing Unit SNo*", controller: TextEditingController(text: dispensingUnit), readOnly: true),
+            _buildTextField("Dispensing Unit SNo*",
+                controller: TextEditingController(text: dispensingUnit),
+                readOnly: true),
             Row(
               children: [
-                Expanded(child: _buildTextField("Nozzle*", controller: TextEditingController(text: nozzle))),
+                Expanded(
+                    child: _buildTextField("Nozzle*",
+                        controller: TextEditingController(text: nozzle))),
                 const SizedBox(width: 12),
-                Expanded(child: _buildTextField("Opening Nozzle Reading", controller: openingController, readOnly: true)),
+                Expanded(
+                    child: _buildTextField("Opening Nozzle Reading",
+                        controller: openingController, readOnly: true)),
               ],
             ),
             const SizedBox(height: 12),
@@ -258,7 +272,9 @@ String getFormattedDate(DateTime date) {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: _buildTextField("Calculated sales Volume", controller: volumeController, readOnly: true)),
+                Expanded(
+                    child: _buildTextField("Calculated sales Volume",
+                        controller: volumeController, readOnly: true)),
               ],
             ),
             if (isError)
@@ -270,7 +286,8 @@ String getFormattedDate(DateTime date) {
                 ),
               ),
             const SizedBox(height: 12),
-            _buildTextField("Sales Amount", controller: amountController, readOnly: true),
+            _buildTextField("Sales Amount",
+                controller: amountController, readOnly: true),
           ],
         );
       },
@@ -287,7 +304,9 @@ String getFormattedDate(DateTime date) {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(height: Constant.SIZE_05),
-        Text(label, style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14)),
+        Text(label,
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
@@ -296,7 +315,8 @@ String getFormattedDate(DateTime date) {
           onChanged: onChanged,
           decoration: InputDecoration(
             hintText: readOnly ? '' : 'Enter number',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -310,7 +330,6 @@ String getFormattedDate(DateTime date) {
 
   @override
   Widget build(BuildContext context) {
-    
     final tabParams = jsonEncode({
       'partUrl': "efuel/salesCalculation/dispensing-units?petrolPumpId=2",
     });
@@ -321,13 +340,13 @@ String getFormattedDate(DateTime date) {
       data: (response) {
         if (!isDataLoaded && response.data != null) {
           subTabs.addAll(response.data!);
-          _subTabController = TabController(length: subTabs.length, vsync: this);
+          _subTabController =
+              TabController(length: subTabs.length, vsync: this);
           isDataLoaded = true;
         }
 
         return Scaffold(
-          body:
-           subTabs.isEmpty
+          body: subTabs.isEmpty
               ? const Center(child: Text("No dispensing units found."))
               : Column(
                   children: [
@@ -343,9 +362,11 @@ String getFormattedDate(DateTime date) {
                             indicatorColor: Constant.GREEN_PRIMARY,
                             dividerHeight: 0,
                             indicatorWeight: 2.5,
-                            labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+                            labelPadding:
+                                const EdgeInsets.symmetric(horizontal: 10),
                             tabs: List.generate(subTabs.length, (index) {
-                              final isSelected = _subTabController.index == index;
+                              final isSelected =
+                                  _subTabController.index == index;
                               return Tab(
                                 child: Text(
                                   subTabs[index],
@@ -378,9 +399,8 @@ String getFormattedDate(DateTime date) {
                         children: List.generate(subTabs.length, (index) {
                           final selectedDispenseUnit = subTabs[index];
                           final now = DateTime.now();
-final formattedDate = getFormattedDate(now);
-print(formattedDate); // Output: e.g., "14-05-2025"
-
+                          final formattedDate = getFormattedDate(now);
+                          print(formattedDate); // Output: e.g., "14-05-2025"
 
                           final params = jsonEncode({
                             'partUrl':
@@ -395,10 +415,9 @@ print(formattedDate); // Output: e.g., "14-05-2025"
                     ),
                   ],
                 ),
-         
         );
       },
-      loading: () =>  Center(child: ColorLoader3()),
+      loading: () => Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("Error: $err")),
     );
   }
