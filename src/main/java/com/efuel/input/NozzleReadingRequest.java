@@ -15,4 +15,5 @@ public class NozzleReadingRequest {
 	private String date; // Expected in format: dd-MM-yyyy
 	private Double saleAmount;
 	private Double saleVolume;
+	private Double cumulativeVolume;
 }

@@ -33,6 +33,10 @@ public class NozzleReading extends BaseModel {
 
     @Column(name = "sale_amount")
     private Double saleAmount;
+
+    @Column(name = "cumulative_volume")
+    private Double cumulativeVolume;
+
     @Column(name = "sale_volume")
     private Double saleVolume;
 

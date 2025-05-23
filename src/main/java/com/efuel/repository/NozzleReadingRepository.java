@@ -29,9 +29,12 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			""", nativeQuery = true)
 	List<Object[]> findNearestClosingReadings(@Param("nozzleIds") List<Integer> nozzleIds,
 			@Param("maxDate") String maxDate);
-    List<NozzleReading> findByFuelSaleId(Integer id);
 
-    @Query(value = """
+	@Query("SELECT nr FROM NozzleReading nr WHERE nr.fuelSaleId = :fuelSaleId")
+	List<NozzleReading> findByFuelSaleId(@Param("fuelSaleId") Integer fuelSaleId);
+
+
+	@Query(value = """
     SELECT nr.*
     FROM nozzle_reading nr
     JOIN nozzle n ON nr.nozzle_id = n.id
@@ -106,5 +109,12 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 									 @Param("fuelType") String fuelType);
 
 
-
+	@Query(value = """
+        SELECT nr.nozzle_id, nr.opening_reading, nr.closing_reading, nr.sale_volume, nr.sale_amount ,nr.cumulative_volume
+        FROM nozzle_reading nr
+        INNER JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
+        WHERE fs.dispensing_unit = :dispensingUnit
+          AND nr.date LIKE CONCAT(:date, '%')
+    """, nativeQuery = true)
+	List<Object[]> findSalesData(@Param("dispensingUnit") String dispensingUnit, @Param("date") String date);
 }
