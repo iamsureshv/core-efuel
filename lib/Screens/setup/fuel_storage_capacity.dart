@@ -1,4 +1,5 @@
 
+import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,11 @@ class _FuelStorageCapacitySectionState
     final tanks = ref.watch(fuelTankProvider);
     final tankNotifier = ref.read(fuelTankProvider.notifier);
     _syncControllers(tanks);
+     final fuelSelection = ref.watch(fuelSelectionProvider);
+// final availableFuelTypes = fuelSelection.selectedFuelItems + fuelSelection.customFuelOthers;
+final availableFuelTypes = [
+  ...{...fuelSelection.selectedFuelItems, ...fuelSelection.customFuelOthers}
+];
 
     return SingleChildScrollView(
       child: Column(
@@ -99,36 +105,76 @@ class _FuelStorageCapacitySectionState
                           child: Text("Fuel Type*"),
                         ),
                       ),
-                      DropdownButtonFormField<String>(
-                        value: selectedFuelTypes[i],
-                        isExpanded: true,
-                        hint: const Text("Please Select"),
-                        items: fuelTypes
-                            .map((type) => DropdownMenuItem(
-                                  value: type,
-                                  child: Text(type),
-                                ))
-                            .toList(),
-                        onChanged: (val) {
-                          selectedFuelTypes[i] = val;
-                          tankNotifier.updateTank(
-                            i,
-                            FuelTank(
-                              fuelType: val,
-                              tankNo: tankNoControllers[i].text,
-                              tankCapacity: tankCapacityControllers[i].text,
-                              availableFuel: availableFuelControllers[i].text,
-                            ),
-                          );
-                        },
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                        ),
-                      ),
+                      // DropdownButtonFormField<String>(
+                      //   value: selectedFuelTypes[i],
+                      //   isExpanded: true,
+                      //   hint: const Text("Please Select"),
+                      //   items: fuelTypes
+                      //       .map((type) => DropdownMenuItem(
+                      //             value: type,
+                      //             child: Text(type),
+                      //           ))
+                      //       .toList(),
+                      //   onChanged: (val) {
+                      //     selectedFuelTypes[i] = val;
+                      //     tankNotifier.updateTank(
+                      //       i,
+                      //       FuelTank(
+                      //         fuelType: val,
+                      //         tankNo: tankNoControllers[i].text,
+                      //         tankCapacity: tankCapacityControllers[i].text,
+                      //         availableFuel: availableFuelControllers[i].text,
+                      //       ),
+                      //     );
+                      //   },
+                      //   decoration: InputDecoration(
+                      //     border: OutlineInputBorder(
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //     contentPadding: const EdgeInsets.symmetric(
+                      //         horizontal: 12, vertical: 10),
+                      //   ),
+                      // ),
+                 
+// Then later, inside your DropdownButtonFormField:
+SizedBox(
+  height: Constant.CONTAINER_SIZE_49,
+  child: DropdownButtonFormField<String>(
+    dropdownColor: Colors.white,
+    value: selectedFuelTypes[i],
+    isExpanded: true,
+    hint: const Text("Please Select"),
+    items: availableFuelTypes.map((type) => DropdownMenuItem(
+    value: type,
+    child: Text(type),
+  )).toList(),
+    onChanged: (val) {
+      selectedFuelTypes[i] = val;
+      tankNotifier.updateTank(
+        i,
+        FuelTank(
+          fuelType: val,
+          tankNo: tankNoControllers[i].text,
+          tankCapacity: tankCapacityControllers[i].text,
+          availableFuel: availableFuelControllers[i].text,
+        ),
+      );
+    },
+   decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Constant.WHITE_SECONDARY,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Constant.BLACK_SECONDARY)
+                      
+                    ),
+                 focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1),
+                    )
+                  ),
+  ),
+),
+
                     ],
                   ),
                 ),
@@ -147,12 +193,52 @@ class _FuelStorageCapacitySectionState
                         controller: tankNoControllers[i],
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          hintText: "Enter Number",
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
                         ),
                         onChanged: (val) {
                           tankNotifier.updateTank(
@@ -188,12 +274,52 @@ class _FuelStorageCapacitySectionState
                         controller: tankCapacityControllers[i],
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          hintText: "Enter Number",
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter  Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
                         ),
                         onChanged: (val) {
                           tankNotifier.updateTank(
@@ -226,11 +352,52 @@ class _FuelStorageCapacitySectionState
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           hintText: "Enter Number",
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                           contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            // hintText: "Enter Mobile Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
                         ),
                         onChanged: (val) {
                           tankNotifier.updateTank(

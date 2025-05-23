@@ -1,121 +1,225 @@
+// import 'package:efuelsoft/provider/initialsetup_Provider/dealerMargin_provider.dart';
+// import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
+// import 'package:flutter/material.dart';
+// import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// class DealerMarginScreen extends ConsumerStatefulWidget {
+//   @override
+//   _DealerMarginScreenState createState() => _DealerMarginScreenState();
+// }
+
+// class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
+//   final Map<String, TextEditingController> controllers = {};
+
+//   @override
+//   void dispose() {
+//     controllers.values.forEach((controller) => controller.dispose());
+//     controllers.clear();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final fuelSelection = ref.watch(fuelSelectionProvider);
+//     final dealerMargins = ref.watch(dealerMarginProvider);
+
+//     final availableFuelTypes = [
+//       ...fuelSelection.selectedFuelItems,
+//       ...fuelSelection.customFuelOthers,
+//     ];
+
+//     // Initialize or update controllers for each fuel type
+//     for (final fuel in availableFuelTypes) {
+//       if (!controllers.containsKey(fuel)) {
+//         final controller = TextEditingController(text: dealerMargins.getMargin(fuel));
+//         controller.addListener(() {
+//           ref.read(dealerMarginProvider.notifier).update(fuel, controller.text);
+//         });
+//         controllers[fuel] = controller;
+//       } else {
+//         final controller = controllers[fuel]!;
+//         final marginValue = dealerMargins.getMargin(fuel);
+//         if (controller.text != marginValue) {
+//           controller.text = marginValue;
+//         }
+//       }
+//     }
+
+//     // Remove controllers that are no longer needed
+//     final fuelsToRemove = controllers.keys.where((fuel) => !availableFuelTypes.contains(fuel)).toList();
+//     for (final fuel in fuelsToRemove) {
+//       controllers[fuel]?.dispose();
+//       controllers.remove(fuel);
+//     }
+
+//     return Padding(
+//       padding: const EdgeInsets.all(16.0),
+//       child: GridView.builder(
+//         shrinkWrap: true,
+//         itemCount: availableFuelTypes.length,
+//         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+//           crossAxisCount: 2,          // 2 columns
+//           crossAxisSpacing: 12,       // horizontal space between items
+//           mainAxisSpacing: 12,        // vertical space between items
+//           childAspectRatio: 3,        // width to height ratio of each grid item; adjust as needed
+//         ),
+//         itemBuilder: (context, index) {
+//           final fuel = availableFuelTypes[index];
+//           final controller = controllers[fuel]!;
+
+//           return TextFormField(
+//             controller: controller,
+//             keyboardType: TextInputType.number,
+//             decoration: InputDecoration(
+//               labelText: fuel,
+//               border: OutlineInputBorder(),
+//               hintText: 'Enter margin',
+//             ),
+//           );
+//         },
+//       ),
+//     );
+//   }
+// }
+
+
+import 'package:efuelsoft/provider/initialsetup_Provider/dealerMargin_provider.dart';
+import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/dealerMargin_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
 
 class DealerMarginScreen extends ConsumerStatefulWidget {
   @override
-  DealerMarginState createState() => DealerMarginState();
+  _DealerMarginScreenState createState() => _DealerMarginScreenState();
 }
 
-class DealerMarginState extends ConsumerState<DealerMarginScreen> {
-  late final TextEditingController msController;
-  late final TextEditingController xp95Controller;
-  late final TextEditingController hsdController;
-  late final TextEditingController xgController;
-  late final TextEditingController cngController;
-  late final TextEditingController lpgController;
-
-  @override
-  void initState() {
-    super.initState();
-    final state = ref.read(dealerMarginProvider);
-
-    msController = TextEditingController(text: state.ms);
-    xp95Controller = TextEditingController(text: state.xp95);
-    hsdController = TextEditingController(text: state.hsd);
-    xgController = TextEditingController(text: state.xg);
-    cngController = TextEditingController(text: state.cng);
-    lpgController = TextEditingController(text: state.lpg);
-
-    msController.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('MS', msController.text);
-    });
-    xp95Controller.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('XP 95', xp95Controller.text);
-    });
-    hsdController.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('HSD', hsdController.text);
-    });
-    xgController.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('XG', xgController.text);
-    });
-    cngController.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('CNG', cngController.text);
-    });
-    lpgController.addListener(() {
-      ref.read(dealerMarginProvider.notifier).update('LPG', lpgController.text);
-    });
-  }
+class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
+  final Map<String, TextEditingController> controllers = {};
 
   @override
   void dispose() {
-    msController.dispose();
-    xp95Controller.dispose();
-    hsdController.dispose();
-    xgController.dispose();
-    cngController.dispose();
-    lpgController.dispose();
+    controllers.values.forEach((controller) => controller.dispose());
+    controllers.clear();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(dealerMarginProvider);
+    final fuelSelection = ref.watch(fuelSelectionProvider);
+    final dealerMargins = ref.watch(dealerMarginProvider);
 
-    // Sync updated state back into the controllers if it has changed
-    if (msController.text != state.ms) msController.text = state.ms;
-    if (xp95Controller.text != state.xp95) xp95Controller.text = state.xp95;
-    if (hsdController.text != state.hsd) hsdController.text = state.hsd;
-    if (xgController.text != state.xg) xgController.text = state.xg;
-    if (cngController.text != state.cng) cngController.text = state.cng;
-    if (lpgController.text != state.lpg) lpgController.text = state.lpg;
+    final availableFuelTypes = [
+      ...fuelSelection.selectedFuelItems,
+      ...fuelSelection.customFuelOthers,
+    ];
+
+    // Initialize or update controllers for each fuel type
+    for (final fuel in availableFuelTypes) {
+      if (!controllers.containsKey(fuel)) {
+        final controller = TextEditingController(text: dealerMargins.getMargin(fuel));
+        controller.addListener(() {
+          ref.read(dealerMarginProvider.notifier).update(fuel, controller.text);
+        });
+        controllers[fuel] = controller;
+      } else {
+        final controller = controllers[fuel]!;
+        final marginValue = dealerMargins.getMargin(fuel);
+        if (controller.text != marginValue) {
+          controller.text = marginValue;
+        }
+      }
+    }
+
+    // Remove controllers that are no longer needed
+    final fuelsToRemove = controllers.keys.where((fuel) => !availableFuelTypes.contains(fuel)).toList();
+    for (final fuel in fuelsToRemove) {
+      controllers[fuel]?.dispose();
+      controllers.remove(fuel);
+    }
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _buildNumberField(label: 'MS', controller: msController),
-              SizedBox(width: 12),
-              _buildNumberField(label: 'XP 95', controller: xp95Controller),
-            ],
-          ),
-          SizedBox(height: 12),
-          Row(
-            children: [
-              _buildNumberField(label: 'HSD', controller: hsdController),
-              SizedBox(width: 12),
-              _buildNumberField(label: 'XG', controller: xgController),
-            ],
-          ),
-          SizedBox(height: 12),
-          Row(
-            children: [
-              _buildNumberField(label: 'CNG', controller: cngController),
-              SizedBox(width: 12),
-              _buildNumberField(label: 'LPG', controller: lpgController),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNumberField({required String label, required TextEditingController controller}) {
-    return Expanded(
-      child: TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: 'Enter Number',
-          border: OutlineInputBorder(),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1.0),
-          ),
+      child: GridView.builder(
+        shrinkWrap: true,
+        itemCount: availableFuelTypes.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,          // 2 columns
+          crossAxisSpacing: 12,       // horizontal spacing
+          mainAxisSpacing: 12,        // vertical spacing
+          childAspectRatio: 2.2,      // width to height ratio, taller items to prevent overflow
         ),
+        itemBuilder: (context, index) {
+          final fuel = availableFuelTypes[index];
+          final controller = controllers[fuel]!;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                fuel,
+                style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 40,  // fixed height to prevent overflow
+                child: TextFormField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

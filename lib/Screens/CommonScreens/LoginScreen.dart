@@ -375,10 +375,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (responseData != null &&
           responseData.token != null &&
           responseData.token!.isNotEmpty) {
-        // await _saveUserData(responseData);
-        // for (String role in responseData.roles!) {
-        //   Utils.navigateToDashboard(role, context);
-        // }
+      
         await SharedPreferenceUtils.saveDataInSF(
             'PETROLPUMPID', responseData.petrolpumpId);
         await SharedPreferenceUtils.saveDataInSF('USERID', responseData.userId);

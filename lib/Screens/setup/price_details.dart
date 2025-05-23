@@ -168,6 +168,9 @@
 
 // lib/Screens/fuel_price_screen.dart
 import 'package:efuelsoft/provider/initialsetup_Provider/fuelPrice_model.dart';
+import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // import 'package:efuelsoft/provider/initialsetup_Provider/fuel_price_provider.dart';
@@ -175,6 +178,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class FuelPriceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+     final fuelSelection = ref.watch(fuelSelectionProvider);
+    final availableFuelTypes = [
+  ...{...fuelSelection.selectedFuelItems, ...fuelSelection.customFuelOthers}
+];
     final fuelPrices = ref.watch(fuelPriceProvider);
 
     return  Column(
@@ -190,23 +197,34 @@ class FuelPriceScreen extends ConsumerWidget {
                 children: [
                   /// Fuel Type Dropdown
                   Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: model.fuelType,
-                      decoration: const InputDecoration(
-                        labelText: 'Fuel Type*',
-                        border: OutlineInputBorder(),
+                    child: SizedBox(
+                      height: 49,
+                      child: DropdownButtonFormField<String>(
+                        value: model.fuelType,
+                       decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Constant.WHITE_SECONDARY,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                 borderSide: BorderSide(color: Constant.BLACK_SECONDARY.withOpacity(0.3), width: 1),
+
+                    
+                  ),
+               focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Constant.BLACK_SECONDARY.withOpacity(0.3), width: 1),
+
+                  )
+                ),
+                        items: availableFuelTypes.map((type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      )).toList(),
+                        onChanged: (value) {
+                          ref
+                              .read(fuelPriceProvider.notifier)
+                              .updateFuelType(index, value);
+                        },
                       ),
-                      items: ['Petrol', 'Diesel', 'CNG', 'Electric']
-                          .map((type) => DropdownMenuItem(
-                                value: type,
-                                child: Text(type),
-                              ))
-                          .toList(),
-                      onChanged: (value) {
-                        ref
-                            .read(fuelPriceProvider.notifier)
-                            .updateFuelType(index, value);
-                      },
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -216,10 +234,54 @@ class FuelPriceScreen extends ConsumerWidget {
                     child: TextFormField(
                       initialValue: model.price,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Price*',
-                        border: OutlineInputBorder(),
-                      ),
+                     decoration: InputDecoration(
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
                       onChanged: (value) {
                         ref
                             .read(fuelPriceProvider.notifier)

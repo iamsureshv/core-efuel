@@ -134,37 +134,40 @@ class _PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             const SizedBox(height: 16),
             _label(context, "Who is your OMC?", 18),
             const SizedBox(height: 5),
-            DropdownButtonFormField<String>(
-              value: pumpDetails.omc,
-              validator: (value) => value == null ? 'Please select OMC' : null,
-              hint: Text("Please Select",
-                  style: AppStyles.customTextStyle(context,
-                      Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, 14)),
-              items: ['IOCL', 'BPCL', 'HPCL'].map((value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value,
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_500,
-                          14)),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) notifier.updateOMC(value);
-              },
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Constant.WHITE_SECONDARY,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Constant.BLACK_SECONDARY)
-                  
+            SizedBox(
+              height: 50,
+              child: DropdownButtonFormField<String>(
+                value: pumpDetails.omc,
+                validator: (value) => value == null ? 'Please select OMC' : null,
+                hint: Text("Please Select",
+                    style: AppStyles.customTextStyle(context,
+                        Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, 14)),
+                items: ['IOCL', 'BPCL', 'HPCL'].map((value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            14)),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) notifier.updateOMC(value);
+                },
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Constant.WHITE_SECONDARY,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Constant.BLACK_SECONDARY)
+                    
+                  ),
+               focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1),
+                  )
                 ),
-             focusedBorder: OutlineInputBorder(
-      borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1),
-    )
               ),
             ),
             const SizedBox(height: 16),
@@ -237,15 +240,52 @@ class _PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
   InputDecoration _inputDecoration(BuildContext context, String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: AppStyles.customTextStyle(
-          context, Constant.GREYISH_BLUE, Constant.FONT_WEIGHT_400, 14),
-      filled: true,
-      fillColor: Colors.grey[100],
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide:  BorderSide(color: Constant.BLACK_SECONDARY , width: 2),
-      ),
+     contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            // hintText: "Enter Mobile Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
     );
   }
 

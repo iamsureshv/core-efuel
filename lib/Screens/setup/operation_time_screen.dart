@@ -290,11 +290,61 @@ class _OperationalHoursPageState extends ConsumerState<OperationalHoursPage> {
                             onTap: () => _selectTime(context, ref, index, true),
                             child: AbsorbPointer(
                               child: TextFormField(
-                                decoration: InputDecoration(
-                                  hintText: _formatTime(context, shiftTimes[index].startTime),
+                                // decoration: InputDecoration(
+                                //   hintText: _formatTime(context, shiftTimes[index].startTime),
+                                //   suffixIcon: Icon(Icons.access_time, color: Constant.BLACK_SECONDARY),
+                                //   border: const OutlineInputBorder(),
+                                // ),
+                                  decoration: InputDecoration(
                                   suffixIcon: Icon(Icons.access_time, color: Constant.BLACK_SECONDARY),
-                                  border: const OutlineInputBorder(),
-                                ),
+                                   hintText: _formatTime(context, shiftTimes[index].startTime),
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            // hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
                               ),
                             ),
                           ),
@@ -307,11 +357,61 @@ class _OperationalHoursPageState extends ConsumerState<OperationalHoursPage> {
                             onTap: () => _selectTime(context, ref, index, false),
                             child: AbsorbPointer(
                               child: TextFormField(
-                                decoration: InputDecoration(
-                                  hintText: _formatTime(context, shiftTimes[index].endTime),
+                                // decoration: InputDecoration(
+                                //   hintText: _formatTime(context, shiftTimes[index].endTime),
+                                //   suffixIcon: Icon(Icons.access_time, color: Constant.BLACK_SECONDARY),
+                                //   border: const OutlineInputBorder(),
+                                // ),
+                                 decoration: InputDecoration(
                                   suffixIcon: Icon(Icons.access_time, color: Constant.BLACK_SECONDARY),
-                                  border: const OutlineInputBorder(),
-                                ),
+                                   hintText: _formatTime(context, shiftTimes[index].endTime),
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            // hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
                               ),
                             ),
                           ),

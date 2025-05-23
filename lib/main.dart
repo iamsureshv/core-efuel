@@ -185,12 +185,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-
-
-              builder: (_) => LoginScreen(),
-
-        
-
+            builder: (_) => InitialSetupScreen(),
             );
           case '/main':
             return MaterialPageRoute(

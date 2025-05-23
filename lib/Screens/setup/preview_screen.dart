@@ -183,15 +183,32 @@ SizedBox(height: Constant.SIZE_05,),
                 )),
                 Divider()
             ]),
-            buildSectionCard("8. Dealer Margins", [
-              if (dealerMargins.ms.isNotEmpty) infoTile(context, "MS", "${dealerMargins.ms}"),
-              Divider(),
-              if (dealerMargins.xp95.isNotEmpty) infoTile(context, "XP95", "${dealerMargins.xp95}"),   Divider(),
-              if (dealerMargins.hsd.isNotEmpty) infoTile(context, "HSD", "${dealerMargins.hsd}"),   Divider(),
-              if (dealerMargins.xg.isNotEmpty) infoTile(context, "XG", "${dealerMargins.xg}"),   Divider(),
-              if (dealerMargins.cng.isNotEmpty) infoTile(context, "CNG", "${dealerMargins.cng}"),   Divider(),
-              if (dealerMargins.lpg.isNotEmpty) infoTile(context, "LPG", "${dealerMargins.lpg}"),
-            ]),
+         buildSectionCard("8. Sales Margins", [
+  if ((dealerMargins.margins['MS'] ?? '').isNotEmpty)
+    infoTile(context, "MS", dealerMargins.margins['MS']!),
+    if ((dealerMargins.margins['MS'] ?? '').isNotEmpty)
+  Divider(),
+  if ((dealerMargins.margins['XP95'] ?? '').isNotEmpty)
+    infoTile(context, "XP95", dealerMargins.margins['XP95']!),
+     if ((dealerMargins.margins['XP95'] ?? '').isNotEmpty)
+  Divider(),
+  
+  if ((dealerMargins.margins['HSD'] ?? '').isNotEmpty)
+    infoTile(context, "HSD", dealerMargins.margins['HSD']!),
+     if ((dealerMargins.margins['HSD'] ?? '').isNotEmpty)
+  Divider(),
+  if ((dealerMargins.margins['XG'] ?? '').isNotEmpty)
+    infoTile(context, "XG", dealerMargins.margins['XG']!),
+     if ((dealerMargins.margins['XG'] ?? '').isNotEmpty)
+  Divider(),
+  if ((dealerMargins.margins['CNG'] ?? '').isNotEmpty)
+    infoTile(context, "CNG", dealerMargins.margins['CNG']!),
+      if ((dealerMargins.margins['CNG'] ?? '').isNotEmpty)
+  Divider(),
+  if ((dealerMargins.margins['LPG'] ?? '').isNotEmpty)
+    infoTile(context, "LPG", dealerMargins.margins['LPG']!),
+]),
+
            // Admin Approvals
 buildSectionCard("9. Admin Approvals", [
   Text(
@@ -354,20 +371,28 @@ int? userID;
         "price": p.price,
       }).toList()??[],
 
-      "dealerMargin": [
-        if (dealerMargins.ms.isNotEmpty && double.tryParse(dealerMargins.ms) != null)
-          {"fuelType": "MS", "number": double.tryParse(dealerMargins.ms)},
-        if (dealerMargins.xp95.isNotEmpty && double.tryParse(dealerMargins.xp95) != null)
-          {"fuelType": "XP95", "number": double.tryParse(dealerMargins.xp95)},
-        if (dealerMargins.hsd.isNotEmpty && double.tryParse(dealerMargins.hsd) != null)
-          {"fuelType": "HSD", "number": double.tryParse(dealerMargins.hsd)},
-        if (dealerMargins.xg.isNotEmpty && double.tryParse(dealerMargins.xg) != null)
-          {"fuelType": "XG", "number": double.tryParse(dealerMargins.xg)},
-        if (dealerMargins.cng.isNotEmpty && double.tryParse(dealerMargins.cng) != null)
-          {"fuelType": "CNG", "number": double.tryParse(dealerMargins.cng)},
-        if (dealerMargins.lpg.isNotEmpty && double.tryParse(dealerMargins.lpg) != null)
-          {"fuelType": "LPG", "number": double.tryParse(dealerMargins.lpg)},
-      ]??[],
+      // "dealerMargin": [
+      //   if (dealerMargins.ms.isNotEmpty && double.tryParse(dealerMargins.ms) != null)
+      //     {"fuelType": "MS", "number": double.tryParse(dealerMargins.ms)},
+      //   if (dealerMargins.xp95.isNotEmpty && double.tryParse(dealerMargins.xp95) != null)
+      //     {"fuelType": "XP95", "number": double.tryParse(dealerMargins.xp95)},
+      //   if (dealerMargins.hsd.isNotEmpty && double.tryParse(dealerMargins.hsd) != null)
+      //     {"fuelType": "HSD", "number": double.tryParse(dealerMargins.hsd)},
+      //   if (dealerMargins.xg.isNotEmpty && double.tryParse(dealerMargins.xg) != null)
+      //     {"fuelType": "XG", "number": double.tryParse(dealerMargins.xg)},
+      //   if (dealerMargins.cng.isNotEmpty && double.tryParse(dealerMargins.cng) != null)
+      //     {"fuelType": "CNG", "number": double.tryParse(dealerMargins.cng)},
+      //   if (dealerMargins.lpg.isNotEmpty && double.tryParse(dealerMargins.lpg) != null)
+      //     {"fuelType": "LPG", "number": double.tryParse(dealerMargins.lpg)},
+      // ]??[],
+         "dealerMargin": [
+                    for (final entry in dealerMargins.margins.entries)
+                      if (entry.value.isNotEmpty && double.tryParse(entry.value) != null)
+                        {
+                          "fuelType": entry.key,
+                          "number": double.tryParse(entry.value),
+                        },
+                  ]??[],
 
       "adminApprovals": [
         ...approvalState.selectedApproval,

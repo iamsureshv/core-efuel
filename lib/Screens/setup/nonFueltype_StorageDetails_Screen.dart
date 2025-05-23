@@ -96,40 +96,62 @@ class _NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                       Row(
                         children: [
                           Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: item.selectedCategory,
-                              decoration: InputDecoration(
-                                labelText: 'Product Category',
-                                border: OutlineInputBorder(),
+                            child: SizedBox(
+                              height: Constant.CONTAINER_SIZE_49,
+                              child: DropdownButtonFormField<String>(
+                                value: item.selectedCategory,
+                                decoration: InputDecoration(
+                                                filled: true,
+                                                fillColor: Constant.WHITE_SECONDARY,
+                                                border: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  borderSide: BorderSide(color: Constant.BLACK_SECONDARY)
+                                                  
+                                                ),
+                                             focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1),
+                                                )
+                                              ),
+                                items: ['Lubricants', 'Tyres']
+                                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  notifier.updateItem(
+                                    index,
+                                    item.copyWith(selectedCategory: val),
+                                  );
+                                },
                               ),
-                              items: ['Lubricants', 'Tyres']
-                                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                  .toList(),
-                              onChanged: (val) {
-                                notifier.updateItem(
-                                  index,
-                                  item.copyWith(selectedCategory: val),
-                                );
-                              },
                             ),
                           ),
                           SizedBox(width: 10),
                           Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: item.selectedBrand,
+                            child: SizedBox(
+                              height: Constant.CONTAINER_SIZE_49,
+                              child: DropdownButtonFormField<String>(
+                                value: item.selectedBrand,
                               decoration: InputDecoration(
-                                labelText: 'Brand',
-                                border: OutlineInputBorder(),
+                                                filled: true,
+                                                fillColor: Constant.WHITE_SECONDARY,
+                                                border: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  borderSide: BorderSide(color: Constant.BLACK_SECONDARY)
+                                                  
+                                                ),
+                                             focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Constant.BLACK_SECONDARY, width: 1),
+                                                )
+                                              ),
+                                items: ['Brand X', 'Brand Y']
+                                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  notifier.updateItem(
+                                    index,
+                                    item.copyWith(selectedBrand: val),
+                                  );
+                                },
                               ),
-                              items: ['Brand X', 'Brand Y']
-                                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                  .toList(),
-                              onChanged: (val) {
-                                notifier.updateItem(
-                                  index,
-                                  item.copyWith(selectedBrand: val),
-                                );
-                              },
                             ),
                           ),
                         ],
@@ -138,9 +160,53 @@ class _NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                       TextFormField(
                         controller: productTypeControllers[index],
                         maxLength: 32,
-                        decoration: InputDecoration(
-                          labelText: 'Product Type',
-                          border: OutlineInputBorder(),
+                       decoration: InputDecoration(
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter text",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
                         ),
                         onChanged: (val) {
                           notifier.updateItem(
@@ -157,9 +223,53 @@ class _NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                               controller: stockQuantityControllers[index],
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                labelText: 'Current Stock Quantity',
-                                border: OutlineInputBorder(),
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
                               ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
                               onChanged: (val) {
                                 notifier.updateItem(
                                   index,
@@ -175,12 +285,61 @@ class _NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                               child: AbsorbPointer(
                                 child: TextFormField(
                                   controller: expirationDateControllers[index],
-                                  decoration: InputDecoration(
-                                    labelText: 'Expiration Date',
-                                    hintText: 'Enter Date',
-                                    border: OutlineInputBorder(),
-                                    suffixIcon: Icon(Icons.calendar_today),
-                                  ),
+                                  // decoration: InputDecoration(
+                                  //   labelText: 'Expiration Date',
+                                  //   hintText: 'Enter Date',
+                                  //   border: OutlineInputBorder(),
+                                  //   suffixIcon: Icon(Icons.calendar_today),
+                                  // ),
+                                   decoration: InputDecoration(
+                                     suffixIcon: Icon(Icons.calendar_today),
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
+                        ),
                                 ),
                               ),
                             ),
@@ -190,9 +349,53 @@ class _NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                       SizedBox(height: 12),
                       TextFormField(
                         controller: priceControllers[index],
-                        decoration: InputDecoration(
-                          labelText: 'Price',
-                          border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                         contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 10),
+                            hintText: "Enter Number",
+                            hintStyle: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFFC6C6C6),
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            // Default Border
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.3, // Reduce border width here
+                              ),
+                            ),
+
+                            // Focused Border (When clicked)
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(
+                                    0xFF007A4D), // Green Border when focused
+                                width: 1.5,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF666666),
+                                width: 0.2, // Reduced width
+                              ),
+                            ),
+
+                            // Error Border
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red, // Error color
+                                width: 1.5,
+                              ),
+                            ),
                         ),
                         onChanged: (val) {
                           notifier.updateItem(
