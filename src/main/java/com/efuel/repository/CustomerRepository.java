@@ -2,6 +2,8 @@ package com.efuel.repository;
 
 import com.efuel.model.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,4 +18,8 @@ public interface CustomerRepository extends JpaRepository<Customer,Integer> {
     Optional<Customer> findByCompanyName(String companyName);
 
     Optional<Customer> findByPhoneNumber(String phoneNumber);
+
+    @Query("SELECT c FROM Customer c LEFT JOIN FETCH c.vehicleDetailsTables v " +
+            "WHERE c.id = :customerId AND c.petrolPumpId = :petrolPumpId")
+    Optional<Customer> findByCustomerIdAndPetrolPumpIdWithVehicles(@Param("customerId") Integer customerId, @Param("petrolPumpId") Integer petrolPumpId);
 }

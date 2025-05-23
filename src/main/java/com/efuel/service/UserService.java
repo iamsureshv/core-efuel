@@ -72,4 +72,6 @@ public interface UserService {
 
     Map<String, Object> notificationSettingsForDensityRegister(Integer petrolPumpId, String notificationType);
 
+    Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception;
+
 }
