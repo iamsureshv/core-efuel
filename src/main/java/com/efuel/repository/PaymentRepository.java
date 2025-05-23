@@ -2,7 +2,9 @@ package com.efuel.repository;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.model.Payment;
+import com.efuel.response.CreditDashboardResponse;
 import com.efuel.response.CreditPaymentResponse;
+import com.efuel.response.PaymentDashboardResponse;
 import com.efuel.response.PaymentReportResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -54,4 +56,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             @Param("fromDate") String fromDate
     );
 
+
+    @Query("SELECT new com.efuel.response.PaymentDashboardResponse(c.name, SUM(p.amount)) " +
+            "FROM Customer c JOIN Payment p ON c.id = p.creditCustomerId " +
+            "WHERE p.petrolPumpId = :petrolPumpId GROUP BY c.name")
+    List<PaymentDashboardResponse> findPaymentsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 }

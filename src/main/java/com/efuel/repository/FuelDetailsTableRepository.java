@@ -26,4 +26,5 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
             @Param("petrolPumpId") Integer petrolPumpId
     );
 
+    FuelDetailsTable findByFuleTypeAndPetrolPumpId(String fuelType, Integer id);
 }

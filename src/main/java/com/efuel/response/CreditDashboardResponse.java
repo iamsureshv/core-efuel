@@ -11,5 +11,5 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CreditDashboardResponse {
     private String creditCustomerName;
-    private String creditAmount;
+    private Double creditAmount;
 }

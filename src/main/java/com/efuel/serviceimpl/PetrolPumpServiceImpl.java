@@ -340,18 +340,23 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		fuelStockRepository.saveAll(fuelStocks);
 
 		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
+
 		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
-			FuelDetailsTable price = new FuelDetailsTable();
-			price.setFuleType(input.getFuelType());
-			price.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
-			price.setPetrolPumpId(savedPump.getId());
-			return price;
+			FuelDetailsTable existingFuel = fuelDetailsTableRepository.findByFuleTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
+
+			if (existingFuel != null) {
+				existingFuel.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
+				return existingFuel;
+			} else {
+				FuelDetailsTable newFuel = new FuelDetailsTable();
+				newFuel.setFuleType(input.getFuelType());
+				newFuel.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
+				newFuel.setPetrolPumpId(savedPump.getId());
+				return newFuel;
+			}
 		}).collect(Collectors.toList());
-
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 
-
-		fuelDetailsTableRepository.saveAll(fuelPrices);
 
 		List<DealerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getDealerMargin()).orElse(Collections.emptyList());
 		List<DealerMargin> dealerMargins = dealerMarginInputs.stream().map(input -> {
