@@ -144,4 +144,6 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                                            @Param("completedDate") String completedDate);
 
 
+//    List<CreditDetails> findByCustomerId(Integer customerId);
+
 }

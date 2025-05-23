@@ -74,4 +74,8 @@ public interface UserService {
 
     Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception;
 
+    Map<String, Object> deleteCreditCustomer(Integer customerId);
+
+
+
 }

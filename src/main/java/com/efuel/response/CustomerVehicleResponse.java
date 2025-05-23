@@ -11,9 +11,10 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CustomerVehicleResponse {
 
+    private Integer vehicleId;
     private String vehicleType;
     private String vehicleNumber;
     private String fuelType;
-    private String tankCapacity;
+    private Double tankCapacity;
 
 }

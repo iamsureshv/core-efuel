@@ -639,7 +639,7 @@ public class UserController {
 
 
     /*
-   This api for get customet profile Details of a petrol pump
+   This api for get customer profile Details of a petrol pump
     */
     @GetMapping("/getcustomerprofile")
     public ResponseEntity<?> getCustomerProfileDetails(@RequestParam Integer petrolPumpId, @RequestParam Integer customerId) throws Exception {
@@ -657,6 +657,30 @@ public class UserController {
             }
         }
     }
+
+
+    /*
+    This api delete customer profile Details of a petrol pump
+   */
+    @DeleteMapping("/deletecustomer")
+    public ResponseEntity<?> deleteCustomerProfileDetails(@RequestParam Integer customerId) throws Exception {
+        try {
+            Map<String, Object> response = userService.deleteCreditCustomer(customerId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CUSTOMER_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+
 
 
 }

@@ -24,7 +24,7 @@ public interface CreditService {
     List<Map<String, Object>> getCreditDetailsByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, LocalDateTime createdDate, Integer creditId,Integer petrolPumpId);
 
 
-    List<CustomerResponse> getAllCustomers();
+    List<CustomerResponse> getAllCustomers(Integer petrolPumpId);
 
     List<CustomerResponse> searchCustomersByNameOrCompanyName(String name);
 
@@ -38,7 +38,7 @@ public interface CreditService {
 
     List<CreditCompleteResponseNonFuel> fetchApprovedNonFuelCreditDetails(Integer customerId,List<Integer> creditIds) throws Exception;
     
-    List<CustomerResponse> searchCustomersByFilters(String creditReqType, String month, String status);
+    List<CustomerResponse> searchCustomersByFilters(String creditReqType, String month, String status, Integer petrolPumpId);
 
     void deleteCreditsByCustomerAndIds(Integer customerId, List<CreditApproveInput> creditInputs);
 
@@ -76,4 +76,8 @@ public interface CreditService {
     List<Map<String, Object>> getCreditDetailsAfterApproveByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, String approvedDate);
 
     Map<String, Object> getCreditForSaleCalculation(String date, Integer petrolPumpId);
+
+    Map<String, Object> editCreditCustomer(String customerData, MultipartFile identityProof, MultipartFile bankCheque);
+
+    Map<String, Object> getGivenCredit(Integer customerId);
 }

@@ -13,11 +13,13 @@ import java.util.List;
 @NoArgsConstructor
 public class CustomerProfileResponse {
 
+    private Integer customerId;
     private String name;
     private Double currentBalance;
     private String endDate;
     private String phoneNumber;
     private String address;
+    private String companyName;
     private String identityProof;
     private String identityProofBase64;
     private String bankCheque;

@@ -1035,10 +1035,11 @@ public class UserServiceImpl implements UserService {
 
             List<CustomerVehicleResponse> vehicles = customer.getVehicleDetailsTables().stream().map(vehicle -> {
                 return new CustomerVehicleResponse(
+                        vehicle.getId(),
                         vehicle.getVehicleType(),
                         vehicle.getVehicleNumber(),
                         vehicle.getFuelType(),
-                        vehicle.getTankCapacity() + " ltr"
+                        vehicle.getTankCapacity()
                 );
             }).toList();
 
@@ -1050,11 +1051,13 @@ public class UserServiceImpl implements UserService {
             );
 
             CustomerProfileResponse profileResponse = new CustomerProfileResponse(
+                    customer.getId(),
                     customer.getName(),
                     customer.getLimitAmount(),
                     customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/yy")) : null,
                     customer.getPhoneNumber(),
                     customer.getAddress(),
+                    customer.getCompanyName(),
                     customer.getIdentityProofFilename(),
                     retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),
                     customer.getBlankChequeFilename(),
@@ -1069,6 +1072,23 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public Map<String, Object> deleteCreditCustomer(Integer customerId) {
+        try {
+            if (customerId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Customer customer = customerRepository.findById(customerId).orElseThrow(()-> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
+            customer.setStatus(EfuelConstants.STATUS_INACTIVE);
+            customerRepository.save(customer);
+            return Map.of(EfuelConstants.MESSAGE, "Customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on deleting credit customer: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
