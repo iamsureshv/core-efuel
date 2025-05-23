@@ -12,6 +12,7 @@ import lombok.Data;
 public class FuelSaleRequest {
 	private String dispensingUnit;
 	private String date;
+	private String time;
 	private String receiptCopy;
 	private List<NozzleReadingRequest> nozzleReadings;
 }

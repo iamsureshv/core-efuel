@@ -26,9 +26,13 @@ public class FuelSale {
 	@Column(name = "dispensing_unit")
 	private String dispensingUnit;
 
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
+
 	@Column(name = "date")
 	private String date;
 
+    @Column(name = "sales_calculation_id")
 	private Integer salesCalculationId;
 
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")

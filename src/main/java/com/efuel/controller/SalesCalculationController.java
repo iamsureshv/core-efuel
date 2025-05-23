@@ -54,26 +54,26 @@ public class SalesCalculationController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	@GetMapping("/listOfNozzles")
-	public ResponseEntity<?> listOfNozzles(@RequestParam Integer petrolpumpId, @RequestParam String dispensingUnit,
-			@RequestParam String date) {
+		@GetMapping("/listOfNozzles")
+		public ResponseEntity<?> listOfNozzles(@RequestParam Integer petrolpumpId, @RequestParam String dispensingUnit,
+				@RequestParam String date) {
 
-		List<SalesCalculationNozzleResponse> response = salesCalculationService
-				.getAllNozzleDetailsOfADispensingUnit(dispensingUnit, petrolpumpId, date);
+			List<SalesCalculationNozzleResponse> response = salesCalculationService
+					.getAllNozzleDetailsOfADispensingUnit(dispensingUnit, petrolpumpId, date);
 
-		Map<String, Object> responseBody = new LinkedHashMap<>();
+			Map<String, Object> responseBody = new LinkedHashMap<>();
 
-		if (response.isEmpty()) {
-			responseBody.put("status", HttpStatus.NOT_FOUND.value());
-			responseBody.put("message", "No Nozzles Found for the given Dispensing Unit.");
-			return new ResponseEntity<>(responseBody, HttpStatus.NOT_FOUND);
+			if (response.isEmpty()) {
+				responseBody.put("status", HttpStatus.NOT_FOUND.value());
+				responseBody.put("message", "No Nozzles Found for the given Dispensing Unit.");
+				return new ResponseEntity<>(responseBody, HttpStatus.NOT_FOUND);
+			}
+
+			responseBody.put("status", HttpStatus.OK.value());
+			responseBody.put("message", "Nozzle data fetched successfully");
+			responseBody.put("data", response);
+			return new ResponseEntity<>(responseBody, HttpStatus.OK);
 		}
-
-		responseBody.put("status", HttpStatus.OK.value());
-		responseBody.put("message", "Nozzle data fetched successfully");
-		responseBody.put("data", response);
-		return new ResponseEntity<>(responseBody, HttpStatus.OK);
-	}
 
 	@GetMapping("/non-fuel-sales/grouped-by-date")
 	public ResponseEntity<?> getGroupedSalesByDate(@RequestParam String date) {

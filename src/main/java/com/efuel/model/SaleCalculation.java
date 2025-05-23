@@ -32,6 +32,7 @@ public class SaleCalculation {
 	@Column(name = "petrolpump_id")
 	private Integer petrolPumpId;
 
+
 	@Column(name = "status")
 	private String status;
 

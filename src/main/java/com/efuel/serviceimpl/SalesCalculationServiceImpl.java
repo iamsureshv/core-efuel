@@ -5,8 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDate;
-import java.time.YearMonth;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -104,12 +103,18 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 	public Map<Integer, Double> getNearestClosingReadingsMap(List<Integer> nozzleIds, String date) {
-
 		List<Object[]> result = nozzleReadingRepository.findNearestClosingReadings(nozzleIds, date);
 		Map<Integer, Double> readingMap = result.stream()
-				.collect(Collectors.toMap(row -> ((Number) row[0]).intValue(), row -> ((Number) row[1]).doubleValue()));
-		return nozzleIds.stream().collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
+				.collect(Collectors.toMap(
+						row -> ((Number) row[0]).intValue(),
+						row -> ((Number) row[1]).doubleValue(),
+						(existing, replacement) -> existing
+				));
+
+		return nozzleIds.stream()
+				.collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
 	}
+
 
 	@Override
 	public List<SalesCalculationNozzleResponse> getAllNozzleDetailsOfADispensingUnit(String dispensingUnitId,
@@ -214,12 +219,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		SaleCalculation saleCalculation = new SaleCalculation();
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
-		saleCalculation.setStoredDate(EfuelUtil.getTodaysDate());
+		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 
 		if (userRoleId == 3) {
-			saleCalculation.setStatus("Approved");
+			saleCalculation.setStatus(EfuelConstants.APPROVED);
 		} else if (userRoleId == 1) {
-			saleCalculation.setStatus("Pending");
+			saleCalculation.setStatus(EfuelConstants.PENDING);
 		} else {
 			throw new RuntimeException("Unauthorized user role for sales calculation.");
 		}
@@ -237,7 +242,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			}
 
 			Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
-			Integer fuelSaleId = saveFuelSale(fuelSaleRequest, petrolPumpId);
+			Integer fuelSaleId = saveFuelSale(fuelSaleRequest, petrolPumpId,saleCalculationId);
 
 			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				if (!validNozzleIds.contains(reading.getNozzleId())) {
@@ -251,6 +256,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.closingReading(reading.getClosingReading())
 						.saleVolume(reading.getSaleVolume())
 						.saleAmount(reading.getSaleAmount())
+						.cumulativeVolume(reading.getCumulativeVolume())
 						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.fuelSaleId(fuelSaleId)
 						.salesCalculationId(saleCalculationId)
@@ -295,6 +301,33 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		});
 
 		return "Sales calculation saved successfully.";
+	}
+
+	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId,Integer saleCalculationId) {
+		FuelSale fuelSale = new FuelSale();
+		SaleCalculation saleCalculation = new SaleCalculation();
+		String dateStr = fuelSaleRequest.getDate();
+		String timeStr = fuelSaleRequest.getTime();
+		String dateTimeStr = dateStr + " " + timeStr;
+		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+		LocalDateTime parsedDateTime = LocalDateTime.parse(dateTimeStr, inputFormatter);
+		ZoneId istZone = ZoneId.of("Asia/Kolkata");
+		ZonedDateTime istZonedDateTime = parsedDateTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone);
+		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+		String formattedIST = istZonedDateTime.format(outputFormatter);
+		fuelSale.setDate(formattedIST);
+		fuelSale.setPetrolPumpId(petrolPumpId);
+		fuelSale.setSalesCalculationId(saleCalculationId);
+
+		if (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty()) {
+			String storedReceipt = uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy());
+			fuelSale.setReceiptCopy(storedReceipt);
+		}
+
+		fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
+
+		fuelSaleRepository.save(fuelSale);
+		return fuelSale.getId();
 	}
 
 
@@ -352,16 +385,14 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 	@Transactional
-	public SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit,String filter, String date) {
+	public SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit, String filter, String date) {
 		SalesDispensingUnitResponse response = new SalesDispensingUnitResponse();
 
 		if ("closing".equalsIgnoreCase(filter)) {
 			List<Object[]> results = fuelStockLogRepository.getClosingVolumeByFuelTypeAndDate(petrolPumpId, date);
-
 			if (results.isEmpty()) {
 				throw new RuntimeException("No closing volume records found for Petrol Pump ID: " + petrolPumpId + " on date: " + date);
 			}
-
 			List<ClosingVolumeResponse> closingVolumes = results.stream().map(obj -> {
 				ClosingVolumeResponse closingResponse = new ClosingVolumeResponse();
 				closingResponse.setFuelType((String) obj[0]);
@@ -371,32 +402,32 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 			response.setDispensingUnitNo("closing");
 			response.setClosingVolumeResponses(closingVolumes);
-
 			return response;
 		}
-
-
 		FuelSale fuelSale = fuelSaleRepository.findByDispensingUnitAndDate(dispensingUnit, date);
 		if (fuelSale == null) {
 			throw new RuntimeException("Fuel sale not found for this dispensing unit and date");
 		}
 
-		List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(fuelSale.getId());
+		List<Object[]> results = nozzleReadingRepository.findSalesData(dispensingUnit, date);
+		if (results.isEmpty()) {
+			throw new RuntimeException("Sales data not found for Dispensing Unit: " + dispensingUnit + " on date: " + date);
+		}
 
-		List<SaleDetailsResponse> salesList = readings.stream().map(reading -> {
+		List<SaleDetailsResponse> salesList = results.stream().map(obj -> {
 			SaleDetailsResponse sale = new SaleDetailsResponse();
-			sale.setNozzleNo(reading.getNozzle().getNozzleNumber());
-			sale.setClosingNozzleReading(reading.getClosingReading());
-			sale.setOpeningNozzleReading(reading.getOpeningReading());
-			sale.setSalesVolume(reading.getSaleVolume());
-			sale.setSalesAmount(reading.getSaleAmount());
+			sale.setNozzleId((Integer) obj[0]);
+			sale.setOpeningNozzleReading((Double) obj[1]);
+			sale.setClosingNozzleReading((Double) obj[2]);
+			sale.setSalesVolume((Double) obj[3]);
+			sale.setSalesAmount((Double) obj[4]);
+			sale.setCumulativeVolume((Double) obj[5]);
 			return sale;
 		}).collect(Collectors.toList());
 
 		try {
 			String filePath = uploadPath + File.separator + fuelSale.getReceiptCopy();
 			Path path = Paths.get(filePath);
-
 			if (!Files.exists(path)) {
 				System.err.println("File not found: " + path.toAbsolutePath());
 				response.setReceiptCopy(null);
@@ -405,7 +436,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				String base64Image = Base64.getEncoder().encodeToString(imageBytes);
 				response.setReceiptCopy(base64Image);
 			}
-
 		} catch (IOException e) {
 			System.err.println("Error reading receipt file: " + e.getMessage());
 			e.printStackTrace();
@@ -416,22 +446,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		response.setSales(salesList);
 
 		return response;
-	}
-
-	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId) {
-		FuelSale fuelSale = new FuelSale();
-		fuelSale.setDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-		SaleCalculation saleCalculation = new SaleCalculation();
-		Integer saleCalculationId = saleCalculation.getId();
-		fuelSale.setSalesCalculationId(saleCalculationId);
-		if (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty()) {
-			String storedReceipt = uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy());
-			fuelSale.setReceiptCopy(storedReceipt);
-		}
-
-		fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
-		fuelSaleRepository.save(fuelSale);
-		return fuelSale.getId();
 	}
 
 	@Override

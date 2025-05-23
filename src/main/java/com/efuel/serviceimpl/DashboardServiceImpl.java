@@ -32,7 +32,8 @@ public class DashboardServiceImpl implements DashboardService {
     private final NozzleReadingRepository nozzleReadingRepository;
     private final NozzleRepository nozzleRepository;
     private final FuelDetailsTableRepository fuelDetailsTableRepository;
-
+    private final PaymentRepository paymentRepository;
+    private final CreditAmountRepository creditAmountRepository;
     private final PurchaseRepository purchaseRepository;
 
     @Override
@@ -180,16 +181,16 @@ public class DashboardServiceImpl implements DashboardService {
         CreditAndPaymentResponse response = new CreditAndPaymentResponse();
 
         if ("payment".equalsIgnoreCase(action)) {
-
-
+            List<PaymentDashboardResponse> paymentDashboardResponses = paymentRepository.findPaymentsByPetrolPumpId(petrolPumpId);
+            response.setPaymentDashboardResponses(paymentDashboardResponses);
         } else if ("credit".equalsIgnoreCase(action)) {
-
+            List<CreditDashboardResponse> creditResponses = creditAmountRepository.findCreditsByPetrolPumpId(petrolPumpId);
+            response.setCreditResponses(creditResponses);
         } else {
             throw new IllegalArgumentException("Invalid action type. Use 'payment' or 'credit'.");
         }
 
         return response;
     }
-
 
 }

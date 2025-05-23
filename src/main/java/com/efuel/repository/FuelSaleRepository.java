@@ -28,4 +28,5 @@ public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
                                          @Param("date") String date);
 
 
+
 }
