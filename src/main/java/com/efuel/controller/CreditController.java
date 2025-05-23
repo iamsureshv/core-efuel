@@ -178,18 +178,19 @@ public class CreditController {
     public ResponseEntity<?> searchCustomers(@RequestParam(required = false) String name,
                                              @RequestParam(required = false) String creditReqType,
                                              @RequestParam(required = false) String month,
-                                             @RequestParam(required = false) String status) {
+                                             @RequestParam(required = false) String status,
+                                             @RequestParam Integer petrolPumpId) {
         try {
             List<CustomerResponse> customers;
             if ((name == null || name.trim().isEmpty()) &&
                     (creditReqType == null || creditReqType.trim().isEmpty()) &&
                     (month == null || month.trim().isEmpty()) &&
                     (status == null || status.trim().isEmpty())) {
-                customers = creditService.getAllCustomers();
+                customers = creditService.getAllCustomers(petrolPumpId);
             } else if (name != null && !name.trim().isEmpty()) {
                 customers = creditService.searchCustomersByNameOrCompanyName(name);
             } else {
-                customers = creditService.searchCustomersByFilters(creditReqType, month, status);
+                customers = creditService.searchCustomersByFilters(creditReqType, month, status, petrolPumpId);
             }
             return ResponseEntity.ok(customers);
         } catch (IllegalArgumentException e) {
@@ -560,6 +561,38 @@ public class CreditController {
     public ResponseEntity<?> getCreditForSaleCalculation(@RequestParam String date, @RequestParam Integer petrolPumpId) {
         try {
             Map<String, Object> response = creditService.getCreditForSaleCalculation(date, petrolPumpId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    @PutMapping("/editcreditcustomer")
+    public ResponseEntity<?> editCreditCustomer(@RequestPart String customerDetail, @RequestPart(required = false) MultipartFile identityProofFile, @RequestPart(required = false) MultipartFile blankChequeFile){
+        try {
+            Map<String, Object> response = creditService.editCreditCustomer(customerDetail, identityProofFile, blankChequeFile);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CUSTOMER_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    @GetMapping("/getgivencredit")
+    public ResponseEntity<?> getGivenCredit(@RequestParam Integer customerId){
+        try {
+            Map<String, Object> response = creditService.getGivenCredit(customerId);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

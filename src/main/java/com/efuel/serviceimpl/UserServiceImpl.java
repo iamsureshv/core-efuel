@@ -63,6 +63,7 @@ public class UserServiceImpl implements UserService {
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final TransactionTypeRepository transactionTypeRepository;
     private final AdminApprovalsRepository adminApprovalsRepository;
+    private final CustomerRepository customerRepository;
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -1018,6 +1019,76 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception {
+        try {
+            if (petrolPumpId == null || customerId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Optional<Customer> optionalCustomer = customerRepository.findByCustomerIdAndPetrolPumpIdWithVehicles(customerId, petrolPumpId);
+            if (optionalCustomer.isEmpty()){
+                throw new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND);
+            }
+
+            Customer customer = optionalCustomer.get();
+
+            List<CustomerVehicleResponse> vehicles = customer.getVehicleDetailsTables().stream().map(vehicle -> {
+                return new CustomerVehicleResponse(
+                        vehicle.getId(),
+                        vehicle.getVehicleType(),
+                        vehicle.getVehicleNumber(),
+                        vehicle.getFuelType(),
+                        vehicle.getTankCapacity()
+                );
+            }).toList();
+
+            CreditTermsResponse creditTerms = new CreditTermsResponse(
+                    customer.getStartDate() != null ? customer.getStartDate().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) : null,
+                    customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) : null,
+                    customer.getRepaymentTerm(),
+                    customer.getInterestRate()
+            );
+
+            CustomerProfileResponse profileResponse = new CustomerProfileResponse(
+                    customer.getId(),
+                    customer.getName(),
+                    customer.getLimitAmount(),
+                    customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/yy")) : null,
+                    customer.getPhoneNumber(),
+                    customer.getAddress(),
+                    customer.getCompanyName(),
+                    customer.getIdentityProofFilename(),
+                    retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),
+                    customer.getBlankChequeFilename(),
+                    retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),
+                    vehicles,
+                    creditTerms
+            );
+
+            return Map.of(EfuelConstants.MESSAGE, "Customer profile response", "profile data",profileResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting customer profile details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> deleteCreditCustomer(Integer customerId) {
+        try {
+            if (customerId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Customer customer = customerRepository.findById(customerId).orElseThrow(()-> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
+            customer.setStatus(EfuelConstants.STATUS_INACTIVE);
+            customerRepository.save(customer);
+            return Map.of(EfuelConstants.MESSAGE, "Customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on deleting credit customer: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

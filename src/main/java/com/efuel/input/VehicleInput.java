@@ -10,6 +10,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class VehicleInput {
+
+    private Integer id;
     private String vehicleType;
     private String vehicleNumber;
     private String fuelType;

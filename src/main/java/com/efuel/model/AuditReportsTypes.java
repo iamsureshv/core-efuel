@@ -1,6 +1,13 @@
 package com.efuel.model;
 
+import jakarta.persistence.*;
+import lombok.*;
+
+
 public enum AuditReportsTypes {
+
+
+
 
     Dhurva_Audit,
     Sales_Officer_Inspection,
@@ -9,8 +16,7 @@ public enum AuditReportsTypes {
     Yearly_Professional_Tax,
     Income_Tax_Forms_and_Receipt,
     DU_Maintenance_Report,
-    Electrical_Audit_Report,
-    Other;
+    Electrical_Audit_Report;
 
 
     @Override

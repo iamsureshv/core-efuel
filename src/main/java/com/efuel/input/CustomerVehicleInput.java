@@ -15,6 +15,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CustomerVehicleInput {
+
+    private Integer id;
     private String name;
     private String companyName;
     private String phoneNumber;

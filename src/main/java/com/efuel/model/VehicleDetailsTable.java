@@ -1,6 +1,7 @@
 package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -43,6 +44,12 @@ public class VehicleDetailsTable {
     private String createdTime;
     @Column(name = "updated_time")
     private String updatedTime;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(referencedColumnName = "id", updatable = false, nullable = false, insertable = false)
+    @JsonIgnore
+    private Customer customer;
 
     @PrePersist
     protected void onCreate() {

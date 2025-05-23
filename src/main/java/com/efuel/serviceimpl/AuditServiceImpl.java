@@ -6,7 +6,9 @@ import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AuditInput;
 import com.efuel.model.Audit;
 import com.efuel.model.AuditReportsTypes;
+import com.efuel.model.CustomAuditReportType;
 import com.efuel.repository.AuditRepository;
+import com.efuel.repository.CustomAuditTypeNameRepository;
 import com.efuel.response.AuditResponse;
 import com.efuel.service.AuditService;
 import com.efuel.util.EfuelUtil;
@@ -29,15 +31,20 @@ public class AuditServiceImpl implements AuditService {
     private final UploadImageHelper uploadImageHelper;
     private final RetrieveImageHelper retrieveImageHelper;
     private final AuditRepository auditRepository;
+    private final CustomAuditTypeNameRepository customAuditTypeNameRepository;
 
     @Override
-    public Map<String,Object> getAllAuditType() {
+    public Map<String,Object> getAllAuditType(Integer petrolPumpId) {
         try {
 
-            List<String> auditTypeList = Arrays.stream(AuditReportsTypes.values())
+            List<String> auditTypeList = new ArrayList<>(Arrays.stream(AuditReportsTypes.values())
                     .map(AuditReportsTypes::toString)
-                    .toList();
+                    .toList());
 
+            List<String> customAuditNames = customAuditTypeNameRepository.findReportNameByPetrolPumpId(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(customAuditNames)){
+                auditTypeList.addAll(customAuditNames);
+            }
             if (CollectionUtils.isNotEmpty(auditTypeList)){
                 return Map.of(EfuelConstants.MESSAGE, "All audit report type", "audit_Report_type_list", auditTypeList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }else {
@@ -52,52 +59,73 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
+    public Map<String, Object> addAuditTypeReportName(AuditInput auditInput) {
+        try {
+            if (auditInput == null || auditInput.getAuditReportType() == null || auditInput.getPetrolPumpId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            CustomAuditReportType customAuditReportType = CustomAuditReportType.builder()
+                    .reportName(auditInput.getAuditReportType())
+                    .petrolPumpId(auditInput.getPetrolPumpId())
+                    .build();
+            customAuditTypeNameRepository.save(customAuditReportType);
+            return Map.of(EfuelConstants.MESSAGE, "Audit report name added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on adding audit report name: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
     public Map<String, Object> createAudit(String auditDetails, MultipartFile file) throws Exception {
         try {
             AuditInput input = EfuelUtil.convertToJson(auditDetails, AuditInput.class);
 
-            if (isAValidDhurvaInput(file, input)){
-                String auditDocName =  uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
-                Audit audit = new Audit();
-                switch (input.getAuditReportType()){
-                    case "Dhurva Audit", "Sales Officer Inspection", "DU Maintenance Report", "Electrical Audit Report":
-                        audit = Audit.builder()
-                                .auditRemark(input.getAuditRemark())
-                                .auditDocName(auditDocName)
-                                .date(input.getDate())
-                                .auditType(input.getAuditReportType())
-                                .petrolPumpId(input.getPetrolPumpId())
-                                .build();
-                        auditRepository.save(audit);
-                        return Map.of(EfuelConstants.MESSAGE, "Submission successfull, The "+ input.getAuditReportType()+ " audit been uploaded", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-                    case "Monthly GST Certificate", "Monthly TDS Certificate", "Income Tax Forms and Receipt","Yearly Professional Tax":
-                        audit = Audit.builder()
-                                .auditDocName(auditDocName)
-                                .date(input.getDate())
-                                .auditType(input.getAuditReportType())
-                                .petrolPumpId(input.getPetrolPumpId())
-                                .build();
-                        auditRepository.save(audit);
-                        return Map.of(EfuelConstants.MESSAGE, "Submission successfull, The "+ input.getAuditReportType()+ " audit been uploaded", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-
-                    case "Other":
-                        audit = Audit.builder()
-                                .auditType(input.getAuditReportType())
-                                .auditRemark(input.getAuditRemark())
-                                .auditDocName(auditDocName)
-                                .date(input.getDate())
-                                .petrolPumpId(input.getPetrolPumpId())
-                                .build();
-                        auditRepository.save(audit);
-                        return Map.of(EfuelConstants.MESSAGE, "Submission successfull, The "+ input.getAuditReportType()+ " audit been uploaded", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-                    default:
-                        throw new RuntimeException("Please provide a valid audit report type");
-                }
-
+            if (!isAValidAuditInput(file, input)) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+
+            String auditType = input.getAuditReportType();
+            String auditDocName = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
+
+            // Fixed types with remarks
+            Set<String> fixedTypesWithRemarks = Set.of(
+                    "Dhurva Audit", "Sales Officer Inspection", "DU Maintenance Report", "Electrical Audit Report"
+            );
+
+            // Fixed types without remarks
+            Set<String> fixedTypesWithoutRemarks = Set.of(
+                    "Monthly GST Certificate", "Monthly TDS Certificate",
+                    "Income Tax Forms and Receipt", "Yearly Professional Tax"
+            );
+
+            // Check if auditType is valid
+            boolean isValidFixedType = fixedTypesWithRemarks.contains(auditType) || fixedTypesWithoutRemarks.contains(auditType);
+            boolean isValidCustomType = customAuditTypeNameRepository.existsByReportNameAndPetrolPumpId(auditType, input.getPetrolPumpId());
+
+            if (!isValidFixedType && !isValidCustomType) {
+                throw new RuntimeException("Invalid audit report type: " + auditType);
+            }
+
+            Audit.AuditBuilder auditBuilder = Audit.builder()
+                    .auditDocName(auditDocName)
+                    .date(input.getDate())
+                    .auditType(auditType)
+                    .petrolPumpId(input.getPetrolPumpId());
+
+            if (fixedTypesWithRemarks.contains(auditType) || isValidCustomType) {
+                auditBuilder.auditRemark(input.getAuditRemark());
+            }
+
+            auditRepository.save(auditBuilder.build());
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Submission successful, The " + auditType + " audit has been uploaded",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
-            log.error("Error on creating dhurva audit: {}", e.getMessage());
+            log.error("Error on creating audit: {}", e.getMessage(), e);
             throw e;
         }
     }
@@ -143,7 +171,7 @@ public class AuditServiceImpl implements AuditService {
         try {
             AuditInput input = EfuelUtil.convertToJson(auditDetails, AuditInput.class);
             if (input != null && input.getId() != null){
-                Audit audit = auditRepository.findById(input.getId()).orElseThrow(()-> new RuntimeException("No audit dhurva audit is found"));
+                Audit audit = auditRepository.findById(input.getId()).orElseThrow(()-> new RuntimeException("No audit is found"));
 
                 Optional.ofNullable(input.getAuditRemark()).ifPresent(audit::setAuditRemark);
                 Optional.ofNullable(input.getAuditReportType()).ifPresent(audit::setAuditType);
@@ -164,7 +192,7 @@ public class AuditServiceImpl implements AuditService {
     }
 
 
-    private static boolean isAValidDhurvaInput(MultipartFile file, AuditInput input) {
+    private static boolean isAValidAuditInput(MultipartFile file, AuditInput input) {
         return input != null
                 && input.getDate() != null
                 && input.getPetrolPumpId() != null

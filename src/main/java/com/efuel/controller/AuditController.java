@@ -1,6 +1,7 @@
 package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.input.AuditInput;
 import com.efuel.model.AuditReportsTypes;
 import com.efuel.service.AuditService;
 import lombok.RequiredArgsConstructor;
@@ -20,18 +21,31 @@ public class AuditController {
     private final AuditService auditService;
 
     @GetMapping("/types")
-    public ResponseEntity<?> getAllAuditType(){
+    public ResponseEntity<?> getAllAuditType(@RequestParam Integer petrolPumpId){
         try {
-            Map<String,Object> response = auditService.getAllAuditType();
+            Map<String,Object> response = auditService.getAllAuditType(petrolPumpId);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
 
+    @PostMapping("/addnewauditreporttype")
+    public ResponseEntity<?> addNewAuditReportType(@RequestBody AuditInput auditInput) {
+        try {
+            Map<String,Object> response = auditService.addAuditTypeReportName(auditInput);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
     @PostMapping("/createaudit")
-    public ResponseEntity<?> createDhurvaAudit(@RequestPart String auditDetails, @RequestPart(required = false) MultipartFile file) throws Exception {
+    public ResponseEntity<?> createAudit(@RequestPart String auditDetails, @RequestPart(required = false) MultipartFile file) throws Exception {
         try {
             Map<String,Object> response = auditService.createAudit(auditDetails, file);
             return ResponseEntity.ok(response);
@@ -46,7 +60,7 @@ public class AuditController {
 
 
     @GetMapping("/getallauditdate")
-    public ResponseEntity<?> getAllDhurvAuditDate(@RequestParam Integer petrolPumpId, @RequestParam String auditReportType){
+    public ResponseEntity<?> getAllAuditDate(@RequestParam Integer petrolPumpId, @RequestParam String auditReportType){
         try {
             Map<String,Object> response = auditService.getAllDateOfAudit(petrolPumpId, auditReportType);
             return ResponseEntity.ok(response);
@@ -61,7 +75,7 @@ public class AuditController {
 
 
     @GetMapping("/getauditdetails")
-    public ResponseEntity<?> getAllDhurvAuditDetails(@RequestParam Integer petrolPumpId, @RequestParam String date, @RequestParam String auditReportType){
+    public ResponseEntity<?> getAuditDetails(@RequestParam Integer petrolPumpId, @RequestParam String date, @RequestParam String auditReportType){
         try {
             Map<String,Object> response = auditService.getAuditDetails(date, petrolPumpId, auditReportType);
             return ResponseEntity.ok(response);
