@@ -15,4 +15,6 @@ public interface PetrolPumpService {
 	public String uploadPetrolPumpData(MultipartFile file);
 
     String performInitialSetup(InitialSetUpInput req);
+
+	String checkAndUpdateSubscriptionStatus(Integer petrolPumpId);
 }

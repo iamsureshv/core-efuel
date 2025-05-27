@@ -5,6 +5,7 @@ import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.service.PetrolPumpService;
+import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -42,6 +48,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final TransactionTypeRepository transactionTypeRepository;
 	private final ProductsDetailsRepository productsDetailsRepository;
 	private final AdminApprovalsRepository adminApprovalsRepository;
+	private final SubscriptionDetailsRepository subscriptionDetailsRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -52,13 +59,11 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						.address(request.getAddress()).city(request.getCity()).state(request.getState())
 						.zipCode(request.getZipCode()).OMC(request.getOMC()).companyEmail(request.getCompanyEmail())
 						.OMC(request.getOMC()).build();
-
 				PetrolPump savePetrolPump = petrolPumpRepository.save(petrolPump);
 				return Map.of(EfuelConstants.MESSAGE, "Petrol pump registered successfully");
 			} else {
 				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 			}
-
 		} catch (Exception e) {
 			log.error("Error on registering petrol pump: {}", e.getMessage());
 			throw e;
@@ -71,157 +76,20 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				|| request.getOMC() == null || request.getCompanyEmail() == null || request.getUserId() == null;
 	}
 
-//	public void processExcel(MultipartFile file) throws IOException {
-//		Workbook workbook = new XSSFWorkbook(file.getInputStream());
-//		Sheet sheet = workbook.getSheetAt(0);
-//
-//		List<ExcelRowData> rowDataList = new ArrayList<>();
-//		Set<String> userNameSet = new HashSet<>();
-//		Set<String> roleSet = new HashSet<>();
-//		Set<String> pumpKeySet = new HashSet<>(); // petrolPumpName+address
-//
-//		// 🔹 Step 1: Read data and sanitize
-//		for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-//			Row row = sheet.getRow(i);
-//			if (row == null)
-//				continue;
-//
-//			ExcelRowData data = new ExcelRowData();
-//			data.userName = row.getCell(0).getStringCellValue().trim();
-//			data.password = row.getCell(1).getStringCellValue().trim();
-//			data.roleName = row.getCell(2).getStringCellValue().trim();
-//			data.companyName = row.getCell(3).getStringCellValue().trim();
-//			data.petrolPumpName = row.getCell(4).getStringCellValue().trim().replaceAll("\\s+", "");
-//			data.address = row.getCell(5).getStringCellValue().trim().replaceAll("\\s+", "");
-//
-//		//	data.mobile = UUID.randomUUID().toString().substring(0, 10); // Dummy value
-//
-//			userNameSet.add(data.userName);
-//			roleSet.add(data.roleName);
-//			rowDataList.add(data);
-//		}
-//
-//		// 🔹 Step 2: Load existing users
-//		List<User> existingUsers = userRepository.findAllByUserNameIn(userNameSet);
-//		Map<String, User> userMap = existingUsers.stream()
-//				.collect(Collectors.toMap(User::getUserName, Function.identity()));
-//
-//		// 🔹 Step 3: Load roles
-//		Map<String, Role> roleMap = roleRepository.findAllByNameIn(roleSet).stream()
-//				.collect(Collectors.toMap(Role::getName, Function.identity()));
-//
-//		List<User> usersToSave = new ArrayList<>();
-//		List<PetrolPump> pumpsToSave = new ArrayList<>();
-//
-//		// 🔹 Step 4: Prepare user and pump objects
-//		for (ExcelRowData data : rowDataList) {
-//			User user = userMap.get(data.userName);
-//			if (user == null) {
-//				user = new User();
-//				user.setFullName(data.userName);
-//				user.set(data.userName);
-//				user.setMobile(data.mobile);
-//				user.setCompanyName(data.companyName);
-//				user.setAddress(data.address);
-//				user.setStatus("ACTIVE");
-//				user.setRole(roleMap.get(data.roleName));
-//				usersToSave.add(user);
-//				userMap.put(data.userName, user);
-//			}
-//
-//			String pumpKey = data.petrolPumpName + "_" + data.address;
-//			if (!pumpKeySet.contains(pumpKey)) {
-//				PetrolPump pump = PetrolPump.builder().petrolPumpName(data.petrolPumpName).OMC(data.companyName)
-//						.address(data.address).userId(null) // Set later
-//						.build();
-//
-//				pumpsToSave.add(pump);
-//				data.pump = pump;
-//				data.pumpKey = pumpKey;
-//				pumpKeySet.add(pumpKey);
-//			}
-//		}
-//
-//		// 🔹 Step 5: Save new users
-//		usersToSave = userRepository.saveAll(usersToSave);
-//
-//		// 🔹 Step 6: Refresh user map with IDs
-//		for (User user : usersToSave) {
-//			userMap.put(user.getUserName(), user);
-//		}
-//
-//		// 🔹 Step 7: Assign userId to pump
-//		for (ExcelRowData data : rowDataList) {
-//			if (data.pump != null) {
-//				Integer userId = userMap.get(data.userName).getId();
-//				data.pump.setUserId(userId);
-//			}
-//		}
-//
-//		// 🔹 Step 8: Load existing pumps
-//		List<PetrolPump> existingPumps = petrolPumpRepository.findAll();
-//		Set<String> existingPumpKeys = existingPumps.stream()
-//				.map(p -> p.getPetrolPumpName().replaceAll("\\s+", "") + "_" + p.getAddress().replaceAll("\\s+", ""))
-//				.collect(Collectors.toSet());
-//
-//		// 🔹 Step 9: Filter final unique pumps to save
-//		List<PetrolPump> finalPumpsToSave = rowDataList.stream().map(data -> data.pump).filter(Objects::nonNull)
-//				.filter(p -> {
-//					String key = p.getPetrolPumpName() + "_" + p.getAddress();
-//					return !existingPumpKeys.contains(key);
-//				}).collect(Collectors.toList());
-//
-//		List<PetrolPump> savedPumps = petrolPumpRepository.saveAll(finalPumpsToSave);
-//
-//		// 🔹 Step 10: Refresh pump list with DB-generated IDs
-//		Map<String, PetrolPump> savedPumpMap = savedPumps.stream()
-//				.collect(Collectors.toMap(p -> p.getPetrolPumpName() + "_" + p.getAddress(), Function.identity()));
-//
-//		// 🔹 Step 11: Map user to petrol pump in `PetrolPumpEmployee`
-//		List<PetrolPumpEmployee> mappings = new ArrayList<>();
-//		for (ExcelRowData data : rowDataList) {
-//			User user = userMap.get(data.userName);
-//			String key = data.petrolPumpName + "_" + data.address;
-//			PetrolPump pump = savedPumpMap.getOrDefault(key, null);
-//
-//			// fallback if pump already existed
-//			if (pump == null) {
-//				pump = existingPumps.stream().filter(p -> key.equals(
-//						p.getPetrolPumpName().replaceAll("\\s+", "") + "_" + p.getAddress().replaceAll("\\s+", "")))
-//						.findFirst().orElse(null);
-//			}
-//
-//			if (user != null && pump != null) {
-//				PetrolPumpEmployee mapping = PetrolPumpEmployee.builder().employeeId(user.getId())
-//						.petrolPumpId(pump.getId()).build();
-//
-//				mappings.add(mapping);
-//			}
-//		}
-//
-//		// 🔹 Step 12: Save mappings
-//		petrolPumpEmployeeRepository.saveAll(mappings);
-//
-//		workbook.close();
-//	}
 
 	@Transactional
 	@Override
 	public String uploadPetrolPumpData(MultipartFile file) {
 		List<PetrolPumpExcelDto> excelData = parseExcel(file);
 
-		// Extract unique values
 		List<String> allMobiles = excelData.stream().map(PetrolPumpExcelDto::getMobile).distinct().toList();
 		List<String> allEmails = excelData.stream().map(PetrolPumpExcelDto::getEmailId).distinct().toList();
-		List<String> allPetrolPumpMobile = excelData.stream().map(PetrolPumpExcelDto::getPetrolPumpMobile).distinct()
-				.toList();
-
-		// Fetch existing users and pumps
+		List<String> allPetrolPumpMobile = excelData.stream()
+				.map(PetrolPumpExcelDto::getPetrolPumpMobile).distinct().toList();
 		List<String> existingUserMobiles = userRepository.findExistingMobiles(allMobiles);
 		List<String> existingUserEmails = userRepository.findExistingEmails(allEmails);
 		List<String> existingPumpMobiles = petrolPumpRepository.findExistingPumpEmails(allPetrolPumpMobile);
 
-		// Filter DTOs: must not exist in either User or PetrolPump
 		List<PetrolPumpExcelDto> newEntries = excelData.stream()
 				.filter(dto -> !existingUserMobiles.contains(dto.getMobile())
 						&& !existingUserEmails.contains(dto.getEmailId())
@@ -236,12 +104,19 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		List<User> usersToSave = new ArrayList<>();
 		List<PetrolPump> pumpsToSave = new ArrayList<>();
-		List<PetrolPumpEmployee> mappings = new ArrayList<>();
 
 		for (PetrolPumpExcelDto dto : newEntries) {
-			User user = User.builder().fullName(dto.getFullName()).emailId(dto.getEmailId()).mobile(dto.getMobile())
-					.companyName(dto.getCompanyName()).address(dto.getAddress()).role(adminRole).status("ACTIVE")
-					.password(encoder.encode("1234567")).isSubscribed(Boolean.TRUE).build();
+			User user = User.builder()
+					.fullName(dto.getFullName())
+					.emailId(dto.getEmailId())
+					.mobile(dto.getMobile())
+					.companyName(dto.getCompanyName())
+					.address(dto.getAddress())
+					.role(adminRole)
+					.status("ACTIVE")
+					.password(encoder.encode("1234567"))
+					.isSubscribed(Boolean.TRUE)
+					.build();
 			usersToSave.add(user);
 		}
 
@@ -249,22 +124,41 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		for (int i = 0; i < savedUsers.size(); i++) {
 			PetrolPumpExcelDto dto = newEntries.get(i);
-			PetrolPump pump = PetrolPump.builder().petrolPumpName(dto.getCompanyName()).address(dto.getAddress())
-					.companyEmail(dto.getEmailId()).OMC("")
+			PetrolPump pump = PetrolPump.builder()
+					.petrolPumpName(dto.getCompanyName())
+					.address(dto.getAddress())
+					.companyEmail(dto.getEmailId())
+					.OMC("")
+					.mobile(dto.getPetrolPumpMobile())
 					.build();
 			pumpsToSave.add(pump);
 		}
 
 		List<PetrolPump> savedPumps = petrolPumpRepository.saveAll(pumpsToSave);
 
-
+		List<PetrolPumpEmployee> mappings = new ArrayList<>();
 		for (int i = 0; i < savedUsers.size(); i++) {
-			PetrolPumpEmployee mapping = PetrolPumpEmployee.builder().employeeId(savedUsers.get(i).getId())
-					.petrolPumpId(savedPumps.get(i).getId()).build();
+			PetrolPumpEmployee mapping = PetrolPumpEmployee.builder()
+					.employeeId(savedUsers.get(i).getId())
+					.petrolPumpId(savedPumps.get(i).getId())
+					.build();
 			mappings.add(mapping);
 		}
 
 		petrolPumpEmployeeRepository.saveAll(mappings);
+		List<SubscriptionDetails> subscriptionDetailsList = new ArrayList<>();
+		for (int i = 0; i < savedPumps.size(); i++) {
+			PetrolPumpExcelDto dto = newEntries.get(i);
+			SubscriptionDetails subscription = new SubscriptionDetails();
+			subscription.setPetrolPumpId(savedPumps.get(i).getId());
+			subscription.setStatus("ACTIVE");
+			subscription.setSubscriptionStartDate(dto.getSubscriptionStartDate());
+			subscription.setSubscriptionEndDate(dto.getSubscriptionEndDate());
+			subscription.setSubscriptionType(dto.getSubscriptionType());
+			subscriptionDetailsList.add(subscription);
+		}
+
+		subscriptionDetailsRepository.saveAll(subscriptionDetailsList);
 
 		return "Upload successful. Records inserted: " + savedUsers.size();
 	}
@@ -362,7 +256,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<DealerMargin> dealerMargins = dealerMarginInputs.stream().map(input -> {
 			DealerMargin margin = new DealerMargin();
 			margin.setFuelType(input.getFuelType());
-			margin.setNumber(Optional.ofNullable(input.getNumber()).orElse(null));
+			margin.setNumber(input.getNumber());
 			return margin;
 		}).collect(Collectors.toList());
 
@@ -381,7 +275,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}).collect(Collectors.toList());
 
 		nonfuelStockRepository.saveAll(nonFuelStocks);
-
 		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
 
 		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
@@ -425,15 +318,55 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
 	}
 
+	public String checkAndUpdateSubscriptionStatus(Integer petrolPumpId) {
+		Optional<SubscriptionDetails> optional = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId);
+
+		if (optional.isEmpty()) {
+			log.error("No subscription found for petrolPumpId={}", petrolPumpId);
+			return "Error: No subscription found for the given petrol pump ID.";
+		}
+
+		SubscriptionDetails subscription = optional.get();
+		String todayStr = LocalDate.now(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String endDateStr = subscription.getSubscriptionEndDate();
+
+		log.info("Checking subscription for petrolPumpId={}", petrolPumpId);
+		log.info("Today's date string: {}", todayStr);
+		log.info("Subscription end date string: {}", endDateStr);
+
+		try {
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			LocalDate today = LocalDate.parse(todayStr, formatter);
+			LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+
+			if (endDate.isBefore(today)) {
+				if ("ACTIVE".equalsIgnoreCase(subscription.getStatus())) {
+					subscription.setStatus("INACTIVE");
+					subscriptionDetailsRepository.save(subscription);
+					log.info("Subscription expired and deactivated for petrolPumpId={}", petrolPumpId);
+					return "Subscription expired and deactivated.";
+				} else {
+					log.info("Subscription already inactive for petrolPumpId={}", petrolPumpId);
+					return "Subscription already inactive.";
+				}
+			} else {
+				log.info("Subscription still active for petrolPumpId={}", petrolPumpId);
+				return "Subscription is still active.";
+			}
+		} catch (DateTimeParseException ex) {
+			log.error("DateTimeParseException for petrolPumpId={}, endDateStr='{}', todayStr='{}'. Error: {}", petrolPumpId, endDateStr, todayStr, ex.getMessage());
+			return "Error: Invalid date format for subscription end date or current date.";
+		}
+	}
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {
 		List<PetrolPumpExcelDto> list = new ArrayList<>();
 
 		try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
-			Sheet sheet = workbook.getSheetAt(0); // Assuming single sheet
+			Sheet sheet = workbook.getSheetAt(0);
 
-			for (int i = 1; i <= sheet.getLastRowNum(); i++) { // Skipping header row
+			for (int i = 1; i <= sheet.getLastRowNum(); i++) {
 				Row row = sheet.getRow(i);
 				if (row == null)
 					continue;
@@ -446,7 +379,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				dto.setCompanyName(row.getCell(4).getStringCellValue().trim());
 				dto.setAddress(row.getCell(5).getStringCellValue().trim());
 				dto.setPassword(row.getCell(5).getStringCellValue().trim());
-
+                dto.setSubscriptionStartDate(row.getCell(6).getStringCellValue().trim());
+				dto.setSubscriptionEndDate(row.getCell(7).getStringCellValue().trim());
+				dto.setSubscriptionType(row.getCell(8).getStringCellValue().trim());
 				list.add(dto);
 			}
 		} catch (IOException e) {

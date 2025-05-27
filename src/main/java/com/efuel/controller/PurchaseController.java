@@ -1,6 +1,7 @@
 package com.efuel.controller;
 
 import com.amazonaws.services.ec2.model.Purchase;
+import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.PurchaseDetails;
 import com.efuel.response.MonthlyPurchaseResponse;
@@ -107,12 +108,12 @@ public class PurchaseController {
             if ("Invoice number already exists. Please use a unique invoice number.".equals(message) ||
                     message.startsWith("Petrol Pump not found")) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(Collections.singletonMap("error", message));
+                        .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
 
             log.error("Unexpected runtime exception", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "Unexpected error: " + e.getMessage()));
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, "Unexpected error: " + e.getMessage()));
         }
 
     }

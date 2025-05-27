@@ -2,7 +2,6 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
-import com.efuel.model.PurchaseDetails;
 import com.efuel.model.Sale;
 import com.efuel.service.StockService;
 import com.efuel.service.TankService;
@@ -18,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -36,8 +34,7 @@ public class StockController {
     private final StockService stockService;
     private final TankService tankService;
 
-
-    /*
+     /*
      * This api for get all fuel stock
      */
     @GetMapping("/getallstock")

@@ -98,15 +98,17 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 
 
 	@Query(value = "SELECT TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
-			"COALESCE(SUM(nr.sale_amount), 0) " +
+			"       COALESCE(SUM(nr.sale_amount), 0) " +
 			"FROM nozzle_reading nr " +
 			"JOIN nozzle n ON nr.nozzle_id = n.id " +
 			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
-			"WHERE du.petrol_pump_id = :petrolPumpId AND n.fuel_type = :fuelType " +
+			"WHERE du.petrol_pump_id = :petrolPumpId " +
+			"  AND LOWER(n.fuel_type) = LOWER(:fuelType) " +
 			"GROUP BY TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') " +
 			"ORDER BY saleMonth DESC", nativeQuery = true)
 	List<Object[]> getMonthWiseSales(@Param("petrolPumpId") Integer petrolPumpId,
 									 @Param("fuelType") String fuelType);
+
 
 
 	@Query(value = """
@@ -117,4 +119,16 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
           AND nr.date LIKE CONCAT(:date, '%')
     """, nativeQuery = true)
 	List<Object[]> findSalesData(@Param("dispensingUnit") String dispensingUnit, @Param("date") String date);
+
+	@Query(value = "SELECT TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
+			"       LOWER(n.fuel_type) AS fuelType, " +
+			"       COALESCE(SUM(nr.sale_amount), 0) AS totalSales " +
+			"FROM nozzle_reading nr " +
+			"JOIN nozzle n ON nr.nozzle_id = n.id " +
+			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
+			"WHERE du.petrol_pump_id = :petrolPumpId " +
+			"GROUP BY TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM'), LOWER(n.fuel_type) " +
+			"ORDER BY saleMonth DESC, fuelType",
+			nativeQuery = true)
+	List<Object[]> getMonthWiseSalesGroupedByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
 }
