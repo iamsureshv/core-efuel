@@ -14,6 +14,7 @@ public interface ProfitLossExpenseRepository extends JpaRepository<ProfitLossExp
 
     @Query("""
     SELECT new com.efuel.response.ExpenseResponseForProfitLoss(
+        pe.id,
         pe.expenseType,
         pe.expenseAmount
     )

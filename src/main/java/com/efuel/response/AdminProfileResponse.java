@@ -14,4 +14,5 @@ public class AdminProfileResponse {
 
     private ProfileResponse profileResponse;
     private PetrolPumpResponse petrolPumpResponse;
+    private SubscriptionResponse subscriptionResponse;
 }

@@ -64,6 +64,7 @@ public class UserServiceImpl implements UserService {
     private final TransactionTypeRepository transactionTypeRepository;
     private final AdminApprovalsRepository adminApprovalsRepository;
     private final CustomerRepository customerRepository;
+    private final SubscriptionDetailsRepository subscriptionDetailsRepository;
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -579,6 +580,7 @@ public class UserServiceImpl implements UserService {
             }
             User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not fount"));
             PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(()-> new RuntimeException("Petrol Pump Not found"));
+            SubscriptionDetails subscriptionDetails = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId).orElse(null);
             ProfileResponse profileResponse = new ProfileResponse();
             profileResponse.setUserId(user.getId());
             profileResponse.setFullName(user.getFullName());
@@ -590,9 +592,17 @@ public class UserServiceImpl implements UserService {
             PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
             petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
             petrolPumpResponse.setPetrolPumpName(petrolPump.getPetrolPumpName());
+            SubscriptionResponse subscriptionResponse = new SubscriptionResponse();
+            if (subscriptionDetails != null){
+                subscriptionResponse.setSubscriptionType(subscriptionDetails.getSubscriptionType());
+                subscriptionResponse.setSubscriptionStartDate(subscriptionDetails.getSubscriptionStartDate());
+                subscriptionResponse.setSubscriptionEndDate(subscriptionDetails.getSubscriptionEndDate());
+                subscriptionResponse.setStatus(subscriptionDetails.getStatus());
+            }
             AdminProfileResponse adminProfileResponse  = new AdminProfileResponse();
             adminProfileResponse.setProfileResponse(profileResponse);
             adminProfileResponse.setPetrolPumpResponse(petrolPumpResponse);
+            adminProfileResponse.setSubscriptionResponse(subscriptionResponse);
             return Map.of(EfuelConstants.MESSAGE, "Admin And petroil pump and subscription details", "user_profile_response", adminProfileResponse, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting profile details: {}", e.getMessage());

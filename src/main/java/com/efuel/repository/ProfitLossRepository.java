@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.ProfitLoss;
 import com.efuel.response.ProfitAndLossResponse;
+import com.efuel.response.ProfitLossExcelResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -50,21 +51,78 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
 ////    );
 
 
-@Query(""" 
-        SELECT new com.efuel.response.ProfitAndLossResponse(
-        pl.id,
-        pl.dealerMargin,
-        pl.profitAndLoss,
-        pl.miscellaneous,
-        pl.totalFuelRevenue,
-        pl.totalNonFuelRevenue,
-        pl.totalExpense,
-        null,
-        null,
-        null
-    )
-    FROM ProfitLoss pl 
-    WHERE pl.petrolPumpId = :petrolPumpId AND pl.monthYear = :monthYear
-""")
-    ProfitAndLossResponse getProfitAndLoss(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYear") String monthYear);
+    @Query(""" 
+            SELECT new com.efuel.response.ProfitAndLossResponse(
+            pl.id,
+            pl.dealerMargin,
+            pl.profitAndLoss,
+            pl.miscellaneous,
+            pl.totalFuelRevenue,
+            pl.totalNonFuelRevenue,
+            pl.totalExpense,
+            null,
+            null,
+            null
+        )
+        FROM ProfitLoss pl 
+        WHERE pl.petrolPumpId = :petrolPumpId AND pl.monthYear = :monthYear
+    """)
+        ProfitAndLossResponse getProfitAndLoss(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYear") String monthYear);
+
+
+//    @Query(value = """
+//    SELECT new com.efuel.response.ProfitLossExcelResponse(
+//        p.monthYear, p.profitAndLoss, p.totalExpense, p.totalFuelRevenue, p.totalNonFuelRevenue
+//    )
+//    FROM ProfitLoss p
+//    WHERE p.petrolPumpId = :petrolPumpId
+//    AND TO_DATE(p.monthYear, 'MM-YYYY') BETWEEN TO_DATE(:startMonthYear, 'MM-YYYY') AND TO_DATE(:endMonthYear, 'MM-YYYY')
+//    ORDER BY TO_DATE(p.monthYear, 'MM-YYYY')
+//    """)
+//    List<ProfitLossExcelResponse> findProfitLossBetweenMonthYear(
+//            @Param("startMonthYear") String startMonthYear,
+//            @Param("endMonthYear") String endMonthYear,
+//            @Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query(value = """
+    SELECT p.month_year AS monthYear,
+           p.profit_and_loss AS profitAndLoss,
+           p.total_expense AS totalExpense,
+           p.total_fuel_revenue AS totalFuelRevenue,
+           p.total_non_fuel_revenue AS totalNonFuelRevenue
+    FROM profit_and_loss p
+    WHERE p.petrol_pump_id = :petrolPumpId
+      AND to_timestamp(p.month_year, 'FMMonth-YYYY') 
+          BETWEEN to_timestamp(:startMonthYear, 'FMMonth-YYYY') 
+          AND to_timestamp(:endMonthYear, 'FMMonth-YYYY')
+    ORDER BY to_timestamp(p.month_year, 'FMMonth-YYYY')
+    """, nativeQuery = true)
+    List<Object[]> findProfitLossBetweenMonthYearNative(
+            @Param("startMonthYear") String startMonthYear,
+            @Param("endMonthYear") String endMonthYear,
+            @Param("petrolPumpId") Integer petrolPumpId);
+
+
+//    @Query(value = """
+//    SELECT p.month_year AS monthYear,
+//           p.profit_and_loss AS profitAndLoss,
+//           p.total_expense AS totalExpense,
+//           p.total_fuel_revenue AS totalFuelRevenue,
+//           p.total_non_fuel_revenue AS totalNonFuelRevenue
+//    FROM profit_and_loss p
+//    WHERE p.petrol_pump_id = :petrolPumpId
+//      AND TO_DATE(p.month_year, 'MM-YYYY')
+//          BETWEEN TO_DATE(:startMonthYear, 'MM-YYYY')
+//          AND TO_DATE(:endMonthYear, 'MM-YYYY')
+//    ORDER BY TO_DATE(p.month_year, 'MM-YYYY')
+//    """, nativeQuery = true)
+//    List<Object[]> findProfitLossBetweenMonthYearNative(
+//            @Param("startMonthYear") String startMonthYear,
+//            @Param("endMonthYear") String endMonthYear,
+//            @Param("petrolPumpId") Integer petrolPumpId
+//    );
+
+
+
+    ProfitLoss findByPetrolPumpIdAndMonthYear(Integer petrolPumpId, String monthYear);
 }

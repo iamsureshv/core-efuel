@@ -9,12 +9,20 @@ import com.efuel.model.ProfitLossExpense;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ProfitAndLossService;
+import com.itextpdf.io.source.ByteArrayOutputStream;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -63,6 +71,12 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
             if (profitLossInput == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+
+            ProfitLoss oldProfitLoss = profitLossRepository.findByPetrolPumpIdAndMonthYear(profitLossInput.getPetrolPumpId(), profitLossInput.getMonthYear());
+            if (oldProfitLoss != null){
+                throw new RuntimeException(EfuelConstants.YOU_ALREADY_ADDED_PROFIT_AND_LOSS_ANALYSIS_FOR_THIS_MONTH_AND_YEAR +profitLossInput.getMonthYear());
+            }
+
             ProfitLoss profitLoss = ProfitLoss.builder()
                     .monthYear(profitLossInput.getMonthYear())
                     .dealerMargin(profitLossInput.getDealerMargin())
@@ -165,6 +179,103 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
         }
     }
 
+    @Override
+    public Map<String, Object> editProfitAndLoss(ProfitLossInput profitLossInput) {
+        try {
+            if (profitLossInput == null || profitLossInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            ProfitLoss profitLoss = profitLossRepository.findById(profitLossInput.getId()).orElseThrow(()-> new RuntimeException("No profit and loss found"));
+            Optional.ofNullable(profitLossInput.getDealerMargin()).ifPresent(profitLoss::setDealerMargin);
+            Optional.ofNullable(profitLossInput.getMiscellaneous()).ifPresent(profitLoss::setMiscellaneous);
+
+
+            List<ProfitLossExpenseInput> expenseInputs = profitLossInput.getProfitLossExpenseInputs();
+            if (expenseInputs != null && !expenseInputs.isEmpty()) {
+                for (ProfitLossExpenseInput expenseInput : expenseInputs) {
+                    if (expenseInput.getId() != null) {
+                        // Update existing expense
+                        ProfitLossExpense existingExpense = profitLossExpenseRepository.findById(expenseInput.getId())
+                                .orElseThrow(() -> new RuntimeException("No profit loss expense found with id: " + expenseInput.getId()));
+                        Optional.ofNullable(expenseInput.getExpenseAmount()).ifPresent(existingExpense::setExpenseAmount);
+                        Optional.ofNullable(expenseInput.getExpenseType()).ifPresent(existingExpense::setExpenseType);
+                        profitLossExpenseRepository.save(existingExpense);
+                    } else if (expenseInput.getExpenseAmount() != null && expenseInput.getExpenseType() != null) {
+                        // Create new expense
+                        ProfitLossExpense newExpense = new ProfitLossExpense();
+                        newExpense.setProfitLossId(profitLoss.getId());
+                        newExpense.setExpenseAmount(expenseInput.getExpenseAmount());
+                        newExpense.setExpenseType(expenseInput.getExpenseType());
+                        profitLossExpenseRepository.save(newExpense);
+                    }
+                }
+                Optional.ofNullable(profitLossInput.getTotalProfitAndLoss()).ifPresent(profitLoss::setProfitAndLoss);
+                Optional.ofNullable(profitLossInput.getTotalFuelRevenue()).ifPresent(profitLoss::setProfitAndLoss);
+                Optional.ofNullable(profitLossInput.getTotalExpense()).ifPresent(profitLoss::setTotalExpense);
+                profitLossRepository.save(profitLoss);
+
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Profit and loss data updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating profit and loss: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+
+    @Override
+    public ByteArrayInputStream generateProfitLossExcel(String startMonthYear, String endMonthYear, Integer petrolPumpId) {
+        try {
+            if (startMonthYear == null || endMonthYear == null || petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<Object[]> results = profitLossRepository.findProfitLossBetweenMonthYearNative(startMonthYear, endMonthYear, petrolPumpId);
+
+            if (results == null || results.isEmpty()) {
+                throw new RuntimeException(EfuelConstants.NO_PROFIT_LOSS_AVAILABLE_FOR_THIS_SELECTED_MONTH_RANGE);
+            }
+
+            List<ProfitLossExcelResponse> data = results.stream().map(row -> new ProfitLossExcelResponse(
+                    (String) row[0],
+                    row[1] != null ? ((Number) row[1]).doubleValue() : 0.0,
+                    row[2] != null ? ((Number) row[2]).doubleValue() : 0.0,
+                    row[3] != null ? ((Number) row[3]).doubleValue() : 0.0,
+                    row[4] != null ? ((Number) row[4]).doubleValue() : 0.0
+            )).toList();
+
+            try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                Sheet sheet = workbook.createSheet("Profit & Loss");
+
+                // Header
+                String[] headers = {"Month-Year", "Profit & Loss", "Total Expense", "Fuel Revenue", "Non-Fuel Revenue"};
+                Row headerRow = sheet.createRow(0);
+                for (int i = 0; i < headers.length; i++) {
+                    Cell cell = headerRow.createCell(i);
+                    cell.setCellValue(headers[i]);
+                }
+
+                // Data Rows
+                int rowIdx = 1;
+                for (ProfitLossExcelResponse pl : data) {
+                    Row row = sheet.createRow(rowIdx++);
+                    row.createCell(0).setCellValue(pl.getMonthYear());
+                    row.createCell(1).setCellValue(pl.getProfitAndLoss());
+                    row.createCell(2).setCellValue(pl.getTotalExpense());
+                    row.createCell(3).setCellValue(pl.getTotalFuelRevenue());
+                    row.createCell(4).setCellValue(pl.getTotalNonFuelRevenue());
+                }
+
+                workbook.write(out);
+                return new ByteArrayInputStream(out.toByteArray());
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to generate Excel report", e);
+            }
+        } catch (RuntimeException e) {
+            log.error("Error on generating excel report: {}", e.getMessage());
+            throw e;
+        }
+    }
 
 //    todo
 //    @Override

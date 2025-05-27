@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class FuelResponseForProfitLoss {
 
+    private Integer id;
+
     private String fuelType;
 
     private Double saleVolume;
