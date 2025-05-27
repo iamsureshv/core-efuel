@@ -69,21 +69,6 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
     """)
         ProfitAndLossResponse getProfitAndLoss(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYear") String monthYear);
 
-
-//    @Query(value = """
-//    SELECT new com.efuel.response.ProfitLossExcelResponse(
-//        p.monthYear, p.profitAndLoss, p.totalExpense, p.totalFuelRevenue, p.totalNonFuelRevenue
-//    )
-//    FROM ProfitLoss p
-//    WHERE p.petrolPumpId = :petrolPumpId
-//    AND TO_DATE(p.monthYear, 'MM-YYYY') BETWEEN TO_DATE(:startMonthYear, 'MM-YYYY') AND TO_DATE(:endMonthYear, 'MM-YYYY')
-//    ORDER BY TO_DATE(p.monthYear, 'MM-YYYY')
-//    """)
-//    List<ProfitLossExcelResponse> findProfitLossBetweenMonthYear(
-//            @Param("startMonthYear") String startMonthYear,
-//            @Param("endMonthYear") String endMonthYear,
-//            @Param("petrolPumpId") Integer petrolPumpId);
-
     @Query(value = """
     SELECT p.month_year AS monthYear,
            p.profit_and_loss AS profitAndLoss,
