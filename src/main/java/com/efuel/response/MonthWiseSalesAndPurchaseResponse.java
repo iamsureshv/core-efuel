@@ -11,6 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class MonthWiseSalesAndPurchaseResponse {
     private String month;
+    private String fuelType;
     private Double sales_kl;
     private Double purchase_kl;
 }

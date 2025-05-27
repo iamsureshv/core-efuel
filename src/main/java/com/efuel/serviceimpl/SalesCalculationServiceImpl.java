@@ -216,6 +216,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		if (existingCalculation.isPresent()) {
 			throw new RuntimeException("Sales calculation for " + EfuelUtil.getTodaysDate() + " already exists. You can only add one calculation per day.");
 		}
+
 		SaleCalculation saleCalculation = new SaleCalculation();
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
@@ -242,14 +243,16 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			}
 
 			Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
-			Integer fuelSaleId = saveFuelSale(fuelSaleRequest, petrolPumpId,saleCalculationId);
 
 			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				if (!validNozzleIds.contains(reading.getNozzleId())) {
-					throw new IllegalArgumentException("Invalid nozzleId " + reading.getNozzleId() +
-							" for dispensing unit " + dispensingUnitNo);
+					throw new IllegalArgumentException("Nozzle ID " + reading.getNozzleId()
+							+ " does not belong to Dispensing Unit " + dispensingUnitNo);
 				}
+			}
 
+			Integer fuelSaleId = saveFuelSale(fuelSaleRequest, petrolPumpId, saleCalculationId);
+			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				NozzleReading nozzleReading = NozzleReading.builder()
 						.nozzleId(reading.getNozzleId())
 						.openingReading(reading.getOpeningReading())
@@ -265,14 +268,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				nozzleReadingRepository.save(nozzleReading);
 			}
 		}
-
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 			if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
 				String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
 				payment.setPaymentImage(storedImage);
 			}
 
-			SalesPayment salesPayment=SalesPayment.builder()
+			SalesPayment salesPayment = SalesPayment.builder()
 					.paymentImage(payment.getPaymentImage())
 					.paymentType(payment.getPaymentType())
 					.amount(payment.getAmount())
@@ -289,7 +291,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				upiPayment.setPaymentImage(storedImage);
 			}
 
-			SalesPayment salesPayment=SalesPayment.builder()
+			SalesPayment salesPayment = SalesPayment.builder()
 					.paymentImage(upiPayment.getPaymentImage())
 					.paymentType(upiPayment.getPaymentType())
 					.amount(upiPayment.getAmount())
@@ -302,6 +304,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		return "Sales calculation saved successfully.";
 	}
+
 
 	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId,Integer saleCalculationId) {
 		FuelSale fuelSale = new FuelSale();

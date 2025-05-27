@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("efuel/dashboard")
@@ -28,11 +31,16 @@ public class DashboardController {
     }
 
     @GetMapping("/creditandpayment")
-    public ResponseEntity<?> getCreditAndPaymentDashboard(@RequestParam Integer petrolPumpId,@RequestParam String action)
-    {
-        CreditAndPaymentResponse creditAndPaymentResponse=dashboardService.getCreditAndPayment(petrolPumpId,action);
-        return ResponseEntity.ok(creditAndPaymentResponse);
+    public ResponseEntity<?> getCreditAndPaymentDashboard(@RequestParam Integer petrolPumpId, @RequestParam String action) {
+        if (!"payment".equalsIgnoreCase(action) && !"credit".equalsIgnoreCase(action)) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid action type. Use 'payment' or 'credit'.");
+            return ResponseEntity.badRequest().body(error);
+        }
 
+        CreditAndPaymentResponse creditAndPaymentResponse = dashboardService.getCreditAndPayment(petrolPumpId, action);
+        return ResponseEntity.ok(creditAndPaymentResponse);
     }
+
 
 }

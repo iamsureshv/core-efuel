@@ -11,4 +11,8 @@ public class PetrolPumpExcelDto {
 	private String companyName;
 	private String address;
 	private String password;
+	private String subscriptionStartDate;
+	private String subscriptionEndDate;
+	private String subscriptionType;
+
 }

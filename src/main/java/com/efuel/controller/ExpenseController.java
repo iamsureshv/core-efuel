@@ -9,15 +9,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,12 +61,12 @@ public class ExpenseController {
             expenseService.updateDGFuelling(expenseId, dgFuellingInput, receiptImage, fillingVideo);
 
             Map<String, String> response = new HashMap<>();
-            response.put("message", "DG fuel record updated successfully");
+            response.put(EfuelConstants.MESSAGE, "DG fuel record updated successfully");
             return ResponseEntity.ok(response);
 
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();
-            error.put("message", "Failed to update DG fuel record: " + e.getMessage());
+            error.put(EfuelConstants.MESSAGE, "Failed to update DG fuel record: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
     }
@@ -82,10 +79,11 @@ public class ExpenseController {
             return ResponseEntity.ok(dgFuelList);
         } catch (RuntimeException e) {
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("message", e.getMessage());
+            errorResponse.put(EfuelConstants.MESSAGE, e.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }
+
 
     @PostMapping("/addotherexpenses")
     public ResponseEntity<Map<String, String>> addOtherExpenses(

@@ -454,7 +454,7 @@ public class CreditController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         } catch (Exception e) {
-            e.printStackTrace(); // 👈 log actual issue
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
         }
