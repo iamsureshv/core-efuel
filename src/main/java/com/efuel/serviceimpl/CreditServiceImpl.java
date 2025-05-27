@@ -625,7 +625,7 @@ public class CreditServiceImpl implements CreditService {
                 VehicleDetailsTable vehicle = new VehicleDetailsTable();
                 vehicle.setVehicleType(vehicleInput.getVehicleType());
                 vehicle.setVehicleNumber(vehicleInput.getVehicleNumber());
-                vehicle.setPetrolPumpId(vehicle.getPetrolPumpId());
+                vehicle.setPetrolPumpId(vehicleInput.getPetrolPumpId());
                 vehicle.setFuelType(vehicleInput.getFuelType());
                 vehicle.setTankCapacity(vehicleInput.getTankCapacity());
                 vehicle.setCustomerId(savedCustomer.getId());

@@ -3,6 +3,7 @@ package com.efuel.repository;
 import com.efuel.model.ExpenseDetails;
 import com.efuel.response.DGFuelingResponse;
 import com.efuel.response.ExpenseDetailsResponse;
+import com.efuel.response.ExpenseResponseForProfitLoss;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -54,4 +55,22 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :pumpId AND e.expenseType = 'Dg fuel' AND e.expenseDate BETWEEN :start AND :end")
     List<ExpenseDetails> findDGExpenseByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
+
+
+    @Query("""
+    SELECT new com.efuel.response.ExpenseResponseForProfitLoss(
+        e.expenseType,
+        SUM(e.totalAmount)
+    )
+    FROM ExpenseDetails e
+    WHERE e.petrolPumpId = :petrolPumpId
+      AND e.status = 'Approved'
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY HH24:MI'), 'Mon-YYYY') = :monthYear
+    GROUP BY e.expenseType
+""")
+    List<ExpenseResponseForProfitLoss> getMonthlyExpensesByPumpAndMonth(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("monthYear") String monthYear // e.g., "May-2025"
+    );
+
 }

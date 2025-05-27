@@ -1066,7 +1066,7 @@ public class UserServiceImpl implements UserService {
                     creditTerms
             );
 
-            return Map.of(EfuelConstants.MESSAGE, "Customer profile response", "profile data",profileResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Customer profile response", "profile_data",profileResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting customer profile details: {}", e.getMessage());
             throw e;

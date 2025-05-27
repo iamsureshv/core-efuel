@@ -16,4 +16,6 @@ public interface CustomAuditTypeNameRepository extends JpaRepository<CustomAudit
     List<String> findReportNameByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
     boolean existsByReportNameAndPetrolPumpId(String auditType, Integer petrolPumpId);
+
+    CustomAuditReportType findByPetrolPumpIdAndReportName(Integer petrolPumpId, String auditReportType);
 }
