@@ -21,4 +21,5 @@ public class PaymentInput {
     private Integer petrolPumpId;
     private Integer userId;
     private Integer creditCustomerId;
+    private String status;
 }

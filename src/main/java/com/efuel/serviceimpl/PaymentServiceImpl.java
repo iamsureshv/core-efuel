@@ -6,9 +6,9 @@ import com.efuel.model.Customer;
 import com.efuel.model.Payment;
 import com.efuel.repository.CustomerRepository;
 import com.efuel.repository.PaymentRepository;
+import com.efuel.response.CreditPaymentCustomerResponse;
 import com.efuel.response.PaymentReportResponse;
 import com.efuel.service.PaymentService;
-import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 @Service
-public class PaymetServiceImpl implements PaymentService {
+public class PaymentServiceImpl implements PaymentService {
 
 
     private final PaymentRepository paymentRepository;
@@ -100,6 +100,55 @@ public class PaymetServiceImpl implements PaymentService {
             return Map.of(EfuelConstants.MESSAGE, "payment history not available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting payment recived data: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllPendingCreditPaymentDetails(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<CreditPaymentCustomerResponse> responses = paymentRepository.getAllPendingCreditPayment(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(responses)){
+                return Map.of(EfuelConstants.MESSAGE, "All pending credit payment details", "pending_credit_payment_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No pending credit payment details available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting pending credit payment details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> approvedOrRejectCreditPayment(PaymentInput paymentInput) {
+        try {
+            if (paymentInput == null || paymentInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            Payment payment = paymentRepository.findById(paymentInput.getId()).orElseThrow(()-> new RuntimeException(EfuelConstants.PAYMENT_NOT_FOUND));
+            if (payment != null){
+                if (paymentInput.getStatus().equalsIgnoreCase(EfuelConstants.APPROVED)){
+                    payment.setStatus(EfuelConstants.APPROVED);
+                    paymentRepository.save(payment);
+                    return Map.of(EfuelConstants.MESSAGE, "Approved successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
+                }
+                else if (paymentInput.getStatus().equalsIgnoreCase(EfuelConstants.REJECTED)){
+                    if (paymentInput.getRemark() == null){
+                        throw new RuntimeException(EfuelConstants.PLEASE_PROVIDE_REMARK);
+                    }
+                    payment.setStatus(EfuelConstants.REJECTED);
+                    payment.setRemark(paymentInput.getRemark());
+                    paymentRepository.save(payment);
+                    return Map.of(EfuelConstants.MESSAGE, "Rejected successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
+                }else {
+                    throw new RuntimeException(EfuelConstants.PLEASE_PROVIDE_VALID_ACTION);
+                }
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Payment details not found",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on approve or reject credit payment details: {}", e.getMessage());
             throw e;
         }
     }

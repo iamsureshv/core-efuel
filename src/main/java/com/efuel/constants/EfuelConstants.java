@@ -88,6 +88,9 @@ public class EfuelConstants {
 	public static final String REPORT_NAME_NOT_FOUND = "Report name not found";
     public static final String YOU_ALREADY_ADDED_PROFIT_AND_LOSS_ANALYSIS_FOR_THIS_MONTH_AND_YEAR = "You already added profit and loss analysis for this month and year: ";
 	public static final String NO_PROFIT_LOSS_AVAILABLE_FOR_THIS_SELECTED_MONTH_RANGE = "No profit loss available for this selected month range.";
+    public static final String PAYMENT_NOT_FOUND = "Payment not found";
+	public static final String PLEASE_PROVIDE_REMARK = "Please provide remark";
+	public static final String PLEASE_PROVIDE_VALID_ACTION = "Please provide valid action";
 	public static String DG_FUEL ="Dg fuel" ;
 	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";
     public static String OTHERS ="Others" ;
