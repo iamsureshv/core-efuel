@@ -198,7 +198,6 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
                         ProfitLossExpense existingExpense = profitLossExpenseRepository.findById(expenseInput.getId())
                                 .orElseThrow(() -> new RuntimeException("No profit loss expense found with id: " + expenseInput.getId()));
                         Optional.ofNullable(expenseInput.getExpenseAmount()).ifPresent(existingExpense::setExpenseAmount);
-                        Optional.ofNullable(expenseInput.getExpenseType()).ifPresent(existingExpense::setExpenseType);
                         profitLossExpenseRepository.save(existingExpense);
                     } else if (expenseInput.getExpenseAmount() != null && expenseInput.getExpenseType() != null) {
                         // Create new expense
