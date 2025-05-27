@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.NozzleReading;
+import com.efuel.response.FuelResponseForProfitLoss;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -131,4 +132,23 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			"ORDER BY saleMonth DESC, fuelType",
 			nativeQuery = true)
 	List<Object[]> getMonthWiseSalesGroupedByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+	@Query("""
+    SELECT new com.efuel.response.FuelResponseForProfitLoss(
+        n.fuelType,
+        SUM(nr.saleVolume),
+        SUM(nr.saleVolume) * COALESCE(s.number, 0)
+    )
+    FROM NozzleReading nr
+    JOIN nr.nozzle n
+    JOIN n.dispensingUnit du
+    LEFT JOIN SellerMargin s ON s.petrolPumpId = du.petrolPumpId AND s.fuelType = n.fuelType
+    WHERE du.petrolPumpId = :petrolPumpId
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nr.date, 'DD-MM-YYYY HH24:MI'), 'Mon-YYYY') = :monthYear
+    GROUP BY n.fuelType, s.number
+""")
+	List<FuelResponseForProfitLoss> getFuelSalesByPumpAndMonth(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("monthYear") String monthYear  // e.g., "May-2025"
+	);
 }

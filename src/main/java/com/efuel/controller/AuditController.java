@@ -33,12 +33,33 @@ public class AuditController {
     @PostMapping("/addnewauditreporttype")
     public ResponseEntity<?> addNewAuditReportType(@RequestBody AuditInput auditInput) {
         try {
-            Map<String,Object> response = auditService.addAuditTypeReportName(auditInput);
+            Map<String,Object> response = auditService.addCustomAuditTypeReportName(auditInput);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CUSTOM_REPORT_TYPE_ALREADY_AVAILABLE_FOR_THIS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @PutMapping("/editcustomreport")
+    public ResponseEntity<?> editCustomReport(@RequestBody AuditInput auditInput) {
+        try {
+            Map<String,Object> response = auditService.editCustomAuditTypeReportName(auditInput);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.REPORT_NAME_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.CUSTOM_REPORT_TYPE_ALREADY_AVAILABLE_FOR_THIS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
@@ -98,6 +119,23 @@ public class AuditController {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    @DeleteMapping("/deleteauditreporttype")
+    public ResponseEntity<?> deleteAudit(@RequestParam Integer customReportId) throws Exception {
+        try {
+            Map<String,Object> response = auditService.deleteAuditReportType(customReportId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase("No audit is found")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }

@@ -59,19 +59,42 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public Map<String, Object> addAuditTypeReportName(AuditInput auditInput) {
+    public Map<String, Object> addCustomAuditTypeReportName(AuditInput auditInput) {
         try {
             if (auditInput == null || auditInput.getAuditReportType() == null || auditInput.getPetrolPumpId() == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            CustomAuditReportType customAuditReportType = CustomAuditReportType.builder()
+            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository.findByPetrolPumpIdAndReportName(auditInput.getPetrolPumpId(), auditInput.getAuditReportType());
+            if (customAuditReportType != null){
+                throw new RuntimeException(EfuelConstants.CUSTOM_REPORT_TYPE_ALREADY_AVAILABLE_FOR_THIS +auditInput.getAuditReportType());
+            }
+            CustomAuditReportType newCustomAuditReportType = CustomAuditReportType.builder()
                     .reportName(auditInput.getAuditReportType())
                     .petrolPumpId(auditInput.getPetrolPumpId())
                     .build();
-            customAuditTypeNameRepository.save(customAuditReportType);
+            customAuditTypeNameRepository.save(newCustomAuditReportType);
             return Map.of(EfuelConstants.MESSAGE, "Audit report name added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on adding audit report name: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> editCustomAuditTypeReportName(AuditInput auditInput) {
+        try {
+            if (auditInput.getId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository.findById(auditInput.getId()).orElseThrow(()-> new RuntimeException(EfuelConstants.REPORT_NAME_NOT_FOUND));
+            if (customAuditReportType.getReportName().equalsIgnoreCase(auditInput.getAuditReportType())){
+                throw new RuntimeException(EfuelConstants.CUSTOM_REPORT_TYPE_ALREADY_AVAILABLE_FOR_THIS +auditInput.getAuditReportType());
+            }
+            customAuditReportType.setReportName(auditInput.getAuditReportType());
+            customAuditTypeNameRepository.save(customAuditReportType);
+            return Map.of(EfuelConstants.MESSAGE, "Audit report name updated successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on editing audit report name: {}", e.getMessage());
             throw e;
         }
     }
@@ -138,10 +161,15 @@ public class AuditServiceImpl implements AuditService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Set<String> dates = auditRepository.findDatesByPetrolPumpId(petrolPumpId, auditReportType);
-            if (dates == null || dates.isEmpty()){
-                return Map.of(EfuelConstants.MESSAGE, "No Druva audit details found please add too view", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository.findByPetrolPumpIdAndReportName(petrolPumpId, auditReportType);
+            System.err.println(customAuditReportType);
+            if (dates != null && !dates.isEmpty() && customAuditReportType != null){
+                return Map.of(EfuelConstants.MESSAGE, "Audit report type with date", "audit_data",customAuditReportType ,"date_list",EfuelUtil.buildMonthDateListSlashPattern(dates), EfuelConstants.STATUS, EfuelConstants.SUCCESS);
             }
-            return EfuelUtil.buildMonthDateListSlashPattern(dates);
+            else if (dates != null && !dates.isEmpty()){
+                return Map.of(EfuelConstants.MESSAGE, "Audit report type with date", "datelist",EfuelUtil.buildMonthDateListSlashPattern(dates), EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Audit report type with date not found", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting dates: {}", e.getMessage());
             throw e;
@@ -187,6 +215,21 @@ public class AuditServiceImpl implements AuditService {
             throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
         } catch (Exception e) {
             log.error("Error on updating audit details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> deleteAuditReportType(Integer customReportId) {
+        try {
+            if (customReportId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository.findById(customReportId).orElseThrow(()-> new RuntimeException("Audit report type not found"));
+            customAuditTypeNameRepository.delete(customAuditReportType);
+            return Map.of(EfuelConstants.MESSAGE,"Audit report type deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on deleting audit report type : {}", e.getMessage());
             throw e;
         }
     }

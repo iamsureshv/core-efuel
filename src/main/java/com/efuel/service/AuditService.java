@@ -11,7 +11,9 @@ public interface AuditService {
 
     Map<String, Object> getAllAuditType(Integer petrolPumpId);
 
-    Map<String,Object> addAuditTypeReportName(AuditInput auditInput);
+    Map<String,Object> addCustomAuditTypeReportName(AuditInput auditInput);
+
+    Map<String, Object> editCustomAuditTypeReportName(AuditInput auditInput);
 
     Map<String, Object> createAudit(String auditDetails, MultipartFile file) throws Exception;
 
@@ -20,5 +22,7 @@ public interface AuditService {
     Map<String, Object> getAuditDetails(String date, Integer petrolPumpId, String auditReportType);
 
     Map<String, Object> editAuditDetails(String auditDetails, MultipartFile file) throws Exception;
+
+    Map<String, Object> deleteAuditReportType(Integer auditId);
 
 }

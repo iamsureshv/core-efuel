@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.NonFuelSale;
+import com.efuel.response.NonFuelResponseForProfitLoss;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -64,5 +65,23 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
             "GROUP BY TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'DD/MM/YYYY') " +
             "ORDER BY saleDate DESC", nativeQuery = true)
     List<Object[]> getNonFuelSalesQuantityByDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+
+
+
+    @Query("""
+    SELECT new com.efuel.response.NonFuelResponseForProfitLoss(
+        nfs.productCategory,
+        SUM(nfs.total)
+    )
+    FROM NonFuelSale nfs
+    WHERE nfs.petrolPumpId = :petrolPumpId
+      AND nfs.status = 'Approved'
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nfs.soldDate, 'DD-MM-YYYY'), 'Mon-YYYY') = :monthYear
+    GROUP BY nfs.productCategory
+""")
+    List<NonFuelResponseForProfitLoss> getNonFuelSalesByPumpAndMonth(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("monthYear") String monthYear  // e.g., "May-2025"
+    );
 
 }

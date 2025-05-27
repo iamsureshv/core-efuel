@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -13,12 +15,14 @@ import lombok.Setter;
 public class ProfitAndLossResponse {
 
     private Integer id;
-    private String fuelType;
-    private Double salesVolume;
-    private Double stockVolume;
-    private Double salesMargin;
     private Double dealerMargin;
-    private Double expense;
     private Double profitAndLoss;
-    private String submitDate;
+    private Double miscellaneous;
+    private Double totalFuelRevenue;
+    private Double totalNonFuelRevenue;
+    private Double totalExpense;
+    private List<FuelResponseForProfitLoss> fuelResponseForProfitLosses;
+    private List<NonFuelResponseForProfitLoss> nonFuelResponseForProfitLosses;
+    private List<ExpenseResponseForProfitLoss> expenseResponseForProfitLosses;
+
 }
