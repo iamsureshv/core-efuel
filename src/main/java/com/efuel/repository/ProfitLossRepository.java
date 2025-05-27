@@ -103,25 +103,6 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
             @Param("petrolPumpId") Integer petrolPumpId);
 
 
-//    @Query(value = """
-//    SELECT p.month_year AS monthYear,
-//           p.profit_and_loss AS profitAndLoss,
-//           p.total_expense AS totalExpense,
-//           p.total_fuel_revenue AS totalFuelRevenue,
-//           p.total_non_fuel_revenue AS totalNonFuelRevenue
-//    FROM profit_and_loss p
-//    WHERE p.petrol_pump_id = :petrolPumpId
-//      AND TO_DATE(p.month_year, 'MM-YYYY')
-//          BETWEEN TO_DATE(:startMonthYear, 'MM-YYYY')
-//          AND TO_DATE(:endMonthYear, 'MM-YYYY')
-//    ORDER BY TO_DATE(p.month_year, 'MM-YYYY')
-//    """, nativeQuery = true)
-//    List<Object[]> findProfitLossBetweenMonthYearNative(
-//            @Param("startMonthYear") String startMonthYear,
-//            @Param("endMonthYear") String endMonthYear,
-//            @Param("petrolPumpId") Integer petrolPumpId
-//    );
-
 
 
     ProfitLoss findByPetrolPumpIdAndMonthYear(Integer petrolPumpId, String monthYear);
