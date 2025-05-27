@@ -14,14 +14,12 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -35,7 +33,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final RoleRepository roleRepository;
 	private final PasswordEncoder encoder;
 	private final  PetrolPumpOperationalHoursRepository petrolPumpOperationalHoursRepository;
-	private final DealerMarginRepository dealerMarginRepository;
+	private final SellerMarginRepository sellerMarginRepository;
 	private final  NonFuelStockRepository nonfuelStockRepository;
 	private final FuelStockRepository fuelStockRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
@@ -359,14 +357,15 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 
 		List<DealerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getDealerMargin()).orElse(Collections.emptyList());
-		List<DealerMargin> dealerMargins = dealerMarginInputs.stream().map(input -> {
-			DealerMargin margin = new DealerMargin();
+		List<SellerMargin> sellerMargins = dealerMarginInputs.stream().map(input -> {
+			SellerMargin margin = new SellerMargin();
 			margin.setFuelType(input.getFuelType());
+			margin.setPetrolPumpId(savedPump.getId());
 			margin.setNumber(Optional.ofNullable(input.getNumber()).orElse(null));
 			return margin;
 		}).collect(Collectors.toList());
 
-		dealerMarginRepository.saveAll(dealerMargins);
+		sellerMarginRepository.saveAll(sellerMargins);
 
 		List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
 		List<NonFuelStock> nonFuelStocks = nonFuelInputs.stream().map(input -> {

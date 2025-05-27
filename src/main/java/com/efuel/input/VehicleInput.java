@@ -16,5 +16,6 @@ public class VehicleInput {
     private String vehicleNumber;
     private String fuelType;
     private Double tankCapacity;
+    private Integer petrolPumpId;
 }
 

@@ -84,7 +84,9 @@ public class EfuelConstants {
 	public static final String MONTHLY_EXPENSE = "Monthly Expense";
 	public static final String MONTHLY_EXPENSE_PROOF = "Monthly Proof of Expense";
   public static final CharSequence UNAUTHORIZED_CREATOR ="Unauthorized creator" ;
-  public static String DG_FUEL ="Dg fuel" ;
+    public static final String CUSTOM_REPORT_TYPE_ALREADY_AVAILABLE_FOR_THIS = "Custom report type already available for this:";
+	public static final String REPORT_NAME_NOT_FOUND = "Report name not found";
+	public static String DG_FUEL ="Dg fuel" ;
 	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";
     public static String OTHERS ="Others" ;
     public static String SALES = "Sales";
