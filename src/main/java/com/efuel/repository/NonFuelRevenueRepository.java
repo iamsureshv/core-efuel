@@ -14,6 +14,7 @@ public interface NonFuelRevenueRepository extends JpaRepository<NonFuelRevenue, 
 
     @Query("""
     SELECT new com.efuel.response.NonFuelResponseForProfitLoss(
+        nfr.id,
         nfr.productType,
         nfr.amount
     )

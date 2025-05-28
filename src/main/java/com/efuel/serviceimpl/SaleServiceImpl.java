@@ -33,37 +33,6 @@ public class SaleServiceImpl implements SaleService {
     private final SaleRepository saleRepository;
 
     @Override
-    public Map<String, Object> createDailySaleRegister(DailySaleRegisterInput dailySaleRegisterInput) {
-        try {
-            if (dailySaleRegisterInput == null){
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
-            List<Tank> tanks = tankRepository.findByPetrolPumpIdAndFuelType(dailySaleRegisterInput.getPetrolPumpId(), dailySaleRegisterInput.getFuelType());
-            if (CollectionUtils.isNotEmpty(tanks)){
-                List<Dip> dips = tanks.stream()
-                        .flatMap(tank -> dailySaleRegisterInput.getDipInputs().stream()
-                                .map(dipInput -> Dip.builder()
-                                        .tankId(tank.getId())
-                                        .dip(dipInput.getDip())
-                                        .waterDip(dipInput.getWaterDip())
-                                        .build())
-                        )
-                        .collect(Collectors.toList());
-                dipRepository.saveAll(dips);
-            }
-
-            List<FuelStock> fuelStocks = fuelStockRepository.findAllFuelStockByPetrolPumpIdAndFuelType(dailySaleRegisterInput.getPetrolPumpId(), dailySaleRegisterInput.getFuelType());
-            if (CollectionUtils.isNotEmpty(fuelStocks)){
-
-            }
-        } catch (Exception e) {
-            log.error("Error in register daily sales: {}", e.getMessage());
-            throw e;
-        }
-        return Map.of();
-    }
-
-    @Override
     public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate, String fuelType) {
         try {
             if (petrolPumpId == null || saleDate == null){

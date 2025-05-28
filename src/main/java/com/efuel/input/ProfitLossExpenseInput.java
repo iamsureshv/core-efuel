@@ -9,6 +9,8 @@ import lombok.*;
 @Setter
 public class ProfitLossExpenseInput {
 
+    private Integer id;
+
     private String expenseType;
 
     private Double expenseAmount;

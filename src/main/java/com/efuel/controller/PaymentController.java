@@ -64,5 +64,40 @@ public class PaymentController {
         }
     }
 
+    @GetMapping("/getallpendingcreditpayment")
+    public ResponseEntity<?> getAllPendingCreditPayment(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String, Object> response =  paymentService.getAllPendingCreditPaymentDetails(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @PostMapping("/approveorrejectpayment")
+    public ResponseEntity<?> approveOrRejectConfirmPayment(@RequestParam Integer paymentId, @RequestParam String status, @RequestParam(required = false) String remark){
+        try {
+            Map<String, Object> response =  paymentService.approvedOrRejectCreditPayment(paymentId, status, remark);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.PAYMENT_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.PLEASE_PROVIDE_REMARK)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else if (e.getMessage().equalsIgnoreCase(EfuelConstants.PLEASE_PROVIDE_VALID_ACTION)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

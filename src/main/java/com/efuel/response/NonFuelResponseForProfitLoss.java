@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NonFuelResponseForProfitLoss {
 
+    private Integer id;
+
     private String productCategory;
 
     private Double totalPrice;

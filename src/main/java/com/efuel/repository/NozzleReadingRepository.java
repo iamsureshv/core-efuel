@@ -147,6 +147,7 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 
 	@Query("""
     SELECT new com.efuel.response.FuelResponseForProfitLoss(
+    	null,
         n.fuelType,
         SUM(nr.saleVolume),
         SUM(nr.saleVolume) * COALESCE(s.number, 0)

@@ -359,6 +359,16 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	@Override
+	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
+        try {
+            return Map.of();
+        } catch (Exception e) {
+			log.error("Error on updating fuel price: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {
 		List<PetrolPumpExcelDto> list = new ArrayList<>();

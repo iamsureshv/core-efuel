@@ -13,6 +13,7 @@ import java.util.List;
 public interface FuelRevenueRepository extends JpaRepository<FuelRevenue, Integer> {
     @Query("""
     SELECT new com.efuel.response.FuelResponseForProfitLoss(
+        fr.id,
         fr.fuelType,
         fr.salesVolume,
         fr.salesMargin

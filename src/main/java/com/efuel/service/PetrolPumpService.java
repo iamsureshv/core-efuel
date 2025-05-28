@@ -1,5 +1,6 @@
 package com.efuel.service;
 
+import com.efuel.input.FuelPriceInput;
 import com.efuel.input.InitialSetUpInput;
 import com.efuel.input.PetrolPumpRequest;
 import org.springframework.stereotype.Service;
@@ -17,4 +18,6 @@ public interface PetrolPumpService {
     String performInitialSetup(InitialSetUpInput req);
 
 	String checkAndUpdateSubscriptionStatus(Integer petrolPumpId);
+
+	Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput);
 }

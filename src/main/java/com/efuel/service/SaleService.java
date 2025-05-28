@@ -11,8 +11,6 @@ import java.util.Objects;
 @Service
 public interface SaleService {
 
-    Map<String, Object> createDailySaleRegister(DailySaleRegisterInput dailySaleRegisterInput);
-
     Map<String, Object> getYesterDaySale(Integer petrolPumpId, String createdDate, String fuelType);
 
     Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId);

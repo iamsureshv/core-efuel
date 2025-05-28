@@ -12,4 +12,9 @@ public interface PaymentService {
 
     Map<String, Object> getAllPaymentReceived(Integer petrolPumpId, Integer customerId);
 
+    Map<String, Object> getAllPendingCreditPaymentDetails(Integer petrolPumpId);
+
+    Map<String, Object> approvedOrRejectCreditPayment(Integer paymentId, String status, String remark);
+
+
 }

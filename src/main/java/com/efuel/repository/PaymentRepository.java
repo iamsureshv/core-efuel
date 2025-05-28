@@ -2,18 +2,12 @@ package com.efuel.repository;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.model.Payment;
-import com.efuel.response.CreditDashboardResponse;
-import com.efuel.response.CreditPaymentResponse;
-import com.efuel.response.PaymentDashboardResponse;
-import com.efuel.response.PaymentReportResponse;
+import com.efuel.response.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Integer> {
@@ -61,4 +55,22 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             "FROM Customer c JOIN Payment p ON c.id = p.creditCustomerId " +
             "WHERE p.petrolPumpId = :petrolPumpId GROUP BY c.name")
     List<PaymentDashboardResponse> findPaymentsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query("""
+            Select new com.efuel.response.CreditPaymentCustomerResponse(
+            p.id,
+            c.name,
+            u.fullName,
+            p.amount,
+            p.date,
+            p.paymentType,
+            p.transactionNumber
+            )
+            From Payment p
+            Left join Customer c on c.id = p.creditCustomerId
+            Left Join User u on u.id = p.userId
+            Where p.petrolPumpId = :petrolPumpId And p.status = 'Pending'
+            """)
+    List<CreditPaymentCustomerResponse> getAllPendingCreditPayment(@Param("petrolPumpId") Integer petrolPumpId);
 }

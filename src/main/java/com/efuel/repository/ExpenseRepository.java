@@ -59,6 +59,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query("""
     SELECT new com.efuel.response.ExpenseResponseForProfitLoss(
+        null,
         e.expenseType,
         SUM(e.totalAmount)
     )

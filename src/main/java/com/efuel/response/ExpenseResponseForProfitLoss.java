@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ExpenseResponseForProfitLoss {
 
+    private Integer id;
+
     private String expenseType;
 
     private Double totalAmount;

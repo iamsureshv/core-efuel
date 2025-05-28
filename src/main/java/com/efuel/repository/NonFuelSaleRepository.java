@@ -70,6 +70,7 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 
     @Query("""
     SELECT new com.efuel.response.NonFuelResponseForProfitLoss(
+        null,
         nfs.productCategory,
         SUM(nfs.total)
     )
