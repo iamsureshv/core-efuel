@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "fuel_details_table")
+@Table(name = "fuel_details")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
