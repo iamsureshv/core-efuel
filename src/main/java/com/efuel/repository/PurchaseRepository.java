@@ -38,11 +38,16 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
             @Param("purchaseId") Integer purchaseId,
             @Param("purchaseReqType") String purchaseReqType);
 
-    @Query(value = "SELECT SUM(invoice_amount) FROM purchase_details " +
-            "WHERE petrol_pump_id = :petrolPumpId " +
-            "AND EXTRACT(MONTH FROM created_time) = :month", nativeQuery = true)
-    Double getTotalPurchase(@Param("petrolPumpId") Integer petrolPumpId,
-                            @Param("month") Integer month);
+
+    @Query(value = "SELECT SUM(pp.uom_quantity) " +
+            "FROM purchase_product pp " +
+            "JOIN purchase_details pd ON pp.purchase_id = pd.id " +
+            "JOIN petrol_pump p ON pd.petrol_pump_id = p.id " +
+            "WHERE p.id = :petrolPumpId " +
+            "AND pp.created_time >= :sixMonthsAgo", nativeQuery = true)
+    Double getLastSixMonthsNonFuelPurchaseQuantity(@Param("petrolPumpId") Integer petrolPumpId,
+                                                   @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
+
 
 
     @Query("SELECT pd FROM PurchaseDetails pd " +
@@ -62,14 +67,47 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> findAllLubPurchaseByPumpIdAndDateRange(@Param("pumpId") Integer pumpId,
                                                       @Param("startDate") LocalDateTime startDate,
                                                       @Param("endDate") LocalDateTime endDate);
-    @Query("SELECT TO_CHAR(pd.createdTime, 'YYYY-MM') AS purchaseMonth, SUM(pd.invoiceAmount) " +
-            "FROM PurchaseDetails pd " +
-            "WHERE pd.petrolPump.id = :petrolPumpId AND pd.purchaseRequestType = :type " +
-            "GROUP BY TO_CHAR(pd.createdTime, 'YYYY-MM') " +
-            "ORDER BY purchaseMonth DESC")
-    List<Object[]> getMonthWisePurchase(@Param("petrolPumpId") Integer petrolPumpId,
-                                        @Param("type") String type);
 
-    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :petrolPumpId AND p.purchaseRequestType = :type")
+    @Query(value = """
+    SELECT 
+        TO_CHAR(pd.created_time, 'YYYY-MM') AS purchaseMonth,
+        LOWER(pp.product_category) AS productCategory,
+        SUM(CAST(pp.uom_quantity AS DOUBLE PRECISION)) AS totalPurchasedQuantity
+    FROM purchase_details pd
+    JOIN purchase_product pp ON pp.purchase_id = pd.id
+    WHERE pd.petrol_pump_id = :petrolPumpId
+      AND LOWER(pd.purchase_request_type) = LOWER(:purchaseType)
+    GROUP BY TO_CHAR(pd.created_time, 'YYYY-MM'), LOWER(pp.product_category)
+    ORDER BY purchaseMonth DESC, productCategory
+    """, nativeQuery = true)
+    List<Object[]> getMonthWisePurchase(@Param("petrolPumpId") Integer petrolPumpId,
+                                        @Param("purchaseType") String purchaseType);
+
+
+
+    @Query("SELECT DISTINCT p FROM PurchaseDetails p " +
+            "LEFT JOIN FETCH p.fuelDetails fd " +
+            "LEFT JOIN FETCH p.productDetails pd " +
+            "WHERE p.petrolPump.id = :petrolPumpId AND p.purchaseRequestType = :type")
     List<PurchaseDetails> findAllByPetrolPumpIdAndType(@Param("petrolPumpId") Integer petrolPumpId, @Param("type") String type);
+
+
+    @Query("SELECT SUM(pft.litres) FROM PurchaseFuelType pft " +
+            "WHERE pft.purchaseDetails.petrolPump.id = :petrolPumpId " +
+            "AND pft.createdTime >= :startDate")
+    Double getTotalFuelPurchaseLitresInLastSixMonths(@Param("petrolPumpId") Integer petrolPumpId,
+                                                     @Param("startDate") LocalDateTime startDate);
+
+    @Query(value = """
+    SELECT 
+        TO_CHAR(pp.created_time, 'YYYY-MM-DD') AS date,
+        pp.product_type,
+        COALESCE(SUM(pp.uom_quantity), 0) AS total_quantity
+    FROM purchase_product pp
+    JOIN purchase_details pd ON pp.purchase_id = pd.id
+    WHERE pd.petrol_pump_id = :petrolPumpId
+    GROUP BY TO_CHAR(pp.created_time, 'YYYY-MM-DD'), pp.product_type
+    ORDER BY TO_CHAR(pp.created_time, 'YYYY-MM-DD')
+    """, nativeQuery = true)
+    List<Object[]> getDailyNonFuelPurchases(@Param("petrolPumpId") Integer petrolPumpId);
 }

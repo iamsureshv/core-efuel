@@ -11,6 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class DayWiseSalesAndPurchaseResponse {
     private String date;
+    private String fuelType;
     private String type;
-    private Double quantity_kl;
+    private double quantityKl;
 }
