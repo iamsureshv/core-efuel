@@ -91,11 +91,23 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			"JOIN nozzle n ON nr.nozzle_id = n.id " +
 			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
 			"WHERE du.petrol_pump_id = :petrolPumpId " +
-			"AND TO_DATE(nr.date, 'DD-MM-YYYY') = TO_DATE(:date, 'DD-MM-YYYY') " +
+			"AND TO_DATE(nr.date, 'DD-MM-YYYY') >= TO_DATE(:sixMonthsAgoStr, 'DD-MM-YYYY') " +
 			"GROUP BY n.id",
 			nativeQuery = true)
 	List<Object[]> getFuelSalesAmountAndNozzleId(@Param("petrolPumpId") Integer petrolPumpId,
-												 @Param("date") String date);
+												 @Param("sixMonthsAgoStr") String sixMonthsAgoStr);
+
+	@Query(value = "SELECT nr.sale_amount, nr.nozzle_id " +
+			"FROM nozzle_reading nr " +
+			"JOIN nozzle n ON nr.nozzle_id = n.id " +
+			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
+			"WHERE du.petrol_pump_id = :petrolPumpId " +
+			"AND TO_DATE(nr.date, 'DD-MM-YYYY') = TO_DATE(:date, 'DD-MM-YYYY')",
+			nativeQuery = true)
+	List<Object[]> getDailySalesAmountAndNozzleId(@Param("petrolPumpId") Integer petrolPumpId,
+												  @Param("date") String date);
+
+
 
 
 	@Query(value = "SELECT TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
@@ -152,4 +164,18 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("petrolPumpId") Integer petrolPumpId,
 			@Param("monthYear") String monthYear  // e.g., "May-2025"
 	);
+
+	@Query(value = """
+    SELECT 
+        TO_DATE(nr.date, 'DD-MM-YYYY') AS sale_date,
+        nr.nozzle_id,
+        SUM(nr.sale_amount) AS total_sale_amount
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN dispensing_unit du ON n.dispensing_unit_id = du.id
+    WHERE du.petrol_pump_id = :petrolPumpId
+    GROUP BY TO_DATE(nr.date, 'DD-MM-YYYY'), nr.nozzle_id
+    ORDER BY sale_date DESC
+    """, nativeQuery = true)
+	List<Object[]> getAllDailySalesAmountAndNozzleIdWithDate(@Param("petrolPumpId") Integer petrolPumpId);
 }

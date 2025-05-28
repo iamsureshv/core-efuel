@@ -82,7 +82,44 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 """)
     List<NonFuelResponseForProfitLoss> getNonFuelSalesByPumpAndMonth(
             @Param("petrolPumpId") Integer petrolPumpId,
-            @Param("monthYear") String monthYear  // e.g., "May-2025"
+            @Param("monthYear") String monthYear
     );
+
+    @Query("SELECT COALESCE(SUM(n.total), 0) FROM NonFuelSale n " +
+            "WHERE n.petrolPumpId = :petrolPumpId AND n.productType = :productType")
+    double getTotalSalesByProductType(@Param("petrolPumpId") Integer petrolPumpId,
+                                      @Param("productType") String productType);
+
+
+    @Query(value = "SELECT TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
+            "COALESCE(SUM(total), 0) " +
+            "FROM non_fuel_sales " +
+            "WHERE petrol_pump_id = :petrolPumpId " +
+            "GROUP BY TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM') " +
+            "ORDER BY saleMonth DESC", nativeQuery = true)
+    List<Object[]> getMonthWiseNonFuelSales(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = """
+    SELECT 
+        TO_CHAR(s.created_time, 'YYYY-MM-DD') AS date,
+        s.product_type,
+        COALESCE(SUM(s.uom_qty), 0) AS total_quantity
+    FROM non_fuel_sales s
+    WHERE s.petrol_pump_id = :petrolPumpId
+    GROUP BY TO_CHAR(s.created_time, 'YYYY-MM-DD'), s.product_type
+    ORDER BY TO_CHAR(s.created_time, 'YYYY-MM-DD')
+    """, nativeQuery = true)
+    List<Object[]> getDailyNonFuelSales(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = """
+    SELECT COALESCE(SUM(uom_qty), 0)
+    FROM non_fuel_sales
+    WHERE petrol_pump_id = :petrolPumpId
+      AND TO_TIMESTAMP(sold_date, 'DD-MM-YYYY HH24:MI') >= :sixMonthsAgo
+""", nativeQuery = true)
+    Double getTotalNonFuelSalesQuantity(@Param("petrolPumpId") Integer petrolPumpId,
+                                        @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
 
 }

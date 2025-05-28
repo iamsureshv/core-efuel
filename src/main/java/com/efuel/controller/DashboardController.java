@@ -2,7 +2,8 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.response.CreditAndPaymentResponse;
-import com.efuel.response.SaleAndPurchaseResponse;
+import com.efuel.response.FuelSalesAndPurchaseResponse;
+import com.efuel.response.NonFuelSalesAndPurchaseResponse;
 import com.efuel.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,11 +26,24 @@ public class DashboardController {
 
     private final DashboardService dashboardService;
 
-    @GetMapping("/salesandpurchase")
-    public ResponseEntity<?> getSalesAndPurchaseDashboard(@RequestParam Integer petrolPumpId,@RequestParam String type,
-    @RequestParam(required = false) String fuelType)
-    {
-        SaleAndPurchaseResponse response=dashboardService.getSalesAndPurchaseDashboard(petrolPumpId,type,fuelType);
+    @GetMapping("/salesandpurchasefuel")
+    public ResponseEntity<?> getFuelSalesAndPurchaseDashboard(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam(required = false) String fuelType,
+            @RequestParam(required = false) String month
+    ) {
+        FuelSalesAndPurchaseResponse response = dashboardService.getFuelSalesAndPurchase(petrolPumpId, fuelType, month);
+        return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping("/salesandpurchasenonfuel")
+    public ResponseEntity<?> getNonFuelSalesAndPurchaseDashboard(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam(required = false) String productType,
+            @RequestParam(required = false) String month
+    ) {
+        NonFuelSalesAndPurchaseResponse response = dashboardService.getNonFuelSalesAndPurchase(petrolPumpId, productType, month);
         return ResponseEntity.ok(response);
     }
 
