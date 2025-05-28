@@ -78,9 +78,9 @@ public class DashboardServiceImpl implements DashboardService {
                 .distinct()
                 .toList();
 
-        double totalSaleKl = roundToThreeDecimalPlaces(totalFuelQty.get() / 1000);
+        Double totalSaleKl = roundToThreeDecimalPlaces(totalFuelQty.get() / 1000);
 
-        double totalPurchaseKl = roundToThreeDecimalPlaces(totalLitres / 1000);
+        Double totalPurchaseKl = roundToThreeDecimalPlaces(totalLitres / 1000);
 
         return new FuelSalesAndPurchaseResponse(
                 totalSaleKl,
@@ -132,8 +132,8 @@ public class DashboardServiceImpl implements DashboardService {
             YearMonth yearMonth = YearMonth.parse(monthStr, DateTimeFormatter.ofPattern("yyyy-MM"));
             String formattedMonth = yearMonth.format(outputFormatter);
 
-            double salesKl = salesMap.getOrDefault(key, 0.0);
-            double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
+            Double salesKl = salesMap.getOrDefault(key, 0.0);
+            Double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
 
             monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
                     formattedMonth,
@@ -176,7 +176,7 @@ public class DashboardServiceImpl implements DashboardService {
                 continue;
             }
 
-            double quantityKl = 0.0;
+            Double quantityKl = 0.0;
             List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
             String priceStr = (priceList != null && !priceList.isEmpty()) ? priceList.get(0) : null;
 
@@ -275,7 +275,7 @@ public class DashboardServiceImpl implements DashboardService {
                     String formattedDate = LocalDate.parse(rawDate, dbFormatter).format(responseFormatter);
 
                     String productType = String.valueOf(data[1]);
-                    double quantity = data[2] instanceof Number ? ((Number) data[2]).doubleValue() : 0.0;
+                    Double quantity = data[2] instanceof Number ? ((Number) data[2]).doubleValue() : 0.0;
 
                     return new DayWiseNonFuleSalesAndPurchaseResponse(
                             formattedDate,
@@ -294,7 +294,7 @@ public class DashboardServiceImpl implements DashboardService {
                     String formattedDate = LocalDate.parse(rawDate, dbFormatter).format(responseFormatter);
 
                     String productType = String.valueOf(data[1]);
-                    double quantity = data[2] instanceof Number ? ((Number) data[2]).doubleValue() : 0.0;
+                    Double quantity = data[2] instanceof Number ? ((Number) data[2]).doubleValue() : 0.0;
 
                     return new DayWiseNonFuleSalesAndPurchaseResponse(
                             formattedDate,
@@ -363,8 +363,8 @@ public class DashboardServiceImpl implements DashboardService {
             YearMonth yearMonth = YearMonth.parse(rawMonth, monthFormatter);
             String formattedMonth = yearMonth.format(outputFormatter);
 
-            double salesKl = salesMap.getOrDefault(key, 0.0);
-            double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
+            Double salesKl = salesMap.getOrDefault(key, 0.0);
+            Double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
 
             monthlyResponses.add(new MonthWiseNonFuleSalesAndPurchaseResponse(
                     formattedMonth,
