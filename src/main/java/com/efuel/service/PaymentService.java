@@ -14,7 +14,7 @@ public interface PaymentService {
 
     Map<String, Object> getAllPendingCreditPaymentDetails(Integer petrolPumpId);
 
-    Map<String, Object> approvedOrRejectCreditPayment(PaymentInput paymentInput);
+    Map<String, Object> approvedOrRejectCreditPayment(Integer paymentId, String status, String remark);
 
 
 }

@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer> {
@@ -91,4 +92,11 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
 
 
     ProfitLoss findByPetrolPumpIdAndMonthYear(Integer petrolPumpId, String monthYear);
+
+    @Query("SELECT p.monthYear FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId")
+    List<String> findMonthYearsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("SELECT p FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear IN :monthYears")
+    List<ProfitLoss> findByPetrolPumpIdAndMonthYearIn(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYears") List<String> monthYears);
+
 }

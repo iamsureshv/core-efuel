@@ -1,10 +1,8 @@
 package com.efuel.serviceimpl;
 
 import com.amazonaws.services.ec2.model.Purchase;
-import com.efuel.model.Nozzle;
-import com.efuel.model.PurchaseDetails;
-import com.efuel.model.PurchaseProduct;
-import com.efuel.model.Sale;
+import com.efuel.constants.EfuelConstants;
+import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.DashboardService;
@@ -19,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -37,6 +36,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final PaymentRepository paymentRepository;
     private final CreditAmountRepository creditAmountRepository;
     private final PurchaseRepository purchaseRepository;
+    private final ProfitLossRepository profitLossRepository;
 
     @Override
     public SaleAndPurchaseResponse getSalesAndPurchaseDashboard(Integer petrolPumpId, String type, String fuelType) {
@@ -246,5 +246,67 @@ public class DashboardServiceImpl implements DashboardService {
         return response;
     }
 
+
+    @Override
+    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            // Step 1: Fetch available monthYears from DB
+            List<String> existingMonthYears = profitLossRepository.findMonthYearsByPetrolPumpId(petrolPumpId);
+
+            // Step 2: Generate last 6 month strings (latest first)
+            List<String> finalMonthList = new ArrayList<>();
+            YearMonth currentMonth = YearMonth.now();
+            int count = 0;
+            for (int i = 0; i < 12 && count < 6; i++) {
+                YearMonth target = currentMonth.minusMonths(i);
+                String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
+                finalMonthList.add(formatted);
+                count++;
+            }
+            Collections.reverse(finalMonthList);
+
+            // Step 3: Fetch ProfitLoss data by available months
+            List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
+
+            // Step 4: Map <monthYear, ProfitLoss>
+            Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
+                    .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
+
+            // Step 5: Build response in requested format
+            List<Map<String, Object>> profitLossData = new ArrayList<>();
+
+            for (String month : finalMonthList) {
+                Map<String, Object> innerMap = new LinkedHashMap<>();
+                Map<String, Object> monthData = new LinkedHashMap<>();
+
+                monthData.put("month", month);
+
+                if (profitLossMap.containsKey(month)) {
+                    ProfitLoss pl = profitLossMap.get(month);
+                    monthData.put("profitLossData", Map.of(
+                            "dealerMargin", pl.getDealerMargin(),
+                            "totalFuelRevenue", pl.getTotalFuelRevenue(),
+                            "totalExpense", pl.getTotalExpense(),
+                            "miscellaneous", pl.getMiscellaneous(),
+                            "profitLoss", pl.getProfitAndLoss()
+                    ));
+                } else {
+                    monthData.put("profitLossData", null);
+                }
+
+                innerMap.put("monthYear", monthData);
+                profitLossData.add(innerMap);
+            }
+            return Map.of(EfuelConstants.MESSAGE,"Last six month profit loss data", "profitLossData", profitLossData, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (RuntimeException e) {
+            log.error("Error on getting last six mont profit loss data: {}", e.getMessage());
+            throw e;
+        }
+
+    }
 
 }

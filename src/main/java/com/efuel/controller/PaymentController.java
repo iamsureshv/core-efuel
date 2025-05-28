@@ -79,9 +79,9 @@ public class PaymentController {
     }
 
     @PostMapping("/approveorrejectpayment")
-    public ResponseEntity<?> approveOrRejectConfirmPayment(@RequestBody PaymentInput paymentInput){
+    public ResponseEntity<?> approveOrRejectConfirmPayment(@RequestParam Integer paymentId, @RequestParam String status, @RequestParam(required = false) String remark){
         try {
-            Map<String, Object> response =  paymentService.approvedOrRejectCreditPayment(paymentInput);
+            Map<String, Object> response =  paymentService.approvedOrRejectCreditPayment(paymentId, status, remark);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

@@ -132,7 +132,7 @@ public class AuditServiceImpl implements AuditService {
 
             Audit.AuditBuilder auditBuilder = Audit.builder()
                     .auditDocName(auditDocName)
-                    .date(input.getDate())
+                    .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10).replace("-","/"))
                     .auditType(auditType)
                     .petrolPumpId(input.getPetrolPumpId());
 
@@ -157,23 +157,27 @@ public class AuditServiceImpl implements AuditService {
     @Override
     public Map<String, Object> getAllDateOfAudit(Integer petrolPumpId, String auditReportType) {
         try {
-            if (petrolPumpId == null || auditReportType == null){
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
             Set<String> dates = auditRepository.findDatesByPetrolPumpId(petrolPumpId, auditReportType);
-            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository.findByPetrolPumpIdAndReportName(petrolPumpId, auditReportType);
-            System.err.println(customAuditReportType);
-            if (dates != null && !dates.isEmpty() && customAuditReportType != null){
-                return Map.of(EfuelConstants.MESSAGE, "Audit report type with date", "audit_data",customAuditReportType ,"date_list",EfuelUtil.buildMonthDateListSlashPattern(dates), EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            CustomAuditReportType customAuditReportType = customAuditTypeNameRepository
+                    .findByPetrolPumpIdAndReportName(petrolPumpId, auditReportType);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put(EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            response.put(EfuelConstants.MESSAGE, "Audit report type with date");
+
+            if (customAuditReportType != null) {
+                response.put("audit_data", customAuditReportType);
             }
-            else if (dates != null && !dates.isEmpty()){
-                return Map.of(EfuelConstants.MESSAGE, "Audit report type with date", "datelist",EfuelUtil.buildMonthDateListSlashPattern(dates), EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+
+            if (dates != null && !dates.isEmpty()) {
+                response.put("datemonthlist", EfuelUtil.buildMonthDateListSlashPattern(dates));
             }
-            return Map.of(EfuelConstants.MESSAGE, "Audit report type with date not found", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            return response;
         } catch (Exception e) {
             log.error("Error on getting dates: {}", e.getMessage());
             throw e;
         }
+
     }
 
     @Override
@@ -237,7 +241,6 @@ public class AuditServiceImpl implements AuditService {
 
     private static boolean isAValidAuditInput(MultipartFile file, AuditInput input) {
         return input != null
-                && input.getDate() != null
                 && input.getPetrolPumpId() != null
                 && file != null
                 && input.getAuditReportType() != null

@@ -122,24 +122,24 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Map<String, Object> approvedOrRejectCreditPayment(PaymentInput paymentInput) {
+    public Map<String, Object> approvedOrRejectCreditPayment(Integer paymentId, String status, String remark) {
         try {
-            if (paymentInput == null || paymentInput.getId() == null){
+            if (paymentId == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Payment payment = paymentRepository.findById(paymentInput.getId()).orElseThrow(()-> new RuntimeException(EfuelConstants.PAYMENT_NOT_FOUND));
+            Payment payment = paymentRepository.findById(paymentId).orElseThrow(()-> new RuntimeException(EfuelConstants.PAYMENT_NOT_FOUND));
             if (payment != null){
-                if (paymentInput.getStatus().equalsIgnoreCase(EfuelConstants.APPROVED)){
+                if (status.equalsIgnoreCase(EfuelConstants.APPROVED)){
                     payment.setStatus(EfuelConstants.APPROVED);
                     paymentRepository.save(payment);
                     return Map.of(EfuelConstants.MESSAGE, "Approved successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
                 }
-                else if (paymentInput.getStatus().equalsIgnoreCase(EfuelConstants.REJECTED)){
-                    if (paymentInput.getRemark() == null){
+                else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)){
+                    if (remark == null){
                         throw new RuntimeException(EfuelConstants.PLEASE_PROVIDE_REMARK);
                     }
                     payment.setStatus(EfuelConstants.REJECTED);
-                    payment.setRemark(paymentInput.getRemark());
+                    payment.setRemark(remark);
                     paymentRepository.save(payment);
                     return Map.of(EfuelConstants.MESSAGE, "Rejected successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
                 }else {

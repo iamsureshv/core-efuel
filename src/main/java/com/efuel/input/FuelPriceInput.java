@@ -12,4 +12,7 @@ import lombok.Setter;
 public class FuelPriceInput {
     private String fuelType;
     private String price;
+    private Integer petrolPumpId;
+    private String remark;
+    private Integer userId;
 }

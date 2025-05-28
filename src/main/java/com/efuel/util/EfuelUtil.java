@@ -13,12 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -388,4 +383,8 @@ public class EfuelUtil {
         return localDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 
+    public static YearMonth parseMonthYear(String monthYear) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH);
+        return YearMonth.parse(monthYear, formatter);
+    }
 }
