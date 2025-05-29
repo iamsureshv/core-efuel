@@ -32,9 +32,14 @@ public class SaleCalculation {
 	@Column(name = "petrolpump_id")
 	private Integer petrolPumpId;
 
+	@Column(name = "remarks")
+	private String remarks;
 
 	@Column(name = "status")
 	private String status;
+
+	@Column(name = "approved_by_id")
+	private Integer approvedById;
 
 	@PrePersist
 	protected void onCreate() {
