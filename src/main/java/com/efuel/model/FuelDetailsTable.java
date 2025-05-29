@@ -28,7 +28,7 @@ public class FuelDetailsTable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 	@Column(name = "fuel_type")
-	private String fuleType;
+	private String fuelType;
 
 	@Column(name = "quantity")
 	private String quantity;
@@ -37,7 +37,7 @@ public class FuelDetailsTable {
 	private Integer petrolPumpId;
 
 	@Column(name = "price")
-	private String price;
+	private Double price;
 
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;

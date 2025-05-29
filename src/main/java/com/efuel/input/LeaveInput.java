@@ -21,4 +21,5 @@ public class LeaveInput {
     private LocalDate endTime;
     private String purpose;
     private Integer userId;
+    private Integer petrolPumpId;
 }

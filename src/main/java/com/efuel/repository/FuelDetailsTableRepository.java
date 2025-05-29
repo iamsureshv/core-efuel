@@ -18,13 +18,16 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     @Query("""
        SELECT f.price
          FROM FuelDetailsTable f
-        WHERE f.fuleType       = :fuleType
+        WHERE f.fuelType       = :fuelType
           AND f.petrolPumpId   = :petrolPumpId
        """)
     List<String> findLatestPriceByFuelType(
-            @Param("fuleType") String fuleType,
+            @Param("fuelType") String fuelType,
             @Param("petrolPumpId") Integer petrolPumpId
     );
 
-    FuelDetailsTable findByFuleTypeAndPetrolPumpId(String fuelType, Integer id);
+//    FuelDetailsTable findByFuelTypeAndPetrolPumpId(String fuelType, Integer petrolPumpId);
+
+    @Query("Select f from FuelDetailsTable f where f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
+    FuelDetailsTable findByFuelTypeAndPetrolPumpId( @Param("fuelType") String fuelType, @Param("petrolPumpId") Integer petrolPumpId);
 }

@@ -680,7 +680,61 @@ public class UserController {
     }
 
 
+    /*
+   This api raise a update request for fuel price of a petrol pump
+  */
+    @PutMapping("/updatefuelprice")
+    public ResponseEntity<?> updateFuelPrice(@RequestBody FuelPriceInput fuelPriceInput) throws Exception {
+        try {
+            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInput);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
 
+    /*
+    This api approved or reject update request for fuel price of a petrol pump
+    */
+    @PutMapping("/approveorrejectfuelprice")
+    public ResponseEntity<?> approveOrRejectUpdateFuelPrice(@RequestParam Integer id , @RequestParam String status, @RequestParam(required = false) String remark) throws Exception {
+        try {
+            Map<String, Object> response = petrolPumpService.approveOrRejectFuelPriceRequest(id, status, remark);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+
+    /*
+    This api is for update seller margin for fuel price of a petrol pump
+    */
+    @PutMapping("/updatesellermargine")
+    public ResponseEntity<?> updateSellerMargin(@RequestBody List<SellerMarginInput> sellerMarginInputs) throws Exception {
+        try {
+            Map<String, Object> response = petrolPumpService.updatedSellerMargin(sellerMarginInputs);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 
 }

@@ -263,6 +263,7 @@ public class CreditServiceImpl implements CreditService {
                     productDetails.setPetrolPumpId(request.getPetrolPumpId());
                     productDetails.setPrice(product.getPrice());
                     productDetails.setUomQuantity(product.getUomQuantity());
+                    productDetails.setSoldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
 
                     ProductDetails savedProduct = productRepository.save(productDetails);
 

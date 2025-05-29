@@ -12,6 +12,7 @@ import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,6 +41,8 @@ public class ShiftServiceImpl implements ShiftService {
     private final ShiftRepository shiftRepository;
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final DropDownRepository dropDownRepository;
+    private final FuelApprovalRepository fuelApprovalRepository;
+
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
     public String startShift(ShiftRequestInput shiftRequest, MultipartFile shiftSelfie) throws Exception {
@@ -369,6 +372,7 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         leave.setPurpose(leaveInput.getPurpose());
+        leave.setPetrolPumpId(leaveInput.getPetrolPumpId());
         leave.setStatus(EfuelConstants.PENDING);
         leave.setCreatedDate(new Date());
         leave.setUser(user);
@@ -602,26 +606,44 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     @Transactional
-    public List<PendingLeaveResponse> getPendingLeaveRequests() {
-        List<Leaves> pendingLeaves = leaveRepository.findByStatus("Pending");
-        if (pendingLeaves.isEmpty()) {
-            log.info("No pending leave requests found");
-            return Collections.emptyList();
+    public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
+        List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
+        List<FuelApproval> fuelApprovals = fuelApprovalRepository.findByPetrolPumpIdAndStatusPending(petrolPumpId);
+
+        List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
+        List<PendingFuelApprovalResponse> fuelResponses = new ArrayList<>();
+
+        if (CollectionUtils.isNotEmpty(pendingLeaves)) {
+            leaveResponses = pendingLeaves.stream()
+                    .filter(leave -> leave.getCreatedDate() != null)
+                    .map(leave -> PendingLeaveResponse.builder()
+                            .leaveId(leave.getId())
+                            .type(leave.getLeaveType())
+                            .startTime(leave.getStartTime())
+                            .endTime(leave.getEndTime())
+                            .purpose(leave.getPurpose())
+                            .status(leave.getStatus())
+                            .employeeName(leave.getUser().getFullName())
+                            .role(leave.getUser().getRole().getRoleName().name())
+                            .build())
+                    .collect(Collectors.toList());
         }
-        return pendingLeaves.stream()
-                .filter(leave -> leave.getCreatedDate() != null)
-                .sorted((leave1, leave2) -> leave2.getCreatedDate().compareTo(leave1.getCreatedDate()))
-                .map(leave -> PendingLeaveResponse.builder()
-                        .leaveId(leave.getId())
-                        .type(leave.getLeaveType())
-                        .startTime(leave.getStartTime())
-                        .endTime(leave.getEndTime())
-                        .purpose(leave.getPurpose())
-                        .status(leave.getStatus())
-                        .employeeName(leave.getUser().getFullName())
-                        .role(leave.getUser().getRole().getRoleName().name())
-                        .build())
-                .collect(Collectors.toList());
+
+        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
+            fuelResponses = fuelApprovals.stream()
+                    .filter(fuel -> fuel.getCreatedTime() != null)
+                    .map(fuel -> PendingFuelApprovalResponse.builder()
+                            .id(fuel.getId())
+                            .fuelType(fuel.getFuelType())
+                            .price(fuel.getPrice())
+                            .petrolPumpId(fuel.getPetrolPumpId())
+                            .status(fuel.getStatus())
+                            .remark(fuel.getRemark())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+
+        return new CombinedPendingRequestsResponse(leaveResponses, fuelResponses);
     }
 
 

@@ -3,9 +3,12 @@ package com.efuel.service;
 import com.efuel.input.FuelPriceInput;
 import com.efuel.input.InitialSetUpInput;
 import com.efuel.input.PetrolPumpRequest;
+import com.efuel.input.SellerMarginInput;
+import com.efuel.model.SellerMargin;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -20,4 +23,8 @@ public interface PetrolPumpService {
 	String checkAndUpdateSubscriptionStatus(Integer petrolPumpId);
 
 	Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput);
+
+	Map<String, Object> approveOrRejectFuelPriceRequest(Integer id , String status, String remark);
+
+	Map<String, Object> updatedSellerMargin(List<SellerMarginInput> sellerMarginInputs);
 }
