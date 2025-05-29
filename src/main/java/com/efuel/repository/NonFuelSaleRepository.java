@@ -121,17 +121,6 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 """, nativeQuery = true)
     Double getTotalNonFuelSalesQuantity(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
-
-
-
-//    @Query("""
-//    SELECT s, p
-//    FROM NonFuelSale s  on
-//    JOIN ProductDetails p
-//    WHERE s.petrolPumpId = :petrolPumpId AND p.petrolPumpId = :petrolPumpId
-//      AND s.soldDate = :soldDate AND p.soldDate = :soldDate
-//""")
-//    List<Object[]> getNonFuelSaleWithProductDetails(@Param("petrolPumpId") Integer petrolPumpId,
-//                                                    @Param("soldDate") String soldDate);
+    
 
 }
