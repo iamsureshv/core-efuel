@@ -5,9 +5,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
-import com.efuel.input.ClosingVolumeInput;
-import com.efuel.input.DipInput;
-import com.efuel.input.FuelStockInput;
 import com.efuel.input.SalesCalculationInput;
 import com.efuel.response.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -17,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.efuel.service.SaleCalculationService;
-import com.efuel.serviceimpl.SalesCalculationServiceImpl;
 
 import lombok.RequiredArgsConstructor;
 
@@ -151,10 +147,6 @@ public class SalesCalculationController {
 		}
 	}
 
-
-
-
-
 	@GetMapping("/payment")
 	public ResponseEntity<?> getPaymentDetails(@RequestParam Integer petrolPumpId,
 											   @RequestParam String date) {
@@ -250,5 +242,33 @@ public class SalesCalculationController {
 		salesCalculationService.deleteSalesCalculation(petrolPumpId, salesCalculationId, formattedDate);
 		return ResponseEntity.ok("Sales calculation deleted successfully.");
 	}
+
+
+	@PostMapping("/approvesalescalculation")
+	public ResponseEntity<String> approveSalesCalculation(@RequestParam Integer salesCalculationId,
+														  @RequestParam Integer petrolPumpId,
+														  @RequestParam Boolean isApproved,
+														  @RequestParam(required = false) String remarks,
+														  @RequestParam Integer approvedById) {
+
+		if (!isApproved && (remarks == null || remarks.trim().isEmpty())) {
+			return ResponseEntity.badRequest().body("Remarks are mandatory when rejecting the sales calculation.");
+		}
+
+		salesCalculationService.approveSalesCalcualtion(salesCalculationId, petrolPumpId, isApproved, remarks, approvedById);
+
+		if (isApproved) {
+			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation successfully approved by Admin.").toString());
+		} else {
+			return ResponseEntity.ok(Collections.singletonMap("message","Sales calculation rejected by Admin with remarks.").toString());
+		}
+	}
+
+	@GetMapping("/listofsalescalculation")
+	public ResponseEntity<?> getListOfSalesCalculation(@RequestParam Integer petrolPumpId) {
+		List<SalesCalculationResponse> responseList = salesCalculationService.getSalesCalculationsByPetrolPumpId(petrolPumpId);
+		return ResponseEntity.ok(responseList);
+	}
+
 
 }

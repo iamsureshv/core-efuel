@@ -73,16 +73,18 @@ public class ExpenseController {
 
 
     @GetMapping("/dgfuellist")
-    public ResponseEntity<?> getAllDGFuels() {
+    public ResponseEntity<List<MonthlyDGFuelingResponse>> getAllDGFuels(@RequestParam Integer petrolPumpId) {
         try {
-            List<MonthlyDGFuelingResponse> dgFuelList = expenseService.getAllDGFuelings();
+            List<MonthlyDGFuelingResponse> dgFuelList = expenseService.getAllDGFuelings(petrolPumpId);
+            System.out.println("Controller Response: " + dgFuelList); // Debug log to verify response
             return ResponseEntity.ok(dgFuelList);
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put(EfuelConstants.MESSAGE, e.getMessage());
-            return ResponseEntity.badRequest().body(errorResponse);
+            errorResponse.put("message", "Failed to fetch DG Fuel records: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body((List<MonthlyDGFuelingResponse>) errorResponse);
         }
     }
+
 
 
     @PostMapping("/addotherexpenses")
@@ -134,9 +136,9 @@ public class ExpenseController {
 
 
     @GetMapping("/otherexpenselist")
-    public ResponseEntity<?> getOtherExpenseList() {
+    public ResponseEntity<?> getOtherExpenseList(@RequestParam Integer petrolPumpId) {
         try {
-            List<MonthlyOtherExpenseResponse> dgFuelList = expenseService.getOtherExpenseList();
+            List<MonthlyOtherExpenseResponse> dgFuelList = expenseService.getOtherExpenseList(petrolPumpId);
             return ResponseEntity.ok(dgFuelList);
         } catch (RuntimeException e) {
             Map<String, String> errorResponse = new HashMap<>();

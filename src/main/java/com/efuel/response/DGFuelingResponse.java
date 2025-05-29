@@ -18,6 +18,5 @@ public class DGFuelingResponse {
     private Double amount;
     private String status;
 
-    public DGFuelingResponse(String formattedDate, Integer id, String createdBy, Double totalAmount, String status) {
-    }
+
 }

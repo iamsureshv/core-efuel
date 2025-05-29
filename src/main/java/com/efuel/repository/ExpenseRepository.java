@@ -74,4 +74,21 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             @Param("monthYear") String monthYear // e.g., "May-2025"
     );
 
+
+    @Query("SELECT TO_CHAR(e.createdTime, 'Month YYYY'), " +     // row[0] = month (e.g., "May 2025")
+            "e.id, u.id, u.fullName, e.volume, e.totalAmount, e.status, " +
+            "TO_CHAR(e.createdTime, 'DD-MM-YYYY') " +             // row[7] = createdDate (e.g., "28-05-2025")
+            "FROM ExpenseDetails e " +
+            "LEFT JOIN User u ON e.userId = u.id " +
+            "WHERE e.expenseType = 'Dg fuel' AND e.petrolPumpId = :petrolPumpId " +
+            "ORDER BY e.createdTime ASC")
+    List<Object[]> findExpensesGroupedByMonth(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+
+
+
+
+
+
 }
