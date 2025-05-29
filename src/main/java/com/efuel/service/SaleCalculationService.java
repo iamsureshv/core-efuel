@@ -1,6 +1,5 @@
 package com.efuel.service;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -37,4 +36,8 @@ public interface SaleCalculationService {
 	String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs);
 
 	void deleteSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, String storedDate);
+
+	void approveSalesCalcualtion(Integer salesCalculationId, Integer petrolPumpId, Boolean isApproved, String remarks,Integer approvedById);
+
+	List<SalesCalculationResponse> getSalesCalculationsByPetrolPumpId(Integer petrolPumpId);
 }

@@ -14,11 +14,11 @@ import java.util.List;
 public interface ExpenseService {
     void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo);
 
-    List<MonthlyDGFuelingResponse> getAllDGFuelings();
+    List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId);
 
     void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception;
 
-    List<MonthlyOtherExpenseResponse> getOtherExpenseList();
+    List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId);
 
     MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception;
 

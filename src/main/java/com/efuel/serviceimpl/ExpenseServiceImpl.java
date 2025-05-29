@@ -88,38 +88,81 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
     }
 
-    public List<MonthlyDGFuelingResponse> getAllDGFuelings() {
-        List<ExpenseDetails> expenseDetailsList = expenseRepository.findAllDGFuelExpenses();
+//    public List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId) {
+//        try {
+//            List<Object[]> result = expenseRepository.findGroupedDGFuelExpensesByPetrolPumpId(petrolPumpId);
+//            System.out.println("Total records fetched: " + result.size());
+//
+//            Map<String, List<DGFuelingResponse>> groupedByMonth = result.stream()
+//                    .map(row -> {
+//                        String monthYear = row[0] != null ? row[0].toString() : "Unknown-Month"; // Ensure no null keys
+//                        return new DGFuelingResponse(
+//                                monthYear,
+//                                Integer.parseInt(row[1].toString()),
+//                                userRepository.findById(Integer.parseInt(row[2].toString()))
+//                                        .map(User::getFullName)
+//                                        .orElse("User Not Found"),
+//                                row[3] != null ? Double.parseDouble(row[3].toString()) : null,
+//                                Double.parseDouble(row[4].toString()),
+//                                row[5].toString()
+//                        );
+//                    })
+//                    .collect(Collectors.groupingBy(DGFuelingResponse::getCreatedDate)); // Ensure safe grouping
+//
+//
+//            List<MonthlyDGFuelingResponse> finalResponse = groupedByMonth.entrySet().stream()
+//                    .filter(entry -> entry.getKey() != null && !entry.getKey().equals("Unknown-Month")) // Remove invalid entries
+//                    .map(entry -> new MonthlyDGFuelingResponse(entry.getKey(), entry.getValue()))
+//                    .collect(Collectors.toList());
+//
+//
+//            return finalResponse;
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            throw new RuntimeException("Failed to fetch DG Fuel records: " + e.getMessage());
+//        }
+//    }
 
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        Map<String, List<DGFuelingResponse>> groupedByMonth = expenseDetailsList.stream()
-                .map(expenseDetails -> {
-                    LocalDateTime createdDateTime = expenseDetails.getCreatedTime();
-                    String formattedDate = createdDateTime.format(dateFormatter);
+    @Override
+    public List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId) {
+        try {
+            List<Object[]> result = expenseRepository.findExpensesGroupedByMonth(petrolPumpId);
+            System.out.println("Total records fetched: " + result.size());
 
-                    String createdBy;
-                    if (expenseDetails.getUserId() == null) {
-                        createdBy = "User ID is null for expense with ID: " + expenseDetails.getId();
-                    } else {
-                        User user = userRepository.findById(expenseDetails.getUserId())
-                                .orElseThrow(() -> new RuntimeException("User not found for ID: " + expenseDetails.getUserId()));
-                        createdBy = user.getFullName();
-                    }
+            result.forEach(row -> System.out.println("Fetched Record: " + Arrays.toString(row)));
 
-                    return new DGFuelingResponse(formattedDate, expenseDetails.getId(), createdBy,expenseDetails.getTotalAmount(),expenseDetails.getStatus());
-                })
-                .collect(Collectors.groupingBy(response -> {
-                    LocalDate date = LocalDate.parse(response.getCreatedDate(), dateFormatter);
-                    String monthName = date.getMonth().name();
-                    monthName = monthName.substring(0, 1) + monthName.substring(1).toLowerCase(); // e.g. April
-                    return monthName + "-" + date.getYear();
-                }));
+            Map<String, List<DGFuelingResponse>> groupedByMonth = result.stream()
+                    .map(row -> new Object[] {
+                            row[0].toString().trim().replaceAll("\\s+", "-"),
+                            new DGFuelingResponse(
+                                    row[7].toString(),
+                                    Integer.parseInt(row[1].toString()),
+                                    Integer.parseInt(row[2].toString()),
+                                    row[3].toString(),
+                                    Double.parseDouble(row[4].toString()),
+                                    Double.parseDouble(row[5].toString()),
+                                    row[6].toString()
+                            )
+                    })
+                    .collect(Collectors.groupingBy(
+                            arr -> (String) arr[0],
+                            Collectors.mapping(arr -> (DGFuelingResponse) arr[1], Collectors.toList())
+                    ));
+            List<MonthlyDGFuelingResponse> finalResponse = groupedByMonth.entrySet().stream()
+                    .map(entry -> new MonthlyDGFuelingResponse(entry.getKey(), entry.getValue()))
+                    .collect(Collectors.toList());
 
-        return groupedByMonth.entrySet().stream()
-                .map(entry -> new MonthlyDGFuelingResponse(entry.getKey(), entry.getValue()))
-                .collect(Collectors.toList());
+            System.out.println("Final Response Data: " + finalResponse);
+            return finalResponse;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to fetch DG Fuel records: " + e.getMessage());
+        }
     }
+
 
 
     @Override
@@ -128,12 +171,12 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
         expenseDetails.setUserId(otherExpensesInput.getUserId());
-        expenseDetails.setExpenseDate(otherExpensesInput.getExpenseDate());
         expenseDetails.setTitle(otherExpensesInput.getTitle());
         expenseDetails.setExpenseType(EfuelConstants.OTHERS);
         expenseDetails.setTotalAmount(otherExpensesInput.getAmount());
         expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
         expenseDetails.setDescription(otherExpensesInput.getDescription());
+        expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 
@@ -152,10 +195,13 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public List<MonthlyOtherExpenseResponse> getOtherExpenseList() {
-        List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense();
+    public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
+        List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
+                .stream()
+                .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
+                .collect(Collectors.toList());
 
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
@@ -168,7 +214,6 @@ public class ExpenseServiceImpl implements ExpenseService {
 
                     LocalDate parsedDate = LocalDate.parse(expenseDate, inputFormatter);
                     String formattedDate = parsedDate.format(outputFormatter);
-
                     return new OtherExpenseResponse(
                             exp.getTitle(),
                             exp.getTotalAmount(),
@@ -180,7 +225,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .collect(Collectors.groupingBy(resp -> {
                     try {
                         LocalDate date = LocalDate.parse(resp.getExpenseDate(), outputFormatter);
-                        String monthName = date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH); // e.g., April
+                        String monthName = date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
                         return monthName + "-" + date.getYear();
                     } catch (Exception ex) {
                         return "UNKNOWN";
@@ -191,6 +236,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(entry -> new MonthlyOtherExpenseResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
+
 
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);

@@ -17,6 +17,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.util.EfuelUtil;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SalesCalculationServiceImpl implements SaleCalculationService {
 
-	private final SalesCalculationRepository salesCalculationRepository;
 	private final UserRepository userRepository;
 	private final DispensingUnitRepository dispensingUnitRepository;
 	private final NozzleReadingRepository nozzleReadingRepository;
@@ -211,8 +211,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 		Integer userRoleId = user.getRole().getId();
+		String today = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString() ;
 
-		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findByPetrolPumpIdAndStoredDate(petrolPumpId, EfuelUtil.getTodaysDate());
+		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findByPetrolPumpIdAndStoredDate(petrolPumpId, today);
 		if (existingCalculation.isPresent()) {
 			throw new RuntimeException("Sales calculation for " + EfuelUtil.getTodaysDate() + " already exists. You can only add one calculation per day.");
 		}
@@ -391,7 +392,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	public SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit, String filter, String date) {
 		SalesDispensingUnitResponse response = new SalesDispensingUnitResponse();
 
-		if ("closing".equalsIgnoreCase(filter)) {
+		if (EfuelConstants.CLOSING.equalsIgnoreCase(filter)) {
 			List<Object[]> results = fuelStockLogRepository.getClosingVolumeByFuelTypeAndDate(petrolPumpId, date);
 			if (results.isEmpty()) {
 				throw new RuntimeException("No closing volume records found for Petrol Pump ID: " + petrolPumpId + " on date: " + date);
@@ -403,7 +404,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				return closingResponse;
 			}).collect(Collectors.toList());
 
-			response.setDispensingUnitNo("closing");
+			response.setDispensingUnitNo(EfuelConstants.CLOSING);
 			response.setClosingVolumeResponses(closingVolumes);
 			return response;
 		}
@@ -706,12 +707,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Optional<SaleCalculation> existingCalculationOpt = saleCalculationRepository.findById(salesCalculationId);
 
 		if (existingCalculationOpt.isEmpty()) {
-			throw new RuntimeException("Sales calculation not found for ID: " + salesCalculationId);
+			throw new RuntimeException(EfuelConstants.SALES_CALCULATION_NOT_FOUND_FOR_ID + salesCalculationId);
 		}
 
 
 		SaleCalculation saleCalculation = existingCalculationOpt.get();
-		saleCalculation.setStatus("Pending");
+		saleCalculation.setStatus(EfuelConstants.PENDING);
 		saleCalculationRepository.save(saleCalculation);
 
 		for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
@@ -720,14 +721,14 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					.orElse(Collections.emptyList());
 
 			if (nozzles.isEmpty()) {
-				throw new IllegalArgumentException("No nozzles found for Dispensing Unit ID: " + dispensingUnitNo);
+				throw new IllegalArgumentException(EfuelConstants.NO_NOZZLE_FOUND_FOR_DISPENSING + dispensingUnitNo);
 			}
 
 			Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
 
 			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				if (!validNozzleIds.contains(reading.getNozzleId())) {
-					throw new IllegalArgumentException("Invalid nozzleId " + reading.getNozzleId() +
+					throw new IllegalArgumentException(EfuelConstants.INVALID_NOZZLE_ID + reading.getNozzleId() +
 							" for dispensing unit " + dispensingUnitNo);
 				}
 
@@ -784,8 +785,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				throw new RuntimeException("No UPI payment found for type: " + upiPayment.getPaymentType());
 			}
 		});
-
-		return "Sales calculation updated successfully.";
+		return EfuelConstants.SALES_CALCULATION_UPDATED_SUCCESSFULLY;
 	}
 
 	@Override
@@ -819,11 +819,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					tankNumber = tankNumbers.get(i);
 
 					if (!validTankNumbers.contains(tankNumber)) {
-						throw new IllegalArgumentException("Invalid tank number " + tankNumber +
+						throw new IllegalArgumentException(EfuelConstants.INVALID_TANK_NUMBER + tankNumber +
 								" for FuelStockId " + fuelStockId);
 					}
 				} else {
-					throw new IllegalArgumentException("Tank number required for FuelStockId " + fuelStockId);
+					throw new IllegalArgumentException(EfuelConstants.TANK_NUMBER_REQUIRED_FOR_FUEL_STOCK + fuelStockId);
 				}
 
 				FuelStockLog log = FuelStockLog.builder()
@@ -836,7 +836,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				fuelStockLogRepository.save(log);
 			}
 		}
-		return "Closing volume Updated successfully.";
+		return EfuelConstants.CLOSING_VOLUME_UPDATED_SUCCESSFULLY;
 
 	}
 
@@ -846,11 +846,65 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findByPetrolPumpIdAndStoredDateAndId(petrolPumpId, date, salesCalculationId);
 
 		if (existingCalculation.isEmpty()) {
-			throw new RuntimeException("Sales calculation not found for Petrol Pump ID: " + petrolPumpId + ", Date: " + date);
+			throw new RuntimeException(EfuelConstants.SALES_CALCULATION_NOT_FOUND_FOR_PETROL_PUMP_ID + petrolPumpId + ", Date: " + date);
 		}
 
 		saleCalculationRepository.deleteByPetrolPumpIdAndSalesCalculationIdAndDate(petrolPumpId, salesCalculationId, date);
 	}
+
+	@Override
+	public void approveSalesCalcualtion(Integer salesCalculationId, Integer petrolPumpId, Boolean isApproved, String remarks, Integer approvedById) {
+		Optional<SaleCalculation> optionalSalesCalculation = saleCalculationRepository.findById(salesCalculationId);
+		if (optionalSalesCalculation.isEmpty()) {
+			throw new EntityNotFoundException(EfuelConstants.SALES_CALCULATION_WITH_ID + salesCalculationId + EfuelConstants.NOT_FOUND);
+		}
+
+		SaleCalculation salesCalculation = optionalSalesCalculation.get();
+
+		if (!salesCalculation.getPetrolPumpId().equals(petrolPumpId)) {
+			throw new IllegalArgumentException(EfuelConstants.PETROL_PUMP_ID_MISS_MATCH);
+		}
+		if(isApproved){
+			salesCalculation.setStatus(EfuelConstants.APPROVED);
+			salesCalculation.setApprovedById(approvedById);
+		}else {
+			salesCalculation.setStatus(EfuelConstants.REJECTED);
+			salesCalculation.setRemarks(remarks);
+		}
+		saleCalculationRepository.save(salesCalculation);
+	}
+
+	@Override
+	public List<SalesCalculationResponse> getSalesCalculationsByPetrolPumpId(Integer petrolPumpId) {
+		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+		List<SaleCalculation> salesCalculations = saleCalculationRepository.findByPetrolPumpId(petrolPumpId);
+
+		return salesCalculations.stream()
+				.filter(sc -> EfuelConstants.PENDING.equalsIgnoreCase(sc.getStatus()))
+				.map(sc -> {
+					String formattedDate = "";
+					if (sc.getCreatedTime() != null) {
+						formattedDate = sc.getCreatedTime().toLocalDate().format(outputFormatter);
+					}
+
+					String createdByName = "Unknown";
+					if (sc.getManagerId() != null) {
+						createdByName = userRepository.findById(sc.getManagerId())
+								.map(User::getFullName)
+								.orElse("Unknown");
+					}
+
+					return new SalesCalculationResponse(
+							sc.getId(),
+							formattedDate,
+							createdByName
+					);
+				})
+				.collect(Collectors.toList());
+	}
+
+
 
 
 }
