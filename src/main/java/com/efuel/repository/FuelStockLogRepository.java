@@ -60,5 +60,9 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     Optional<FuelStockLog> findByFuelStockId(Integer id);
 
     int countTankNumbersByFuelStockId(Integer fuelStockId);
+
+    @Query("SELECT fsl FROM FuelStockLog fsl JOIN FETCH fsl.fuelStock fs WHERE fs.petrolPumpId = :petrolPumpId ORDER BY fsl.createdTime")
+    List<FuelStockLog> findByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
 }
 

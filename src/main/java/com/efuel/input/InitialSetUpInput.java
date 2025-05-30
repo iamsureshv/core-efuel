@@ -22,7 +22,7 @@ public class InitialSetUpInput {
     private List<NonFuelStockInput> nonFuelStock;
     private List<OperationHourInput> operationHours;
     private List<FuelPriceInput> fuelPrice;
-    private List<DealerMarginInput> dealerMargin;
+    private List<SellerMarginInput> sellerMarginInputs;
 
     private String adminApprovals;
     private String paymentMethod;

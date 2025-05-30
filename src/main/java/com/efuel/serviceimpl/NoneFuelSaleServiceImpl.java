@@ -3,7 +3,10 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.NonFuelSaleInput;
 import com.efuel.model.NonFuelSale;
+import com.efuel.model.ProductDetails;
 import com.efuel.repository.NonFuelSaleRepository;
+import com.efuel.repository.ProductRepository;
+import com.efuel.repository.ProductsDetailsRepository;
 import com.efuel.response.CategoryWiseNonFuelSaleResponse;
 import com.efuel.response.NonFuelSaleProductDetailResponse;
 import com.efuel.response.ProductTypeGroup;
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
 public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     
     private final NonFuelSaleRepository nonFuelSaleRepository;
+    private final ProductRepository productRepository;
     
     @Override
     public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
@@ -184,6 +188,121 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     }
 
 
+//    @Override
+//    public Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate) {
+//        try {
+//            if (soldDate == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            List<NonFuelSale> sales = nonFuelSaleRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+//            List<ProductDetails> productDetails = productRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+//
+//            // Group by productCategory → productType
+//            Map<String, Map<String, List<NonFuelSale>>> grouped = sales.stream()
+//                    .collect(Collectors.groupingBy(
+//                            NonFuelSale::getProductCategory,
+//                            Collectors.groupingBy(NonFuelSale::getProductType)
+//                    ));
+//
+//            Map<String, Map<String, List<ProductDetails>>> groupedd = productDetails.stream()
+//                    .collect(Collectors.groupingBy(
+//                            ProductDetails::getProductCategory,
+//                            Collectors.groupingBy(ProductDetails::getProductType)
+//                    ));
+//
+//            List<CategoryWiseNonFuelSaleResponse> responseList = new ArrayList<>();
+//            List<NonFuelSaleProductDetailResponse> productList = new ArrayList<>();
+//
+//
+//            for (Map.Entry<String, Map<String, List<NonFuelSale>>> categoryEntry : grouped.entrySet()) {
+//                String category = categoryEntry.getKey();
+//                Map<String, List<NonFuelSale>> typeMap = categoryEntry.getValue();
+//
+//                List<ProductTypeGroup> productTypeGroups = new ArrayList<>();
+//
+//                for (Map.Entry<String, List<NonFuelSale>> typeEntry : typeMap.entrySet()) {
+//                    String productType = typeEntry.getKey();
+//                    List<NonFuelSale> salesOfType = typeEntry.getValue();
+//
+//                    // Group by productName only
+//                    Map<String, List<NonFuelSale>> groupedByProductName =
+//                            salesOfType.stream()
+//                                    .collect(Collectors.groupingBy(NonFuelSale::getProductName));
+//
+//
+//                    for (Map.Entry<String, List<NonFuelSale>> productEntry : groupedByProductName.entrySet()) {
+//                        String productName = productEntry.getKey();
+//                        List<NonFuelSale> groupedSales = productEntry.getValue();
+//
+//                        double totalQty = groupedSales.stream().mapToDouble(NonFuelSale::getUomQty).sum();
+//                        double totalAmount = groupedSales.stream().mapToDouble(NonFuelSale::getTotal).sum();
+//
+//                        // Just pick the first paymentType found
+//                        String paymentType = groupedSales.get(0).getPaymentType();
+//
+//                        productList.add(new NonFuelSaleProductDetailResponse(
+//                                productName,
+//                                totalQty,
+//                                paymentType,
+//                                totalAmount
+//                        ));
+//                    }
+//
+//                    productTypeGroups.add(new ProductTypeGroup(productType, productList));
+//                }
+//
+//                responseList.add(new CategoryWiseNonFuelSaleResponse(category, productTypeGroups));
+//            }
+//
+//
+//            for (Map.Entry<String, Map<String, List<ProductDetails>>> categoryEntry : groupedd.entrySet()) {
+//                String category = categoryEntry.getKey();
+//                Map<String, List<ProductDetails>> typeMap = categoryEntry.getValue();
+//
+//                List<ProductTypeGroup> productTypeGroups = new ArrayList<>();
+//
+//                for (Map.Entry<String, List<ProductDetails>> typeEntry : typeMap.entrySet()) {
+//                    String productType = typeEntry.getKey();
+//                    List<ProductDetails> salesOfType = typeEntry.getValue();
+//
+//                    // Group by productName only
+//                    Map<String, List<ProductDetails>> groupedByProductName =
+//                            salesOfType.stream()
+//                                    .collect(Collectors.groupingBy(ProductDetails::getProductName));
+//
+////                    List<NonFuelSaleProductDetailResponse> productList = new ArrayList<>();
+//
+//                    for (Map.Entry<String, List<ProductDetails>> productEntry : groupedByProductName.entrySet()) {
+//                        String productName = productEntry.getKey();
+//                        List<ProductDetails> groupedSales = productEntry.getValue();
+//
+//                        double totalQty = groupedSales.stream().mapToDouble(ProductDetails::getUomQuantity).sum();
+//                        double totalAmount = groupedSales.stream().mapToDouble(ProductDetails::getPrice).sum();
+//
+//                        // Just pick the first paymentType found
+////                        String paymentType = groupedSales.get(0).getPaymentType();
+//
+//                        productList.add(new NonFuelSaleProductDetailResponse(
+//                                productName,
+//                                totalQty,
+//                                null,
+//                                totalAmount
+//                        ));
+//                    }
+//                }
+//            }
+//            return Map.of(EfuelConstants.MESSAGE, "All Non fuel sale list", "Non_fuel_Sale", responseList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//
+//        } catch (Exception e) {
+//            log.error("Error on getting non-fuel sale list for sale calculation: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+
+
+
     @Override
     public Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate) {
         try {
@@ -192,9 +311,10 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             }
 
             List<NonFuelSale> sales = nonFuelSaleRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+            List<ProductDetails> productDetails = productRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
 
-            // Group by productCategory → productType
-            Map<String, Map<String, List<NonFuelSale>>> grouped = sales.stream()
+            // Group NonFuelSale: category → productType
+            Map<String, Map<String, List<NonFuelSale>>> groupedSales = sales.stream()
                     .collect(Collectors.groupingBy(
                             NonFuelSale::getProductCategory,
                             Collectors.groupingBy(NonFuelSale::getProductType)
@@ -202,7 +322,10 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
             List<CategoryWiseNonFuelSaleResponse> responseList = new ArrayList<>();
 
-            for (Map.Entry<String, Map<String, List<NonFuelSale>>> categoryEntry : grouped.entrySet()) {
+            // To track which products are already added (avoid duplicates)
+            Set<String> addedProductKeys = new HashSet<>();
+
+            for (Map.Entry<String, Map<String, List<NonFuelSale>>> categoryEntry : groupedSales.entrySet()) {
                 String category = categoryEntry.getKey();
                 Map<String, List<NonFuelSale>> typeMap = categoryEntry.getValue();
 
@@ -212,7 +335,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                     String productType = typeEntry.getKey();
                     List<NonFuelSale> salesOfType = typeEntry.getValue();
 
-                    // Group by productName only
                     Map<String, List<NonFuelSale>> groupedByProductName =
                             salesOfType.stream()
                                     .collect(Collectors.groupingBy(NonFuelSale::getProductName));
@@ -221,13 +343,11 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
                     for (Map.Entry<String, List<NonFuelSale>> productEntry : groupedByProductName.entrySet()) {
                         String productName = productEntry.getKey();
-                        List<NonFuelSale> groupedSales = productEntry.getValue();
+                        List<NonFuelSale> groupedSalesList = productEntry.getValue();
 
-                        double totalQty = groupedSales.stream().mapToDouble(NonFuelSale::getUomQty).sum();
-                        double totalAmount = groupedSales.stream().mapToDouble(NonFuelSale::getTotal).sum();
-
-                        // Just pick the first paymentType found
-                        String paymentType = groupedSales.get(0).getPaymentType();
+                        double totalQty = groupedSalesList.stream().mapToDouble(NonFuelSale::getUomQty).sum();
+                        double totalAmount = groupedSalesList.stream().mapToDouble(NonFuelSale::getTotal).sum();
+                        String paymentType = groupedSalesList.get(0).getPaymentType();
 
                         productList.add(new NonFuelSaleProductDetailResponse(
                                 productName,
@@ -235,6 +355,9 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                                 paymentType,
                                 totalAmount
                         ));
+
+                        // Track added key
+                        addedProductKeys.add(category + "|" + productType + "|" + productName);
                     }
 
                     productTypeGroups.add(new ProductTypeGroup(productType, productList));
@@ -243,13 +366,58 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                 responseList.add(new CategoryWiseNonFuelSaleResponse(category, productTypeGroups));
             }
 
-            return Map.of(EfuelConstants.MESSAGE, "All Non fuel sale list", "Non_fuel_Sale", responseList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            // Add missing ProductDetails (not in sales)
+            for (ProductDetails pd : productDetails) {
+                String category = pd.getProductCategory();
+                String productType = pd.getProductType();
+                String productName = pd.getProductName();
+                String key = category + "|" + productType + "|" + productName;
+
+                if (!addedProductKeys.contains(key)) {
+                    // Find or create category group
+                    CategoryWiseNonFuelSaleResponse categoryGroup = responseList.stream()
+                            .filter(c -> c.getCategory().equals(category))
+                            .findFirst()
+                            .orElseGet(() -> {
+                                CategoryWiseNonFuelSaleResponse newCat = new CategoryWiseNonFuelSaleResponse(category, new ArrayList<>());
+                                responseList.add(newCat);
+                                return newCat;
+                            });
+
+                    // Find or create product type group
+                    ProductTypeGroup typeGroup = categoryGroup.getProductType().stream()
+                            .filter(t -> t.getProductType().equals(productType))
+                            .findFirst()
+                            .orElseGet(() -> {
+                                ProductTypeGroup newType = new ProductTypeGroup(productType, new ArrayList<>());
+                                categoryGroup.getProductType().add(newType);
+                                return newType;
+                            });
+
+                    // Add the product with paymentType = null
+                    typeGroup.getProduct().add(new NonFuelSaleProductDetailResponse(
+                            productName,
+                            pd.getUomQuantity(),
+                            null,
+                            pd.getPrice()
+                    ));
+
+                    addedProductKeys.add(key); // track it
+                }
+            }
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "All Non fuel sale list",
+                    "Non_fuel_Sale", responseList,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
 
         } catch (Exception e) {
-            log.error("Error on getting non-fuel sale list: {}", e.getMessage());
+            log.error("Error on getting non-fuel sale list for sale calculation: {}", e.getMessage());
             throw e;
         }
     }
+
 
 
     private static boolean isAValidInput(NonFuelSaleInput noneFuelSaleInput) {

@@ -22,10 +22,6 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
             "where f.petrolPumpId = :petrolPumpId and Lower(f.status) = 'active'")
     List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
-    FuelStock findByFuelType(String  fuelType);
-
-    List<FuelStock> findAllFuelStockByPetrolPumpIdAndFuelType(Integer petrolPumpId, String fuelType);
-
 
     @Query("""
     SELECT new com.efuel.response.TankAndStockResponse(

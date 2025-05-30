@@ -37,10 +37,11 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
         e.description,
         e.expenseDate,
         null,
+        null,
         null
     )
     FROM ExpenseDetails e
-    WHERE e.petrolPumpId = :petrolPumpId 
+    WHERE e.petrolPumpId = :petrolPumpId
       AND e.expenseDate BETWEEN :startDate AND :endDate
       AND e.status = 'Approved'
 """)
@@ -49,6 +50,44 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             @Param("startDate") String startDate,
             @Param("endDate") String endDate
     );
+
+
+    @Query("""
+    SELECT new com.efuel.response.ExpenseDetailsResponse(
+            e.id,
+            e.title,
+            e.totalAmount,
+            e.description,
+            e.expenseDate,
+            e.billImage,
+            null,
+            e.dgFuelReceipt,
+            null,
+            u.fullName
+        )
+        FROM ExpenseDetails e
+        Left join User u on u.id = e.userId
+        WHERE e.petrolPumpId = :petrolPumpId
+        AND e.status = 'Pending'
+    """)
+    List<ExpenseDetailsResponse> getAllPendingExpense(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+
+//    @Query(value = """
+//    SELECT e.id, e.title, e.total_amount, e.description, e.expense_date
+//    FROM expense_details e
+//    WHERE e.petrol_pump_id = :petrolPumpId
+//      AND TO_TIMESTAMP(e.expense_date, 'DD-MM-YYYY HH24:MI')
+//          BETWEEN TO_TIMESTAMP(:startDate, 'YYYY-MM-DD')
+//          AND TO_TIMESTAMP(:endDate, 'YYYY-MM-DD')
+//      AND e.status = 'Approved'
+//""", nativeQuery = true)
+//    List<Object[]> findExpensesForExcelAndPdfExport(
+//            @Param("petrolPumpId") Integer petrolPumpId,
+//            @Param("startDate") String startDate,  // "2025-05-28"
+//            @Param("endDate") String endDate       // "2025-05-30"
+//    );
 
     @Query(value = "SELECT SUM(e.total_amount) FROM expense_details e WHERE e.petrol_pump_id = :petrolPumpId AND TO_DATE(e.expense_date, 'DD-MM-YYYY') = TO_DATE(:expenseDate, 'DD-MM-YYYY')", nativeQuery = true)
     Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);

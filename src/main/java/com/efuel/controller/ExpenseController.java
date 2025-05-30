@@ -15,6 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -217,6 +219,35 @@ public class ExpenseController {
             throw new RuntimeException(e);
         }
 
+    }
+
+
+    @GetMapping("/getpendingexpense")
+    public ResponseEntity<?> getAllPendingExpenseDetails(@RequestParam Integer petrolPumpId){
+        try {
+            Map<String, Object> response = expenseService.getAllPendingExpenseDetails(petrolPumpId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    @PutMapping("/approveorrejectpendingexpense")
+    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action){
+        try {
+            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
     }
 
 }

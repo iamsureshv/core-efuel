@@ -21,6 +21,7 @@ import com.itextpdf.layout.element.Table;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -360,7 +361,10 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expense.getDescription(),
                 expense.getExpenseDate(),
                 base64Image,
-                expense.getBillImage()
+                expense.getBillImage(),
+                null,
+                null,
+                null
         );
     }
 
@@ -533,6 +537,61 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
     }
 
+    @Override
+    public Map<String, Object> getAllPendingExpenseDetails(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw  new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            List<ExpenseDetailsResponse> responses = expenseRepository.getAllPendingExpense(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(responses)){
+                List<ExpenseDetailsResponse> updatedResponses = responses.stream().map(r -> {
+                    try {
+
+                        // Set decrypted bill image base64
+                        if (r.getBillImage() != null) {
+                            r.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getBillImage()));
+                        }
+
+                        // Set decrypted DG fuel receipt base64
+                        if (r.getDgFuelReceipt() != null) {
+                            r.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getDgFuelReceipt()));
+                        }
+                    } catch (Exception e) {
+                        throw new RuntimeException("Error processing image data for expense ID: " + r.getId(), e);
+                    }
+                    return r;
+                }).toList();
+                return Map.of(EfuelConstants.MESSAGE, "All pending expense details.", "expense_data", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No pending expense details found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting pending expense details : {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action) {
+        try {
+            if (expenseId == null || action == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            ExpenseDetails expenseDetails = expenseRepository.findById(expenseId).orElseThrow(()-> new RuntimeException(EfuelConstants.EXPENSE_DETAILS_NOT_FOUND));
+            if (action.equalsIgnoreCase(EfuelConstants.APPROVED)){
+                expenseDetails.setStatus(EfuelConstants.APPROVED);
+            } else if (action.equalsIgnoreCase(EfuelConstants.REJECTED)) {
+                expenseDetails.setStatus(EfuelConstants.REJECTED);
+            }else {
+                throw new RuntimeException("Please provide valid action");
+            }
+            expenseRepository.save(expenseDetails);
+            return Map.of(EfuelConstants.MESSAGE, "Expense details "+action+" successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on approve or reject pending expense: {}", e.getMessage());
+            throw e;
+        }
+    }
 
 
 }

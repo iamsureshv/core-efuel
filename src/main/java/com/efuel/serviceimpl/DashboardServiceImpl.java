@@ -534,6 +534,70 @@ public class DashboardServiceImpl implements DashboardService {
 
 
 
+//    @Override
+//    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            // Step 1: Fetch available monthYears from DB
+//            List<String> existingMonthYears = profitLossRepository.findMonthYearsByPetrolPumpId(petrolPumpId);
+//
+//            // Step 2: Generate last 6 month strings (latest first)
+//            List<String> finalMonthList = new ArrayList<>();
+//            YearMonth currentMonth = YearMonth.now();
+//            int count = 0;
+//            for (int i = 0; i < 12 && count < 6; i++) {
+//                YearMonth target = currentMonth.minusMonths(i);
+//                String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
+//                finalMonthList.add(formatted);
+//                count++;
+//            }
+//            Collections.reverse(finalMonthList);
+//
+//            // Step 3: Fetch ProfitLoss data by available months
+//            List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
+//
+//            // Step 4: Map <monthYear, ProfitLoss>
+//            Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
+//                    .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
+//
+//            // Step 5: Build response in requested format
+//            List<Map<String, Object>> profitLossData = new ArrayList<>();
+//
+//            for (String month : finalMonthList) {
+//                Map<String, Object> innerMap = new LinkedHashMap<>();
+//                Map<String, Object> monthData = new LinkedHashMap<>();
+//
+//                monthData.put("month", month);
+//
+//                if (profitLossMap.containsKey(month)) {
+//                    ProfitLoss pl = profitLossMap.get(month);
+//                    monthData.put("profitLossData", Map.of(
+//                            "dealerMargin", pl.getDealerMargin(),
+//                            "totalFuelRevenue", pl.getTotalFuelRevenue(),
+//                            "totalExpense", pl.getTotalExpense(),
+//                            "miscellaneous", pl.getMiscellaneous(),
+//                            "profitLoss", pl.getProfitAndLoss()
+//                    ));
+//                } else {
+//                    monthData.put("profitLossData", null);
+//                }
+//
+//                innerMap.put("monthYear", monthData);
+//                profitLossData.add(innerMap);
+//            }
+//            return Map.of(EfuelConstants.MESSAGE,"Last six month profit loss data", "data", profitLossData, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (RuntimeException e) {
+//            log.error("Error on getting last six mont profit loss data: {}", e.getMessage());
+//            throw e;
+//        }
+//
+//    }
+
+
+
     @Override
     public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId) {
         try {
@@ -541,59 +605,55 @@ public class DashboardServiceImpl implements DashboardService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            // Step 1: Fetch available monthYears from DB
-            List<String> existingMonthYears = profitLossRepository.findMonthYearsByPetrolPumpId(petrolPumpId);
-
-            // Step 2: Generate last 6 month strings (latest first)
+            // Step 1: Get last 6 months (latest first)
             List<String> finalMonthList = new ArrayList<>();
             YearMonth currentMonth = YearMonth.now();
-            int count = 0;
-            for (int i = 0; i < 12 && count < 6; i++) {
+            for (int i = 5; i >= 0; i--) {
                 YearMonth target = currentMonth.minusMonths(i);
                 String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
                 finalMonthList.add(formatted);
-                count++;
             }
-            Collections.reverse(finalMonthList);
 
-            // Step 3: Fetch ProfitLoss data by available months
+            // Step 2: Fetch ProfitLoss data by those months
             List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
 
-            // Step 4: Map <monthYear, ProfitLoss>
+            // Step 3: Map <monthYear, ProfitLoss>
             Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
                     .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
 
-            // Step 5: Build response in requested format
+            // Step 4: Build response list
             List<Map<String, Object>> profitLossData = new ArrayList<>();
 
             for (String month : finalMonthList) {
-                Map<String, Object> innerMap = new LinkedHashMap<>();
-                Map<String, Object> monthData = new LinkedHashMap<>();
-
-                monthData.put("month", month);
+                Map<String, Object> monthEntry = new LinkedHashMap<>();
+                monthEntry.put("monthYear", month);
 
                 if (profitLossMap.containsKey(month)) {
                     ProfitLoss pl = profitLossMap.get(month);
-                    monthData.put("profitLossData", Map.of(
+                    monthEntry.put("profitLossData", Map.of(
+                            "miscellaneous", pl.getMiscellaneous(),
+                            "totalExpense", pl.getTotalExpense(),
                             "dealerMargin", pl.getDealerMargin(),
                             "totalFuelRevenue", pl.getTotalFuelRevenue(),
-                            "totalExpense", pl.getTotalExpense(),
-                            "miscellaneous", pl.getMiscellaneous(),
+                            "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
                             "profitLoss", pl.getProfitAndLoss()
                     ));
                 } else {
-                    monthData.put("profitLossData", null);
+                    monthEntry.put("profitLossData", null);
                 }
 
-                innerMap.put("monthYear", monthData);
-                profitLossData.add(innerMap);
+                profitLossData.add(monthEntry);
             }
-            return Map.of(EfuelConstants.MESSAGE,"Last six month profit loss data", "profitLossData", profitLossData, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Last six month profit loss data",
+                    "data", profitLossData,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
         } catch (RuntimeException e) {
-            log.error("Error on getting last six mont profit loss data: {}", e.getMessage());
+            log.error("Error on getting last six month profit loss data: {}", e.getMessage());
             throw e;
         }
-
     }
 
 

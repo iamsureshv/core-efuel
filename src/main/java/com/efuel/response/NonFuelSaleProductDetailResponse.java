@@ -14,4 +14,5 @@ public class NonFuelSaleProductDetailResponse  {
     private Double uomQty;
     private String paymentType;
     private Double total;
+
 }
