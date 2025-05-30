@@ -1,6 +1,8 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelStock;
+import com.efuel.model.FuelStockLog;
+import com.efuel.model.PetrolPump;
 import com.efuel.response.FuelStockResponse;
 import com.efuel.response.TankAndStockResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
@@ -39,4 +42,8 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
     );
 
     @Query("SELECT f.tankNumber FROM FuelStock f WHERE f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
-    Integer findTankNumberByFuelType(@Param("fuelType") String fuelType, @Param("petrolPumpId") Integer petrolPumpId);}
+    Integer findTankNumberByFuelType(@Param("fuelType") String fuelType, @Param("petrolPumpId") Integer petrolPumpId);
+
+
+    Optional<FuelStock> findByPetrolPumpIdAndFuelType(Integer petrolPumpId, String fuelType);
+}

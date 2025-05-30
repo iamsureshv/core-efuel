@@ -48,16 +48,12 @@ public class DashboardController {
     }
 
     @GetMapping("/creditandpayment")
-    public ResponseEntity<?> getCreditAndPaymentDashboard(@RequestParam Integer petrolPumpId, @RequestParam String action) {
-        if (!"payment".equalsIgnoreCase(action) && !"credit".equalsIgnoreCase(action)) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Invalid action type. Use 'payment' or 'credit'.");
-            return ResponseEntity.badRequest().body(error);
-        }
-
-        CreditAndPaymentResponse creditAndPaymentResponse = dashboardService.getCreditAndPayment(petrolPumpId, action);
+    public ResponseEntity<?> getCreditAndPaymentDashboard(@RequestParam Integer petrolPumpId,
+                                                          @RequestParam(required = false) String month) {
+        CreditAndPaymentResponse creditAndPaymentResponse = dashboardService.getCreditAndPayment(petrolPumpId, month);
         return ResponseEntity.ok(creditAndPaymentResponse);
     }
+
 
     @GetMapping("/profitlossdashboard")
     public ResponseEntity<?> getProfitLossDashboard(@RequestParam Integer petrolPumpId) {

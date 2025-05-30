@@ -610,12 +610,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						Double saleAmount = (Double) row[0];
 						Integer nozzleId = (Integer) row[1];
 
-						System.out.println("Sale Amount: " + saleAmount + ", Nozzle ID: " + nozzleId);
+						System.out.println(EfuelConstants.SALES_AMOUNT + saleAmount + EfuelConstants.NOZZLE_ID + nozzleId);
 
 
 						Nozzle nozzle = nozzleRepository.findById(nozzleId).orElse(null);
 						if (nozzle == null) {
-							System.out.println("Nozzle not found for ID: " + nozzleId);
+							System.out.println(EfuelConstants.NOZZLE_NOT_FOUND_FOR_ID+ nozzleId);
 							return null;
 						}
 						response.setFuelType(nozzle.getFuelType());
@@ -625,13 +625,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						Double fuelPrice = (priceStr != null) ? Double.parseDouble(priceStr) : null;
 
 						if (fuelPrice == null || fuelPrice <= 0) {
-							System.out.println("Invalid or missing price for fuel type: " + nozzle.getFuelType());
+							System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + nozzle.getFuelType());
 							return null;
 						}
 						response.setSalesAmount(saleAmount);
 						response.setQuantity(saleAmount > 0 && fuelPrice > 0 ? saleAmount / fuelPrice : 0.0);
 
-						System.out.println("Fuel Type: " + nozzle.getFuelType() + ", Price: " + fuelPrice + ", Sale Amount: " + saleAmount);
+						System.out.println(EfuelConstants.FUEL_TYPE + nozzle.getFuelType() + EfuelConstants.PRICE + fuelPrice + EfuelConstants.SALES_AMOUNT + saleAmount);
 
 						return response;
 					})
@@ -729,7 +729,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
 				if (!validNozzleIds.contains(reading.getNozzleId())) {
 					throw new IllegalArgumentException(EfuelConstants.INVALID_NOZZLE_ID + reading.getNozzleId() +
-							" for dispensing unit " + dispensingUnitNo);
+							EfuelConstants.FOR_DISPENSING_UNIT + dispensingUnitNo);
 				}
 
 				Optional<NozzleReading> existingReadingOpt = nozzleReadingRepository.findBySalesCalculationIdAndNozzleId(salesCalculationId, reading.getNozzleId());
@@ -743,7 +743,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					nozzleReadingRepository.save(existingReading);
 				} else {
-					throw new RuntimeException("No nozzle reading found for Nozzle ID: " + reading.getNozzleId());
+					throw new RuntimeException(EfuelConstants.NO_NOZZLE_READING_FOUND_FOR_ID + reading.getNozzleId());
 				}
 			}
 		}
@@ -763,7 +763,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				salesPaymentRepository.save(existingPayment);
 			} else {
-				throw new RuntimeException("No payment found for type: " + payment.getPaymentType());
+				throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
 			}
 		});
 
@@ -782,7 +782,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				salesPaymentRepository.save(existingUpiPayment);
 			} else {
-				throw new RuntimeException("No UPI payment found for type: " + upiPayment.getPaymentType());
+				throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
 			}
 		});
 		return EfuelConstants.SALES_CALCULATION_UPDATED_SUCCESSFULLY;
@@ -798,10 +798,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			for (int i = 0; i < fuelStockIds.size(); i++) {
 				Integer fuelStockId = fuelStockIds.get(i);
 				FuelStock fuelStock = fuelStockRepository.findById(fuelStockId)
-						.orElseThrow(() -> new IllegalArgumentException("FuelStockId " + fuelStockId + " not found."));
+						.orElseThrow(() -> new IllegalArgumentException(EfuelConstants.FUEL_STOCK_ID + fuelStockId + EfuelConstants.NOT_FOUND));
 
 				if (!fuelStock.getFuelType().equalsIgnoreCase(input.getFuelType())) {
-					throw new IllegalArgumentException("FuelType mismatch for FuelStockId " + fuelStockId +
+					throw new IllegalArgumentException(EfuelConstants.FUEL_TYPE_MISMATCH_FOR_FUEL_STOCK_ID + fuelStockId +
 							". Expected: " + fuelStock.getFuelType() + ", Provided: " + input.getFuelType());
 				}
 
@@ -820,7 +820,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					if (!validTankNumbers.contains(tankNumber)) {
 						throw new IllegalArgumentException(EfuelConstants.INVALID_TANK_NUMBER + tankNumber +
-								" for FuelStockId " + fuelStockId);
+								EfuelConstants.FOR_FUEL_STOCK_ID+ fuelStockId);
 					}
 				} else {
 					throw new IllegalArgumentException(EfuelConstants.TANK_NUMBER_REQUIRED_FOR_FUEL_STOCK + fuelStockId);

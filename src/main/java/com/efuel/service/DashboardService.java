@@ -10,7 +10,7 @@ import java.util.Map;
 @Service
 public interface DashboardService  {
 
-    CreditAndPaymentResponse getCreditAndPayment(Integer petrolPumpId, String action);
+    CreditAndPaymentResponse getCreditAndPayment(Integer petrolPumpId, String month);
 
 
     public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId);

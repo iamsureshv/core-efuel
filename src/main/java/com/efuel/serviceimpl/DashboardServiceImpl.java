@@ -20,10 +20,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -40,6 +42,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final CreditAmountRepository creditAmountRepository;
     private final PurchaseRepository purchaseRepository;
     private final ProfitLossRepository profitLossRepository;
+    private final CreditRepository creditRepository;
 
     @Override
     public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(Integer petrolPumpId, String fuelTypeFilter, String monthFilter) {
@@ -202,7 +205,7 @@ public class DashboardServiceImpl implements DashboardService {
             allTransactions.add(new DayWiseSalesAndPurchaseResponse(
                     formattedDate,
                     fuelType,
-                    "Sales",
+                    "Sale",
                     roundToThreeDecimalPlaces(quantityKl)
             ));
         }
@@ -253,19 +256,24 @@ public class DashboardServiceImpl implements DashboardService {
         Double totalPurchaseQuantity = purchaseRepository.getLastSixMonthsNonFuelPurchaseQuantity(petrolPumpId, sixMonthsAgo);
         if (totalPurchaseQuantity == null) totalPurchaseQuantity = 0.0;
 
-        List<MonthWiseNonFuleSalesAndPurchaseResponse> monthlyData = prepareNonFuelMonthlyData(petrolPumpId, productTypeFilter, monthFilter);
-        List<DayWiseNonFuleSalesAndPurchaseResponse> dailyTransactions = prepareNonFuelDailyTransactions(petrolPumpId, productTypeFilter);
+        Double creditCustomerSalesQuantity = creditRepository.getTotalNonFuelCreditSalesQuantity(petrolPumpId, sixMonthsAgo);
+        if (creditCustomerSalesQuantity == null) creditCustomerSalesQuantity = 0.0;
+
+        Double combinedSalesQuantity = totalSalesQuantity + creditCustomerSalesQuantity;
+
+        List<MonthWiseNonFuleSalesAndPurchaseResponse> monthlyData =
+                prepareNonFuelMonthlyData(petrolPumpId, productTypeFilter, monthFilter);
+
+        List<DayWiseNonFuleSalesAndPurchaseResponse> dailyTransactions =
+                prepareNonFuelDailyTransactions(petrolPumpId, productTypeFilter);
 
         return new NonFuelSalesAndPurchaseResponse(
-                roundToThreeDecimalPlaces(totalSalesQuantity/1000),
-                roundToThreeDecimalPlaces(totalPurchaseQuantity/1000),
+                roundToThreeDecimalPlaces(combinedSalesQuantity / 1000),
+                roundToThreeDecimalPlaces(totalPurchaseQuantity / 1000),
                 monthlyData,
                 dailyTransactions
         );
     }
-
-
-
     private List<DayWiseNonFuleSalesAndPurchaseResponse> prepareNonFuelDailyTransactions(Integer petrolPumpId, String productTypeFilter) {
         List<Object[]> dailySalesData = nonFuelSaleRepository.getDailyNonFuelSales(petrolPumpId);
         List<Object[]> dailyPurchaseData = purchaseRepository.getDailyNonFuelPurchases(petrolPumpId);
@@ -311,9 +319,30 @@ public class DashboardServiceImpl implements DashboardService {
                 .filter(resp -> productTypeFilter == null || productTypeFilter.isBlank() || resp.getProductType().equalsIgnoreCase(productTypeFilter))
                 .toList();
 
+        List<Object[]> creditSalesData = creditRepository.getDailyNonFuelCreditSales(petrolPumpId, LocalDateTime.now().minusMonths(6));
+
+        List<DayWiseNonFuleSalesAndPurchaseResponse> creditSalesResponses = creditSalesData.stream()
+                .filter(data -> data.length >= 3)
+                .map(data -> {
+                    String rawDate = String.valueOf(data[0]);
+                    String formattedDate = LocalDate.parse(rawDate, dbFormatter).format(responseFormatter);
+                    String productType = String.valueOf(data[1]);
+                    Double quantity = (data[2] instanceof Number) ? ((Number) data[2]).doubleValue() : 0.0;
+
+                    return new DayWiseNonFuleSalesAndPurchaseResponse(
+                            formattedDate,
+                            productType,
+                            "Sale (Credit)",
+                            quantity / 1000
+                    );
+                })
+                .filter(resp -> productTypeFilter == null || productTypeFilter.isBlank() || resp.getProductType().equalsIgnoreCase(productTypeFilter))
+                .toList();
+
         List<DayWiseNonFuleSalesAndPurchaseResponse> allResponses = new ArrayList<>();
         allResponses.addAll(salesResponses);
         allResponses.addAll(purchaseResponses);
+        allResponses.addAll(creditSalesResponses);
 
         allResponses.sort(Comparator.comparing(DayWiseNonFuleSalesAndPurchaseResponse::getDate));
         return allResponses;
@@ -354,6 +383,23 @@ public class DashboardServiceImpl implements DashboardService {
         keys.addAll(salesMap.keySet());
         keys.addAll(purchaseMap.keySet());
 
+
+        List<Object[]> creditMonthlySalesData = creditRepository.getMonthWiseNonFuelCreditSales(petrolPumpId);
+
+        Map<String, Double> creditSalesMap = creditMonthlySalesData.stream()
+                .filter(data -> data.length > 2)
+                .map(data -> {
+                    String month = String.valueOf(data[0]);
+                    String productType = String.valueOf(data[1]).toLowerCase();
+                    Double quantity = (data[2] instanceof Number) ? ((Number) data[2]).doubleValue() / 1000 : 0.0;
+
+                    return new AbstractMap.SimpleEntry<>(month + "|" + productType, quantity);
+                })
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+        keys.addAll(creditSalesMap.keySet());
+
+
         List<MonthWiseNonFuleSalesAndPurchaseResponse> monthlyResponses = new ArrayList<>();
 
         for (String key : keys) {
@@ -382,21 +428,110 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public CreditAndPaymentResponse getCreditAndPayment(Integer petrolPumpId, String action) {
+    public CreditAndPaymentResponse getCreditAndPayment(Integer petrolPumpId, String month) {
         CreditAndPaymentResponse response = new CreditAndPaymentResponse();
 
-        if ("payment".equalsIgnoreCase(action)) {
-            List<PaymentDashboardResponse> paymentDashboardResponses =
-                    paymentRepository.findPaymentsByPetrolPumpId(petrolPumpId);
-            response.setPaymentDashboardResponses(paymentDashboardResponses);
-        } else {
-            List<CreditDashboardResponse> creditResponses =
-                    creditAmountRepository.findCreditsByPetrolPumpId(petrolPumpId);
-            response.setCreditResponses(creditResponses);
-        }
+        List<PaymentDashboardResponse> paymentDashboardResponses = paymentRepository.findPaymentsByPetrolPumpId(petrolPumpId);
+        List<CreditDashboardResponse> creditResponses = creditAmountRepository.findCreditsByPetrolPumpId(petrolPumpId);
 
+        response.setCreditResponses(creditResponses);
+        response.setPaymentDashboardResponses(paymentDashboardResponses);
+
+        response.setTotalCredit(creditResponses.stream()
+                .mapToDouble(c -> c.getCreditAmount() != null ? c.getCreditAmount() : 0.0)
+                .sum());
+
+        response.setTotalPayment(paymentDashboardResponses.stream()
+                .mapToDouble(p -> p.getPaymentAmount() != null ? p.getPaymentAmount() : 0.0)
+                .sum());
+
+        response.setMonthWiseRecordsResponses(fetchMonthWiseRecords(creditResponses, paymentDashboardResponses));
+
+        LocalDate sixMonthsAgo = LocalDate.now().minusMonths(5).withDayOfMonth(1);
+
+        List<Object[]> creditMonthData = creditAmountRepository.findMonthWiseCredits(petrolPumpId, sixMonthsAgo);
+        List<MonthWiseRecordResponse> last6MonthCredits = creditMonthData.stream()
+                .map(row -> {
+                    int year = ((Number) row[0]).intValue();
+                    int monthVal = ((Number) row[1]).intValue();
+                    double amount = row[2] instanceof BigDecimal
+                            ? ((BigDecimal) row[2]).doubleValue()
+                            : ((Number) row[2]).doubleValue();
+                    String monthName = YearMonth.of(year, monthVal).format(DateTimeFormatter.ofPattern("MMMM"));
+                    return new MonthWiseRecordResponse(monthName, null, amount, 0.0);
+                })
+                .toList();
+
+        List<Object[]> paymentMonthData = paymentRepository.findMonthWisePayments(petrolPumpId, sixMonthsAgo);
+        List<MonthWiseRecordResponse> last6MonthPayments = paymentMonthData.stream()
+                .map(row -> {
+                    int year = ((Number) row[0]).intValue();
+                    int monthVal = ((Number) row[1]).intValue();
+                    double amount = row[2] instanceof BigDecimal
+                            ? ((BigDecimal) row[2]).doubleValue()
+                            : ((Number) row[2]).doubleValue();
+                    String monthName = YearMonth.of(year, monthVal).format(DateTimeFormatter.ofPattern("MMMM"));
+                    return new MonthWiseRecordResponse(monthName, null, 0.0, amount);
+                })
+                .toList();
+
+        response.setMonthWiseRecordsResponses(Stream.concat(
+                response.getMonthWiseRecordsResponses().stream(),
+                Stream.concat(last6MonthCredits.stream(), last6MonthPayments.stream())
+        ).collect(Collectors.toList()));
+
+        System.out.println("Final Dashboard Response: " + response);
         return response;
     }
+
+    private List<MonthWiseRecordResponse> fetchMonthWiseRecords(
+            List<CreditDashboardResponse> creditResponses,
+            List<PaymentDashboardResponse> paymentDashboardResponses) {
+
+        Map<String, MonthWiseRecordResponse> monthRecords = new LinkedHashMap<>();
+
+        DateTimeFormatter creditFormatter = DateTimeFormatter.ofPattern("MMMM");
+        DateTimeFormatter paymentFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // ✅ Process credit data
+        for (CreditDashboardResponse c : creditResponses) {
+            if (c.getCreditDate() != null) {
+                String monthName = c.getCreditDate().format(creditFormatter);
+
+                monthRecords.computeIfAbsent(monthName, m ->
+                        new MonthWiseRecordResponse(monthName, c.getCreditCustomerName(), 0.0, 0.0));
+
+                MonthWiseRecordResponse record = monthRecords.get(monthName);
+                Double creditAmount = c.getCreditAmount() != null ? c.getCreditAmount() : 0.0;
+                record.setCreditAmount(record.getCreditAmount() + creditAmount);
+            }
+        }
+
+        // ✅ Process payment data
+        for (PaymentDashboardResponse p : paymentDashboardResponses) {
+            String createdDateStr = p.getCreatedDate();
+
+            if (createdDateStr != null && !createdDateStr.isBlank()) {
+                try {
+                    String datePart = createdDateStr.split(" ")[0]; // get only date part
+                    LocalDate date = LocalDate.parse(datePart, paymentFormatter);
+                    String monthName = date.format(creditFormatter); // reuse "MMMM" formatter
+
+                    monthRecords.computeIfAbsent(monthName, m ->
+                            new MonthWiseRecordResponse(monthName, p.getCreditCustomerName(), 0.0, 0.0));
+
+                    MonthWiseRecordResponse record = monthRecords.get(monthName);
+                    Double paymentAmount = p.getPaymentAmount() != null ? p.getPaymentAmount() : 0.0;
+                    record.setPaymentAmount(record.getPaymentAmount() + paymentAmount);
+                } catch (DateTimeParseException e) {
+                    System.err.println("Invalid date format in createdDate: " + createdDateStr);
+                }
+            }
+        }
+
+        return new ArrayList<>(monthRecords.values());
+    }
+
 
 
 //    @Override

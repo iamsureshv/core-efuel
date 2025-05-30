@@ -48,25 +48,26 @@ public class NotificationDetails {
     @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
     private User user;
 
+    @Column(name = "sender_user_id")
+    private Integer senderUserId;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
+    @Column(name = "device_id")
+    private String deviceId;
+
     @Column(name = "created_time", updatable = false)
-    private LocalDateTime createdTime;
+    private String createdTime;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "updated_time")
-    private LocalDateTime updatedTime;
+    private String updatedTime;
 
     @PrePersist
     protected void onCreate() {
-        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
     }
-
-
 }
