@@ -19,7 +19,7 @@ public class NonFuelStockResponse {
 
     private String productName;
 
-    private Integer quantity;
+    private Double quantity;
 
     private String expiryDay;
 

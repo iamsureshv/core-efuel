@@ -30,7 +30,7 @@ public class NonFuelStock {
     private String productName;
 
     @Column(name = "quantity")
-    private Integer quantity;
+    private Double quantity;
 
     @Column(name = "expiry_day")
     private String expiryDay;
