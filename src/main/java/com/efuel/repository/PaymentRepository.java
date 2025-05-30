@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -51,10 +53,11 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
     );
 
 
-    @Query("SELECT new com.efuel.response.PaymentDashboardResponse(c.name, SUM(p.amount)) " +
-            "FROM Customer c JOIN Payment p ON c.id = p.creditCustomerId " +
-            "WHERE p.petrolPumpId = :petrolPumpId GROUP BY c.name")
-    List<PaymentDashboardResponse> findPaymentsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+        @Query("SELECT new com.efuel.response.PaymentDashboardResponse(c.name, SUM(p.amount), MAX(p.createdTime)) " +
+                "FROM Customer c JOIN Payment p ON c.id = p.creditCustomerId " +
+                "WHERE p.petrolPumpId = :petrolPumpId " +
+                "GROUP BY c.name")
+        List<PaymentDashboardResponse> findPaymentsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
     @Query("""
@@ -73,4 +76,26 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             Where p.petrolPumpId = :petrolPumpId And p.status = 'Pending'
             """)
     List<CreditPaymentCustomerResponse> getAllPendingCreditPayment(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query(value = """
+    SELECT 
+        EXTRACT(YEAR FROM TO_DATE(p.date, 'DD-MM-YYYY')) AS year,
+        EXTRACT(MONTH FROM TO_DATE(p.date, 'DD-MM-YYYY')) AS month,
+        SUM(p.amount) AS total_amount
+    FROM 
+        payment p
+    WHERE 
+        p.petrol_pump_id = :petrolPumpId 
+        AND TO_DATE(p.date, 'DD-MM-YYYY') >= :sixMonthsAgo
+        AND p.status = 'Approved'
+    GROUP BY 
+        EXTRACT(YEAR FROM TO_DATE(p.date, 'DD-MM-YYYY')),
+        EXTRACT(MONTH FROM TO_DATE(p.date, 'DD-MM-YYYY'))
+    ORDER BY 
+        year, month
+    """, nativeQuery = true)
+    List<Object[]> findMonthWisePayments(@Param("petrolPumpId") Integer petrolPumpId,
+                                         @Param("sixMonthsAgo") LocalDate sixMonthsAgo);
+
+
 }

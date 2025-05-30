@@ -7,10 +7,7 @@ import com.efuel.input.FuelPurchaseInput;
 import com.efuel.input.FuelTypeInput;
 import com.efuel.input.NonFuelPurchaseInput;
 import com.efuel.input.ProductInput;
-import com.efuel.model.PetrolPump;
-import com.efuel.model.PurchaseDetails;
-import com.efuel.model.PurchaseFuelType;
-import com.efuel.model.PurchaseProduct;
+import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.MonthlyPurchaseResponse;
 import com.efuel.response.MultipleImageResponse;
@@ -50,6 +47,8 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final DropDownRepository dropDownRepository;
     private final UploadImageHelper uploadImageHelper;
     private final RetrieveImageHelper retrieveImageHelper;
+    private final FuelStockLogRepository fuelStockLogRepository;
+    private final FuelStockRepository fuelStockRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -97,6 +96,37 @@ public class PurchaseServiceImpl implements PurchaseService {
                     typeEntity.setTcs(typeInput.getTcs());
                     typeEntity.setAmount(typeInput.getAmount());
                     purchaseFuelTypeRepository.save(typeEntity);
+
+                    Optional<FuelStock> existingStockOpt = fuelStockRepository.findByPetrolPumpIdAndFuelType(pump.getId(), typeInput.getFuelType());
+                    FuelStock fuelStock;
+                    double openingStock;
+                    double receipt = typeInput.getLitres();
+                    double closingStock;
+
+                    if (existingStockOpt.isPresent()) {
+                        fuelStock = existingStockOpt.get();
+                        openingStock = fuelStock.getCurrentStock();
+                        closingStock = openingStock + receipt;
+                        fuelStock.setCurrentStock(closingStock);
+                    } else {
+                        openingStock = 0.0;
+                        closingStock = receipt;
+                        fuelStock = new FuelStock();
+                        fuelStock.setPetrolPumpId(pump.getId());
+                        fuelStock.setFuelType(typeInput.getFuelType());
+                        fuelStock.setCurrentStock(closingStock);
+                    }
+                    fuelStock = fuelStockRepository.save(fuelStock);
+                    FuelStockLog log = FuelStockLog.builder()
+                            .fuelStockId(fuelStock.getId())
+                            .fuelStock(fuelStock)
+                            .openingStock(openingStock)
+                            .receipt(receipt)
+                            .currentStock(closingStock)
+                            .saleId(null)
+                            .build();
+
+                    fuelStockLogRepository.save(log);
                 }
             }
 

@@ -12,6 +12,9 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreditAndPaymentResponse {
+    private Double totalCredit;
+    private Double totalPayment;
+    private List<MonthWiseRecordResponse> monthWiseRecordsResponses;
     private List<CreditDashboardResponse> creditResponses;
     private List<PaymentDashboardResponse> paymentDashboardResponses;
 }

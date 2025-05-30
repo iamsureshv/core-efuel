@@ -66,11 +66,25 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
             expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
             expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
-            expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
+            Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
+            if (optionalUser.isEmpty()) {
+                throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
+            }
+
+            User user = optionalUser.get();
+            Integer roleId = user.getRole().getId();
+            System.out.println(roleId);
+            if (roleId == 3) {
+                expenseDetails.setStatus(EfuelConstants.APPROVED);
+            } else if (roleId == 1) {
+                expenseDetails.setStatus(EfuelConstants.PENDING);
+            } else {
+                expenseDetails.setStatus(EfuelConstants.PENDING);
+            }
+
             expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-           expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
-
+            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
             if (receiptImage != null && !receiptImage.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
                 if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
@@ -82,11 +96,13 @@ public class ExpenseServiceImpl implements ExpenseService {
                 String uploadedVideoName = uploadImageHelper.uploadVideo(fillingVideo);
                 expenseDetails.setDgFuelVideo(uploadedVideoName);
             }
+
             expenseRepository.save(expenseDetails);
         } catch (Exception e) {
             throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage());
         }
     }
+
 
 //    public List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId) {
 //        try {
@@ -164,7 +180,6 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
 
-
     @Override
     public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
         ExpenseDetails expenseDetails = new ExpenseDetails();
@@ -174,15 +189,29 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setTitle(otherExpensesInput.getTitle());
         expenseDetails.setExpenseType(EfuelConstants.OTHERS);
         expenseDetails.setTotalAmount(otherExpensesInput.getAmount());
-        expenseDetails.setStatus(EfuelConstants.APPROVED_PENDING);
         expenseDetails.setDescription(otherExpensesInput.getDescription());
         expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
+        if (optionalUser.isEmpty()) {
+            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
+        }
+
+        User user = optionalUser.get();
+        Integer roleId = user.getRole().getId();
+        System.out.println(roleId);
+
+        if (roleId == 3) {
+            expenseDetails.setStatus(EfuelConstants.APPROVED);
+        } else if (roleId == 1) {
+            expenseDetails.setStatus(EfuelConstants.PENDING);
+        } else {
+            expenseDetails.setStatus(EfuelConstants.PENDING);
+        }
 
         if (billImage != null && !billImage.isEmpty()) {
             MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
-
             if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) && !receiptUploadResponse.getFileNames().isEmpty()) {
                 String filePath = receiptUploadResponse.getFileNames().get(0);
                 expenseDetails.setBillImage(filePath);
@@ -193,6 +222,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         expenseRepository.save(expenseDetails);
     }
+
 
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {

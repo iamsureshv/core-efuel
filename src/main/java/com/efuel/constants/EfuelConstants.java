@@ -102,6 +102,17 @@ public class EfuelConstants {
 	public static final String SALES_CALCULATION_NOT_FOUND_FOR_ID ="Sales calculation not found for ID: " ;
 	public static final String NO_NOZZLE_FOUND_FOR_DISPENSING = "No nozzles found for Dispensing Unit ID: ";
 	public static final String INVALID_NOZZLE_ID ="Invalid nozzleId " ;
+	public static final String SALES_AMOUNT ="Sale Amount: " ;
+	public static final String NOZZLE_NOT_FOUND_FOR_ID = "Nozzle not found for ID: " ;
+	public static final String NO_PAYMENT_FOUND_FOR_TYPE ="No payment found for type: " ;
+	public static final String NO_UPI_PAYMENT_FOUND_FOR_ID ="No UPI payment found for type: " ;
+	public static final String FUEL_STOCK_ID ="FuelStockId " ;
+	public static final String FUEL_TYPE_MISMATCH_FOR_FUEL_STOCK_ID = "FuelType mismatch for FuelStockId ";
+	public static final String FOR_FUEL_STOCK_ID =" for FuelStockId "  ;
+	public static final String FOR_DISPENSING_UNIT = " for dispensing unit ";
+	public static final String INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE = "Invalid or missing price for fuel type: ";
+	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;
     public static String DG_FUEL ="Dg fuel" ;
 	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";

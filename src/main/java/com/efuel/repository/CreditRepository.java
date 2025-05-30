@@ -144,6 +144,41 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                                            @Param("completedDate") String completedDate);
 
 
+
+    @Query("SELECT c.completedDate, p.productType, SUM(p.givenQuantity) " +
+            "FROM CreditDetails c " +
+            "JOIN c.productDetails p " +
+            "WHERE c.petrolPumpId = :petrolPumpId " +
+            "AND c.creditRequestType = 'NON_FUEL' " +
+            "AND c.completedDate IS NOT NULL " +
+            "AND c.completedDate >= :startDate " +
+            "GROUP BY c.completedDate, p.productType")
+    List<Object[]> getDailyNonFuelCreditSales(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("startDate") LocalDateTime startDate);
+
+
+    @Query("SELECT FUNCTION('TO_CHAR', c.completedDate, 'yyyy-MM'), p.productType, SUM(p.givenQuantity) " +
+            "FROM CreditDetails c " +
+            "JOIN c.productDetails p " +
+            "WHERE c.petrolPumpId = :petrolPumpId " +
+            "AND c.creditRequestType = 'NON_FUEL' " +
+            "AND c.completedDate IS NOT NULL " +
+            "GROUP BY FUNCTION('TO_CHAR', c.completedDate, 'yyyy-MM'), p.productType")
+    List<Object[]> getMonthWiseNonFuelCreditSales(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = """
+    SELECT COALESCE(SUM(p.given_quantity), 0)
+    FROM credits c
+    JOIN products p ON c.products_id = p.id
+    WHERE c.petrol_pump_id = :petrolPumpId
+      AND c.credit_request_type = 'NON_FUEL'
+      AND c.completed_date >= :sixMonthsAgo
+""", nativeQuery = true)
+    Double getTotalNonFuelCreditSalesQuantity(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
+
+
 //    List<CreditDetails> findByCustomerId(Integer customerId);
 
 }
