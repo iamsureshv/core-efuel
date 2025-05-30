@@ -253,6 +253,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		tankRepository.saveAll(tanks);
 
+
 		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
 
 		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
@@ -272,7 +273,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 
 
-		List<DealerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getDealerMargin()).orElse(Collections.emptyList());
+		List<SellerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
 		List<SellerMargin> sellerMargins = dealerMarginInputs.stream().map(input -> {
 			SellerMargin margin = new SellerMargin();
 			margin.setFuelType(input.getFuelType());
