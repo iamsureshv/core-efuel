@@ -58,64 +58,78 @@ class CreditCustomerFormState {
   CreditCustomerFormState copyWith({
     String? customerNameNumber,
     String? customerNameNumberError,
-    bool overridecustomerNameError = false,
+    bool overrideCustomerNameNumberError = false,
     String? companyName,
     String? companyNameError,
     bool overrideCompanyNameError = false,
     String? phoneNumber,
     String? phoneNumberError,
+    bool overridePhoneNumberError = false,
     String? address,
     String? addressError,
+    bool overrideAddressError = false,
     String? creditLimitAmount,
     String? creditLimitAmountError,
+    bool overrideCreditLimitAmountError = false,
     String? startDate,
     String? startDateError,
+    bool overrideStartDateError = false,
     String? endDate,
     String? endDateError,
+    bool overrideEndDateError = false,
     String? repaymentType,
     String? repaymentTypeError,
+    bool overrideRepaymentTypeError = false,
     String? interestRate,
     String? interestRateError,
+    bool overrideInterestRateError = false,
     List<String?>? vehicleNumberErrors,
+    bool overrideVehicleNumberErrors = false,
     List<String?>? fuelTypeErrors,
+    bool overrideFuelTypeErrors = false,
     List<String?>? tankCapacityErrors,
-    List<String?>? vehicleTypeErrors,
-    bool overridevehicleErrors = false,
     bool overrideTankCapacityErrors = false,
-    bool overrideFuelErrors = false,
+    List<String?>? vehicleTypeErrors,
     bool overrideVehicleTypeErrors = false,
   }) {
     return CreditCustomerFormState(
       customerNameNumber: customerNameNumber ?? this.customerNameNumber,
-      customerNameNumberError: overridecustomerNameError
+      customerNameNumberError: overrideCustomerNameNumberError
           ? customerNameNumberError
           : this.customerNameNumberError,
       companyName: companyName ?? this.companyName,
       companyNameError:
           overrideCompanyNameError ? companyNameError : this.companyNameError,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      phoneNumberError: phoneNumberError ?? this.phoneNumberError,
+      phoneNumberError:
+          overridePhoneNumberError ? phoneNumberError : this.phoneNumberError,
       address: address ?? this.address,
-      addressError: addressError ?? this.addressError,
+      addressError: overrideAddressError ? addressError : this.addressError,
       creditLimitAmount: creditLimitAmount ?? this.creditLimitAmount,
-      creditLimitAmountError:
-          creditLimitAmountError ?? this.creditLimitAmountError,
+      creditLimitAmountError: overrideCreditLimitAmountError
+          ? creditLimitAmountError
+          : this.creditLimitAmountError,
       startDate: startDate ?? this.startDate,
-      startDateError: startDateError ?? this.startDateError,
+      startDateError:
+          overrideStartDateError ? startDateError : this.startDateError,
       endDate: endDate ?? this.endDate,
-      endDateError: endDateError ?? this.endDateError,
+      endDateError: overrideEndDateError ? endDateError : this.endDateError,
       repaymentType: repaymentType ?? this.repaymentType,
-      repaymentTypeError: repaymentTypeError ?? this.repaymentTypeError,
+      repaymentTypeError: overrideRepaymentTypeError
+          ? repaymentTypeError
+          : this.repaymentTypeError,
       interestRate: interestRate ?? this.interestRate,
-      interestRateError: interestRateError ?? this.interestRateError,
-      vehicleNumberErrors: overridevehicleErrors
+      interestRateError: overrideInterestRateError
+          ? interestRateError
+          : this.interestRateError,
+      vehicleNumberErrors: overrideVehicleNumberErrors
           ? vehicleNumberErrors ?? []
           : this.vehicleNumberErrors,
+      fuelTypeErrors:
+          overrideFuelTypeErrors ? fuelTypeErrors ?? [] : this.fuelTypeErrors,
       tankCapacityErrors: overrideTankCapacityErrors
           ? tankCapacityErrors ?? []
           : this.tankCapacityErrors,
-      fuelTypeErrors:
-          overrideFuelErrors ? fuelTypeErrors ?? [] : this.fuelTypeErrors,
       vehicleTypeErrors: overrideVehicleTypeErrors
           ? vehicleTypeErrors ?? []
           : this.vehicleTypeErrors,
@@ -206,6 +220,37 @@ class CreditCustomerFormNotifier
       isValid = false;
     }
 
+    // state = state.copyWith(
+    //   customerNameNumber: customerNameNumber,
+    //   customerNameNumberError: customerNameError,
+    //   companyName: companyName,
+    //   companyNameError: companyNameError,
+    //   phoneNumber: phoneNumber,
+    //   phoneNumberError: phoneError,
+    //   address: address,
+    //   addressError: addressError,
+    //   creditLimitAmount: creditLimitAmount,
+    //   creditLimitAmountError: creditLimitError,
+    //   startDate: startDate,
+    //   startDateError: startDateError,
+    //   endDate: endDate,
+    //   endDateError: endDateError,
+    //   repaymentType: repaymentType,
+    //   repaymentTypeError: repaymentError,
+    //   interestRate: interestRate,
+    //   interestRateError: interestRateError,
+    //   vehicleNumberErrors: vehicleErrors,
+    //   tankCapacityErrors: tankCapacityErrors,
+    //   fuelTypeErrors: fuelTypeErrors,
+    //   vehicleTypeErrors: vehicleTypeErrors,
+    //   overrideCustomerNameNumberError: true,
+    //   overrideCompanyNameError: true,
+    //   overrideVehicleNumberErrors: true,
+    //   overrideFuelTypeErrors: true,
+    //   overrideTankCapacityErrors: true,
+    //   overrideVehicleTypeErrors: true,
+    // );
+
     state = state.copyWith(
       customerNameNumber: customerNameNumber,
       customerNameNumberError: customerNameError,
@@ -229,11 +274,20 @@ class CreditCustomerFormNotifier
       tankCapacityErrors: tankCapacityErrors,
       fuelTypeErrors: fuelTypeErrors,
       vehicleTypeErrors: vehicleTypeErrors,
-      overridecustomerNameError: true,
+
+      // Override flags for all error fields
+      overrideCustomerNameNumberError: true,
       overrideCompanyNameError: true,
-      overridevehicleErrors: true,
-      overrideFuelErrors: true,
+      overridePhoneNumberError: true,
+      overrideAddressError: true,
+      overrideCreditLimitAmountError: true,
+      overrideStartDateError: true,
+      overrideEndDateError: true,
+      overrideRepaymentTypeError: true,
+      overrideInterestRateError: true,
+      overrideVehicleNumberErrors: true,
       overrideTankCapacityErrors: true,
+      overrideFuelTypeErrors: true,
       overrideVehicleTypeErrors: true,
     );
 
@@ -242,55 +296,217 @@ class CreditCustomerFormNotifier
 
   // === Individual field updaters ===
 
+  // void updateCustomerName(String value) {
+  //   final error = value.trim().isEmpty ? "Customer name is required" : null;
+  //   state = state.copyWith(
+  //       customerNameNumber: value,
+  //       overridecustomerNameError: true,
+  //       customerNameNumberError: error);
+  // }
+
+  // void updateCompanyName(String value) {
+  //   final error = value.trim().isEmpty ? "Company name is required" : null;
+  //   state = state.copyWith(
+  //       companyName: value,
+  //       overrideCompanyNameError: true,
+  //       companyNameError: error);
+  // }
+
+  // void updatePhoneNumber(String value) {
+  //   final error = value.trim().isEmpty ? "Phone number is required" : null;
+  //   state = state.copyWith(
+  //       phoneNumber: value, overrideP: true, phoneNumberError: error);
+  // }
+
+  // void updateAddress(String value) {
+  //   final error = value.trim().isEmpty ? "Address is required" : null;
+  //   state = state.copyWith(
+  //     address: value,
+  //     overrideCompanyNameError: true,
+  //     addressError: error,
+  //   );
+  // }
+
+  // void updateCreditLimitAmount(String value) {
+  //   final error =
+  //       value.trim().isEmpty ? "Credit limit amount is required" : null;
+  //   state = state.copyWith(
+  //       creditLimitAmount: value,
+  //       overrideCompanyNameError: true,
+  //       creditLimitAmountError: error);
+  // }
+
+  // void updateStartDate(String value) {
+  //   final error = value.trim().isEmpty ? "Start date is required" : null;
+  //   state = state.copyWith(
+  //       startDate: value,
+  //       overrideCompanyNameError: true,
+  //       startDateError: error);
+  // }
+
+  // void updateEndDate(String value) {
+  //   final error = value.trim().isEmpty ? "End date is required" : null;
+  //   state = state.copyWith(
+  //       endDate: value, overrideCompanyNameError: true, endDateError: error);
+  // }
+
+  // void updateRepaymentType(String value) {
+  //   final error = value.trim().isEmpty ? "Repayment type is required" : null;
+  //   state = state.copyWith(
+  //       repaymentType: value,
+  //       overrideCompanyNameError: true,
+  //       repaymentTypeError: error);
+  // }
+
+  // void updateInterestRate(String value) {
+  //   final error = value.trim().isEmpty ? "Interest rate is required" : null;
+  //   state = state.copyWith(
+  //       interestRate: value,
+  //       overrideCompanyNameError: true,
+  //       interestRateError: error);
+  // }
+
+  // // === List of field updaters ===
+
+  // void updateVehicleNumberAt(int index, String value) {
+  //   final errors = [...state.vehicleNumberErrors];
+  //   if (index >= errors.length) {
+  //     errors.length = index + 1;
+  //   }
+  //   errors[index] = value.trim().isEmpty ? "Vehicle number required" : null;
+
+  //   state = state.copyWith(
+  //     vehicleNumberErrors: errors,
+  //     overridevehicleErrors: true,
+  //   );
+  // }
+
+  // void updateFuelTypeAt(int index, String? value) {
+  //   final updatedErrors = List<String?>.from(state.fuelTypeErrors);
+
+  //   // Ensure the list has the required length
+  //   if (updatedErrors.length <= index) {
+  //     updatedErrors.length = index + 1;
+  //   }
+
+  //   // Set the error message if the value is null or empty
+  //   updatedErrors[index] =
+  //       value == null || value.trim().isEmpty ? "Fuel type required" : null;
+
+  //   // Update state
+  //   state = state.copyWith(
+  //     fuelTypeErrors: updatedErrors,
+  //     overrideFuelErrors: true,
+  //   );
+  // }
+
+  // void updateTankCapacityAt(int index, String value) {
+  //   final errors = [...state.tankCapacityErrors];
+  //   if (index >= errors.length) {
+  //     errors.length = index + 1;
+  //   }
+  //   errors[index] = value.trim().isEmpty ? "Tank capacity required" : null;
+
+  //   state = state.copyWith(
+  //     tankCapacityErrors: errors,
+  //     overrideTankCapacityErrors: true,
+  //   );
+  // }
+
+  // void updateVehicleTypeAt(int index, String? value) {
+  //   final errors = [...state.vehicleTypeErrors];
+  //   if (index >= errors.length) {
+  //     errors.length = index + 1;
+  //   }
+  //   errors[index] =
+  //       value == null || value.trim().isEmpty ? "Vehicle type required" : null;
+
+  //   state = state.copyWith(
+  //     vehicleTypeErrors: errors,
+  //     overrideVehicleTypeErrors: true,
+  //   );
+  // }
   void updateCustomerName(String value) {
     final error = value.trim().isEmpty ? "Customer name is required" : null;
     state = state.copyWith(
-        customerNameNumber: value, customerNameNumberError: error);
+      customerNameNumber: value,
+      customerNameNumberError: error,
+      overrideCustomerNameNumberError: true,
+    );
   }
 
   void updateCompanyName(String value) {
     final error = value.trim().isEmpty ? "Company name is required" : null;
-    state = state.copyWith(companyName: value, companyNameError: error);
+    state = state.copyWith(
+      companyName: value,
+      companyNameError: error,
+      overrideCompanyNameError: true,
+    );
   }
 
   void updatePhoneNumber(String value) {
     final error = value.trim().isEmpty ? "Phone number is required" : null;
-    state = state.copyWith(phoneNumber: value, phoneNumberError: error);
+    state = state.copyWith(
+      phoneNumber: value,
+      phoneNumberError: error,
+      overridePhoneNumberError: true,
+    );
   }
 
   void updateAddress(String value) {
     final error = value.trim().isEmpty ? "Address is required" : null;
-    state = state.copyWith(address: value, addressError: error);
+    state = state.copyWith(
+      address: value,
+      addressError: error,
+      overrideAddressError: true,
+    );
   }
 
   void updateCreditLimitAmount(String value) {
     final error =
         value.trim().isEmpty ? "Credit limit amount is required" : null;
-    state =
-        state.copyWith(creditLimitAmount: value, creditLimitAmountError: error);
+    state = state.copyWith(
+      creditLimitAmount: value,
+      creditLimitAmountError: error,
+      overrideCreditLimitAmountError: true,
+    );
   }
 
   void updateStartDate(String value) {
     final error = value.trim().isEmpty ? "Start date is required" : null;
-    state = state.copyWith(startDate: value, startDateError: error);
+    state = state.copyWith(
+      startDate: value,
+      startDateError: error,
+      overrideStartDateError: true,
+    );
   }
 
   void updateEndDate(String value) {
     final error = value.trim().isEmpty ? "End date is required" : null;
-    state = state.copyWith(endDate: value, endDateError: error);
+    state = state.copyWith(
+      endDate: value,
+      endDateError: error,
+      overrideEndDateError: true,
+    );
   }
 
   void updateRepaymentType(String value) {
     final error = value.trim().isEmpty ? "Repayment type is required" : null;
-    state = state.copyWith(repaymentType: value, repaymentTypeError: error);
+    state = state.copyWith(
+      repaymentType: value,
+      repaymentTypeError: error,
+      overrideRepaymentTypeError: true,
+    );
   }
 
   void updateInterestRate(String value) {
     final error = value.trim().isEmpty ? "Interest rate is required" : null;
-    state = state.copyWith(interestRate: value, interestRateError: error);
+    state = state.copyWith(
+      interestRate: value,
+      interestRateError: error,
+      overrideInterestRateError: true,
+    );
   }
-
-  // === List of field updaters ===
 
   void updateVehicleNumberAt(int index, String value) {
     final errors = [...state.vehicleNumberErrors];
@@ -301,21 +517,23 @@ class CreditCustomerFormNotifier
 
     state = state.copyWith(
       vehicleNumberErrors: errors,
-      overridevehicleErrors: true,
+      overrideVehicleNumberErrors: true,
     );
   }
 
   void updateFuelTypeAt(int index, String? value) {
-    final errors = [...state.fuelTypeErrors];
-    if (index >= errors.length) {
-      errors.length = index + 1;
+    final updatedErrors = List<String?>.from(state.fuelTypeErrors);
+
+    if (updatedErrors.length <= index) {
+      updatedErrors.length = index + 1;
     }
-    errors[index] =
+
+    updatedErrors[index] =
         value == null || value.trim().isEmpty ? "Fuel type required" : null;
 
     state = state.copyWith(
-      fuelTypeErrors: errors,
-      overrideFuelErrors: true,
+      fuelTypeErrors: updatedErrors,
+      overrideFuelTypeErrors: true,
     );
   }
 

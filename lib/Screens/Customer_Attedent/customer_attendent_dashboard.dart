@@ -3,7 +3,6 @@ import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/app
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/notifications/notification_list.dart';
-// import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fule_sale_list.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
@@ -637,87 +636,6 @@ class _CustomerAttendentDashboardScreenState
       ),
     );
   }
-
-  // Widget _buildCell(DateTime day, Color color) {
-  //   return Center(
-  //     child: Container(
-  //       margin: EdgeInsets.zero,
-  //       padding: EdgeInsets.zero,
-  //       width: 50,
-  //       height: 50,
-  //       decoration: BoxDecoration(
-  //         color: color,
-  //         shape: BoxShape.rectangle,
-  //         // borderRadius: BorderRadius.circular(10),
-  //       ),
-  //       child: Center(
-  //         child: Text(
-  //           '${day.day}',
-  //           style: AppStyles.customTextStyle(
-  //             context,
-  //             const Color(0xFFFFFFFF),
-  //             FontWeight.w400,
-  //             Constant.CONTAINER_SIZE_12,
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // // Calendar Widget
-  // Widget _buildCalendar() {
-  //   return TableCalendar(
-  //     daysOfWeekHeight: 50,
-  //     rowHeight: 50,
-  //     firstDay: DateTime.utc(2020, 1, 1),
-  //     lastDay: DateTime.utc(2030, 12, 31),
-  //     focusedDay: _focusedDay,
-  //     calendarFormat: _calendarFormat,
-  //     selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-  //     startingDayOfWeek: StartingDayOfWeek.sunday,
-  //     headerVisible: false,
-  //     daysOfWeekStyle: DaysOfWeekStyle(
-  //       decoration: BoxDecoration(
-  //         color: const Color(0xFFACE1C7),
-  //         shape: BoxShape.rectangle,
-  //         borderRadius: BorderRadius.circular(5),
-  //         border: Border.all(color: Colors.grey.shade300),
-  //       ),
-  //       weekdayStyle: const TextStyle(
-  //           fontWeight: FontWeight.w400,
-  //           color: Constant.BLACK_PRIMARY,
-  //           fontSize: 10),
-  //       weekendStyle: const TextStyle(
-  //           fontWeight: FontWeight.w400,
-  //           color: Constant.BLACK_PRIMARY,
-  //           fontSize: 10),
-  //     ),
-  //     calendarStyle: CalendarStyle(
-  //       cellMargin: EdgeInsets.zero,
-  //       selectedDecoration: BoxDecoration(
-  //         color: Colors.blue,
-  //         shape: BoxShape.rectangle,
-  //         borderRadius: BorderRadius.circular(10),
-  //       ),
-  //       todayDecoration: BoxDecoration(
-  //         color: Colors.green,
-  //         shape: BoxShape.rectangle,
-  //         borderRadius: BorderRadius.circular(10),
-  //       ),
-  //       defaultDecoration: BoxDecoration(
-  //         shape: BoxShape.rectangle,
-  //         borderRadius: BorderRadius.circular(10),
-  //       ),
-  //     ),
-  //     onDaySelected: (selectedDay, focusedDay) {
-  //       setState(() {
-  //         _selectedDay = selectedDay;
-  //         _focusedDay = focusedDay;
-  //       });
-  //     },
-  //   );
-  // }
 
   // Helper method to get month name
   String _getMonthName(int month) {

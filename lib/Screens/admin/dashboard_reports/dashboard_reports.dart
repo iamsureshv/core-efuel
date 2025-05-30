@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/credits_and_payments.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/profit_and_loss_reports.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/sales_and_purchase_report.dart';
+import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
+import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
@@ -29,26 +33,25 @@ class _DashboardReportsScreenState
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        centerTitle: true,
-        leading: Opacity(opacity: 0, child: Container()),
-        title: Center(
-          child: Text(
-            "Dashboard",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          centerTitle: true,
+          leading: Opacity(opacity: 0, child: Container()),
+          title: Center(
+            child: Text(
+              "Dashboard",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
           ),
-        ),
-        automaticallyImplyLeading: false,
-        actions:[
-           Opacity(opacity: 0, child: Container()),
-        ]
-      ),
+          automaticallyImplyLeading: false,
+          actions: [
+            Opacity(opacity: 0, child: Container()),
+          ]),
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Padding(

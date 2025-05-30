@@ -4,10 +4,13 @@ import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_cre
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/non_fuel_credit_request_screen.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/confirm_payment_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_details.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
 import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -40,8 +43,20 @@ class _TransactionDetailsScreenState
 
   String? selectedMonth;
   bool _isLoading = false;
+  bool viewSelected = false;
   @override
   Widget build(BuildContext context) {
+    // params =
+
+    var params = jsonEncode({
+      'customerId': widget.customerData.id,
+      'petrolPumpId': "2",
+      'partUrl': NetworkUrl.viewCreditCustomerUrl,
+    });
+
+    final creditCustomerData =
+        ref.watch(getCreditCustomerDetailsProvider(params));
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -75,13 +90,17 @@ class _TransactionDetailsScreenState
                   iconAsset: ImageAndSvgUtils.EDIT_SVG,
                   value: 'edit',
                   onTap: () {
-                    // NavUtil.navigateToPushScreen(
-                    //   context,
-                    // AddEmployeeScreen(
-                    //     isEdit: true,
-                    //     employeeDetails: widget.employeeDetail,
-                    //     employeeDoc: data),
-                    // );
+                    creditCustomerData.whenOrNull(
+                      data: (data) {
+                        NavUtil.navigateToPushScreen(
+                          context,
+                          AddCreditCustomerScreen(
+                            isEdit: true,
+                            customerDate: data.profileData,
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
                 PopupMenuEntryData(
@@ -95,14 +114,13 @@ class _TransactionDetailsScreenState
                       message: "Are you sure want to remove",
                       onConfirm: () async {
                         if (mounted) setState(() => _isLoading = true);
-
                         final params = {
-                          'selectedId': 1,
-                          'partUrl': NetworkUrl.deleteEmployeeUrl
+                          'selectedId': widget.customerData.id,
+                          'partUrl': NetworkUrl.deleteCreditCustomerUrl
                         };
 
                         final responseData = await ref
-                            .read(deleteEmployeeProvider(params).future);
+                            .read(deleteCreditCustomerProvider(params).future);
 
                         final message = responseData.message?.isNotEmpty == true
                             ? responseData.message
@@ -116,7 +134,7 @@ class _TransactionDetailsScreenState
                               context,
                               ToastGravity.CENTER,
                             );
-                            ref.invalidate(getEmployeeListProvider);
+                            ref.invalidate(getCreditCustomerListProvider);
                             setState(() => _isLoading = false);
                             // ignore: use_build_context_synchronously
                             NavUtil.onBackPressed(context);
@@ -135,99 +153,117 @@ class _TransactionDetailsScreenState
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
-        child: Column(
+        child: Stack(
           children: [
-            _buildCustomerCard(),
-            const SizedBox(height: 12),
-            _buildActionButtons(),
-            const SizedBox(height: 16),
-            _buildPaymentStatusTabs(),
-            SizedBox(
-              height: Constant.CONTAINER_SIZE_10,
-            ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Constant.WHITE_PRIMARY,
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () {
-                        setState(() => selectedTab = PaymentTab.givenCredit);
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: selectedTab == PaymentTab.givenCredit
-                            ? Constant.GREEN_PRIMARY
-                            : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
+            Column(
+              children: [
+                // Always show the customer card
+                _buildCustomerCard(creditCustomerData),
+                const SizedBox(height: 12),
+
+                // Conditionally show either the customer details or the full transaction UI
+                if (viewSelected)
+                  // Show only customer details (maybe a more detailed container)
+                  CustomerDetailsScreen(
+                      creditCustomerData:
+                          creditCustomerData) // you can define this
+                else ...[
+                  _buildActionButtons(),
+                  const SizedBox(height: 16),
+                  _buildPaymentStatusTabs(),
+                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Constant.WHITE_PRIMARY,
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () {
+                              setState(
+                                  () => selectedTab = PaymentTab.givenCredit);
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  selectedTab == PaymentTab.givenCredit
+                                      ? Constant.GREEN_PRIMARY
+                                      : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'Given Credit',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == PaymentTab.givenCredit
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        'Given Credit',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          selectedTab == PaymentTab.givenCredit
-                              ? Constant.WHITE_PRIMARY
-                              : Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () {
+                              setState(() =>
+                                  selectedTab = PaymentTab.paymentReceived);
+                              Utils.printLog("selectedTab: $selectedTab");
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  selectedTab == PaymentTab.paymentReceived
+                                      ? Constant.GREEN_PRIMARY
+                                      : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'Payment Received',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == PaymentTab.paymentReceived
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
+                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+
+                  // Main transaction list
                   Expanded(
-                    child: TextButton(
-                      onPressed: () {
-                        setState(
-                            () => selectedTab = PaymentTab.paymentReceived);
-                        Utils.printLog(
-                            " StockTab.stockVariation : ${selectedTab}");
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor:
-                            selectedTab == PaymentTab.paymentReceived
-                                ? Constant.GREEN_PRIMARY
-                                : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                      ),
-                      child: Text(
-                        'Payment Received',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          selectedTab == PaymentTab.paymentReceived
-                              ? Constant.WHITE_PRIMARY
-                              : Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    ),
+                    child: selectedTab == PaymentTab.givenCredit
+                        ? _buildTransactions()
+                        : _buildTransactions(),
                   ),
                 ],
-              ),
+              ],
             ),
-            SizedBox(
-              height: Constant.CONTAINER_SIZE_10,
-            ),
-            // const SizedBox(height: 16),
-            Expanded(
-              child: selectedTab == PaymentTab.givenCredit
-                  ? _buildTransactions()
-                  : _buildTransactions(),
-            ),
+            if (_isLoading)
+              Center(
+                child: ColorLoader3(),
+              )
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCustomerCard() {
+  Widget _buildCustomerCard(
+      AsyncValue<ViewCreditCustomerProfileModel> creditCustomerData) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
@@ -235,68 +271,104 @@ class _TransactionDetailsScreenState
         color: Colors.black,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.customerData.customerName ?? "",
+      child: creditCustomerData.when(
+        data: (data) {
+          final customerData = data.profileData;
+          if (customerData == null) {
+            return Center(
+              child: Text(
+                "No Customer Data Found",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
-                  FontWeight.w600,
-                  Constant.CONTAINER_SIZE_20,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Current Balance',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_SECONDARY,
                   FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '₹ 100,000',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_SECONDARY,
-                  FontWeight.w600,
                   Constant.CONTAINER_SIZE_20,
                 ),
               ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            );
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'View Details',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_SECONDARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_14,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    customerData.name ?? "",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      FontWeight.w600,
+                      Constant.CONTAINER_SIZE_20,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Current Balance',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_SECONDARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '₹ ${customerData.currentBalance ?? ""}',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_SECONDARY,
+                      FontWeight.w600,
+                      Constant.CONTAINER_SIZE_20,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              Text(
-                '01/25',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_SECONDARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        viewSelected = true;
+                      });
+                    },
+                    child: Text(
+                      'View Details',
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_SECONDARY,
+                        FontWeight.w400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    customerData.endDate ?? "",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_SECONDARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ],
               ),
             ],
+          );
+        },
+        loading: () => Center(child: ColorLoader3()),
+        error: (error, _) => Center(
+            child: Text(
+          "Error loading data",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
           ),
-        ],
+        )),
       ),
     );
   }
@@ -531,9 +603,9 @@ class _TransactionDetailsScreenState
   }
 
   Widget _buildTransactions() {
-    var params = jsonEncode({
+    final params = jsonEncode({
       'petrolPumpId': 2,
-      'customerId': 9,
+      'customerId': widget.customerData.id,
       'partUrl': NetworkUrl.addReceivedPaymentUrl,
     });
 
@@ -541,24 +613,20 @@ class _TransactionDetailsScreenState
 
     return paymentData.when(
       data: (data) {
-        final List<PaymentReciveList>? rawList = data.paymentReciveList;
+        final rawList = data.paymentReciveList ?? [];
 
-        Map<String, List<Map<String, dynamic>>> groupedData = {};
+        final Map<String, List<Map<String, dynamic>>> groupedData = {};
 
-        for (var item in rawList!) {
-          // Show all months if selectedMonth is null or empty
-          if (selectedMonth == null || item.monthYear == selectedMonth) {
-            final month = item.monthYear ?? "Unknown";
-            if (!groupedData.containsKey(month)) {
-              groupedData[month] = [];
-            }
-            groupedData[month]!.add({
-              'amount': item.amount,
-              'date': item.date,
-              'paymentType': item.paymentType,
-              'fullName': item.fullName,
-              'transactionNumber': item.transactionNumber,
-              'remark': item.remark,
+        for (var item in rawList) {
+          final itemMonth = item.monthYear ?? "Unknown";
+          if (selectedMonth == null || itemMonth == selectedMonth) {
+            groupedData.putIfAbsent(itemMonth, () => []).add({
+              'amount': item.amount ?? 0.0,
+              'date': item.date ?? "N/A",
+              'paymentType': item.paymentType ?? "",
+              'fullName': item.fullName ?? "",
+              'transactionNumber': item.transactionNumber ?? "",
+              'remark': item.remark ?? "",
             });
           }
         }
@@ -569,12 +637,18 @@ class _TransactionDetailsScreenState
               selectedMonth == null
                   ? "No transactions available"
                   : "No transactions in $selectedMonth",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
           );
         }
 
         return ListView.builder(
-          itemCount: groupedData.keys.length,
+          itemCount: groupedData.length,
           itemBuilder: (context, index) {
             final month = groupedData.keys.elementAt(index);
             final items = groupedData[month]!;
@@ -621,29 +695,24 @@ class _TransactionDetailsScreenState
                             horizontal: 8, vertical: 2),
                         child: ListTile(
                           title: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "₹ ${item['amount']}" ?? "",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_16,
-                                  ),
+                              Text(
+                                "₹ ${item['amount']}",
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_16,
                                 ),
                               ),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  item['date'] ?? "N/A",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
+                              Text(
+                                item['date'] ?? "N/A",
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
                                 ),
                               ),
                             ],
@@ -662,7 +731,8 @@ class _TransactionDetailsScreenState
                               ),
                               SizedBox(width: Constant.SIZE_10),
                               SvgPicture.asset(
-                                  ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                                ImageAndSvgUtils.ARROW_FORWARD_IOS,
+                              ),
                             ],
                           ),
                         ),
@@ -676,7 +746,167 @@ class _TransactionDetailsScreenState
         );
       },
       loading: () => Center(child: ColorLoader3()),
-      error: (error, _) => const Center(child: Text("Error loading data")),
+      error: (error, _) => Center(
+          child: Text(
+        "Error loading data",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_SECONDARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_20,
+        ),
+      )),
     );
   }
 }
+
+//   Widget _buildTransactions() {
+//     var params = jsonEncode({
+//       'petrolPumpId': 2,
+//       'customerId': widget.customerData.id,
+//       'partUrl': NetworkUrl.addReceivedPaymentUrl,
+//     });
+
+//     final paymentData = ref.watch(getAllTransactionProvider(params));
+
+//     return paymentData.when(
+//       data: (data) {
+//         final List<PaymentReciveList>? rawList = data.paymentReciveList;
+
+//         Map<String, List<Map<String, dynamic>>> groupedData = {};
+
+//         for (var item in rawList!) {
+//           // Show all months if selectedMonth is null or empty
+//           if (selectedMonth == null || item.monthYear == selectedMonth) {
+//             final month = item.monthYear ?? "Unknown";
+//             if (!groupedData.containsKey(month)) {
+//               groupedData[month] = [];
+//             }
+//             groupedData[month]!.add({
+//               'amount': item.amount,
+//               'date': item.date,
+//               'paymentType': item.paymentType,
+//               'fullName': item.fullName,
+//               'transactionNumber': item.transactionNumber,
+//               'remark': item.remark,
+//             });
+//           }
+//         }
+
+//         if (groupedData.isEmpty) {
+//           return Center(
+//             child: Text(
+//               selectedMonth == null
+//                   ? "No transactions available"
+//                   : "No transactions in $selectedMonth",
+//             ),
+//           );
+//         }
+
+//         return ListView.builder(
+//           itemCount: groupedData.keys.length,
+//           itemBuilder: (context, index) {
+//             final month = groupedData.keys.elementAt(index);
+//             final items = groupedData[month]!;
+
+//             return Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Container(
+//                   width: double.infinity,
+//                   margin:
+//                       const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+//                   padding: const EdgeInsets.all(12),
+//                   decoration:
+//                       AppStyles.listCardHeaderContainerDecoration(context),
+//                   child: Text(
+//                     month,
+//                     style: AppStyles.customTextStyle(
+//                       context,
+//                       Constant.BLACK_PRIMARY,
+//                       Constant.FONT_WEIGHT_600,
+//                       Constant.CONTAINER_SIZE_18,
+//                     ),
+//                   ),
+//                 ),
+//                 ...items.map((item) {
+//                   return Padding(
+//                     padding: EdgeInsets.symmetric(
+//                         vertical: 4.0, horizontal: Constant.SIZE_10),
+//                     child: GestureDetector(
+//                       onTap: () {
+//                         Utils.showAnimatedBottomDialog(
+//                           context: context,
+//                           header: "",
+//                           child: ViewReceivedPaymentBottomSheet(
+//                             header: "",
+//                             transactionData: item,
+//                           ),
+//                         );
+//                       },
+//                       child: Container(
+//                         decoration:
+//                             AppStyles.listCardContainerDecoration(context),
+//                         margin: const EdgeInsets.symmetric(
+//                             horizontal: 8, vertical: 2),
+//                         child: ListTile(
+//                           title: Column(
+//                             children: [
+//                               Align(
+//                                 alignment: Alignment.centerLeft,
+//                                 child: Text(
+//                                   "₹ ${item['amount']}" ?? "",
+//                                   style: AppStyles.customTextStyle(
+//                                     context,
+//                                     Constant.BLACK_PRIMARY,
+//                                     Constant.FONT_WEIGHT_500,
+//                                     Constant.CONTAINER_SIZE_16,
+//                                   ),
+//                                 ),
+//                               ),
+//                               Align(
+//                                 alignment: Alignment.centerLeft,
+//                                 child: Text(
+//                                   item['date'] ?? "N/A",
+//                                   style: AppStyles.customTextStyle(
+//                                     context,
+//                                     Constant.BLACK_PRIMARY,
+//                                     Constant.FONT_WEIGHT_400,
+//                                     Constant.CONTAINER_SIZE_14,
+//                                   ),
+//                                 ),
+//                               ),
+//                             ],
+//                           ),
+//                           trailing: Row(
+//                             mainAxisSize: MainAxisSize.min,
+//                             children: [
+//                               Text(
+//                                 item['fullName'] ?? "",
+//                                 style: AppStyles.customTextStyle(
+//                                   context,
+//                                   Constant.BLACK_PRIMARY,
+//                                   Constant.FONT_WEIGHT_400,
+//                                   Constant.CONTAINER_SIZE_14,
+//                                 ),
+//                               ),
+//                               SizedBox(width: Constant.SIZE_10),
+//                               SvgPicture.asset(
+//                                   ImageAndSvgUtils.ARROW_FORWARD_IOS),
+//                             ],
+//                           ),
+//                         ),
+//                       ),
+//                     ),
+//                   );
+//                 }).toList(),
+//               ],
+//             );
+//           },
+//         );
+//       },
+//       loading: () => Center(child: ColorLoader3()),
+//       error: (error, _) => const Center(child: Text("Error loading data")),
+//     );
+//   }
+// }

@@ -19,8 +19,6 @@ final sharedUtilityProvider = Provider<SharedUtility?>((ref) {
   return SharedUtility(sharedPreferences: sharedPrefs);
 });
 
-
-
 class SharedUtility {
   SharedUtility({
     required this.sharedPreferences,
@@ -32,16 +30,15 @@ class SharedUtility {
     return sharedPreferences.getString(val) ?? '';
   }
 
-  void setStringValue({required String value}) {
-    sharedPreferences.setString(StringsUtil.sharedDarkModeKey, value);
-  }
+  // void setStringValue({required String value}) {
+  //   sharedPreferences.setString(StringsUtil.sharedDarkModeKey, value);
+  // }
 
-    void removeValue(String key) {
+  void removeValue(String key) {
     sharedPreferences.remove(key);
   }
 
   void clearAll() {
     sharedPreferences.clear();
   }
-
 }

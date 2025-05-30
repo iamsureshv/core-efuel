@@ -128,7 +128,7 @@ class _AdvanceSalaryRejectionBottomSheetBottomSheetState
                           },
                           style: AppStyles.outlineButtonStyle(),
                           child: Text(
-                            StringsUtil.CANCEL,
+                            StringsUtil.CANCEL_TEXT,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.GREEN_PRIMARY,

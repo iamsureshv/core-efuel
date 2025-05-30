@@ -9,8 +9,7 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-
-  static const String BASE_URL = 'http://192.168.1.14:9091/';
+  static const String BASE_URL = 'http://192.168.112.240:9091/';
 
   static const String USER_ID = "32";
   static const String profileUrl = "efuel/user/getadminprofiledetails";
@@ -32,6 +31,10 @@ class NetworkUrl {
   //credit Customer
 
   static const String addCreditCustomerUrl = "efuel/add";
+  static const String editCreditCustomerUrl = "efuel/editcreditcustomer";
+
+  static const String viewCreditCustomerUrl = "efuel/user/getcustomerprofile";
+
   static const String addReceivedPaymentUrl =
       "efuel/payment/getallrecivedpayment";
 
@@ -104,6 +107,12 @@ class NetworkUrl {
   static const String viewCsoReportsUrl = "efuel/getcsoreport";
   //Audit Reports
   static const String getAllAuditReportsUrl = "efuel/audit/types";
+  static const String addNewAuditReportsUrl =
+      "efuel/audit/addnewauditreporttype";
+  static const String updateAuditReportsUrl = "efuel/audit/editcustomreport";
+  static const String deleteAuditReportsUrl =
+      "efuel/audit/deleteauditreporttype";
+
   static const String getAllAuditDateUrl = "efuel/audit/getallauditdate";
   static const String addAuditReportUrl = "efuel/audit/createaudit";
   static const String updateAuditReportUrl = "efuel/audit/editaudit";
@@ -114,9 +123,18 @@ class NetworkUrl {
   // profit and loss
   static const String getProfitLossUrl =
       "efuel/profitloss/getprofitlossmonthyear";
+
+  static const String createProfitLossUrl =
+      "efuel/profitloss/submitprofitandloss";
+
+  static const String updateProfitLossUrl =
+      "efuel/profitloss/updateprofitandloss";
+
+  static const String getProfitLossByMonthUrl =
+      "efuel/profitloss/getprofitlossrequireddata";
   static const String viewProfitLossUrl =
       "efuel/profitloss/getprofitlossdetails";
-  static const String downloadProfitLossUrl = "efuel/profitloss/getReport";
+  static const String downloadProfitLossUrl = "efuel/profitloss/downloadexcel";
 
   //competitor
   static const String getPrimaryCompitatorUrl =
@@ -129,8 +147,9 @@ class NetworkUrl {
   static const String updateCompitatorUrl = "efuel/competitor/editcompetitor";
   static const String deleteCompitatorUrl = "efuel/competitor/removecompetitor";
 
-  static const String downloadExpenseUrl ="efuel/expence/generateexpensereport";
-  static const String creditsaleCalculationUrl ="efuel/getcredits";
+  static const String downloadExpenseUrl =
+      "efuel/expence/generateexpensereport";
+  static const String creditsaleCalculationUrl = "efuel/getcredits";
 
   static const String downloadGstUrl = "efuel/generategstreport";
   static const String addEmployeeUrl = "efuel/user/addemployee";
@@ -141,8 +160,21 @@ class NetworkUrl {
       "efuel/user/getemployeeattendance";
 
   static const String deleteEmployeeUrl = "efuel/user/removeemployee";
+  static const String deleteCreditCustomerUrl = "efuel/user/deletecustomer";
+
   static const String downloadEmployeeUrl = "efuel/user/getallemployeeexcel";
   static const String downloadEmployeeAttendanceUrl =
       "efuel/user/getemployeeattendanceexcel";
 
+  static const String approveOrRejectCreditUrl =
+      "efuel/payment/approveorrejectpayment";
+  static const String approveOrRejectFuelUrl =
+      "efuel/user/approveorrejectfuelprice";
+
+  static const String dboardSalesAndPurchaseFuelUrl =
+      "efuel/dashboard/salesandpurchasefuel";
+  static const String dboardSalesAndPurchaseNonFuelUrl =
+      "efuel/dashboard/salesandpurchasenonfuel";
+  static const String dboardProfitAndLossUrl =
+      "efuel/dashboard/profitlossdashboard";
 }

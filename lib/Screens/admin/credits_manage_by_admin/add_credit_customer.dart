@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
+import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
 import 'package:efuelsoft/provider/AddCreditCustomerProvider/add_credit_customer_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -13,6 +16,7 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/common_datefield.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
@@ -25,10 +29,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 
 class AddCreditCustomerScreen extends ConsumerStatefulWidget {
-  const AddCreditCustomerScreen({super.key});
-
+  const AddCreditCustomerScreen(
+      {super.key, required this.isEdit, this.customerDate});
+  final bool isEdit;
+  final ProfileData? customerDate;
   @override
   ConsumerState<AddCreditCustomerScreen> createState() =>
       _AddCreditCustomerScreenState();
@@ -50,8 +57,84 @@ class _AddCreditCustomerScreenState
   bool _isLoading = false;
 
   File? aadharImage;
-  File? panImage;
   File? bankPassbookImage;
+
+  String? identityFile;
+  String? chequeFile;
+  int customerID = 0;
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.isEdit) {
+      final profileData = widget.customerDate;
+      if (profileData != null) {
+        customerID = profileData.customerId ?? 0;
+        _customerNameController.text = profileData.name ?? "";
+        _companyNameController.text = profileData.companyName ?? "";
+        _phoneNumberController.text = profileData.phoneNumber ?? "";
+        _creditLimitController.text =
+            profileData.currentBalance?.toString() ?? "";
+        _startDateController.text = profileData.creditTerms?.startDate ?? "";
+        _endDateController.text = profileData.creditTerms?.endDate ?? "";
+        selectedRepaymentType = profileData.creditTerms?.repaymentTerms ?? "";
+        _interestRateController.text =
+            profileData.creditTerms?.interestRate.toString() ?? "";
+        _addressController.text = profileData.address ?? "";
+
+        identityFile = profileData.identityProofBase64 ?? "";
+        if (identityFile != null && identityFile!.isNotEmpty) {
+          _base64ToFile(
+                  identityFile!, profileData.identityProof ?? "identity.png")
+              .then((file) {
+            setState(() {
+              aadharImage = file;
+            });
+          });
+        }
+
+        chequeFile = profileData.identityProofBase64 ?? "";
+        if (chequeFile != null && chequeFile!.isNotEmpty) {
+          _base64ToFile(
+                  chequeFile!, profileData.identityProof ?? "blank_cheque.png")
+              .then((file) {
+            setState(() {
+              bankPassbookImage = file;
+            });
+          });
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          setState(() {
+            vehicleList.clear();
+            if (profileData.vehicle != null &&
+                profileData.vehicle!.isNotEmpty) {
+              for (var vehicle in profileData.vehicle!) {
+                vehicleList.add(VehicleList(
+                  vehicleId: vehicle.vehicleId,
+                  vehicleNumber:
+                      TextEditingController(text: vehicle.vehicleNumber),
+                  tankCapacity: TextEditingController(
+                      text: vehicle.tankCapacity?.toString() ?? ""),
+                  fuelType: vehicle.fuelType,
+                  vehicleType: vehicle.vehicleType,
+                ));
+              }
+            } else {
+              vehicleList.add(VehicleList());
+            }
+          });
+        });
+      }
+    }
+  }
+
+  Future<File> _base64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
+  }
 
   void addNozzleInput() {
     setState(() {
@@ -100,7 +183,7 @@ class _AddCreditCustomerScreenState
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: "Add Credit Customer",
+        title: widget.isEdit ? "Update Credit Customer" : "Add Credit Customer",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: Container(
@@ -152,7 +235,8 @@ class _AddCreditCustomerScreenState
                                 .read(addCreditCustomerFormProvider.notifier)
                                 .updatePhoneNumber(value),
                           },
-                          isNumberEnable: false,
+                          isNumberEnable: true,
+                          maxLength: 10,
                         ),
                         const SizedBox(height: 8),
                         CommonTextFieldWidget(
@@ -177,7 +261,7 @@ class _AddCreditCustomerScreenState
                       icon: ImageAndSvgUtils.IDENTITY_PROOF_SVG,
                       text:
                           'Attach a clear image of your identity proof for verification',
-                      imageFile: bankPassbookImage,
+                      imageFile: aadharImage,
                     ),
                   ),
                   _sectionCard(
@@ -194,6 +278,10 @@ class _AddCreditCustomerScreenState
                     title: 'Vehicle Information',
                     child: Column(
                       children: List.generate(vehicleList.length, (i) {
+                        final vehicleTypeError =
+                            (formState.vehicleTypeErrors.length > i)
+                                ? formState.vehicleTypeErrors[i]
+                                : null;
                         return Column(
                           children: [
                             Stack(
@@ -216,6 +304,15 @@ class _AddCreditCustomerScreenState
                                                     i
                                                 ? formState.vehicleTypeErrors[i]
                                                 : null,
+                                            // errorText: (formState
+                                            //                 .vehicleTypeErrors
+                                            //                 .length >
+                                            //             i &&
+                                            //         formState.vehicleTypeErrors[
+                                            //                 i] !=
+                                            //             null)
+                                            //     ? formState.vehicleTypeErrors[i]
+                                            //     : null,
                                             onItemSelected: (value) {
                                               setState(() {
                                                 vehicleList[i].vehicleType =
@@ -227,6 +324,16 @@ class _AddCreditCustomerScreenState
                                                           .notifier)
                                                   .updateVehicleTypeAt(
                                                       i, value);
+                                              // setState(() {
+                                              //   vehicleList[i].vehicleType =
+                                              //       value;
+                                              // });
+                                              // ref
+                                              //     .read(
+                                              //         addCreditCustomerFormProvider
+                                              //             .notifier)
+                                              //     .updateVehicleTypeAt(
+                                              //         i, value);
                                             },
                                           ),
                                         ),
@@ -269,6 +376,7 @@ class _AddCreditCustomerScreenState
                                             items: ListUtil.vehicleTypeList,
                                             selectedValue:
                                                 vehicleList[i].fuelType ?? "",
+                                            selecedType: "fuel_type",
                                             errorText: formState
                                                         .fuelTypeErrors.length >
                                                     i
@@ -360,7 +468,7 @@ class _AddCreditCustomerScreenState
                                 controller: _startDateController,
                                 errorText: formState.startDateError,
                                 onTaped: (label) {
-                                  _selectDate(label);
+                                  _selectDate("Start Date*");
 
                                   ref
                                       .read(addCreditCustomerFormProvider
@@ -376,7 +484,7 @@ class _AddCreditCustomerScreenState
                                 controller: _endDateController,
                                 errorText: formState.endDateError,
                                 onTaped: (label) {
-                                  _selectDate(label);
+                                  _selectDate("End Date*");
                                   ref
                                       .read(addCreditCustomerFormProvider
                                           .notifier)
@@ -392,8 +500,8 @@ class _AddCreditCustomerScreenState
                             Expanded(
                               child: _buildDropdownCard(
                                 context,
-                                title: "Repayment Type*",
-                                items: ListUtil.designationList,
+                                title: "Repayment Terms*",
+                                items: ListUtil.repaymentTermsList,
                                 selectedValue: selectedRepaymentType,
                                 errorText: formState.repaymentTypeError,
                                 onItemSelected: (value) {
@@ -472,61 +580,79 @@ class _AddCreditCustomerScreenState
                           return;
                         }
 
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = true;
-                          });
-                        }
-
-                        try {
-                          final params = {
-                            'jsonKeyName': "customerDetail",
-                            'jsonData': getCustomerJsonData(),
-                            'jsonKeyName2': "vehicles",
-                            'jsonData2': getVehicleJsonData(),
-                            'filekeyname1': "identityProofFile",
-                            'image1': bankPassbookImage,
-                            'filekeyname2': "blankChequeFile",
-                            'image2': bankPassbookImage,
-                            'url':
-                                "${NetworkUrl.addCreditCustomerUrl}?userId=1",
-                          };
-                          Utils.printLog("Json Params $params");
-
-                          final SuccessErrorMessageModel responseData;
-
-                          responseData = await ref
-                              .read(addCreditCustomerProvider(params).future);
-                          if (responseData != null) {
-                            String? message =
-                                responseData.message?.isNotEmpty == true
-                                    ? responseData.message
-                                    : responseData.error;
-
-                            Utils.printLog("Final Message: $message");
-
-                            if (message != null && message.isNotEmpty) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                Utils.showToasts(
-                                    message, context, ToastGravity.CENTER);
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-                                ref.invalidate(getCreditCustomerListProvider);
-                                NavUtil.navigateToWithReplacement(
-                                    context, const AdminCreditListScreen());
+                        Utils.showCustomDialogueBox(
+                          context: context,
+                          title: widget.isEdit
+                              ? "Confirm Update?"
+                              : "Confirm Submission?",
+                          message: widget.isEdit
+                              ? "Changes have been made to the input fields. Would you like to update the information?"
+                              : "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
+                          onConfirm: () async {
+                            if (mounted) {
+                              setState(() {
+                                _isLoading = true;
                               });
                             }
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() {
-                              _isLoading = false;
-                            });
-                          }
-                        }
+
+                            try {
+                              final params = {
+                                'jsonKeyName': "customerDetail",
+                                'jsonData': getCustomerJsonData(),
+                                'jsonKeyName2': "vehicles",
+                                'jsonData2': getVehicleJsonData(),
+                                'filekeyname1': "identityProofFile",
+                                'image1': bankPassbookImage,
+                                'filekeyname2': "blankChequeFile",
+                                'image2': bankPassbookImage,
+                                'url': widget.isEdit
+                                    ? NetworkUrl.editCreditCustomerUrl
+                                    : "${NetworkUrl.addCreditCustomerUrl}?userId=1",
+                              };
+
+                              final SuccessErrorMessageModel responseData;
+                              if (widget.isEdit) {
+                                responseData = await ref.read(
+                                    updateCreditCustomerProvider(params)
+                                        .future);
+                              } else {
+                                responseData = await ref.read(
+                                    addCreditCustomerProvider(params).future);
+                              }
+                              if (responseData != null) {
+                                String? message =
+                                    responseData.message?.isNotEmpty == true
+                                        ? responseData.message
+                                        : responseData.error;
+
+                                Utils.printLog("Final Message: $message");
+
+                                if (message != null && message.isNotEmpty) {
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((_) {
+                                    Utils.showToasts(
+                                        message, context, ToastGravity.CENTER);
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
+                                    ref.invalidate(
+                                        getCreditCustomerListProvider);
+                                    NavUtil.navigateToWithReplacement(
+                                        context, const AdminCreditListScreen());
+                                  });
+                                }
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                            }
+                          },
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Constant.GREEN_PRIMARY,
@@ -535,7 +661,7 @@ class _AddCreditCustomerScreenState
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text('Submit',
+                      child: Text(widget.isEdit ? "Update " : 'Submit',
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
@@ -565,15 +691,43 @@ class _AddCreditCustomerScreenState
         containerHeight: 210.0,
       ),
       minTime: DateTime(1900, 1, 1),
-      maxTime: now,
+      maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
         Utils.printLog('Selected Date: $date');
+        Utils.printLog('Selected Label: $label');
 
-        String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+        String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+        DateFormat formatter = DateFormat('yyyy-MM-dd');
+
         setState(() {
-          _startDateController.text = formattedDate;
-          _endDateController.text = formattedDate;
+          if (label == "Start Date*") {
+            _startDateController.text = formattedDate;
+
+            // Validate against end date
+            if (_endDateController.text.isNotEmpty) {
+              DateTime? endDate = formatter.parse(_endDateController.text);
+              if (date.isAfter(endDate)) {
+                Utils.showToasts("Start Date cannot be after End Date", context,
+                    ToastGravity.CENTER);
+
+                _startDateController.clear();
+              }
+            }
+          } else {
+            _endDateController.text = formattedDate;
+
+            // Validate against start date
+            if (_startDateController.text.isNotEmpty) {
+              DateTime? startDate = formatter.parse(_startDateController.text);
+              if (date.isBefore(startDate)) {
+                Utils.showToasts("End Date cannot be before Start Date",
+                    context, ToastGravity.CENTER);
+
+                _endDateController.clear();
+              }
+            }
+          }
         });
       },
       currentTime: now,
@@ -618,9 +772,10 @@ class _AddCreditCustomerScreenState
     BuildContext context, {
     required String title,
     required List<String> items,
-    required String? selectedValue,
+    required String selectedValue,
     String? errorText,
     required Function(String) onItemSelected,
+    String? selecedType,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,25 +791,45 @@ class _AddCreditCustomerScreenState
         ),
         const SizedBox(height: 5),
         GestureDetector(
-          onTap: () => showSelectionBottomSheet(
-            context: context,
-            title: title,
-            items: items,
-            selectedFilter: selectedValue != null,
-            selectedValue: selectedValue,
-            onItemSelected: onItemSelected,
-          ),
+          onTap: () => {
+            if (title == "Fuel Type*")
+              {
+                showModalBottomSheet(
+                  backgroundColor: Constant.WHITE_PRIMARY,
+                  context: context,
+                  isScrollControlled: false,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                  builder: (context) => CommonDropdownBottomSheet(
+                      title: title,
+                      selectedType: selecedType ?? "Please Select",
+                      onSelected: onItemSelected),
+                ),
+              }
+            else
+              {
+                showSelectionBottomSheet(
+                  context: context,
+                  title: title,
+                  items: items,
+                  selectedFilter: selectedValue != null,
+                  selectedValue: selectedValue,
+                  onItemSelected: onItemSelected,
+                ),
+              }
+          },
           child: Container(
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Constant.WHITE_PRIMARY,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                  color: errorText != null
-                      ? Colors.grey.shade300
-                      : Constant.RED_PRIMARY),
-            ),
+                color: Constant.WHITE_PRIMARY,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color:
+                      errorText != null ? Colors.red : const Color(0xFF666666),
+                  width: errorText != null ? 1 : 0.3,
+                )),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -746,15 +921,18 @@ class _AddCreditCustomerScreenState
     Utils.printLog("Adding Customer Details");
 
     final data = {
+      if (widget.isEdit) 'id': customerID,
+      "petrolPumpId": 2,
       "name": _customerNameController.text,
       "companyName": _companyNameController.text,
       "phoneNumber": _phoneNumberController.text,
       "address": _addressController.text,
-      "creditLimitAmount": int.tryParse(_creditLimitController.text),
+      "creditLimitAmount": double.tryParse(_creditLimitController.text),
       "repaymentTerms": selectedRepaymentType,
       "interestRate": _interestRateController.text,
       "creditStartDate": _startDateController.text,
-      "creditEndDate": _endDateController.text
+      "creditEndDate": _endDateController.text,
+      "vehicles": getVehicleJsonData(),
     };
     return data;
   }
@@ -762,7 +940,7 @@ class _AddCreditCustomerScreenState
   List<Map<String, dynamic>> getVehicleJsonData() {
     Utils.printLog("Adding Vehicle Details");
     List<Map<String, dynamic>> vehicleData =
-        vehicleList.map((input) => input.toMap(isEdit: false)).toList();
+        vehicleList.map((input) => input.toMap(isEdit: widget.isEdit)).toList();
 
     final data = vehicleData;
     return data;
@@ -788,11 +966,12 @@ class VehicleList {
 
   Map<String, dynamic> toMap({bool isEdit = false}) {
     return {
-      if (isEdit && vehicleId != null) 'customerId': vehicleId,
+      if (isEdit && vehicleId != null) 'id': vehicleId,
       'vehicleNumber': vehicleNumber.text,
+      if (!isEdit) "petrolPumpId": 2,
       'vehicleType': vehicleType ?? '',
       'fuelType': fuelType ?? '',
-      'tankCapacity': tankCapacity.text
+      'tankCapacity': double.tryParse(tankCapacity.text),
     };
   }
 }

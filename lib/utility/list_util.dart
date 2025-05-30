@@ -31,6 +31,12 @@ class ListUtil {
     "Customer Attendant",
   ];
 
+  static final List<String> repaymentTermsList = [
+    "Weekly",
+    "30 Days",
+    "Monthly",
+  ];
+
   static final List<String> vehicleTypeList = [
     'Motorcycle',
     'Scooter',

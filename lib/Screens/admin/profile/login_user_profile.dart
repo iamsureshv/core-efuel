@@ -4,29 +4,19 @@ import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
 import 'package:efuelsoft/Screens/admin/profile/settings_screen.dart';
 import 'package:efuelsoft/Screens/admin/profile/update_profile_details_bottom_sheet.dart';
 import 'package:efuelsoft/model/user_profile_model.dart';
-import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
-
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class LoginUserProfileScreen extends ConsumerStatefulWidget {
   @override
@@ -79,24 +69,33 @@ class _LoginUserProfileScreenState
           data: (userDetails) {
             final profile = userDetails.userProfileResponse?.profileResponse;
             final pump = userDetails.userProfileResponse?.petrolPumpResponse;
+            final subscription =
+                userDetails.userProfileResponse?.subscriptionResponse;
 
             return Column(
               children: [
                 _buildProfileHeader(profile),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        _buildInfoCard(
-                          'Personal Information',
-                          _convertProfileToMap(profile),
-                        ),
-                        _buildInfoCard(
-                          'Operational Details',
-                          _convertPumpToMap(pump),
-                        ),
-                      ],
+                  child: Container(
+                    color: Constant.WHITE_SECONDARY,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          _buildInfoCard(
+                            'Personal Information',
+                            _convertProfileToMap(profile),
+                          ),
+                          _buildInfoCard(
+                            'Operational Details',
+                            _convertPumpToMap(pump),
+                          ),
+                          _buildInfoCard(
+                            'Subscription Details',
+                            _convertSubToMap(subscription),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -314,13 +313,22 @@ class _LoginUserProfileScreenState
     };
   }
 
+  Map<String, String> _convertSubToMap(sub) {
+    if (sub == null) return {};
+    return {
+      "Subscription Plan": sub.subscriptionType ?? "",
+      "Subscription Start Date": sub.subscriptionStartDate ?? "",
+      "Subscription End Date": sub.subscriptionEndDate ?? "",
+    };
+  }
+
   Widget _buildInfoCard(String title, Map<String, String> data,
       {bool includeRenewButton = false}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

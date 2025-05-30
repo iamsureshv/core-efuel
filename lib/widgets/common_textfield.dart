@@ -14,6 +14,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool isReadOnly;
   final bool isNumberEnable;
   final bool autoCapital;
+  final int? maxLength;
+  final int? maxLines;
 
   const CommonTextFieldWidget({
     super.key,
@@ -25,6 +27,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.isReadOnly = false,
     this.isNumberEnable = false,
     this.autoCapital = true,
+    this.maxLength = 50,
+    this.maxLines = 1,
   });
 
   @override
@@ -48,6 +52,9 @@ class CommonTextFieldWidget extends ConsumerWidget {
         TextField(
           controller: controller,
           readOnly: isReadOnly,
+          enabled: true,
+          maxLines: maxLines,
+
           keyboardType:
               isNumberEnable ? TextInputType.number : TextInputType.text,
           textCapitalization: autoCapital
@@ -56,6 +63,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
             if (isNumberEnable) FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(maxLength),
           ],
           style: AppStyles.customTextStyle(
             context,
@@ -63,6 +71,10 @@ class CommonTextFieldWidget extends ConsumerWidget {
             Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
+          enableInteractiveSelection:
+              !isReadOnly, // disables copy/paste if needed
+          focusNode:
+              isReadOnly ? AlwaysDisabledFocusNode() : null, // 👈 prevent focus
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
               vertical: Constant.CONTAINER_SIZE_10,
@@ -76,7 +88,9 @@ class CommonTextFieldWidget extends ConsumerWidget {
               Constant.CONTAINER_SIZE_14,
             ),
             filled: true,
-            fillColor: Constant.WHITE_PRIMARY,
+            fillColor: isReadOnly
+                ? Colors.grey.shade200
+                : Constant.WHITE_PRIMARY, // 👈 grey background
             errorText:
                 (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
             errorStyle: TextStyle(
@@ -85,36 +99,44 @@ class CommonTextFieldWidget extends ConsumerWidget {
               color: Constant.transparent,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
-              ),
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
               borderSide: const BorderSide(
                 color: Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
-              ),
-              borderSide: const BorderSide(
-                color: Constant.GREEN_PRIMARY,
-                width: 1.5,
-              ),
-            ),
+            focusedBorder: isReadOnly // 👈 no green border if readOnly
+                ? OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    borderSide: const BorderSide(
+                      color: Colors.transparent,
+                      width: 0.0,
+                    ),
+                  )
+                : OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    borderSide: const BorderSide(
+                      color: Constant.GREEN_PRIMARY,
+                      width: 1.5,
+                    ),
+                  ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
-              ),
-              borderSide: const BorderSide(
-                color: Constant.BLACK_SECONDARY,
-                width: 0.2,
-              ),
-            ),
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderSide: const BorderSide(
+                  color: Constant.BLACK_SECONDARY,
+                  width: 0.2,
+                )),
           ),
           onChanged: onChanged,
         ),
       ],
     );
   }
+}
+
+class AlwaysDisabledFocusNode extends FocusNode {
+  @override
+  bool get hasFocus => false;
 }

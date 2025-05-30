@@ -1,4 +1,3 @@
-
 // import 'package:efuelsoft/model/price_details_model.dart';
 // import 'package:efuelsoft/model/success_error_message_model.dart';
 // import 'package:efuelsoft/provider/dropdown_notfier.dart';
@@ -135,8 +134,6 @@
 //       ),
 //     );
 //   }
-
-
 
 //  Widget buildDropdownField(BuildContext context,
 //       {required String label,
@@ -308,7 +305,6 @@
 //     );
 //   }
 
-
 // void showAddNonFuelBottomSheet(BuildContext context) {
 //   String? selectedCategory = "Lubricant";
 //   String? selectedBrand;
@@ -344,8 +340,6 @@
 //     double pricePerLitre = getFuelPrice();
 //     return litres * pricePerLitre;
 //   }
-
-  
 
 //   showModalBottomSheet(
 //     context: context,
@@ -504,8 +498,6 @@
 //                     child: ElevatedButton(
 //                       onPressed: () async {
 
-
-
 //                         final double? qty = double.tryParse(qtyController.text);
 
 //                         final data = [
@@ -569,10 +561,6 @@
 //   );
 // }
 
-
-
-
-
 // Widget _buildDropdown(String label, String? selected, List<String> items, Function(String?) onChanged) {
 //   return Column(
 //     crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,12 +600,11 @@
 //   );
 // }
 
-
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
 //       backgroundColor: Constant.WHITE_SECONDARY,
-  
+
 //       appBar: CustomAppBar(title: "Create Sales Calculation",   leading: IconButton(
 //           onPressed: () =>
 //               NavUtil.onBackPressed(context),
@@ -643,7 +630,7 @@
 // ],
 
 //         ),
-        
+
 //       body: Column(
 //         // crossAxisAlignment: CrossAxisAlignment.start,
 //         children: [
@@ -681,7 +668,7 @@
 //                 dividerHeight: 0,
 //                 tabAlignment: TabAlignment.start,
 //                 indicator: BoxDecoration(
-//                   color: Constant.BLACK_SECONDARY, 
+//                   color: Constant.BLACK_SECONDARY,
 //                   borderRadius: BorderRadius.circular(8),
 //                 ),
 //                 indicatorSize: TabBarIndicatorSize.tab,
@@ -724,12 +711,11 @@
 //                 FuelAndExpenseScreen(),
 //                 SalesPaymentForm(),
 //                 // SalesSummaryReporttab(),
-             
+
 //               ],
 //             ),
 //           ),
 
-         
 //         ],
 //       ),
 //     bottomNavigationBar: Padding(
@@ -756,8 +742,6 @@
 //     );
 //   }
 // }
-
-
 
 // import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_fuelSale_data.dart';
 // import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
@@ -902,8 +886,6 @@
 //     );
 //   }
 
-
-
 //  Widget buildDropdownField(BuildContext context,
 //       {required String label,
 //       required String selectedValue,
@@ -1074,7 +1056,6 @@
 //     );
 //   }
 
-
 // void showAddNonFuelBottomSheet(BuildContext context) {
 //   String? selectedCategory = "Lubricant";
 //   String? selectedBrand;
@@ -1110,8 +1091,6 @@
 //     double pricePerLitre = getFuelPrice();
 //     return litres * pricePerLitre;
 //   }
-
-  
 
 //   showModalBottomSheet(
 //     context: context,
@@ -1270,8 +1249,6 @@
 //                     child: ElevatedButton(
 //                       onPressed: () async {
 
-
-
 //                         final double? qty = double.tryParse(qtyController.text);
 
 //                         final data = [
@@ -1335,10 +1312,6 @@
 //   );
 // }
 
-
-
-
-
 // Widget _buildDropdown(String label, String? selected, List<String> items, Function(String?) onChanged) {
 //   return Column(
 //     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1378,12 +1351,11 @@
 //   );
 // }
 
-
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
 //       backgroundColor: Constant.WHITE_SECONDARY,
-  
+
 //       appBar: CustomAppBar(title: "Create Sales Calculation",   leading: IconButton(
 //           onPressed: () =>
 //               NavUtil.onBackPressed(context),
@@ -1409,7 +1381,7 @@
 // ],
 
 //         ),
-        
+
 //       body: Column(
 //         // crossAxisAlignment: CrossAxisAlignment.start,
 //         children: [
@@ -1447,7 +1419,7 @@
 //                 dividerHeight: 0,
 //                 tabAlignment: TabAlignment.start,
 //                 indicator: BoxDecoration(
-//                   color: Constant.BLACK_SECONDARY, 
+//                   color: Constant.BLACK_SECONDARY,
 //                   borderRadius: BorderRadius.circular(8),
 //                 ),
 //                 indicatorSize: TabBarIndicatorSize.tab,
@@ -1490,12 +1462,11 @@
 //                 FuelAndExpenseScreen(),
 //                 SalesPaymentForm(),
 //                 // SalesSummaryReporttab(),
-             
+
 //               ],
 //             ),
 //           ),
 
-         
 //         ],
 //       ),
 //     bottomNavigationBar: Padding(
@@ -1523,9 +1494,6 @@
 //   }
 // }
 
-
-
-
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/clossing_volume_bottomsheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_fuelSale_data.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
@@ -1547,12 +1515,20 @@ class CreateSalesCalculationPage extends ConsumerStatefulWidget {
   _SalesCalculationPageState createState() => _SalesCalculationPageState();
 }
 
-class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPage> with TickerProviderStateMixin {
+class _SalesCalculationPageState
+    extends ConsumerState<CreateSalesCalculationPage>
+    with TickerProviderStateMixin {
   late TabController _mainTabController;
   int currentTabIndex = 0;
   final ScrollController _scrollController = ScrollController();
 
-  final List<String> mainTabs = ["Fuel Sales", "Non-fuel Sales", "Credit", "Expense", "Payment"];
+  final List<String> mainTabs = [
+    "Fuel Sales",
+    "Non-fuel Sales",
+    "Credit",
+    "Expense",
+    "Payment"
+  ];
 
   @override
   void initState() {
@@ -1576,7 +1552,8 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
   // This function will automatically scroll the tabs when a new one is selected.
   void _scrollToSelectedTab() {
     final selectedTabIndex = _mainTabController.index;
-    final double offset = selectedTabIndex * 120.0; // Adjust 120.0 based on your tab width
+    final double offset =
+        selectedTabIndex * 120.0; // Adjust 120.0 based on your tab width
     _scrollController.animateTo(offset,
         duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
@@ -1617,45 +1594,46 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
             SizedBox(width: Constant.SIZE_10),
           ],
         ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Container(
-                color: Constant.GREEN_SECONDARY,
-                child: Padding(
-                  padding: const EdgeInsets.all(10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("Opening Balance",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_14)),
-                      Row(
-                        children: [
-                          SvgPicture.asset("assets/svgs/rupee.svg", width: 18, height: 18),
-                          SizedBox(width: Constant.CONTAINER_SIZE_10),
-                          Text("34000",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_600,
-                                  Constant.CONTAINER_SIZE_20)),
-                        ],
-                      ),
-                    ],
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Container(
+                  color: Constant.GREEN_SECONDARY,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Opening Balance",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_14)),
+                        Row(
+                          children: [
+                            SvgPicture.asset("assets/svgs/rupee.svg",
+                                width: 18, height: 18),
+                            SizedBox(width: Constant.CONTAINER_SIZE_10),
+                            Text("34000",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_600,
+                                    Constant.CONTAINER_SIZE_20)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_10),
-            // Scrollable Tabs
-            Container(
-              color: Colors.white,
-              child: Padding(
+              SizedBox(height: Constant.SIZE_05),
+              // Scrollable Tabs
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: SingleChildScrollView(
                   controller: _scrollController,
@@ -1669,7 +1647,7 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                         onTap: () {
                           if (isClickable) {
                             _mainTabController.animateTo(index);
-                            _scrollToSelectedTab(); // Scroll to the selected tab
+                            _scrollToSelectedTab();
                           }
                         },
                         child: Container(
@@ -1677,21 +1655,25 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                           height: 40,
                           padding: EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: isSelected ? Constant.BLACK_SECONDARY : Colors.white,
+                            color: isSelected
+                                ? Constant.BLACK_PRIMARY
+                                : Constant.transparent,
                             border: Border.all(
-                              width: 1,
-                              color: Constant.BLACK_SECONDARY,
+                              color: const Color(0xFFC6C6C6),
+                              width: 0.5,
                             ),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Center(
                             child: Text(
                               mainTabs[index],
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: isSelected ? Colors.white : Constant.BLACK_SECONDARY,
-                              ),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  isSelected
+                                      ? Constant.WHITE_PRIMARY
+                                      : Constant.BLACK_PRIMARY,
+                                  FontWeight.w400,
+                                  Constant.CONTAINER_SIZE_14),
                             ),
                           ),
                         ),
@@ -1700,22 +1682,22 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 10),
-            Expanded(
-              child: TabBarView(
-                controller: _mainTabController,
-                physics: NeverScrollableScrollPhysics(),
-                children: [
-                  CreateFuelsaleData(),
-                  CreateNonFuelDetails(),
-                  CreditDetailsTab(),
-                  FuelAndExpenseScreen(),
-                  SalesPaymentForm(),
-                ],
+              SizedBox(height: Constant.SIZE_05),
+              Expanded(
+                child: TabBarView(
+                  controller: _mainTabController,
+                  physics: NeverScrollableScrollPhysics(),
+                  children: [
+                    CreateFuelsaleData(),
+                    CreateNonFuelDetails(),
+                    CreditDetailsTab(),
+                    FuelAndExpenseScreen(),
+                    SalesPaymentForm(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -1733,7 +1715,7 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
                   _mainTabController.animateTo(nextIndex);
                   _scrollToSelectedTab(); // Ensure the new tab is visible
                 } else {
-                 clossingVolumeBottomSheet();
+                  clossingVolumeBottomSheet();
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -1759,6 +1741,3 @@ class _SalesCalculationPageState extends ConsumerState<CreateSalesCalculationPag
     );
   }
 }
-
-
-

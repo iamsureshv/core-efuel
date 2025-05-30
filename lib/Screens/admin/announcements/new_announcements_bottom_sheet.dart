@@ -1,38 +1,21 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -69,12 +52,7 @@ class _AnnounceMentBottomSheetState
   @override
   void initState() {
     super.initState();
-    // if (widget.isEdit) {
-    //   final certificateDate = widget.data;
-    //   certificateId = certificateDate?.id ?? 0;
-    //   certificateController.text = certificateDate?.certificateName ?? "";
-    //   dateController.text = certificateDate?.expireDate ?? "";
-    // }
+  
   }
 
   @override
@@ -140,7 +118,7 @@ class _AnnounceMentBottomSheetState
                         height: 48,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff06883E),
+                            backgroundColor: Constant.GREEN_PRIMARY,
                             foregroundColor: Constant.WHITE_PRIMARY,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(

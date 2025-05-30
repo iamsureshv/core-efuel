@@ -442,8 +442,19 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
           loading: () => Center(
             child: ColorLoader3(),
           ),
-          error: (err, stack) => Center(
-            child: Text("Error: $err"),
+          error: (err, stack) => SizedBox(
+            height: 100,
+            child: Center(
+              child: Text(
+                "$err",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            ),
           ),
         )
       ],
@@ -569,7 +580,19 @@ class DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
           loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(child: Text("Error: $err")),
+          error: (err, stack) => SizedBox(
+            height: 100,
+            child: Center(
+                child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_20,
+              ),
+            )),
+          ),
         ),
       ],
     );

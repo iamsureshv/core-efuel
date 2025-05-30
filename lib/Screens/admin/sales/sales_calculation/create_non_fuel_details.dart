@@ -6,6 +6,8 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,17 +22,18 @@ class ProductWithType {
 }
 
 class CreateNonFuelDetails extends ConsumerWidget {
+  const CreateNonFuelDetails({super.key});
 
-String getFormattedDate(DateTime date) {
-  final DateFormat formatter = DateFormat('dd-MM-yyyy');
-  return formatter.format(date);
-}
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd-MM-yyyy');
+    return formatter.format(date);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-     final now = DateTime.now();
-final formattedDate = getFormattedDate(now);
-print(formattedDate); // Output: e.g., "14-05-2025"
+    final now = DateTime.now();
+    final formattedDate = getFormattedDate(now);
+    Utils.printLog(formattedDate); // Output: e.g., "14-05-2025"
     var params = jsonEncode({
       'partUrl':
           "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=$formattedDate",
@@ -45,14 +48,19 @@ print(formattedDate); // Output: e.g., "14-05-2025"
         error: (error, _) => Center(child: Text("Error: $error")),
         data: (response) {
           final dataList = response.nonFuelSales ?? [];
-if (dataList.isEmpty) {
-  return const Center(
-    child: Text(
-      "No non-fuel sales data available.",
-      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-    ),
-  );
-}
+          if (dataList.isEmpty) {
+            return Center(
+              child: Text(
+                "No non-fuel sales data available.",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            );
+          }
           return Column(
             children: [
               Expanded(
@@ -61,16 +69,19 @@ if (dataList.isEmpty) {
                   itemCount: dataList.length,
                   itemBuilder: (context, index) {
                     final category = dataList[index];
-                  final List<ProductWithType> items = category.productType
-    ?.expand((pt) => pt.product
-            ?.map((p) => ProductWithType(pt.productType ?? "", p))
-            .toList() ??
-        [])
-    .toList()
-    .cast<ProductWithType>() ?? [];
+                    final List<ProductWithType> items = category.productType
+                            ?.expand((pt) =>
+                                pt.product
+                                    ?.map((p) => ProductWithType(
+                                        pt.productType ?? "", p))
+                                    .toList() ??
+                                [])
+                            .toList()
+                            .cast<ProductWithType>() ??
+                        [];
 
-
-                    final total = "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
+                    final total =
+                        "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
 
                     return _buildSalesCard(
                       context,
@@ -117,11 +128,10 @@ if (dataList.isEmpty) {
       required List<ProductWithType> items,
       required String total,
       required WidgetRef ref}) {
-     final iSeditnonfuelsaleCal=  ref.watch(editnonfuelsaleCal);
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: Constant.WHITE_PRIMARY,
-      elevation: 1,
+    final iSeditnonfuelsaleCal = ref.watch(editnonfuelsaleCal);
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      decoration: AppStyles.listCardContainerDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(14.0),
         child: Column(
@@ -136,21 +146,22 @@ if (dataList.isEmpty) {
                         Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_600,
                         Constant.CONTAINER_SIZE_20)),
-               if(iSeditnonfuelsaleCal) GestureDetector(
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.vertical(top: Radius.circular(16)),
-                      ),
-                      isScrollControlled: true,
-                      builder: (_) =>
-                          _buildEditBottomSheet(context, title, items, ref),
-                    );
-                  },
-                  child: SvgPicture.asset("assets/svgs/edit.svg"),
-                )
+                if (iSeditnonfuelsaleCal)
+                  GestureDetector(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(16)),
+                        ),
+                        isScrollControlled: true,
+                        builder: (_) =>
+                            _buildEditBottomSheet(context, title, items, ref),
+                      );
+                    },
+                    child: SvgPicture.asset("assets/svgs/edit.svg"),
+                  )
               ],
             ),
             const SizedBox(height: 12),
@@ -159,7 +170,7 @@ if (dataList.isEmpty) {
                 item.product.productName ?? "",
                 (item.product.uomQty ?? 0).toString(),
                 context)),
-            const Divider(),
+            const DividerWidget(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -212,10 +223,21 @@ if (dataList.isEmpty) {
               ),
             ),
           ),
-          Text(
-            ": $qty",
-            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          const Text(
+            ":",
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(
+                qty,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16),
+              ),
+            ),
           ),
         ],
       ),
@@ -311,44 +333,39 @@ if (dataList.isEmpty) {
             padding: const EdgeInsets.all(12.0),
             child: ElevatedButton(
               onPressed: () async {
+                final List<Map<String, dynamic>> updatedData = [];
 
+                for (int i = 0; i < items.length; i++) {
+                  final qty =
+                      double.tryParse(qtyControllers[i].text.trim()) ?? 0.0;
+                  final product = items[i];
 
-                  final List<Map<String, dynamic>> updatedData = [];
-
-  for (int i = 0; i < items.length; i++) {
-    final qty = double.tryParse(qtyControllers[i].text.trim()) ?? 0.0;
-    final product = items[i];
-
-    updatedData.add({
-      "productName": product.product.productName,
-      "productType": product.productType,
-      "quantity": qty,
-      "petrolPumpId": 2,
-      "soldDate": "05-05-2025",
-    });
-  }
+                  updatedData.add({
+                    "productName": product.product.productName,
+                    "productType": product.productType,
+                    "quantity": qty,
+                    "petrolPumpId": 2,
+                    "soldDate": "05-05-2025",
+                  });
+                }
                 final params = {
-                  "jsonData":updatedData,
-                  'url':
-                      "efuel/nonfuelsale/editnonfuelsalequantity"
+                  "jsonData": updatedData,
+                  'url': "efuel/nonfuelsale/editnonfuelsalequantity"
                 };
-      try{
-  final SuccessModel responseData;
-                responseData = await ref
-                    .read(editnonfuelsalecreate(params).future);
-                    if(responseData.status== "success"){
-                      NavUtil.onBackPressed(context);
-   var params = jsonEncode({
-      'partUrl':
-          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=05-05-2025",
-    });
+                try {
+                  final SuccessModel responseData;
+                  responseData =
+                      await ref.read(editnonfuelsalecreate(params).future);
+                  if (responseData.status == "success") {
+                    NavUtil.onBackPressed(context);
+                    var params = jsonEncode({
+                      'partUrl':
+                          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=05-05-2025",
+                    });
 
-  ref.invalidate(getcreateNonFueldetails(params));
-                    }
-      }catch(e){
-
-      }
-              
+                    ref.invalidate(getcreateNonFueldetails(params));
+                  }
+                } catch (e) {}
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Constant.GREEN_PRIMARY,
@@ -367,8 +384,9 @@ if (dataList.isEmpty) {
               ),
             ),
           ),
-          SizedBox(height: Constant.CONTAINER_SIZE_10,)
-          
+          SizedBox(
+            height: Constant.CONTAINER_SIZE_10,
+          )
         ],
       ),
     );
@@ -381,14 +399,14 @@ if (dataList.isEmpty) {
 //     "productType":"Servo",
 //     "quantity": 10.0,
 //     "petrolPumpId":2 ,
-//     "soldDate":"05-05-2025"                     
+//     "soldDate":"05-05-2025"
 //     },
 //   {
 //     "productName": "IT500-SLK",
 //     "productType":"Exide",
-//     "quantity": 30.0, 
+//     "quantity": 30.0,
 //     "petrolPumpId":2,
-//     "soldDate":"05-05-2025"      
+//     "soldDate":"05-05-2025"
 //   }
 // ];
 //     return data;

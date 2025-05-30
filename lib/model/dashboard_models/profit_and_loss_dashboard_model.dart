@@ -1,0 +1,88 @@
+class DashboardProfitAndLossModel {
+  String? status;
+  List<Data>? data;
+  String? message;
+
+  DashboardProfitAndLossModel({this.status, this.data, this.message});
+
+  DashboardProfitAndLossModel.fromJson(Map<String, dynamic> json) {
+    status = json['status'];
+    if (json['data'] != null) {
+      data = <Data>[];
+      json['data'].forEach((v) {
+        data!.add(new Data.fromJson(v));
+      });
+    }
+    message = json['message'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['status'] = this.status;
+    if (this.data != null) {
+      data['data'] = this.data!.map((v) => v.toJson()).toList();
+    }
+    data['message'] = this.message;
+    return data;
+  }
+}
+
+class Data {
+  String? monthYear;
+  ProfitLossData? profitLossData;
+
+  Data({this.monthYear, this.profitLossData});
+
+  Data.fromJson(Map<String, dynamic> json) {
+    monthYear = json['monthYear'];
+    profitLossData = json['profitLossData'] != null
+        ? new ProfitLossData.fromJson(json['profitLossData'])
+        : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['monthYear'] = this.monthYear;
+    if (this.profitLossData != null) {
+      data['profitLossData'] = this.profitLossData!.toJson();
+    }
+    return data;
+  }
+}
+
+class ProfitLossData {
+  double? totalFuelRevenue;
+  double? totalNonFuelRevenue;
+  double? profitLoss;
+  double? miscellaneous;
+  double? totalExpense;
+  double? dealerMargin;
+
+  ProfitLossData(
+      {this.totalFuelRevenue,
+      this.totalNonFuelRevenue,
+      this.profitLoss,
+      this.miscellaneous,
+      this.totalExpense,
+      this.dealerMargin});
+
+  ProfitLossData.fromJson(Map<String, dynamic> json) {
+    totalFuelRevenue = json['totalFuelRevenue'] ?? 0.0;
+    totalNonFuelRevenue = json['totalNonFuelRevenue'] ?? 0.0;
+    profitLoss = json['profitLoss'] ?? 0.0;
+    miscellaneous = json['miscellaneous'] ?? 0.0;
+    totalExpense = json['totalExpense'] ?? 0.0;
+    dealerMargin = json['dealerMargin'] ?? 0.0;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['totalFuelRevenue'] = totalFuelRevenue;
+    data['totalNonFuelRevenue'] = totalNonFuelRevenue;
+    data['profitLoss'] = profitLoss;
+    data['miscellaneous'] = miscellaneous;
+    data['totalExpense'] = totalExpense;
+    data['dealerMargin'] = dealerMargin;
+    return data;
+  }
+}

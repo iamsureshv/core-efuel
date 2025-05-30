@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
 import 'package:efuelsoft/Screens/admin/OCR/scann_recepit_screen.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
@@ -185,7 +186,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-            builder: (_) => InitialSetupScreen(),
+              builder: (_) => DashboardScreen(),
             );
           case '/main':
             return MaterialPageRoute(

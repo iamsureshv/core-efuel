@@ -91,6 +91,19 @@ class AppStyles {
     );
   }
 
+  static BoxDecoration cardContainerDecoration(BuildContext context) {
+    return BoxDecoration(
+      color: Constant.WHITE_PRIMARY,
+      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_20),
+      boxShadow: [
+        BoxShadow(
+          color: Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
+          blurRadius: Constant.SIZE_02,
+        ),
+      ],
+    );
+  }
+
   static ButtonStyle alertBoxButtonStyle() {
     return ElevatedButton.styleFrom(
       backgroundColor: Constant.GREEN_PRIMARY,

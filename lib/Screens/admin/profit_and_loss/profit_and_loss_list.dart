@@ -67,7 +67,7 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
                 data: (data) {
                   debugPrint("Audit Report data: $data");
 
-                  if (data == null) {
+                  if (data.availableMonths == null) {
                     return Center(
                       child: Text(
                         "No Data Found",
@@ -94,7 +94,7 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
                                 vertical: 4.0, horizontal: Constant.SIZE_08),
                             child: GestureDetector(
                               onTap: () {
-                                ref.invalidate(viewComplainesProvider);
+                                ref.invalidate(viewProfitAndLossProvider);
                                 NavUtil.navigateToPushScreen(
                                     context,
                                     ViewProfitAndLossScreen(

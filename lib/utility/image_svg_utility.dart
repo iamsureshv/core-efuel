@@ -51,5 +51,6 @@ class ImageAndSvgUtils {
   static const PASS_BOOK_SVG = "assets/svgs/pass_book.svg";
   static const POLICE_VERIFICATION_SVG = "assets/svgs/police_verification.svg";
 
+  static const FUEL_DROP_SVG = "assets/svgs/fuel_drop.svg";
   static const IMG_PLACEHOLDER = "assets/svgs/image_placeholder.svg";
 }

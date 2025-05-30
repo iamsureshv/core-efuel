@@ -161,7 +161,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         onPressed: () {
           NavUtil.navigateToPushScreen(
             context,
-            const AddCreditCustomerScreen(),
+            const AddCreditCustomerScreen(isEdit: false),
           );
         },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
@@ -491,6 +491,8 @@ class CustomerCard extends ConsumerWidget {
             : null,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
+          ref.invalidate(getCreditCustomerDetailsProvider);
+          ref.invalidate(getAllTransactionProvider);
           NavUtil.navigateToPushScreen(
               context, TransactionDetailsScreen(customerData: customerData));
         },

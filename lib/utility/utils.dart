@@ -777,7 +777,7 @@ class Utils {
                 NavUtil.onBackPressed(context);
               },
               child: Text(
-                StringsUtil.CANCEL,
+                StringsUtil.CANCEL_TEXT,
                 style: TextStyle(
                   color: Constant.containerColor,
                 ),
@@ -1298,7 +1298,7 @@ class Utils {
                           EdgeInsets.only(bottom: Constant.SIZE_01)),
                     ),
                     child: Text(
-                      StringsUtil.CANCEL,
+                      StringsUtil.CANCEL_TEXT,
                       style: TextStyle(
                         color: Constant.WHITE_PRIMARY,
                         fontSize: Constant.CONTAINER_SIZE_16,

@@ -302,15 +302,16 @@ class CreateDensityRegisterState
 
               isScrollable: true,
               indicator: BoxDecoration(
-                color: Constant.BLACK_SECONDARY,
+                color: Constant.BLACK_PRIMARY,
                 borderRadius: BorderRadius.circular(8),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
-              indicatorPadding: EdgeInsetsDirectional.zero,
+              indicatorPadding: EdgeInsetsDirectional.symmetric(horizontal:  3),
               labelPadding: EdgeInsets.symmetric(horizontal: 3),
-              unselectedLabelColor: Constant.BLACK_SECONDARY,
+              unselectedLabelColor: Constant.BLACK_PRIMARY,
               labelColor: Colors.white,
               padding: EdgeInsets.zero,
+              labelStyle: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
               // unselectedLabelColor: Constant.BLACK_SECONDARY,
               tabs: taboption.map((section) {
                 return SizedBox(
@@ -318,12 +319,12 @@ class CreateDensityRegisterState
                   child: Container(
                     decoration: BoxDecoration(
                       border:
-                          Border.all(width: 1, color: Constant.BLACK_SECONDARY),
+                          Border.all(width: 1, color: Constant.BLACK_PRIMARY),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Tab(text: section),
+                      child: Tab(text: section ,),
                     ),
                   ),
                 );
@@ -514,8 +515,10 @@ class CreateDensityRegisterState
   Widget _buildCard(String title, {required List<Widget> children}) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Card(
-        color: Constant.WHITE_PRIMARY,
+      child: Container(
+        margin:EdgeInsets.all(5),
+        // color: Constant.WHITE_PRIMARY,
+        decoration: AppStyles.listCardContainerDecoration(context),
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child:

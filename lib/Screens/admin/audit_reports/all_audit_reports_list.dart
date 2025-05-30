@@ -1,5 +1,6 @@
 import 'dart:convert';
 // import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
+import 'package:efuelsoft/Screens/admin/audit_reports/add_new_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/audit_reports/view_month_audit_reports.dart';
 import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/ceritficate/view_certificate.dart';
@@ -28,7 +29,7 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      // 'petrolPumpId': "2",
+      'petrolPumpId': "2",
       'partUrl': NetworkUrl.getAllAuditReportsUrl,
     });
 
@@ -44,6 +45,28 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
         ),
         title: "Audit Reports",
         backgroundColor: Constant.WHITE_SECONDARY,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+        child: FloatingActionButton(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          foregroundColor: Constant.WHITE_PRIMARY,
+          onPressed: () {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              barrierColor: Colors.black54,
+              builder: (context) => FuelInputDialog(
+                fuelType: '',
+                child: AddNewAuditReportBottomSheet(
+                    header: "Add Custom Report Name", isEdit: false),
+              ),
+            );
+          },
+          shape: const CircleBorder(),
+          child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+        ),
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
@@ -82,8 +105,8 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
                             child: GestureDetector(
                               onTap: () {
                                 ref.invalidate(viewComplainesProvider);
-                                NavUtil.navigateToPushScreen(
-                                    context,  ViewMonthAuditReportList(auditType:month));
+                                NavUtil.navigateToPushScreen(context,
+                                    ViewMonthAuditReportList(auditType: month));
                               },
                               child: Container(
                                 decoration:

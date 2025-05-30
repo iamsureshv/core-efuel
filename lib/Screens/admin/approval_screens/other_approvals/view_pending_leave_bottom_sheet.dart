@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/admin/rejected_leave_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/rejected_leave_bottom_sheet.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';

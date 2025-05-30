@@ -11,8 +11,23 @@ import 'package:photo_view/photo_view_gallery.dart';
 
 import '../utility/nav_util.dart';
 
+// class ImagePreviewPage extends StatefulWidget {
+//   final List<Object> imageUrls;
+
+//   final int initialIndex;
+
+//   const ImagePreviewPage({
+//     Key? key,
+//     required this.imageUrls,
+//     this.initialIndex = 0,
+//   }) : super(key: key);
+
+//   @override
+//   State<ImagePreviewPage> createState() => _ImagePreviewPageState();
+// }
+
 class ImagePreviewPage extends StatefulWidget {
-  final List<Object> imageUrls;
+  final List<Object?> imageUrls;
 
   final int initialIndex;
 
@@ -45,21 +60,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
       backgroundColor: Constant.BLACK_PRIMARY,
       body: Stack(
         children: [
-          // PageView.builder(
-          //   controller: _controller,
-          //   itemCount: widget.imageUrls.length,
-          //   onPageChanged: (index) {
-          //     setState(() {
-          //       _currentIndex = index;
-          //     });
-          //   },
-          //   itemBuilder: (context, index) {
-          //     return Center(
-          //       child: buildSmartImage(widget.imageUrls[index]),
-          //     );
-          //   },
-          // ),
-
           PageView.builder(
             controller: _controller,
             itemCount: widget.imageUrls.length,
@@ -75,7 +75,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
 
           // Close Button
           Positioned(
-            top: 40,
+            top: 50,
             right: 20,
             child: GestureDetector(
               onTap: () => NavUtil.onBackPressed(context),
@@ -152,68 +152,65 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
         ],
       ),
     );
-    
   }
 
-
   Widget buildSmartPhotoView(dynamic source) {
-  const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
+    const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
 
-  try {
-    if (source == null) {
-      return PhotoView(
-        imageProvider: AssetImage(placeholder),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
+    try {
+      if (source == null) {
+        return PhotoView(
+          imageProvider: AssetImage(placeholder),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
 
-    if (source is File) {
-      return PhotoView(
-        imageProvider: FileImage(source),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
+      if (source is File) {
+        return PhotoView(
+          imageProvider: FileImage(source),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
 
-    String path = source.toString();
+      String path = source.toString();
 
-    if (path.startsWith('data:image')) {
-      final base64Str = path.split(',').last;
-      return PhotoView(
-        imageProvider: MemoryImage(base64Decode(base64Str)),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
+      if (path.startsWith('data:image')) {
+        final base64Str = path.split(',').last;
+        return PhotoView(
+          imageProvider: MemoryImage(base64Decode(base64Str)),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
 
-    if (path.length > 100 &&
-        !path.startsWith('http') &&
-        !File(path).existsSync()) {
-      return PhotoView(
-        imageProvider: MemoryImage(base64Decode(path)),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
+      if (path.length > 100 &&
+          !path.startsWith('http') &&
+          !File(path).existsSync()) {
+        return PhotoView(
+          imageProvider: MemoryImage(base64Decode(path)),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
 
-    if (File(path).existsSync()) {
-      return PhotoView(
-        imageProvider: FileImage(File(path)),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
+      if (File(path).existsSync()) {
+        return PhotoView(
+          imageProvider: FileImage(File(path)),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
 
-    if (path.startsWith('http')) {
-      return PhotoView(
-        imageProvider: NetworkImage(path),
-        backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
-  } catch (_) {}
+      if (path.startsWith('http')) {
+        return PhotoView(
+          imageProvider: NetworkImage(path),
+          backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+    } catch (_) {}
 
-  return PhotoView(
-    imageProvider: AssetImage(placeholder),
-    backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-  );
-}
-
+    return PhotoView(
+      imageProvider: AssetImage(placeholder),
+      backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+    );
+  }
 
   Widget buildSmartImage(dynamic source) {
     const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG; // Your asset path

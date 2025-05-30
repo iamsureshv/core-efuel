@@ -18,22 +18,18 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/Avtar_screen.dart';
 import 'package:efuelsoft/widgets/common_datefield.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class AddEmployeeScreen extends ConsumerStatefulWidget {
   const AddEmployeeScreen(
@@ -399,7 +395,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                           fit: BoxFit.cover)
                                       : null,
                                 ),
-
                                 _buildUploadSection(
                                   title: "PAN Card",
                                   hint:
@@ -412,8 +407,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                       ? Image.file(panImage!, fit: BoxFit.cover)
                                       : null,
                                 ),
-
-                              
                                 _sectionCard(
                                   title: 'Bank Pass Book',
                                   child: _uploadCard(
@@ -479,7 +472,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                     context: context,
                     title: widget.isEdit
                         ? "Confirm Update?"
-                        : "Confirm Submission?",
+                        : StringsUtil.CONFIRM_SUBMISSION,
                     message: widget.isEdit
                         ? "Changes have been made to the input fields. Would you like to update the information?"
                         : "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
@@ -521,7 +514,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               }
                               ref.invalidate(getEmployeeListProvider);
                               NavUtil.navigateToPushScreen(
-                                  context, EmployeesScreen());
+                                  context, const EmployeesScreen());
                               // NavUtil.onBackPressed(context);
                             });
                           }
@@ -540,7 +533,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
+              backgroundColor: Constant.GREEN_PRIMARY,
               foregroundColor: Constant.WHITE_PRIMARY,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
@@ -573,7 +566,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 10),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -628,13 +621,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   ref.read(addEmployeeProvider).setAadharNumber(value);
                 }
               },
-              isNumberEnable: !isPan,  
+              isNumberEnable: !isPan,
+              maxLength: isPan ? 12 : 16,
             ),
             const SizedBox(height: 10),
             SizedBox(
               height: 36,
-              width: 
-              double.infinity,
+              width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: onUploadTap,
                 icon: SvgPicture.asset(
@@ -653,9 +646,10 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.green),
+                  side: const BorderSide(color: Constant.GREEN_PRIMARY),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),
@@ -664,99 +658,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       ),
     );
   }
-
-  // Widget _buildUploadSection(String title, String hint,
-  //     TextEditingController controller, AddEmployeeState formState,
-  //     {Widget? image}) {
-  //   return Container(
-  //     margin: const EdgeInsets.symmetric(vertical: 10),
-  //     decoration: AppStyles.listCardContainerDecoration(context),
-  //     child: Padding(
-  //       padding: const EdgeInsets.all(16.0),
-  //       child: Column(
-  //         crossAxisAlignment: CrossAxisAlignment.start,
-  //         children: [
-  //           Text(
-  //             title,
-  //             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-  //           ),
-  //           Row(
-  //             children: [
-  //               ClipRRect(
-  //                 borderRadius: BorderRadius.circular(8),
-  //                 child: SizedBox(
-  //                   height: 50,
-  //                   width: 50,
-  //                   child: image ??
-  //                       SvgPicture.asset(
-  //                         ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-  //                         height: 100,
-  //                         width: 100,
-  //                       ),
-  //                 ),
-  //               ),
-  //               const SizedBox(
-  //                 width: 10,
-  //               ),
-  //               Expanded(
-  //                   child: Text(
-  //                 hint,
-  //                 style: AppStyles.customTextStyle(
-  //                     context,
-  //                     Constant.BLACK_PRIMARY,
-  //                     Constant.FONT_WEIGHT_400,
-  //                     Constant.CONTAINER_SIZE_14),
-  //               )),
-  //             ],
-  //           ),
-  //           CommonTextFieldWidget(
-  //             header: "$title Number*",
-  //             placeholder: "Enter Number",
-  //             errorText: title == "Pan"
-  //                 ? formState.panNumberError
-  //                 : formState.aadharNumberError,
-  //             controller: controller,
-  //             onChanged: (value) => {
-  //               if (title == "Pan")
-  //                 {ref.watch(addEmployeeProvider).setPanNumber(value)}
-  //               else
-  //                 {ref.watch(addEmployeeProvider).setAadharNumber(value)}
-  //             },
-  //             isNumberEnable: title == "Pan" ? false : true,
-  //           ),
-  //           const SizedBox(height: 10),
-  //           Container(
-  //             height: 36,
-  //             child: OutlinedButton.icon(
-  //               onPressed: () => pickImage(title),
-  //               icon: SvgPicture.asset(
-  //                 ImageAndSvgUtils.UPLOAD_SVG,
-  //                 color: Constant.GREEN_PRIMARY,
-  //                 height: 15,
-  //                 width: 15,
-  //               ),
-  //               label: Text(
-  //                 'Upload',
-  //                 style: AppStyles.customTextStyle(
-  //                   context,
-  //                   Constant.GREEN_PRIMARY,
-  //                   Constant.FONT_WEIGHT_500,
-  //                   Constant.CONTAINER_SIZE_14,
-  //                 ),
-  //               ),
-  //               style: OutlinedButton.styleFrom(
-  //                 side: const BorderSide(color: Colors.green),
-  //                 minimumSize: const Size.fromHeight(48),
-  //                 shape: RoundedRectangleBorder(
-  //                     borderRadius: BorderRadius.circular(10)),
-  //               ),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
 
   Widget _buildDropdownCard(
     BuildContext context, {
@@ -829,7 +730,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     required Widget child,
   }) {
     return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       margin: const EdgeInsets.only(bottom: 16),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -976,7 +877,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     if (file == null) return null;
     final bytes = file.readAsBytesSync();
     final base64Str = base64Encode(bytes);
-    // final mimeType = 'image/${file.path.split('.').last}';
     return base64Str;
   }
 }

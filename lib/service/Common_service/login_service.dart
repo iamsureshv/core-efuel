@@ -57,8 +57,8 @@ class LoginService {
   Future<ForgotPasswordOtpGeneratorModel> forgotPassword(
       String partUrl, String requestType) async {
     ApiCallPresentor presenter = ApiCallPresentor();
-    var response = await presenter.asyncPasswordPostFileUpload(
-        partUrl, "userData", StringsUtil.REGISTER_USER);
+    var response =
+        await presenter.asyncPasswordPostFileUpload(partUrl, "userData", '');
     Utils.printLog("Response Data in Register Service: $response");
 
     if (response != null) {

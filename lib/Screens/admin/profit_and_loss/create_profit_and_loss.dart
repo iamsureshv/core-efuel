@@ -1,66 +1,41 @@
-// import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'dart:convert';
+
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/preview_cso_reports.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
-import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
+import 'package:efuelsoft/Screens/admin/profit_and_loss/preview_profit_and_loss.dart';
+// import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/view_cso_report_model.dart';
-import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
-import 'package:efuelsoft/provider/CSOReportsProvider/cso_reports_notifier.dart';
-import 'package:efuelsoft/provider/CSOReportsProvider/dso_reports_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/sales_calculation_list.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
+import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
+// import 'package:efuelsoft/model/view_profit_and_loss_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart' as monthly;
+import 'package:efuelsoft/model/view_profit_and_loss_model.dart' as view;
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class CreatetProfitAndLossScreen extends ConsumerStatefulWidget {
   const CreatetProfitAndLossScreen(
       {super.key,
       required this.isEdit,
-      // required this.selectedMonth,
-      this.fuelData});
+      this.selectedMonth,
+      this.profitAndLossData});
 
   final bool isEdit;
-  final ViewCsoListModel? fuelData;
-  // final String selectedMonth;
+  final String? selectedMonth;
+  final view.ViewProfitAndLossModel? profitAndLossData;
 
   @override
   ConsumerState<CreatetProfitAndLossScreen> createState() =>
@@ -75,134 +50,130 @@ class _CreatetProfitAndLossScreenState
   final TextEditingController serialNumberController = TextEditingController();
   final TextEditingController toDateController = TextEditingController();
   final TextEditingController fromDateController = TextEditingController();
+  final TextEditingController dealerMarginController = TextEditingController();
 
-  String? invoiceDate;
-  String? deliveryDate;
+  final Map<String, TextEditingController> _controllers = {};
+  final Map<String, TextEditingController> _expenseControllers = {};
 
-  bool _hasInitialized = false;
+  final _totalFuelRevenueController = TextEditingController();
+  final _totalNonFuelRevenueController = TextEditingController();
+  final _totalExpenseController = TextEditingController();
+  final _totalMiscellaneousController = TextEditingController();
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (!_hasInitialized && widget.isEdit) {
-      final reportData = widget.fuelData;
-
-      Utils.printLog("Ful Date${reportData!.toJson()}");
-      if (reportData != null) {
-        fromDateController.text = reportData.fromDate!;
-        toDateController.text = reportData.toDate!;
-        serialNumberController.text = reportData.serialNumber!.toString();
-
-        if (reportData.csoDetailResponse != null) {
-          productList = reportData.csoDetailResponse!
-              .map((e) => GetCsoReportsViewModel(
-                    fuelType: e.fuelType,
-                    openingStock: e.openingStock,
-                    receipt: e.receipt,
-                    total: e.total,
-                    saleStock: e.sale,
-                    shortage: e.shortage.toString(),
-                    balance: e.balance,
-                  ))
-              .toList();
-        }
-
-        _isProductListInitialized = true;
-      }
-
-      _hasInitialized = true;
-    }
-  }
-
-  @override
-  void dispose() {
-    fromDateController.dispose();
-    toDateController.dispose();
-    serialNumberController.dispose();
-    super.dispose();
-  }
-
-  List<Map<String, dynamic>> selectedFuelTypes = [];
+  List<Map<String, dynamic>> fuelRevenueInputs = [];
 
   void submitData() {
-    // if (fromDateController.text.isEmpty || toDateController.text.isEmpty) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     SnackBar(
-    //       content: Text(
-    //         "are required",
-    //         style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-    //             Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
-    //       ),
-    //     ),
-    //   );
-    //   return;
-    // }
+    final formNotifier = ref.read(createProfitLossFormProvider.notifier);
 
-    // Map<String, dynamic> requestData = {
-    //   "petrolPumpId": 2,
-    //   "fromDate": fromDateController.text,
-    //   "toDate": toDateController.text,
-    //   "serialNumber": serialNumberController.text,
-    //   "csoReportDetails": productList.map((e) => e.toJson()).toList(),
-    // };
+    final originalExpenses =
+        widget.profitAndLossData?.data?.expenseResponseForProfitLosses ?? [];
+
+    List<Map<String, dynamic>> profitLossExpenseInputs =
+        _expenseControllers.entries.map((entry) {
+      final matchedOriginal = originalExpenses.firstWhere(
+        (e) => e.expenseType?.toLowerCase() == entry.key.toLowerCase(),
+        orElse: () => view.ExpenseResponseForProfitLosses(id: null),
+      );
+
+      return {
+        if (widget.isEdit &&
+            entry.key.toLowerCase() == 'licenses fee'.toLowerCase())
+          "id": matchedOriginal.id,
+        "expenseAmount": double.tryParse(entry.value.text) ?? 0.0,
+        "expenseType": entry.key,
+      };
+    }).toList();
+    // List<Map<String, dynamic>> profitLossExpenseInputs =
+    //     _expenseControllers.entries.map((entry) {
+    //   final matchedOriginal = originalExpenses.firstWhere(
+    //     (e) => e.expenseType?.toLowerCase() == entry.key.toLowerCase(),
+    //     orElse: () => view.ExpenseResponseForProfitLosses(id: null),
+    //   );
+
+    //   return {
+    //     if (widget.isEdit) "id": matchedOriginal.id,
+    //     "expenseAmount": double.tryParse(entry.value.text) ?? 0.0,
+    //     "expenseType": entry.key,
+    //   };
+    // }).toList();
+
+    final isFormValid = formNotifier.validateForm(
+      customerNameNumber: dealerMarginController.text,
+      companyName: _totalMiscellaneousController.text,
+      phoneNumber: _expenseControllers["Licenses Fee"]!.text,
+    );
+
+    if (!isFormValid) {
+      Utils.showToasts(
+          "Please fill all fields properly", context, ToastGravity.CENTER);
+      return;
+    }
+    // Collect non-fuel revenue inputs from controllers
+    List<Map<String, dynamic>> nonFuelRevenueInputs =
+        _controllers.entries.map((entry) {
+      return {
+        "productType": entry.key,
+        "amount": double.tryParse(entry.value.text) ?? 0.0,
+      };
+    }).toList();
 
     Map<String, dynamic> requestData = {
+      "id": widget.isEdit ? widget.profitAndLossData?.data?.id : null,
       "petrolPumpId": 2,
-      "fromDate": fromDateController.text,
-      "toDate": toDateController.text,
-      "serialNumber": serialNumberController.text,
-      "csoReportDetails": productList.map((e) => e.toJson()).toList(),
+      "monthYear": "May-2025",
+      "dealerMargin": double.tryParse(dealerMarginController.text) ?? 0.0,
+      "miscellaneous":
+          double.tryParse(_totalMiscellaneousController.text) ?? 0.0,
+      "totalProfitAndLoss": calculateTotalProfitAndLoss(),
+      "totalFuelRevenue":
+          double.tryParse(_totalFuelRevenueController.text) ?? 0.0,
+      "nonFuelRevenue":
+          double.tryParse(_totalNonFuelRevenueController.text) ?? 0.0,
+      "totalExpense": double.tryParse(_totalExpenseController.text) ?? 0.0,
+      "fuelRevenueInputs": fuelRevenueInputs,
+      "nonFuelRevenueInputs": nonFuelRevenueInputs,
+      "profitLossExpenseInputs": profitLossExpenseInputs,
     };
-
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            PreviewScreen(data: requestData, isEdit: widget.isEdit),
+        builder: (context) => PreviewProfitAndLossScreen(
+            data: requestData, isEdit: widget.isEdit),
       ),
     );
 
     Utils.printLog("Final Data $requestData");
   }
 
-  bool _isProductListInitialized = false;
-
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
   String? selectedMonth;
+  int totalProfitAndLoss = 0;
+
+  @override
+  initState() {
+    super.initState();
+
+    if (widget.isEdit && widget.profitAndLossData?.data != null) {
+      selectedMonth = widget.selectedMonth ?? "";
+
+      prefillData(widget.profitAndLossData!.data!);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return _buildFuelTab(context, ref);
   }
 
-  List<GetCsoReportsViewModel> productList = [];
-
   Widget _buildFuelTab(BuildContext context, WidgetRef ref) {
-    var params = jsonEncode({
-      'fromDate': fromDateController.text,
-      'toDate': toDateController.text,
-      'partUrl': NetworkUrl.getCsoReportsUrl,
-    });
-    final fuelTypes =
-        (fromDateController.text.isNotEmpty && toDateController.text.isNotEmpty)
-            ? ref.watch(getCSOReportsViewProvider(params))
-            : null;
+    final formState = ref.watch(createProfitLossFormProvider);
 
-    final invoice = ref.watch(dsoReportsFormProvider);
+    var params = jsonEncode({
+      'fromDate': widget.isEdit ? selectedMonth : "$selectedMonth-2025",
+      'partUrl': NetworkUrl.getProfitLossByMonthUrl,
+    });
+    final fuelTypes = (selectedMonth != null)
+        ? ref.watch(getProfitAndLossByMonthProvider(params))
+        : null;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -217,117 +188,620 @@ class _CreatetProfitAndLossScreenState
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(0),
         color: Constant.WHITE_PRIMARY,
-        height: Constant.CONTAINER_SIZE_50,
+        height: Constant.CONTAINER_SIZE_110,
         child: Padding(
           padding: EdgeInsets.symmetric(
-              horizontal: Constant.CONTAINER_SIZE_15,
-              vertical: Constant.SIZE_05),
-          child: ElevatedButton(
-            onPressed: submitData,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_15,
+            vertical: Constant.SIZE_05,
+          ),
+          child: Column(
+            children: [
+              if (selectedMonth != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Builder(
+                    builder: (context) {
+                      final profitLoss = calculateTotalProfitAndLoss();
+
+                      // If the result is null, show a placeholder or skip the widget
+                      if (profitLoss == null) {
+                        return const SizedBox
+                            .shrink(); // Or show "Invalid data"
+                      }
+
+                      final isLoss = profitLoss < 0;
+                      final color =
+                          isLoss ? Colors.red : Constant.GREEN_PRIMARY;
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Profit/Loss",
+                            style: AppStyles.customTextStyle(context,
+                                Constant.BLACK_PRIMARY, FontWeight.w600, 18),
+                          ),
+                          Text(
+                            "₹ ${profitLoss.toStringAsFixed(2)}",
+                            style: AppStyles.customTextStyle(
+                                context, color, FontWeight.w600, 20),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: selectedMonth != null ? submitData : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Constant.GREEN_PRIMARY,
+                    foregroundColor: Constant.WHITE_PRIMARY,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      vertical: Constant.CONTAINER_SIZE_12,
+                    ),
+                  ),
+                  child: Text(
+                    "Continue",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16),
+                  ),
+                ),
               ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_12,
-              ),
-            ),
-            child: Text(
-              "Continue",
-              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
-            ),
+            ],
           ),
         ),
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
-        child: ListView(
-          padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
           children: [
-            _buildDropdownCard(
-              context,
-              title: "Month/Year",
-              items: months,
-              selectedValue: selectedMonth,
-              onItemSelected: (val) => setState(() => selectedMonth = val),
+            // This stays fixed and non-scrollable
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: AppStyles.cardContainerDecoration(context),
+              child: _buildDropdownCard(
+                context,
+                title: "Month/Year",
+                items: ListUtil.monthList,
+                selectedValue: selectedMonth,
+                onItemSelected: (val) => setState(() => selectedMonth = val),
+              ),
             ),
-            if (fromDateController.text.isNotEmpty &&
-                toDateController.text.isNotEmpty &&
-                fuelTypes != null)
-              fuelTypes.when(
-                data: (data) {
-                  if (data == null || data.isEmpty) {
-                    return Container(
-                      width: double.infinity,
-                      child: Center(
-                        child: Text(
-                          "No Data Found",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_18,
+
+            if (selectedMonth != null && fuelTypes != null)
+              Expanded(
+                // Make this scrollable
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      fuelTypes.when(
+                        data: (data) {
+                          final profitAndLossData = data.data;
+
+                          // Handle if data is completely missing
+                          if (profitAndLossData == null ||
+                              (profitAndLossData
+                                          .fuelResponseForProfitLoss?.isEmpty ??
+                                      true) &&
+                                  (profitAndLossData
+                                          .nonFuelResponseForProfitLoss
+                                          ?.isEmpty ??
+                                      true) &&
+                                  (profitAndLossData
+                                          .expenseResponseForProfitLoss
+                                          ?.isEmpty ??
+                                      true)) {
+                            return SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.5,
+                              child: Center(
+                                child: Text(
+                                  "No data found for $selectedMonth",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_18,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+
+                          fuelRevenueInputs =
+                              profitAndLossData.fuelResponseForProfitLoss
+                                      ?.map((e) => {
+                                            "fuelType": e.fuelType ?? '',
+                                            "salesVolume": e.saleVolume ?? 0.0,
+                                            "salesMargin":
+                                                e.sellerMargin ?? 0.0,
+                                          })
+                                      .toList() ??
+                                  [];
+
+                          // Initialize controllers
+                          for (var item in profitAndLossData
+                                  .nonFuelResponseForProfitLoss ??
+                              []) {
+                            final key = item.productCategory ?? '';
+                            final totalPrice =
+                                item.totalPrice?.toString() ?? '';
+                            _controllers.putIfAbsent(
+                              key,
+                              () => TextEditingController(text: totalPrice),
+                            );
+                          }
+                          for (var item in profitAndLossData
+                                  .expenseResponseForProfitLoss ??
+                              []) {
+                            final key = item.expenseType ?? '';
+                            final totalAmount =
+                                item.totalAmount?.toString() ?? '';
+                            _expenseControllers.putIfAbsent(
+                              key,
+                              () => TextEditingController(text: totalAmount),
+                            );
+                          }
+
+                          calculateTotalFuelRevenue();
+                          calculateTotalNonFuelRevenue(profitAndLossData);
+                          calculateTotalExpense(profitAndLossData);
+
+                          return Column(
+                            children: [
+                              // Fuel Revenue Section
+                              Container(
+                                margin: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration:
+                                    AppStyles.cardContainerDecoration(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Fuel Revenue",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w600,
+                                          Constant.CONTAINER_SIZE_20),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    CommonTextFieldWidget(
+                                      header: "Dealer Margin",
+                                      placeholder: "Enter Number",
+                                      errorText:
+                                          formState.customerNameNumberError,
+                                      controller: dealerMarginController,
+                                      onChanged: (value) {
+                                        ref
+                                            .read(createProfitLossFormProvider
+                                                .notifier)
+                                            .updateCustomerName(value);
+                                        calculateTotalFuelRevenue(); // <- added here
+                                      },
+                                      isNumberEnable: true,
+                                    ),
+                                    const SizedBox(height: 20),
+                                    ListView.builder(
+                                        itemCount: profitAndLossData
+                                                .fuelResponseForProfitLoss
+                                                ?.length ??
+                                            0,
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        itemBuilder: (context, index) {
+                                          final fuelItem =
+                                              fuelRevenueInputs[index];
+                                          return FuelFormCard(
+                                            fuelType: fuelItem["fuelType"],
+                                            salesVolume: fuelItem["salesVolume"]
+                                                .toString(),
+                                            salesMargin: fuelItem["salesMargin"]
+                                                .toString(),
+                                            onUpdate:
+                                                (salesVolume, salesMargin) {
+                                              setState(() {
+                                                fuelRevenueInputs[index]
+                                                        ["salesVolume"] =
+                                                    double.tryParse(
+                                                            salesVolume) ??
+                                                        0.0;
+                                                fuelRevenueInputs[index]
+                                                        ["salesMargin"] =
+                                                    double.tryParse(
+                                                            salesMargin) ??
+                                                        0.0;
+                                                calculateTotalFuelRevenue(); // <- added here
+                                              });
+                                            },
+                                          );
+                                        }),
+                                  ],
+                                ),
+                              ),
+
+                              // Non-Fuel Revenue Section
+                              Container(
+                                margin: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.all(10),
+                                width: double.infinity,
+                                decoration:
+                                    AppStyles.cardContainerDecoration(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Non-fuel Revenue",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w600,
+                                          Constant.CONTAINER_SIZE_20),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      spacing: 12,
+                                      runSpacing: 12,
+                                      children: profitAndLossData
+                                          .nonFuelResponseForProfitLoss!
+                                          .map((fuelType) {
+                                        return SizedBox(
+                                          width: (MediaQuery.of(context)
+                                                      .size
+                                                      .width -
+                                                  16 * 2 -
+                                                  35) /
+                                              2,
+                                          child: Consumer(
+                                            builder: (context, ref, _) {
+                                              return CommonTextFieldWidget(
+                                                header:
+                                                    fuelType.productCategory ??
+                                                        "",
+                                                placeholder: "Enter Number",
+                                                errorText: null,
+                                                controller: _controllers[
+                                                        fuelType
+                                                            .productCategory] ??
+                                                    TextEditingController(),
+                                                onChanged: (value) => {},
+                                                isNumberEnable: true,
+                                                isReadOnly: true,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Expense Section
+                              Container(
+                                margin: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.all(10),
+                                width: double.infinity,
+                                decoration:
+                                    AppStyles.cardContainerDecoration(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Expense",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w600,
+                                          Constant.CONTAINER_SIZE_20),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      spacing: 12,
+                                      runSpacing: 12,
+                                      children: [
+                                        // Dynamically rendered expenses
+                                        ...profitAndLossData
+                                            .expenseResponseForProfitLoss!
+                                            .map((fuelType) {
+                                          return SizedBox(
+                                            width: (MediaQuery.of(context)
+                                                        .size
+                                                        .width -
+                                                    16 * 2 -
+                                                    35) /
+                                                2,
+                                            child: Consumer(
+                                              builder: (context, ref, _) {
+                                                return CommonTextFieldWidget(
+                                                  header:
+                                                      fuelType.expenseType ??
+                                                          "",
+                                                  placeholder: "Enter Number",
+                                                  errorText: null,
+                                                  controller: _expenseControllers[
+                                                          fuelType
+                                                              .expenseType] ??
+                                                      TextEditingController(),
+                                                  onChanged: (value) => {},
+                                                  isNumberEnable: true,
+                                                  isReadOnly: true,
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        }).toList(),
+
+                                        SizedBox(
+                                          width: (MediaQuery.of(context)
+                                                      .size
+                                                      .width -
+                                                  16 * 2 -
+                                                  20) /
+                                              2,
+                                          child: CommonTextFieldWidget(
+                                            header:
+                                                "Licenses fee & OMC Charges",
+                                            placeholder: "Enter Amount",
+                                            errorText:
+                                                formState.companyNameError,
+                                            controller: _expenseControllers[
+                                                    "Licenses Fee"] ??=
+                                                TextEditingController(),
+                                            onChanged: (value) {
+                                              ref
+                                                  .read(
+                                                      createProfitLossFormProvider
+                                                          .notifier)
+                                                  .updateCompanyName(value);
+                                              calculateTotalExpense(
+                                                  profitAndLossData);
+                                            },
+                                            isNumberEnable: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              Container(
+                                margin: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration:
+                                    AppStyles.cardContainerDecoration(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Miscellaneous",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w600,
+                                          Constant.CONTAINER_SIZE_20),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    CommonTextFieldWidget(
+                                      placeholder: "Enter Number",
+                                      errorText: formState.phoneNumberError,
+                                      controller: _totalMiscellaneousController,
+                                      onChanged: (value) => {
+                                        ref
+                                            .read(createProfitLossFormProvider
+                                                .notifier)
+                                            .updatePhoneNumber(value),
+                                      },
+                                      isNumberEnable: true,
+                                    ),
+                                    const SizedBox(height: 20),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                margin: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration:
+                                    AppStyles.cardContainerDecoration(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Total",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w600,
+                                          Constant.CONTAINER_SIZE_20),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: CommonTextFieldWidget(
+                                            header: "Total Fuel Revenue",
+                                            placeholder: "Enter Number",
+                                            errorText: null,
+                                            controller:
+                                                _totalFuelRevenueController,
+                                            onChanged: (value) => {},
+                                            isNumberEnable: true,
+                                            isReadOnly: true,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: CommonTextFieldWidget(
+                                            header: "Total Non-fuel Revenue",
+                                            placeholder: "Enter Number",
+                                            errorText: null,
+                                            controller:
+                                                _totalNonFuelRevenueController,
+                                            onChanged: (value) => {},
+                                            isNumberEnable: true,
+                                            isReadOnly: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: CommonTextFieldWidget(
+                                            header: "Total Expense",
+                                            placeholder: "Enter Number",
+                                            errorText: null,
+                                            controller: _totalExpenseController,
+                                            onChanged: (value) => {},
+                                            isNumberEnable: true,
+                                            isReadOnly: true,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: CommonTextFieldWidget(
+                                            header: "Miscellaneous",
+                                            placeholder: "Enter Number",
+                                            errorText: null,
+                                            controller:
+                                                _totalMiscellaneousController,
+                                            onChanged: (value) => {},
+                                            isNumberEnable: true,
+                                            isReadOnly: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                        loading: () => SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: Center(
+                            child: ColorLoader3(),
+                          ),
+                        ),
+                        error: (error, _) => SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: Center(
+                            child: Text(
+                              "Error loading data",
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_20,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    );
-                  }
-
-                  // Initialize error state for each fuel item
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    ref
-                        .read(dsoReportsFormProvider.notifier)
-                        .initializeErrorsForFuelItems(data.length);
-                  });
-
-                  if (!_isProductListInitialized) {
-                    productList =
-                        List.generate(data.length, (index) => data[index]);
-                    _isProductListInitialized = true;
-                  }
-
-                  return ListView.builder(
-                    itemCount: data.length,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      return FuelFormCard(
-                        fuelType: data[index],
-                        index: index,
-                        onUpdate: (updatedProduct) {
-                          Utils.printLog(
-                              "Updated Product ${updatedProduct.toJson()}");
-                          setState(() {
-                            productList[index] = updatedProduct;
-                          });
-                        },
-                      );
-                    },
-                  );
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (error, stackTrace) => Center(
-                  child: Text(
-                    "Error loading data",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+                    ],
                   ),
                 ),
-              )
-            else
-              Container(),
-            const SizedBox(height: 24),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  void prefillData(view.Data data) {
+    // Dealer Margin
+    if (data.dealerMargin != null) {
+      dealerMarginController.text = data.dealerMargin.toString();
+    }
+
+    // Miscellaneous
+    if (data.miscellaneous != null) {
+      _totalMiscellaneousController.text = data.miscellaneous.toString();
+    }
+
+    final licenseFeeExpense = data.expenseResponseForProfitLosses
+        ?.where(
+          (item) =>
+              (item.expenseType?.toLowerCase() ?? '').contains("license") ||
+              (item.expenseType?.toLowerCase() ?? '').contains("omc"),
+        )
+        .firstOrNull;
+
+    if (licenseFeeExpense != null && licenseFeeExpense.totalAmount != null) {
+      _expenseControllers["Licenses Fee"] = TextEditingController(
+        text: licenseFeeExpense.totalAmount.toString(),
+      );
+    }
+  }
+
+  void calculateTotalFuelRevenue() {
+    double totalSalesMargin = fuelRevenueInputs
+        .map((item) => double.tryParse(item["salesMargin"].toString()) ?? 0.0)
+        .fold(0.0, (sum, value) => sum + value);
+
+    double dealerMargin =
+        double.tryParse(dealerMarginController.text.trim()) ?? 0.0;
+
+    double total = totalSalesMargin + dealerMargin;
+    _totalFuelRevenueController.text = total.toStringAsFixed(2);
+  }
+
+  void calculateTotalNonFuelRevenue(monthly.Data profitAndLossData) {
+    double total = 0.0;
+
+    profitAndLossData.nonFuelResponseForProfitLoss?.forEach((item) {
+      final controller = _controllers[item.productCategory];
+      if (controller != null) {
+        final value = double.tryParse(controller.text.trim()) ?? 0.0;
+        total += value;
+      }
+    });
+
+    _totalNonFuelRevenueController.text = total.toStringAsFixed(2);
+  }
+
+  void calculateTotalExpense(monthly.Data profitAndLossData) {
+    double total = 0.0;
+
+    // Sum all expenses from the dynamic expense fields
+    profitAndLossData.expenseResponseForProfitLoss?.forEach((item) {
+      final controller = _expenseControllers[item.expenseType];
+      if (controller != null) {
+        final value = double.tryParse(controller.text.trim()) ?? 0.0;
+        total += value;
+      }
+    });
+
+    // Add Licenses Fee field
+    final licensesFeeController = _expenseControllers["Licenses Fee"];
+    if (licensesFeeController != null) {
+      final licensesFee =
+          double.tryParse(licensesFeeController.text.trim()) ?? 0.0;
+      total += licensesFee;
+    }
+
+    _totalExpenseController.text = total.toStringAsFixed(2);
   }
 
   Widget _buildDropdownCard(
@@ -409,489 +883,130 @@ class _CreatetProfitAndLossScreenState
     );
   }
 
-  Widget _buildDateField(
-      String label, TextEditingController selectedController) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextFormField(
-          readOnly: true,
-          controller: selectedController,
-          onTap: () => _selectDate(label),
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: SvgPicture.asset(
-                ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
-                height: 18.8,
-                width: 15,
-              ),
-              onPressed: () => _selectDate(label),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
+  double? calculateTotalProfitAndLoss() {
+    final fuelText = _totalFuelRevenueController.text;
+    final nonFuelText = _totalNonFuelRevenueController.text;
+    final expenseText = _totalExpenseController.text;
+    final miscText = _totalMiscellaneousController.text;
 
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D),
-                width: 1.5,
-              ),
-            ),
+    // Try to parse each value as a double
+    final totalFuelRevenue = double.tryParse(fuelText);
+    final totalNonFuelRevenue = double.tryParse(nonFuelText);
+    final totalExpense = double.tryParse(expenseText);
+    final totalMiscellaneous = double.tryParse(miscText);
 
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
+    // If any value is null, log the error and return null
+    if (totalFuelRevenue == null ||
+        totalNonFuelRevenue == null ||
+        totalExpense == null ||
+        totalMiscellaneous == null) {
+      debugPrint("One or more values are invalid or empty:");
+      debugPrint(
+          "Fuel: $fuelText, Non-Fuel: $nonFuelText, Expense: $expenseText, Misc: $miscText");
+      return null;
+    }
 
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+    // Debug: print parsed values
+    debugPrint("Fuel Revenue: $totalFuelRevenue");
+    debugPrint("Non-Fuel Revenue: $totalNonFuelRevenue");
+    debugPrint("Expense: $totalExpense");
+    debugPrint("Miscellaneous: $totalMiscellaneous");
 
-  DateTime? toDateTime;
-  DateTime? fromDateTime;
+    final total1 = totalFuelRevenue + totalNonFuelRevenue;
+    final total2 = totalExpense + totalMiscellaneous;
+    final result = total1 - total2;
 
-  Future<void> _selectDate(String label) async {
-    DateTime now = DateTime.now();
+    debugPrint("Total Revenue (Fuel + Non-Fuel): $total1");
+    debugPrint("Total Expense (Expense + Misc): $total2");
+    debugPrint("Profit/Loss: $result");
 
-    picker.DatePicker.showDatePicker(
-      context,
-      theme: const picker.DatePickerTheme(
-        containerHeight: 210.0,
-      ),
-      minTime: now.add(const Duration(days: 0)),
-      maxTime: DateTime(2100, 12, 31),
-      showTitleActions: true,
-      onConfirm: (date) {
-        String formattedDate = DateFormat('dd/MM/yyyy').format(date);
-        setState(() {
-          Utils.printLog(label);
-          if (label == "From*") {
-            if (fromDateTime != null && date.isAfter(toDateTime!)) {
-              Fluttertoast.showToast(msg: "From Date cannot be after To Date");
-              fromDateController.clear();
-              fromDateTime = null;
-              invoiceDate = '';
-              ref.read(invoiceProvider.notifier).setInvoiceDate('');
-            } else {
-              fromDateController.text = formattedDate;
-              fromDateTime = date;
-              invoiceDate = formattedDate;
-              ref.read(invoiceProvider.notifier).setInvoiceDate(formattedDate);
-            }
-          } else {
-            if (toDateTime != null && date.isBefore(fromDateTime!)) {
-              Fluttertoast.showToast(msg: "To Date cannot be before From Date");
-              toDateController.clear();
-              toDateTime = null;
-              deliveryDate = '';
-              ref.read(invoiceProvider.notifier).setDeliveryDate('');
-            } else {
-              toDateController.text = formattedDate;
-              toDateTime = date;
-              deliveryDate = formattedDate;
-              ref.read(invoiceProvider.notifier).setDeliveryDate(formattedDate);
-            }
-          }
-        });
-      },
-      // currentTime: minDate,
-      locale: picker.LocaleType.en,
-    );
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool isNumKeyboard = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: isNumKeyboard
-                ? [FilteringTextInputFormatter.digitsOnly]
-                : [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-            keyboardType:
-                isNumKeyboard ? TextInputType.number : TextInputType.text,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
+    return result;
   }
 }
 
-class FuelFormCard extends ConsumerStatefulWidget {
-  final GetCsoReportsViewModel fuelType;
-  final int index;
-  final Function(GetCsoReportsViewModel) onUpdate;
+class FuelFormCard extends StatefulWidget {
+  final String fuelType;
+  final String salesVolume;
+  final String salesMargin;
+  final void Function(String salesVolume, String salesMargin) onUpdate;
 
-  const FuelFormCard(
-      {super.key,
-      required this.fuelType,
-      required this.index,
-      required this.onUpdate});
+  const FuelFormCard({
+    super.key,
+    required this.fuelType,
+    required this.salesVolume,
+    required this.salesMargin,
+    required this.onUpdate,
+  });
 
   @override
-  ConsumerState<FuelFormCard> createState() => _FuelFormCardState();
+  State<FuelFormCard> createState() => _FuelFormCardState();
 }
 
-class _FuelFormCardState extends ConsumerState<FuelFormCard> {
-  final TextEditingController openingStockController = TextEditingController();
-  final TextEditingController receiptPeriodController = TextEditingController();
-  final TextEditingController totalController = TextEditingController();
-  final TextEditingController salesPeriodController = TextEditingController();
-  final TextEditingController shortageController = TextEditingController();
-  final TextEditingController balanceController = TextEditingController();
+class _FuelFormCardState extends State<FuelFormCard> {
+  late TextEditingController salesVolumeController;
+  late TextEditingController salesMarginController;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    salesVolumeController = TextEditingController(text: widget.salesVolume);
+    salesMarginController = TextEditingController(text: widget.salesMargin);
 
-    openingStockController.text =
-        widget.fuelType.openingStock!.toStringAsFixed(2);
-    receiptPeriodController.text = widget.fuelType.receipt!.toStringAsFixed(2);
-    totalController.text = widget.fuelType.total!.toStringAsFixed(2);
-    salesPeriodController.text = widget.fuelType.saleStock!.toStringAsFixed(2);
-    balanceController.text = widget.fuelType.balance!.toStringAsFixed(2);
+    salesVolumeController.addListener(_onChanged);
+    salesMarginController.addListener(_onChanged);
   }
 
-  void updateProduct() {
-    final fuelData = widget.fuelType;
-    widget.onUpdate(
-      GetCsoReportsViewModel(
-        fuelType: fuelData.fuelType,
-        openingStock: fuelData.openingStock,
-        saleStock: fuelData.saleStock,
-        receipt: fuelData.receipt,
-        total: fuelData.total,
-        balance: fuelData.balance,
-        shortage: shortageController.text,
-      ),
-    );
+  void _onChanged() {
+    widget.onUpdate(salesVolumeController.text, salesMarginController.text);
+  }
+
+  @override
+  void dispose() {
+    salesVolumeController.dispose();
+    salesMarginController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final formState = ref.watch(dsoReportsFormProvider);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: AppStyles.listCardContainerDecoration(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.fuelType.fuelType ?? "",
-            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                FontWeight.w500, Constant.CONTAINER_SIZE_18),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: buildTextField(context, "Opening Stock Position*",
-                    "Enter Number", openingStockController, null,
-                    isNumKeyboard: true,
-                    enabled: false,
-                    onChanged: (value) => {}),
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Expanded(
-                child: buildTextField(context, "Receipt During the Period*",
-                    "Enter Number", receiptPeriodController, null,
-                    isNumKeyboard: true,
-                    enabled: false,
-                    onChanged: (value) => {}),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: buildTextField(
-                    context, "Total*", "Enter Number", totalController, null,
-                    isNumKeyboard: true,
-                    enabled: false,
-                    onChanged: (value) => {}),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: buildTextField(context, "Sales During the Period*",
-                    "Enter Number", salesPeriodController, null,
-                    isNumKeyboard: true,
-                    enabled: false,
-                    onChanged: (value) => {}),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: buildTextField(
-                  context,
-                  "Shortage*",
-                  "Enter Number",
-                  shortageController,
-                  formState.shortageErrors.length > widget.index
-                      ? formState.shortageErrors[widget.index]
-                      : null,
-                  isNumKeyboard: true,
-                  onChanged: (value) {
-                    updateProduct();
-                    ref
-                        .read(dsoReportsFormProvider.notifier)
-                        .updateShortageAt(widget.index, value);
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: buildTextField(context, "Balance*", "Enter Number",
-                    balanceController, null,
-                    isNumKeyboard: true,
-                    enabled: false,
-                    onChanged: (value) => {}),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool isNumKeyboard = true,
-    bool autoCaptialTrue = true,
-  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 10),
         Text(
-          label,
+          widget.fuelType,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_18,
           ),
         ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: isNumKeyboard
-                ? [FilteringTextInputFormatter.digitsOnly]
-                : [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-            keyboardType:
-                isNumKeyboard ? TextInputType.number : TextInputType.text,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Sales Volume",
+                controller: salesVolumeController,
+                placeholder: "Enter number",
+                isNumberEnable: true,
+                onChanged: (value) {},
+                isReadOnly: true,
               ),
             ),
-            onChanged: onChanged,
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Sales Margin",
+                controller: salesMarginController,
+                placeholder: "Enter number",
+                isNumberEnable: true,
+                onChanged: (value) {},
+                isReadOnly: true,
+              ),
+            ),
+          ],
         ),
       ],
     );

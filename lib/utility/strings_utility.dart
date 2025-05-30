@@ -1,12 +1,20 @@
 class StringsUtil {
-  //Efuel
-  static String EFUELSOFT = "Efuelsoft";
+  //Common Label
+  static const EFUELSOFT = "Efuelsoft";
   static const CONTINUE_LABEL = 'Continue';
-  static const LOGIN_USER = "loginUser";
-  static const REGISTER_USER = "registerUser";
-  static const String sharedDarkModeKey = 'isDarkModeEnabled';
   static const OK_BUTTON_TEXT = "OK";
+  static const SUBMIT_TEXT = 'Submit';
   static const UPDATE_TEXT = 'Update';
+  static const CANCEL_TEXT = 'Cancel';
+  static const NO_CHANGES_DETECTED = 'No changes detected';
+  static const CONFIRM_SUBMISSION = 'Confirm Submission?';
+  static const CONFIRM_SUBMISSION_MSG =
+      'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
+
+  //Login
+  static const LOGIN_USER = "loginUser";
+
+  // static const String sharedDarkModeKey = 'isDarkModeEnabled';
   static const HOME_TEXT = "Home";
   static const NOTIFICATION_TEXT = "Notification";
   static const CLOSEDRAWER_TEXT = "Close Drawer";
@@ -16,14 +24,12 @@ class StringsUtil {
   static const DRAWER_ROLE_TITLE = "Admin";
   static const ADMIN = 'Admin';
   static const ROLE = 'ROLE';
-  static const SUBMIT_TEXT = 'Submit';
   static const ATTENDEDANCE = 'Attendance';
   static const WARNING = 'Warning !!!';
   static const CLOSEAPP_TEXT = 'Do you want to close the app?';
   static const NO = "No ";
   static const YES = 'Yes';
   static const SAVE = 'Save';
-  static const CANCEL = 'Cancel';
   static const DELETE = 'Delete';
   static const LOGOUT = "Log Out!";
   static const LOG_OUT_TEXT = "Do you want to log out?";
@@ -69,6 +75,10 @@ class StringsUtil {
   static const FORGOT_PASSWORD_HEADER = "Forget Password ?";
   static const FORGOT_PASSWORD_SUB_HEADER =
       "We’ll send the OTP  to your registered email address";
+
+  // common
+
+  static String SOMETHING_WENT_WRONG = "Something went wrong";
 
   ///validations
   ///

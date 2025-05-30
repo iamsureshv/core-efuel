@@ -107,6 +107,8 @@ class Constant {
   static late double CONTAINER_SIZE_220 = 220.0;
   static late double CONTAINER_SIZE_230 = 230.0;
   static late double CONTAINER_SIZE_300 = 300.0;
+  static late double CONTAINER_SIZE_310 = 310.0;
+  static late double CONTAINER_SIZE_320 = 320.0;
   static late double CONTAINER_SIZE_330 = 330.0;
   static late double CONATAINER_SIZE_400 = 400.0;
 
@@ -130,15 +132,12 @@ class Constant {
   static const Color TINT_COLOR = Color(0xFF59C290);
   static const Color BLACK_PRIMARY = Color(0xFF333333);
   static const Color BLACK_SECONDARY = Color(0xFF666666);
-  static const Color BLACK_SECONDARY_1= Color(0xFF474747);
+  static const Color BLACK_SECONDARY_1 = Color(0xFF474747);
 
-  
   static const Color WHITE_PRIMARY = Color(0xFFFFFFFF);
   static const Color WHITE_SECONDARY = Color(0xFFF5F5F5);
   static const Color WHITE_SECONDARY_2 = Color(0xFFE8E8E8);
   static const Color GREYISH_BLUE = Color(0xFFC6C6C6);
-
-
 
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;

@@ -151,10 +151,9 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                 break;
 
                               case "profitAndLoss":
-                                baseUrl = "${NetworkUrl.downloadExpenseUrl}"
-                                    "?startDate=$startDate"
-                                    "&endDate=$endDate"
-                                    "&type=${widget.screenFrom}"
+                                baseUrl = "${NetworkUrl.downloadProfitLossUrl}"
+                                    "?startMonthYear=$startDate"
+                                    "&endMonthYear=$endDate"
                                     "&petrolPumpId=$petrolPumpId";
                                 break;
 
@@ -175,35 +174,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                 downloadPurchaseListProvider(params).future);
 
                             await _downloadPdf(fileBytes);
-
-                            // final params = {"url": baseUrl};
-                            // final Uint8List fileBytes = await ref.read(
-                            //     downloadPurchaseListProvider(params).future);
-
-                            // await _downloadPdf(fileBytes);
-                            // final directory =
-                            //     await getApplicationDocumentsDirectory();
-                            // final fileExtension =
-                            //     widget.screenFrom == "Monthly Proof of Expense"
-                            //         ? "pdf"
-                            //         : "xlsx";
-                            // final filePath =
-                            //     '${directory.path}/${widget.screenFrom}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
-
-                            // final file = File(filePath);
-                            // await file.writeAsBytes(fileBytes);
-                            // await OpenFile.open(filePath);
-
-                            // if (mounted) {
-                            //   // ignore: use_build_context_synchronously
-                            //   Utils.showToasts("Download complete", context,
-                            //       ToastGravity.CENTER);
-                            //   setState(() => _isLoading = false);
-                            //   // ignore: use_build_context_synchronously
-                            //   NavUtil.onBackPressed(context);
-                            // }
-
-                            // ref.invalidate(getDespensingUnitListProvider);
                           } catch (e) {
                             setState(() => _isLoading = false);
                             Utils.showToasts(
@@ -213,91 +183,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                 ToastGravity.CENTER);
                           }
                         },
-
-                        // onPressed: () async {
-                        //   if (invoiceDateController.text.isNotEmpty &&
-                        //       delivaryDateController.text.isNotEmpty) {
-                        //     setState(() {
-                        //       _isLoading = true;
-                        //     });
-
-                        //     String baseUrl = '';
-                        //     final startDate = invoiceDateController.text;
-                        //     final endDate = delivaryDateController.text;
-                        //     const petrolPumpId = '2';
-
-                        //     switch (widget.screenFrom) {
-                        //       case "density":
-                        //         baseUrl = "${NetworkUrl.downloadDensityUrl}"
-                        //             "?startDate=$startDate"
-                        //             "&endDate=$endDate"
-                        //             "&petrolPumpId=$petrolPumpId";
-                        //         break;
-                        //       case "sales":
-                        //         baseUrl = "${NetworkUrl.downloadDsrUrl}"
-                        //             "?startDate=$startDate"
-                        //             "&endDate=$endDate";
-                        //         break;
-                        //       case "Monthly Expense":
-                        //       case "Monthly Proof of Expense":
-                        //         baseUrl = "${NetworkUrl.downloadExpenseUrl}"
-                        //             "?startDate=$startDate"
-                        //             "&endDate=$endDate"
-                        //             "&type=${widget.screenFrom}"
-                        //             "&petrolPumpId=$petrolPumpId";
-                        //         break;
-
-                        //       default:
-                        //         baseUrl = "${NetworkUrl.downloadPurchaseUrl}"
-                        //             "?startDate=$startDate"
-                        //             "&endDate=$endDate";
-                        //         break;
-                        //     }
-
-                        //     final params = {"url": baseUrl};
-
-                        //     try {
-                        //       Uint8List fileBytes = await ref.read(
-                        //           downloadPurchaseListProvider(params).future);
-
-                        //       final directory =
-                        //           await getApplicationDocumentsDirectory();
-                        //       final filePath = widget.screenFrom ==
-                        //               "Monthly Proof of Expense"
-                        //           ? '${directory.path}/${widget.screenFrom}${DateTime.now().millisecondsSinceEpoch}.pdf'
-                        //           : '${directory.path}/${widget.screenFrom}${DateTime.now().millisecondsSinceEpoch}.xlsx';
-                        //       final file = File(filePath);
-                        //       await file.writeAsBytes(fileBytes);
-
-                        //       await OpenFile.open(filePath);
-
-                        //       // ignore: use_build_context_synchronously
-                        //       Utils.showToasts("Download complete", context,
-                        //           ToastGravity.CENTER);
-                        //       setState(() {
-                        //         _isLoading = false;
-                        //       });
-                        //       // ignore: use_build_context_synchronously
-                        //       NavUtil.onBackPressed(context);
-
-                        //       if (mounted) setState(() {});
-                        //       ref.invalidate(getDespensingUnitListProvider);
-                        //     } catch (e) {
-                        //       setState(() {
-                        //         _isLoading = false;
-                        //       });
-                        //       Utils.showToasts(
-                        //           // ignore: use_build_context_synchronously
-                        //           e.toString(),
-                        //           context,
-                        //           ToastGravity.CENTER);
-                        //     }
-                        //   } else {
-                        //     Utils.showToasts("Please select both dates",
-                        //         context, ToastGravity.CENTER);
-                        //   }
-                        // },
-
                         style: AppStyles.alertBoxButtonStyle(),
                         child: Text(
                           "Download",
@@ -354,6 +239,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         //     flutterLocalNotificationsPlugin);
 
         await OpenFile.open(savePath);
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
       } else {
         // Android: Save in public Downloads directory
         final hasPermission = await Utils.requestStoragePermission();
@@ -397,6 +284,9 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         //     flutterLocalNotificationsPlugin);
         await OpenFile.open(filePath);
 
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
+
         // Optional delay to avoid race condition before opening
         await Future.delayed(const Duration(milliseconds: 300));
       }
@@ -405,69 +295,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       Utils.showToasts("Failed to download file", context, ToastGravity.CENTER);
     }
   }
-
-  // Future<void> _downloadPdf(List<int> byteArray) async {
-  // Future<void> _downloadPdf(Uint8List byteArray) async {
-  //   var now = DateTime.now();
-  //   var formatter = DateFormat('yyyy-MM-dd_hh-mm-ss');
-  //   String formattedDate = formatter.format(now);
-  //   if (Utils.isiOSDevice) {
-  //     final directory = await getApplicationDocumentsDirectory();
-  //     final savePath =
-  //         '${directory.path}/${widget.screenFrom}-${formattedDate}.pdf';
-  //     Utils.printLog("pdf path ::::  ${savePath}");
-  //     final file = File(savePath);
-  //     Uint8List bytes = Uint8List.fromList(byteArray);
-  //     await file.writeAsBytes(bytes);
-
-  //     Utils.printLog(" downloadedd :::::::::  ${savePath}");
-
-  //     Utils.showToasts(
-  //         "File downloaded successfully", context, ToastGravity.CENTER);
-
-  //     Utils.showNotification(
-  //         file.path, savePath.split('/').last, flutterLocalNotificationsPlugin);
-  //   } else {
-  //     try {
-  //       if (await Utils.requestPermission(
-  //           ps.Permission.manageExternalStorage)) {
-  //         Directory downloadsDir = Directory(StringsUtil.STORE_PATH_FILE);
-
-  //         if (!downloadsDir.existsSync()) {
-  //           downloadsDir.createSync(recursive: true);
-  //         }
-  //         String baseFileName = widget.screenFrom;
-  //         final fileExtension =
-  //             widget.screenFrom == "Monthly Proof of Expense" ? "pdf" : "xlsx";
-  //         int count = 1;
-  //         String filePath =
-  //             '${downloadsDir.path}/$baseFileName$count$fileExtension';
-
-  //         while (File(filePath).existsSync()) {
-  //           count++;
-  //           filePath = '${downloadsDir.path}/$baseFileName$count$fileExtension';
-  //         }
-
-  //         File file = File(filePath);
-  //         await file.writeAsBytes(byteArray);
-  //         Utils.showNotification(file.path, filePath.split('/').last,
-  //             flutterLocalNotificationsPlugin);
-  //         Utils.printLog("File saved successfully at: $filePath");
-  //         Utils.showToasts(
-  //           "File downloaded successfully",
-  //           // ignore: use_build_context_synchronously
-  //           context,
-  //           ToastGravity.CENTER,
-  //         );
-  //         await OpenFile.open(filePath);
-  //       } else {
-  //         Utils.printLog("Storage permission denied");
-  //       }
-  //     } catch (e) {
-  //       Utils.printLog("Error saving file: $e");
-  //     }
-  //   }
-  // }
 
   Widget _buildDateField(
       String label, TextEditingController selectedController) {
@@ -555,59 +382,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
     );
   }
 
-  // Future<void> _selectDate(String label) async {
-  //   DateTime now = DateTime.now();
-
-  //   picker.DatePicker.showDatePicker(
-  //     context,
-  //     theme: const picker.DatePickerTheme(
-  //       containerHeight: 210.0,
-  //     ),
-  //     minTime: now,
-  //     maxTime: DateTime(2100, 12, 31),
-  //     showTitleActions: true,
-  //     onConfirm: (date) {
-  //       // Check if the screen is from density
-  //       bool isDensityScreen =
-  //           widget.screenFrom == "density"; // or whatever your flag is
-
-  //       String formattedDate = isDensityScreen
-  //           ? DateFormat('dd/MM/yyyy').format(date)
-  //           : DateFormat('dd-MM-yyyy').format(date);
-
-  //       setState(() {
-  //         if (label == "Start Date") {
-  //           if (delivaryDateController.text.isNotEmpty) {
-  //             DateTime endDate =
-  //                 DateFormat(isDensityScreen ? 'dd/MM/yyyy' : 'dd-MM-yyyy')
-  //                     .parse(delivaryDateController.text);
-  //             if (date.isAfter(endDate)) {
-  //               Utils.showToasts("Start date should be before end date",
-  //                   context, ToastGravity.CENTER);
-  //               return;
-  //             }
-  //           }
-  //           invoiceDateController.text = formattedDate;
-  //         } else {
-  //           if (invoiceDateController.text.isNotEmpty) {
-  //             DateTime startDate =
-  //                 DateFormat(isDensityScreen ? 'dd/MM/yyyy' : 'dd-MM-yyyy')
-  //                     .parse(invoiceDateController.text);
-  //             if (date.isBefore(startDate)) {
-  //               Utils.showToasts("End date should be after start date", context,
-  //                   ToastGravity.CENTER);
-  //               return;
-  //             }
-  //           }
-  //           delivaryDateController.text = formattedDate;
-  //         }
-  //       });
-  //     },
-  //     currentTime: now,
-  //     locale: picker.LocaleType.en,
-  //   );
-  // }
-
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
     DateTime minSelectableDate =
@@ -624,17 +398,23 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       onConfirm: (date) {
         // Check if the screen is from density
         bool isDensityScreen = widget.screenFrom == "density";
+        bool isProfitScreen = widget.screenFrom == "profitAndLoss";
 
         String formattedDate = isDensityScreen
             ? DateFormat('dd/MM/yyyy').format(date)
-            : DateFormat('dd-MM-yyyy').format(date);
+            : isProfitScreen
+                ? DateFormat('MMMM-yyyy').format(date)
+                : DateFormat('dd-MM-yyyy').format(date);
 
         setState(() {
           if (label == "Start Date") {
             if (delivaryDateController.text.isNotEmpty) {
-              DateTime endDate =
-                  DateFormat(isDensityScreen ? 'dd/MM/yyyy' : 'dd-MM-yyyy')
-                      .parse(delivaryDateController.text);
+              DateTime endDate = DateFormat(isDensityScreen
+                      ? 'dd/MM/yyyy'
+                      : isProfitScreen
+                          ? 'MMMM-yyyy'
+                          : 'dd-MM-yyyy')
+                  .parse(delivaryDateController.text);
               if (date.isAfter(endDate)) {
                 Utils.showToasts("Start date should be before end date",
                     context, ToastGravity.CENTER);
@@ -644,9 +424,12 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             invoiceDateController.text = formattedDate;
           } else {
             if (invoiceDateController.text.isNotEmpty) {
-              DateTime startDate =
-                  DateFormat(isDensityScreen ? 'dd/MM/yyyy' : 'dd-MM-yyyy')
-                      .parse(invoiceDateController.text);
+              DateTime startDate = DateFormat(isDensityScreen
+                      ? 'dd/MM/yyyy'
+                      : isProfitScreen
+                          ? 'MMMM-yyyy'
+                          : 'dd-MM-yyyy')
+                  .parse(invoiceDateController.text);
               if (date.isBefore(startDate)) {
                 Utils.showToasts("End date should be after start date", context,
                     ToastGravity.CENTER);
@@ -661,36 +444,4 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       locale: picker.LocaleType.en,
     );
   }
-
-  // Future<void> _selectDate(
-  //   String label,
-  // ) async {
-  //   DateTime now = DateTime.now();
-
-  //   picker.DatePicker.showDatePicker(
-  //     context,
-  //     theme: const picker.DatePickerTheme(
-  //       containerHeight: 210.0,
-  //     ),
-  //     minTime: now.add(const Duration(days: 0)),
-  //     maxTime: DateTime(2100, 12, 31),
-  //     showTitleActions: true,
-  //     onConfirm: (date) {
-  //       print('Selected Date: $date');
-
-  //       String formattedDate = DateFormat('dd-MM-yyyy').format(date);
-  //       if (formattedDate != null) {
-  //         setState(() {
-  //           if (label == "Start Date") {
-  //             invoiceDateController.text = formattedDate;
-  //           } else {
-  //             delivaryDateController.text = formattedDate;
-  //           }
-  //         });
-  //       }
-  //     },
-  //     currentTime: now,
-  //     locale: picker.LocaleType.en,
-  //   );
-  // }
 }

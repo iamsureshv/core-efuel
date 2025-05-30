@@ -295,14 +295,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.CONTAINER_SIZE_10),
 
                         // Login Button
                         _isloading
                             ? Center(child: ColorLoader3())
                             : SizedBox(
                                 width: double.infinity,
-                                height: 50,
+                                height: Constant.CONTAINER_SIZE_50,
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Constant.GREEN_PRIMARY,
@@ -311,28 +311,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   ),
                                   onPressed: () async {
-                                    // showModalBottomSheet(
-                                    //   context: context,
-                                    //   backgroundColor: Constant.WHITE_PRIMARY,
-                                    //   isScrollControlled: true,
-                                    //   shape: const RoundedRectangleBorder(
-                                    //     borderRadius: BorderRadius.vertical(
-                                    //         top: Radius.circular(24)),
-                                    //   ),
-                                    //   builder: (context) =>
-                                    // //       const PasswordResetSheet(),
-                                    // // );
-
-                                    // if (_phoneNumberController.text == "123456") {
-                                    //     await SharedPreferenceUtils.saveDataInSF('ROLE', StringsUtil.ADMIN);
-                                    //   NavUtil.navigateToPushScreen(
-                                    //       context, DashboardScreen());
-                                    // } else {
-                                    //      await SharedPreferenceUtils.saveDataInSF('ROLE',"CUSTOMERATTEDANT");
-                                    //   NavUtil.navigateToPushScreen(context,
-                                    //       CustomerAttendentDashboardScreen());
-                                    // }
-
                                     _handleLogin();
                                   },
                                   child: Text(
@@ -423,9 +401,9 @@ class _PasswordResetSheetState extends State<PasswordResetSheet> {
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
-        top: 24,
-        left: 24,
-        right: 24,
+        top: Constant.CONTAINER_SIZE_24,
+        left: Constant.CONTAINER_SIZE_24,
+        right: Constant.CONTAINER_SIZE_24,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -441,7 +419,7 @@ class _PasswordResetSheetState extends State<PasswordResetSheet> {
                 Constant.CONTAINER_SIZE_20,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: Constant.CONTAINER_SIZE_20),
 
             // Enter Password
 
@@ -590,7 +568,9 @@ class _PasswordResetSheetState extends State<PasswordResetSheet> {
 
                 // Error Border
                 errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(
+                    Constant.CONTAINER_SIZE_10,
+                  ),
                   borderSide: const BorderSide(
                     color: Colors.red, // Error color
                     width: 1.5,
@@ -612,23 +592,24 @@ class _PasswordResetSheetState extends State<PasswordResetSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: Constant.CONTAINER_SIZE_50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Constant.GREEN_PRIMARY,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(
+                      Constant.CONTAINER_SIZE_10,
+                    ),
                   ),
                 ),
                 onPressed: () {
                   NavUtil.navigateToPushScreen(context, InitialSetupScreen());
                 },
                 child: Text(
-                  "Submit",
+                  StringsUtil.SUBMIT_TEXT,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.WHITE_PRIMARY,
@@ -638,10 +619,11 @@ class _PasswordResetSheetState extends State<PasswordResetSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
           ],
         ),
       ),
     );
   }
 }
+//632
