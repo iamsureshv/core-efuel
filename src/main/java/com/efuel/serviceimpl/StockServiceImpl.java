@@ -46,11 +46,13 @@ public class StockServiceImpl implements StockService {
     private final NozzleRepository nozzleRepository;
     private final NozzleReadingRepository nozzleReadingRepository;
     private final SalesCalculationRepository salesCalculationRepository;
-    private  final SaleRepository saleRepository;
+    private final SaleRepository saleRepository;
     private final UploadImageHelper uploadImageHelper;
     private final UserRepository userRepository;
     private final DipRepository dipRepository;
-    private  final RetrieveImageHelper retrieveImageHelper;
+    private final RetrieveImageHelper retrieveImageHelper;
+    private final TankRepository tankRepository;
+
     @Value("${shift.upload.path}")
     private String uploadPath;
 
@@ -122,6 +124,7 @@ public class StockServiceImpl implements StockService {
         }
     }
 
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public Map<String, Object> createFuelStock(FuelStockInput fuelStockInput) {
         try {
@@ -143,6 +146,12 @@ public class StockServiceImpl implements StockService {
                 fuelStockLog.setTankNumber(saveFuelStock.getTankNumber());
                 fuelStockLog.setFuelStockId(saveFuelStock.getId());
                 fuelStockLogRepository.save(fuelStockLog);
+                Tank tank = new Tank();
+                tank.setTankCapacity(saveFuelStock.getTankCapacity());
+                tank.setPetrolPumpId(saveFuelStock.getPetrolPumpId());
+                tank.setFuelType(saveFuelStock.getFuelType());
+                tank.setTankNumber(saveFuelStock.getTankNumber());
+                tankRepository.save(tank);
                 return Map.of(EfuelConstants.MESSAGE,"Fuel stock added successfully");
         } catch (Exception e) {
             log.error("Error on adding stock for non fuel {} :", e.getMessage());
