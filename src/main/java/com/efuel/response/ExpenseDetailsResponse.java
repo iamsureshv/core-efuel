@@ -16,7 +16,17 @@ public class ExpenseDetailsResponse {
     private String description;
     private String expenseDate;
     private String billImage;
-    private String billImageFile;
+    private String billImageBase64;
+    private String dgFuelReceipt;
+    private String dgFuelReceiptBase64;
+    private String managerName;
 
+
+    public String getExpenseDate() {
+        if (expenseDate == null || !expenseDate.contains(" ")) {
+            return expenseDate;
+        }
+        return expenseDate.split(" ")[0].replace("-", "/"); // Extract "dd-MM-yyyy"
+    }
 
 }

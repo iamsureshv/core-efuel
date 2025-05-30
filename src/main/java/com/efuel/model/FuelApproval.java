@@ -34,6 +34,12 @@ public class FuelApproval {
     @Column(name = "remark")
     private String remark;
 
+    @Column(name = "user_id")
+    private Integer userId;
+
+    @Column(name = "date")
+    private String date;
+
     @Column(name = "created_time")
     private LocalDateTime createdTime;
 

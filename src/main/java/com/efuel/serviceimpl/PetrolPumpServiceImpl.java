@@ -48,6 +48,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final AdminApprovalsRepository adminApprovalsRepository;
 	private final SubscriptionDetailsRepository subscriptionDetailsRepository;
 	private final FuelApprovalRepository fuelApprovalRepository;
+	private final FuelStockLogRepository fuelStockLogRepository;
+	private final TankRepository tankRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -230,7 +232,26 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			return stock;
 		}).collect(Collectors.toList());
 
-		fuelStockRepository.saveAll(fuelStocks);
+		List<FuelStock> savedFuelStock = fuelStockRepository.saveAll(fuelStocks);
+		List<FuelStockLog> fuelStockLogs = savedFuelStock.stream().map( input ->{
+			FuelStockLog log = new FuelStockLog();
+			log.setFuelStockId(input.getId());
+			log.setCurrentStock(input.getCurrentStock());
+			log.setTankNumber(input.getTankNumber());
+			return log;
+		}).toList();
+		fuelStockLogRepository.saveAll(fuelStockLogs);
+
+		List<Tank> tanks = fuelInputs.stream().map(input -> {
+			Tank tank = new Tank();
+			tank.setTankNumber(input.getTankNumber());
+			tank.setTankCapacity(input.getTankCapacity());
+			tank.setFuelType(input.getFuelType());
+			tank.setPetrolPumpId(input.getPetrolPumpId());
+			return tank;
+		}).toList();
+
+		tankRepository.saveAll(tanks);
 
 		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
 
@@ -365,7 +386,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
         try {
 			if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
-					|| fuelPriceInput.getFuelType() == null || fuelPriceInput.getRemark() == null
+					|| fuelPriceInput.getFuelType() == null
 					|| fuelPriceInput.getPetrolPumpId() == null || fuelPriceInput.getUserId() == null){
 				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 			}
@@ -382,18 +403,22 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						.fuelType(fuelPriceInput.getFuelType())
 						.remark(fuelPriceInput.getRemark())
 						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+						.userId(fuelPriceInput.getUserId())
+						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
 						.status(EfuelConstants.PENDING)
 						.build();
 				fuelApprovalRepository.save(fuelApproval);
 				return Map.of(EfuelConstants.MESSAGE,"Approval request has been submitted for admin review", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}
-			else if (user.getRole().getId() == 3){
+			else if (user.getRole().getId() == 3 && fuelPriceInput.getId() == null){
 				FuelApproval fuelApproval = FuelApproval.builder()
 						.price(fuelPriceInput.getPrice())
 						.fuelType(fuelPriceInput.getFuelType())
 						.remark(fuelPriceInput.getRemark())
 						.status(EfuelConstants.APPROVED)
 						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+						.userId(fuelPriceInput.getUserId())
+						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
 						.build();
 				FuelApproval saveFuelApproval = fuelApprovalRepository.save(fuelApproval);
 				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelApproval.getPetrolPumpId());
@@ -401,9 +426,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
 					fuelDetailsTableRepository.save(fuelDetailsTable);
 					return Map.of(EfuelConstants.MESSAGE,"fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-				}else {
+				} else {
 					throw new RuntimeException("Fuel details not found for this petrol pump");
 				}
+			}else if (user.getRole().getId() == 3) {
+				FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(()-> new RuntimeException("Fuel update request not found"));
+				fuelApproval.setPrice(fuelPriceInput.getPrice());
+				fuelApprovalRepository.save(fuelApproval);
+				return Map.of(EfuelConstants.MESSAGE,"admin change the fuel price, please approve or reject", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}else {
 				return Map.of(EfuelConstants.MESSAGE,"Please provide valid role", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}

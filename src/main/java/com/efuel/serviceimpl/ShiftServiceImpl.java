@@ -608,10 +608,10 @@ public class ShiftServiceImpl implements ShiftService {
     @Transactional
     public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
         List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
-        List<FuelApproval> fuelApprovals = fuelApprovalRepository.findByPetrolPumpIdAndStatusPending(petrolPumpId);
+        List<PendingFuelApprovalResponse> responses = fuelApprovalRepository.getPendingFuelApproval(petrolPumpId);
 
         List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
-        List<PendingFuelApprovalResponse> fuelResponses = new ArrayList<>();
+
 
         if (CollectionUtils.isNotEmpty(pendingLeaves)) {
             leaveResponses = pendingLeaves.stream()
@@ -629,21 +629,21 @@ public class ShiftServiceImpl implements ShiftService {
                     .collect(Collectors.toList());
         }
 
-        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
-            fuelResponses = fuelApprovals.stream()
-                    .filter(fuel -> fuel.getCreatedTime() != null)
-                    .map(fuel -> PendingFuelApprovalResponse.builder()
-                            .id(fuel.getId())
-                            .fuelType(fuel.getFuelType())
-                            .price(fuel.getPrice())
-                            .petrolPumpId(fuel.getPetrolPumpId())
-                            .status(fuel.getStatus())
-                            .remark(fuel.getRemark())
-                            .build())
-                    .collect(Collectors.toList());
-        }
+//        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
+//            fuelResponses = fuelApprovals.stream()
+//                    .filter(fuel -> fuel.getCreatedTime() != null)
+//                    .map(fuel -> PendingFuelApprovalResponse.builder()
+//                            .id(fuel.getId())
+//                            .fuelType(fuel.getFuelType())
+//                            .price(fuel.getPrice())
+//                            .petrolPumpId(fuel.getPetrolPumpId())
+//                            .status(fuel.getStatus())
+//                            .remark(fuel.getRemark())
+//                            .build())
+//                    .collect(Collectors.toList());
+//        }
 
-        return new CombinedPendingRequestsResponse(leaveResponses, fuelResponses);
+        return new CombinedPendingRequestsResponse(leaveResponses, responses);
     }
 
 

@@ -121,6 +121,6 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 """, nativeQuery = true)
     Double getTotalNonFuelSalesQuantity(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
-    
+
 
 }

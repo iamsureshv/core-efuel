@@ -20,4 +20,8 @@ public class PendingFuelApprovalResponse {
     private String status;
 
     private String remark;
+
+    private String createdBy;
+
+    private String date;
 }

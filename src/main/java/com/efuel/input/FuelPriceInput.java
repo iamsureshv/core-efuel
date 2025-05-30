@@ -10,6 +10,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FuelPriceInput {
+
+    private Integer id;
     private String fuelType;
     private Double price;
     private Integer petrolPumpId;

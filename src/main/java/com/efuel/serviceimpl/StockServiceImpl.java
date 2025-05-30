@@ -84,23 +84,6 @@ public class StockServiceImpl implements StockService {
                 throw new RuntimeException("Fuel stock data not available");
             }
 
-//            Map<String, Map<String, List<NonFuelProductResponse>>> groupedMap = responses.stream()
-//                    .collect(Collectors.groupingBy(
-//                            NonFuelStockResponse::getProductCategory,
-//                            Collectors.groupingBy(
-//                                    NonFuelStockResponse::getProductType,
-//                                    Collectors.mapping(r -> new NonFuelProductResponse(
-//                                            r.getId(),
-//                                            r.getProductName(),
-//                                            r.getProductCategory(r.getProductCategory()),
-//                                            r.getProductType(r.getProductType()),
-//                                            r.getQuantity(),
-//                                            r.getExpiryDay(),
-//                                            r.getPrice()
-//                                    ), Collectors.toList())
-//                            )
-//                    ));
-
             Map<String, Map<String, List<NonFuelProductResponse>>> groupedMap = responses.stream()
                     .collect(Collectors.groupingBy(
                             NonFuelStockResponse::getProductCategory,
@@ -157,6 +140,7 @@ public class StockServiceImpl implements StockService {
                 fuelStockLog.setCurrentStock(fuelStockInput.getCurrentStock());
                 fuelStockLog.setClosingStock(fuelStockInput.getClosingStock());
                 fuelStockLog.setOpeningStock(fuelStockInput.getOpeningStock());
+                fuelStockLog.setTankNumber(saveFuelStock.getTankNumber());
                 fuelStockLog.setFuelStockId(saveFuelStock.getId());
                 fuelStockLogRepository.save(fuelStockLog);
                 return Map.of(EfuelConstants.MESSAGE,"Fuel stock added successfully");
@@ -797,6 +781,59 @@ public class StockServiceImpl implements StockService {
 
         return bos.toByteArray();
     }
+
+    @Override
+    public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
+        List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
+
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        Map<String, List<Map<String, Object>>> response = logs.stream()
+                .filter(log -> log.getFuelStock() != null && log.getFuelStock().getFuelType() != null)
+                .collect(Collectors.groupingBy(log -> {
+                    LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                    return date.format(monthFormatter);
+                }, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.toList(), logsInMonth -> {
+
+                    // Group by date (e.g., 05/09/2024)
+                    Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
+                            .collect(Collectors.groupingBy(log -> {
+                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                return date.format(dateFormatter);
+                            }, LinkedHashMap::new, Collectors.toList()));
+
+                    // For each date, build a map with fuel types and tank details
+                    return dateGroup.entrySet().stream().map(entry -> {
+                        String date = entry.getKey();
+                        List<FuelStockLog> logsOnDate = entry.getValue();
+
+                        Map<String, Object> dateEntry = new LinkedHashMap<>();
+                        dateEntry.put("date", date);
+
+                        // Group by fuel type
+                        Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
+                                .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
+                                        Collectors.mapping(log -> TankStockResponse.builder()
+                                                .tank(log.getTankNumber())
+                                                .currentStock(log.getCurrentStock())
+                                                .build(), Collectors.toList())));
+
+                        dateEntry.putAll(fuelTypeMap);
+                        return dateEntry;
+                    }).collect(Collectors.toList());
+                })));
+
+        return Map.of(
+                "status", "success",
+                "message", "Monthly grouped fuel stock logs.",
+                "data", response
+        );
+    }
+
+
+
 
 
 }
