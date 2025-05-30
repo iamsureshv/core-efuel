@@ -115,7 +115,6 @@ public class EfuelConstants {
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;
     public static final String EXPENSE_DETAILS_NOT_FOUND = "Expense details not found";
-    public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;
     public static String DG_FUEL ="Dg fuel" ;
 	public static final String PETROL_PUMP_NOT_FOUND_FOR_THIS_ID = "Petrol pump not found for this id: ";
     public static String OTHERS ="Others" ;

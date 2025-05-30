@@ -19,7 +19,7 @@ public class NonFuelStockInput {
 
     private String productName;
 
-    private Integer quantity;
+    private Double quantity;
 
     private String expirationDate;
 
