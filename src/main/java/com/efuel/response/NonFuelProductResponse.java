@@ -15,7 +15,7 @@ public class NonFuelProductResponse {
     private String productName;
     private String productCategory;
     private String productType;
-    private Integer quantity;
+    private Double quantity;
     private String expiryDay;
     private Double price;
 }
