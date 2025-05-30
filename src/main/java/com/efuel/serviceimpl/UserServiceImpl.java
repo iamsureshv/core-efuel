@@ -1054,8 +1054,8 @@ public class UserServiceImpl implements UserService {
             }).toList();
 
             CreditTermsResponse creditTerms = new CreditTermsResponse(
-                    customer.getStartDate() != null ? customer.getStartDate().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) : null,
-                    customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) : null,
+                    customer.getStartDate() != null ? customer.getStartDate().toString() : null,
+                    customer.getEndDate() != null ? customer.getEndDate().toString() : null,
                     customer.getRepaymentTerm(),
                     customer.getInterestRate()
             );

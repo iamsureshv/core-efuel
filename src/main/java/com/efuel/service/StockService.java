@@ -50,4 +50,6 @@ public interface StockService {
     List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate);
 
     byte[] generateExcel(List<Sale> purchases) throws IOException;
+
+    public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId);
 }

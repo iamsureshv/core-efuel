@@ -1,7 +1,6 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelStock;
-import com.efuel.model.FuelStockLog;
 import com.efuel.response.FuelStockResponse;
 import com.efuel.response.TankAndStockResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,10 +18,6 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
             "left join FuelStockLog fl on fl.fuelStockId = f.id " +
             "where f.petrolPumpId = :petrolPumpId and Lower(f.status) = 'active'")
     List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
-
-    FuelStock findByFuelType(String  fuelType);
-
-    List<FuelStock> findAllFuelStockByPetrolPumpIdAndFuelType(Integer petrolPumpId, String fuelType);
 
 
     @Query("""

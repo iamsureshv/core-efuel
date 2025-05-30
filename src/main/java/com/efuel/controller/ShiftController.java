@@ -3,10 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
-import com.efuel.response.AttendanceDetailsResponse;
-import com.efuel.response.LeaveResponse;
-import com.efuel.response.PendingLeaveResponse;
-import com.efuel.response.ShiftResponse;
+import com.efuel.response.*;
 import com.efuel.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -202,9 +199,9 @@ public class ShiftController {
         }
     }
 
-    @GetMapping("/getpendingleaves")
-    public ResponseEntity<List<PendingLeaveResponse>> getPendingLeaveRequests() {
-        List<PendingLeaveResponse> pendingLeaveRequests = shiftService.getPendingLeaveRequests();
+    @GetMapping("/getpendingleavesandfuelapproval")
+    public ResponseEntity<CombinedPendingRequestsResponse> getPendingLeaveRequests(@RequestParam Integer petrolPumpId) {
+        CombinedPendingRequestsResponse pendingLeaveRequests = shiftService.getPendingLeaveRequestsAndFuelUpdateRequest(petrolPumpId);
         return ResponseEntity.ok(pendingLeaveRequests);
     }
 

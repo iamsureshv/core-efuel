@@ -187,7 +187,10 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
             ProfitLoss profitLoss = profitLossRepository.findById(profitLossInput.getId()).orElseThrow(()-> new RuntimeException("No profit and loss found"));
             Optional.ofNullable(profitLossInput.getDealerMargin()).ifPresent(profitLoss::setDealerMargin);
             Optional.ofNullable(profitLossInput.getMiscellaneous()).ifPresent(profitLoss::setMiscellaneous);
-
+            Optional.ofNullable(profitLossInput.getTotalProfitAndLoss()).ifPresent(profitLoss::setProfitAndLoss);
+            Optional.ofNullable(profitLossInput.getTotalFuelRevenue()).ifPresent(profitLoss::setTotalFuelRevenue);
+            Optional.ofNullable(profitLossInput.getTotalExpense()).ifPresent(profitLoss::setTotalExpense);
+            profitLossRepository.save(profitLoss);
 
             List<ProfitLossExpenseInput> expenseInputs = profitLossInput.getProfitLossExpenseInputs();
             if (expenseInputs != null && !expenseInputs.isEmpty()) {
@@ -207,11 +210,6 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
                         profitLossExpenseRepository.save(newExpense);
                     }
                 }
-                Optional.ofNullable(profitLossInput.getTotalProfitAndLoss()).ifPresent(profitLoss::setProfitAndLoss);
-                Optional.ofNullable(profitLossInput.getTotalFuelRevenue()).ifPresent(profitLoss::setProfitAndLoss);
-                Optional.ofNullable(profitLossInput.getTotalExpense()).ifPresent(profitLoss::setTotalExpense);
-                profitLossRepository.save(profitLoss);
-
             }
             return Map.of(EfuelConstants.MESSAGE, "Profit and loss data updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {

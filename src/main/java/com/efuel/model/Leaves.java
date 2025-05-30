@@ -35,6 +35,8 @@ public class Leaves {
 	private String purpose;
 	@Column(name = "status")
 	private String status;
+	@Column(name = "petrol_pump_id")
+	private Integer petrolPumpId;
 	@ManyToOne
 	@JoinColumn(name = "user_id")
 	private User user;

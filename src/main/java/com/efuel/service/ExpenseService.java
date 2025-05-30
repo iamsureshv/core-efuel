@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public interface ExpenseService {
@@ -30,8 +31,12 @@ public interface ExpenseService {
 
     void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception;
 
-
     byte[] exportExpenseDetailsToExcel(Integer petrolPumpId, String startDate, String endDate);
 
-    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate);
+    byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate);
+
+    Map<String, Object> getAllPendingExpenseDetails(Integer petrolPumpId);
+
+    Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action);
+
 }

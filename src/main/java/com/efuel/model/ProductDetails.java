@@ -41,4 +41,7 @@ public class ProductDetails {
     @Column(name = "given_quantity")
     private  Double givenQuantity;
 
+    @Column(name = "sold_date")
+    private String soldDate;
+
 }

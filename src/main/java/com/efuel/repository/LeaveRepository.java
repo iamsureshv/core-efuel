@@ -24,7 +24,7 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
                                      @Param("status") String status);
 
 
-    List<Leaves> findByStatus(String pending);
+    List<Leaves> findByStatusAndPetrolPumpId(String status, Integer petrolPumpId);
 
     List<Leaves> findByUserIdAndStartTimeBetween(Integer userId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
 }

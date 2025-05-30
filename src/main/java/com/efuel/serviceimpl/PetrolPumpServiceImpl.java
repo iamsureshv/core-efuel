@@ -47,6 +47,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final ProductsDetailsRepository productsDetailsRepository;
 	private final AdminApprovalsRepository adminApprovalsRepository;
 	private final SubscriptionDetailsRepository subscriptionDetailsRepository;
+	private final FuelApprovalRepository fuelApprovalRepository;
+	private final FuelStockLogRepository fuelStockLogRepository;
+	private final TankRepository tankRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -197,7 +200,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		List<FuelDetailsTable> fuelDetailsList = fuelTypes.stream().map(fuelType -> {
 			FuelDetailsTable fuelDetails = new FuelDetailsTable();
-			fuelDetails.setFuleType(fuelType.trim());
+			fuelDetails.setFuelType(fuelType.trim());
 			fuelDetails.setPetrolPumpId(savedPump.getId());
 			fuelDetails.setQuantity("1L");
 			return fuelDetails;
@@ -229,20 +232,40 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			return stock;
 		}).collect(Collectors.toList());
 
-		fuelStockRepository.saveAll(fuelStocks);
+		List<FuelStock> savedFuelStock = fuelStockRepository.saveAll(fuelStocks);
+		List<FuelStockLog> fuelStockLogs = savedFuelStock.stream().map( input ->{
+			FuelStockLog log = new FuelStockLog();
+			log.setFuelStockId(input.getId());
+			log.setCurrentStock(input.getCurrentStock());
+			log.setTankNumber(input.getTankNumber());
+			return log;
+		}).toList();
+		fuelStockLogRepository.saveAll(fuelStockLogs);
+
+		List<Tank> tanks = fuelInputs.stream().map(input -> {
+			Tank tank = new Tank();
+			tank.setTankNumber(input.getTankNumber());
+			tank.setTankCapacity(input.getTankCapacity());
+			tank.setFuelType(input.getFuelType());
+			tank.setPetrolPumpId(input.getPetrolPumpId());
+			return tank;
+		}).toList();
+
+		tankRepository.saveAll(tanks);
+
 
 		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
 
 		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
-			FuelDetailsTable existingFuel = fuelDetailsTableRepository.findByFuleTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
+			FuelDetailsTable existingFuel = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
 
 			if (existingFuel != null) {
-				existingFuel.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
+				Optional.ofNullable(input.getPrice()).ifPresent(existingFuel::setPrice);
 				return existingFuel;
 			} else {
 				FuelDetailsTable newFuel = new FuelDetailsTable();
-				newFuel.setFuleType(input.getFuelType());
-				newFuel.setPrice(Optional.ofNullable(input.getPrice()).orElse("1L"));
+				newFuel.setFuelType(input.getFuelType());
+				Optional.ofNullable(input.getPrice()).ifPresent(newFuel::setPrice);
 				newFuel.setPetrolPumpId(savedPump.getId());
 				return newFuel;
 			}
@@ -250,13 +273,13 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 
 
-		List<DealerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getDealerMargin()).orElse(Collections.emptyList());
+		List<SellerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
 		List<SellerMargin> sellerMargins = dealerMarginInputs.stream().map(input -> {
 			SellerMargin margin = new SellerMargin();
 			margin.setFuelType(input.getFuelType());
 			margin.setNumber(input.getNumber());
 			margin.setPetrolPumpId(savedPump.getId());
-			margin.setNumber(Optional.ofNullable(input.getNumber()).orElse(null));
+			Optional.ofNullable(input.getNumber()).ifPresent(margin::setNumber);
 			return margin;
 		}).collect(Collectors.toList());
 
@@ -359,15 +382,144 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
         try {
-            return Map.of();
+			if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
+					|| fuelPriceInput.getFuelType() == null
+					|| fuelPriceInput.getPetrolPumpId() == null || fuelPriceInput.getUserId() == null){
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+
+			User user = userRepository.findById(fuelPriceInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+			if (user.getRole().getId() == 1){
+				FuelApproval oldFuelApproval = fuelApprovalRepository.findByFuelTypeAndPetrolPumpIdAndStatusPending(fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
+				if (oldFuelApproval != null){
+					throw new RuntimeException("You have already raise request for this fuelType: "+ fuelPriceInput.getFuelType());
+				}
+				System.err.println(user.getRole().getId());
+				FuelApproval fuelApproval = FuelApproval.builder()
+						.price(fuelPriceInput.getPrice())
+						.fuelType(fuelPriceInput.getFuelType())
+						.remark(fuelPriceInput.getRemark())
+						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+						.userId(fuelPriceInput.getUserId())
+						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+						.status(EfuelConstants.PENDING)
+						.build();
+				fuelApprovalRepository.save(fuelApproval);
+				return Map.of(EfuelConstants.MESSAGE,"Approval request has been submitted for admin review", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}
+			else if (user.getRole().getId() == 3 && fuelPriceInput.getId() == null){
+				FuelApproval fuelApproval = FuelApproval.builder()
+						.price(fuelPriceInput.getPrice())
+						.fuelType(fuelPriceInput.getFuelType())
+						.remark(fuelPriceInput.getRemark())
+						.status(EfuelConstants.APPROVED)
+						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+						.userId(fuelPriceInput.getUserId())
+						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+						.build();
+				FuelApproval saveFuelApproval = fuelApprovalRepository.save(fuelApproval);
+				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelApproval.getPetrolPumpId());
+				if (fuelDetailsTable != null){
+					fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
+					fuelDetailsTableRepository.save(fuelDetailsTable);
+					return Map.of(EfuelConstants.MESSAGE,"fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+				} else {
+					throw new RuntimeException("Fuel details not found for this petrol pump");
+				}
+			}else if (user.getRole().getId() == 3) {
+				FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(()-> new RuntimeException("Fuel update request not found"));
+				fuelApproval.setPrice(fuelPriceInput.getPrice());
+				fuelApprovalRepository.save(fuelApproval);
+				return Map.of(EfuelConstants.MESSAGE,"admin change the fuel price, please approve or reject", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}else {
+				return Map.of(EfuelConstants.MESSAGE,"Please provide valid role", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}
+
         } catch (Exception e) {
 			log.error("Error on updating fuel price: {}", e.getMessage());
             throw e;
         }
     }
+
+	@Transactional(rollbackOn = Exception.class)
+	@Override
+	public Map<String, Object> approveOrRejectFuelPriceRequest(Integer id, String status, String remark) {
+        try {
+			if (id == null || status == null){
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+			FuelApproval fuelApproval = fuelApprovalRepository.findById(id).orElseThrow(()-> new RuntimeException("Fuel approval not found"));
+			if (status.equalsIgnoreCase(EfuelConstants.APPROVED)){
+				fuelApproval.setStatus(EfuelConstants.APPROVED);
+				FuelApproval saveFuelApproval  = fuelApprovalRepository.save(fuelApproval);
+				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelApproval.getFuelType(), fuelApproval.getPetrolPumpId());
+				fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
+				fuelDetailsTableRepository.save(fuelDetailsTable);
+				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request approved successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			} else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)) {
+				if (remark == null){
+					throw new RuntimeException("Please provide remark for reject");
+				}
+				fuelApproval.setStatus(EfuelConstants.REJECTED);
+				fuelApprovalRepository.save(fuelApproval);
+				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request rejected successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}
+			return Map.of(EfuelConstants.MESSAGE, "Please provide valid action", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+			log.error("Error on approving or rejecting fuel price update request: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+	@Override
+	public Map<String, Object> updatedSellerMargin(List<SellerMarginInput> sellerMarginInputs) {
+		try {
+			if (sellerMarginInputs == null || sellerMarginInputs.isEmpty()) {
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+
+
+			Integer petrolPumpId = sellerMarginInputs.get(0).getPetrolPumpId();
+
+
+			List<SellerMargin> existingMargins = sellerMarginRepository.findByPetrolPumpId(petrolPumpId);
+			Map<String, SellerMargin> existingMap = existingMargins.stream()
+					.collect(Collectors.toMap(SellerMargin::getFuelType, sm -> sm));
+
+			List<SellerMargin> updateSellerMargin = new ArrayList<>();
+
+			for (SellerMarginInput input : sellerMarginInputs) {
+				SellerMargin margin = existingMap.get(input.getFuelType());
+				if (margin != null) {
+					// Update existing
+					margin.setNumber(input.getNumber());
+					updateSellerMargin.add(margin);
+				} else {
+					// New insert
+					SellerMargin newMargin = new SellerMargin();
+					newMargin.setFuelType(input.getFuelType());
+					newMargin.setNumber(input.getNumber());
+					newMargin.setPetrolPumpId(input.getPetrolPumpId());
+					updateSellerMargin.add(newMargin);
+				}
+			}
+
+			sellerMarginRepository.saveAll(updateSellerMargin);
+
+			return Map.of(
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+					EfuelConstants.MESSAGE, "Seller margins updated successfully"
+			);
+		} catch (Exception e) {
+			log.error("Error on updating seller margin: {}", e.getMessage());
+			throw new RuntimeException("Failed to update seller margin");
+		}
+	}
+
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {
