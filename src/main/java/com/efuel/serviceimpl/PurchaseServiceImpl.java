@@ -49,6 +49,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final RetrieveImageHelper retrieveImageHelper;
     private final FuelStockLogRepository fuelStockLogRepository;
     private final FuelStockRepository fuelStockRepository;
+    private final NonFuelStockRepository nonFuelStockRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -197,6 +198,30 @@ public class PurchaseServiceImpl implements PurchaseService {
                     product.setPrice(input.getPrice());
                     product.setUomQuantity(input.getUomQuantity());
                     purchaseProductRepository.save(product);
+                    Optional<NonFuelStock> stockOpt = nonFuelStockRepository
+                            .findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(
+                                    pump.getId(),
+                                    input.getProductName(),
+                                    input.getProductCategory(),
+                                    input.getProductType());
+
+                    if (stockOpt.isPresent()) {
+                        NonFuelStock stock = stockOpt.get();
+                        Double existingQty = stock.getQuantity() != null ? stock.getQuantity() : 0;
+                        stock.setQuantity(existingQty + input.getUomQuantity());
+                        nonFuelStockRepository.save(stock);
+                    } else {
+                        NonFuelStock newStock = NonFuelStock.builder()
+                                .petrolPumpId(pump.getId())
+                                .productName(input.getProductName())
+                                .productCategory(input.getProductCategory())
+                                .productType(input.getProductType())
+                                .quantity(input.getUomQuantity())
+                                .price(input.getPrice())
+                                .status("ACTIVE")
+                                .build();
+                        nonFuelStockRepository.save(newStock);
+                    }
                 }
             }
 

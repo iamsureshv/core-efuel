@@ -111,10 +111,12 @@ public class EfuelConstants {
 	public static final String FOR_FUEL_STOCK_ID =" for FuelStockId "  ;
 	public static final String FOR_DISPENSING_UNIT = " for dispensing unit ";
 	public static final String INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE = "Invalid or missing price for fuel type: ";
-    public static final String NO_OTP_FOUND_FOR_THIS_EMAIL_OR_OTP_ALREADY_USED_EXPIRED = "No OTP found for this email or OTP already used/expired.";
+  public static final String NO_OTP_FOUND_FOR_THIS_EMAIL_OR_OTP_ALREADY_USED_EXPIRED = "No OTP found for this email or OTP already used/expired.";
 	public static final String OTP_HAS_EXPIRED = "OTP has expired.";
 	public static final String INVALID_OTP = "Invalid OTP.";
 	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+    public static final String LOGIN_SUCCESSFUL ="Login successful" ;
+    public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;
     public static final String EXPENSE_DETAILS_NOT_FOUND = "Expense details not found";

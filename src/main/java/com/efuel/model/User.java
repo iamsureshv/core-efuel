@@ -57,6 +57,12 @@ public class User {
 	@Column(name = "gender")
 	private String gender;
 
+	@Column(name = "first_time_login")
+	private Boolean firstTimeLogin;
+
+	@Column(name = "device_id")
+	private String deviceId;
+
 	@Column(name = "status")
 	private String status;
 

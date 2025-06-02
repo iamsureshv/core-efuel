@@ -22,5 +22,8 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
 
     NonFuelStock findByProductNameAndPetrolPumpId(String productName, Integer petrolPumpId);
 
-    Optional<NonFuelStock> findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(String productCategory, String productType, String productName, Integer petrolPumpId);
+  Optional<NonFuelStock> findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(String productCategory, String productType, String productName, Integer petrolPumpId);
+
+  Optional<NonFuelStock> findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(Integer petrolPumpId, String productName, String productCategory, String productType);
+
 }

@@ -2,11 +2,11 @@ package com.efuel.controller;
 
 import java.util.Collections;
 import java.util.Map;
-
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
+import com.efuel.model.PetrolPumpEmployee;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
-
 import com.efuel.input.AuthRequest;
 import com.efuel.model.User;
 import com.efuel.repository.PetrolPumpEmployeeRepository;
@@ -55,20 +54,20 @@ public class AuthController {
 			User user = userRepository.findByEmailIdOrMobile(request.getEmailOrMobile()).orElse(null);
 			if (user == null) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap("message", "User not found."));
+						.body(Collections.singletonMap(EfuelConstants.MESSAGE,EfuelConstants.USER_NOT_FOUND ));
 			}
-
-			// Fetch petrol pump ID
+			if (user.getDeviceId() == null || user.getDeviceId().isEmpty()) {
+				user.setDeviceId(request.getDeviceId());
+				userRepository.save(user);
+			}
 			Integer petrolPumpId = petrolPumpEmployeeRepository.findByEmployeeId(user.getId())
-					.map(emp -> emp.getPetrolPumpId()).orElse(null);
+					.map(PetrolPumpEmployee::getPetrolPumpId).orElse(null);
 
 			Authentication authentication = authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(request.getEmailOrMobile(), request.getPassword()));
 
 			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
 			String token = jwtUtil.generateToken(userDetails);
-
-			// Build response
 			AuthResponse response = new AuthResponse();
 			response.setToken(token);
 			response.setEmail(user.getEmailId());
@@ -77,16 +76,15 @@ public class AuthController {
 			response.setRole(user.getRole().getRoleName().name());
 			response.setPetrolpumpId(petrolPumpId);
 			response.setProfilePicture(user.getProfilePicture());
-			response.setMessage("Login successful");
-
+			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 			return ResponseEntity.ok(response);
-
 		} catch (BadCredentialsException ex) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-					.body(Collections.singletonMap("message", "Incorrect password."));
+					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
 		} catch (Exception ex) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(Collections.singletonMap("message", "Login failed: " + ex.getMessage()));
+					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed: " + ex.getMessage()));
 		}
 	}
 

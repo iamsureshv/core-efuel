@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Set;
 
 @Repository
-public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
+public interface
+NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
 
 //    @Query("select new com.efuel.response.NonFuelSaleResponse(n.id, n.productCategory, n.brand, n.productType, n.uomQty, n.paymentType, n.total) " +
 //            "from NonFuelSale n " +

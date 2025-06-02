@@ -114,6 +114,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.mobile(dto.getMobile())
 					.companyName(dto.getCompanyName())
 					.address(dto.getAddress())
+					.firstTimeLogin(Boolean.TRUE)
 					.role(adminRole)
 					.status("ACTIVE")
 					.password(encoder.encode("1234567"))
@@ -338,6 +339,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}).collect(Collectors.toList());
 
 		adminApprovalsRepository.saveAll(approvals);
+
+		Integer userId = pumpRequest.getUserId();
+		if (userId != null) {
+			User user = userRepository.findById(userId)
+					.orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
+			user.setFirstTimeLogin(true);
+			userRepository.save(user);
+		}
 
 		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
 	}

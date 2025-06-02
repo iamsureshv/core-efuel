@@ -18,5 +18,7 @@ public class DispensingUnitInput {
 
     private String dispensingUnitSerialNo;
 
+    private Integer tankNumber;
+
     private List<NozzleInput> nozzleInputs;
 }

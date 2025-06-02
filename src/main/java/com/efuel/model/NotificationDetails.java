@@ -20,45 +20,26 @@ public class NotificationDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "title")
+    private String title;
+
+    @Column(name = "subject")
+    private String subject;
+
     @Column(name = "notification_type")
     private String notificationType;
 
-    @Column(name = "customer_name")
-    private String customerName;
-
     @Column(name = "status")
     private String status;
-
-    @Column(name = "priority")
-    private String priority;
-
-    @Column(name = "created_by")
-    private String createdBy;
-
-    @Column(name = "approved_by")
-    private String approvedBy;
-
-    @Column(name = "notification_description")
-    private String notificationDescription;
-
-    @Column(name = "advance_salary_amount")
-    private Double advanceSalaryAmount;
-
-    @ManyToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
-    private User user;
-
-    @Column(name = "sender_user_id")
-    private Integer senderUserId;
-
-    @Column(name = "device_id")
-    private String deviceId;
 
     @Column(name = "created_time", updatable = false)
     private String createdTime;
 
     @Column(name = "updated_time")
     private String updatedTime;
+
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
 
     @PrePersist
     protected void onCreate() {

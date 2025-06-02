@@ -13,5 +13,5 @@ public class SalesCalculationNozzleResponse {
 	private Integer nozzleNumber;
 	private Double closingReading;
 	private String fuelTypeType;
-	private String perLiterPrice;
+	private Double perLiterPrice;
 }
