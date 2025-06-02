@@ -19,6 +19,7 @@ import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_payment_approval_model.dart';
 import 'package:efuelsoft/model/cso_reports_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/model/dashboard_models/payment_and_credit_model.dart';
 import 'package:efuelsoft/model/dashboard_models/profit_and_loss_dashboard_model.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_fuel_model.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
@@ -47,6 +48,7 @@ import 'package:efuelsoft/model/meeter_reading_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/paymentDetail_model.dart';
+import 'package:efuelsoft/model/payment_recived_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
 import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
@@ -678,7 +680,7 @@ final getApprovalListProvider =
       } else {
         return await loginService.getApprovalDataServices(url);
       }
-     } catch (e) {
+    } catch (e) {
       Utils.printLog('Error in Shift List: $e');
       throw ('Failed to load shift list');
     }
@@ -767,10 +769,9 @@ final getCreditPaymentApprovalListProvider =
   }
 });
 
-
-
 final getSalesCalculationApprovalProvider =
-    FutureProvider.family<List<SalesCalculationApprovalModel>, String>((ref, params) async {
+    FutureProvider.family<List<SalesCalculationApprovalModel>, String>(
+        (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -1436,12 +1437,53 @@ final createPostApiProvider =
   }
 });
 
+final updateListPutApiProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    // var body = params['jsonData'] as Map<String, dynamic>;
+
+    var body = params['jsonData'] as List<Map<String, dynamic>>;
+
+    Utils.printLog("body ::::::::::::: $body");
+
+    try {
+      if (NetworkUrl.STUB_DATA) {
+        // await addLeaveRequest(body);
+        SuccessErrorMessageModel params =
+            {'success': "Successfully Added"} as SuccessErrorMessageModel;
+        return params;
+      } else {
+        var loginService = ref.read(loginApiProvider);
+
+        String partUrl = params['url'] ?? '';
+
+        String url = '${NetworkUrl.BASE_URL}$partUrl';
+        Utils.printLog("url ::::::::::::: $url");
+        var responseData = await loginService.updatefuelAndNonFuelServices(
+          url,
+          json.encode(body),
+        );
+
+        return responseData;
+      }
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final updatePutApiProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     var body = params['jsonData'] as Map<String, dynamic>;
+
     Utils.printLog("body ::::::::::::: $body");
 
     try {
@@ -4100,6 +4142,35 @@ final getAllTransactionProvider =
   }
 });
 
+final paymentRecivedProvider =
+    FutureProvider.family<PaymentReceivedModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  int customerId = decodedParams['customerId'] ?? 0;
+
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonDataobject<PaymentReceivedModel>('credit_list.json',
+        'credit_list', (json) => PaymentReceivedModel.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      String url =
+          '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&customerId=$customerId';
+      Utils.printLog(" URL ::::::::::::: $url");
+
+      return await loginService.getPaymentReceivedServices(url);
+    } catch (e) {
+      Utils.printLog('Error in Shift List: $e');
+      throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final deleteEmployeeProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
@@ -4327,6 +4398,27 @@ final dashboardProfitAndLossProvider =
     try {
       var loginService = ref.watch(loginApiProvider);
       return await loginService.getDashboardProfitAndLossService(url);
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final dashboardCreditAndPaymentProvider =
+    FutureProvider.family<DashboardCreditAndPaymentModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getDashboardCreditAndPaymentService(url);
     } catch (e) {
       throw e.toString();
     }

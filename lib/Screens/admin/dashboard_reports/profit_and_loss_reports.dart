@@ -254,34 +254,9 @@ class _ProfitLossChart extends StatelessWidget {
                     alignment: BarChartAlignment.spaceAround,
                     maxY: roundedMaxY.toDouble(),
                     minY: 0,
-                    // barTouchData: BarTouchData(
-                    //   enabled: true,
-                    //   touchCallback: (event, response) {
-                    //     if (!event.isInterestedForInteractions ||
-                    //         response?.spot == null) {
-                    //       return;
-                    //     }
-                    //     final index = response!.spot!.touchedBarGroupIndex;
-                    //     if (index >= 0 && index < months.length) {
-                    //       onMonthSelected(index);
-                    //     }
-                    //   },
-                    // ),
-
                     barTouchData: BarTouchData(
                       enabled: true,
-                      touchTooltipData: BarTouchTooltipData(
-                          // tooltipBgColor: Colors.grey.shade200,
-                          // getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                          //   return BarTooltipItem(
-                          //     '${months[group.x]}: ${rod.toY.toStringAsFixed(0)}',
-                          //     TextStyle(
-                          //       color: Colors.black,
-                          //       fontWeight: FontWeight.bold,
-                          //     ),
-                          //   );
-                          // },
-                          ),
+                      touchTooltipData: BarTouchTooltipData(),
                       touchCallback: (event, response) {
                         if (!event.isInterestedForInteractions ||
                             response?.spot == null) return;
@@ -358,7 +333,6 @@ class _ProfitLossChart extends StatelessWidget {
                       topTitles: const AxisTitles(
                           sideTitles: SideTitles(showTitles: false)),
                     ),
-
                     barGroups: List.generate(
                       months.length,
                       (i) {
@@ -369,7 +343,6 @@ class _ProfitLossChart extends StatelessWidget {
                         return BarChartGroupData(
                           x: i,
                           barsSpace: 4,
-                          // showingTooltipIndicators: isSelected ? [0] : [],
                           barRods: [
                             BarChartRodData(
                               toY: value ?? 0,
@@ -389,8 +362,6 @@ class _ProfitLossChart extends StatelessWidget {
                                     ]
                                   : [],
                             ),
-// ],
-//
                           ],
                         );
                       },

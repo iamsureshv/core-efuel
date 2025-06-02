@@ -119,6 +119,8 @@ class NetworkUrl {
   static const String viewAuditReportUrl = "efuel/audit/getauditdetails";
 
   static const String createAnnounceMentUrl = "efuel/user/createannouncement";
+  static const String updateFuelPriceUrl = "efuel/user/updatefuelprice";
+  static const String updateSellerMarginUrl = "efuel/user/updatesellermargine";
 
   // profit and loss
   static const String getProfitLossUrl =
@@ -177,4 +179,6 @@ class NetworkUrl {
       "efuel/dashboard/salesandpurchasenonfuel";
   static const String dboardProfitAndLossUrl =
       "efuel/dashboard/profitlossdashboard";
+  static const String dboardCreditAndPaymentUrl =
+      "efuel/dashboard/creditandpayment";
 }

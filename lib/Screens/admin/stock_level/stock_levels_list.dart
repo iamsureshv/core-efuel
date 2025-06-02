@@ -512,7 +512,7 @@ class _NonFuelStockGroupedViewState
                           return NonFuelCard(
                             title: productType.productType ?? "",
                             subtitle: product.productName ?? "",
-                            quantity: product.quantity ?? 0,
+                            quantity: product.quantity ?? 0.0,
                             price:
                                 "₹ ${product.price?.toStringAsFixed(0) ?? '0'}",
                             onEdit: () {
@@ -630,7 +630,7 @@ class _NonFuelStockGroupedViewState
 class NonFuelCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final int quantity;
+  final double quantity;
   final String price;
   final VoidCallback onEdit;
   final VoidCallback onRemove;

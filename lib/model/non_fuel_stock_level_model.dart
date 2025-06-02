@@ -80,7 +80,7 @@ class ProductType {
 class Product {
   int? id;
   String? productName;
-  int? quantity;
+  double? quantity;
   String? expiryDay;
   double? price;
 
@@ -90,7 +90,7 @@ class Product {
   Product.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? 0;
     productName = json['productName'] ?? "";
-    quantity = json['quantity'] ?? 0;
+    quantity = json['quantity'] ?? 0.0;
     expiryDay = json['expiryDay'] ?? "";
     price = json['price'] ?? 0.0;
   }

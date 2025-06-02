@@ -1,15 +1,10 @@
-import 'dart:convert';
-
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/credits_and_payments.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/profit_and_loss_reports.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/sales_and_purchase_report.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
@@ -55,7 +50,7 @@ class _DashboardReportsScreenState
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: Column(
             children: [
               Container(
@@ -123,12 +118,14 @@ class _DashboardReportsScreenState
             );
           },
           child: Container(
-            height: 43,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            height: Constant.CONTAINER_SIZE_43,
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),
@@ -145,33 +142,23 @@ class _DashboardReportsScreenState
                       textAlign: TextAlign.left,
                       overflow: TextOverflow.ellipsis),
                 ),
-                selectedFilter!
-                    ? GestureDetector(
-                        onTap: () {},
-                        child: SizedBox(
-                          height: 10,
-                          width: 10,
-                          child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
-                        ),
-                      )
-                    : GestureDetector(
-                        onTap: () {
-                          showSelectionBottomSheet(
-                            context: context,
-                            title: title,
-                            items: items,
-                            selectedFilter: selectedFilter,
-                            selectedValue: selectedValue,
-                            onItemSelected: onItemSelected,
-                          );
-                        },
-                        child: SizedBox(
-                          height: 10,
-                          width: 10,
-                          child:
-                              SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
-                        ),
-                      )
+                GestureDetector(
+                  onTap: () {
+                    showSelectionBottomSheet(
+                      context: context,
+                      title: title,
+                      items: items,
+                      selectedFilter: selectedFilter,
+                      selectedValue: selectedValue,
+                      onItemSelected: onItemSelected,
+                    );
+                  },
+                  child: SizedBox(
+                    height: Constant.CONTAINER_SIZE_10,
+                    width: Constant.CONTAINER_SIZE_10,
+                    child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                  ),
+                )
               ],
             ),
           ),

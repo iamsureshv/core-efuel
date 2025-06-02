@@ -16,6 +16,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool autoCapital;
   final int? maxLength;
   final int? maxLines;
+  final bool isLastField;
 
   const CommonTextFieldWidget({
     super.key,
@@ -29,6 +30,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.autoCapital = true,
     this.maxLength = 50,
     this.maxLines = 1,
+    this.isLastField = false,
   });
 
   @override
@@ -54,6 +56,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
           readOnly: isReadOnly,
           enabled: true,
           maxLines: maxLines,
+          textInputAction:
+              isLastField ? TextInputAction.done : TextInputAction.next,
 
           keyboardType:
               isNumberEnable ? TextInputType.number : TextInputType.text,
