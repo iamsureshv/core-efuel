@@ -34,6 +34,8 @@ public class SubscriptionDetails {
     private String subscriptionType;
 
 
+
+
     @Column(name = "created_time", updatable = false)
     private String createdTime;
 

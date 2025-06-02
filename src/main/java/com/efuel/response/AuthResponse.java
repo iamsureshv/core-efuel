@@ -17,4 +17,6 @@ public class AuthResponse {
 	private String profilePicture;
 //	private 
 	private String role;
+
+	private Boolean isFirstTimeLogin;
 }

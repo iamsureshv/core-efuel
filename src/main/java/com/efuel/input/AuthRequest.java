@@ -8,4 +8,5 @@ import lombok.Setter;
 public class AuthRequest {
 	private String emailOrMobile;
 	private String password;
+	private String deviceId;
 }

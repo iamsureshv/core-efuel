@@ -138,6 +138,7 @@ public class UserServiceImpl implements UserService {
            DispensingUnit newDispensingUnit = new DispensingUnit();
            newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
            newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
+           newDispensingUnit.setTankNumber(input.getTankNumber());
            newDispensingUnit.setDispensingUnitImage(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
            DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
            List<Nozzle> nozzles = new ArrayList<>();

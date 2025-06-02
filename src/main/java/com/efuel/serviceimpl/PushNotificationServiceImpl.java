@@ -38,6 +38,4 @@ public class PushNotificationServiceImpl implements PushNotificationService {
 //            log.error("Error sending push notification: {}", e.getMessage(), e);
 //        }
     }
-//
-
 }
