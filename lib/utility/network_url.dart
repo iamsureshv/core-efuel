@@ -9,7 +9,7 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.112.240:9091/';
+  static const String BASE_URL = 'http://192.168.1.13:9091/';
 
   static const String USER_ID = "32";
   static const String profileUrl = "efuel/user/getadminprofiledetails";
