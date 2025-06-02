@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Integer> {
@@ -20,4 +21,6 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
 
 
     NonFuelStock findByProductNameAndPetrolPumpId(String productName, Integer petrolPumpId);
+
+    Optional<NonFuelStock> findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(String productCategory, String productType, String productName, Integer petrolPumpId);
 }

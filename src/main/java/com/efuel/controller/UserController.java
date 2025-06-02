@@ -720,6 +720,25 @@ public class UserController {
 
 
     /*
+   This api for get all fuel type Details of a petrol pump
+    */
+    @GetMapping("/getallfueltype")
+    public ResponseEntity<?> getAllFuelType(@RequestParam Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = petrolPumpService.getAllFuelTypeOfPetrolPump(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
+    /*
     This api is for update seller margin for fuel price of a petrol pump
     */
     @PutMapping("/updatesellermargine")
@@ -736,5 +755,6 @@ public class UserController {
             }
         }
     }
+
 
 }

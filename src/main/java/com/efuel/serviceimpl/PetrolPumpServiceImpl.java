@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -471,6 +472,23 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			return Map.of(EfuelConstants.MESSAGE, "Please provide valid action", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
 			log.error("Error on approving or rejecting fuel price update request: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+	@Override
+	public Map<String, Object> getAllFuelTypeOfPetrolPump(Integer petrolPumpId) {
+        try {
+			if (petrolPumpId == null){
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+			List<String> fuelTypeList = fuelDetailsTableRepository.findFuelTypeByPetrolPumpId(petrolPumpId);
+			if (CollectionUtils.isNotEmpty(fuelTypeList)){
+				return Map.of(EfuelConstants.MESSAGE, "All fuel type list.", "fuel_list",fuelTypeList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}
+			return Map.of(EfuelConstants.MESSAGE, "No fuel type list found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+			log.error("Error on getting fuel details: {}", e.getMessage());
             throw e;
         }
     }

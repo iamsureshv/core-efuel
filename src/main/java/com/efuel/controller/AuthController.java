@@ -1,7 +1,12 @@
 package com.efuel.controller;
 
 import java.util.Collections;
+import java.util.Map;
 
+import com.efuel.constants.EfuelConstants;
+import com.efuel.input.ResetPasswordInput;
+import com.efuel.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,10 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.efuel.input.AuthRequest;
 import com.efuel.model.User;
@@ -29,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @Slf4j
 @RequestMapping("/efuel/auth")
+@RequiredArgsConstructor
 public class AuthController {
 	@Autowired
 	private UserRepository userRepository;
@@ -43,6 +46,8 @@ public class AuthController {
 
 	@Autowired
 	private JwtUtil jwtUtil;
+
+	private final UserService userService;
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
@@ -84,5 +89,62 @@ public class AuthController {
 					.body(Collections.singletonMap("message", "Login failed: " + ex.getMessage()));
 		}
 	}
+
+
+	@PostMapping("/sendOtp")
+	public ResponseEntity<?> sendOtpForForgotPassword(@RequestParam String emailId){
+		try {
+			Map<String, Object> response = userService.sendOtp(emailId);
+			return ResponseEntity.ok(response);
+		}catch (RuntimeException e){
+			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}else {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+		}
+	}
+
+	@PostMapping("/validateOtp")
+	public ResponseEntity<?> validateOtp(@RequestParam String emailId, @RequestParam String otp){
+		try {
+			Map<String, Object> response = userService.validateOtp(emailId, otp);
+			return ResponseEntity.ok(response);
+		}catch (RuntimeException e){
+			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+			else if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_OTP_FOUND_FOR_THIS_EMAIL_OR_OTP_ALREADY_USED_EXPIRED)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+			else if (e.getMessage().equalsIgnoreCase(EfuelConstants.OTP_HAS_EXPIRED)) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			} else if (e.getMessage().equalsIgnoreCase(EfuelConstants.INVALID_OTP)) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			} else {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+		}
+	}
+
+
+	@PutMapping("/resetPassword")
+	public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordInput resetPasswordInput){
+		try {
+			Map<String, Object> response = userService.resetPassword(resetPasswordInput);
+			return ResponseEntity.ok(response);
+		}catch (RuntimeException e){
+			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+			else if (e.getMessage().equalsIgnoreCase(EfuelConstants.USER_NOT_FOUND)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+			else {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+		}
+	}
+
 
 }

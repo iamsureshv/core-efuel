@@ -799,7 +799,7 @@ public class StockServiceImpl implements StockService {
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        Map<String, List<Map<String, Object>>> response = logs.stream()
+        List<Map<String, Object>> finalList = logs.stream()
                 .filter(log -> log.getFuelStock() != null && log.getFuelStock().getFuelType() != null)
                 .collect(Collectors.groupingBy(log -> {
                     LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
@@ -813,8 +813,8 @@ public class StockServiceImpl implements StockService {
                                 return date.format(dateFormatter);
                             }, LinkedHashMap::new, Collectors.toList()));
 
-                    // For each date, build a map with fuel types and tank details
-                    return dateGroup.entrySet().stream().map(entry -> {
+                    // Prepare list of logs for this month
+                    List<Map<String, Object>> dateWiseList = dateGroup.entrySet().stream().map(entry -> {
                         String date = entry.getKey();
                         List<FuelStockLog> logsOnDate = entry.getValue();
 
@@ -832,14 +832,25 @@ public class StockServiceImpl implements StockService {
                         dateEntry.putAll(fuelTypeMap);
                         return dateEntry;
                     }).collect(Collectors.toList());
-                })));
+
+                    // Wrap into monthYear block
+                    Map<String, Object> monthBlock = new LinkedHashMap<>();
+                    monthBlock.put("monthYear", logsInMonth.isEmpty() ? "" :
+                            LocalDateTime.parse(logsInMonth.get(0).getCreatedTime(), inputFormatter).format(monthFormatter));
+                    monthBlock.put("stockLeveldata", dateWiseList);
+                    return monthBlock;
+                })))
+                .values()
+                .stream()
+                .toList();
 
         return Map.of(
                 "status", "success",
                 "message", "Monthly grouped fuel stock logs.",
-                "data", response
+                "data", finalList
         );
     }
+
 
 
 

@@ -3,8 +3,10 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.NonFuelSaleInput;
 import com.efuel.model.NonFuelSale;
+import com.efuel.model.NonFuelStock;
 import com.efuel.model.ProductDetails;
 import com.efuel.repository.NonFuelSaleRepository;
+import com.efuel.repository.NonFuelStockRepository;
 import com.efuel.repository.ProductRepository;
 import com.efuel.repository.ProductsDetailsRepository;
 import com.efuel.response.CategoryWiseNonFuelSaleResponse;
@@ -12,6 +14,7 @@ import com.efuel.response.NonFuelSaleProductDetailResponse;
 import com.efuel.response.ProductTypeGroup;
 import com.efuel.service.NonFuelSaleService;
 import com.efuel.util.EfuelUtil;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -31,15 +34,73 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     
     private final NonFuelSaleRepository nonFuelSaleRepository;
     private final ProductRepository productRepository;
-    
+    private final NonFuelStockRepository nonFuelStockRepository;
+
+//    @Override
+//    public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
+//        try {
+//            ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
+//            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
+//                if (!isAValidInput(nonFuelSaleInput)) {
+//                    throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//                }
+//                NonFuelSale nonFuelSale = NonFuelSale.builder()
+//                        .productName(nonFuelSaleInput.getProductName())
+//                        .productCategory(nonFuelSaleInput.getProductCategory())
+//                        .productType(nonFuelSaleInput.getProductType())
+//                        .uomQty(nonFuelSaleInput.getUomQty())
+//                        .total(nonFuelSaleInput.getTotal())
+//                        .paymentType(nonFuelSaleInput.getPaymentType())
+//                        .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
+//                        .status(EfuelConstants.PENDING)
+//                        .userId(nonFuelSaleInput.getUserId())
+//                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+//                        .build();
+//                nonFuelSaleList.add(nonFuelSale);
+//            }
+//            nonFuelSaleRepository.saveAll(nonFuelSaleList);
+//            return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
+//        }catch (Exception e){
+//            log.error("Error on creating non-fuel sale: {}", e.getMessage());
+//            throw e;
+//        }
+//
+//    }
+
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
         try {
             ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
-            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
+            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs) {
                 if (!isAValidInput(nonFuelSaleInput)) {
                     throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
                 }
+
+                // Fetch stock record
+                Optional<NonFuelStock> optionalStock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
+                        nonFuelSaleInput.getProductCategory(),
+                        nonFuelSaleInput.getProductType(),
+                        nonFuelSaleInput.getProductName(),
+                        nonFuelSaleInput.getPetrolPumpId()
+                );
+
+                if (optionalStock.isEmpty()) {
+                    throw new RuntimeException("Stock not found for product: " + nonFuelSaleInput.getProductName());
+                }
+
+                NonFuelStock stock = optionalStock.get();
+
+                // Validate available stock
+                if (stock.getQuantity() < nonFuelSaleInput.getUomQty()) {
+                    throw new RuntimeException("Insufficient stock for product: " + nonFuelSaleInput.getProductName());
+                }
+
+                // Reduce stock
+                stock.setQuantity(stock.getQuantity() - nonFuelSaleInput.getUomQty());
+                nonFuelStockRepository.save(stock); // Update stock
+
+                // Create sale entry
                 NonFuelSale nonFuelSale = NonFuelSale.builder()
                         .productName(nonFuelSaleInput.getProductName())
                         .productCategory(nonFuelSaleInput.getProductCategory())
@@ -50,17 +111,17 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                         .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
                         .status(EfuelConstants.PENDING)
                         .userId(nonFuelSaleInput.getUserId())
-                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
                         .build();
+
                 nonFuelSaleList.add(nonFuelSale);
             }
             nonFuelSaleRepository.saveAll(nonFuelSaleList);
             return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
-        }catch (Exception e){
-            log.error("Error on creating non-fuel sale: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("Error on creating non-fuel sale: {}", e.getMessage(), e);
             throw e;
         }
-        
     }
 
     @Override
