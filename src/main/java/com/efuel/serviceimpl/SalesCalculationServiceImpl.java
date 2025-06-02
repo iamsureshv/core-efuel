@@ -206,6 +206,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return response;
 	}
 
+	@Transactional(rollbackOn = Exception.class)
 	public String saveSalesCalculation(Integer petrolPumpId, Integer userId, SalesCalculationInput salesCalculationInput) {
 
 		User user = userRepository.findById(userId)
@@ -266,7 +267,39 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.salesCalculationId(saleCalculationId)
 						.build();
 
-				nozzleReadingRepository.save(nozzleReading);
+				Nozzle nozzle = nozzleRepository.findById(reading.getNozzleId())
+						.orElseThrow(() -> new RuntimeException("Nozzle not found with ID: " + reading.getNozzleId()));
+
+				DispensingUnit dispensingUnit = nozzle.getDispensingUnit();
+
+				if (dispensingUnit == null) {
+					throw new RuntimeException("Dispensing Unit not found for Nozzle ID: " + reading.getNozzleId());
+				}
+
+				Integer tankNumber = dispensingUnit.getTankNumber();
+
+				String fuelType = nozzle.getFuelType();
+				FuelStock fuelStock = fuelStockRepository
+						.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelType, tankNumber, dispensingUnit.getPetrolPumpId())
+						.orElseThrow(() -> new RuntimeException("FuelStock not found for fuel type: " + fuelType + ", tank number: " + tankNumber));
+
+				Double saleVolume = reading.getSaleVolume();
+				Double openingStock = fuelStock.getCurrentStock();
+				Double closingStock = openingStock - saleVolume;
+
+				fuelStock.setCurrentStock(closingStock);
+				fuelStockRepository.save(fuelStock);
+				FuelStockLog stockLog = FuelStockLog.builder()
+						.fuelStockId(fuelStock.getId())
+						.tankNumber(tankNumber)
+						.saleId(fuelSaleId)
+						.openingStock(openingStock)
+						.closingStock(closingStock)
+						.currentStock(closingStock)
+						.receipt(0.0)
+						.build();
+
+				fuelStockLogRepository.save(stockLog);
 			}
 		}
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
