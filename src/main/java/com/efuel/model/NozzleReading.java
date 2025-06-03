@@ -28,6 +28,7 @@ public class NozzleReading extends BaseModel {
     private Double openingReading;
     @Column(name = "closing_reading")
     private Double closingReading;
+
     @Column(name = "date")
     private String date;
 

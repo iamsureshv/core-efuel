@@ -1108,6 +1108,7 @@ public class UserServiceImpl implements UserService {
             if (emailId == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            User user = userRepository.findByEmailId(emailId).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
             String otp = EfuelUtil.generateNumericOTP();
             String subject = "Otp for forgot password";
             String body = "This is your 4 digit otp : "+ otp+" for forgot password. \n otp is valid for 5 min.";

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -178,4 +179,22 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
     ORDER BY sale_date DESC
     """, nativeQuery = true)
 	List<Object[]> getAllDailySalesAmountAndNozzleIdWithDate(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+	@Query(value = """
+    SELECT 
+        COALESCE(SUM(nr.sale_amount), 0) AS total_revenue,
+        COALESCE(SUM(nr.sale_volume), 0) AS total_volume
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN dispensing_unit du ON n.dispensing_unit_id = du.id
+    WHERE du.petrol_pump_id = :petrolPumpId
+      AND TO_TIMESTAMP(nr.date, 'DD-MM-YYYY HH24:MI') BETWEEN :startDate AND :endDate
+    """, nativeQuery = true)
+	Map<String, Object> getRevenueAndVolumeByDateRange(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("startDate") LocalDateTime startDate,
+			@Param("endDate") LocalDateTime endDate
+	);
+	
 }
