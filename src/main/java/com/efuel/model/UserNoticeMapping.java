@@ -34,6 +34,9 @@ public class UserNoticeMapping {
     @Column(name = "updated_time")
     private String updatedTime;
 
+    @Column(name = "created_time", updatable = false)
+    private String createdTime;
+
     @PrePersist
     protected void onCreate() {
         String createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
