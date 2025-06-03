@@ -13,7 +13,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NotificationRequestNew {
-    private List<String> deviceTokens; // List of device tokens
+    private List<String> deviceTokens;
     private String title; // Notification title
     private String body; // Notification body
     private Map<String, String> data; // Additional data to send

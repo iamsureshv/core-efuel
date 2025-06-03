@@ -220,6 +220,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		}
 
 		SaleCalculation saleCalculation = new SaleCalculation();
+		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
 		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());

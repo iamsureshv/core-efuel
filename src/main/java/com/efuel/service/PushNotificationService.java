@@ -1,7 +1,6 @@
-package com.efuel.security;
+package com.efuel.service;
 
 import com.efuel.input.NotificationInput;
-import lombok.Setter;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,4 +9,5 @@ import java.util.List;
 public interface PushNotificationService {
     public void sendPushNotificationToMultipleDevices(NotificationInput input,
                                                       List<String> deviceIdList);
+
 }

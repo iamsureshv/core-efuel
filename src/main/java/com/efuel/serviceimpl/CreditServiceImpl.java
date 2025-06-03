@@ -3,6 +3,8 @@ package com.efuel.serviceimpl;
 import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.exceptions.EfuelException;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.*;
 import com.efuel.model.*;
@@ -14,6 +16,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,6 +56,10 @@ public class CreditServiceImpl implements CreditService {
     private final PaymentRepository paymentRepository;
     private final PetrolPumpRepository petrolPumpRepository;
     private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
+    @Autowired
+    private PushNotificationServiceImpl pushNotificationService;
+    private final  NotificationDetailsRepository notificationDetailsRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -176,14 +183,13 @@ public class CreditServiceImpl implements CreditService {
                 log.info("Successfully created fuel credit for customer ID: {}", customer.getId());
             }
 
-            // ✅ Save credit amount
             CreditAmount creditAmount = new CreditAmount();
             creditAmount.setTotalCreditGivenAmount(totalAmount);
             creditAmount.setPetrolPumpId(petrolPumpId);
             creditAmount.setCustomerId(customerId);
             creditAmount.setStatus(status);
             creditAmountRepository.save(creditAmount);
-
+            sendCreditNotification(createdByUser.getId(), petrolPumpId,CreditRequestType.FUEL);
             return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
 
         } catch (Exception e) {
@@ -210,7 +216,6 @@ public class CreditServiceImpl implements CreditService {
             petrolPumpId = firstRequest.getPetrolPumpId();
             String createdByEmailId = firstRequest.getCreatedByEmailId();
 
-            // Validate petrol pump
             Integer finalPetrolPumpId = petrolPumpId;
             PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
                     .orElseThrow(() -> new RuntimeException("Invalid petrol pump ID: " + finalPetrolPumpId));
@@ -219,7 +224,6 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException("Creator email does not belong to the given petrol pump.");
             }
 
-            // Validate creator
             User createdByUser = userRepository.findByEmailId(createdByEmailId)
                     .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND));
 
@@ -255,7 +259,6 @@ public class CreditServiceImpl implements CreditService {
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND_FOR_THIS_ID + finalCustomerId));
 
                 for (ProductInput product : request.getProducts()) {
-                    // Save ProductDetails
                     ProductDetails productDetails = new ProductDetails();
                     productDetails.setProductCategory(product.getProductCategory());
                     productDetails.setProductName(product.getProductName());
@@ -267,7 +270,6 @@ public class CreditServiceImpl implements CreditService {
 
                     ProductDetails savedProduct = productRepository.save(productDetails);
 
-                    // Save CreditDetails
                     CreditDetails creditDetails = new CreditDetails();
                     creditDetails.setDriverName(request.getDriverFullName());
                     creditDetails.setVehicleNumber(request.getVehicleNumber());
@@ -288,7 +290,6 @@ public class CreditServiceImpl implements CreditService {
                 }
             }
 
-            // Save total CreditAmount once
             CreditAmount creditAmount = new CreditAmount();
             creditAmount.setStatus(status);
             creditAmount.setCustomerId(customerId);
@@ -297,6 +298,8 @@ public class CreditServiceImpl implements CreditService {
 
             creditAmountRepository.save(creditAmount);
             log.info("Total non-fuel credit amount saved: {}", totalCreditAmount);
+            sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.NON_FUEL);
+
 
             return EfuelConstants.NON_FUEL_CREDIT_SUCCESSSFULL;
 
@@ -308,6 +311,72 @@ public class CreditServiceImpl implements CreditService {
             throw e;
         }
     }
+
+    private void sendCreditNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType) {
+        try {
+            User senderUser = userRepository.findById(senderUserId)
+                    .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
+
+            List<User> petrolPumpAdmins = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+            if (petrolPumpAdmins == null || petrolPumpAdmins.isEmpty()) {
+                log.warn("No petrol pump admin found for petrol pump ID: {}", petrolPumpId);
+                return;
+            }
+
+            String title = "New Credit Request " + creditRequestType.name();
+            String body = String.format("User %s has initiated a credit for petrol pump ID %d.",
+                    senderUser.getFullName(), petrolPumpId);
+
+            NotificationDetails notificationDetails = new NotificationDetails();
+            notificationDetails.setTitle(title);
+            notificationDetails.setSubject(body);
+            notificationDetails.setNotificationType("CREDIT_REQUEST");
+            notificationDetails.setStatus("Pending");
+            notificationDetails.setPetrolPumpId(petrolPumpId);
+
+            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+            log.info("Sending credit notification...");
+            log.info("Sender: {}", senderUser.getEmailId());
+            log.info("Admins: {}", petrolPumpAdmins.stream().map(User::getEmailId).collect(Collectors.joining(", ")));
+            log.info("Title: {}, Body: {}", title, body);
+
+            for (User admin : petrolPumpAdmins) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setSenderId(senderUserId);
+                mapping.setReceiverId(admin.getId());
+                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setIsRead(false);
+                userNoticeMappingRepository.save(mapping);
+            }
+
+            NotificationRequestNew request = new NotificationRequestNew();
+            request.setTitle(title);
+            request.setBody(body);
+            List<String> adminDeviceTokens = petrolPumpAdmins.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .toList();
+
+            if (adminDeviceTokens.isEmpty()) {
+                log.warn("No device tokens found for petrol pump admins for petrol pump ID: {}", petrolPumpId);
+                return;
+            }
+
+            request.setDeviceTokens(adminDeviceTokens);
+
+            log.info("Notification sent to device tokens: {}", adminDeviceTokens);
+
+            String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+
+            log.info("Push notification result: {}", result);
+            log.info("Credit notification sent and saved from user {} to petrol pump admins for petrol pump ID {}", senderUserId, petrolPumpId);
+        } catch (Exception e) {
+            log.error("Error sending credit notification: {}", e.getMessage(), e);
+        }
+    }
+
+
 
 
 
@@ -408,7 +477,15 @@ public class CreditServiceImpl implements CreditService {
 
             creditRepository.save(creditDetails);
             log.info("Credit status updated: {} for Credit ID: {}", creditDetails.getStatus(), creditDetails.getId());
+
+            User creditCreator = userRepository.findByFullName(creditDetails.getCreatedBy())
+                    .orElse(null);
+
+            if (creditCreator != null) {
+                sendCreditApprovalNotification(creditCreator, creditDetails.getStatus(), creditDetails.getId(),creditDetails.getPetrolPumpId());
+            }
         }
+
 
         CreditApprovalResponse response = new CreditApprovalResponse();
         response.setApprovals(approvals);
@@ -416,6 +493,48 @@ public class CreditServiceImpl implements CreditService {
         return response;
     }
 
+
+    public void sendCreditApprovalNotification(User sender, String creditStatus, Integer creditId, Integer petrolPumpId) {
+        if (sender == null || sender.getDeviceId() == null || sender.getDeviceId().isEmpty()) {
+            return;
+        }
+
+        List<User> receivers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+
+        if (receivers == null || receivers.isEmpty()) {
+            return;
+        }
+        NotificationDetails notification = new NotificationDetails();
+        notification.setTitle("Credit " + creditStatus);
+        notification.setSubject("Credit request (ID: " + creditId + ") has been " + creditStatus.toLowerCase() + ".");
+        notification.setNotificationType("CREDIT_APPROVAL");
+        notification.setStatus(EfuelConstants.PENDING);
+        notification.setPetrolPumpId(petrolPumpId);
+        notificationDetailsRepository.save(notification);
+
+        List<String> deviceTokens = new ArrayList<>();
+
+        for (User receiver : receivers) {
+            if (receiver.getDeviceId() != null && !receiver.getDeviceId().isEmpty()) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setSenderId(sender.getId());
+                mapping.setReceiverId(receiver.getId());
+                mapping.setNotificationId(notification.getId());
+                mapping.setIsRead(false);
+                userNoticeMappingRepository.save(mapping);
+
+                deviceTokens.add(receiver.getDeviceId());
+            }
+        }
+
+        if (!deviceTokens.isEmpty()) {
+            NotificationRequestNew notificationRequest = new NotificationRequestNew();
+            notificationRequest.setTitle(notification.getTitle());
+            notificationRequest.setBody(notification.getSubject());
+            notificationRequest.setDeviceTokens(deviceTokens);
+            PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
+        }
+    }
 
 
 
@@ -1367,12 +1486,10 @@ public class CreditServiceImpl implements CreditService {
             }
         }
 
-        // If no records found, throw exception
         if (creditDetailsList.isEmpty()) {
             throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
         }
 
-        // Group records based on customer and createdBy information
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
                         cd.getCreatedBy() + "|" +
@@ -1381,7 +1498,6 @@ public class CreditServiceImpl implements CreditService {
                                 .atZone(ZoneId.systemDefault())
                                 .toLocalDateTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))));
 
-        // Convert grouped data to response format
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToConsolidatedResponse)
                 .collect(Collectors.toList());
@@ -1483,7 +1599,6 @@ public class CreditServiceImpl implements CreditService {
             throw new IllegalArgumentException("Customer ID and update details must be provided.");
         }
 
-        // Map to store total amount per petrol pump
         Map<Integer, Double> totalAmountMap = new HashMap<>();
 
         for (FuelTypeCreditInput creditUpdateInput : creditUpdateInputs) {
@@ -1541,7 +1656,6 @@ public class CreditServiceImpl implements CreditService {
             if (price != null) {
                 vehicleDetails.setAmount(price);
 
-                // accumulate total per petrolPumpId
                 Integer pumpId = creditUpdateInput.getPetrolPumpId();
                 totalAmountMap.put(pumpId, totalAmountMap.getOrDefault(pumpId, 0.0) + price);
             }
@@ -1550,7 +1664,6 @@ public class CreditServiceImpl implements CreditService {
             vehicleRepository.save(vehicleDetails);
         }
 
-        // Update CreditAmount entries after processing all updates
         for (Map.Entry<Integer, Double> entry : totalAmountMap.entrySet()) {
             Integer pumpId = entry.getKey();
             Double amount = entry.getValue();
