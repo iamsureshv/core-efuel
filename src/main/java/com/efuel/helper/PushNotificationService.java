@@ -1,5 +1,6 @@
 package com.efuel.helper;
 
+import com.efuel.input.NotificationInput;
 import com.google.firebase.messaging.BatchResponse;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.MulticastMessage;
@@ -11,7 +12,7 @@ import java.util.Map;
 
 @Service
 public class PushNotificationService {
-    public String sendNotificationToMultipleDevices(NotificationRequestNew request) {
+    public static String sendNotificationToMultipleDevices(NotificationRequestNew request) {
         try {
             MulticastMessage.Builder messageBuilder = MulticastMessage.builder().putData("title", request.getTitle())
                     .putData("body", request.getBody()).addAllTokens(request.getDeviceTokens());
@@ -52,5 +53,4 @@ public class PushNotificationService {
             return "Failed to send notifications: " + e.getMessage();
         }
     }
-
 }

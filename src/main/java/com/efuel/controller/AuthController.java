@@ -56,10 +56,12 @@ public class AuthController {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
 						.body(Collections.singletonMap(EfuelConstants.MESSAGE,EfuelConstants.USER_NOT_FOUND ));
 			}
-			if (user.getDeviceId() == null || user.getDeviceId().isEmpty()) {
+			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
+				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
 				user.setDeviceId(request.getDeviceId());
 				userRepository.save(user);
 			}
+
 			Integer petrolPumpId = petrolPumpEmployeeRepository.findByEmployeeId(user.getId())
 					.map(PetrolPumpEmployee::getPetrolPumpId).orElse(null);
 
