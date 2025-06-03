@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SalesCalculationInput {
+    private Double openingBalance;
     private List<FuelSaleRequest> fuelSaleRequests;
     private List<NonFuelSaleInput> nonFuelSaleInputs;
 
