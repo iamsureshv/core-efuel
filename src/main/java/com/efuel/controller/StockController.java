@@ -346,4 +346,18 @@ public class StockController {
         }
     }
 
+    @GetMapping("/getstockvariationdetails")
+    public ResponseEntity<?> getAllStockVariationDetails(@RequestParam Integer petrolPumpId, @RequestParam String date){
+        try {
+            Map<String,Object> response = stockService.getGroupedFuelStockLogResponse(petrolPumpId,date);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 }

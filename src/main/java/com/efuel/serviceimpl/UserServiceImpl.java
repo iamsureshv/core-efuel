@@ -1176,6 +1176,26 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception {
+        try {
+            if (profileData == null || file == null || file.isEmpty()){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            UserInput input = EfuelUtil.convertToJson(profileData, UserInput.class);
+            if (input != null){
+                User user = userRepository.findById(input.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+                user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                userRepository.save(user);
+                return Map.of(EfuelConstants.MESSAGE, "Profile image updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Profile image not updated ", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating profile picture: {}", e.getMessage());
+            throw e;
+        }
+    }
+
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
         return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()

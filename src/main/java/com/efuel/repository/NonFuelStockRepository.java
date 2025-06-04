@@ -26,4 +26,5 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
 
   Optional<NonFuelStock> findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(Integer petrolPumpId, String productName, String productCategory, String productType);
 
+//    List<NonFuelStock> getExpiringStocksInNext10Days();
 }

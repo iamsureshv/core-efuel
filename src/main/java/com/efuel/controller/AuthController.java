@@ -1,15 +1,19 @@
 package com.efuel.controller;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.ResetPasswordInput;
+import com.efuel.model.NonFuelStock;
+import com.efuel.repository.NonFuelStockRepository;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import com.efuel.model.PetrolPumpEmployee;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -47,6 +51,7 @@ public class AuthController {
 	private JwtUtil jwtUtil;
 
 	private final UserService userService;
+	private final NonFuelStockRepository nonFuelStockRepository;
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
@@ -148,5 +153,10 @@ public class AuthController {
 		}
 	}
 
+
+//	@Scheduled(cron = "0 0 8 * * *")
+//	void checkExpiryStock(){
+//		List<NonFuelStock> nonFuelStocks = nonFuelStockRepository.getExpiringStocksInNext10Days();
+//	}
 
 }

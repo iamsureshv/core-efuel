@@ -20,6 +20,8 @@ public interface NonFuelSaleService {
    Map<String, Object> editQuantity(List<NonFuelSaleInput> nonFuelSaleInputs);
 
    Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate);
+
+   Map<String, Object> getLast6MonthsNonFuelSalesSummary(Integer petrolPumpId);
 }
 
 

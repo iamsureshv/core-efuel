@@ -52,4 +52,7 @@ public interface StockService {
     byte[] generateExcel(List<Sale> purchases) throws IOException;
 
     Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId);
+
+    Map<String, Object> getGroupedFuelStockLogResponse(Integer petrolPumpId, String date);
+
 }

@@ -82,4 +82,6 @@ public interface UserService {
 
     Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput);
 
+    Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception;
+
 }

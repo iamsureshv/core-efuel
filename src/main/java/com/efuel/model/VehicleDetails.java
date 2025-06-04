@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class VehicleDetails {
+public class VehicleDetails extends BaseModel{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
