@@ -15,15 +15,20 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -47,6 +52,7 @@ public class ShiftServiceImpl implements ShiftService {
     private final FuelApprovalRepository fuelApprovalRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final AdvanceSalaryRepository advanceSalaryRepository;
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -808,6 +814,57 @@ public class ShiftServiceImpl implements ShiftService {
 
         return result;
     }
+
+
+    @Override
+    public ByteArrayInputStream generateAdvanceSalaryExcel(Integer petrolPumpId, LocalDateTime fromDate, LocalDateTime toDate) throws Exception {
+        List<AdvanceSalaryResponse> responses = advanceSalaryRepository
+                .findByPetrolPumpIdAndDateRange(petrolPumpId, fromDate, toDate);
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Advance Salary");
+
+            String[] headers = {
+                    "ID", "User Name", "User ID", "Petrol Pump ID",
+                    "Requested Amount", "Requested Date", "Purpose",
+                    "Status", "Remarks"
+            };
+
+            CellStyle headerStyle = workbook.createCellStyle();
+            Font font = workbook.createFont();
+            font.setBold(true);
+            headerStyle.setFont(font);
+
+            Row headerRow = sheet.createRow(0);
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+            int rowIdx = 1;
+            for (AdvanceSalaryResponse res : responses) {
+                Row row = sheet.createRow(rowIdx++);
+
+                row.createCell(0).setCellValue(res.getId());
+                row.createCell(1).setCellValue(res.getUserName());
+                row.createCell(2).setCellValue(res.getUserId());
+                row.createCell(3).setCellValue(res.getPetrolPumpId());
+                row.createCell(4).setCellValue(res.getRequestedAmount() != null ? res.getRequestedAmount() : 0.0);
+                row.createCell(5).setCellValue(res.getRequestedDate() != null ? dateFormat.format(res.getRequestedDate()) : "");
+                row.createCell(6).setCellValue(res.getPurpose() != null ? res.getPurpose() : "");
+                row.createCell(7).setCellValue(res.getStatus() != null ? res.getStatus() : "");
+                row.createCell(8).setCellValue(res.getRemarks() != null ? res.getRemarks() : "");
+            }
+
+            workbook.write(out);
+            return new ByteArrayInputStream(out.toByteArray());
+        }
+    }
+
+
+
     private String convertToCamelCase(String input) {
         String[] parts = input.split("_");
         StringBuilder camelCaseString = new StringBuilder(parts[0].toLowerCase());

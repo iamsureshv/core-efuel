@@ -26,5 +26,7 @@ public interface PetrolPumpService {
 
 	Map<String, Object> approveOrRejectFuelPriceRequest(Integer id , String status, String remark);
 
+	Map<String, Object> getAllFuelTypeOfPetrolPump(Integer petrolPumpId);
+
 	Map<String, Object> updatedSellerMargin(List<SellerMarginInput> sellerMarginInputs);
 }

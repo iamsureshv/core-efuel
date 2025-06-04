@@ -3,8 +3,10 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.NonFuelSaleInput;
 import com.efuel.model.NonFuelSale;
+import com.efuel.model.NonFuelStock;
 import com.efuel.model.ProductDetails;
 import com.efuel.repository.NonFuelSaleRepository;
+import com.efuel.repository.NonFuelStockRepository;
 import com.efuel.repository.ProductRepository;
 import com.efuel.repository.ProductsDetailsRepository;
 import com.efuel.response.CategoryWiseNonFuelSaleResponse;
@@ -12,6 +14,7 @@ import com.efuel.response.NonFuelSaleProductDetailResponse;
 import com.efuel.response.ProductTypeGroup;
 import com.efuel.service.NonFuelSaleService;
 import com.efuel.util.EfuelUtil;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -19,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -31,15 +35,73 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     
     private final NonFuelSaleRepository nonFuelSaleRepository;
     private final ProductRepository productRepository;
-    
+    private final NonFuelStockRepository nonFuelStockRepository;
+
+//    @Override
+//    public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
+//        try {
+//            ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
+//            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
+//                if (!isAValidInput(nonFuelSaleInput)) {
+//                    throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//                }
+//                NonFuelSale nonFuelSale = NonFuelSale.builder()
+//                        .productName(nonFuelSaleInput.getProductName())
+//                        .productCategory(nonFuelSaleInput.getProductCategory())
+//                        .productType(nonFuelSaleInput.getProductType())
+//                        .uomQty(nonFuelSaleInput.getUomQty())
+//                        .total(nonFuelSaleInput.getTotal())
+//                        .paymentType(nonFuelSaleInput.getPaymentType())
+//                        .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
+//                        .status(EfuelConstants.PENDING)
+//                        .userId(nonFuelSaleInput.getUserId())
+//                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+//                        .build();
+//                nonFuelSaleList.add(nonFuelSale);
+//            }
+//            nonFuelSaleRepository.saveAll(nonFuelSaleList);
+//            return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
+//        }catch (Exception e){
+//            log.error("Error on creating non-fuel sale: {}", e.getMessage());
+//            throw e;
+//        }
+//
+//    }
+
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
         try {
             ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
-            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
+            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs) {
                 if (!isAValidInput(nonFuelSaleInput)) {
                     throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
                 }
+
+                // Fetch stock record
+                Optional<NonFuelStock> optionalStock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
+                        nonFuelSaleInput.getProductCategory(),
+                        nonFuelSaleInput.getProductType(),
+                        nonFuelSaleInput.getProductName(),
+                        nonFuelSaleInput.getPetrolPumpId()
+                );
+
+                if (optionalStock.isEmpty()) {
+                    throw new RuntimeException("Stock not found for product: " + nonFuelSaleInput.getProductName());
+                }
+
+                NonFuelStock stock = optionalStock.get();
+
+                // Validate available stock
+                if (stock.getQuantity() < nonFuelSaleInput.getUomQty()) {
+                    throw new RuntimeException("Insufficient stock for product: " + nonFuelSaleInput.getProductName());
+                }
+
+                // Reduce stock
+                stock.setQuantity(stock.getQuantity() - nonFuelSaleInput.getUomQty());
+                nonFuelStockRepository.save(stock); // Update stock
+
+                // Create sale entry
                 NonFuelSale nonFuelSale = NonFuelSale.builder()
                         .productName(nonFuelSaleInput.getProductName())
                         .productCategory(nonFuelSaleInput.getProductCategory())
@@ -50,17 +112,17 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                         .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
                         .status(EfuelConstants.PENDING)
                         .userId(nonFuelSaleInput.getUserId())
-                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
+                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
                         .build();
+
                 nonFuelSaleList.add(nonFuelSale);
             }
             nonFuelSaleRepository.saveAll(nonFuelSaleList);
             return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
-        }catch (Exception e){
-            log.error("Error on creating non-fuel sale: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("Error on creating non-fuel sale: {}", e.getMessage(), e);
             throw e;
         }
-        
     }
 
     @Override
@@ -415,6 +477,69 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         } catch (Exception e) {
             log.error("Error on getting non-fuel sale list for sale calculation: {}", e.getMessage());
             throw e;
+        }
+    }
+
+
+    @Override
+    public Map<String, Object> getLast6MonthsNonFuelSalesSummary(Integer petrolPumpId) {
+        if (petrolPumpId == null) {
+            throw new IllegalArgumentException("Petrol Pump ID is required.");
+        }
+
+        // Get start of the month 5 months ago (i.e., covering 6 months including current)
+        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(5).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+
+        // Get data from both sources
+        List<Object[]> nonFuelSales = nonFuelSaleRepository.fetchNonFuelSalesSummary(petrolPumpId, sixMonthsAgo);
+        List<Object[]> productSales = productRepository.fetchProductDetailsSalesSummary(petrolPumpId, sixMonthsAgo);
+
+        // Merge the results into a month-productType map
+        Map<Integer, Map<String, Double>> monthlyProductMap = new HashMap<>();
+
+        mergeData(nonFuelSales, monthlyProductMap);
+        mergeData(productSales, monthlyProductMap);
+
+        // Build final response
+        List<Map<String, Object>> responseData = monthlyProductMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey()) // sort by month
+                .map(entry -> {
+                    int monthNumber = entry.getKey();
+                    Map<String, Double> productTypeMap = entry.getValue();
+
+                    Map<String, Object> monthData = new HashMap<>();
+                    monthData.put("month", Month.of(monthNumber).getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+
+                    List<Map<String, Object>> productList = productTypeMap.entrySet().stream()
+                            .map(e -> {
+                                Map<String, Object> product = new HashMap<>();
+                                product.put("productType", e.getKey());
+                                product.put("totalAmount", e.getValue());
+                                return product;
+                            })
+                            .collect(Collectors.toList());
+
+                    monthData.put("product", productList);
+                    return monthData;
+                })
+                .toList(); // Java 8 compatible
+
+        return Map.of(
+                "status", "success",
+                "message", "Last 6 months non-fuel sales summary",
+                "data", responseData
+        );
+    }
+
+    private void mergeData(List<Object[]> dataList, Map<Integer, Map<String, Double>> targetMap) {
+        for (Object[] row : dataList) {
+            String productType = (String) row[0];
+            Double total = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+            Integer month = ((Number) row[2]).intValue();
+
+            targetMap
+                    .computeIfAbsent(month, k -> new HashMap<>())
+                    .merge(productType, total, Double::sum);
         }
     }
 

@@ -15,4 +15,5 @@ public interface SaleService {
 
     Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId);
 
+    public Map<String, Object> getFuelRevenueAndVolumeStats(Integer petrolPumpId);
 }

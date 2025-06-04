@@ -77,8 +77,15 @@ public interface UserService {
 
     Map<String, Object> deleteCreditCustomer(Integer customerId);
 
+    Map<String, Object> sendOtp(String emailId);
 
     List<NotificationResponse> sendAllNotifications(Integer userId, Integer petrolPumpId);
+
+    Map<String, Object> validateOtp(String emailId, String otp);
+
+    Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput);
+
+    Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception;
 
     String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds);
 }
