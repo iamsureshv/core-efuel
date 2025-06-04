@@ -94,7 +94,6 @@ public class SalesCalculationController {
 			@RequestParam Integer petrolPumpId,
 			@RequestParam Integer userId,
 			@RequestPart("SalesCalculationJson") String salesCalculationJson) {
-
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.findAndRegisterModules();
@@ -105,7 +104,6 @@ public class SalesCalculationController {
 			}
 
 			String result = salesCalculationService.saveSalesCalculation(petrolPumpId, userId, salesCalculationInput);
-
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
 				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());
 			}

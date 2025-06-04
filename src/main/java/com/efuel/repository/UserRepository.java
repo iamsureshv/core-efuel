@@ -76,4 +76,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<User> findAdminsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
+    List<User> findByRoleId(Integer roleId);
+
+	@Query("Select u.deviceId from User u " +
+			"LEFT JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
+			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
+	List<String> findDeviceTokenByRoleId(@Param("roleId") Integer roleId, @Param("petrolPumpId") Integer petrolPumpId);
 }

@@ -2,13 +2,19 @@ package com.efuel.serviceimpl;
 
 import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AddOtherExpensesInput;
 import com.efuel.input.DGFuelingInput;
 import com.efuel.model.ExpenseDetails;
+import com.efuel.model.NotificationDetails;
 import com.efuel.model.User;
+import com.efuel.model.UserNoticeMapping;
 import com.efuel.repository.ExpenseRepository;
+import com.efuel.repository.NotificationDetailsRepository;
+import com.efuel.repository.UserNoticeMappingRepository;
 import com.efuel.repository.UserRepository;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
@@ -54,6 +60,8 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -99,9 +107,58 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
 
             expenseRepository.save(expenseDetails);
+            notifyAdminOnDGFuelCreatedByManager(user,expenseDetails);
+
         } catch (Exception e) {
             throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage());
         }
+    }
+    public void notifyAdminOnDGFuelCreatedByManager(User manager, ExpenseDetails expenseDetails) {
+        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
+        if (CollectionUtils.isEmpty(adminUsers)) {
+            log.warn("No admins found to notify.");
+            return;
+        }
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle("DG Fuel Entry Submitted");
+        notificationDetails.setSubject("Manager " + manager.getFullName() + " submitted a DG Fuel expense.");
+        notificationDetails.setNotificationType("DG_FUEL_SUBMISSION");
+        notificationDetails.setStatus(EfuelConstants.PENDING);
+        notificationDetails.setPetrolPumpId(expenseDetails.getPetrolPumpId());
+        notificationDetailsRepository.save(notificationDetails);
+        List<String> deviceTokens = adminUsers.stream()
+                .map(User::getDeviceId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (deviceTokens.isEmpty()) {
+            log.warn("No admin device tokens found for DG Fuel notification.");
+            return;
+        }
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle("DG Fuel Expense Submitted");
+        notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
+        notification.setDeviceTokens(deviceTokens);
+        notification.setData(Map.of(
+                "type", "DG_FUEL",
+                "status", EfuelConstants.PENDING,
+                "expenseId", String.valueOf(expenseDetails.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        ));
+
+        String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("DG Fuel Notification sent to admins: {}", result);
+        List<UserNoticeMapping> mappings = new ArrayList<>();
+        for (User admin : adminUsers) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setReceiverId(admin.getId());
+            mapping.setSenderId(manager.getId());
+            mapping.setNotificationId(notificationDetails.getId());
+            mapping.setIsRead(false);
+            mappings.add(mapping);
+        }
+        userNoticeMappingRepository.saveAll(mappings);
     }
 
 
@@ -222,7 +279,62 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
 
         expenseRepository.save(expenseDetails);
+        notifyAdminOnExpenseCreatedByManager(user,expenseDetails, expenseDetails.getExpenseType());
     }
+
+
+    public void notifyAdminOnExpenseCreatedByManager(User manager, ExpenseDetails expenseDetails, String expenseType) {
+        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
+        if ( CollectionUtils.isNotEmpty(adminUsers)) {
+            log.warn("No admins found to notify.");
+            return;
+        }
+
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle(expenseType + " Expense Submitted");
+        notificationDetails.setSubject("Manager " + manager.getFullName() + " submitted a " + expenseType + " expense.");
+        notificationDetails.setNotificationType(expenseType.toUpperCase() + "_SUBMISSION");
+        notificationDetails.setStatus(EfuelConstants.PENDING);
+        notificationDetails.setPetrolPumpId(expenseDetails.getPetrolPumpId());
+        notificationDetailsRepository.save(notificationDetails);
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle(expenseType + " Expense Submitted");
+        notification.setBody(manager.getFullName() + " submitted a " + expenseType + " expense pending your approval.");
+
+        List<String> deviceTokens = adminUsers.stream()
+                .map(User::getDeviceId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        log.info("device Id"+deviceTokens);
+        if (deviceTokens.isEmpty()) {
+            log.warn("No admin device tokens found for " + expenseType + " expense notification.");
+            return;
+        }
+
+        notification.setDeviceTokens(deviceTokens);
+
+        Map<String, String> dataMap = Map.of(
+                "type", expenseType.toUpperCase(),
+                "status", EfuelConstants.PENDING,
+                "expenseId", String.valueOf(expenseDetails.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        );
+        notification.setData(dataMap);
+
+        String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("{} expense notification sent to admins: {}", expenseType, result);
+
+        for (User admin : adminUsers) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setReceiverId(admin.getId());
+            mapping.setSenderId(manager.getId());
+            mapping.setNotificationId(notificationDetails.getId());
+            mapping.setIsRead(false);
+            userNoticeMappingRepository.save(mapping);
+        }
+    }
+
 
 
     @Override
@@ -230,7 +342,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
                 .stream()
                 .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
-                .collect(Collectors.toList());
+                .toList();
 
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -545,7 +657,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
             List<ExpenseDetailsResponse> responses = expenseRepository.getAllPendingExpense(petrolPumpId);
             if (CollectionUtils.isNotEmpty(responses)){
-                List<ExpenseDetailsResponse> updatedResponses = responses.stream().map(r -> {
+                List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(r -> {
                     try {
 
                         // Set decrypted bill image base64
@@ -560,7 +672,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                     } catch (Exception e) {
                         throw new RuntimeException("Error processing image data for expense ID: " + r.getId(), e);
                     }
-                    return r;
                 }).toList();
                 return Map.of(EfuelConstants.MESSAGE, "All pending expense details.", "expense_data", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
