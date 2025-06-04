@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class UserController {
     public static final String YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS = "Your given status and existing status is same please provide different status";
     private final UserService userService;
     private final PetrolPumpService petrolPumpService;
+
 
     Map<String, Object> response = new HashMap<>();
     /*
@@ -736,5 +738,24 @@ public class UserController {
             }
         }
     }
+
+    @GetMapping("/sendAll")
+    public ResponseEntity<List<NotificationResponse>> sendAllNotifications(
+            @RequestParam Integer userId,
+            @RequestParam Integer petrolPumpId) {
+        List<NotificationResponse> response = userService.sendAllNotifications(userId, petrolPumpId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/markSelectedRead")
+    public ResponseEntity<String> markSelectedNotificationsAsRead(
+            @RequestParam Integer userId,
+            @RequestParam Integer petrolPumpId,
+            @RequestParam List<Integer> notificationIds) {
+        String result = userService.markSelectedNotificationsAsRead(userId, petrolPumpId, notificationIds);
+        return ResponseEntity.ok(result);
+    }
+
+
 
 }

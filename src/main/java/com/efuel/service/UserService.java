@@ -2,6 +2,7 @@ package com.efuel.service;
 
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.response.NotificationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -77,5 +78,7 @@ public interface UserService {
     Map<String, Object> deleteCreditCustomer(Integer customerId);
 
 
+    List<NotificationResponse> sendAllNotifications(Integer userId, Integer petrolPumpId);
 
+    String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds);
 }

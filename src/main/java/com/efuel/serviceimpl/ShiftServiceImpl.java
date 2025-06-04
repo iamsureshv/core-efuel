@@ -1,6 +1,8 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.LeaveInput;
 import com.efuel.input.ShiftRequestInput;
@@ -28,6 +30,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +45,8 @@ public class ShiftServiceImpl implements ShiftService {
     private final AttendanceDetailsRepository attendanceDetailsRepository;
     private final DropDownRepository dropDownRepository;
     private final FuelApprovalRepository fuelApprovalRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -139,7 +144,7 @@ public class ShiftServiceImpl implements ShiftService {
         attendance.setEndDate(null);
         attendance.setUser(user);
         attendanceDetailsRepository.save(attendance);
-
+        saveAndNotifyShiftEvent(user,shiftRequest.getPetrolPumpId(), "Started", shift);
         return "Shift started successfully.";
     }
 
@@ -219,7 +224,7 @@ public class ShiftServiceImpl implements ShiftService {
         attendance.setEndDate(shift.getShiftEndTime());
         attendance.setStatus("Present");
         attendanceDetailsRepository.save(attendance);
-
+        saveAndNotifyShiftEvent(shift.getUser(), shiftRequest.getPetrolPumpId(), "Ended", shift);
         return "Shift ended successfully.";
     }
 
@@ -247,6 +252,51 @@ public class ShiftServiceImpl implements ShiftService {
         } catch (IOException e) {
             log.error("Failed to read encoded image from file path: " + filePath, e);
             return null;
+        }
+    }
+
+
+    public void saveAndNotifyShiftEvent(User attendant,Integer petrolPumpId, String eventType, Shift shift) {
+        NotificationDetails notification = new NotificationDetails();
+        notification.setTitle("Customer Attendant Shift " + eventType);
+        notification.setSubject("Attendant " + attendant.getFullName() + " has " + eventType.toLowerCase() + " their shift.");
+        notification.setNotificationType("SHIFT_" + eventType.toUpperCase());
+        notification.setStatus("Pending");
+        notification.setPetrolPumpId(petrolPumpId);
+
+        NotificationDetails savedNotification = notificationDetailsRepository.save(notification);
+
+        List<User> petrolPumpAdmins = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+        if (petrolPumpAdmins == null || petrolPumpAdmins.isEmpty()) {
+            log.warn("No petrol pump admin found for petrol pump ID: {}", petrolPumpId);
+            return;
+        }
+
+        for (User admin : petrolPumpAdmins) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setReceiverId(admin.getId());
+            mapping.setSenderId(attendant.getId());
+            mapping.setNotificationId(savedNotification.getId());
+            mapping.setIsRead(false);
+            userNoticeMappingRepository.save(mapping);
+        }
+        List<String> adminDeviceTokens = petrolPumpAdmins.stream()
+                .map(User::getDeviceId)
+                .filter(token -> token != null && !token.isBlank())
+                .toList();
+        log.info("admin device token"+adminDeviceTokens);
+        if (!adminDeviceTokens.isEmpty()) {
+            NotificationRequestNew request = new NotificationRequestNew();
+            request.setTitle(notification.getTitle());
+            request.setBody(notification.getSubject());
+            request.setDeviceTokens(adminDeviceTokens);
+            request.setData(Map.of(
+                    "attendantName", attendant.getFullName(),
+                    "eventType", eventType,
+                    "notificationId", String.valueOf(savedNotification.getId())
+            ));
+            String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+            log.info("Push Notification Result: {}", result);
         }
     }
 
@@ -392,9 +442,57 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         attendanceDetailsRepository.save(attendance);
+        try {
+            sendLeaveNotification(user, leaveInput);
+        } catch (Exception e) {
+            log.error("Failed to send leave notification", e);
+            throw new RuntimeException("Failed to send leave notification: " + e.getMessage(), e);
+        }
 
         log.info("Leave & Attendance Saved: " + leave.getStatus());
     }
+
+
+    @Transactional(rollbackOn = Exception.class)
+    public void sendLeaveNotification(User user, LeaveInput leaveInput) {
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle("Leave Request Submitted");
+        notificationDetails.setSubject("Hi " + user.getFullName() + ", your leave request has been submitted.");
+        notificationDetails.setNotificationType("LEAVE");
+        notificationDetails.setStatus(EfuelConstants.PENDING);
+        notificationDetails.setPetrolPumpId(leaveInput.getPetrolPumpId());
+        notificationDetailsRepository.save(notificationDetails);
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle("Leave Request Submitted");
+        notification.setBody("Hi " + user.getFullName() + ", your leave request has been submitted.");
+
+        List<String> safeDeviceTokens = Stream.of(user.getDeviceId())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        notification.setDeviceTokens(safeDeviceTokens);
+
+        log.info("Device ID: {}", user.getDeviceId());
+
+        Map<String, String> dataMap = Map.of(
+                "leaveType", leaveInput.getLeaveType(),
+                "status", EfuelConstants.PENDING,
+                "userId", String.valueOf(user.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        );
+        notification.setData(dataMap);
+
+        String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("Push Notification Result: {}", notificationResponse);
+
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setReceiverId(user.getId());
+        mapping.setSenderId(leaveInput.getUserId());
+        mapping.setNotificationId(notificationDetails.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
+    }
+
 
 
     @Override

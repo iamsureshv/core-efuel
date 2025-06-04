@@ -1796,12 +1796,65 @@ public class CreditServiceImpl implements CreditService {
             System.out.println("AdvanceSalary Entity: " + advanceSalary);
 
             advanceSalaryRepository.save(advanceSalary);
+            sendAdvanceSalaryNotificationToAdmins(user, advanceSalaryInput.getPetrolPumpId(), advanceSalaryInput.getPurpose());
             System.out.println("AdvanceSalary saved successfully!");
         } catch (Exception e) {
             System.err.println("Error occurred while saving AdvanceSalary: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("An error occurred while saving the advance salary request.");
         }
+    }
+
+    public void sendAdvanceSalaryNotificationToAdmins(User sender, Integer petrolPumpId, String purpose) {
+        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+
+        if (adminUsers.isEmpty()) {
+            log.warn("No Admin users found. Notification not sent.");
+            return;
+        }
+
+        // 1. Save NotificationDetails
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle("Advance Salary Request");
+        notificationDetails.setSubject("Advance salary requested by " + sender.getFullName() + " for: " + purpose);
+        notificationDetails.setNotificationType("ADVANCE_SALARY");
+        notificationDetails.setStatus(EfuelConstants.PENDING);
+        notificationDetails.setPetrolPumpId(petrolPumpId);
+        notificationDetailsRepository.save(notificationDetails);
+
+        // 2. Prepare Push Notification
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle("Advance Salary Request");
+        notification.setBody("Advance salary request from " + sender.getFullName());
+
+        List<String> deviceTokens = adminUsers.stream()
+                .map(User::getDeviceId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        notification.setDeviceTokens(deviceTokens);
+
+        Map<String, String> dataMap = Map.of(
+                "status", EfuelConstants.PENDING,
+                "userId", String.valueOf(sender.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        );
+        notification.setData(dataMap);
+
+        // 3. Send Notification
+        String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("Push Notification Result: {}", notificationResponse);
+
+        // 4. Create UserNoticeMapping for each Admin
+        for (User admin : adminUsers) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setReceiverId(admin.getId());
+            mapping.setSenderId(sender.getId());
+            mapping.setNotificationId(notificationDetails.getId());
+            mapping.setIsRead(false);
+            userNoticeMappingRepository.save(mapping);
+        }
+
+        log.info("Advance salary notification created and mapped for all Admins.");
     }
 
 
@@ -2054,10 +2107,52 @@ public class CreditServiceImpl implements CreditService {
         }
 
         advanceSalaryRepository.save(advanceSalary);
+        sendAdvanceSalaryResponseNotificationToUser(approver, advanceSalary);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", isApproved ? "Advance salary approved successfully!" : "Advance salary rejected successfully!");
         return response;
     }
+
+    public void sendAdvanceSalaryResponseNotificationToUser(User approver, AdvanceSalary advanceSalary) {
+        User requester = advanceSalary.getUser();
+
+        if (requester.getDeviceId() == null) {
+            log.warn("Requester has no device ID. Skipping push notification.");
+            return;
+        }
+
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle("Advance Salary " + advanceSalary.getStatus());
+        notificationDetails.setSubject("Your advance salary request has been " + advanceSalary.getStatus().toLowerCase());
+        notificationDetails.setNotificationType("ADVANCE_SALARY_RESPONSE");
+        notificationDetails.setStatus(advanceSalary.getStatus());
+        notificationDetails.setPetrolPumpId(advanceSalary.getPetrolPumpId());
+        notificationDetailsRepository.save(notificationDetails);
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle("Advance Salary " + advanceSalary.getStatus());
+        notification.setBody("Your request has been " + advanceSalary.getStatus().toLowerCase() + " by " + approver.getFullName());
+
+        notification.setDeviceTokens(Collections.singletonList(requester.getDeviceId()));
+        Map<String, String> dataMap = Map.of(
+                "status", advanceSalary.getStatus(),
+                "requestId", String.valueOf(advanceSalary.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        );
+        notification.setData(dataMap);
+
+        String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("Push Notification Sent to Requester: {}", result);
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setReceiverId(requester.getId());
+        mapping.setSenderId(approver.getId());
+        mapping.setNotificationId(notificationDetails.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
+
+        log.info("Notification for advance salary response mapped to requester.");
+    }
+
 
     @Override
     public void deleteAdvanceSalary(Integer advanceSalaryId) {
