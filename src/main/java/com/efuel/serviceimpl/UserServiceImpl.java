@@ -19,6 +19,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -1108,7 +1109,6 @@ public class UserServiceImpl implements UserService {
             return List.of(new NotificationResponse(0,"Error", "User not found or device ID is missing.", "", false, ""));
         }
 
-        String deviceId = optionalUser.get().getDeviceId();
         List<UserNoticeMapping> allNotices = userNoticeMappingRepository.findByReceiverId(userId);
 
         if (allNotices.isEmpty()) {
@@ -1124,19 +1124,6 @@ public class UserServiceImpl implements UserService {
                 NotificationDetails details = optionalDetails.get();
 
                 if (details.getPetrolPumpId().equals(petrolPumpId)) {
-                    NotificationRequestNew request = new NotificationRequestNew();
-                    request.setDeviceTokens(List.of(deviceId));
-                    request.setTitle(details.getTitle());
-                    request.setBody(details.getSubject());
-                    Map<String, String> dataMap = Map.of(
-                            "notificationType", details.getNotificationType(),
-                            "status", details.getStatus(),
-                            "createdTime", details.getCreatedTime(),
-                            "notificationId", String.valueOf(details.getId())
-                    );
-                    request.setData(dataMap);
-
-                    String response = PushNotificationService.sendNotificationToMultipleDevices(request);
                     NotificationResponse responseDto = new NotificationResponse();
                     responseDto.setNotificationId(mapping.getNotificationId());
                     responseDto.setTitle(details.getTitle());
@@ -1155,6 +1142,7 @@ public class UserServiceImpl implements UserService {
 
         return responses;
     }
+
 
     @Transactional
     public String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds) {

@@ -85,6 +85,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<String> findDeviceTokenByRoleId(@Param("roleId") Integer roleId, @Param("petrolPumpId") Integer petrolPumpId);
 
 
+
 	@Query("SELECT u FROM User u " +
 			"WHERE u.id IN (" +
 			"  SELECT p.employeeId FROM PetrolPumpEmployee p " +
@@ -94,5 +95,11 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"AND u.status = 'ACTIVE' " +
 			"ORDER BY u.fullName ASC")
 	List<User> findAllAdminManagerByPetrolPumpIds(@Param("petrolPumpIds") Set<Integer> petrolPumpIds);
+
+	@Query("SELECT u FROM User u " +
+			"JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
+			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
+	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
+										   @Param("petrolPumpId") Integer petrolPumpId);
 
 }

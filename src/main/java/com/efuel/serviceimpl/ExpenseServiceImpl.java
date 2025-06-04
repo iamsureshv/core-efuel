@@ -113,12 +113,19 @@ public class ExpenseServiceImpl implements ExpenseService {
             throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage());
         }
     }
+
     public void notifyAdminOnDGFuelCreatedByManager(User manager, ExpenseDetails expenseDetails) {
+        if (manager.getRole().getId() == 3) {
+            log.info("Admin created DG Fuel entry. No notification sent.");
+            return;
+        }
+
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
         if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
         }
+
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("DG Fuel Entry Submitted");
         notificationDetails.setSubject("Manager " + manager.getFullName() + " submitted a DG Fuel expense.");
@@ -126,6 +133,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         notificationDetails.setStatus(EfuelConstants.PENDING);
         notificationDetails.setPetrolPumpId(expenseDetails.getPetrolPumpId());
         notificationDetailsRepository.save(notificationDetails);
+
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
                 .filter(Objects::nonNull)
@@ -149,6 +157,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("DG Fuel Notification sent to admins: {}", result);
+
         List<UserNoticeMapping> mappings = new ArrayList<>();
         for (User admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
@@ -284,8 +293,14 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
     public void notifyAdminOnExpenseCreatedByManager(User manager, ExpenseDetails expenseDetails, String expenseType) {
+        if (manager.getRole().getId() == 3) {
+            log.info("Admin created the expense. No notification sent.");
+            return;
+        }
+
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
-        if ( CollectionUtils.isNotEmpty(adminUsers)) {
+
+        if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
         }
@@ -306,21 +321,21 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(User::getDeviceId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        log.info("device Id"+deviceTokens);
+
+        log.info("Device IDs: {}", deviceTokens);
+
         if (deviceTokens.isEmpty()) {
-            log.warn("No admin device tokens found for " + expenseType + " expense notification.");
+            log.warn("No admin device tokens found for {} expense notification.", expenseType);
             return;
         }
 
         notification.setDeviceTokens(deviceTokens);
-
-        Map<String, String> dataMap = Map.of(
+        notification.setData(Map.of(
                 "type", expenseType.toUpperCase(),
                 "status", EfuelConstants.PENDING,
                 "expenseId", String.valueOf(expenseDetails.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())
-        );
-        notification.setData(dataMap);
+        ));
 
         String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("{} expense notification sent to admins: {}", expenseType, result);
@@ -334,9 +349,6 @@ public class ExpenseServiceImpl implements ExpenseService {
             userNoticeMappingRepository.save(mapping);
         }
     }
-
-
-
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
         List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
@@ -655,26 +667,80 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action) {
+    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action, Integer approverId) {
         try {
-            if (expenseId == null || action == null){
+            if (expenseId == null || action == null || approverId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            ExpenseDetails expenseDetails = expenseRepository.findById(expenseId).orElseThrow(()-> new RuntimeException(EfuelConstants.EXPENSE_DETAILS_NOT_FOUND));
-            if (action.equalsIgnoreCase(EfuelConstants.APPROVED)){
+            ExpenseDetails expenseDetails = expenseRepository.findById(expenseId)
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.EXPENSE_DETAILS_NOT_FOUND));
+
+            Integer managerId = expenseDetails.getUserId();
+            User manager = userRepository.findById(managerId)
+                    .orElseThrow(() -> new RuntimeException("Manager not found with ID: " + managerId));
+            expenseDetails.setApproverId(approverId);
+            if (action.equalsIgnoreCase(EfuelConstants.APPROVED)) {
                 expenseDetails.setStatus(EfuelConstants.APPROVED);
             } else if (action.equalsIgnoreCase(EfuelConstants.REJECTED)) {
                 expenseDetails.setStatus(EfuelConstants.REJECTED);
-            }else {
-                throw new RuntimeException("Please provide valid action");
+            } else {
+                throw new RuntimeException("Please provide a valid action");
             }
+
             expenseRepository.save(expenseDetails);
-            return Map.of(EfuelConstants.MESSAGE, "Expense details "+action+" successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            notifyManagerOnExpenseDecision(manager, approverId, expenseDetails, action);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Expense details " + action + " successfully",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
         } catch (Exception e) {
-            log.error("Error on approve or reject pending expense: {}", e.getMessage());
+            log.error("Error on approve/reject expense: {}", e.getMessage());
             throw e;
         }
     }
+
+
+    private void notifyManagerOnExpenseDecision(User manager, Integer approverId, ExpenseDetails expenseDetails, String action) {
+        if (manager.getDeviceId() == null) {
+            log.warn("Device token not available for manager: {}", manager.getFullName());
+            return;
+        }
+
+        String title = "Expense " + action;
+        String body = "Your submitted expense has been " + action.toLowerCase() + ".";
+
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle(title);
+        notificationDetails.setSubject(body);
+        notificationDetails.setNotificationType("EXPENSE_" + action.toUpperCase());
+        notificationDetails.setStatus(action.toUpperCase());
+        notificationDetails.setPetrolPumpId(expenseDetails.getPetrolPumpId());
+        notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle(title);
+        notification.setBody(body);
+        notification.setDeviceTokens(List.of(manager.getDeviceId()));
+        notification.setData(Map.of(
+                "type", "EXPENSE_" + action.toUpperCase(),
+                "status", action.toUpperCase(),
+                "expenseId", String.valueOf(expenseDetails.getId()),
+                "notificationId", String.valueOf(notificationDetails.getId())
+        ));
+
+        String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+        log.info("Expense {} notification sent to manager {}: {}", action, manager.getFullName(), result);
+
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setReceiverId(manager.getId());
+        mapping.setSenderId(approverId);
+        mapping.setNotificationId(notificationDetails.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
+    }
+
+
 
 
 }

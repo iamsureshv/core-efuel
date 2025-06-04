@@ -37,6 +37,6 @@ public interface ExpenseService {
 
     Map<String, Object> getAllPendingExpenseDetails(Integer petrolPumpId);
 
-    Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action);
+    Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action,Integer approverId);
 
 }
