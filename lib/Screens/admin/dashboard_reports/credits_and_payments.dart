@@ -219,7 +219,9 @@ class _CreditAndPaymentReportsScreenState
     final params = jsonEncode({
       'petrolPumpId': 2,
       'customerId': int.tryParse(selectedCustomerId ?? "0"),
-      'partUrl': NetworkUrl.addReceivedPaymentUrl,
+      'partUrl': selectedCreditTab == CreditTab.credit
+          ? NetworkUrl.getGivenCreditUrl
+          : NetworkUrl.addReceivedPaymentUrl,
     });
 
     Utils.printLog("Params $params");

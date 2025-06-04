@@ -1,6 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
+import 'package:efuelsoft/Screens/admin/advance_salary/view_selected_customer_salary_list.dart';
+import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -8,26 +7,11 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-
-class Employee {
-  final String name;
-  final String designation;
-  final String status;
-  final String imageUrl;
-
-  Employee({
-    required this.name,
-    required this.designation,
-    required this.status,
-    required this.imageUrl,
-  });
-}
 
 class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
   const AdvanceSalaryListScreen({super.key});
@@ -39,39 +23,6 @@ class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
 
 class _AdvanceSalaryListScreenState
     extends ConsumerState<AdvanceSalaryListScreen> {
-  final List<Employee> allEmployees = [
-    Employee(
-        name: 'Ravi Kumar',
-        designation: 'Manager',
-        status: 'In Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=1'),
-    Employee(
-        name: 'Karan Karthick',
-        designation: 'Customer Attendant',
-        status: 'In Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=2'),
-    Employee(
-        name: 'Shreedhar',
-        designation: 'Customer Attendant',
-        status: 'In Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=3'),
-    Employee(
-        name: 'Nithish Kumar',
-        designation: 'Customer Attendant',
-        status: 'In Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=4'),
-    Employee(
-        name: 'Dinesh Kumar',
-        designation: 'Customer Attendant',
-        status: 'In Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=5'),
-    Employee(
-        name: 'John Dee',
-        designation: 'Manager',
-        status: 'Off Shift',
-        imageUrl: 'https://i.pravatar.cc/150?img=6'),
-  ];
-
   String searchQuery = '';
   String? selectedStatus;
   String? selectedDesignation;
@@ -101,7 +52,17 @@ class _AdvanceSalaryListScreenState
         actions: [
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            onPressed: () {},
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                isScrollControlled: true,
+                builder: (context) =>
+                    const DateRangeBottomSheet(screenFrom: "salary"),
+              );
+            },
           ),
         ],
       ),
@@ -285,7 +246,10 @@ class _AdvanceSalaryListScreenState
                               )
                             : null,
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () {},
+                        onTap: () {
+                          NavUtil.navigateToPushScreen(
+                              context, const ViewSelecteUserSalaryScreen());
+                        },
                       ),
                     );
                   },

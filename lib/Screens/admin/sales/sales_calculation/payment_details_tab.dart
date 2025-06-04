@@ -1,17 +1,21 @@
 import 'dart:convert';
 
 import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-class PaymentDetailsScreen extends ConsumerStatefulWidget{
-@override
+
+class PaymentDetailsScreen extends ConsumerStatefulWidget {
+  @override
   PaymentDetailsState createState() => PaymentDetailsState();
 }
+
 class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
-int?petrolpumpID ;
+  int? petrolpumpID;
 
   final List<Map<String, dynamic>> payments = const [
     {
@@ -31,8 +35,10 @@ int?petrolpumpID ;
     },
   ];
 
-  initState(){
-       FetchpetrolPumpID();
+  @override
+  initState() {
+    super.initState();
+    FetchpetrolPumpID();
   }
 
   Widget _buildInfoRow(String label, String value, {bool isCurrency = false}) {
@@ -85,8 +91,17 @@ int?petrolpumpID ;
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(payment["title"],
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            payment["title"],
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+            // style:
+            //     const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+          ),
           const SizedBox(height: 12),
           _buildInfoRow("Amount", payment["amount"], isCurrency: true),
           _buildFileAttachment(payment["file"]),
@@ -94,12 +109,13 @@ int?petrolpumpID ;
       ),
     );
   }
-    String getFormattedDate(DateTime date) {
+
+  String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
     return formatter.format(date);
   }
 
-    FetchpetrolPumpID() async {
+  FetchpetrolPumpID() async {
     //  var params = jsonEncode({
     //   'partUrl':
     //       "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=$petrolpumpID",
@@ -116,20 +132,17 @@ int?petrolpumpID ;
   }
 
   @override
-  Widget build(BuildContext context ) {
- 
- final tabParams = jsonEncode({
-      'partUrl': "/efuel/salesCalculation/payment?petrolPumpId=$petrolpumpID&date=$getFormattedDate",
+  Widget build(BuildContext context) {
+    final tabParams = jsonEncode({
+      'partUrl':
+          "/efuel/salesCalculation/payment?petrolPumpId=$petrolpumpID&date=$getFormattedDate",
     });
 
-    final expensesSaleCalculation = ref.watch(getSaleCalculationPaymentDetail(tabParams));
+    final expensesSaleCalculation =
+        ref.watch(getSaleCalculationPaymentDetail(tabParams));
 
-
-    return 
-  
-   ListView(
-        children: payments.map(_buildCard).toList(),
-      );
-    
+    return ListView(
+      children: payments.map(_buildCard).toList(),
+    );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
@@ -41,23 +43,63 @@ class _DealerMarginBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final dropdownData = ref.watch(dropdownProvider);
-    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-        .where((item) => item != "Others" && item != "CNG")
-        .toList();
+    var params = jsonEncode({
+      'petrolPumpId': "2",
+      'partUrl': NetworkUrl.allFuelTypesUrl,
+    });
 
-    // Create controllers
-    for (final type in fuelTypes) {
-      _controllers.putIfAbsent(type, () => TextEditingController());
-    }
+    final fuelTypes = ref.watch(getFuelTypeListProvider(params));
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16, top: 10),
       child: Stack(
         children: [
-          _buildForm(context, fuelTypes),
+          fuelTypes.when(
+              data: (fuelTypes) {
+                final fuelType = fuelTypes.fuelList;
+                if (fuelType == null) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Text(
+                      "No Fuel Types Available",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  );
+                }
+
+                for (final type in fuelType) {
+                  _controllers.putIfAbsent(type, () => TextEditingController());
+                }
+
+                return _buildForm(context, fuelType);
+              },
+              loading: () =>
+                  SizedBox(height: 250, child: Center(child: ColorLoader3())),
+              error: (err, stack) {
+                Utils.printLog("$err");
+                return SizedBox(
+                  height: 250,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Text(
+                      "Error: $err",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ),
+                );
+              }),
           if (_isLoading)
-            SizedBox(height: 320, child: Center(child: ColorLoader3())),
+            SizedBox(height: 250, child: Center(child: ColorLoader3())),
         ],
       ),
     );
@@ -103,9 +145,9 @@ class _DealerMarginBottomSheetState
               );
             }).toList(),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildSubmitButton(fuelTypes),
-          const SizedBox(height: 20),
+          SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
     );
@@ -114,7 +156,7 @@ class _DealerMarginBottomSheetState
   Widget _buildTopIndicator() {
     return Center(
       child: Container(
-        width: 40,
+        width: Constant.CONTAINER_SIZE_40,
         height: 4,
         decoration: BoxDecoration(
           color: Colors.grey[400],
@@ -127,7 +169,7 @@ class _DealerMarginBottomSheetState
   Widget _buildSubmitButton(List<String> fuelTypes) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: Constant.CONTAINER_SIZE_48,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Constant.GREEN_PRIMARY,

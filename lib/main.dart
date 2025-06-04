@@ -2,30 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:efuelsoft/Screens/CommonScreens/forgot_password.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/Screens/admin/OCR/scann_recepit_screen.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
-import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
-import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
-import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
-import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
-import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
-import 'package:efuelsoft/Screens/setup/initials_setup.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
-
-import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/dispensing_unit_home.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
-import 'package:efuelsoft/model/login_model.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -186,7 +169,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => DashboardScreen(),
+              builder: (_) => LoginScreen(),
             );
           case '/main':
             return MaterialPageRoute(

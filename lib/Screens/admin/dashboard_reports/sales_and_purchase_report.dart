@@ -444,6 +444,9 @@ class _SalesAndPurchaseReportsScreenState
       salesData.add(entry.salesKl ?? 0.0);
       purchaseData.add(entry.purchaseKl ?? 0.0);
     }
+    debugPrint("Filtered months: ${filteredMonthly.map((e) => e.month)}");
+    debugPrint("Sales data: $salesData");
+    debugPrint("Purchase data: $purchaseData");
 
     final maxY = [
       ...salesData,

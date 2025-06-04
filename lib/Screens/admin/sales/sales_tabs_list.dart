@@ -1,30 +1,20 @@
-import 'dart:convert';
-
 import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/daily_sales_register_list.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/sale_calculationList_tab.dart';
-import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selectImageProvider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 enum StockTab { currentStock, stockVariation }
 

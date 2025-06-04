@@ -1,13 +1,15 @@
 import 'dart:convert';
+
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/edit_non_fuel_product_bottom_sheet.dart';
 import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
 import 'package:efuelsoft/model/successModel.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -44,7 +46,7 @@ class CreateNonFuelDetails extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: nonFuelSaleDetails.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: ColorLoader3()),
         error: (error, _) => Center(child: Text("Error: $error")),
         data: (response) {
           final dataList = response.nonFuelSales ?? [];
@@ -93,29 +95,6 @@ class CreateNonFuelDetails extends ConsumerWidget {
                   },
                 ),
               ),
-              // Padding(
-              //   padding: const EdgeInsets.all(12.0),
-              //   child: ElevatedButton(
-              //     onPressed: () {
-              //       // Handle continue
-              //     },
-              //     style: ElevatedButton.styleFrom(
-              //       backgroundColor: Constant.GREEN_PRIMARY,
-              //       minimumSize: const Size(double.infinity, 48),
-              //       shape: RoundedRectangleBorder(
-              //         borderRadius: BorderRadius.circular(8),
-              //       ),
-              //     ),
-              //     child: Text(
-              //       "Continue",
-              //       style: AppStyles.customTextStyle(
-              //           context,
-              //           Constant.WHITE_PRIMARY,
-              //           Constant.FONT_WEIGHT_500,
-              //           Constant.CONTAINER_SIZE_16),
-              //     ),
-              //   ),
-              // ),
             ],
           );
         },
@@ -149,16 +128,25 @@ class CreateNonFuelDetails extends ConsumerWidget {
                 if (iSeditnonfuelsaleCal)
                   GestureDetector(
                     onTap: () {
-                      showModalBottomSheet(
+                      Utils.showAnimatedBottomDialog(
                         context: context,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(16)),
+                        header: title,
+                        child: EditNonFuelProductBottomSheet(
+                          header: title,
+                          data: items,
+                          isEdit: true,
                         ),
-                        isScrollControlled: true,
-                        builder: (_) =>
-                            _buildEditBottomSheet(context, title, items, ref),
                       );
+                      // showModalBottomSheet(
+                      //   context: context,
+                      //   shape: const RoundedRectangleBorder(
+                      //     borderRadius:
+                      //         BorderRadius.vertical(top: Radius.circular(16)),
+                      //   ),
+                      //   isScrollControlled: true,
+                      //   builder: (_) =>
+                      //       _buildEditBottomSheet(context, title, items, ref),
+                      // );
                     },
                     child: SvgPicture.asset("assets/svgs/edit.svg"),
                   )
@@ -174,18 +162,24 @@ class CreateNonFuelDetails extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Total",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_14)),
-                Text(total,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16)),
+                Text(
+                  "Total",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                Text(
+                  total,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
               ],
             ),
           ],
@@ -391,24 +385,4 @@ class CreateNonFuelDetails extends ConsumerWidget {
       ),
     );
   }
-
-//   List<Map<String, Object>> getRequestrBody() {
-//     final data = [
-//   {
-//     "productName": "4T",
-//     "productType":"Servo",
-//     "quantity": 10.0,
-//     "petrolPumpId":2 ,
-//     "soldDate":"05-05-2025"
-//     },
-//   {
-//     "productName": "IT500-SLK",
-//     "productType":"Exide",
-//     "quantity": 30.0,
-//     "petrolPumpId":2,
-//     "soldDate":"05-05-2025"
-//   }
-// ];
-//     return data;
-//   }
 }

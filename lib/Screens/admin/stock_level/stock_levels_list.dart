@@ -117,36 +117,38 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Constant.GREEN_PRIMARY,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-        ),
-        foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            backgroundColor: Colors.transparent,
-            isScrollControlled: true,
-            useSafeArea: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-            ),
-            builder: (BuildContext context) {
-              return Padding(
-                padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).viewInsets.bottom),
-                child: const AddStockLevelBottomSheet(
-                  selectedLeaveType: '',
-                  isEdit: false,
-                ),
-              );
-            },
-          );
-        },
-        child: const Icon(Icons.add, size: 30),
-      ),
+      floatingActionButton: selectedTab == StockTab.currentStock
+          ? FloatingActionButton(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+              ),
+              foregroundColor: Constant.WHITE_PRIMARY,
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+                  ),
+                  builder: (BuildContext context) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                          bottom: MediaQuery.of(context).viewInsets.bottom),
+                      child: const AddStockLevelBottomSheet(
+                        selectedLeaveType: '',
+                        isEdit: false,
+                      ),
+                    );
+                  },
+                );
+              },
+              child: const Icon(Icons.add, size: 30),
+            )
+          : Container(),
     );
   }
 
@@ -704,31 +706,6 @@ class NonFuelCard extends StatelessWidget {
               ],
             ),
           ),
-
-          // Positioned(
-          //   right: 10,
-          //   top: 4,
-          //   child: PopupMenuButton<String>(
-          //     icon: const Icon(Icons.more_horiz, size: 18),
-          //     onSelected: (String result) {
-          //       if (result == 'edit') {
-          //         onEdit();
-          //       } else if (result == 'remove') {
-          //         onRemove();
-          //       }
-          //     },
-          //     itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-          //       const PopupMenuItem<String>(
-          //         value: 'edit',
-          //         child: Text('Edit'),
-          //       ),
-          //       const PopupMenuItem<String>(
-          //         value: 'remove',
-          //         child: Text('Remove'),
-          //       ),
-          //     ],
-          //   ),
-          // ),
           Positioned(
             right: 0,
             top: 0,
@@ -755,11 +732,6 @@ class NonFuelCard extends StatelessWidget {
               ],
             ),
           ),
-          // const Positioned(
-          //   top: 10,
-          //   right: 10,
-          //   child: Icon(Icons.more_vert, size: 18),
-          // ),
         ],
       ),
     );

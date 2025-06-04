@@ -9,10 +9,11 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.1.13:9091/';
+  static const String BASE_URL = 'http://192.168.1.8:9091/';
 
   static const String USER_ID = "32";
   static const String profileUrl = "efuel/user/getadminprofiledetails";
+  static const String updateProfileUrl = "efuel/user/updateadminprofile";
 
   static const String allTransactionUrl =
       "efuel/user/getalltransactiontypedetails";
@@ -37,6 +38,8 @@ class NetworkUrl {
 
   static const String addReceivedPaymentUrl =
       "efuel/payment/getallrecivedpayment";
+  static const String getGivenCreditUrl = "efuel/getgivencredit";
+  // GetAllGivenCreditModel
 
   // ACTIVE
   static const String shiftStartAndEndUrl = "efuel/shift";
@@ -84,7 +87,7 @@ class NetworkUrl {
   static const String viewComplainesUrl = "efuel/user/getallcompliancedetails";
   static const String addExpensesUrl = "efuel/adddgfuel";
   static const String updateExpensesUrl = "efuel/updatedgfuel";
-  static const String expensesListUrl = "efuel/dgfuellist";
+  static const String expensesListUrl = "efuel/expense/dgfuellist";
   static const String deleteExpensesUrl = "efuel/expensedelete";
   static const String viewExpensesUrl = "efuel/pendingapproveldgfuel";
   static const String viewOtherExpensesUrl = "efuel/getotherexpenses";
@@ -121,6 +124,8 @@ class NetworkUrl {
   static const String createAnnounceMentUrl = "efuel/user/createannouncement";
   static const String updateFuelPriceUrl = "efuel/user/updatefuelprice";
   static const String updateSellerMarginUrl = "efuel/user/updatesellermargine";
+  static const String getStockVariationUrl =
+      "efuel/stock/getstockvariationdetails";
 
   // profit and loss
   static const String getProfitLossUrl =
@@ -165,8 +170,14 @@ class NetworkUrl {
   static const String deleteCreditCustomerUrl = "efuel/user/deletecustomer";
 
   static const String downloadEmployeeUrl = "efuel/user/getallemployeeexcel";
+
+  static const String downloadAdvanceSalaryUrl = "efuel/advancesalaryexcel";
+
   static const String downloadEmployeeAttendanceUrl =
       "efuel/user/getemployeeattendanceexcel";
+
+  static const String approveOrRejectExpanseUrl =
+      "efuel/expense/approveorrejectpendingexpense";
 
   static const String approveOrRejectCreditUrl =
       "efuel/payment/approveorrejectpayment";
@@ -181,4 +192,14 @@ class NetworkUrl {
       "efuel/dashboard/profitlossdashboard";
   static const String dboardCreditAndPaymentUrl =
       "efuel/dashboard/creditandpayment";
+
+  static const String totalFuelRevenueUrl = "efuel/sales/fuelrevenudetails";
+  static const String allFuelTypesUrl = "efuel/user/getallfueltype";
+
+  static const String emailOTPUrl = "efuel/auth/sendOtp";
+  static const String validateOTPUrl = "efuel/auth/validateOtp";
+  static const String resetPasswordUrl = "efuel/auth/resetPassword";
 }
+
+
+// 

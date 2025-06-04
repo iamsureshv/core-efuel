@@ -83,7 +83,7 @@ android {
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Signing with the debug keys for now, so flutter run --release works.
             // signingConfig signingConfigs.release			
 			//Progaurd
             signingConfig signingConfigs.release
@@ -102,3 +102,4 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation 'com.google.android.gms:play-services-location:17.0.0'
 }
+

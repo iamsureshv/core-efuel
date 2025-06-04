@@ -78,7 +78,9 @@ class Utils {
     if (token != null && token.isNotEmpty) {
       printLog("DEVICE TOKEN: $token");
       return token;
-    }
+    } 
+         printLog("DEVICE TOKEN NOT FOUND");
+
     return null;
   }
 

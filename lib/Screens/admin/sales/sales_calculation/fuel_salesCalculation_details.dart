@@ -17,19 +17,17 @@
 //     @override
 //   void initState() {
 //     super.initState();
-  
+
 //     _subTabController = TabController(length: subTabs.length, vsync: this);
 //   }
 
 //   @override
 //   void dispose() {
-  
+
 //     _subTabController.dispose();
 //     super.dispose();
 //   }
 
-
-  
 //   Widget _buildSalesVolume() {
 //     return SingleChildScrollView(
 //       padding: EdgeInsets.all(16),
@@ -93,8 +91,7 @@
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
 //             Text("Sales Volume", style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),),
-        
-           
+
 //               _buildKeyValueRow('Nozzle', nozzle.toString()),
 //              Divider(),
 //             _buildKeyValueRow('Opening Nozzle Reading', opening.toString()),
@@ -186,11 +183,11 @@
 //             ),
 //           ),
 //     ],
-    
+
 //    );
-   
+
 //   }
-  
+
 // }
 
 import 'dart:convert';
@@ -211,12 +208,14 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-class FuelSalescalculationDetails extends ConsumerStatefulWidget{
-
-  FuelSalescalculationDetailsState createState( )  => FuelSalescalculationDetailsState();
+class FuelSalescalculationDetails extends ConsumerStatefulWidget {
+  FuelSalescalculationDetailsState createState() =>
+      FuelSalescalculationDetailsState();
 }
 
-class FuelSalescalculationDetailsState extends ConsumerState<FuelSalescalculationDetails>with TickerProviderStateMixin {
+class FuelSalescalculationDetailsState
+    extends ConsumerState<FuelSalescalculationDetails>
+    with TickerProviderStateMixin {
   late TabController _subTabController;
   final List<String> subTabs = [];
   bool isDataLoaded = false;
@@ -325,7 +324,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<FuelSalescalculatio
                                         }
                                       },
                                       itemBuilder: (context) => [
-                                        const PopupMenuItem<String>( 
+                                        const PopupMenuItem<String>(
                                           value: 'remove',
                                           child: Text('Remove'),
                                         ),
@@ -375,8 +374,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<FuelSalescalculatio
                                         item.closingReading?.toString() ?? "",
                                     dispensingUnit:
                                         item.dispensingUnitId.toString() ?? "",
-                                    pricePerLiter:
-                                        double.tryParse(item.perLiterPrice) ?? 0.0,
+                                    pricePerLiter: item.perLiterPrice ?? "0.0",
                                   ),
                                   const SizedBox(height: 20),
                                   Divider()
@@ -634,5 +632,3 @@ class FuelSalescalculationDetailsState extends ConsumerState<FuelSalescalculatio
     );
   }
 }
-
-

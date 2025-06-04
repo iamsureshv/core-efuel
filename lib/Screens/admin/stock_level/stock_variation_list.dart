@@ -1,8 +1,10 @@
 import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
+import 'package:efuelsoft/model/stock_level_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,20 +19,7 @@ class StockVariationScreen extends ConsumerStatefulWidget {
 class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   @override
   Widget build(BuildContext context) {
-    final stockData = {
-      'November': [
-        StockEntry(date: '05/11/2024', values: [6.65, 83.35, -95.67, 0.39]),
-        StockEntry(date: '04/11/2024', values: [6.65, 12.66, -106.8, -1.15]),
-        StockEntry(date: '03/11/2024', values: [6.65, 65.5, -95.67, 0.39]),
-        StockEntry(date: '02/11/2024', values: [6.65, 83.35, -77.58, 2.06]),
-        StockEntry(date: '01/11/2024', values: [6.65, 83.35, -95.67, 0.39]),
-      ],
-      'October': [
-        StockEntry(date: '30/10/2024', values: [6.65, 83.35, -95.67, 0.39]),
-        StockEntry(date: '29/10/2024', values: [6.65, 83.35, -95.67, 0.7]),
-      ]
-    };
-    // final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
+    final stockLevel = ref.watch(getStockLevelsVariationProvider(""));
 
     return Scaffold(
       body: Container(
@@ -44,17 +33,27 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
               child: _LegendRow(),
             ),
             const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 100),
-                itemCount: stockData.keys.length,
-                itemBuilder: (context, index) {
-                  final month = stockData.keys.elementAt(index);
-                  final entries = stockData[month]!;
-                  return _MonthSection(month: month, entries: entries);
-                },
-              ),
-            ),
+            stockLevel.when(
+              data: (data) {
+                final stockData = data.data;
+
+                return Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 100),
+                    itemCount: stockData.length,
+                    itemBuilder: (context, index) {
+                      final monthData = stockData[index];
+                      return _MonthSection(
+                        month: monthData.monthYear,
+                        entries: monthData.stockLeveldata,
+                      );
+                    },
+                  ),
+                );
+              },
+              loading: () => Center(child: ColorLoader3()),
+              error: (err, stack) => Center(child: Text("Error: $err")),
+            )
           ],
         ),
       ),
@@ -62,17 +61,9 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   }
 }
 
-// Data Model
-class StockEntry {
-  final String date;
-  final List<double> values;
-  StockEntry({required this.date, required this.values});
-}
-
-// Month Section Widget
 class _MonthSection extends StatelessWidget {
   final String month;
-  final List<StockEntry> entries;
+  final List<StockLevelData> entries;
 
   const _MonthSection({
     required this.month,
@@ -84,67 +75,34 @@ class _MonthSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Container(
-            width: double.infinity,
-            decoration: AppStyles.listCardHeaderContainerDecoration(context),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
-              child: Text(
-                month,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          decoration: AppStyles.listCardHeaderContainerDecoration(context),
+          child: Text(
+            month,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_16,
             ),
           ),
         ),
-        ...entries.map((entry) => _StockItem(entry: entry)).toList(),
+        ...entries.map((entry) => _StockCard(entry: entry)).toList(),
       ],
     );
   }
 }
 
-// Individual List Tile
-class _StockItem extends StatelessWidget {
-  final StockEntry entry;
+class _StockCard extends StatelessWidget {
+  final StockLevelData entry;
 
-  const _StockItem({required this.entry});
+  const _StockCard({required this.entry});
 
   @override
   Widget build(BuildContext context) {
-    final valueStyles = [
-      AppStyles.customTextStyle(
-        context,
-        Constant.GREEN_PRIMARY,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-      AppStyles.customTextStyle(
-        context,
-        Constant.containerColor,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-      AppStyles.customTextStyle(
-        context,
-        Constant.blue,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-      AppStyles.customTextStyle(
-        context,
-        Constant.RED_PRIMARY,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-    ];
-
     return GestureDetector(
       onTap: () {
         NavUtil.navigateToPushScreen(
@@ -153,43 +111,65 @@ class _StockItem extends StatelessWidget {
               salesDate: entry.date,
             ));
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-          decoration: AppStyles.listCardContainerDecoration(context),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  entry.date,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_18,
-                  ),
-                ),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: AppStyles.listCardContainerDecoration(context),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              entry.date,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_18,
               ),
-              ...entry.values.asMap().entries.map((e) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    e.value.toStringAsFixed(2),
-                    style: valueStyles[e.key],
-                  ),
-                );
-              }).toList(),
-              const Icon(Icons.chevron_right, color: Colors.grey),
-            ],
-          ),
+            ),
+            _FuelValue(
+                value: entry.ms.isNotEmpty ? entry.ms.first.currentStock : 0,
+                color: Constant.GREEN_PRIMARY,
+                unit: entry.ms.first.tank.toString()),
+            _FuelValue(
+                value:
+                    entry.xp95.isNotEmpty ? entry.xp95.first.currentStock : 0,
+                color: Colors.deepPurple),
+            _FuelValue(
+                value: entry.hsd.isNotEmpty ? entry.hsd.first.currentStock : 0,
+                color: Colors.pink),
+          ],
         ),
       ),
     );
   }
 }
 
-// Month Filter Tabs
+class _FuelValue extends ConsumerWidget {
+  final double value;
+  final Color color;
+  final String? unit;
+
+  const _FuelValue({
+    required this.value,
+    required this.color,
+    this.unit,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Text(
+      '${value.toStringAsFixed(2)} ${unit ?? ''}',
+      style: AppStyles.customTextStyle(
+        context,
+        color,
+        FontWeight.w400,
+        Constant.CONTAINER_SIZE_14,
+      ),
+    );
+  }
+}
+
 class _MonthSelector extends StatefulWidget {
   const _MonthSelector();
 

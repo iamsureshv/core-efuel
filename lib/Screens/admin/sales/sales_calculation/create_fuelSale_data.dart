@@ -378,10 +378,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                         item.closingReading?.toString() ?? "",
                                     dispensingUnit:
                                         item.dispensingUnitId.toString() ?? "",
-                                    pricePerLiter:
-                                        double.tryParse(item.perLiterPrice) ??
-                                            0.0,
-                                    cumulativeVolume: cumVolume, // pass here
+                                    pricePerLiter: item.perLiterPrice ?? "0.0",
+                                    cumulativeVolume: cumVolume,
                                   ),
                                   const SizedBox(height: 20),
                                   if (index < data.length - 1) const Divider(),

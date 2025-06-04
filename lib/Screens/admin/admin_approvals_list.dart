@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/approval_screens/credit_approval_screen.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/credit_payment_approval_screen.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/expanses_approval_list.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/other_approval_screen.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/sales_calculation_approvals.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/view_advance_salary_approval_bottom_sheet.dart';
@@ -38,6 +39,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
     'Credit',
     'Credit Payment',
     'Sales Calculation',
+    'Expense',
     'Advance Salary',
   ];
 
@@ -54,7 +56,6 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
 
   @override
   Widget build(BuildContext context) {
- 
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -151,6 +152,8 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
       case 3:
         return SalesCalculationApprovalList();
       case 4:
+        return ExpansesApprovalList();
+      case 5:
         return _buildAdvanceSalaryContent();
       default:
         return Center(child: Text("Select a tab"));
@@ -297,11 +300,10 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                   ),
                 ),
               ),
-              ),
+            ),
           ),
         ],
       ),
     );
   }
- 
 }

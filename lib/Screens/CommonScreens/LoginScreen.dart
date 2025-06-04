@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/CommonScreens/ForgotPassword.dart';
+import 'package:efuelsoft/Screens/CommonScreens/forgot_password.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/setup/initials_setup.dart';
@@ -31,7 +31,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
   bool _isloading = false;
   bool _isPasswordVisible = false;
 
@@ -50,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Container(
               height: screenHeight * 0.5,
               width: double.infinity,
-              padding: EdgeInsets.only(top: screenHeight * 0.08),
+              padding: EdgeInsets.only(bottom: screenHeight * 0.09),
               decoration: const BoxDecoration(
                 color: Constant.GREEN_PRIMARY,
                 borderRadius: BorderRadius.only(
@@ -58,15 +57,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   bottomRight: Radius.circular(30),
                 ),
               ),
-              child: Text(
-                "Logo",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_PRIMARY,
-                  FontWeight.w700,
-                  Constant.CONTAINER_SIZE_18,
+              child: Center(
+                child: SizedBox(
+                  height: 100,
+                  width: 200,
+                  child: Image.asset(
+                    ImageAndSvgUtils.LOGO_IMG,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
             ),
             Positioned.fill(
@@ -353,7 +352,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (responseData != null &&
           responseData.token != null &&
           responseData.token!.isNotEmpty) {
-      
         await SharedPreferenceUtils.saveDataInSF(
             'PETROLPUMPID', responseData.petrolpumpId);
         await SharedPreferenceUtils.saveDataInSF('USERID', responseData.userId);

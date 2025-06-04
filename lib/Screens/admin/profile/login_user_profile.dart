@@ -120,72 +120,6 @@ class _LoginUserProfileScreenState
     );
   }
 
-  // Widget _buildProfileHeader(profile) {
-  //   return Container(
-  //     decoration: const BoxDecoration(
-  //       color: Constant.GREEN_PRIMARY,
-  //       borderRadius: BorderRadius.only(
-  //         bottomLeft: Radius.circular(30),
-  //         bottomRight: Radius.circular(30),
-  //       ),
-  //     ),
-  //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-  //     child: Column(
-  //       children: [
-  //         Center(
-  //           child: Stack(
-  //             alignment: Alignment.bottomRight,
-  //             children: [
-  //               const CircleAvatar(
-  //                 radius: 48,
-  //                 backgroundImage: AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG),
-  //               ),
-  //               GestureDetector(
-  //                 onTap: () {
-  //                   Utils.showAnimatedBottomDialog(
-  //                     context: context,
-  //                     header: "Edit Profile",
-  //                     child: UpdateProfileBottomSheet(
-  //                       header: "Edit Profile",
-  //                       profile:profile
-  //                     ),
-  //                   );
-  //                 },
-  //                 child: const CircleAvatar(
-  //                   backgroundColor: Colors.white,
-  //                   radius: 16,
-  //                   child: Icon(Icons.edit,
-  //                       size: 18, color: Constant.GREEN_PRIMARY),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //         const SizedBox(height: 10),
-  //         Text(
-  //           profile?.fullName ?? "",
-  //           style: AppStyles.customTextStyle(
-  //             context,
-  //             Constant.WHITE_PRIMARY,
-  //             Constant.FONT_WEIGHT_600,
-  //             Constant.CONTAINER_SIZE_20,
-  //           ),
-  //         ),
-  //         Text(
-  //           profile?.role ?? "",
-  //           style: AppStyles.customTextStyle(
-  //             context,
-  //             Constant.WHITE_PRIMARY,
-  //             Constant.FONT_WEIGHT_400,
-  //             Constant.CONTAINER_SIZE_16,
-  //           ),
-  //         ),
-  //         const SizedBox(height: 20),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildProfileHeader(profile) {
     ImageProvider profileImage;
 
@@ -290,7 +224,15 @@ class _LoginUserProfileScreenState
             );
           },
           icon: const Icon(Icons.logout, color: Colors.white),
-          label: const Text('Logout', style: TextStyle(color: Colors.white)),
+          label: Text(
+            'Logout',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ),
         ),
       ),
     );

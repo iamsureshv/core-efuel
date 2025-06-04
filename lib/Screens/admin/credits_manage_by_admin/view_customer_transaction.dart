@@ -10,6 +10,7 @@ import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_de
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
 import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
 import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -263,14 +264,11 @@ class _TransactionDetailsScreenState
   }
 
   Widget _buildCustomerCard(
-      AsyncValue<ViewCreditCustomerProfileModel> creditCustomerData) {
+    AsyncValue<ViewCreditCustomerProfileModel> creditCustomerData,
+  ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.black,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      height: 130,
       child: creditCustomerData.when(
         data: (data) {
           final customerData = data.profileData;
@@ -287,88 +285,120 @@ class _TransactionDetailsScreenState
               ),
             );
           }
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+          return Stack(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    customerData.name ?? "",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      FontWeight.w600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
+              // 🔹 Background image
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    ImageAndSvgUtils.CREDIT_CARD,
+                    fit: BoxFit.cover,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Current Balance',
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '₹ ${customerData.currentBalance ?? ""}',
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_SECONDARY,
-                      FontWeight.w600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
-                  ),
-                ],
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        viewSelected = true;
-                      });
-                    },
-                    child: Text(
-                      'View Details',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_SECONDARY,
-                        FontWeight.w400,
-                        Constant.CONTAINER_SIZE_14,
+
+              // 🔹 Foreground customer details
+              Positioned.fill(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.black
+                        .withOpacity(0.5), // semi-transparent overlay
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Left side details
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            customerData.name ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_PRIMARY,
+                              FontWeight.w600,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Current Balance',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_SECONDARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '₹ ${customerData.currentBalance ?? ""}',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_SECONDARY,
+                              FontWeight.w600,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
+                      // Right side details
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                viewSelected = true;
+                              });
+                            },
+                            child: Text(
+                              'View Details',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.WHITE_SECONDARY,
+                                FontWeight.w400,
+                                Constant.CONTAINER_SIZE_14,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            customerData.endDate ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_SECONDARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    customerData.endDate ?? "",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           );
         },
         loading: () => Center(child: ColorLoader3()),
         error: (error, _) => Center(
-            child: Text(
-          "Error loading data",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.WHITE_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_20,
+          child: Text(
+            "Error loading data",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
-        )),
+        ),
       ),
     );
   }
@@ -605,158 +635,284 @@ class _TransactionDetailsScreenState
   Widget _buildTransactions() {
     final params = jsonEncode({
       'petrolPumpId': 2,
-      'customerId': widget.customerData.id,
-      'partUrl': NetworkUrl.addReceivedPaymentUrl,
+      'customerId': widget.customerData.id ?? "0",
+      'partUrl': selectedTab == PaymentTab.givenCredit
+          ? NetworkUrl.getGivenCreditUrl
+          : NetworkUrl.addReceivedPaymentUrl,
     });
 
+    final provider = selectedTab == PaymentTab.givenCredit
+        ? givienCreditProvider
+        : getAllTransactionProvider;
 
-    final paymentData = ref.watch(getAllTransactionProvider(params));
+    final paymentData = ref.watch(provider(params));
 
     return paymentData.when(
       data: (data) {
-        final rawList = data.paymentReciveList ?? [];
+        if (selectedTab == PaymentTab.givenCredit) {
+          // Handle Given Credit
+          final givenCreditData = data as GetAllGivenCreditModel;
+          final rawList = givenCreditData.data ?? [];
 
-        final Map<String, List<Map<String, dynamic>>> groupedData = {};
+          if (rawList.isEmpty) return _buildEmptyState();
 
-        for (var item in rawList) {
-          final itemMonth = item.monthYear ?? "Unknown";
-          if (selectedMonth == null || itemMonth == selectedMonth) {
-            groupedData.putIfAbsent(itemMonth, () => []).add({
-              'amount': item.amount ?? 0.0,
-              'date': item.date ?? "N/A",
-              'paymentType': item.paymentType ?? "",
-              'fullName': item.fullName ?? "",
-              'transactionNumber': item.transactionNumber ?? "",
-              'remark': item.remark ?? "",
-            });
-          }
-        }
+          return ListView.builder(
+            itemCount: rawList.length,
+            itemBuilder: (context, index) {
+              final monthData = rawList[index];
+              final month = monthData.month ?? "Unknown";
+              final creditList = monthData.credits ?? [];
 
-        if (groupedData.isEmpty) {
-          return Center(
-            child: Text(
-              selectedMonth == null
-                  ? "No transactions available"
-                  : "No transactions in $selectedMonth",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_SECONDARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_20,
-              ),
-            ),
-          );
-        }
-
-        return ListView.builder(
-          itemCount: groupedData.length,
-          itemBuilder: (context, index) {
-            final month = groupedData.keys.elementAt(index);
-            final items = groupedData[month]!;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  padding: const EdgeInsets.all(12),
-                  decoration:
-                      AppStyles.listCardHeaderContainerDecoration(context),
-                  child: Text(
-                    month,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_18,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                    padding: const EdgeInsets.all(12),
+                    decoration:
+                        AppStyles.listCardHeaderContainerDecoration(context),
+                    child: Text(
+                      month,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_600,
+                        Constant.CONTAINER_SIZE_18,
+                      ),
                     ),
                   ),
-                ),
-                ...items.map((item) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                        vertical: 4.0, horizontal: Constant.SIZE_10),
-                    child: GestureDetector(
-                      onTap: () {
-                        Utils.showAnimatedBottomDialog(
-                          context: context,
-                          header: "",
-                          child: ViewReceivedPaymentBottomSheet(
-                            header: "",
-                            transactionData: item,
-                          ),
-                        );
-                      },
-                      child: Container(
-                        decoration:
-                            AppStyles.listCardContainerDecoration(context),
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        child: ListTile(
-                          title: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "₹ ${item['amount']}",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_16,
+                  ...creditList.map((credit) {
+                    final createdDate = credit.createdDate ?? "N/A";
+                    final createdBy = credit.createdBy ?? "";
+                    final amount = credit.totalAmount ?? 0;
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 4.0, horizontal: 10),
+                      child: GestureDetector(
+                        onTap: () {
+                          // Show detail if needed
+                        },
+                        child: Container(
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          child: ListTile(
+                            title: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "₹ $amount",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                item['date'] ?? "N/A",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_400,
-                                  Constant.CONTAINER_SIZE_14,
+                                Text(
+                                  createdDate,
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                item['fullName'] ?? "",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_400,
-                                  Constant.CONTAINER_SIZE_14,
+                                ...?credit.productDetails
+                                    ?.map((product) => Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 4),
+                                          child: Text(
+                                            "${product.productName} - Qty: ${product.givenQuantity}, Price: ₹${product.price}",
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_400,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          ),
+                                        )),
+                              ],
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  createdBy,
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: Constant.SIZE_10),
-                              SvgPicture.asset(
-                                ImageAndSvgUtils.ARROW_FORWARD_IOS,
-                              ),
-                            ],
+                                const SizedBox(width: 10),
+                                SvgPicture.asset(
+                                    ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                              ],
+                            ),
                           ),
                         ),
                       ),
+                    );
+                  }).toList(),
+                ],
+              );
+            },
+          );
+        } else {
+          // Handle Payment Received
+          final receivedData = data as AllCreditCustomerTransactionModel;
+          final rawList = receivedData.paymentReciveList ?? [];
+
+          final Map<String, List<Map<String, dynamic>>> groupedData = {};
+
+          for (var item in rawList) {
+            final itemMonth = item.monthYear ?? "Unknown";
+            if (selectedMonth == null || itemMonth == selectedMonth) {
+              groupedData.putIfAbsent(itemMonth, () => []).add({
+                'amount': item.amount ?? 0.0,
+                'date': item.date ?? "N/A",
+                'paymentType': item.paymentType ?? "",
+                'fullName': item.fullName ?? "",
+                'transactionNumber': item.transactionNumber ?? "",
+                'remark': item.remark ?? "",
+              });
+            }
+          }
+
+          if (groupedData.isEmpty) return _buildEmptyState();
+
+          return ListView.builder(
+            itemCount: groupedData.length,
+            itemBuilder: (context, index) {
+              final month = groupedData.keys.elementAt(index);
+              final items = groupedData[month]!;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                    padding: const EdgeInsets.all(12),
+                    decoration:
+                        AppStyles.listCardHeaderContainerDecoration(context),
+                    child: Text(
+                      month,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_600,
+                        Constant.CONTAINER_SIZE_18,
+                      ),
                     ),
-                  );
-                }).toList(),
-              ],
-            );
-          },
-        );
+                  ),
+                  ...items.map((item) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 4.0, horizontal: 10),
+                      child: GestureDetector(
+                        onTap: () {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "",
+                            child: ViewReceivedPaymentBottomSheet(
+                              header: "",
+                              transactionData: item,
+                            ),
+                          );
+                        },
+                        child: Container(
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          child: ListTile(
+                            title: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "₹ ${item['amount']}",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16,
+                                  ),
+                                ),
+                                Text(
+                                  item['date'],
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  item['fullName'] ?? "",
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                SvgPicture.asset(
+                                    ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ],
+              );
+            },
+          );
+        }
       },
       loading: () => Center(child: ColorLoader3()),
       error: (error, _) => Center(
-          child: Text(
-        "Error loading data",
+        child: Text(
+          "Error loading data",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Text(
+        selectedMonth == null
+            ? "No transactions available"
+            : "No transactions in $selectedMonth",
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
           FontWeight.w500,
           Constant.CONTAINER_SIZE_20,
         ),
-      )),
+      ),
     );
   }
 }

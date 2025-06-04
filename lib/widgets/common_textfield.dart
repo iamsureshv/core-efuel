@@ -17,6 +17,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final int? maxLength;
   final int? maxLines;
   final bool isLastField;
+  final bool obscureText;
 
   const CommonTextFieldWidget({
     super.key,
@@ -31,6 +32,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.maxLength = 50,
     this.maxLines = 1,
     this.isLastField = false,
+    this.obscureText = false,
   });
 
   @override

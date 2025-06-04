@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -10,6 +11,7 @@ class CreditDetailsTab extends ConsumerWidget {
   const CreditDetailsTab({super.key});
 
   void _showBottomDetails(BuildContext context, Map<String, dynamic> entry) {
+    Utils.printLog("$entry");
     final List fuel = entry['fuel'] ?? [];
     final List nonFuel = entry['non_fuel'] ?? [];
 
@@ -27,7 +29,6 @@ class CreditDetailsTab extends ConsumerWidget {
             children: [
               const Icon(Icons.horizontal_rule, size: 30),
               const SizedBox(height: 10),
-
               ...fuel.map((item) => _buildDetailRow(
                     "Fuel",
                     item.toString(),
@@ -108,9 +109,8 @@ class CreditDetailsTab extends ConsumerWidget {
     required List<Map<String, dynamic>> entries,
     bool showArrow = false,
   }) {
-    return Card(
-      color: Constant.WHITE_PRIMARY,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Container(
+      decoration: AppStyles.cardContainerDecoration(context),
       margin: const EdgeInsets.only(bottom: 16),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -119,7 +119,12 @@ class CreditDetailsTab extends ConsumerWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
             const SizedBox(height: 12),
             ...List.generate(entries.length, (index) {
@@ -139,22 +144,34 @@ class CreditDetailsTab extends ConsumerWidget {
                             flex: 3,
                             child: Text(
                               entry["name"] ?? '',
-                              style: const TextStyle(fontSize: 14),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_14,
+                              ),
                             ),
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(":", style: TextStyle(fontWeight: FontWeight.bold)),
+                            child: Text(":",
+                                style: TextStyle(fontWeight: FontWeight.bold)),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: 3,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 Text(
                                   "₹ ${entry["amount"] ?? 0}",
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16,
+                                  ),
                                 ),
+                                if (showArrow) const SizedBox(width: 5),
                                 if (showArrow)
                                   const Icon(Icons.chevron_right, size: 18),
                               ],
