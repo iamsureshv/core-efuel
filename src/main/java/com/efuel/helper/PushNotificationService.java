@@ -1,6 +1,4 @@
 package com.efuel.helper;
-
-import com.efuel.input.NotificationInput;
 import com.google.firebase.messaging.BatchResponse;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.MulticastMessage;

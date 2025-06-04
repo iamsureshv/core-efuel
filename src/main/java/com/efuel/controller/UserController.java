@@ -758,7 +758,7 @@ public class UserController {
         }
     }
 
-    @GetMapping("/sendAll")
+    @GetMapping("/sendall")
     public ResponseEntity<List<NotificationResponse>> sendAllNotifications(
             @RequestParam Integer userId,
             @RequestParam Integer petrolPumpId) {
@@ -766,13 +766,14 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/markSelectedRead")
-    public ResponseEntity<String> markSelectedNotificationsAsRead(
+    @PutMapping("/markselectedread")
+    public ResponseEntity<Map<String, String>> markSelectedNotificationsAsRead(
             @RequestParam Integer userId,
             @RequestParam Integer petrolPumpId,
             @RequestParam List<Integer> notificationIds) {
+
         String result = userService.markSelectedNotificationsAsRead(userId, petrolPumpId, notificationIds);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(Map.of("message", result));
     }
 
     /*

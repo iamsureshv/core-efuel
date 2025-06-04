@@ -237,9 +237,9 @@ public class ExpenseController {
     }
 
     @PutMapping("/approveorrejectpendingexpense")
-    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action){
+    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action, @RequestParam Integer approverId){
         try {
-            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action);
+            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action,approverId);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

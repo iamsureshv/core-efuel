@@ -58,9 +58,6 @@ public class CreditServiceImpl implements CreditService {
     private final PetrolPumpRepository petrolPumpRepository;
     private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
-
-    @Autowired
-    private PushNotificationServiceImpl pushNotificationService;
     private final  NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
 
@@ -115,7 +112,6 @@ public class CreditServiceImpl implements CreditService {
                     throw new RuntimeException("All requests must be created by the same email.");
                 }
 
-                // 🚘 Validate fill type
                 if ("VEHICLE".equalsIgnoreCase(request.getFillType())) {
                     if (request.getVehicleNumber() == null || request.getVehicleNumber().isEmpty()) {
                         throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_REQUIRED);
@@ -346,15 +342,27 @@ public class CreditServiceImpl implements CreditService {
             User senderUser = userRepository.findById(senderUserId)
                     .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
 
-            List<User> petrolPumpAdmins = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-            if (petrolPumpAdmins == null || petrolPumpAdmins.isEmpty()) {
-                log.warn("No petrol pump admin found for petrol pump ID: {}", petrolPumpId);
+            int senderRoleId = senderUser.getRole().getId();
+            Integer targetRoleId = null;
+
+            if (senderRoleId == 1) {
+                targetRoleId = 2;
+            } else if (senderRoleId == 2) {
+                targetRoleId = 3;
+            } else {
+                log.info("Admin created the credit. No approval or notification needed.");
                 return;
             }
 
-            String title = "New Credit Request " + creditRequestType.name();
-            String body = String.format("User %s has initiated a credit for petrol pump ID %d.",
-                    senderUser.getFullName(), petrolPumpId);
+            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId);
+            if (recipients == null || recipients.isEmpty()) {
+                log.warn("No user found with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+                return;
+            }
+
+            String title = "New Credit Request - " + creditRequestType.name();
+            String body = String.format("User %s has initiated a %s credit at petrol pump ID %d. Approval required.",
+                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
 
             NotificationDetails notificationDetails = new NotificationDetails();
             notificationDetails.setTitle(title);
@@ -362,50 +370,42 @@ public class CreditServiceImpl implements CreditService {
             notificationDetails.setNotificationType("CREDIT_REQUEST");
             notificationDetails.setStatus("Pending");
             notificationDetails.setPetrolPumpId(petrolPumpId);
-
             notificationDetails = notificationDetailsRepository.save(notificationDetails);
 
-            log.info("Sending credit notification...");
-            log.info("Sender: {}", senderUser.getEmailId());
-            log.info("Admins: {}", petrolPumpAdmins.stream().map(User::getEmailId).collect(Collectors.joining(", ")));
-            log.info("Title: {}, Body: {}", title, body);
+            log.info("Sending credit notification for approval to role ID: {}", targetRoleId);
 
-            for (User admin : petrolPumpAdmins) {
+            for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
-                mapping.setReceiverId(admin.getId());
+                mapping.setReceiverId(recipient.getId());
                 mapping.setNotificationId(notificationDetails.getId());
                 mapping.setIsRead(false);
                 userNoticeMappingRepository.save(mapping);
             }
 
-            NotificationRequestNew request = new NotificationRequestNew();
-            request.setTitle(title);
-            request.setBody(body);
-            List<String> adminDeviceTokens = petrolPumpAdmins.stream()
+            List<String> deviceTokens = recipients.stream()
                     .map(User::getDeviceId)
                     .filter(Objects::nonNull)
                     .toList();
 
-            if (adminDeviceTokens.isEmpty()) {
-                log.warn("No device tokens found for petrol pump admins for petrol pump ID: {}", petrolPumpId);
+            if (deviceTokens.isEmpty()) {
+                log.warn("No device tokens found for users with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
                 return;
             }
 
-            request.setDeviceTokens(adminDeviceTokens);
+            NotificationRequestNew request = new NotificationRequestNew();
+            request.setTitle(title);
+            request.setBody(body);
+            request.setDeviceTokens(deviceTokens);
 
-            log.info("Notification sent to device tokens: {}", adminDeviceTokens);
-
+            log.info("Sending push notification to devices: {}", deviceTokens);
             String result = PushNotificationService.sendNotificationToMultipleDevices(request);
-
             log.info("Push notification result: {}", result);
-            log.info("Credit notification sent and saved from user {} to petrol pump admins for petrol pump ID {}", senderUserId, petrolPumpId);
+
         } catch (Exception e) {
             log.error("Error sending credit notification: {}", e.getMessage(), e);
         }
     }
-
-
 
 
 
