@@ -16,6 +16,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -1808,7 +1809,7 @@ public class CreditServiceImpl implements CreditService {
     public void sendAdvanceSalaryNotificationToAdmins(User sender, Integer petrolPumpId, String purpose) {
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
 
-        if (adminUsers.isEmpty()) {
+        if (CollectionUtils.isNotEmpty(adminUsers)) {
             log.warn("No Admin users found. Notification not sent.");
             return;
         }

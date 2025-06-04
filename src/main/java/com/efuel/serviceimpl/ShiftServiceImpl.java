@@ -256,7 +256,7 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
 
-    public void saveAndNotifyShiftEvent(User attendant,Integer petrolPumpId, String eventType, Shift shift) {
+    public void saveAndNotifyShiftEvent(User attendant, Integer petrolPumpId, String eventType, Shift shift) {
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle("Customer Attendant Shift " + eventType);
         notification.setSubject("Attendant " + attendant.getFullName() + " has " + eventType.toLowerCase() + " their shift.");
@@ -267,24 +267,31 @@ public class ShiftServiceImpl implements ShiftService {
         NotificationDetails savedNotification = notificationDetailsRepository.save(notification);
 
         List<User> petrolPumpAdmins = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-        if (petrolPumpAdmins == null || petrolPumpAdmins.isEmpty()) {
+
+        if (CollectionUtils.isEmpty(petrolPumpAdmins)) {
             log.warn("No petrol pump admin found for petrol pump ID: {}", petrolPumpId);
             return;
         }
 
+        // Prepare all mappings in a list
+        List<UserNoticeMapping> mappings = new ArrayList<>();
         for (User admin : petrolPumpAdmins) {
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(admin.getId());
             mapping.setSenderId(attendant.getId());
             mapping.setNotificationId(savedNotification.getId());
             mapping.setIsRead(false);
-            userNoticeMappingRepository.save(mapping);
+            mappings.add(mapping);
         }
+        userNoticeMappingRepository.saveAll(mappings);
+
         List<String> adminDeviceTokens = petrolPumpAdmins.stream()
                 .map(User::getDeviceId)
                 .filter(token -> token != null && !token.isBlank())
                 .toList();
-        log.info("admin device token"+adminDeviceTokens);
+
+        log.info("Admin device tokens: {}", adminDeviceTokens);
+
         if (!adminDeviceTokens.isEmpty()) {
             NotificationRequestNew request = new NotificationRequestNew();
             request.setTitle(notification.getTitle());
@@ -299,6 +306,7 @@ public class ShiftServiceImpl implements ShiftService {
             log.info("Push Notification Result: {}", result);
         }
     }
+
 
     private ShiftResponse createShiftResponse(Shift shift, boolean isShiftStart, boolean isShiftEnd) {
         String shiftStartTime = null;

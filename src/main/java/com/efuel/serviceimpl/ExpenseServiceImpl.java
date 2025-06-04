@@ -115,11 +115,10 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
     public void notifyAdminOnDGFuelCreatedByManager(User manager, ExpenseDetails expenseDetails) {
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
-        if (adminUsers.isEmpty()) {
+        if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
         }
-
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("DG Fuel Entry Submitted");
         notificationDetails.setSubject("Manager " + manager.getFullName() + " submitted a DG Fuel expense.");
@@ -127,11 +126,6 @@ public class ExpenseServiceImpl implements ExpenseService {
         notificationDetails.setStatus(EfuelConstants.PENDING);
         notificationDetails.setPetrolPumpId(expenseDetails.getPetrolPumpId());
         notificationDetailsRepository.save(notificationDetails);
-
-        NotificationRequestNew notification = new NotificationRequestNew();
-        notification.setTitle("DG Fuel Expense Submitted");
-        notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
-
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
                 .filter(Objects::nonNull)
@@ -141,27 +135,31 @@ public class ExpenseServiceImpl implements ExpenseService {
             log.warn("No admin device tokens found for DG Fuel notification.");
             return;
         }
-            log.info("device Id"+deviceTokens);
+
+        NotificationRequestNew notification = new NotificationRequestNew();
+        notification.setTitle("DG Fuel Expense Submitted");
+        notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
         notification.setDeviceTokens(deviceTokens);
-        Map<String, String> dataMap = Map.of(
+        notification.setData(Map.of(
                 "type", "DG_FUEL",
                 "status", EfuelConstants.PENDING,
                 "expenseId", String.valueOf(expenseDetails.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())
-        );
-        notification.setData(dataMap);
+        ));
+
         String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("DG Fuel Notification sent to admins: {}", result);
+        List<UserNoticeMapping> mappings = new ArrayList<>();
         for (User admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(admin.getId());
             mapping.setSenderId(manager.getId());
             mapping.setNotificationId(notificationDetails.getId());
             mapping.setIsRead(false);
-            userNoticeMappingRepository.save(mapping);
+            mappings.add(mapping);
         }
+        userNoticeMappingRepository.saveAll(mappings);
     }
-
 
 
 //    public List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId) {
@@ -287,7 +285,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     public void notifyAdminOnExpenseCreatedByManager(User manager, ExpenseDetails expenseDetails, String expenseType) {
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
-        if (adminUsers.isEmpty()) {
+        if ( CollectionUtils.isNotEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
         }
