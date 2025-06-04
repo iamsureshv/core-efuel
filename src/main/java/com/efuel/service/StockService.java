@@ -3,6 +3,7 @@ package com.efuel.service;
 import com.efuel.input.DailySalesInput;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
+import com.efuel.model.NonFuelStock;
 import com.efuel.model.PurchaseDetails;
 import com.efuel.model.Sale;
 import org.springframework.http.ResponseEntity;
@@ -54,5 +55,7 @@ public interface StockService {
     Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId);
 
     Map<String, Object> getGroupedFuelStockLogResponse(Integer petrolPumpId, String date);
+
+    public List<NonFuelStock> getExpiringStocksInNext10Days();
 
 }

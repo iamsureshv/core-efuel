@@ -896,4 +896,9 @@ public class StockServiceImpl implements StockService {
     }
 
 
+    @Override
+    public List<NonFuelStock> getExpiringStocksInNext10Days() {
+        return nonFuelStockRepository.findExpiringStocksInNext10Days();
+    }
+
 }

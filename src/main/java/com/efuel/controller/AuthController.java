@@ -1,15 +1,16 @@
 package com.efuel.controller;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.NonFuelStock;
 import com.efuel.repository.NonFuelStockRepository;
+import com.efuel.service.StockService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import com.efuel.model.PetrolPumpEmployee;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,6 +53,7 @@ public class AuthController {
 
 	private final UserService userService;
 	private final NonFuelStockRepository nonFuelStockRepository;
+	private final StockService stockService;
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
@@ -154,9 +156,16 @@ public class AuthController {
 	}
 
 
-//	@Scheduled(cron = "0 0 8 * * *")
-//	void checkExpiryStock(){
-//		List<NonFuelStock> nonFuelStocks = nonFuelStockRepository.getExpiringStocksInNext10Days();
-//	}
+	@Scheduled(cron = "0 0 8 * * *")
+	void expiryStockAlertNotification(){
+		List<NonFuelStock> nonFuelStocks= stockService.getExpiringStocksInNext10Days();
+		if (CollectionUtils.isNotEmpty(nonFuelStocks)){
+			Set<Integer> petrolPumpIds = new HashSet<>();
+			for (NonFuelStock nonFuelStock : nonFuelStocks){
+				petrolPumpIds.add(nonFuelStock.getPetrolPumpId());
+			}
+
+		}
+	}
 
 }
