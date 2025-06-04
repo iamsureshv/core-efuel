@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -216,5 +220,29 @@ public class ShiftController {
             return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
         }
     }
+
+
+    @GetMapping("/advancesalaryexcel")
+    public ResponseEntity<byte[]> downloadAdvanceSalaryReport(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String fromDate,
+            @RequestParam String toDate
+    ) throws Exception {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        LocalDateTime startDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
+        LocalDateTime endDateTime = LocalDate.parse(toDate, formatter).atTime(23, 59, 59);
+
+        ByteArrayInputStream in = shiftService.generateAdvanceSalaryExcel(petrolPumpId, startDateTime, endDateTime);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Content-Disposition", "attachment; filename=advance_salary_report.xlsx");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(in.readAllBytes());
+    }
+
 
 }

@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.*;
@@ -387,4 +388,17 @@ public class EfuelUtil {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH);
         return YearMonth.parse(monthYear, formatter);
     }
+
+
+    public static String generateNumericOTP() {
+        SecureRandom random = new SecureRandom();
+        StringBuilder otp = new StringBuilder();
+
+        for (int i = 0; i < 4; i++) {
+            int digit = random.nextInt(10); // 0 to 9
+            otp.append(digit);
+        }
+        return otp.toString();
+    }
+
 }

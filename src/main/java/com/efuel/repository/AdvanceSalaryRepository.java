@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -23,4 +24,12 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
     List<AdvanceSalary> findByCreatedDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId );
 
     List<AdvanceSalary> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
+
+    @Query("SELECT new com.efuel.response.AdvanceSalaryResponse(a.id, u.fullName, u.id, a.petrolPumpId, a.requestedAmount, a.date, a.purpose, a.status, a.remarks) " +
+            "FROM AdvanceSalary a JOIN a.user u " +
+            "WHERE a.petrolPumpId = :petrolPumpId AND a.createdTime BETWEEN :startDate AND :endDate")
+    List<AdvanceSalaryResponse> findByPetrolPumpIdAndDateRange(@Param("petrolPumpId") Integer petrolPumpId,
+                                                               @Param("startDate") LocalDateTime startDate,
+                                                               @Param("endDate") LocalDateTime endDate);
+
 }

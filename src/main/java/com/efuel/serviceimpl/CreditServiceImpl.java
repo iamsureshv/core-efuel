@@ -56,6 +56,8 @@ public class CreditServiceImpl implements CreditService {
     private final PaymentRepository paymentRepository;
     private final PetrolPumpRepository petrolPumpRepository;
     private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
+    private final NonFuelStockRepository nonFuelStockRepository;
+
     @Autowired
     private PushNotificationServiceImpl pushNotificationService;
     private final  NotificationDetailsRepository notificationDetailsRepository;
@@ -65,7 +67,7 @@ public class CreditServiceImpl implements CreditService {
     private String uploadPath;
 
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public String initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
@@ -200,7 +202,7 @@ public class CreditServiceImpl implements CreditService {
 
 
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public String initiateCreditForNonFuel(List<NonFuelTypeInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
         Integer customerId = null;
@@ -259,6 +261,32 @@ public class CreditServiceImpl implements CreditService {
                         .orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND_FOR_THIS_ID + finalCustomerId));
 
                 for (ProductInput product : request.getProducts()) {
+
+                    // Fetch stock record
+                    Optional<NonFuelStock> optionalStock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
+                            product.getProductCategory(),
+                            product.getProductType(),
+                            product.getProductName(),
+                            finalPetrolPumpId
+                    );
+
+                    if (optionalStock.isEmpty()) {
+                        throw new RuntimeException("Stock not found for product: " + product.getProductName());
+                    }
+
+                    NonFuelStock stock = optionalStock.get();
+
+                    // Validate available stock
+                    if (stock.getQuantity() < product.getUomQuantity()) {
+                        throw new RuntimeException("Insufficient stock for product: " + product.getProductName());
+                    }
+
+                    stock.setQuantity(stock.getQuantity() - product.getUomQuantity());
+                    nonFuelStockRepository.save(stock); // Update stock
+
+
+                    // Save ProductDetails
+
                     ProductDetails productDetails = new ProductDetails();
                     productDetails.setProductCategory(product.getProductCategory());
                     productDetails.setProductName(product.getProductName());
@@ -384,7 +412,7 @@ public class CreditServiceImpl implements CreditService {
         return roleId == 1 || roleId == 2 || roleId == 3;
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public CreditApprovalResponse approveCredit(Integer customerId, List<CreditApproveInput> approvals,
                                                 String remarks, boolean approve, Integer approverId) throws ParseException {

@@ -12,7 +12,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -31,6 +34,8 @@ public class SaleServiceImpl implements SaleService {
     private final DipRepository dipRepository;
     private final FuelStockRepository fuelStockRepository;
     private final SaleRepository saleRepository;
+    private final SaleCalculationRepository saleCalculationRepository;
+
 
     @Override
     public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate, String fuelType) {
@@ -105,6 +110,86 @@ public class SaleServiceImpl implements SaleService {
             return response;
         } catch (Exception e) {
             log.error("Error on getting sale month and date list: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
+
+
+//    @Override
+//    public Map<String, Object> getFuelRevenueAndVolumeStats(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            LocalDateTime now = LocalDateTime.now();
+//            LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+//            LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+//            LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+//
+//            Map<String, Object> todayStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(
+//                    petrolPumpId, startOfToday, now);
+//
+//            Map<String, Object> weekStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(
+//                    petrolPumpId, startOfWeek, now);
+//
+//            Map<String, Object> monthStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(
+//                    petrolPumpId, startOfMonth, now);
+//
+//            Map<String, Object> response = Map.of(
+//                    "today", todayStats,
+//                    "week", weekStats,
+//                    "month", monthStats
+//            );
+//            return Map.of(EfuelConstants.MESSAGE, "Fuel revenue details", "revenue", response, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//            log.error("Error on getting fuel revenue details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+
+    @Override
+    public Map<String, Object> getFuelRevenueAndVolumeStats(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+            LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+            LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+
+            // Get fuel revenue and volume stats
+            Map<String, Object> todayStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now);
+            Map<String, Object> weekStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now);
+            Map<String, Object> monthStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now);
+
+            // Format current date to match storedDate prefix: "dd-MM-yyyy"
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            String todayDatePrefix = now.format(formatter); // e.g., "03-06-2025"
+
+            // Fetch SaleCalculation to get opening balance
+            Optional<SaleCalculation> saleCalcOpt =
+                    saleCalculationRepository.findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
+
+            Double openingBalance = saleCalcOpt.map(SaleCalculation::getOpeningBalance).orElse(0.0);
+
+            // Prepare response
+            Map<String, Object> response = new HashMap<>();
+            response.put("todayOpeningBalance", openingBalance);
+            response.put("today", todayStats);
+            response.put("week", weekStats);
+            response.put("month", monthStats);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Fuel revenue details",
+                    "revenue", response,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+        } catch (Exception e) {
+            log.error("Error on getting fuel revenue details: {}", e.getMessage());
             throw e;
         }
     }

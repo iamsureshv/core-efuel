@@ -106,5 +106,21 @@ public class NonFuelSaleController {
         }
     }
 
+    /*
+     * This api for get all sold non-fuel product list for customer attendance dashboard petrolpump id
+     */
+    @GetMapping("/getAllMonthWiseNonFuelSale")
+    public ResponseEntity<?> getAllMonthWiseNonFuelSale(@RequestParam(required = false) Integer petrolPumpId){
+        try {
+            return ResponseEntity.ok(nonFuelSaleService.getLast6MonthsNonFuelSalesSummary(petrolPumpId));
+        }catch (RuntimeException e){
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 
 }

@@ -44,7 +44,8 @@ public class MailHelper {
         return randomNumber;
     }
 
-    public Boolean sendEmailForNewPassword(String toEmail, String subject, String body) {
+    @Async
+    public Boolean sendEmailForOtp(String toEmail, String subject, String body) {
         if (isValidEmail(toEmail)) {
             try {
                 SimpleMailMessage message = new SimpleMailMessage();
@@ -64,14 +65,17 @@ public class MailHelper {
     }
 
     @Async
-    public void sendEmailForPass(String to, String body, String subject) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromEmail);
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(body);
+    public void sendEmail(String toEmail, String body, String subject) {
+        if (isValidEmail(toEmail)){
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(toEmail);
+            message.setSubject(subject);
+            message.setText(body);
 
-        // Send the email asynchronously
-        mailSender.send(message);
+            // Send the email asynchronously
+            mailSender.send(message);
+        }
+
     }
 }

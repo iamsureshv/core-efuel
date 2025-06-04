@@ -76,6 +76,12 @@ public interface UserService {
 
     Map<String, Object> deleteCreditCustomer(Integer customerId);
 
+    Map<String, Object> sendOtp(String emailId);
 
+    Map<String, Object> validateOtp(String emailId, String otp);
+
+    Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput);
+
+    Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception;
 
 }

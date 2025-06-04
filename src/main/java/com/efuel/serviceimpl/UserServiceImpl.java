@@ -30,6 +30,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -66,6 +67,7 @@ public class UserServiceImpl implements UserService {
     private final CustomerRepository customerRepository;
     private final SubscriptionDetailsRepository subscriptionDetailsRepository;
 
+    private final Map<String, Object> storedOpt = new HashMap<>();
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -1100,6 +1102,99 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public Map<String, Object> sendOtp(String emailId) {
+        try {
+            if (emailId == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findByEmailId(emailId).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            String otp = EfuelUtil.generateNumericOTP();
+            String subject = "Otp for forgot password";
+            String body = "This is your 4 digit otp : "+ otp+" for forgot password. \n otp is valid for 5 min.";
+            Boolean isMailSend = mailHelper.sendEmailForOtp(emailId, subject, body);
+            if (isMailSend){
+                LocalDateTime otpExpireTime = LocalDateTime.now().plusMinutes(5);
+                Map<String, Object> otpData = new HashMap<>();
+                otpData.put("otp", otp);
+                otpData.put("expiresAt", otpExpireTime);
+                storedOpt.put(emailId, otpData);
+                return Map.of(EfuelConstants.MESSAGE, "We have sent a 4-digit otp to your email "+emailId, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "otp send failed", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on sending otp to email: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> validateOtp(String emailId, String otp) {
+        try {
+            if (emailId == null || otp == null || emailId.isEmpty() || otp.isEmpty()) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            if (!storedOpt.containsKey(emailId)){
+                throw new RuntimeException(EfuelConstants.NO_OTP_FOUND_FOR_THIS_EMAIL_OR_OTP_ALREADY_USED_EXPIRED);
+            }
+
+            Map<String, Object> otpData = (Map<String, Object>) storedOpt.get(emailId);
+            String storedOtpValue = otpData.get("otp").toString();
+            LocalDateTime expireTime = (LocalDateTime) otpData.get("expiresAt");
+            if (LocalDateTime.now().isAfter(expireTime)){
+                storedOpt.remove(emailId); // Optional: clean up expired OTP
+                throw new RuntimeException(EfuelConstants.OTP_HAS_EXPIRED);
+            }
+            if (!storedOtpValue.equals(otp)) {
+                throw new RuntimeException(EfuelConstants.INVALID_OTP);
+            }
+            storedOpt.remove(emailId);
+            return Map.of(EfuelConstants.MESSAGE, "Otp validate successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on validating otp: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput) {
+        try {
+            if (resetPasswordInput == null || resetPasswordInput.getEmailId() == null || resetPasswordInput.getNewPassword() == null || resetPasswordInput.getConfirmNewPassword() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())){
+                user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
+                userRepository.save(user);
+                return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on reset password: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception {
+        try {
+            if (profileData == null || file == null || file.isEmpty()){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            UserInput input = EfuelUtil.convertToJson(profileData, UserInput.class);
+            if (input != null){
+                User user = userRepository.findById(input.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+                user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+                userRepository.save(user);
+                return Map.of(EfuelConstants.MESSAGE, "Profile image updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Profile image not updated ", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating profile picture: {}", e.getMessage());
+            throw e;
+        }
+    }
 
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {

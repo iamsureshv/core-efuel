@@ -49,4 +49,19 @@ public class SalesController {
         }
     }
 
+
+    @GetMapping("/fuelrevenudetails")
+    public ResponseEntity<?> getFuelStats(@RequestParam Integer petrolPumpId) {
+        try {
+            Map<String, Object> stats = saleService.getFuelRevenueAndVolumeStats(petrolPumpId);
+            return ResponseEntity.ok(stats);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
 }

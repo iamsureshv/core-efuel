@@ -124,4 +124,14 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
                                         @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
 
 
+
+
+    @Query("SELECT nf.productType, SUM(nf.total), EXTRACT(MONTH FROM nf.createdTime) " +
+            "FROM NonFuelSale nf " +
+            "WHERE nf.petrolPumpId = :petrolPumpId AND nf.createdTime >= :startDate " +
+            "GROUP BY nf.productType, EXTRACT(MONTH FROM nf.createdTime)")
+    List<Object[]> fetchNonFuelSalesSummary(@Param("petrolPumpId") Integer petrolPumpId,
+                                            @Param("startDate") LocalDateTime startDate);
+
+
 }

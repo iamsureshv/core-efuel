@@ -39,10 +39,6 @@ public class DispensingUnit {
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
 
-//    @OneToMany( mappedBy = "dispensingUnit", cascade = CascadeType.ALL)
-//    @JsonIgnore
-//    private List<Nozzle> nozzle;
-
     @PrePersist
     protected void onCreate() {
         this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();

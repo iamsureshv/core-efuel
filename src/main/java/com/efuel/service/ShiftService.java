@@ -6,7 +6,10 @@ import com.efuel.model.Dropdown;
 import com.efuel.response.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -37,4 +40,6 @@ public interface ShiftService {
     List<Dropdown> getDropDownValues(String keys);
 
     Map<String, Object> getValuesByKey(String key);
+
+    ByteArrayInputStream generateAdvanceSalaryExcel(Integer petrolPumpId, LocalDateTime fromDate, LocalDateTime toDate) throws Exception;
 }
