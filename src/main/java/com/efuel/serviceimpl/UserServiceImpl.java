@@ -1,9 +1,7 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.helper.MailHelper;
-import com.efuel.helper.RetrieveImageHelper;
-import com.efuel.helper.UploadImageHelper;
+import com.efuel.helper.*;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -66,6 +64,8 @@ public class UserServiceImpl implements UserService {
     private final AdminApprovalsRepository adminApprovalsRepository;
     private final CustomerRepository customerRepository;
     private final SubscriptionDetailsRepository subscriptionDetailsRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
 
@@ -1102,6 +1102,69 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    public List<NotificationResponse> sendAllNotifications(Integer userId, Integer petrolPumpId) {
+        Optional<User> optionalUser = userRepository.findById(userId);
+        if (optionalUser.isEmpty() || optionalUser.get().getDeviceId() == null) {
+            return List.of(new NotificationResponse(0,"Error", "User not found or device ID is missing.", "", false, ""));
+        }
+
+        String deviceId = optionalUser.get().getDeviceId();
+        List<UserNoticeMapping> allNotices = userNoticeMappingRepository.findByReceiverId(userId);
+
+        if (allNotices.isEmpty()) {
+            return List.of(new NotificationResponse(0,"Info", "No notifications found for this user.", "", false, ""));
+        }
+
+        List<NotificationResponse> responses = new ArrayList<>();
+
+        for (UserNoticeMapping mapping : allNotices) {
+            Optional<NotificationDetails> optionalDetails = notificationDetailsRepository.findById(mapping.getNotificationId());
+
+            if (optionalDetails.isPresent()) {
+                NotificationDetails details = optionalDetails.get();
+
+                if (details.getPetrolPumpId().equals(petrolPumpId)) {
+                    NotificationRequestNew request = new NotificationRequestNew();
+                    request.setDeviceTokens(List.of(deviceId));
+                    request.setTitle(details.getTitle());
+                    request.setBody(details.getSubject());
+                    Map<String, String> dataMap = Map.of(
+                            "notificationType", details.getNotificationType(),
+                            "status", details.getStatus(),
+                            "createdTime", details.getCreatedTime(),
+                            "notificationId", String.valueOf(details.getId())
+                    );
+                    request.setData(dataMap);
+
+                    String response = PushNotificationService.sendNotificationToMultipleDevices(request);
+                    NotificationResponse responseDto = new NotificationResponse();
+                    responseDto.setNotificationId(mapping.getNotificationId());
+                    responseDto.setTitle(details.getTitle());
+                    responseDto.setSubject(details.getSubject());
+                    responseDto.setStatus(details.getStatus());
+                    responseDto.setIsRead(mapping.getIsRead());
+                    responseDto.setCreatedTime(details.getCreatedTime());
+                    responses.add(responseDto);
+                }
+            }
+        }
+
+        if (responses.isEmpty()) {
+            return List.of(new NotificationResponse(0,"Info", "No matching notifications for petrol pump.", "", false, ""));
+        }
+
+        return responses;
+    }
+
+    @Transactional
+    public String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds) {
+        int updatedCount = userNoticeMappingRepository.markSelectedNotificationsAsRead(userId, petrolPumpId, notificationIds);
+
+        return updatedCount == 0
+                ? "No notifications updated for this petrol pump."
+                : updatedCount + " notifications marked as read.";
+    }
+
     @Override
     public Map<String, Object> sendOtp(String emailId) {
         try {
@@ -1195,7 +1258,6 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
-
 
     private static boolean isInValidCertificateInput(List<MultipartFile> files, CertificateInput certificateInput) {
         return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()
