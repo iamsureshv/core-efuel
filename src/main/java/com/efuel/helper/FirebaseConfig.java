@@ -12,9 +12,10 @@ import com.google.firebase.FirebaseOptions;
 
 @Configuration
 public class FirebaseConfig {
+
 	public FirebaseConfig() throws IOException {
 		// Load the file from resources folder
-		InputStream serviceAccount = getClass().getClassLoader().getResourceAsStream("efuelsoft-firebase.json");
+		InputStream serviceAccount = getClass().getClassLoader().getResourceAsStream("e-fuelsoft-firebase.json");
 
 		if (serviceAccount == null) {
 			throw new FileNotFoundException("Firebase configuration file not found");
@@ -28,4 +29,5 @@ public class FirebaseConfig {
 			FirebaseApp.initializeApp(options);
 		}
 	}
+
 }

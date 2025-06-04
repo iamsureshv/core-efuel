@@ -48,6 +48,9 @@ public class ExpenseDetails {
     @Column(name = "user_id")
     private Integer userId;
 
+    @Column(name = "approver_id")
+    private Integer approverId;
+
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
