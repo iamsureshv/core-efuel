@@ -17,14 +17,20 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -2537,6 +2543,100 @@ public class CreditServiceImpl implements CreditService {
         } catch (Exception e) {
             log.error("Error on getting credit details: {}", e.getMessage(), e);
             throw e;
+        }
+    }
+
+
+    public byte[] generateFuelAndNonFuelCreditExcel(Integer petrolPumpId, String startDate, String endDate) {
+        if (petrolPumpId == null || petrolPumpId <= 0) {
+            throw new IllegalArgumentException("Invalid petrol pump ID");
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDateTime start;
+        LocalDateTime end;
+
+        try {
+            start = LocalDate.parse(startDate, formatter).atStartOfDay();
+            end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Dates must be in dd-MM-yyyy format");
+        }
+
+        // Fetch all approved credits for the petrol pump and date range
+        List<CreditDetails> allCredits = creditRepository.findByPetrolPumpIdAndStatusAndCreatedDateBetween(
+                petrolPumpId, "Approved", Timestamp.valueOf(start), Timestamp.valueOf(end));
+
+        List<CreditDetails> fuelCredits = allCredits.stream()
+                .filter(c -> c.getCreditRequestType() == CreditRequestType.FUEL)
+                .toList();
+
+        List<CreditDetails> nonFuelCredits = allCredits.stream()
+                .filter(c -> c.getCreditRequestType() == CreditRequestType.NON_FUEL)
+                .toList();
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            // Fuel Credit Sheet
+            Sheet fuelSheet = workbook.createSheet("Fuel Credit");
+            Row fuelHeader = fuelSheet.createRow(0);
+            fuelHeader.createCell(0).setCellValue("Vehicle Number");
+            fuelHeader.createCell(1).setCellValue("Driver Name");
+            fuelHeader.createCell(2).setCellValue("Fuel Type");
+            fuelHeader.createCell(3).setCellValue("Requested Litres");
+            fuelHeader.createCell(4).setCellValue("Approved Litres");
+            fuelHeader.createCell(5).setCellValue("Given Litres");
+            fuelHeader.createCell(6).setCellValue("Amount");
+            fuelHeader.createCell(7).setCellValue("Created Date");
+
+            int rowIdx = 1;
+            for (CreditDetails credit : fuelCredits) {
+                VehicleDetails vehicle = credit.getVehicleDetails();
+                if (vehicle == null) continue;
+
+                Row row = fuelSheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(vehicle.getVehicleNumber());
+                row.createCell(1).setCellValue(credit.getDriverName());
+                row.createCell(2).setCellValue(vehicle.getFuelType() != null ? vehicle.getFuelType().toString() : "");
+                row.createCell(3).setCellValue(vehicle.getRequestedLitres() != null ? vehicle.getRequestedLitres() : 0.0);
+                row.createCell(4).setCellValue(vehicle.getApprovedLitres() != null ? vehicle.getApprovedLitres() : 0.0);
+                row.createCell(5).setCellValue(vehicle.getGivenLitres() != null ? vehicle.getGivenLitres() : 0.0);
+                row.createCell(6).setCellValue(vehicle.getAmount() != null ? vehicle.getAmount() : 0.0);
+                row.createCell(7).setCellValue(
+                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
+                );
+            }
+
+            // Non-Fuel Credit Sheet
+            Sheet nonFuelSheet = workbook.createSheet("Non-Fuel Credit");
+            Row nonFuelHeader = nonFuelSheet.createRow(0);
+            nonFuelHeader.createCell(0).setCellValue("Product Name");
+            nonFuelHeader.createCell(1).setCellValue("Recipient Name");
+            nonFuelHeader.createCell(2).setCellValue("Quantity");
+            nonFuelHeader.createCell(3).setCellValue("Price");
+            nonFuelHeader.createCell(4).setCellValue("Amount");
+            nonFuelHeader.createCell(5).setCellValue("Created Date");
+
+            rowIdx = 1;
+            for (CreditDetails credit : nonFuelCredits) {
+                ProductDetails product = credit.getProductDetails();
+                if (product == null) continue;
+
+                Row row = nonFuelSheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(product.getProductName());
+                row.createCell(1).setCellValue(credit.getRecipientName());
+                row.createCell(2).setCellValue(product.getGivenQuantity() != null ? product.getGivenQuantity() : 0.0);
+                row.createCell(3).setCellValue(product.getPrice() != null ? product.getPrice() : 0.0);
+                row.createCell(4).setCellValue(credit.getCreditAmount() != null ? credit.getCreditAmount() : 0.0);
+                row.createCell(5).setCellValue(
+                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
+                );
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to generate credit Excel report", e);
         }
     }
 

@@ -244,5 +244,20 @@ public class ShiftController {
                 .body(in.readAllBytes());
     }
 
+    @GetMapping("/personalattendance")
+    public ResponseEntity<?> getPersonalAttendanceDetails(@RequestParam Integer userId, @RequestParam Integer year, @RequestParam String month) {
+        try {
+            Map<String, Object> values = shiftService.getUserAttendanceStatusByMonth(userId, year, month);
+            return ResponseEntity.ok(values);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
 
 }

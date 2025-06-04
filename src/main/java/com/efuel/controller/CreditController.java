@@ -14,7 +14,9 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -601,6 +603,29 @@ public class CreditController {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
+    }
+
+    @GetMapping("/creditexcel")
+    public ResponseEntity<ByteArrayResource> downloadFuelAndNonFuelCreditExcel(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+
+        byte[] excelBytes = creditService.generateFuelAndNonFuelCreditExcel(petrolPumpId, startDate, endDate);
+
+        String fileName = "Fuel_NonFuel_Credit_Report_" + startDate + "_to_" + endDate + ".xlsx";
+
+        ByteArrayResource resource = new ByteArrayResource(excelBytes);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"");
+
+        return ResponseEntity
+                .ok()
+                .headers(headers)
+                .contentLength(excelBytes.length)
+                .body(resource);
     }
 
 

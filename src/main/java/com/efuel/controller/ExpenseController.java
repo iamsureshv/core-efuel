@@ -199,7 +199,6 @@ public class ExpenseController {
 
                 return ResponseEntity.ok()
                         .headers(headers)
-//                        .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(resource);
             }else if (EfuelConstants.MONTHLY_EXPENSE_PROOF.equalsIgnoreCase(type)){

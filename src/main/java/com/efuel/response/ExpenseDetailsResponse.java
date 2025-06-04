@@ -11,6 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ExpenseDetailsResponse {
     private Integer id;
+    private String expenseType;
     private String title;
     private Double amount;
     private String description;

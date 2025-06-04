@@ -80,4 +80,6 @@ public interface CreditService {
     Map<String, Object> editCreditCustomer(String customerData, MultipartFile identityProof, MultipartFile bankCheque);
 
     Map<String, Object> getGivenCredit(Integer customerId);
+
+    byte[] generateFuelAndNonFuelCreditExcel(Integer petrolPumpId, String startDate, String endDate);
 }

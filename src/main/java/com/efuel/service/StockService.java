@@ -3,6 +3,7 @@ package com.efuel.service;
 import com.efuel.input.DailySalesInput;
 import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
+import com.efuel.model.FuelStock;
 import com.efuel.model.NonFuelStock;
 import com.efuel.model.PurchaseDetails;
 import com.efuel.model.Sale;
@@ -56,6 +57,8 @@ public interface StockService {
 
     Map<String, Object> getGroupedFuelStockLogResponse(Integer petrolPumpId, String date);
 
-    public List<NonFuelStock> getExpiringStocksInNext10Days();
+    List<NonFuelStock> getExpiringStocksInNext10Days();
+
+    List<FuelStock> getAllLowFuelStock();
 
 }
