@@ -596,63 +596,170 @@ public class DashboardServiceImpl implements DashboardService {
 
 
 
+//    @Override
+//    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            // Step 1: Get last 6 months (latest first)
+//            List<String> finalMonthList = new ArrayList<>();
+//            YearMonth currentMonth = YearMonth.now();
+//            for (int i = 5; i >= 0; i--) {
+//                YearMonth target = currentMonth.minusMonths(i);
+//                String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
+//                finalMonthList.add(formatted);
+//            }
+//
+//            // Step 2: Fetch ProfitLoss data by those months
+//            List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
+//
+//            // Step 3: Map <monthYear, ProfitLoss>
+//            Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
+//                    .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
+//
+//            // Step 4: Build response list
+//            List<Map<String, Object>> profitLossData = new ArrayList<>();
+//
+//            for (String month : finalMonthList) {
+//                Map<String, Object> monthEntry = new LinkedHashMap<>();
+//                monthEntry.put("monthYear", month);
+//
+//                if (profitLossMap.containsKey(month)) {
+//                    ProfitLoss pl = profitLossMap.get(month);
+//                    monthEntry.put("profitLossData", Map.of(
+//                            "miscellaneous", pl.getMiscellaneous(),
+//                            "totalExpense", pl.getTotalExpense(),
+//                            "dealerMargin", pl.getDealerMargin(),
+//                            "totalFuelRevenue", pl.getTotalFuelRevenue(),
+//                            "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
+//                            "profitLoss", pl.getProfitAndLoss()
+//                    ));
+//                } else {
+//                    monthEntry.put("profitLossData", null);
+//                }
+//
+//                profitLossData.add(monthEntry);
+//            }
+//
+//            return Map.of(
+//                    EfuelConstants.MESSAGE, "Last six month profit loss data",
+//                    "data", profitLossData,
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            );
+//        } catch (RuntimeException e) {
+//            log.error("Error on getting last six month profit loss data: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
-    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId) {
+    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId, String year) {
         try {
             if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            // Step 1: Get last 6 months (latest first)
-            List<String> finalMonthList = new ArrayList<>();
-            YearMonth currentMonth = YearMonth.now();
-            for (int i = 5; i >= 0; i--) {
-                YearMonth target = currentMonth.minusMonths(i);
-                String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
-                finalMonthList.add(formatted);
-            }
-
-            // Step 2: Fetch ProfitLoss data by those months
-            List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
-
-            // Step 3: Map <monthYear, ProfitLoss>
-            Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
-                    .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
-
-            // Step 4: Build response list
-            List<Map<String, Object>> profitLossData = new ArrayList<>();
-
-            for (String month : finalMonthList) {
-                Map<String, Object> monthEntry = new LinkedHashMap<>();
-                monthEntry.put("monthYear", month);
-
-                if (profitLossMap.containsKey(month)) {
-                    ProfitLoss pl = profitLossMap.get(month);
-                    monthEntry.put("profitLossData", Map.of(
-                            "miscellaneous", pl.getMiscellaneous(),
-                            "totalExpense", pl.getTotalExpense(),
-                            "dealerMargin", pl.getDealerMargin(),
-                            "totalFuelRevenue", pl.getTotalFuelRevenue(),
-                            "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
-                            "profitLoss", pl.getProfitAndLoss()
-                    ));
-                } else {
-                    monthEntry.put("profitLossData", null);
+            if (year != null){
+                // Step 1: Generate all months of that year
+                List<String> allMonths = new ArrayList<>();
+                for (int i = 1; i <= 12; i++) {
+                    YearMonth ym = YearMonth.of(Integer.parseInt(year), i);
+                    String formatted = ym.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + ym.getYear();
+                    allMonths.add(formatted);
                 }
 
-                profitLossData.add(monthEntry);
+                // Step 2: Fetch matching records
+                List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndYear(petrolPumpId, year);
+
+                // Step 3: Map them for quick access
+                Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
+                        .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
+
+                // Step 4: Prepare response
+                List<Map<String, Object>> resultList = new ArrayList<>();
+
+                for (String month : allMonths) {
+                    Map<String, Object> entry = new LinkedHashMap<>();
+                    entry.put("monthYear", month);
+
+                    if (profitLossMap.containsKey(month)) {
+                        ProfitLoss pl = profitLossMap.get(month);
+                        entry.put("profitLossData", Map.of(
+                                "dealerMargin", pl.getDealerMargin(),
+                                "totalFuelRevenue", pl.getTotalFuelRevenue(),
+                                "totalExpense", pl.getTotalExpense(),
+                                "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
+                                "miscellaneous", pl.getMiscellaneous(),
+                                "profitLoss", pl.getProfitAndLoss()
+                        ));
+                    } else {
+                        entry.put("profitLossData", null);
+                    }
+
+                    resultList.add(entry);
+                }
+
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Year-wise profit loss data",
+                        "data", resultList,
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
+            }else {
+                // Step 1: Get last 6 months (latest first)
+                List<String> finalMonthList = new ArrayList<>();
+                YearMonth currentMonth = YearMonth.now();
+                for (int i = 12; i >= 0; i--) {
+                    YearMonth target = currentMonth.minusMonths(i);
+                    String formatted = target.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + target.getYear();
+                    finalMonthList.add(formatted);
+                }
+
+                // Step 2: Fetch ProfitLoss data by those months
+                List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
+
+                // Step 3: Map <monthYear, ProfitLoss>
+                Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
+                        .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
+
+                // Step 4: Build response list
+                List<Map<String, Object>> profitLossData = new ArrayList<>();
+
+                for (String month : finalMonthList) {
+                    Map<String, Object> monthEntry = new LinkedHashMap<>();
+                    monthEntry.put("monthYear", month);
+
+                    if (profitLossMap.containsKey(month)) {
+                        ProfitLoss pl = profitLossMap.get(month);
+                        monthEntry.put("profitLossData", Map.of(
+                                "miscellaneous", pl.getMiscellaneous(),
+                                "totalExpense", pl.getTotalExpense(),
+                                "dealerMargin", pl.getDealerMargin(),
+                                "totalFuelRevenue", pl.getTotalFuelRevenue(),
+                                "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
+                                "profitLoss", pl.getProfitAndLoss()
+                        ));
+                    } else {
+                        monthEntry.put("profitLossData", null);
+                    }
+
+                    profitLossData.add(monthEntry);
+                }
+
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Last six month profit loss data",
+                        "data", profitLossData,
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
             }
 
-            return Map.of(
-                    EfuelConstants.MESSAGE, "Last six month profit loss data",
-                    "data", profitLossData,
-                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-            );
-        } catch (RuntimeException e) {
-            log.error("Error on getting last six month profit loss data: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("Error while getting yearly profit loss data: {}", e.getMessage());
             throw e;
         }
     }
+
 
 
 }

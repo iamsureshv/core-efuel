@@ -56,9 +56,9 @@ public class DashboardController {
 
 
     @GetMapping("/profitlossdashboard")
-    public ResponseEntity<?> getProfitLossDashboard(@RequestParam Integer petrolPumpId) {
+    public ResponseEntity<?> getProfitLossDashboard(@RequestParam Integer petrolPumpId, @RequestParam(required = false) String year) {
         try {
-            Map<String, Object> response = dashboardService.getLastSixMonthsProfitLossData(petrolPumpId);
+            Map<String, Object> response = dashboardService.getLastSixMonthsProfitLossData(petrolPumpId, year);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

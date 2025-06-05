@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
+import com.efuel.constants.EfuelConstants;
 import com.efuel.input.SalesCalculationInput;
 import com.efuel.response.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -267,6 +268,19 @@ public class SalesCalculationController {
 		return ResponseEntity.ok(responseList);
 	}
 
+	@GetMapping("/getTankAndFuelType")
+	public ResponseEntity<?> getAllTankAndFuelType(Integer petrolPumpId){
+		try {
+			Map<String, Object> response = salesCalculationService.getAllFuelTypeAndTank(petrolPumpId);
+			return ResponseEntity.ok(response);
+		}catch (RuntimeException e){
+			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}else {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+		}
+	}
 
 	@GetMapping("/getfueltypeandtanknumber")
 	public ResponseEntity<?> getFuelTypeTankNumberForPetrolPumpId(@RequestParam Integer petrolPumpId){

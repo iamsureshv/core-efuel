@@ -480,6 +480,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
         return new ExpenseDetailsResponse(
                 expense.getId(),
+                null,
                 expense.getTitle(),
                 expense.getTotalAmount(),
                 expense.getDescription(),
@@ -548,9 +549,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
 
         // Convert to strings again if needed for DB query
-        String formattedStart = start.format(formatter);
-        String formattedEnd = end.format(formatter);
-        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
+        String startWithTime = startDate + " 00:00";
+        String endWithTime = endDate + " 23:59";
+        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Expense Details");
 
@@ -559,7 +560,8 @@ public class ExpenseServiceImpl implements ExpenseService {
             headerRow.createCell(0).setCellValue("Title");
             headerRow.createCell(1).setCellValue("Description");
             headerRow.createCell(2).setCellValue("Amount");
-            headerRow.createCell(3).setCellValue("date");
+            headerRow.createCell(3).setCellValue("Date");
+            headerRow.createCell(4).setCellValue("Expense Type");
 
             // Data
             int rowIdx = 1;
@@ -569,6 +571,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 row.createCell(1).setCellValue(expense.getDescription());
                 row.createCell(2).setCellValue(expense.getAmount());
                 row.createCell(3).setCellValue(expense.getExpenseDate());
+                row.createCell(4).setCellValue(expense.getExpenseType());
             }
 //            workbook.write(out);
             try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
@@ -583,46 +586,12 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
 
-//    @Override
-//    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
-//        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
-//
-//        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-//            PdfWriter writer = new PdfWriter(out);
-//            PdfDocument pdfDoc = new PdfDocument(writer);
-//            Document document = new Document(pdfDoc);
-//
-//            document.add(new Paragraph("Monthly Proof of Expense"));
-//            document.add(new Paragraph("From: " + startDate + " To: " + endDate));
-//            document.add(new Paragraph("\n"));
-//
-//            Table table = new Table(4);
-//            table.addHeaderCell("Title");
-//            table.addHeaderCell("Description");
-//            table.addHeaderCell("Amount");
-//            table.addHeaderCell("Date");
-//
-//            for (ExpenseDetailsResponse expense : expenses) {
-//                table.addCell(expense.getTitle());
-//                table.addCell(expense.getDescription());
-//                table.addCell(String.valueOf(expense.getAmount()));
-//                table.addCell(expense.getExpenseDate());
-//            }
-//
-//            document.add(table);
-//            document.close();
-//
-//            return out.toByteArray();
-//        } catch (IOException e) {
-//            throw new RuntimeException("Failed to generate PDF", e);
-//        }
-//    }
-
-
 
     @Override
     public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
-        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startDate, endDate);
+        String startWithTime = startDate + " 00:00";
+        String endWithTime = endDate + " 23:59";
+        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PdfWriter writer = new PdfWriter(out);
@@ -638,6 +607,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             table.addHeaderCell("Description");
             table.addHeaderCell("Amount");
             table.addHeaderCell("Date");
+            table.addHeaderCell("Expense type");
 
             for (ExpenseDetailsResponse expense : expenses) {
                 // Use null-safe handling
@@ -645,11 +615,13 @@ public class ExpenseServiceImpl implements ExpenseService {
                 String description = expense.getDescription() != null ? expense.getDescription() : "";
                 String amount = expense.getAmount() != null ? String.valueOf(expense.getAmount()) : "0.00";
                 String date = expense.getExpenseDate() != null ? expense.getExpenseDate() : "";
+                String expenseType = expense.getExpenseType() != null ? expense.getExpenseType() : "";
 
                 table.addCell(title);
                 table.addCell(description);
                 table.addCell(amount);
                 table.addCell(date);
+                table.addCell(expenseType);
             }
 
             document.add(table);

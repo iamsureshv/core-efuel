@@ -13,7 +13,7 @@ public interface DashboardService  {
     CreditAndPaymentResponse getCreditAndPayment(Integer petrolPumpId, String month);
 
 
-    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId);
+    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId, String year);
   
     FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(Integer petrolPumpId, String fuelType, String month);
 

@@ -99,4 +99,7 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
     @Query("SELECT p FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear IN :monthYears")
     List<ProfitLoss> findByPetrolPumpIdAndMonthYearIn(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYears") List<String> monthYears);
 
+    @Query("SELECT p FROM ProfitLoss p WHERE p.petrolPumpId = :petrolPumpId AND p.monthYear LIKE %:year")
+    List<ProfitLoss> findByPetrolPumpIdAndYear(@Param("petrolPumpId") Integer petrolPumpId, @Param("year") String year);
+
 }

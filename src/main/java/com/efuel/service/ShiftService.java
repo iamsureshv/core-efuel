@@ -42,4 +42,6 @@ public interface ShiftService {
     Map<String, Object> getValuesByKey(String key);
 
     ByteArrayInputStream generateAdvanceSalaryExcel(Integer petrolPumpId, LocalDateTime fromDate, LocalDateTime toDate) throws Exception;
+
+    Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Integer year, String monthName);
 }

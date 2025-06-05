@@ -22,9 +22,17 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
 
     NonFuelStock findByProductNameAndPetrolPumpId(String productName, Integer petrolPumpId);
 
-  Optional<NonFuelStock> findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(String productCategory, String productType, String productName, Integer petrolPumpId);
+    Optional<NonFuelStock> findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(String productCategory, String productType, String productName, Integer petrolPumpId);
 
-  Optional<NonFuelStock> findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(Integer petrolPumpId, String productName, String productCategory, String productType);
+    Optional<NonFuelStock> findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(Integer petrolPumpId, String productName, String productCategory, String productType);
 
-//    List<NonFuelStock> getExpiringStocksInNext10Days();
+    @Query(value = """
+        SELECT * FROM non_fuel_stock
+        WHERE
+            to_date(expiry_day, 'DD-MM-YYYY') BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '10 days'
+            AND status = 'ACTIVE'
+    """, nativeQuery = true)
+    List<NonFuelStock> findExpiringStocksInNext10Days();
+
+
 }
