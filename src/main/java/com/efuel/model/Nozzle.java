@@ -26,6 +26,9 @@ public class Nozzle {
 	@Column(name = "dispensing_unit_id")
 	private Integer dispensingUnitId;
 
+	@Column(name = "tank_number")
+	private Integer tankNumber;
+
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
 	@Column(name = "created_time", updatable = false)
 	private LocalDateTime createdTime;
