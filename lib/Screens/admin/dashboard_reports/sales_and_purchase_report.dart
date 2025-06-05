@@ -95,11 +95,13 @@ class _SalesAndPurchaseReportsScreenState
   Widget buildMainContainer(BuildContext context, data) {
     final model = _getTypedModel(data);
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               SizedBox(height: Constant.CONTAINER_SIZE_10),
               _buildTabHeader(context),
@@ -239,6 +241,7 @@ class _SalesAndPurchaseReportsScreenState
           child: Container(
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
+              color: Constant.WHITE_PRIMARY,
               border: Border.all(color: Constant.GREEN_PRIMARY),
               borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
@@ -287,6 +290,7 @@ class _SalesAndPurchaseReportsScreenState
           child: Container(
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
+              color: Constant.WHITE_PRIMARY,
               border: Border.all(color: Constant.BLACK_PRIMARY),
               borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
@@ -367,46 +371,51 @@ class _SalesAndPurchaseReportsScreenState
   }
 
   Widget _buildFilterRow(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_10),
-      child: Row(
-        children: [
-          selectedStockTab.name == "fuel"
-              ? Expanded(
-                  child: buildDropdownField(
-                    context,
-                    label: "Fuel Type",
-                    selectedValue: selectedFuelType,
-                    selecedType: "fuel_type",
-                    errorText: null,
-                    onSelected: (val) => setState(() => selectedFuelType = val),
+    return SizedBox(
+      width: Constant.CONTAINER_SIZE_200,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            selectedStockTab.name == "fuel"
+                ? Expanded(
+                    child: buildDropdownField(
+                      context,
+                      label: "Fuel Type",
+                      selectedValue: selectedFuelType,
+                      selecedType: "fuel_type",
+                      errorText: null,
+                      onSelected: (val) =>
+                          setState(() => selectedFuelType = val),
+                    ),
+                  )
+                : Expanded(
+                    child: buildDropdownField(
+                      context,
+                      label: "Product Category",
+                      selectedValue: selectedProductType,
+                      selecedType: "product_category",
+                      errorText: null,
+                      onSelected: (val) =>
+                          setState(() => selectedProductType = val),
+                    ),
                   ),
-                )
-              : Expanded(
-                  child: buildDropdownField(
-                    context,
-                    label: "Product Category",
-                    selectedValue: selectedProductType,
-                    selecedType: "product_category",
-                    errorText: null,
-                    onSelected: (val) =>
-                        setState(() => selectedProductType = val),
-                  ),
-                ),
-          SizedBox(width: Constant.SIZE_08),
-          Expanded(
-            child: _buildSelectionField(
-              context: context,
-              title: "Month",
-              items: ListUtil.monthList,
-              selectedValue: selectedMonth,
-              selectedFilter: selectedMonth != null,
-              onItemSelected: (value) => setState(() {
-                selectedMonth = value;
-              }),
+            SizedBox(width: Constant.SIZE_08),
+            Expanded(
+              child: _buildSelectionField(
+                context: context,
+                title: "Month",
+                items: ListUtil.monthList,
+                selectedValue: selectedMonth,
+                selectedFilter: selectedMonth != null,
+                onItemSelected: (value) => setState(() {
+                  selectedMonth = value;
+                }),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -540,7 +549,7 @@ class _SalesAndPurchaseReportsScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),
@@ -563,7 +572,7 @@ class _SalesAndPurchaseReportsScreenState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_14),
               ),
             ),

@@ -6,7 +6,6 @@ import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http_parser/http_parser.dart'; // For MediaType
 
 /**
  * class ApiHelper

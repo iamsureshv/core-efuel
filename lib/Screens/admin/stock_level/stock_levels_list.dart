@@ -175,7 +175,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: GridView.count(
                 shrinkWrap: true,
                 crossAxisCount: 2,
@@ -496,7 +496,7 @@ class _NonFuelStockGroupedViewState
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(10),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: selectedCategory.productType!.map((productType) {

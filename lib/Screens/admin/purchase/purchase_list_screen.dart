@@ -6,7 +6,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/shift_start
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_leave_pending_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
 import 'package:efuelsoft/model/attendance_model.dart';

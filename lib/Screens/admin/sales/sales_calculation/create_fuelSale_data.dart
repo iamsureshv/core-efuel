@@ -412,12 +412,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     required String opening,
     required String dispensingUnit,
     required double pricePerLiter,
-    required String cumulativeVolume, // new parameter
+    required String cumulativeVolume,
   }) {
     final openingController = TextEditingController(text: opening);
     final closingController = TextEditingController();
     final volumeController = TextEditingController();
-    // final cumulativeController = TextEditingController();
     final cumulativeController = TextEditingController(text: cumulativeVolume);
 
     final amountController = TextEditingController();

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/edit_non_fuel_product_bottom_sheet.dart';
 import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
 import 'package:efuelsoft/model/successModel.dart';
+import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -347,10 +348,10 @@ class CreateNonFuelDetails extends ConsumerWidget {
                   'url': "efuel/nonfuelsale/editnonfuelsalequantity"
                 };
                 try {
-                  final SuccessModel responseData;
+                  final SuccessErrorMessageModel responseData;
                   responseData =
                       await ref.read(editnonfuelsalecreate(params).future);
-                  if (responseData.status == "success") {
+                  if (responseData.error != "success") {
                     NavUtil.onBackPressed(context);
                     var params = jsonEncode({
                       'partUrl':

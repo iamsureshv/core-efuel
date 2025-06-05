@@ -1,28 +1,23 @@
 import 'dart:io';
 
-import 'package:efuelsoft/firebase_api.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/download_progress_bar_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart' as ps;
 
 class DateRangeBottomSheet extends ConsumerStatefulWidget {
   const DateRangeBottomSheet(
@@ -165,6 +160,13 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                     "&petrolPumpId=$petrolPumpId";
                                 break;
 
+                              case "credit":
+                                baseUrl = "${NetworkUrl.downloadCreditUrl}"
+                                    "?startDate=$startDate"
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+
                               case "gstReport":
                                 baseUrl = "${NetworkUrl.downloadGstUrl}"
                                     "?startDate=$startDate"
@@ -205,7 +207,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             ),
           ),
           if (_isLoading)
-            Container(height: 200, child: Center(child: ColorLoader3())),
+            SizedBox(height: 200, child: Center(child: ColorLoader3())),
         ],
       ),
     );
@@ -243,18 +245,12 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           ToastGravity.CENTER,
         );
 
-        // Utils.showNotification(file.path, savePath.split('/').last,
-        //     flutterLocalNotificationsPlugin);
-
         await OpenFile.open(savePath);
         // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);
       } else {
         // Android: Save in public Downloads directory
         final hasPermission = await Utils.requestStoragePermission();
-
-        // final hasPermission =
-        //     await Utils.requestStoragePermission(ps.Permission.manageExternalStorage);
 
         if (!hasPermission) {
           Utils.printLog("Storage permission denied");
@@ -288,8 +284,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           context,
           ToastGravity.CENTER,
         );
-        // Utils.showNotification(file.path, filePath.split('/').last,
-        //     flutterLocalNotificationsPlugin);
+        
         await OpenFile.open(filePath);
 
         // ignore: use_build_context_synchronously

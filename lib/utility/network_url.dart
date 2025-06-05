@@ -9,11 +9,14 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.1.8:9091/';
+  static const String BASE_URL = 'http://192.168.235.240:9091/';
 
   static const String USER_ID = "32";
   static const String profileUrl = "efuel/user/getadminprofiledetails";
   static const String updateProfileUrl = "efuel/user/updateadminprofile";
+
+  static const String notificaionUrl = "efuel/user/sendall";
+  static const String markAsReadUrl = "efuel/user/markselectedread";
 
   static const String allTransactionUrl =
       "efuel/user/getalltransactiontypedetails";
@@ -93,7 +96,7 @@ class NetworkUrl {
   static const String viewOtherExpensesUrl = "efuel/getotherexpenses";
   static const String addOtherExpensesUrl = "efuel/addotherexpenses";
   static const String updateOtherExpensesUrl = "efuel/updateotherexpenses";
-  static const String otherExpensesListUrl = "efuel/otherexpenselist";
+  static const String otherExpensesListUrl = "efuel/expense/otherexpenselist";
 
   static const String createInitialSetup = "efuel/admin/initialsetup";
   static const String getAllCertificateUrl = "efuel/user/getallcertificate";
@@ -159,6 +162,9 @@ class NetworkUrl {
   static const String creditsaleCalculationUrl = "efuel/getcredits";
 
   static const String downloadGstUrl = "efuel/generategstreport";
+  static const String downloadCreditUrl = "efuel/creditexcel";
+  // static const String downloadAdvanceSalaryUrl = "efuel/creditexcel";
+
   static const String addEmployeeUrl = "efuel/user/addemployee";
   static const String updateEmployeeUrl = "efuel/user/updateemployee";
   static const String allEmployeeUrl = "efuel/user/viewallemployee";
@@ -190,6 +196,9 @@ class NetworkUrl {
       "efuel/dashboard/salesandpurchasenonfuel";
   static const String dboardProfitAndLossUrl =
       "efuel/dashboard/profitlossdashboard";
+
+  static const String dboardNonFuelSaleUrl =
+      "efuel/nonfuelsale/getAllMonthWiseNonFuelSale";
   static const String dboardCreditAndPaymentUrl =
       "efuel/dashboard/creditandpayment";
 

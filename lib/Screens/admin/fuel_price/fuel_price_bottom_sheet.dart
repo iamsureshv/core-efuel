@@ -6,7 +6,6 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
@@ -259,6 +258,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         "price": double.tryParse(priceController.text),
         "petrolPumpId": 2,
         "remark": descriptionController.text,
-        "userId": 51,
+        "userId": 1,
       };
 }

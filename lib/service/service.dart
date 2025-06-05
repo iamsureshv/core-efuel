@@ -49,8 +49,10 @@ import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
 import 'package:efuelsoft/model/get_editable_competator_model.dart';
 import 'package:efuelsoft/model/get_yesterday_sales_calculation_model.dart';
 import 'package:efuelsoft/model/meeter_reading_model.dart';
+import 'package:efuelsoft/model/non_fuel_sale_chart_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
+import 'package:efuelsoft/model/notification_list_model.dart';
 import 'package:efuelsoft/model/paymentDetail_model.dart';
 import 'package:efuelsoft/model/payment_recived_model.dart';
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
@@ -223,6 +225,27 @@ class LoginService {
 
       List<AdvanceAndCreditListModel> responseData = decodedData
           .map((item) => AdvanceAndCreditListModel.fromJson(item))
+          .toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<List<NotificationListModel>> getAllNotificationListServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<NotificationListModel> responseData = decodedData
+          .map((item) => NotificationListModel.fromJson(item))
           .toList();
 
       Utils.printLog('Parsed JSON: In Services $responseData');
@@ -1918,38 +1941,6 @@ class LoginService {
     }
   }
 
-  Future<SuccessErrorMessageModel> approveAndRejectServices(
-      String partUrl) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-
-    var response = await presenter.putUrlAPIData(partUrl, '');
-
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      var responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
-
-  Future<SuccessErrorMessageModel> updatefuelAndNonFuelServices(
-      String partUrl, jsonData) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-
-    var response = await presenter.putUrlAPIData(partUrl, jsonData);
-
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      var responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
-
   Future<EmployeeListModel> getEmployeeListServices(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     var response = await presenter.getAPIData(partUrl);
@@ -2072,39 +2063,7 @@ class LoginService {
     }
   }
 
-  Future<SuccessModel> editfuelAndNonFuelServices(
-      String partUrl, jsonData) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-
-    var response = await presenter.putUrlAPIData(partUrl, jsonData);
-
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      var responseData = SuccessModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
-
-  Future<SuccessErrorMessageModel> rejectPendingApproveServices(
-      String partUrl, request) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-
-    var response = await presenter.putUrlAPIData(partUrl, request);
-
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      var responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
-
-  Future<SuccessErrorMessageModel> updatePendingLeaveServices(
+  Future<SuccessErrorMessageModel> updatePutAPiServices(
       String partUrl, String requestDate) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -2395,6 +2354,34 @@ class LoginService {
     }
   }
 
+  Future<NonFuelSaleChartModel> getDashboardNonFuelSaleService(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+      Utils.printLog("Response Is Servces $decodedData");
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        NonFuelSaleChartModel parsedModel =
+            NonFuelSaleChartModel.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
   Future<DashboardCreditAndPaymentModel> getDashboardCreditAndPaymentService(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -2456,3 +2443,6 @@ class LoginService {
  * - The loginApiProvider is a provider from flutter_riverpod, allowing the LoginService to be used in a reactive state management context within a Flutter application.
  */
 final loginApiProvider = Provider<LoginService>((ref) => LoginService());
+
+
+//2480

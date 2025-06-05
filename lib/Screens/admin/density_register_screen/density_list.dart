@@ -5,7 +5,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelS
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_details_screen.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/densityList_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';

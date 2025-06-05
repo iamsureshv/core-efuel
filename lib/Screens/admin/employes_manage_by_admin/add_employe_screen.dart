@@ -53,7 +53,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _secondaryContactController = TextEditingController();
-  String? _selectedDesignation;
+  String? _selectedDesignation = '';
   String? _selectedBloodGroup;
   String? productType;
   bool _isLoading = false;
@@ -190,29 +190,31 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    height: 160,
-                    decoration: const BoxDecoration(
+                    height: Constant.CONTAINER_SIZE_160,
+                    decoration: BoxDecoration(
                       color: Constant.GREEN_PRIMARY,
                       borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(30),
-                        bottomRight: Radius.circular(30),
+                        bottomLeft: Radius.circular(Constant.CONTAINER_SIZE_30),
+                        bottomRight:
+                            Radius.circular(Constant.CONTAINER_SIZE_30),
                       ),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(50),
+                          borderRadius:
+                              BorderRadius.circular(Constant.CONTAINER_SIZE_50),
                           child: (profileImage != null)
                               ? Image.file(
                                   profileImage!,
                                   fit: BoxFit.cover,
-                                  height: 75,
-                                  width: 75,
+                                  height: Constant.CONTAINER_SIZE_75,
+                                  width: Constant.CONTAINER_SIZE_75,
                                   errorBuilder: (context, error, stackTrace) {
                                     return Container(
-                                      height: 75,
-                                      width: 75,
+                                      height: Constant.CONTAINER_SIZE_75,
+                                      width: Constant.CONTAINER_SIZE_75,
                                       decoration: AppStyles
                                           .listCardHeaderContainerDecoration(
                                               context),
@@ -220,23 +222,24 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                   },
                                 )
                               : Container(
-                                  height: 75,
-                                  width: 75,
+                                  height: Constant.CONTAINER_SIZE_75,
+                                  width: Constant.CONTAINER_SIZE_75,
                                   decoration: AppStyles
                                       .listCardHeaderContainerDecoration(
                                           context),
                                 ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: Constant.SIZE_08),
                         ElevatedButton(
                           onPressed: () => pickImage("Profile"),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Constant.WHITE_SECONDARY,
                             foregroundColor: Constant.GREEN_SECONDARY,
-                            minimumSize: const Size(48, 36),
+                            minimumSize: Size(Constant.CONTAINER_SIZE_48,
+                                Constant.CONTAINER_SIZE_36),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(10), // Custom radius
+                              borderRadius: BorderRadius.circular(
+                                  Constant.CONTAINER_SIZE_10),
                             ),
                             elevation: 2,
                           ),
@@ -253,15 +256,16 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SizedBox(height: 8),
+                          SizedBox(height: Constant.SIZE_08),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Constant.CONTAINER_SIZE_16),
                             child: _sectionCard(
                               title: 'Employee Details',
                               child: Column(
@@ -276,16 +280,17 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                           selectedValue: _selectedDesignation,
                                           errorText: formState.designationError,
                                           onItemSelected: (value) {
-                                            setState(() {
-                                              _selectedDesignation = value;
-                                            });
                                             ref
                                                 .read(addEmployeeProvider)
                                                 .setDesignation(value);
+                                            setState(() {
+                                              _selectedDesignation = value;
+                                            });
                                           },
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
+                                      SizedBox(
+                                          width: Constant.CONTAINER_SIZE_12),
                                       Expanded(
                                         child: CommonTextFieldWidget(
                                           header: "Full Name*",
@@ -302,7 +307,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
                                   Row(
                                     children: [
                                       Expanded(
@@ -319,7 +324,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                           isNumberEnable: true,
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
+                                      SizedBox(
+                                          width: Constant.CONTAINER_SIZE_12),
                                       Expanded(
                                         child: CommonTextFieldWidget(
                                           header: "Secondary Contact*",
@@ -338,7 +344,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
                                   Row(
                                     children: [
                                       Expanded(
@@ -358,7 +364,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                           },
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
+                                      SizedBox(
+                                          width: Constant.CONTAINER_SIZE_12),
                                       Expanded(
                                         child: CommonDateFieldWidget(
                                           header: "Date of Joining*",
@@ -379,7 +386,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Constant.CONTAINER_SIZE_16),
                             child: Column(
                               children: [
                                 _buildUploadSection(
@@ -514,8 +522,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               }
                               ref.invalidate(getEmployeeListProvider);
                               NavUtil.navigateToPushScreen(
-                                  context, const EmployeesScreen());
-                              // NavUtil.onBackPressed(context);
+                                context,
+                                const EmployeesScreen(),
+                              );
                             });
                           }
                         }
@@ -565,34 +574,36 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     final isPan = type == 'pan';
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
+      margin: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  fontSize: Constant.CONTAINER_SIZE_16,
+                  fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_08),
                   child: SizedBox(
-                    height: 50,
-                    width: 50,
+                    height: Constant.CONTAINER_SIZE_50,
+                    width: Constant.CONTAINER_SIZE_50,
                     child: image ??
                         SvgPicture.asset(
                           ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-                          height: 100,
-                          width: 100,
+                          height: Constant.CONTAINER_SIZE_100,
+                          width: Constant.CONTAINER_SIZE_100,
                         ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: Constant.CONTAINER_SIZE_10),
                 Expanded(
                   child: Text(
                     hint,
@@ -606,7 +617,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             CommonTextFieldWidget(
               header: "$title Number*",
               placeholder: "Enter Number",
@@ -624,17 +635,17 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               isNumberEnable: !isPan,
               maxLength: isPan ? 12 : 16,
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             SizedBox(
-              height: 36,
+              height: Constant.CONTAINER_SIZE_36,
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: onUploadTap,
                 icon: SvgPicture.asset(
                   ImageAndSvgUtils.UPLOAD_SVG,
                   color: Constant.GREEN_PRIMARY,
-                  height: 15,
-                  width: 15,
+                  height: Constant.CONTAINER_SIZE_15,
+                  width: Constant.CONTAINER_SIZE_15,
                 ),
                 label: Text(
                   'Upload',
@@ -648,7 +659,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Constant.GREEN_PRIMARY),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                   ),
                 ),
               ),
@@ -679,7 +691,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             Constant.CONTAINER_SIZE_14,
           ),
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: Constant.SIZE_05),
         GestureDetector(
           onTap: () => showSelectionBottomSheet(
             context: context,
@@ -690,11 +702,12 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             onItemSelected: onItemSelected,
           ),
           child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            height: Constant.CONTAINER_SIZE_48,
+            padding:
+                EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
               color: Constant.WHITE_PRIMARY,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
                   color: errorText != null
                       ? Colors.grey.shade300
@@ -731,9 +744,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   }) {
     return Container(
       decoration: AppStyles.cardContainerDecoration(context),
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -749,7 +762,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 if (trailing != null) trailing,
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
             child,
           ],
         ),
@@ -769,17 +782,18 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
           children: [
             imageFile != null
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
                     child: Image.file(
                       imageFile,
-                      height: 50,
-                      width: 50,
+                      height: Constant.CONTAINER_SIZE_50,
+                      width: Constant.CONTAINER_SIZE_50,
                       fit: BoxFit.cover,
                     ),
                   )
-                : SvgPicture.asset(icon, height: 60, width: 60),
-            // SvgPicture.asset(icon),
-            const SizedBox(width: 12),
+                : SvgPicture.asset(icon,
+                    height: Constant.CONTAINER_SIZE_60,
+                    width: Constant.CONTAINER_SIZE_60),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
                 child: Text(
               text,
@@ -788,16 +802,16 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             )),
           ],
         ),
-        const SizedBox(height: 12),
-        Container(
-          height: 36,
+        SizedBox(height: Constant.CONTAINER_SIZE_12),
+        SizedBox(
+          height: Constant.CONTAINER_SIZE_36,
           child: OutlinedButton.icon(
             onPressed: () => pickImage(title),
             icon: SvgPicture.asset(
               ImageAndSvgUtils.UPLOAD_SVG,
               color: Constant.GREEN_PRIMARY,
-              height: 15,
-              width: 15,
+              height: Constant.CONTAINER_SIZE_15,
+              width: Constant.CONTAINER_SIZE_15,
             ),
             label: Text(
               'Upload',
@@ -809,10 +823,11 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               ),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.green),
-              minimumSize: const Size.fromHeight(48),
+              side: const BorderSide(color: Constant.GREEN_PRIMARY),
+              minimumSize: Size.fromHeight(Constant.CONTAINER_SIZE_48),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_10)),
             ),
           ),
         ),

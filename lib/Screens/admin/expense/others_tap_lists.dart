@@ -32,6 +32,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': "33",
+      'petrolPumpId': 2,
       'partUrl': NetworkUrl.otherExpensesListUrl,
     });
 

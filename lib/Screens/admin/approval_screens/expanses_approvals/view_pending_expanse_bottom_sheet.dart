@@ -57,7 +57,7 @@ class _ViewPendingExpanseBottomSheetState
 
     final params = {
       "partUrl":
-          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$id&action=Approved",
+          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$id&action=Approved&approverId=1",
     };
 
     try {
@@ -155,29 +155,35 @@ class _ViewPendingExpanseBottomSheetState
                 _buildInfo(
                     "Amount", "₹ ${data?.amount?.toStringAsFixed(2)}", context,
                     isBold: true, size: 28),
-                const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
+                // const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
                 if (data?.managerName != null)
-                  Text(
-                    data!.managerName!,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
-                if (data?.expenseDate != null)
-                  Text(
-                    data!.expenseDate!,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
-                  ),
-                const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
+                  // Text(
+                  //   data!.managerName!,
+                  //   style: AppStyles.customTextStyle(
+                  //     context,
+                  //     Constant.BLACK_PRIMARY,
+                  //     FontWeight.w500,
+                  //     Constant.CONTAINER_SIZE_16,
+                  //   ),
+                  // ),
+
+                  _buildInfo("Manager Name", data?.managerName, context),
+
+                // const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
+                // if (data?.expenseDate != null)
+                //   Text(
+                //     data!.expenseDate!,
+                //     style: AppStyles.customTextStyle(
+                //       context,
+                //       Constant.BLACK_PRIMARY,
+                //       FontWeight.w400,
+                //       Constant.CONTAINER_SIZE_14,
+                //     ),
+                //   ),
+
+                _buildInfo("Date", data?.expenseDate, context),
+
+                // const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
                 // _buildInfo("Paid Amount",
                 //     "₹ ${data?.amount?.toStringAsFixed(2)}", context,
                 //     isBold: true, size: 28),

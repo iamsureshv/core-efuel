@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreditCustomerFormState {
-  // Customer Information
   final String? customerNameNumber;
   final String? customerNameNumberError;
   final String? companyName;
   final String? companyNameError;
-
-  // New fields
   final String? phoneNumber;
   final String? phoneNumberError;
   final String? address;
@@ -220,37 +217,6 @@ class CreditCustomerFormNotifier
       isValid = false;
     }
 
-    // state = state.copyWith(
-    //   customerNameNumber: customerNameNumber,
-    //   customerNameNumberError: customerNameError,
-    //   companyName: companyName,
-    //   companyNameError: companyNameError,
-    //   phoneNumber: phoneNumber,
-    //   phoneNumberError: phoneError,
-    //   address: address,
-    //   addressError: addressError,
-    //   creditLimitAmount: creditLimitAmount,
-    //   creditLimitAmountError: creditLimitError,
-    //   startDate: startDate,
-    //   startDateError: startDateError,
-    //   endDate: endDate,
-    //   endDateError: endDateError,
-    //   repaymentType: repaymentType,
-    //   repaymentTypeError: repaymentError,
-    //   interestRate: interestRate,
-    //   interestRateError: interestRateError,
-    //   vehicleNumberErrors: vehicleErrors,
-    //   tankCapacityErrors: tankCapacityErrors,
-    //   fuelTypeErrors: fuelTypeErrors,
-    //   vehicleTypeErrors: vehicleTypeErrors,
-    //   overrideCustomerNameNumberError: true,
-    //   overrideCompanyNameError: true,
-    //   overrideVehicleNumberErrors: true,
-    //   overrideFuelTypeErrors: true,
-    //   overrideTankCapacityErrors: true,
-    //   overrideVehicleTypeErrors: true,
-    // );
-
     state = state.copyWith(
       customerNameNumber: customerNameNumber,
       customerNameNumberError: customerNameError,
@@ -294,138 +260,6 @@ class CreditCustomerFormNotifier
     return isValid;
   }
 
-  // === Individual field updaters ===
-
-  // void updateCustomerName(String value) {
-  //   final error = value.trim().isEmpty ? "Customer name is required" : null;
-  //   state = state.copyWith(
-  //       customerNameNumber: value,
-  //       overridecustomerNameError: true,
-  //       customerNameNumberError: error);
-  // }
-
-  // void updateCompanyName(String value) {
-  //   final error = value.trim().isEmpty ? "Company name is required" : null;
-  //   state = state.copyWith(
-  //       companyName: value,
-  //       overrideCompanyNameError: true,
-  //       companyNameError: error);
-  // }
-
-  // void updatePhoneNumber(String value) {
-  //   final error = value.trim().isEmpty ? "Phone number is required" : null;
-  //   state = state.copyWith(
-  //       phoneNumber: value, overrideP: true, phoneNumberError: error);
-  // }
-
-  // void updateAddress(String value) {
-  //   final error = value.trim().isEmpty ? "Address is required" : null;
-  //   state = state.copyWith(
-  //     address: value,
-  //     overrideCompanyNameError: true,
-  //     addressError: error,
-  //   );
-  // }
-
-  // void updateCreditLimitAmount(String value) {
-  //   final error =
-  //       value.trim().isEmpty ? "Credit limit amount is required" : null;
-  //   state = state.copyWith(
-  //       creditLimitAmount: value,
-  //       overrideCompanyNameError: true,
-  //       creditLimitAmountError: error);
-  // }
-
-  // void updateStartDate(String value) {
-  //   final error = value.trim().isEmpty ? "Start date is required" : null;
-  //   state = state.copyWith(
-  //       startDate: value,
-  //       overrideCompanyNameError: true,
-  //       startDateError: error);
-  // }
-
-  // void updateEndDate(String value) {
-  //   final error = value.trim().isEmpty ? "End date is required" : null;
-  //   state = state.copyWith(
-  //       endDate: value, overrideCompanyNameError: true, endDateError: error);
-  // }
-
-  // void updateRepaymentType(String value) {
-  //   final error = value.trim().isEmpty ? "Repayment type is required" : null;
-  //   state = state.copyWith(
-  //       repaymentType: value,
-  //       overrideCompanyNameError: true,
-  //       repaymentTypeError: error);
-  // }
-
-  // void updateInterestRate(String value) {
-  //   final error = value.trim().isEmpty ? "Interest rate is required" : null;
-  //   state = state.copyWith(
-  //       interestRate: value,
-  //       overrideCompanyNameError: true,
-  //       interestRateError: error);
-  // }
-
-  // // === List of field updaters ===
-
-  // void updateVehicleNumberAt(int index, String value) {
-  //   final errors = [...state.vehicleNumberErrors];
-  //   if (index >= errors.length) {
-  //     errors.length = index + 1;
-  //   }
-  //   errors[index] = value.trim().isEmpty ? "Vehicle number required" : null;
-
-  //   state = state.copyWith(
-  //     vehicleNumberErrors: errors,
-  //     overridevehicleErrors: true,
-  //   );
-  // }
-
-  // void updateFuelTypeAt(int index, String? value) {
-  //   final updatedErrors = List<String?>.from(state.fuelTypeErrors);
-
-  //   // Ensure the list has the required length
-  //   if (updatedErrors.length <= index) {
-  //     updatedErrors.length = index + 1;
-  //   }
-
-  //   // Set the error message if the value is null or empty
-  //   updatedErrors[index] =
-  //       value == null || value.trim().isEmpty ? "Fuel type required" : null;
-
-  //   // Update state
-  //   state = state.copyWith(
-  //     fuelTypeErrors: updatedErrors,
-  //     overrideFuelErrors: true,
-  //   );
-  // }
-
-  // void updateTankCapacityAt(int index, String value) {
-  //   final errors = [...state.tankCapacityErrors];
-  //   if (index >= errors.length) {
-  //     errors.length = index + 1;
-  //   }
-  //   errors[index] = value.trim().isEmpty ? "Tank capacity required" : null;
-
-  //   state = state.copyWith(
-  //     tankCapacityErrors: errors,
-  //     overrideTankCapacityErrors: true,
-  //   );
-  // }
-
-  // void updateVehicleTypeAt(int index, String? value) {
-  //   final errors = [...state.vehicleTypeErrors];
-  //   if (index >= errors.length) {
-  //     errors.length = index + 1;
-  //   }
-  //   errors[index] =
-  //       value == null || value.trim().isEmpty ? "Vehicle type required" : null;
-
-  //   state = state.copyWith(
-  //     vehicleTypeErrors: errors,
-  //     overrideVehicleTypeErrors: true,
-  //   );
-  // }
   void updateCustomerName(String value) {
     final error = value.trim().isEmpty ? "Customer name is required" : null;
     state = state.copyWith(

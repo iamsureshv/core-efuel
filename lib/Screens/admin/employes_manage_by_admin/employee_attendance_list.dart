@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/employee_attendance_model.dart';
 import 'package:efuelsoft/model/employee_list_model.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';

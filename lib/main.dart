@@ -4,10 +4,11 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/forgot_password.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
+import 'package:efuelsoft/service/show_push_notification_services.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -66,17 +67,135 @@ void initializeNotifications() async {
 }
 
 @pragma('vm:entry-point')
+// Future<void> main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   if (Utils.isiOSDevice) {
+//     await Firebase.initializeApp();
+//   } else {
+//     await Firebase.initializeApp(
+//         options: DefaultFirebaseOptions.currentPlatform);
+//   }
+//   HttpOverrides.global = MyHttpOverrides();
+//   FirebaseMessaging.instance.requestPermission();
+//   FirebaseMessaging messaging = FirebaseMessaging.instance;
+//   NotificationSettings settings = await messaging.requestPermission(
+//     alert: true,
+//     announcement: false,
+//     badge: true,
+//     carPlay: false,
+//     criticalAlert: false,
+//     provisional: false,
+//     sound: true,
+//   );
+
+//   if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+//     print('User granted permission');
+//   } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
+//     print('User granted provisional permission');
+//   } else {
+//     print('User declined or has not accepted permission');
+//   }
+
+//   FireBaseApi().initNotification();
+//   HttpOverrides.global = MyHttpOverrides();
+//   initializeNotifications();
+//   SystemChrome.setSystemUIOverlayStyle(
+//     const SystemUiOverlayStyle(
+//       statusBarColor: Color(0xFF007A4D),
+//       statusBarIconBrightness: Brightness.light,
+//       statusBarBrightness: Brightness.light,
+//     ),
+//   );
+//   runApp(
+//     ProviderScope(
+//       child: MyApp(),
+//     ),
+//   );
+// }
+
+// Future<void> main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+
+//   if (Utils.isiOSDevice) {
+//     await Firebase.initializeApp();
+//   } else {
+//     await Firebase.initializeApp(
+//         options: DefaultFirebaseOptions.currentPlatform);
+//   }
+//   HttpOverrides.global = MyHttpOverrides();
+
+//   SystemChrome.setPreferredOrientations([
+//     DeviceOrientation.portraitUp,
+//     DeviceOrientation.portraitDown,
+//   ]);
+//   FirebaseMessaging.instance.requestPermission();
+//   FirebaseMessaging messaging = FirebaseMessaging.instance;
+//   NotificationSettings settings = await messaging.requestPermission(
+//     alert: true,
+//     announcement: false,
+//     badge: true,
+//     carPlay: false,
+//     criticalAlert: false,
+//     provisional: false,
+//     sound: true,
+//   );
+
+//   if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+//     print('User granted permission');
+//   } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
+//     print('User granted provisional permission');
+//   } else {
+//     print('User declined or has not accepted permission');
+//   }
+
+//   SystemChrome.setSystemUIOverlayStyle(
+//     const SystemUiOverlayStyle(
+//       statusBarColor: Color(0xFF007A4D),
+//       statusBarIconBrightness: Brightness.light,
+//       statusBarBrightness: Brightness.light,
+//     ),
+//   );
+//   FirebaseMessaging.onBackgroundMessage(
+//       PushNotificationDetails.backgroundMessageHandler);
+
+//   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+//     print('Got a message whilst in the foreground!');
+//     if (message.data != null) {
+//       print('Notification Title: ${message.notification?.title}');
+//       print('Notification Body: ${message.notification?.body}');
+//       PushNotificationDetails.backgroundMessageHandler(message);
+//     }
+//   });
+//   runApp(
+//     const ProviderScope(
+//       child: MyApp(),
+//     ),
+//   );
+// }
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Utils.isiOSDevice) {
-    await Firebase.initializeApp();
-  } else {
-    await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform);
+
+  if (Firebase.apps.isEmpty) {
+    if (Utils.isiOSDevice) {
+      await Firebase.initializeApp();
+    } else {
+      await Firebase.initializeApp(
+          // options: DefaultFirebaseOptions.currentPlatform,
+          );
+    }
   }
+
   HttpOverrides.global = MyHttpOverrides();
+
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   FirebaseMessaging.instance.requestPermission();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
+
   NotificationSettings settings = await messaging.requestPermission(
     alert: true,
     announcement: false,
@@ -95,9 +214,6 @@ Future<void> main() async {
     print('User declined or has not accepted permission');
   }
 
-  FireBaseApi().initNotification();
-  HttpOverrides.global = MyHttpOverrides();
-  initializeNotifications();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Color(0xFF007A4D),
@@ -105,8 +221,22 @@ Future<void> main() async {
       statusBarBrightness: Brightness.light,
     ),
   );
+
+  FirebaseMessaging.onBackgroundMessage(
+    PushNotificationDetails.backgroundMessageHandler,
+  );
+
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('Got a message whilst in the foreground!');
+    if (message.data != null) {
+      print('Notification Title: ${message.notification?.title}');
+      print('Notification Body: ${message.notification?.body}');
+      PushNotificationDetails.backgroundMessageHandler(message);
+    }
+  });
+
   runApp(
-    ProviderScope(
+    const ProviderScope(
       child: MyApp(),
     ),
   );
@@ -122,6 +252,8 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 class MyApp extends ConsumerStatefulWidget {
+  const MyApp({super.key});
+
   @override
   _MyAppState createState() => _MyAppState();
 }
@@ -129,34 +261,7 @@ class MyApp extends ConsumerStatefulWidget {
 class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Got a message whilst in the foreground!');
-      if (message.notification != null) {
-        print('Notification Title: ${message.notification?.title}');
-        print('Notification Body: ${message.notification?.body}');
-        _showNotification(
-          message.notification!.title,
-          message.notification!.body,
-        );
-      }
-    });
-
     super.initState();
-  }
-
-  Future<void> _showNotification(String? title, String? body) async {
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails('your_channel_id', 'your_channel_name',
-            channelDescription: 'your_channel_description',
-            importance: Importance.high,
-            priority: Priority.high,
-            showWhen: false);
-
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-
-    await flutterLocalNotificationsPlugin
-        .show(0, title, body, platformChannelSpecifics, payload: 'item x');
   }
 
   @override

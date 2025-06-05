@@ -13,7 +13,7 @@ import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dar
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/fuel_price/fuel_price_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
 import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';

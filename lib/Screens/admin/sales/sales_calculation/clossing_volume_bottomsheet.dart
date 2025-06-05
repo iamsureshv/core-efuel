@@ -1,53 +1,31 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
 import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
-// import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
-class clossingVolumeBottomSheet extends ConsumerStatefulWidget {
- 
+class ClossingVolumeBottomSheet extends ConsumerStatefulWidget {
+  final String header;
+  final bool isEdit;
 
-
+  const ClossingVolumeBottomSheet({
+    super.key,
+    required this.header,
+    required this.isEdit,
+  });
 
   @override
-  ConsumerState<clossingVolumeBottomSheet> createState() =>
-      _DealerMarginBottomSheetState();
+  ConsumerState<ClossingVolumeBottomSheet> createState() =>
+      _ClossingVolumeBottomSheetState();
 }
 
-class _DealerMarginBottomSheetState
-    extends ConsumerState<clossingVolumeBottomSheet> {
+class _ClossingVolumeBottomSheetState
+    extends ConsumerState<ClossingVolumeBottomSheet> {
   final Map<String, TextEditingController> _controllers = {};
   bool _isLoading = false;
 
@@ -96,7 +74,7 @@ class _DealerMarginBottomSheetState
                 ),
                 const SizedBox(height: 16),
                 Text(
-              "",
+                  "",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';

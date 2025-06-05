@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "491606247136",
-    "project_id": "efuelsoft",
-    "storage_bucket": "efuelsoft.appspot.com"
+    "project_number": "234306508050",
+    "project_id": "e-fuelsoft",
+    "storage_bucket": "e-fuelsoft.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:491606247136:android:d9a170fce90802660c3285",
+        "mobilesdk_app_id": "1:234306508050:android:590b5f2a55a4adf744cfcb",
         "android_client_info": {
           "package_name": "com.ksnalabs.efuelsoft"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCLRuOvZiNpXFRD-YbkaAh-Yc40ncr0oRI"
+          "current_key": "AIzaSyCUkPHyJ9Mv9wjtS09iizoWQmLqbSIhff8"
         }
       ],
       "services": {

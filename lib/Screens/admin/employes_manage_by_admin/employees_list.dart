@@ -2,10 +2,8 @@ import 'dart:convert';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view_employee_details.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/employee_list_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -299,12 +297,14 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                   }
                 });
               },
-              child: SvgPicture.asset(
-                selectedFilter
-                    ? ImageAndSvgUtils.CLOSE_SVG
-                    : ImageAndSvgUtils.ARROW_DOWN_SVG,
-                height: 13,
-                width: 13,
+              child: SizedBox(
+                height: 10,
+                width: 10,
+                child: SvgPicture.asset(
+                  selectedFilter
+                      ? ImageAndSvgUtils.CLOSE_SVG
+                      : ImageAndSvgUtils.ARROW_DOWN_SVG,
+                ),
               ),
             ),
           ],

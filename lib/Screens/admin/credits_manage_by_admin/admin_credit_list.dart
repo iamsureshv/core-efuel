@@ -1,6 +1,6 @@
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_transaction.dart';
-import 'package:efuelsoft/Screens/admin/purchase/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -63,7 +63,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                 ),
                 isScrollControlled: true,
                 builder: (context) =>
-                    const DateRangeBottomSheet(screenFrom: "employee"),
+                    const DateRangeBottomSheet(screenFrom: "credit"),
               );
             },
             icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),

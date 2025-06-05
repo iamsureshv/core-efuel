@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
 
-/**
- * class ShiftLeaveRequestState
- * Created On 12th June 2024
- * Copy right @Ksnalabs
- * This is the ChangeNotifer of LoginScreen .It will validate the loginScreen fields
- * */
 class AddEmployeeState extends ChangeNotifier {
   String _fullName = '';
   String _phoneNumber = '';
@@ -83,7 +77,8 @@ class AddEmployeeState extends ChangeNotifier {
       _phoneNumberError = null;
     }
   }
-   void setsecondaryContact(String value) {
+
+  void setsecondaryContact(String value) {
     _secondaryContact = value;
     _validatesecondaryContact();
     notifyListeners();
@@ -97,16 +92,6 @@ class AddEmployeeState extends ChangeNotifier {
       _secondaryContactError = null;
     }
   }
-
- 
-
-  // void _validatesecondaryContact() {
-  //   if (_secondaryContact.isEmpty) {
-  //     _secondaryContactError = "Secondary contact is required";
-  //   } else {
-  //     _secondaryContactError = null;
-  //   }
-  // }
 
   void setbloodGroup(String value) {
     _bloodGroup = value;
@@ -143,7 +128,7 @@ class AddEmployeeState extends ChangeNotifier {
   }
 
   void _validateDesignation() {
-    if (_designation.isEmpty) {
+    if (_designation == null) {
       _designationError = "Designation required";
     } else {
       _designationError = null;
@@ -207,14 +192,6 @@ class AddEmployeeState extends ChangeNotifier {
         _aadharNumberError == null &&
         _panNumberError == null;
   }
-  // bool get isFuelStockValid {
-  //   return _fullNameError == null &&
-  //       _phoneNumberError == null &&
-  //       _bloodGroupError == null &&
-  //       dateOfJoinError == null &&
-  //       designationError == null &&
-  //       _secondaryContactError == null;
-  // }
 
   bool validateEmployee(BuildContext context, String designation, String name,
       String phone, String secondaryContact, String blood, String date) {

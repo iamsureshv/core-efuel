@@ -1,0 +1,244 @@
+{
+    "notification_list": [
+        {
+            "notificationId": 5,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:28"
+        },
+        {
+            "notificationId": 6,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:34"
+        },
+        {
+            "notificationId": 7,
+            "title": "Customer Attendant Shift Ended",
+            "subject": "Attendant Charles Cardenas has ended their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:36"
+        },
+        {
+            "notificationId": 8,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:44"
+        },
+        {
+            "notificationId": 9,
+            "title": "Customer Attendant Shift Ended",
+            "subject": "Attendant Charles Cardenas has ended their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:47"
+        },
+        {
+            "notificationId": 10,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:49"
+        },
+        {
+            "notificationId": 11,
+            "title": "Customer Attendant Shift Ended",
+            "subject": "Attendant Charles Cardenas has ended their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 14:50"
+        },
+        {
+            "notificationId": 23,
+            "title": "Advance Salary Request",
+            "subject": "Advance salary requested by Suraj Kumar Sahoo for: Medical Expenses",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 16:14"
+        },
+        {
+            "notificationId": 25,
+            "title": "DG Fuel Entry Submitted",
+            "subject": "Manager Cameron Morgan submitted a DG Fuel expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 16:55"
+        },
+        {
+            "notificationId": 26,
+            "title": "DG Fuel Entry Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a DG Fuel expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 16:56"
+        },
+        {
+            "notificationId": 27,
+            "title": "DG Fuel Entry Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a DG Fuel expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 16:59"
+        },
+        {
+            "notificationId": 28,
+            "title": "Others Expense Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a Others expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "03-06-2025 17:04"
+        },
+        {
+            "notificationId": 1,
+            "title": "New Credit Request FUEL",
+            "subject": "User Charles Cardenas has initiated a credit for petrol pump ID 2.",
+            "status": "Pending",
+            "isRead": true,
+            "createdTime": "03-06-2025 11:18"
+        },
+        {
+            "notificationId": 2,
+            "title": "New Credit Request FUEL",
+            "subject": "User Charles Cardenas has initiated a credit for petrol pump ID 2.",
+            "status": "SENT",
+            "isRead": true,
+            "createdTime": "03-06-2025 11:27"
+        },
+        {
+            "notificationId": 3,
+            "title": "New Credit Request FUEL",
+            "subject": "User Charles Cardenas has initiated a credit for petrol pump ID 2.",
+            "status": "SENT",
+            "isRead": true,
+            "createdTime": "03-06-2025 11:31"
+        },
+        {
+            "notificationId": 4,
+            "title": "New Credit Request NON_FUEL",
+            "subject": "User Charles Cardenas has initiated a credit for petrol pump ID 2.",
+            "status": "SENT",
+            "isRead": true,
+            "createdTime": "03-06-2025 11:48"
+        },
+        {
+            "notificationId": 29,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 12:04"
+        },
+        {
+            "notificationId": 30,
+            "title": "DG Fuel Entry Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a DG Fuel expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 12:38"
+        },
+        {
+            "notificationId": 31,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 14:28"
+        },
+        {
+            "notificationId": 32,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 14:36"
+        },
+        {
+            "notificationId": 33,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 14:50"
+        },
+        {
+            "notificationId": 35,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 15:16"
+        },
+        {
+            "notificationId": 36,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 15:17"
+        },
+        {
+            "notificationId": 37,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 15:18"
+        },
+        {
+            "notificationId": 44,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 16:44"
+        },
+        {
+            "notificationId": 45,
+            "title": "Customer Attendant Shift Started",
+            "subject": "Attendant Charles Cardenas has started their shift.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 16:45"
+        },
+        {
+            "notificationId": 47,
+            "title": "DG Fuel Entry Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a DG Fuel expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 16:49"
+        },
+        {
+            "notificationId": 48,
+            "title": "Others Expense Submitted",
+            "subject": "Manager Suraj Kumar Sahoo submitted a Others expense.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 16:49"
+        },
+        {
+            "notificationId": 50,
+            "title": "New Credit Request - FUEL",
+            "subject": "User Charles Cardenas has initiated a FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 17:12"
+        },
+        {
+            "notificationId": 52,
+            "title": "New Credit Request - NON_FUEL",
+            "subject": "User Charles Cardenas has initiated a NON_FUEL credit at petrol pump ID 2. Approval required.",
+            "status": "Pending",
+            "isRead": false,
+            "createdTime": "04-06-2025 17:25"
+        }
+    ]
+}
