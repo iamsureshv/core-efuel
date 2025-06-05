@@ -249,7 +249,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			tank.setTankNumber(input.getTankNumber());
 			tank.setTankCapacity(input.getTankCapacity());
 			tank.setFuelType(input.getFuelType());
-			tank.setPetrolPumpId(input.getPetrolPumpId());
+			tank.setPetrolPumpId(savedPump.getId());
 			return tank;
 		}).toList();
 
@@ -259,9 +259,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
 
 		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
-			FuelDetailsTable existingFuel = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
+			List<FuelDetailsTable> fuels = fuelDetailsTableRepository.findAllByFuelTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
 
-			if (existingFuel != null) {
+			if (!fuels.isEmpty()) {
+				FuelDetailsTable existingFuel = fuels.get(0);
 				Optional.ofNullable(input.getPrice()).ifPresent(existingFuel::setPrice);
 				return existingFuel;
 			} else {
@@ -272,6 +273,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				return newFuel;
 			}
 		}).collect(Collectors.toList());
+
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 
 
@@ -320,25 +322,62 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				.map(methods -> Arrays.asList(methods.split(",")))
 				.orElse(Collections.emptyList());
 
-		List<TransactionType> transactions = transactionList.stream().map(method -> {
-			TransactionType transaction = new TransactionType();
-			transaction.setPaymentType(method);
-			transaction.setPetrolPumpId(savedPump.getId());
-			return transaction;
-		}).collect(Collectors.toList());
-		transactionTypeRepository.saveAll(transactions);
+		List<String> uniqueMethods = transactionList.stream()
+				.map(String::trim)
+				.distinct()
+				.toList();
+
+		List<String> existingMethods = transactionTypeRepository
+				.findByPetrolPumpIdAndPaymentTypeIn(savedPump.getId(), uniqueMethods)
+				.stream()
+				.map(txn -> txn.getPaymentType().trim())
+				.toList();
+
+		List<TransactionType> newTransactions = uniqueMethods.stream()
+				.filter(method -> !existingMethods.contains(method))
+				.map(method -> {
+					TransactionType txn = new TransactionType();
+					txn.setPaymentType(method);
+					txn.setPetrolPumpId(savedPump.getId());
+					return txn;
+				})
+				.toList();
+
+		if (!newTransactions.isEmpty()) {
+			transactionTypeRepository.saveAll(newTransactions);
+		}
+
+
 		List<String> adminApprovalsList = Optional.ofNullable(req.getAdminApprovals())
 				.map(approvals -> Arrays.asList(approvals.split(",")))
 				.orElse(Collections.emptyList());
+		List<String> uniqueApprovals = adminApprovalsList.stream()
+				.map(String::trim)
+				.distinct()
+				.toList();
 
-		List<AdminApprovals> approvals = adminApprovalsList.stream().map(approval -> {
-			AdminApprovals adminApproval = new AdminApprovals();
-			adminApproval.setApproveMandatory(approval.trim());
-			adminApproval.setPetrolPumpId(savedPump.getId());
-			return adminApproval;
-		}).collect(Collectors.toList());
+		List<String> existingApprovals = adminApprovalsRepository
+				.findByPetrolPumpIdAndApproveMandatoryIn(savedPump.getId(), uniqueApprovals)
+				.stream()
+				.map(AdminApprovals::getApproveMandatory)
+				.map(String::trim)
+				.toList();
 
-		adminApprovalsRepository.saveAll(approvals);
+		List<AdminApprovals> newApprovals = uniqueApprovals.stream()
+				.filter(appr -> !existingApprovals.contains(appr))
+				.map(appr -> {
+					AdminApprovals approval = new AdminApprovals();
+					approval.setApproveMandatory(appr);
+					approval.setPetrolPumpId(savedPump.getId());
+					return approval;
+				})
+				.toList();
+
+		if (!newApprovals.isEmpty()) {
+			adminApprovalsRepository.saveAll(newApprovals);
+		}
+
+
 
 		Integer userId = pumpRequest.getUserId();
 		if (userId != null) {
@@ -487,7 +526,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 	@Override
 	public Map<String, Object> getAllFuelTypeOfPetrolPump(Integer petrolPumpId) {
-        try {
+		try {
 			if (petrolPumpId == null){
 				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 			}
@@ -496,11 +535,11 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				return Map.of(EfuelConstants.MESSAGE, "All fuel type list.", "fuel_list",fuelTypeList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}
 			return Map.of(EfuelConstants.MESSAGE, "No fuel type list found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-        } catch (Exception e) {
+		} catch (Exception e) {
 			log.error("Error on getting fuel details: {}", e.getMessage());
-            throw e;
-        }
-    }
+			throw e;
+		}
+	}
 
 	@Override
 	public Map<String, Object> updatedSellerMargin(List<SellerMarginInput> sellerMarginInputs) {

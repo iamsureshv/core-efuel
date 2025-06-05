@@ -110,13 +110,6 @@ public class CreditServiceImpl implements CreditService {
 
             for (FuelTypeCreditInput request : requests) {
 
-                if (!petrolPumpId.equals(request.getPetrolPumpId())) {
-                    throw new RuntimeException("All requests must have the same petrol pump ID.");
-                }
-
-                if (!createdByEmailId.equalsIgnoreCase(request.getCreatedByEmailId())) {
-                    throw new RuntimeException("All requests must be created by the same email.");
-                }
 
                 if ("VEHICLE".equalsIgnoreCase(request.getFillType())) {
                     if (request.getVehicleNumber() == null || request.getVehicleNumber().isEmpty()) {
@@ -225,9 +218,6 @@ public class CreditServiceImpl implements CreditService {
             PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
                     .orElseThrow(() -> new RuntimeException("Invalid petrol pump ID: " + finalPetrolPumpId));
 
-            if (!petrolPump.getCompanyEmail().equalsIgnoreCase(createdByEmailId)) {
-                throw new RuntimeException("Creator email does not belong to the given petrol pump.");
-            }
 
             User createdByUser = userRepository.findByEmailId(createdByEmailId)
                     .orElseThrow(() -> new RuntimeException(EfuelConstants.CREATOR_NOT_FOUND));
@@ -241,12 +231,7 @@ public class CreditServiceImpl implements CreditService {
                     : EfuelConstants.PENDING;
 
             for (NonFuelTypeInput request : requests) {
-                if (!petrolPumpId.equals(request.getPetrolPumpId())) {
-                    throw new RuntimeException("All requests must have the same petrol pump ID.");
-                }
-                if (!createdByEmailId.equalsIgnoreCase(request.getCreatedByEmailId())) {
-                    throw new RuntimeException("All requests must be created by the same email.");
-                }
+
 
                 if (request.getCustomerId() == null) {
                     throw new RuntimeException(EfuelConstants.CUSTOMER_ID_AND_EMAIL_ID_NOT_NULL);
@@ -265,31 +250,24 @@ public class CreditServiceImpl implements CreditService {
 
                 for (ProductInput product : request.getProducts()) {
 
-                    // Fetch stock record
                     Optional<NonFuelStock> optionalStock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
                             product.getProductCategory(),
                             product.getProductType(),
                             product.getProductName(),
                             finalPetrolPumpId
                     );
-
+                  log.info("stock details"+optionalStock.get());
                     if (optionalStock.isEmpty()) {
                         throw new RuntimeException("Stock not found for product: " + product.getProductName());
                     }
 
                     NonFuelStock stock = optionalStock.get();
-
-                    // Validate available stock
                     if (stock.getQuantity() < product.getUomQuantity()) {
                         throw new RuntimeException("Insufficient stock for product: " + product.getProductName());
                     }
 
                     stock.setQuantity(stock.getQuantity() - product.getUomQuantity());
-                    nonFuelStockRepository.save(stock); // Update stock
-
-
-                    // Save ProductDetails
-
+                    nonFuelStockRepository.save(stock);
                     ProductDetails productDetails = new ProductDetails();
                     productDetails.setProductCategory(product.getProductCategory());
                     productDetails.setProductName(product.getProductName());

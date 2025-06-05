@@ -11,6 +11,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.*;
 import com.efuel.model.*;
@@ -21,6 +23,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	private final UserRepository userRepository;
@@ -51,6 +55,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final SalesPaymentRepository salesPaymentRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
+  private final NotificationDetailsRepository notificationDetailsRepository;
+	private final UserNoticeMappingRepository userNoticeMappingRepository;
+
 
 	@Value("${shift.upload.path}")
 	private String uploadPath;
@@ -216,9 +223,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 		Integer userRoleId = user.getRole().getId();
-		String today = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString() ;
+		String today = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();  // "2025-06-05"
 
-		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findByPetrolPumpIdAndStoredDate(petrolPumpId, today);
+		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findCalculation(petrolPumpId, today);
 		if (existingCalculation.isPresent()) {
 			throw new RuntimeException("Sales calculation for " + EfuelUtil.getTodaysDate() + " already exists. You can only add one calculation per day.");
 		}
@@ -227,7 +234,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
-		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+		saleCalculation.setStoredDate(today);  // same formatted string for check and save
 
 		if (userRoleId == 3) {
 			saleCalculation.setStatus(EfuelConstants.APPROVED);
@@ -271,40 +278,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.fuelSaleId(fuelSaleId)
 						.salesCalculationId(saleCalculationId)
 						.build();
-
-				Nozzle nozzle = nozzleRepository.findById(reading.getNozzleId())
-						.orElseThrow(() -> new RuntimeException("Nozzle not found with ID: " + reading.getNozzleId()));
-
-				DispensingUnit dispensingUnit = nozzle.getDispensingUnit();
-
-				if (dispensingUnit == null) {
-					throw new RuntimeException("Dispensing Unit not found for Nozzle ID: " + reading.getNozzleId());
-				}
-
-				Integer tankNumber = dispensingUnit.getTankNumber();
-
-				String fuelType = nozzle.getFuelType();
-				FuelStock fuelStock = fuelStockRepository
-						.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelType, tankNumber, dispensingUnit.getPetrolPumpId())
-						.orElseThrow(() -> new RuntimeException("FuelStock not found for fuel type: " + fuelType + ", tank number: " + tankNumber));
-
-				Double saleVolume = reading.getSaleVolume();
-				Double openingStock = fuelStock.getCurrentStock();
-				Double closingStock = openingStock - saleVolume;
-
-				fuelStock.setCurrentStock(closingStock);
-				fuelStockRepository.save(fuelStock);
-				FuelStockLog stockLog = FuelStockLog.builder()
-						.fuelStockId(fuelStock.getId())
-						.tankNumber(tankNumber)
-						.saleId(fuelSaleId)
-						.openingStock(openingStock)
-						.closingStock(closingStock)
-						.currentStock(closingStock)
-						.receipt(0.0)
-						.build();
-
-				fuelStockLogRepository.save(stockLog);
 			}
 		}
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
@@ -340,10 +313,65 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					.build();
 			salesPaymentRepository.save(salesPayment);
 		});
-
+		notificationForSalesCalculation(petrolPumpId,userId,salesCalculationInput);
 		return "Sales calculation saved successfully.";
 	}
 
+	private void notificationForSalesCalculation(Integer petrolPumpId, Integer userId, SalesCalculationInput salesCalculationInput) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+
+		Integer roleId = user.getRole().getId();
+		if (roleId == 1) {
+			List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+
+			if (adminUsers.isEmpty()) {
+				log.warn("No admin found for petrol pump ID: {}", petrolPumpId);
+				return;
+			}
+
+			String title = "Sales Calculation Submitted";
+			String body = "Manager " + user.getFullName() + " submitted sales calculation for today.";
+
+			NotificationDetails notificationDetails = new NotificationDetails();
+			notificationDetails.setTitle(title);
+			notificationDetails.setSubject(body);
+			notificationDetails.setNotificationType("SALES_SUBMITTED");
+			notificationDetails.setStatus("PENDING");
+			notificationDetails.setPetrolPumpId(petrolPumpId);
+			notificationDetails = notificationDetailsRepository.save(notificationDetails);
+			List<String> adminDeviceTokens = adminUsers.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.toList();
+
+			if (!adminDeviceTokens.isEmpty()) {
+				NotificationRequestNew notification = new NotificationRequestNew();
+				notification.setTitle(title);
+				notification.setBody(body);
+				notification.setDeviceTokens(adminDeviceTokens);
+				notification.setData(Map.of(
+						"type", "SALES_SUBMITTED",
+						"status", "PENDING",
+						"notificationId", String.valueOf(notificationDetails.getId())
+				));
+
+				String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+				log.info("Sales calculation notification sent to admins: {}", result);
+			} else {
+				log.warn("No device tokens available for admins at petrol pump ID: {}", petrolPumpId);
+			}
+
+			for (User admin : adminUsers) {
+				UserNoticeMapping mapping = new UserNoticeMapping();
+				mapping.setReceiverId(admin.getId());
+				mapping.setSenderId(user.getId());
+				mapping.setNotificationId(notificationDetails.getId());
+				mapping.setIsRead(false);
+				userNoticeMappingRepository.save(mapping);
+			}
+		}
+	}
 
 	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId,Integer saleCalculationId) {
 		FuelSale fuelSale = new FuelSale();
@@ -397,7 +425,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				List<Integer> validTankNumbers = fuelStockLogRepository.findTankNumbersByFuelStockId(fuelStockId);
 
 				if (validTankNumbers.size() == 1) {
-
 					tankNumber = validTankNumbers.get(0);
 				} else if (tankNumbers != null && i < tankNumbers.size()) {
 					tankNumber = tankNumbers.get(i);
@@ -409,19 +436,32 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				} else {
 					throw new IllegalArgumentException("Tank number required for FuelStockId " + fuelStockId);
 				}
+				Optional<FuelStockLog> existingLogOpt = fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber);
 
-				FuelStockLog log = FuelStockLog.builder()
-						.fuelStockId(fuelStockId)
-						.closingStock(input.getClosingVolume())
-						.tankNumber(tankNumber)
-						.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
-						.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
-						.build();
-				fuelStockLogRepository.save(log);
+				if (existingLogOpt.isPresent()) {
+					FuelStockLog existingLog = existingLogOpt.get();
+					existingLog.setClosingStock(input.getClosingVolume());
+					existingLog.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+					fuelStockLogRepository.save(existingLog);
+				} else {
+					FuelStockLog newLog = FuelStockLog.builder()
+							.fuelStockId(fuelStockId)
+							.closingStock(input.getClosingVolume())
+							.tankNumber(tankNumber)
+							.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+							.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+							.build();
+					fuelStockLogRepository.save(newLog);
+				}
+
+				// ✅ Also update FuelStock's current stock
+				fuelStock.setCurrentStock(input.getClosingVolume());
+				fuelStockRepository.save(fuelStock);
 			}
 		}
 		return "Closing volume stored successfully.";
 	}
+
 
 
 
@@ -958,6 +998,19 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
             throw e;
         }
     }
+
+	public List<FuelTypeAndTankNumberResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId) {
+		List<Object[]> results = fuelStockLogRepository.findTankNumberAndFuelTypeByPetrolPumpId(petrolPumpId);
+
+		return results.stream()
+				.map(obj -> new FuelTypeAndTankNumberResponse(
+						(Integer) obj[0],
+						(Integer) obj[1],
+						(String) obj[2]
+				))
+				.collect(Collectors.toList());
+	}
+
 
 
 }

@@ -42,4 +42,7 @@ public interface SaleCalculationService {
 	List<SalesCalculationResponse> getSalesCalculationsByPetrolPumpId(Integer petrolPumpId);
 
 	Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId);
+
+	List<FuelTypeAndTankNumberResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId);
+
 }

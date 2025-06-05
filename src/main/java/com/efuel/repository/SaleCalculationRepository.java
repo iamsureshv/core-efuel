@@ -18,7 +18,9 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     List<SaleCalculation> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 
 
-    Optional<SaleCalculation> findByPetrolPumpIdAndStoredDate(Integer petrolPumpId, String todaysDate);
+    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.storedDate = :storedDate")
+    Optional<SaleCalculation> findCalculation(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("storedDate") String storedDate);
 
     @Query("SELECT sc FROM SaleCalculation sc " +
             "WHERE sc.petrolPumpId = :petrolPumpId " +

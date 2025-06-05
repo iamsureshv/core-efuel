@@ -25,8 +25,8 @@ public class DispensingUnit {
     @Column(name = "unit_sno")
     private String unitSerialNo;
 
-    @Column(name = "tank_number")
-    private Integer tankNumber;
+//    @Column(name = "tank_number")
+//    private Integer tankNumber;
 
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;

@@ -96,6 +96,7 @@ public class AuthController {
 			response.setPetrolpumpId(petrolPumpId);
 			response.setProfilePicture(user.getProfilePicture());
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+			response.setIsSubscribed(user.getIsSubscribed());
 			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 			return ResponseEntity.ok(response);
 		} catch (BadCredentialsException ex) {

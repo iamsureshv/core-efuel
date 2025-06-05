@@ -103,7 +103,6 @@ public class SalesCalculationController {
 			if (salesCalculationInput == null || salesCalculationInput.getFuelSaleRequests() == null) {
 				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
 			}
-
 			String result = salesCalculationService.saveSalesCalculation(petrolPumpId, userId, salesCalculationInput);
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
 				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());
@@ -281,6 +280,12 @@ public class SalesCalculationController {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
 			}
 		}
+	}
+
+	@GetMapping("/getfueltypeandtanknumber")
+	public ResponseEntity<?> getFuelTypeTankNumberForPetrolPumpId(@RequestParam Integer petrolPumpId){
+		List<FuelTypeAndTankNumberResponse> fuelTypeAndTankNumberResponses=salesCalculationService.getFuelTyoeAndTankNumbersByPetrolPumpId(petrolPumpId);
+	return ResponseEntity.ok(fuelTypeAndTankNumberResponses);
 	}
 
 }
