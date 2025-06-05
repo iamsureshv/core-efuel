@@ -48,13 +48,13 @@ public class DashboardServiceImpl implements DashboardService {
     public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(Integer petrolPumpId, String fuelTypeFilter, String monthFilter) {
         String currentDate = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10);
 
-        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(6);
+        LocalDateTime yearAgo = LocalDateTime.now().minusMonths(12);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        String sixMonthsAgoStr = sixMonthsAgo.format(formatter);
-        log.info(sixMonthsAgoStr);
-        Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, sixMonthsAgo);
+        String yearAgoStr = yearAgo.format(formatter);
+        log.info(yearAgoStr);
+        Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
         log.info("{}total litres", totalLitres);
-        List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, sixMonthsAgoStr);
+        List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
         log.info("{}fuel sales", fuelSales);
         AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
         List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
@@ -248,7 +248,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public NonFuelSalesAndPurchaseResponse getNonFuelSalesAndPurchase(Integer petrolPumpId, String productTypeFilter, String monthFilter) {
-        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(6);
+        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(12);
 
         Double totalSalesQuantity = nonFuelSaleRepository.getTotalNonFuelSalesQuantity(petrolPumpId, sixMonthsAgo);
         if (totalSalesQuantity == null) totalSalesQuantity = 0.0;
@@ -447,7 +447,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         response.setMonthWiseRecordsResponses(fetchMonthWiseRecords(creditResponses, paymentDashboardResponses));
 
-        LocalDate sixMonthsAgo = LocalDate.now().minusMonths(5).withDayOfMonth(1);
+        LocalDate sixMonthsAgo = LocalDate.now().minusMonths(11).withDayOfMonth(1);
 
         List<Object[]> creditMonthData = creditAmountRepository.findMonthWiseCredits(petrolPumpId, sixMonthsAgo);
         List<MonthWiseRecordResponse> last6MonthCredits = creditMonthData.stream()
@@ -493,7 +493,6 @@ public class DashboardServiceImpl implements DashboardService {
         DateTimeFormatter creditFormatter = DateTimeFormatter.ofPattern("MMMM");
         DateTimeFormatter paymentFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        // ✅ Process credit data
         for (CreditDashboardResponse c : creditResponses) {
             if (c.getCreditDate() != null) {
                 String monthName = c.getCreditDate().format(creditFormatter);
@@ -507,15 +506,14 @@ public class DashboardServiceImpl implements DashboardService {
             }
         }
 
-        // ✅ Process payment data
         for (PaymentDashboardResponse p : paymentDashboardResponses) {
             String createdDateStr = p.getCreatedDate();
 
             if (createdDateStr != null && !createdDateStr.isBlank()) {
                 try {
-                    String datePart = createdDateStr.split(" ")[0]; // get only date part
+                    String datePart = createdDateStr.split(" ")[0];
                     LocalDate date = LocalDate.parse(datePart, paymentFormatter);
-                    String monthName = date.format(creditFormatter); // reuse "MMMM" formatter
+                    String monthName = date.format(creditFormatter);
 
                     monthRecords.computeIfAbsent(monthName, m ->
                             new MonthWiseRecordResponse(monthName, p.getCreditCustomerName(), 0.0, 0.0));
