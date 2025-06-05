@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTable,Integer> {
@@ -36,4 +37,6 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
 
     @Query("Select f from FuelDetailsTable f where f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
     List<FuelDetailsTable> findAllByFuelTypeAndPetrolPumpId(@Param("fuelType") String fuelType,@Param("petrolPumpId") Integer petrolPumpId);
+
+    Collection<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 }

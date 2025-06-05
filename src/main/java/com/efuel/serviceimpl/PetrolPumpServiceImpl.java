@@ -200,15 +200,38 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				.map(types -> Arrays.asList(types.split(",")))
 				.orElse(Collections.emptyList());
 
-		List<FuelDetailsTable> fuelDetailsList = fuelTypes.stream().map(fuelType -> {
-			FuelDetailsTable fuelDetails = new FuelDetailsTable();
-			fuelDetails.setFuelType(fuelType.trim());
-			fuelDetails.setPetrolPumpId(savedPump.getId());
-			fuelDetails.setQuantity("1L");
-			return fuelDetails;
-		}).collect(Collectors.toList());
+		List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
+				.map(types -> Arrays.asList(types.split(",")))
+				.orElse(Collections.emptyList())
+				.stream()
+				.map(String::trim)
+				.distinct()
+				.toList();
+		List<String> existingFuelTypes = fuelDetailsTableRepository
+				.findByPetrolPumpId(savedPump.getId())
+				.stream()
+				.map(FuelDetailsTable::getFuelType)
+				.map(String::trim)
+				.toList();
 
-		fuelDetailsTableRepository.saveAll(fuelDetailsList);
+		List<String> newFuelTypes = inputFuelTypes.stream()
+				.filter(fuelType -> !existingFuelTypes.contains(fuelType))
+				.toList();
+
+		List<FuelDetailsTable> newFuelDetailsList = newFuelTypes.stream()
+				.map(fuelType -> {
+					FuelDetailsTable fuelDetails = new FuelDetailsTable();
+					fuelDetails.setFuelType(fuelType);
+					fuelDetails.setPetrolPumpId(savedPump.getId());
+					fuelDetails.setQuantity("1L");
+					return fuelDetails;
+				})
+				.toList();
+
+		if (!newFuelDetailsList.isEmpty()) {
+			fuelDetailsTableRepository.saveAll(newFuelDetailsList);
+		}
+
 
 		List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
 				.map(products -> Arrays.asList(products.split(",")))
