@@ -34,7 +34,6 @@ import lombok.RequiredArgsConstructor;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	private final UserRepository userRepository;

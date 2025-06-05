@@ -78,7 +78,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                     throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
                 }
 
-                // Fetch stock record
                 Optional<NonFuelStock> optionalStock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
                         nonFuelSaleInput.getProductCategory(),
                         nonFuelSaleInput.getProductType(),
@@ -117,6 +116,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
                 nonFuelSaleList.add(nonFuelSale);
             }
+//            notificationAfterCreatingNonFuelSale(noneFuelSaleInput)
             nonFuelSaleRepository.saveAll(nonFuelSaleList);
             return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
         } catch (Exception e) {
