@@ -1152,6 +1152,25 @@ public class UserServiceImpl implements UserService {
                 : updatedCount + " notifications marked as read.";
     }
 
+//    @Override
+//    public Boolean removeDeviceForUser(LogOutRequest logOutRequest) {
+//        try {
+//            if (logOutRequest == null || logOutRequest.getUserId() == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            User user = userRepository.findByIdAndDeviceIdNotNull(logOutRequest.getUserId());
+//            if (user != null) {
+//                user.setDeviceId(null);
+//                userRepository.save(user);
+//                return true;
+//            }
+//            return false;
+//        } catch (Exception e) {
+//            log.error("Error on logout: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
     public Map<String, Object> sendOtp(String emailId) {
         try {
@@ -1250,6 +1269,7 @@ public class UserServiceImpl implements UserService {
         return certificateInput == null || certificateInput.getCertificateName() == null || certificateInput.getExpireDate() == null || certificateInput.getPetrolPumpId() == null || files.isEmpty()
                 || files.stream().allMatch(MultipartFile::isEmpty);
     }
+
 
 
 }

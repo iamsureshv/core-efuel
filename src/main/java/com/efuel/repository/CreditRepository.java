@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -179,6 +180,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                               @Param("sixMonthsAgo") LocalDateTime sixMonthsAgo);
 
 
-//    List<CreditDetails> findByCustomerId(Integer customerId);
+    List<CreditDetails> findByPetrolPumpIdAndStatusAndCreatedDateBetween(
+            Integer petrolPumpId, String status, Timestamp startDate, Timestamp endDate);
 
 }

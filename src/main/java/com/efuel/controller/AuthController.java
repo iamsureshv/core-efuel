@@ -1,15 +1,23 @@
 package com.efuel.controller;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
+
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
+import com.efuel.input.LogOutRequest;
 import com.efuel.input.ResetPasswordInput;
+import com.efuel.model.FuelStock;
 import com.efuel.model.NonFuelStock;
 import com.efuel.repository.NonFuelStockRepository;
+import com.efuel.service.StockService;
 import com.efuel.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import com.efuel.model.PetrolPumpEmployee;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +26,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.*;
 import com.efuel.input.AuthRequest;
 import com.efuel.model.User;
@@ -52,6 +62,8 @@ public class AuthController {
 
 	private final UserService userService;
 	private final NonFuelStockRepository nonFuelStockRepository;
+	private final StockService stockService;
+	private final PushNotificationService pushNotificationService;
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
@@ -155,9 +167,154 @@ public class AuthController {
 	}
 
 
-//	@Scheduled(cron = "0 0 8 * * *")
-//	void checkExpiryStock(){
-//		List<NonFuelStock> nonFuelStocks = nonFuelStockRepository.getExpiringStocksInNext10Days();
-//	}
+	@Scheduled(cron = "0 0 12 * * *")
+	public void expiryStockAlertNotification() {
+		List<NonFuelStock> nonFuelStocks = stockService.getExpiringStocksInNext10Days();
+
+		if (CollectionUtils.isEmpty(nonFuelStocks)){
+			System.err.println("No expiry details found");
+			return;
+		}
+		System.err.println(nonFuelStocks.size());
+		// Step 1: Group stocks by petrolPumpId
+		Map<Integer, List<NonFuelStock>> stockByPumpId = nonFuelStocks.stream()
+				.collect(Collectors.groupingBy(NonFuelStock::getPetrolPumpId));
+
+		// Step 2: Extract petrolPumpIds and fetch admin/manager users
+		Set<Integer> petrolPumpIds = stockByPumpId.keySet();
+		List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+		// Step 3: Fetch all employee-petrolPump mappings to avoid calling DB repeatedly
+		List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+				adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
+		);
+
+		// Map<employeeId, petrolPumpId>
+		Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+				.collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+
+		// Step 4: Loop through each petrolPumpId and send notification
+		for (Map.Entry<Integer, List<NonFuelStock>> entry : stockByPumpId.entrySet()) {
+			Integer petrolPumpId = entry.getKey();
+			List<NonFuelStock> expiringStocks = entry.getValue();
+
+			// Filter users assigned to this petrol pump
+			List<User> usersForPump = adminManagerUsers.stream()
+					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+					.toList();
+
+			List<String> deviceTokens = usersForPump.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.distinct()
+					.collect(Collectors.toList());
+
+			if (deviceTokens.isEmpty()) continue;
+
+			// Prepare notification body
+			StringBuilder bodyBuilder = new StringBuilder("Expiring Products:\n");
+			for (NonFuelStock stock : expiringStocks) {
+				bodyBuilder.append("- ").append(stock.getProductName())
+						.append(" (Expires: ").append(stock.getExpiryDay()).append(")\n");
+			}
+			Map<String,String> data = Map.of(EfuelConstants.ACTION,"alert");
+			NotificationRequestNew notification = new NotificationRequestNew();
+			notification.setDeviceTokens(deviceTokens);
+			notification.setTitle("Non-Fuel Stock Expiry Alert");
+			notification.setBody(bodyBuilder.toString().trim());
+			notification.setData(data);
+			PushNotificationService.sendNotificationToMultipleDevices(notification);
+		}
+	}
+
+
+	@Scheduled(cron = "0 0 6 * * *") // Example: Every day at 1 PM
+	public void lowFuelStockAlert() {
+		List<FuelStock> fuelStocks = stockService.getAllLowFuelStock();
+
+		if (CollectionUtils.isEmpty(fuelStocks)) {
+			System.err.println("No low fuel alert");
+			return;
+		}
+
+		// Step 1: Group stocks by petrolPumpId
+		Map<Integer, List<FuelStock>> stockByPumpId = fuelStocks.stream()
+				.collect(Collectors.groupingBy(FuelStock::getPetrolPumpId));
+
+		// Step 2: Fetch users (Admin/Manager) assigned to these petrol pumps
+		Set<Integer> petrolPumpIds = stockByPumpId.keySet();
+		List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+		// Step 3: Map employeeId -> petrolPumpId
+		List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+				adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
+		);
+
+		Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+				.collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+
+		// Step 4: Send alert per pump
+		for (Map.Entry<Integer, List<FuelStock>> entry : stockByPumpId.entrySet()) {
+			Integer petrolPumpId = entry.getKey();
+			List<FuelStock> lowStocks = entry.getValue();
+
+			List<User> usersForPump = adminManagerUsers.stream()
+					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+					.toList();
+
+			List<String> deviceTokens = usersForPump.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.distinct()
+					.toList();
+
+			if (deviceTokens.isEmpty()) continue;
+
+			// Construct body
+			StringBuilder bodyBuilder = new StringBuilder("Low Fuel Alert:\n");
+			for (FuelStock stock : lowStocks) {
+				bodyBuilder.append("- ")
+						.append(stock.getFuelType())
+						.append(" (Current Stock: ")
+						.append(stock.getCurrentStock())
+						.append(" KL)\n");
+			}
+
+			NotificationRequestNew notification = new NotificationRequestNew();
+			notification.setDeviceTokens(deviceTokens);
+			notification.setTitle("Low Fuel Stock Alert");
+			notification.setBody(bodyBuilder.toString().trim());
+			notification.setData(Map.of(EfuelConstants.ACTION, "low_fuel_alert"));
+			PushNotificationService.sendNotificationToMultipleDevices(notification);
+		}
+	}
+
+
+	@PostMapping(value = "/logout")
+	public Map<String, Object> logout(HttpServletRequest request,
+									  HttpServletResponse response) {
+		try {
+			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+			if (auth != null && auth.isAuthenticated()) {
+				new SecurityContextLogoutHandler().logout(request, response, auth);
+			}
+
+			return Map.of(
+					EfuelConstants.MESSAGE, "User logged out successfully",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		} catch (Exception e) {
+			// Log the exception
+			log.error("Error occurred during logout: {}", e.getMessage(), e);
+
+			return Map.of(
+					EfuelConstants.MESSAGE, "Logout failed",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		}
+	}
+
+
 
 }

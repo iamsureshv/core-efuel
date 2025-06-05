@@ -10,6 +10,7 @@ import java.util.Map;
 
 @Service
 public class PushNotificationService {
+
     public static String sendNotificationToMultipleDevices(NotificationRequestNew request) {
         try {
             MulticastMessage.Builder messageBuilder = MulticastMessage.builder().putData("title", request.getTitle())

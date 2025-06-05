@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface UserRepository extends JpaRepository<User, Integer> {
 
@@ -83,11 +84,23 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
 	List<String> findDeviceTokenByRoleId(@Param("roleId") Integer roleId, @Param("petrolPumpId") Integer petrolPumpId);
 
+
+
+	@Query("SELECT u FROM User u " +
+			"WHERE u.id IN (" +
+			"  SELECT p.employeeId FROM PetrolPumpEmployee p " +
+			"  WHERE p.petrolPumpId IN :petrolPumpIds" +
+			") " +
+			"AND u.role.id IN (1, 3) " +
+			"AND u.status = 'ACTIVE' " +
+			"ORDER BY u.fullName ASC")
+	List<User> findAllAdminManagerByPetrolPumpIds(@Param("petrolPumpIds") Set<Integer> petrolPumpIds);
+
 	@Query("SELECT u FROM User u " +
 			"JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
 			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
 	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
 										   @Param("petrolPumpId") Integer petrolPumpId);
 
-
+    User findByIdAndDeviceIdNotNull(Integer userId);
 }

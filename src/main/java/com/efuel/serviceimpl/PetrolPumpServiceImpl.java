@@ -454,7 +454,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
-	@Transactional(rollbackOn = Exception.class)
+	@Transactional
 	@Override
 	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
         try {

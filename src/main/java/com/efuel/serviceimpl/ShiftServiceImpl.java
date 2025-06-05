@@ -889,6 +889,85 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
 
+    @Override
+    public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Integer year, String monthName) {
+        try {
+            if (userId == null || year == null || monthName == null || monthName.isBlank()) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            Month month;
+            try {
+                month = Month.valueOf(monthName.toUpperCase()); // Converts "May" → Month.MAY
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("Invalid month name: " + monthName);
+            }
+
+            Map<String, Object> result = new HashMap<>();
+            List<Map<String, String>> statusList = new ArrayList<>();
+
+            LocalDate firstDay = LocalDate.of(year, month, 1);
+            LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
+
+            LocalDateTime startOfMonth = firstDay.atStartOfDay();
+            LocalDateTime endOfMonth = lastDay.atTime(23, 59, 59);
+
+            List<AttendanceDetails> attendanceList = attendanceDetailsRepository
+                    .findByUserIdAndStartDateBetween(userId, startOfMonth, endOfMonth);
+
+            List<Leaves> leavesList = leaveRepository
+                    .findByUserIdAndStartTimeBetween(userId, startOfMonth, endOfMonth);
+
+            Set<String> attendanceDates = new HashSet<>();
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+            for (AttendanceDetails att : attendanceList) {
+                if (att.getStartDate() != null) {
+                    String dateStr = att.getStartDate().toLocalDate().toString();
+                    Map<String, String> map = new HashMap<>();
+                    map.put("date", dateStr);
+//                    map.put("status", att.getStatus() != null ? att.getStatus() : "Present");
+                    map.put("status", ("Present".equalsIgnoreCase(att.getStatus()) || "Ongoing".equalsIgnoreCase(att.getStatus())) ? "Present" : null);
+                    statusList.add(map);
+                    attendanceDates.add(dateStr);
+                }
+            }
+
+            for (Leaves leave : leavesList) {
+                LocalDate start = leave.getStartTime().toLocalDate();
+                LocalDate end = leave.getEndTime().toLocalDate();
+                while (!start.isAfter(end)) {
+                    if (!start.isBefore(firstDay) && !start.isAfter(lastDay)) {
+                        String dateStr = start.toString();
+                        if (!attendanceDates.contains(dateStr)) {
+                            Map<String, String> map = new HashMap<>();
+                            map.put("date", dateStr);
+                            map.put("status", leave.getStatus() != null ? "Leave " + leave.getStatus() : "Leave Applied");
+                            statusList.add(map);
+                        }
+                    }
+                    start = start.plusDays(1);
+                }
+            }
+
+            result.put("userId", userId);
+            result.put("year", year);
+            result.put("month", monthName);
+            result.put("statusList", statusList);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "attendance details",
+                    "data", result,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+        } catch (Exception e) {
+            log.error("Error on getting attendance details: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+
+
 
     private String convertToCamelCase(String input) {
         String[] parts = input.split("_");
