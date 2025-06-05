@@ -88,4 +88,6 @@ public interface UserService {
     Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception;
 
     String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds);
+
+//    Boolean removeDeviceForUser(LogOutRequest logOutRequest);
 }

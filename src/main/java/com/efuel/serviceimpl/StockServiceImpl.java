@@ -131,6 +131,10 @@ public class StockServiceImpl implements StockService {
             if (isValidFuelStockInput(fuelStockInput)){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+                FuelStock oldFuelStock = fuelStockRepository.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelStockInput.getFuelType(), fuelStockInput.getTankNumber(), fuelStockInput.getPetrolPumpId()).orElse(null);
+                if (oldFuelStock != null){
+                    throw new RuntimeException("Stock is already available for this tank no "+fuelStockInput.getTankNumber()+" and fuel type "+fuelStockInput.getFuelType());
+                }
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
                         .tankCapacity(fuelStockInput.getTankCapacity())

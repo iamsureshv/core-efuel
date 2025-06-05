@@ -6,12 +6,15 @@ import java.util.stream.Collectors;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
+import com.efuel.input.LogOutRequest;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.FuelStock;
 import com.efuel.model.NonFuelStock;
 import com.efuel.repository.NonFuelStockRepository;
 import com.efuel.service.StockService;
 import com.efuel.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import com.efuel.model.PetrolPumpEmployee;
 import org.apache.commons.collections4.CollectionUtils;
@@ -23,8 +26,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.*;
 import com.efuel.input.AuthRequest;
 import com.efuel.model.User;
@@ -282,6 +287,33 @@ public class AuthController {
 			PushNotificationService.sendNotificationToMultipleDevices(notification);
 		}
 	}
+
+
+	@PostMapping(value = "/logout")
+	public Map<String, Object> logout(HttpServletRequest request,
+									  HttpServletResponse response) {
+		try {
+			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+			if (auth != null && auth.isAuthenticated()) {
+				new SecurityContextLogoutHandler().logout(request, response, auth);
+			}
+
+			return Map.of(
+					EfuelConstants.MESSAGE, "User logged out successfully",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		} catch (Exception e) {
+			// Log the exception
+			log.error("Error occurred during logout: {}", e.getMessage(), e);
+
+			return Map.of(
+					EfuelConstants.MESSAGE, "Logout failed",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		}
+	}
+
 
 
 }

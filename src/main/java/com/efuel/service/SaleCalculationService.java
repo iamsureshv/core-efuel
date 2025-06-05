@@ -40,4 +40,6 @@ public interface SaleCalculationService {
 	void approveSalesCalcualtion(Integer salesCalculationId, Integer petrolPumpId, Boolean isApproved, String remarks,Integer approvedById);
 
 	List<SalesCalculationResponse> getSalesCalculationsByPetrolPumpId(Integer petrolPumpId);
+
+	Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId);
 }

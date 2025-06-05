@@ -166,7 +166,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		return "Upload successful. Records inserted: " + savedUsers.size();
 	}
 
-	@Transactional
+	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public String performInitialSetup(InitialSetUpInput req) {
 
@@ -392,7 +392,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
-	@Transactional(rollbackOn = Exception.class)
+	@Transactional
 	@Override
 	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
         try {

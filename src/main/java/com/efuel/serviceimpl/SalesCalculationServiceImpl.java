@@ -19,6 +19,8 @@ import com.efuel.response.*;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,7 @@ import com.efuel.service.SaleCalculationService;
 
 import lombok.RequiredArgsConstructor;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SalesCalculationServiceImpl implements SaleCalculationService {
@@ -47,6 +50,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final CreditRepository creditRepository;
 	private final SalesPaymentRepository salesPaymentRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
+	private final TankRepository tankRepository;
 
 	@Value("${shift.upload.path}")
 	private String uploadPath;
@@ -938,7 +942,22 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.collect(Collectors.toList());
 	}
 
-
+	@Override
+	public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId) {
+        try {
+			if (petrolPumpId == null){
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+			List<TankFuelTypeResponse> responses = tankRepository.getAllTankAndFuelType(petrolPumpId);
+			if (CollectionUtils.isNotEmpty(responses)){
+				return Map.of(EfuelConstants.MESSAGE,"All tank fuel type list", "tank_fuel_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+			}
+			return Map.of(EfuelConstants.MESSAGE,"No tank fuel type list found",EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+			log.error("Error onm getting fuelType and tank details: {}", e.getMessage());
+            throw e;
+        }
+    }
 
 
 }

@@ -102,4 +102,5 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
 										   @Param("petrolPumpId") Integer petrolPumpId);
 
+    User findByIdAndDeviceIdNotNull(Integer userId);
 }
