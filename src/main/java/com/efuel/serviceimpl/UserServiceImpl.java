@@ -501,7 +501,6 @@ public class UserServiceImpl implements UserService {
             response.setId(compliance.getId());
             response.setDate(dbDate);
 
-            // Toilet Maintenance Image (only if available)
             if (compliance.getToiletMaintenance() != null && !compliance.getToiletMaintenance().isEmpty()) {
                 response.setToiletMaintannce(
                         new ComplianceResponse.ImageDto(
@@ -511,7 +510,6 @@ public class UserServiceImpl implements UserService {
                 );
             }
 
-            // Daily Sales Report Images
             response.setDailySalesReport(
                     sales.stream()
                             .map(Sale::getDailySalesReport)
@@ -599,14 +597,16 @@ public class UserServiceImpl implements UserService {
             notificationDetails.setPetrolPumpId(petrolPumpId);
             notificationDetails = notificationDetailsRepository.save(notificationDetails);
 
+            List<UserNoticeMapping> mappingList = new ArrayList<>();
             for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
                 mapping.setReceiverId(recipient.getId());
                 mapping.setNotificationId(notificationDetails.getId());
                 mapping.setIsRead(false);
-                userNoticeMappingRepository.save(mapping);
+                mappingList.add(mapping);
             }
+            userNoticeMappingRepository.saveAll(mappingList);
 
             List<String> deviceTokens = recipients.stream()
                     .map(User::getDeviceId)
@@ -628,6 +628,7 @@ public class UserServiceImpl implements UserService {
             log.error("Error sending announcement notification: {}", e.getMessage(), e);
         }
     }
+
 
     @Override
     public Map<String, Object> getAdminProfileDetails(Integer userId, Integer petrolPumpId) throws Exception {

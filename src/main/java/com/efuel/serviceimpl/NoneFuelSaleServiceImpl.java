@@ -164,15 +164,16 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
             log.info("Sending non-fuel sale notification to role ID: {}", targetRoleId);
 
+            List<UserNoticeMapping> userNoticeMappings= new ArrayList<>();
             for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
                 mapping.setReceiverId(recipient.getId());
                 mapping.setNotificationId(notificationDetails.getId());
                 mapping.setIsRead(false);
-                userNoticeMappingRepository.save(mapping);
+                userNoticeMappings.add(mapping);
             }
-
+            userNoticeMappingRepository.saveAll(userNoticeMappings);
             List<String> deviceTokens = recipients.stream()
                     .map(User::getDeviceId)
                     .filter(Objects::nonNull)
