@@ -103,4 +103,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 										   @Param("petrolPumpId") Integer petrolPumpId);
 
     User findByIdAndDeviceIdNotNull(Integer userId);
+
+	@Query("SELECT u FROM User u WHERE u.id IN (SELECT p.employeeId FROM PetrolPumpEmployee p WHERE p.petrolPumpId = :petrolPumpId)")
+	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 }

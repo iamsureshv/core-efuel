@@ -7,7 +7,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table
+@Table(name = "announcement")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -23,13 +23,16 @@ public class Announcement {
     private String description;
 
     @Column(name = "petrol_pump_id")
-    private String petrolPumpId;
+    private Integer petrolPumpId;
 
     @Column(name = "created_time")
     private LocalDateTime createdTime;
 
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    @Column(name = "user_id")
+    private Integer userId;
 
     @PrePersist
     protected void onCreate() {

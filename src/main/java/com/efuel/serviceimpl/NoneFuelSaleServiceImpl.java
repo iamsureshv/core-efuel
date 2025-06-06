@@ -1,14 +1,11 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.input.NonFuelSaleInput;
-import com.efuel.model.NonFuelSale;
-import com.efuel.model.NonFuelStock;
-import com.efuel.model.ProductDetails;
-import com.efuel.repository.NonFuelSaleRepository;
-import com.efuel.repository.NonFuelStockRepository;
-import com.efuel.repository.ProductRepository;
-import com.efuel.repository.ProductsDetailsRepository;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.response.CategoryWiseNonFuelSaleResponse;
 import com.efuel.response.NonFuelSaleProductDetailResponse;
 import com.efuel.response.ProductTypeGroup;
@@ -36,6 +33,9 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     private final NonFuelSaleRepository nonFuelSaleRepository;
     private final ProductRepository productRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
+    private final UserRepository userRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
 //    @Override
 //    public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
@@ -116,14 +116,88 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
                 nonFuelSaleList.add(nonFuelSale);
             }
-//            notificationAfterCreatingNonFuelSale(noneFuelSaleInput)
             nonFuelSaleRepository.saveAll(nonFuelSaleList);
+            Integer senderUserId = noneFuelSaleInputs.get(0).getUserId();
+            Integer petrolPumpId = noneFuelSaleInputs.get(0).getPetrolPumpId();
+            sendNonFuelSaleNotification(senderUserId, petrolPumpId);
             return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
         } catch (Exception e) {
             log.error("Error on creating non-fuel sale: {}", e.getMessage(), e);
             throw e;
         }
     }
+
+    private void sendNonFuelSaleNotification(Integer senderUserId, Integer petrolPumpId) {
+        try {
+            User senderUser = userRepository.findById(senderUserId)
+                    .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
+
+            int senderRoleId = senderUser.getRole().getId();
+
+            Integer targetRoleId = null;
+            if (senderRoleId == 1) {
+                targetRoleId = 2;
+            } else if (senderRoleId == 2) {
+                targetRoleId = 3;
+            } else {
+                log.info("Admin created the non-fuel sale. No notification needed.");
+                return;
+            }
+
+            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId);
+            if (recipients == null || recipients.isEmpty()) {
+                log.warn("No user found with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+                return;
+            }
+
+            String title = "New Non-Fuel Sale Created";
+            String body = String.format("User %s has created a non-fuel sale at Petrol Pump ID %d.",
+                    senderUser.getFullName(), petrolPumpId);
+
+            NotificationDetails notificationDetails = new NotificationDetails();
+            notificationDetails.setTitle(title);
+            notificationDetails.setSubject(body);
+            notificationDetails.setNotificationType("NON_FUEL_SALE");
+            notificationDetails.setStatus("Pending");
+            notificationDetails.setPetrolPumpId(petrolPumpId);
+            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+            log.info("Sending non-fuel sale notification to role ID: {}", targetRoleId);
+
+            List<UserNoticeMapping> userNoticeMappings= new ArrayList<>();
+            for (User recipient : recipients) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setSenderId(senderUserId);
+                mapping.setReceiverId(recipient.getId());
+                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setIsRead(false);
+                userNoticeMappings.add(mapping);
+            }
+            userNoticeMappingRepository.saveAll(userNoticeMappings);
+            List<String> deviceTokens = recipients.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .toList();
+
+            if (deviceTokens.isEmpty()) {
+                log.warn("No device tokens found for users with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+                return;
+            }
+
+            NotificationRequestNew request = new NotificationRequestNew();
+            request.setTitle(title);
+            request.setBody(body);
+            request.setDeviceTokens(deviceTokens);
+
+            log.info("Sending push notification to devices: {}", deviceTokens);
+            String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+            log.info("Push notification result: {}", result);
+
+        } catch (Exception e) {
+            log.error("Error sending non-fuel sale notification: {}", e.getMessage(), e);
+        }
+    }
+
 
     @Override
     public List<CategoryWiseNonFuelSaleResponse> getCategoryWiseSales(Integer userId, Integer petrolPumpId, String soldDate) {

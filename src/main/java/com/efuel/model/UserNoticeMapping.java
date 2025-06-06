@@ -39,10 +39,9 @@ public class UserNoticeMapping {
 
     @PrePersist
     protected void onCreate() {
-        String createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
+        this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
     }
-
     @PreUpdate
     protected void onUpdate() {
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
