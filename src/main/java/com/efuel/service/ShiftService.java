@@ -37,9 +37,8 @@ public interface ShiftService {
 
     CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId);
 
-    List<Dropdown> getDropDownValues(String keys);
 
-    Map<String, Object> getValuesByKey(String key);
+    Map<String, Object> getValuesByKey(String key,Integer petrolPumpId);
 
     ByteArrayInputStream generateAdvanceSalaryExcel(Integer petrolPumpId, LocalDateTime fromDate, LocalDateTime toDate) throws Exception;
 

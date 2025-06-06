@@ -53,6 +53,7 @@ public class ShiftServiceImpl implements ShiftService {
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final AdvanceSalaryRepository advanceSalaryRepository;
+    private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -782,8 +783,6 @@ public class ShiftServiceImpl implements ShiftService {
 
         return new CombinedPendingRequestsResponse(leaveResponses, responses);
     }
-
-
     private ShiftResponse createShiftResponse(Shift shift) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -810,36 +809,51 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
-    @Override
-    public List<Dropdown> getDropDownValues(String keys) {
-        return List.of();
-    }
-
-    public Map<String, Object> getValuesByKey(String key) {
+    public Map<String, Object> getValuesByKey(String key, Integer petrolPumpId) {
         Map<String, Object> result = new LinkedHashMap<>();
+        Set<String> combinedValues = new LinkedHashSet<>();
 
-        if (key == null || key.isEmpty()) {
+        if (key == null || key.trim().isEmpty()) {
             List<Dropdown> dropdowns = dropDownRepository.findAll();
             for (Dropdown dropdown : dropdowns) {
                 String camelCaseKey = convertToCamelCase(dropdown.getKey());
-                result.put(camelCaseKey, dropdown.getValue().replace("\n", "").replace("\r", "").trim());
+                result.put(camelCaseKey, cleanValue(dropdown.getValue()));
             }
         } else {
-            Optional<Dropdown> optionalDropdown = dropDownRepository.findByKey(key);
-            if (optionalDropdown.isPresent()) {
-                String values = optionalDropdown.get().getValue();
-                values = values.replace("\n", "").replace("\r", "").trim();
-                System.out.println("Found dropdown: " + values);
-                result.put("key", convertToCamelCase(key));
-                result.put("values", values);
-            } else {
-                throw new RuntimeException("Key not found");
+            dropDownRepository.findByKey(key).ifPresent(global -> {
+                String[] values = cleanValue(global.getValue()).split(",");
+                Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+            });
+
+            petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
+                String[] values = cleanValue(pump.getValue()).split(",");
+                Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+            });
+
+            if (combinedValues.isEmpty()) {
+                throw new RuntimeException("Key not found in any dropdown table");
             }
+
+            result.put("key", convertToCamelCase(key));
+            result.put("values", String.join(",", combinedValues));
         }
 
         return result;
     }
 
+    private String cleanValue(String value) {
+        return value == null ? "" : value.replace("\n", "").replace("\r", "").trim();
+    }
+
+    private String convertToCamelCase(String input) {
+        if (input == null || input.isEmpty()) return "";
+        String[] parts = input.split("_");
+        StringBuilder camelCase = new StringBuilder(parts[0].toLowerCase());
+        for (int i = 1; i < parts.length; i++) {
+            camelCase.append(parts[i].substring(0, 1).toUpperCase()).append(parts[i].substring(1).toLowerCase());
+        }
+        return camelCase.toString();
+    }
 
     @Override
     public ByteArrayInputStream generateAdvanceSalaryExcel(Integer petrolPumpId, LocalDateTime fromDate, LocalDateTime toDate) throws Exception {
@@ -964,18 +978,6 @@ public class ShiftServiceImpl implements ShiftService {
             log.error("Error on getting attendance details: {}", e.getMessage());
             throw e;
         }
-    }
-
-
-
-
-    private String convertToCamelCase(String input) {
-        String[] parts = input.split("_");
-        StringBuilder camelCaseString = new StringBuilder(parts[0].toLowerCase());
-        for (int i = 1; i < parts.length; i++) {
-            camelCaseString.append(parts[i].substring(0, 1).toUpperCase()).append(parts[i].substring(1).toLowerCase());
-        }
-        return camelCaseString.toString();
     }
 
 }

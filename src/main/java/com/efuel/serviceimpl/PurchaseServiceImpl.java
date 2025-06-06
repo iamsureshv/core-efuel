@@ -52,6 +52,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final FuelStockLogRepository fuelStockLogRepository;
     private final FuelStockRepository fuelStockRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
+    private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
 
 
@@ -193,7 +194,13 @@ public class PurchaseServiceImpl implements PurchaseService {
             PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
 
             if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
+
+
                 for (ProductInput input : fuelData.getProductInputs()) {
+
+                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId());
+                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId());
+                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId());
                     PurchaseProduct product = new PurchaseProduct();
                     product.setPurchaseDetails(savedPurchase);
                     product.setProductName(input.getProductName());
@@ -241,6 +248,32 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new RuntimeException("Failed to save non-fuel purchase: " + e.getMessage());
         }
     }
+
+    private void appendToDropdownIfMissing(String key, String value, Integer petrolPumpId) {
+        Optional<PetrolPumpDropDown> existing = petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId);
+
+        if (existing.isPresent()) {
+            PetrolPumpDropDown dropDown = existing.get();
+            List<String> existingValues = Arrays.stream(dropDown.getValue().split(","))
+                    .map(String::trim)
+                    .map(String::toLowerCase)
+                    .toList();
+
+            if (!existingValues.contains(value.toLowerCase())) {
+                String updatedValue = dropDown.getValue() + "," + value;
+                dropDown.setValue(updatedValue);
+                petrolPumpDropDownRepository.save(dropDown);
+            }
+        } else {
+            PetrolPumpDropDown newEntry = new PetrolPumpDropDown();
+            newEntry.setKey(key);
+            newEntry.setValue(value);
+            newEntry.setPetrolPumpId(petrolPumpId);
+            petrolPumpDropDownRepository.save(newEntry);
+        }
+    }
+
+
 
     @Override
     public List<MonthlyPurchaseResponse> getMonthlyPurchases() {
