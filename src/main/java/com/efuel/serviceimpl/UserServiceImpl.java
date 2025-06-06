@@ -569,7 +569,7 @@ public class UserServiceImpl implements UserService {
                     .userId(announcementInput.getUserId())
                     .build();
             announcementRepository.save(announcement);
-            sendAnnouncementNotification(announcementInput.getId(),announcementInput.getPetrolPumpId(),announcementInput.getDescription());
+            sendAnnouncementNotification(announcementInput.getUserId(),announcementInput.getPetrolPumpId(),announcementInput.getDescription());
             return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on creating announcement for staff {}", e.getMessage());
