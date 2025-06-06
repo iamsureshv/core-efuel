@@ -709,8 +709,7 @@ public class UserServiceImpl implements UserService {
                 User admin = userRepository.findById(input.getAdminId()).orElseThrow(() -> new RuntimeException("Admin not found"));
                 String adminEmail = admin.getEmailId();
                 System.err.println(adminEmail);
-                String password = PasswordGenerator.generateRandomPassword();
-                System.err.println(password);
+                final String password = "Welcome@123";
                 User user = User.builder()
                         .mobile(input.getPhone())
                         .secondaryContact(input.getSecondaryPhone())
