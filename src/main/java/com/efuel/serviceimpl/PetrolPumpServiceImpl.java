@@ -51,6 +51,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final FuelApprovalRepository fuelApprovalRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
+	private final DropDownRepository dropDownRepository;
+	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -313,18 +315,66 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		sellerMarginRepository.saveAll(sellerMargins);
 
 		List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
-		List<NonFuelStock> nonFuelStocks = nonFuelInputs.stream().map(input -> {
-			NonFuelStock nonFuelStock = new NonFuelStock();
-			nonFuelStock.setProductCategory(input.getCategory());
-			nonFuelStock.setProductName(input.getProductName());
-			nonFuelStock.setProductType(input.getProductType());
-			nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
-			nonFuelStock.setExpiryDay(input.getExpirationDate());
-			nonFuelStock.setPrice(input.getPrice());
-			return nonFuelStock;
-		}).collect(Collectors.toList());
+		List<String> productCategories = Optional.ofNullable(req.getNonFuelProducts())
+				.map(products -> Arrays.asList(products.split(",")))
+				.orElse(Collections.emptyList())
+				.stream()
+				.map(String::trim)
+				.distinct()
+				.toList();
+		List<String> inputCategories = nonFuelInputs.stream()
+				.map(NonFuelStockInput::getCategory)
+				.filter(Objects::nonNull)
+				.map(String::trim)
+				.distinct()
+				.toList();
+
+		List<String> inputTypes = nonFuelInputs.stream()
+				.map(NonFuelStockInput::getProductType)
+				.filter(Objects::nonNull)
+				.map(String::trim)
+				.distinct()
+				.toList();
+
+		List<String> inputNames = nonFuelInputs.stream()
+				.map(NonFuelStockInput::getProductName)
+				.filter(Objects::nonNull)
+				.map(String::trim)
+				.distinct()
+				.toList();
+		updatePetrolPumpDropdownIfMissing("product_category", inputCategories, savedPump.getId());
+		updatePetrolPumpDropdownIfMissing("product_type", inputTypes, savedPump.getId());
+		updatePetrolPumpDropdownIfMissing("product_name", inputNames, savedPump.getId());
+
+
+		List<NonFuelStock> nonFuelStocks = new ArrayList<>();
+		List<ProductsDetails> additionalProducts = new ArrayList<>();
+
+		for (NonFuelStockInput input : nonFuelInputs) {
+			if (productCategories.contains(input.getCategory().trim())) {
+				NonFuelStock nonFuelStock = new NonFuelStock();
+				nonFuelStock.setProductCategory(input.getCategory());
+				nonFuelStock.setProductName(input.getProductName());
+				nonFuelStock.setProductType(input.getProductType());
+				nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
+				nonFuelStock.setExpiryDay(input.getExpirationDate());
+				nonFuelStock.setPrice(input.getPrice());
+				nonFuelStocks.add(nonFuelStock);
+
+				ProductsDetails product = new ProductsDetails();
+				product.setProductCategory(input.getCategory().trim());
+				product.setProductName(input.getProductName());
+				product.setProductType(input.getProductType());
+				product.setQuantity(String.valueOf(input.getQuantity()));
+				product.setPetrolPumpId(savedPump.getId());
+				product.setPrice(String.valueOf(input.getPrice()));
+				additionalProducts.add(product);
+			}
+		}
 
 		nonfuelStockRepository.saveAll(nonFuelStocks);
+		productsDetailsRepository.saveAll(additionalProducts);
+
 		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
 
 		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
@@ -412,6 +462,45 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
 	}
+
+	private void updatePetrolPumpDropdownIfMissing(String key, List<String> inputValues, Integer petrolPumpId) {
+		Optional<Dropdown> globalDropdownOpt = dropDownRepository.findByKey(key);
+		Set<String> globalValues = new HashSet<>();
+		globalDropdownOpt.ifPresent(global -> {
+			String[] split = global.getValue().split(",");
+			for (String val : split) {
+				globalValues.add(val.trim().toLowerCase());
+			}
+		});
+
+		List<String> newValues = inputValues.stream()
+				.filter(val -> !globalValues.contains(val.trim().toLowerCase()))
+				.distinct()
+				.toList();
+
+		if (!newValues.isEmpty()) {
+			PetrolPumpDropDown dropdown = petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId)
+					.orElseGet(() -> {
+						PetrolPumpDropDown d = new PetrolPumpDropDown();
+						d.setKey(key);
+						d.setPetrolPumpId(petrolPumpId);
+						d.setValue("");
+						return d;
+					});
+
+			Set<String> existingValues = new LinkedHashSet<>();
+			if (dropdown.getValue() != null && !dropdown.getValue().isEmpty()) {
+				existingValues.addAll(Arrays.stream(dropdown.getValue().split(","))
+						.map(String::trim).toList());
+			}
+
+			existingValues.addAll(newValues);
+
+			dropdown.setValue(String.join(",", existingValues));
+			petrolPumpDropDownRepository.save(dropdown);
+		}
+	}
+
 
 	public String checkAndUpdateSubscriptionStatus(Integer petrolPumpId) {
 		Optional<SubscriptionDetails> optional = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId);

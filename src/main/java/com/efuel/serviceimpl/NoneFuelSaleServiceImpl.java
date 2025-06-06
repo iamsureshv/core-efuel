@@ -208,7 +208,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
             List<NonFuelSale> sales = nonFuelSaleRepository.getByUserIdAndSoldDate(userId, petrolPumpId, soldDate);
 
-            // Group by productCategory → then by productType
             Map<String, Map<String, List<NonFuelSale>>> grouped = sales.stream()
                     .collect(Collectors.groupingBy(
                             NonFuelSale::getProductCategory,

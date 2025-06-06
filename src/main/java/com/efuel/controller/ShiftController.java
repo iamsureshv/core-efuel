@@ -210,9 +210,9 @@ public class ShiftController {
     }
 
     @GetMapping("/dropdown")
-    public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key) {
+    public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key,@RequestParam Integer petrolPumpId) {
         try {
-            Map<String, Object> values = shiftService.getValuesByKey(key);
+            Map<String, Object> values = shiftService.getValuesByKey(key,petrolPumpId);
             log.info("Retrieved values: " + values);
             return ResponseEntity.ok(values);
         } catch (RuntimeException e) {
