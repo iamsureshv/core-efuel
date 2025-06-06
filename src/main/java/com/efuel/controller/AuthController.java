@@ -223,7 +223,7 @@ public class AuthController {
 //		}
 //	}
 
-	@Scheduled(cron = "1 * * * * *") // Runs every day at 12 PM
+	@Scheduled(cron = "0 0 8 * * *") // Runs every day at 12 PM
 	public void expiryStockAlertNotification() {
 		List<NonFuelStock> nonFuelStocks = stockService.getExpiringStocksInNext10Days();
 
@@ -236,30 +236,25 @@ public class AuthController {
 		Map<Integer, List<NonFuelStock>> stockByPumpId = nonFuelStocks.stream()
 				.collect(Collectors.groupingBy(NonFuelStock::getPetrolPumpId));
 
-		// Step 2: Extract petrolPumpIds and fetch admin/manager users
+		// Step 2: Get admin/manager users for these pumps
 		Set<Integer> petrolPumpIds = stockByPumpId.keySet();
 		List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
 
-		// Step 3: Fetch all employee-petrolPump mappings
+		// Step 3: Get mapping of user to petrol pump
 		List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
 				adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
 		);
-
-		// Map<employeeId, petrolPumpId>
 		Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
 				.collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
 
-		// Step 4: Loop through each petrolPumpId
+		// Prepare to save all notifications and mappings in batch
+		List<NotificationDetails> notificationsToSave = new ArrayList<>();
+		Map<Integer, String> pumpIdToBodyMap = new HashMap<>();
+
+		// Step 4: Create notification objects first
 		for (Map.Entry<Integer, List<NonFuelStock>> entry : stockByPumpId.entrySet()) {
 			Integer petrolPumpId = entry.getKey();
 			List<NonFuelStock> expiringStocks = entry.getValue();
-
-			// Get users assigned to this petrol pump
-			List<User> usersForPump = adminManagerUsers.stream()
-					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
-					.toList();
-
-			if (usersForPump.isEmpty()) continue;
 
 			// Construct body
 			StringBuilder bodyBuilder = new StringBuilder("Expiring Products:\n");
@@ -271,26 +266,47 @@ public class AuthController {
 						.append(")\n");
 			}
 
-			// Save NotificationDetails
 			NotificationDetails notification = new NotificationDetails();
 			notification.setTitle("Non-Fuel Stock Expiry Alert");
 			notification.setSubject(bodyBuilder.toString().trim());
 			notification.setNotificationType("ExpiryAlert");
 			notification.setStatus("Active");
 			notification.setPetrolPumpId(petrolPumpId);
-			notificationDetailsRepository.save(notification);
+			notificationsToSave.add(notification);
+			pumpIdToBodyMap.put(petrolPumpId, bodyBuilder.toString().trim());
+		}
 
-			// Save UserNoticeMapping for each user
+		// Save all notifications
+		List<NotificationDetails> savedNotifications = notificationDetailsRepository.saveAll(notificationsToSave);
+
+		// Map<PetrolPumpId, NotificationDetails>
+		Map<Integer, NotificationDetails> pumpIdToNotificationMap = savedNotifications.stream()
+				.collect(Collectors.toMap(NotificationDetails::getPetrolPumpId, n -> n));
+
+		List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+
+		// Loop again to build all UserNoticeMappings and send notifications
+		for (Integer petrolPumpId : stockByPumpId.keySet()) {
+			NotificationDetails notification = pumpIdToNotificationMap.get(petrolPumpId);
+
+			// Get users assigned to this petrol pump
+			List<User> usersForPump = adminManagerUsers.stream()
+					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+					.toList();
+
+			if (usersForPump.isEmpty()) continue;
+
+			// Prepare all user-notice mappings
 			for (User user : usersForPump) {
 				UserNoticeMapping mapping = new UserNoticeMapping();
 				mapping.setReceiverId(user.getId());
 				mapping.setSenderId(null);
 				mapping.setIsRead(false);
 				mapping.setNotificationId(notification.getId());
-				userNoticeMappingRepository.save(mapping);
+				userNoticMapingList.add(mapping);
 			}
 
-			// Send push notification
+			// Send push notification (one per petrol pump, to all users)
 			List<String> deviceTokens = usersForPump.stream()
 					.map(User::getDeviceId)
 					.filter(Objects::nonNull)
@@ -299,16 +315,19 @@ public class AuthController {
 
 			if (!deviceTokens.isEmpty()) {
 				Map<String, String> data = Map.of(EfuelConstants.ACTION, "alert");
-
 				NotificationRequestNew pushNotification = new NotificationRequestNew();
 				pushNotification.setDeviceTokens(deviceTokens);
-				pushNotification.setTitle("Non-Fuel Stock Expiry Alert");
-				pushNotification.setBody(bodyBuilder.toString().trim());
+				pushNotification.setTitle(notification.getTitle());
+				pushNotification.setBody(pumpIdToBodyMap.get(petrolPumpId));
 				pushNotification.setData(data);
 				PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
 			}
 		}
+
+		// Save all mappings in one batch
+		userNoticeMappingRepository.saveAll(userNoticMapingList);
 	}
+
 
 // TODO
 //	@Scheduled(cron = "0 0 6 * * *") // Example: Every day at 1 PM
@@ -372,7 +391,7 @@ public class AuthController {
 //		}
 //	}
 
-	@Scheduled(cron = "0 * * * * *") // Every day at 6 AM
+	@Scheduled(cron = "0 0 6 * * *") // Every day at 6 AM
 	public void lowFuelStockAlert() {
 		List<FuelStock> fuelStocks = stockService.getAllLowFuelStock();
 
@@ -381,10 +400,12 @@ public class AuthController {
 			return;
 		}
 
+		// Group stocks by petrolPumpId
 		Map<Integer, List<FuelStock>> stockByPumpId = fuelStocks.stream()
 				.collect(Collectors.groupingBy(FuelStock::getPetrolPumpId));
 
 		Set<Integer> petrolPumpIds = stockByPumpId.keySet();
+
 		List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
 
 		List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
@@ -394,17 +415,15 @@ public class AuthController {
 		Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
 				.collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
 
+		// Prepare bulk notifications
+		List<NotificationDetails> notificationList = new ArrayList<>();
+		Map<Integer, String> pumpIdToBodyMap = new HashMap<>();
+
 		for (Map.Entry<Integer, List<FuelStock>> entry : stockByPumpId.entrySet()) {
 			Integer petrolPumpId = entry.getKey();
 			List<FuelStock> lowStocks = entry.getValue();
 
-			List<User> usersForPump = adminManagerUsers.stream()
-					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
-					.toList();
-
-			if (usersForPump.isEmpty()) continue;
-
-			// Construct notification body
+			// Construct notification message
 			StringBuilder bodyBuilder = new StringBuilder("Low Fuel Alert:\n");
 			for (FuelStock stock : lowStocks) {
 				bodyBuilder.append("- ")
@@ -414,26 +433,46 @@ public class AuthController {
 						.append(" KL)\n");
 			}
 
-			// Save notificationDetails
 			NotificationDetails notification = new NotificationDetails();
 			notification.setTitle("Low Fuel Stock Alert");
 			notification.setSubject(bodyBuilder.toString().trim());
 			notification.setNotificationType("LowFuel");
 			notification.setStatus("Active");
 			notification.setPetrolPumpId(petrolPumpId);
-			notificationDetailsRepository.save(notification);
 
-			// Save UserNoticeMapping for each receiver
+			notificationList.add(notification);
+			pumpIdToBodyMap.put(petrolPumpId, bodyBuilder.toString().trim());
+		}
+
+		// Save all notifications
+		List<NotificationDetails> savedNotifications = notificationDetailsRepository.saveAll(notificationList);
+
+		// Map<PetrolPumpId, NotificationDetails>
+		Map<Integer, NotificationDetails> pumpIdToNotificationMap = savedNotifications.stream()
+				.collect(Collectors.toMap(NotificationDetails::getPetrolPumpId, n -> n));
+
+		List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+
+		for (Integer petrolPumpId : stockByPumpId.keySet()) {
+			NotificationDetails notification = pumpIdToNotificationMap.get(petrolPumpId);
+
+			List<User> usersForPump = adminManagerUsers.stream()
+					.filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+					.toList();
+
+			if (usersForPump.isEmpty()) continue;
+
+			// Prepare user notice mappings
 			for (User user : usersForPump) {
 				UserNoticeMapping mapping = new UserNoticeMapping();
 				mapping.setReceiverId(user.getId());
 				mapping.setSenderId(null);
 				mapping.setIsRead(false);
 				mapping.setNotificationId(notification.getId());
-				userNoticeMappingRepository.save(mapping);
+				userNoticMapingList.add(mapping);
 			}
 
-			// Send Push Notification
+			// Send Push Notification (once per pump)
 			List<String> deviceTokens = usersForPump.stream()
 					.map(User::getDeviceId)
 					.filter(Objects::nonNull)
@@ -443,13 +482,17 @@ public class AuthController {
 			if (!deviceTokens.isEmpty()) {
 				NotificationRequestNew pushNotification = new NotificationRequestNew();
 				pushNotification.setDeviceTokens(deviceTokens);
-				pushNotification.setTitle("Low Fuel Stock Alert");
-				pushNotification.setBody(bodyBuilder.toString().trim());
+				pushNotification.setTitle(notification.getTitle());
+				pushNotification.setBody(pumpIdToBodyMap.get(petrolPumpId));
 				pushNotification.setData(Map.of(EfuelConstants.ACTION, "low_fuel_alert"));
 				PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
 			}
 		}
+
+		// Save all user notice mappings
+		userNoticeMappingRepository.saveAll(userNoticMapingList);
 	}
+
 
 
 
