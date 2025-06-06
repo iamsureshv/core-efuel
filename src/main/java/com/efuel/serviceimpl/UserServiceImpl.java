@@ -566,12 +566,66 @@ public class UserServiceImpl implements UserService {
             Announcement announcement = Announcement.builder()
                     .description(announcementInput.getDescription())
                     .petrolPumpId(announcementInput.getPetrolPumpId())
+                    .userId(announcementInput.getUserId())
                     .build();
             announcementRepository.save(announcement);
+            sendAnnouncementNotification(announcementInput.getId(),announcementInput.getPetrolPumpId(),announcementInput.getDescription());
             return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on creating announcement for staff {}", e.getMessage());
             throw e;
+        }
+    }
+
+    private void sendAnnouncementNotification(Integer senderUserId, Integer petrolPumpId, String description) {
+        try {
+            User senderUser = userRepository.findById(senderUserId)
+                    .orElseThrow(() -> new RuntimeException("Sender not found: " + senderUserId));
+
+            List<User> recipients = userRepository.findUsersByPetrolPumpId(petrolPumpId);
+            if (recipients.isEmpty()) {
+                log.warn("No users found at petrol pump ID: {}", petrolPumpId);
+                return;
+            }
+
+            String title = "New Announcement";
+            String body = String.format("New announcement by %s: %s", senderUser.getFullName(), description);
+
+            NotificationDetails notificationDetails = new NotificationDetails();
+            notificationDetails.setTitle(title);
+            notificationDetails.setSubject(body);
+            notificationDetails.setNotificationType("ANNOUNCEMENT");
+            notificationDetails.setStatus("Pending");
+            notificationDetails.setPetrolPumpId(petrolPumpId);
+            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+            for (User recipient : recipients) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setSenderId(senderUserId);
+                mapping.setReceiverId(recipient.getId());
+                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setIsRead(false);
+                userNoticeMappingRepository.save(mapping);
+            }
+
+            List<String> deviceTokens = recipients.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .toList();
+
+            if (!deviceTokens.isEmpty()) {
+                NotificationRequestNew request = new NotificationRequestNew();
+                request.setTitle(title);
+                request.setBody(body);
+                request.setDeviceTokens(deviceTokens);
+                String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+                log.info("Push notification result: {}", result);
+            } else {
+                log.warn("No device tokens found for petrol pump ID: {}", petrolPumpId);
+            }
+
+        } catch (Exception e) {
+            log.error("Error sending announcement notification: {}", e.getMessage(), e);
         }
     }
 

@@ -10,9 +10,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AnnouncementInput {
-
     private Integer id;
     private String description;
-    private String petrolPumpId;
+    private Integer petrolPumpId;
+    private Integer userId;
 
 }
