@@ -1,5 +1,6 @@
 package com.efuel.controller;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,16 +37,17 @@ public class DensityDetailsController {
 
 	@PostMapping("/register")
 	public ResponseEntity<?> registerDensityDetails(@RequestPart("data") String data,
-			@RequestPart("multipartFile") MultipartFile multipartFile) {
+			@RequestPart("multipartFile") List<MultipartFile>multipartFiles) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
+			// Expecting a JSON array string
+			List<DensityDetailsFullRequest> requests = Arrays.asList(
+					objectMapper.readValue(data, DensityDetailsFullRequest[].class));
 
-			DensityDetailsFullRequest request = objectMapper.readValue(data, DensityDetailsFullRequest.class);
-
-			Map<String, Object> message = densityService.saveDensityDetails(request, multipartFile);
+			Map<String, Object> message = densityService.saveDensityDetails(requests, multipartFiles);
 			return ResponseEntity.ok(message);
 		} catch (Exception e) {
-			e.printStackTrace(); // Optional: log the full stack trace
+			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(Map.of(EfuelConstants.MESSAGE, "Error: " + e.getMessage()));
 		}
