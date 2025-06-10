@@ -273,8 +273,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-
-
     @Override
     public List<MonthlyPurchaseResponse> getMonthlyPurchases() {
         List<PurchaseDetails> allPurchases = purchaseRepository.findAll();

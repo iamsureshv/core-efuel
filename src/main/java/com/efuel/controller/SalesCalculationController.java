@@ -153,7 +153,7 @@ public class SalesCalculationController {
 
 			if (response == null || response.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap("error", "Fuel sale details not found for the given criteria."));
+						.body(Collections.singletonMap("error", "Payment details not found for the given criteria."));
 			}
 
 			return ResponseEntity.ok(response);

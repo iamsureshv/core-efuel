@@ -140,6 +140,7 @@ public class StockServiceImpl implements StockService {
                         .tankCapacity(fuelStockInput.getTankCapacity())
                         .petrolPumpId(fuelStockInput.getPetrolPumpId())
                         .tankNumber(fuelStockInput.getTankNumber())
+                        .currentStock(fuelStockInput.getCurrentStock())
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .build();
                 FuelStock saveFuelStock = fuelStockRepository.save(newFuelStock);
