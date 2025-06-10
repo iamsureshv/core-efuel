@@ -210,9 +210,10 @@ public class ShiftController {
     }
 
     @GetMapping("/dropdown")
-    public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key,@RequestParam Integer petrolPumpId) {
+    public ResponseEntity<?> getDropdownValues(@RequestParam(required = false) String key,
+                                               @RequestParam Integer petrolPumpId) {
         try {
-            Map<String, Object> values = shiftService.getValuesByKey(key,petrolPumpId);
+            Map<String, Object> values = shiftService.getValuesByKey(key, petrolPumpId);
             log.info("Retrieved values: " + values);
             return ResponseEntity.ok(values);
         } catch (RuntimeException e) {
@@ -220,6 +221,7 @@ public class ShiftController {
             return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
         }
     }
+
 
 
     @GetMapping("/advancesalaryexcel")

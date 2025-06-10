@@ -115,7 +115,8 @@ public class EfuelConstants {
 	public static final String OTP_HAS_EXPIRED = "OTP has expired.";
 	public static final String INVALID_OTP = "Invalid OTP.";
     public static final String ACTION = "action";
-    public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+	public static final String INVALID_PETROL_PUMP_ID ="Invalid petrol pump ID: " ;
+	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;

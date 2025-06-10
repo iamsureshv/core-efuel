@@ -112,23 +112,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return dispenseUnitName;
 	}
 
-	public Map<Integer, Double> getNearestClosingReadingsMap(List<Integer> nozzleIds, String date) {
-		List<Object[]> result = nozzleReadingRepository.findNearestClosingReadings(nozzleIds, date);
-		Map<Integer, Double> readingMap = result.stream()
-				.collect(Collectors.toMap(
-						row -> ((Number) row[0]).intValue(),
-						row -> ((Number) row[1]).doubleValue(),
-						(existing, replacement) -> existing
-				));
-
-		return nozzleIds.stream()
-				.collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
-	}
 
 
 	@Override
 	public List<SalesCalculationNozzleResponse> getAllNozzleDetailsOfADispensingUnit(String dispensingUnitId,
-			Integer petrolPumpId, String date) {
+																					 Integer petrolPumpId, String date) {
 		List<SalesCalculationNozzleResponse> nozzleDetails = dispensingUnitRepository
 				.getSalesCalculationNozzleDataByDispensingUnitId(dispensingUnitId, petrolPumpId);
 		nozzleDetails.stream().forEach(sc->System.err.println(sc));
@@ -146,6 +134,20 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		return nozzleDetails;
 	}
+
+	public Map<Integer, Double> getNearestClosingReadingsMap(List<Integer> nozzleIds, String date) {
+		List<Object[]> result = nozzleReadingRepository.findNearestClosingReadings(nozzleIds, date);
+		Map<Integer, Double> readingMap = result.stream()
+				.collect(Collectors.toMap(
+						row -> ((Number) row[0]).intValue(),
+						row -> ((Number) row[1]).doubleValue(),
+						(existing, replacement) -> existing
+				));
+
+		return nozzleIds.stream()
+				.collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
+	}
+
 
 	@Override
 	public List<ProductCategoryDTO> getGroupedNonFuelSalesByDate(String date) {
@@ -222,7 +224,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 		Integer userRoleId = user.getRole().getId();
-		String today = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();  // "2025-06-05"
+		String today = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();
 
 		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findCalculation(petrolPumpId, today);
 		if (existingCalculation.isPresent()) {
@@ -233,7 +235,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
-		saleCalculation.setStoredDate(today);  // same formatted string for check and save
+		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 
 		if (userRoleId == 3) {
 			saleCalculation.setStatus(EfuelConstants.APPROVED);
@@ -277,14 +279,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.fuelSaleId(fuelSaleId)
 						.salesCalculationId(saleCalculationId)
 						.build();
+				nozzleReadingRepository.save(nozzleReading);
 			}
 		}
+
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 			if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
 				String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
 				payment.setPaymentImage(storedImage);
 			}
-
 			SalesPayment salesPayment = SalesPayment.builder()
 					.paymentImage(payment.getPaymentImage())
 					.paymentType(payment.getPaymentType())

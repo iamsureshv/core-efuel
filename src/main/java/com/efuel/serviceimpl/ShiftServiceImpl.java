@@ -816,8 +816,8 @@ public class ShiftServiceImpl implements ShiftService {
         if (key == null || key.trim().isEmpty()) {
             List<Dropdown> dropdowns = dropDownRepository.findAll();
             for (Dropdown dropdown : dropdowns) {
-                String camelCaseKey = convertToCamelCase(dropdown.getKey());
-                result.put(camelCaseKey, cleanValue(dropdown.getValue()));
+                // Keep key as-is, don't convert to camelCase
+                result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
             }
         } else {
             dropDownRepository.findByKey(key).ifPresent(global -> {
@@ -834,7 +834,7 @@ public class ShiftServiceImpl implements ShiftService {
                 throw new RuntimeException("Key not found in any dropdown table");
             }
 
-            result.put("key", convertToCamelCase(key));
+            result.put("key", key);
             result.put("values", String.join(",", combinedValues));
         }
 
@@ -843,16 +843,6 @@ public class ShiftServiceImpl implements ShiftService {
 
     private String cleanValue(String value) {
         return value == null ? "" : value.replace("\n", "").replace("\r", "").trim();
-    }
-
-    private String convertToCamelCase(String input) {
-        if (input == null || input.isEmpty()) return "";
-        String[] parts = input.split("_");
-        StringBuilder camelCase = new StringBuilder(parts[0].toLowerCase());
-        for (int i = 1; i < parts.length; i++) {
-            camelCase.append(parts[i].substring(0, 1).toUpperCase()).append(parts[i].substring(1).toLowerCase());
-        }
-        return camelCase.toString();
     }
 
     @Override
