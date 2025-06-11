@@ -284,7 +284,7 @@ public class SalesCalculationController {
 
 	@GetMapping("/getfueltypeandtanknumber")
 	public ResponseEntity<?> getFuelTypeTankNumberForPetrolPumpId(@RequestParam Integer petrolPumpId){
-		List<FuelTypeAndTankNumberResponse> fuelTypeAndTankNumberResponses=salesCalculationService.getFuelTyoeAndTankNumbersByPetrolPumpId(petrolPumpId);
+		List<FuelTypeGroupedResponse> fuelTypeAndTankNumberResponses=salesCalculationService.getFuelTyoeAndTankNumbersByPetrolPumpId(petrolPumpId);
 	return ResponseEntity.ok(fuelTypeAndTankNumberResponses);
 	}
 

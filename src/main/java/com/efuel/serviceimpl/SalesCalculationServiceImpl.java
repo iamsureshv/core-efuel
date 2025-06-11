@@ -1001,17 +1001,33 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
         }
     }
 
-	public List<FuelTypeAndTankNumberResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId) {
+	public List<FuelTypeGroupedResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId) {
 		List<Object[]> results = fuelStockLogRepository.findTankNumberAndFuelTypeByPetrolPumpId(petrolPumpId);
 
-		return results.stream()
-				.map(obj -> new FuelTypeAndTankNumberResponse(
-						(Integer) obj[0],
-						(Integer) obj[1],
-						(String) obj[2]
-				))
+		// Group by fuelType
+		Map<String, List<Object[]>> grouped = results.stream()
+				.collect(Collectors.groupingBy(obj -> (String) obj[2]));
+
+		// Map each group to FuelTypeGroupedResponse
+		return grouped.entrySet().stream()
+				.map(entry -> {
+					String fuelType = entry.getKey();
+					List<Object[]> groupData = entry.getValue();
+
+					List<Integer> tankNumbers = groupData.stream()
+							.map(obj -> (Integer) obj[1])
+							.distinct() // Optional: only if you want unique tankNumbers
+							.collect(Collectors.toList());
+
+					List<Integer> stockIds = groupData.stream()
+							.map(obj -> (Integer) obj[0])
+							.collect(Collectors.toList());
+
+					return new FuelTypeGroupedResponse(fuelType, tankNumbers, stockIds);
+				})
 				.collect(Collectors.toList());
 	}
+
 
 
 

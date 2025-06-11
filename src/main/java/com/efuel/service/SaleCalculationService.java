@@ -43,6 +43,6 @@ public interface SaleCalculationService {
 
 	Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId);
 
-	List<FuelTypeAndTankNumberResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId);
+	List<FuelTypeGroupedResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId);
 
 }
