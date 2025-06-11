@@ -816,26 +816,35 @@ public class ShiftServiceImpl implements ShiftService {
         if (key == null || key.trim().isEmpty()) {
             List<Dropdown> dropdowns = dropDownRepository.findAll();
             for (Dropdown dropdown : dropdowns) {
-                // Keep key as-is, don't convert to camelCase
                 result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
             }
         } else {
-            dropDownRepository.findByKey(key).ifPresent(global -> {
-                String[] values = cleanValue(global.getValue()).split(",");
-                Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
-            });
+            if ("paymentType".equalsIgnoreCase(key)) {
+                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
+                    result.put("key", key);
+                    result.put("values", cleanValue(pump.getValue()));
+                }, () -> {
+                    throw new RuntimeException("Payment types not found for petrol pump ID: " + petrolPumpId);
+                });
 
-            petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
-                String[] values = cleanValue(pump.getValue()).split(",");
-                Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
-            });
+            } else {
+                dropDownRepository.findByKey(key).ifPresent(global -> {
+                    String[] values = cleanValue(global.getValue()).split(",");
+                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+                });
 
-            if (combinedValues.isEmpty()) {
-                throw new RuntimeException("Key not found in any dropdown table");
+                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
+                    String[] values = cleanValue(pump.getValue()).split(",");
+                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+                });
+
+                if (combinedValues.isEmpty()) {
+                    throw new RuntimeException("Key not found in any dropdown table");
+                }
+
+                result.put("key", key);
+                result.put("values", String.join(",", combinedValues));
             }
-
-            result.put("key", key);
-            result.put("values", String.join(",", combinedValues));
         }
 
         return result;

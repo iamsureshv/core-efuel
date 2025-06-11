@@ -420,6 +420,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			transactionTypeRepository.saveAll(newTransactions);
 		}
 
+		String paymentMethodValues = String.join(",", uniqueMethods);
+		updatePetrolPumpDropdown("paymentType", paymentMethodValues, savedPump.getId());
 
 		List<String> adminApprovalsList = Optional.ofNullable(req.getAdminApprovals())
 				.map(approvals -> Arrays.asList(approvals.split(",")))
@@ -449,9 +451,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		if (!newApprovals.isEmpty()) {
 			adminApprovalsRepository.saveAll(newApprovals);
 		}
-
-
-
 		Integer userId = pumpRequest.getUserId();
 		if (userId != null) {
 			User user = userRepository.findById(userId)
@@ -462,6 +461,19 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
 	}
+
+	public void updatePetrolPumpDropdown(String key, String value, Integer petrolPumpId) {
+		Optional<PetrolPumpDropDown> existingEntryOpt = petrolPumpDropDownRepository
+				.findByKeyAndPetrolPumpId(key, petrolPumpId);
+
+		PetrolPumpDropDown entry = existingEntryOpt.orElseGet(PetrolPumpDropDown::new);
+		entry.setKey(key);
+		entry.setValue(value);
+		entry.setPetrolPumpId(petrolPumpId);
+
+		petrolPumpDropDownRepository.save(entry);
+	}
+
 
 	private void updatePetrolPumpDropdownIfMissing(String key, List<String> inputValues, Integer petrolPumpId) {
 		Optional<Dropdown> globalDropdownOpt = dropDownRepository.findByKey(key);
