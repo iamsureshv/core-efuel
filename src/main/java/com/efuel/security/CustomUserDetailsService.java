@@ -23,8 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 		User user = userRepository.findByEmailIdOrMobile(username, username)
 				.filter(u -> u.getStatus().equalsIgnoreCase("active")) // optional status check
 				.orElseThrow(() -> new UsernameNotFoundException("Active user not found"));
-
-		return new org.springframework.security.core.userdetails.User(user.getEmailId(), user.getPassword(),
+		return new org.springframework.security.core.userdetails.User(user.getEmailId() != null ? user.getEmailId() : user.getMobile(), user.getPassword(),
 				List.of(new SimpleGrantedAuthority(user.getRole().getRoleName().name())));
 	}
 }
