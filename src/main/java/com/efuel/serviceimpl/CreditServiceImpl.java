@@ -99,6 +99,7 @@ public class CreditServiceImpl implements CreditService {
                 .orElseThrow(() -> new RuntimeException("Creator not found for email: " + createdByEmailId));
 
         String status = (createdByUser.getRole().getId() == 3) ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
+        boolean isAdmin = createdByUser.getRole().getId() == 3;
 
         for (FuelTypeCreditInput request : requests) {
 
@@ -171,11 +172,13 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setRecipientName(request.getRecipientName());
             }
 
-            if (createdByUser.getRole().getId() == 3) {
-                creditDetails.setApprovedBy(createdByUser.getFullName());
-                creditDetails.setVehicleDetails(vehicleDetails); // ✅ Use the actual object you built                creditDetails.setApprovedDate(new Date());
-            }
             creditDetails.setVehicleDetails(vehicleDetails);
+
+            if (isAdmin) {
+                creditDetails.setApprovedBy(createdByUser.getFullName());
+                creditDetails.setVehicleDetails(vehicleDetails);
+                creditDetails.setApprovedDate(new Date());
+            }
 
             creditRepository.save(creditDetails);
             vehicleRepository.save(vehicleDetails);
@@ -225,6 +228,7 @@ public class CreditServiceImpl implements CreditService {
                 return EfuelConstants.ERROR_CREDIT_INITIATING;
             }
             User createdByUser = optionalUser.get();
+            boolean isAdmin = createdByUser.getRole().getId() == 3;
             String status = (createdByUser.getRole().getId() == 3) ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
             for (NonFuelTypeInput request : requests) {
 
@@ -272,6 +276,7 @@ public class CreditServiceImpl implements CreditService {
                     productDetails.setPetrolPumpId(request.getPetrolPumpId());
                     productDetails.setPrice(product.getPrice());
                     productDetails.setUomQuantity(product.getUomQuantity());
+                    productDetails.setApprovedQuantity(product.getUomQuantity());
                     productDetails.setSoldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
 
                     ProductDetails savedProduct = productRepository.save(productDetails);
@@ -288,6 +293,11 @@ public class CreditServiceImpl implements CreditService {
                     creditDetails.setCreatedDate(new Date());
                     creditDetails.setUser(createdByUser);
                     creditDetails.setProductDetails(savedProduct);
+                    if (isAdmin) {
+                        creditDetails.setApprovedBy(createdByUser.getFullName());
+                        creditDetails.setProductDetails(productDetails);
+                        creditDetails.setApprovedDate(new Date());
+                    }
 
                     creditRepository.save(creditDetails);
 
@@ -731,7 +741,7 @@ public class CreditServiceImpl implements CreditService {
         customer.setInterestRate(request.getInterestRate());
         customer.setPetrolPumpId(request.getPetrolPumpId());
         customer.setStatus(EfuelConstants.STATUS_ACTIVE);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         customer.setStartDate(LocalDate.parse(request.getCreditStartDate(), formatter));
         customer.setEndDate(LocalDate.parse(request.getCreditEndDate(), formatter));
 
