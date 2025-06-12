@@ -88,12 +88,6 @@ public class CreditServiceImpl implements CreditService {
         petrolPumpId = firstRequest.getPetrolPumpId();
         String createdByEmailId = firstRequest.getCreatedByEmailId();
 
-        PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
-                .orElseThrow(() -> new RuntimeException("Invalid petrol pump ID: " + petrolPumpId));
-
-        if (!petrolPump.getCompanyEmail().equalsIgnoreCase(createdByEmailId)) {
-            throw new RuntimeException("Creator email does not belong to the given petrol pump.");
-        }
 
         User createdByUser = userRepository.findByEmailId(createdByEmailId)
                 .orElseThrow(() -> new RuntimeException("Creator not found for email: " + createdByEmailId));
@@ -131,9 +125,15 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException(EfuelConstants.INVALID_FUEL_TYPE + request.getFuelType());
             }
 
-            FuelStock fuelStock = fuelStockRepository.findByPetrolPumpIdAndFuelType(
-                            request.getPetrolPumpId(), request.getFuelType().toUpperCase())
-                    .orElseThrow(() -> new RuntimeException("Fuel stock not found for type: " + request.getFuelType()));
+            List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+                    request.getPetrolPumpId(), request.getFuelType().toUpperCase());
+
+            if (fuelStocks.isEmpty()) {
+                throw new RuntimeException("Fuel stock not found for type: " + request.getFuelType());
+            }
+
+            FuelStock fuelStock = fuelStocks.get(0);
+
 
             double available = fuelStock.getCurrentStock() != null ? fuelStock.getCurrentStock() : 0.0;
             if (request.getRequestedLiters() > available) {
@@ -159,7 +159,7 @@ public class CreditServiceImpl implements CreditService {
             CreditDetails creditDetails = new CreditDetails();
             creditDetails.setDriverName(request.getDriverFullName());
             creditDetails.setVehicleNumber(request.getVehicleNumber());
-            creditDetails.setCreatedBy(request.getCreatedBy());
+            creditDetails.setCreatedBy(createdByUser.getFullName());
             creditDetails.setCustomer(customer);
             creditDetails.setUser(createdByUser);
             creditDetails.setStatus(status);
@@ -218,9 +218,6 @@ public class CreditServiceImpl implements CreditService {
             String createdByEmailId = firstRequest.getCreatedByEmailId();
 
             Integer finalPetrolPumpId = petrolPumpId;
-            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
-                    .orElseThrow(() -> new RuntimeException(EfuelConstants.INVALID_PETROL_PUMP_ID + finalPetrolPumpId));
-
 
             Optional<User> optionalUser = userRepository.findByEmailId(createdByEmailId);
             if (optionalUser.isEmpty()) {
@@ -284,7 +281,7 @@ public class CreditServiceImpl implements CreditService {
                     CreditDetails creditDetails = new CreditDetails();
                     creditDetails.setDriverName(request.getDriverFullName());
                     creditDetails.setVehicleNumber(request.getVehicleNumber());
-                    creditDetails.setCreatedBy(request.getCreatedBy());
+                    creditDetails.setCreatedBy(createdByUser.getFullName());
                     creditDetails.setStatus(status);
                     creditDetails.setPetrolPumpId(request.getPetrolPumpId());
                     creditDetails.setCreditAmount(product.getPrice());

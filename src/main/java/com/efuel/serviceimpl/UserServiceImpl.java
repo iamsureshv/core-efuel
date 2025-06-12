@@ -67,6 +67,7 @@ public class UserServiceImpl implements UserService {
     private final SubscriptionDetailsRepository subscriptionDetailsRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+//    private final SmsSenderHelper smsSenderHelper;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
 
@@ -93,7 +94,7 @@ public class UserServiceImpl implements UserService {
         user.setRole(role);
         user.setCompanyName(request.getCompanyName());
         User savedUser = userRepository.save(user);
-        PetrolPump petrolPump = petrolPumpRepository.findById(request.getPetrolPumpId()).orElseThrow( () -> new RuntimeException("Petrol pump not found"));
+        PetrolPump petrolPump = petrolPumpRepository.findById(request.getPetrolPumpId()).orElseThrow(() -> new RuntimeException("Petrol pump not found"));
         PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
                 .petrolPumpId(request.getPetrolPumpId())
                 .employeeId(savedUser.getId()).build();
@@ -111,8 +112,8 @@ public class UserServiceImpl implements UserService {
 
             List<EmployeeResponse> responses = userRepository.getAllEmployeeByPetrolPumpId(petrolPumpId, todayDate);
             System.err.println(responses.size());
-            if (CollectionUtils.isNotEmpty(responses)){
-                for (EmployeeResponse employeeResponse : responses){
+            if (CollectionUtils.isNotEmpty(responses)) {
+                for (EmployeeResponse employeeResponse : responses) {
                     System.err.println(employeeResponse.getProfilePicture());
                     employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
                 }
@@ -128,35 +129,35 @@ public class UserServiceImpl implements UserService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception {
-       try {
-           if (dispensingUnitData ==  null || file == null){
-               throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-           }
-           DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
-           System.err.println(input);
-           if (input == null){
-               throw new RuntimeException("parsing error");
-           }
+        try {
+            if (dispensingUnitData == null || file == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
+            System.err.println(input);
+            if (input == null) {
+                throw new RuntimeException("parsing error");
+            }
 
-           DispensingUnit newDispensingUnit = new DispensingUnit();
-           newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
-           newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
-           newDispensingUnit.setDispensingUnitImage(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
-           DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
-           List<Nozzle> nozzles = new ArrayList<>();
-           for(NozzleInput nozzleInput : input.getNozzleInputs()){
-               Nozzle nozzle = new Nozzle();
-               nozzle.setDispensingUnitId(saveDispensingUnit.getId());
-               nozzle.setNozzleNumber(nozzleInput.getNozzleNumber());
-               nozzle.setFuelType(nozzleInput.getFuelType());
-               nozzles.add(nozzle);
-           }
-           List<Nozzle> saveNozzle = nozzleRepository.saveAll(nozzles);
-           return Map.of(EfuelConstants.MESSAGE,"Dispensing unit added successfully.");
-       }catch (Exception e){
-           log.error("Error on adding dispensing unit: {}", e.getMessage());
-           throw e;
-       }
+            DispensingUnit newDispensingUnit = new DispensingUnit();
+            newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
+            newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
+            newDispensingUnit.setDispensingUnitImage(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+            DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
+            List<Nozzle> nozzles = new ArrayList<>();
+            for (NozzleInput nozzleInput : input.getNozzleInputs()) {
+                Nozzle nozzle = new Nozzle();
+                nozzle.setDispensingUnitId(saveDispensingUnit.getId());
+                nozzle.setNozzleNumber(nozzleInput.getNozzleNumber());
+                nozzle.setFuelType(nozzleInput.getFuelType());
+                nozzles.add(nozzle);
+            }
+            List<Nozzle> saveNozzle = nozzleRepository.saveAll(nozzles);
+            return Map.of(EfuelConstants.MESSAGE, "Dispensing unit added successfully.");
+        } catch (Exception e) {
+            log.error("Error on adding dispensing unit: {}", e.getMessage());
+            throw e;
+        }
     }
 
     @Override
@@ -215,12 +216,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> deleteDispensingUnit(Integer dispensingUnitId) {
         try {
-            if (dispensingUnitId == null){
+            if (dispensingUnitId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(()-> new RuntimeException("Dispensing unit not found"));
+            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
             dispensingUnitRepository.delete(dispensingUnit);
-            return Map.of(EfuelConstants.MESSAGE,"dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting dispensing unit data: {}", e.getMessage());
             throw e;
@@ -288,17 +289,17 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> uploadCertificate(String certificateData, List<MultipartFile> files) throws Exception {
         try {
             CertificateInput certificateInput = EfuelUtil.convertToJson(certificateData, CertificateInput.class);
-            if (isInValidCertificateInput(files, certificateInput)){
+            if (isInValidCertificateInput(files, certificateInput)) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             List<String> certificatePdfList = uploadImageHelper.uploadImages(files).getFileNames();
             StringBuilder file = new StringBuilder();
-            for (int i = 0; i< certificatePdfList.size(); i++){
-                    file.append(certificatePdfList.get(i));
+            for (int i = 0; i < certificatePdfList.size(); i++) {
+                file.append(certificatePdfList.get(i));
 
-                    if (i  < certificatePdfList.size()-1){
-                        file.append(",");
-                    }
+                if (i < certificatePdfList.size() - 1) {
+                    file.append(",");
+                }
             }
             System.err.println(file);
             Certificate certificate = Certificate.builder()
@@ -319,10 +320,10 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> updatedCertificate(String certificateData, List<MultipartFile> files) throws Exception {
         try {
             CertificateInput certificateInput = EfuelUtil.convertToJson(certificateData, CertificateInput.class);
-            if (certificateInput == null || certificateInput.getId() == null){
+            if (certificateInput == null || certificateInput.getId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Certificate certificate = certificateRepository.findById(certificateInput.getId()).orElseThrow(()-> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            Certificate certificate = certificateRepository.findById(certificateInput.getId()).orElseThrow(() -> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
             Optional.ofNullable(certificateInput.getCertificateName()).ifPresent(certificate::setCertificateName);
             Optional.ofNullable(certificateInput.getExpireDate()).ifPresent(certificate::setExpireDate);
             if (files != null && !files.isEmpty() && files.stream().anyMatch(file -> !file.isEmpty())) {
@@ -351,10 +352,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> deleteCertificate(Integer certificateId) throws Exception {
         try {
-            if (certificateId == null){
+            if (certificateId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Certificate certificate = certificateRepository.findById(certificateId).orElseThrow(()-> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            Certificate certificate = certificateRepository.findById(certificateId).orElseThrow(() -> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
             certificateRepository.delete(certificate);
             return Map.of(EfuelConstants.MESSAGE, "Certificate deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
@@ -408,7 +409,7 @@ public class UserServiceImpl implements UserService {
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
                         "certificate_data", responses
                 );
-            }else {
+            } else {
                 return Map.of(EfuelConstants.MESSAGE, EfuelConstants.CERTIFICATE_NOT_FOUNND, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
 
@@ -423,7 +424,7 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> addDailyCompliance(String dailyComplianceData, MultipartFile file) throws Exception {
         try {
             DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceData, DailyComplianceInput.class);
-            if (dailyComplianceInput == null || dailyComplianceInput.getPetrolPumpId() == null){
+            if (dailyComplianceInput == null || dailyComplianceInput.getPetrolPumpId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Compliance compliance = Compliance.builder()
@@ -442,14 +443,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getAllComplianceDats(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null){
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Set<String> dates = complianceRepository.findDatesByPetrolPumpId(petrolPumpId);
-            if (dates.isEmpty()){
-                return Map.of(EfuelConstants.MESSAGE,"No date data available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            if (dates.isEmpty()) {
+                return Map.of(EfuelConstants.MESSAGE, "No date data available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
-            return Map.of(EfuelConstants.MESSAGE,"all date details", "date_list", EfuelUtil.buildMonthDateList(dates), EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "all date details", "date_list", EfuelUtil.buildMonthDateList(dates), EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on fetching compliance dates: {}", e.getMessage());
             throw e;
@@ -460,12 +461,12 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception {
         try {
             DailyComplianceInput dailyComplianceInput = EfuelUtil.convertToJson(dailyComplianceInputData, DailyComplianceInput.class);
-            if (dailyComplianceInput == null || dailyComplianceInput.getId() ==  null){
+            if (dailyComplianceInput == null || dailyComplianceInput.getId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Compliance compliance = complianceRepository.findById(dailyComplianceInput.getId()).orElse(null);
-            if (compliance != null){
-                if (file != null && !file.isEmpty()){
+            if (compliance != null) {
+                if (file != null && !file.isEmpty()) {
 
                     String existingImagePath = compliance.getToiletMaintenance();
                     System.err.println(existingImagePath);
@@ -474,12 +475,12 @@ public class UserServiceImpl implements UserService {
                     }
                     compliance.setToiletMaintenance(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
                     complianceRepository.save(compliance);
-                    return Map.of(EfuelConstants.MESSAGE,"Compliance updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                    return Map.of(EfuelConstants.MESSAGE, "Compliance updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 
                 }
             }
 
-            return Map.of(EfuelConstants.MESSAGE,"No compliance foud", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "No compliance foud", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on updating compliance dates: {}", e.getMessage());
             throw e;
@@ -558,7 +559,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> createAnnouncement(AnnouncementInput announcementInput) {
         try {
-            if (announcementInput == null || announcementInput.getDescription() == null || announcementInput.getPetrolPumpId() == null){
+            if (announcementInput == null || announcementInput.getDescription() == null || announcementInput.getPetrolPumpId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Announcement announcement = Announcement.builder()
@@ -567,7 +568,7 @@ public class UserServiceImpl implements UserService {
                     .userId(announcementInput.getUserId())
                     .build();
             announcementRepository.save(announcement);
-            sendAnnouncementNotification(announcementInput.getUserId(),announcementInput.getPetrolPumpId(),announcementInput.getDescription());
+            sendAnnouncementNotification(announcementInput.getUserId(), announcementInput.getPetrolPumpId(), announcementInput.getDescription());
             return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on creating announcement for staff {}", e.getMessage());
@@ -633,11 +634,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getAdminProfileDetails(Integer userId, Integer petrolPumpId) throws Exception {
         try {
-            if (userId == null || petrolPumpId == null){
+            if (userId == null || petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not fount"));
-            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(()-> new RuntimeException("Petrol Pump Not found"));
+            User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not fount"));
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(() -> new RuntimeException("Petrol Pump Not found"));
             SubscriptionDetails subscriptionDetails = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId).orElse(null);
             ProfileResponse profileResponse = new ProfileResponse();
             profileResponse.setUserId(user.getId());
@@ -645,19 +646,19 @@ public class UserServiceImpl implements UserService {
             profileResponse.setMobileNo(user.getMobile());
             profileResponse.setCompanyEmail(petrolPump.getCompanyEmail());
             profileResponse.setRole(user.getRole().getRoleName().toString());
-            profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()): null);
+            profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()) : null);
             profileResponse.setNotificationType(petrolPump.getNotificationType());
             PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
             petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
             petrolPumpResponse.setPetrolPumpName(petrolPump.getPetrolPumpName());
             SubscriptionResponse subscriptionResponse = new SubscriptionResponse();
-            if (subscriptionDetails != null){
+            if (subscriptionDetails != null) {
                 subscriptionResponse.setSubscriptionType(subscriptionDetails.getSubscriptionType());
                 subscriptionResponse.setSubscriptionStartDate(subscriptionDetails.getSubscriptionStartDate());
                 subscriptionResponse.setSubscriptionEndDate(subscriptionDetails.getSubscriptionEndDate());
                 subscriptionResponse.setStatus(subscriptionDetails.getStatus());
             }
-            AdminProfileResponse adminProfileResponse  = new AdminProfileResponse();
+            AdminProfileResponse adminProfileResponse = new AdminProfileResponse();
             adminProfileResponse.setProfileResponse(profileResponse);
             adminProfileResponse.setPetrolPumpResponse(petrolPumpResponse);
             adminProfileResponse.setSubscriptionResponse(subscriptionResponse);
@@ -673,21 +674,21 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception {
         try {
             UserInput input = EfuelUtil.convertToJson(userData, UserInput.class);
-            if (input == null || input.getUserId() ==  null || input.getPetrolPumpId() == null){
+            if (input == null || input.getUserId() == null || input.getPetrolPumpId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            User user = userRepository.findById(input.getUserId()).orElseThrow(()-> new RuntimeException("User not found"));
+            User user = userRepository.findById(input.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
 
             Optional.ofNullable(input.getMobile()).ifPresent(user::setMobile);
             Optional.ofNullable(input.getFullName()).ifPresent(user::setFullName);
-            if (file != null && !file.isEmpty()){
+            if (file != null && !file.isEmpty()) {
                 user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
             }
             userRepository.save(user);
 
-            if (input.getCompanyEmail() != null){
-                PetrolPump petrolPump = petrolPumpRepository.findById(input.getPetrolPumpId()).orElseThrow(()-> new RuntimeException("PetrolPump not found"));
+            if (input.getCompanyEmail() != null) {
+                PetrolPump petrolPump = petrolPumpRepository.findById(input.getPetrolPumpId()).orElseThrow(() -> new RuntimeException("PetrolPump not found"));
 
                 petrolPump.setCompanyEmail(input.getCompanyEmail());
                 petrolPumpRepository.save(petrolPump);
@@ -705,7 +706,7 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> addEmployee(String employeeData) {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
-            if (input != null){
+            if (input != null) {
                 User admin = userRepository.findById(input.getAdminId()).orElseThrow(() -> new RuntimeException("Admin not found"));
                 String adminEmail = admin.getEmailId();
                 System.err.println(adminEmail);
@@ -728,13 +729,13 @@ public class UserServiceImpl implements UserService {
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .build();
 
-                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)){
-                    Role role = roleRepository.findById(1).orElseThrow(()-> new RuntimeException("Role Not found"));
+                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)) {
+                    Role role = roleRepository.findById(1).orElseThrow(() -> new RuntimeException("Role Not found"));
                     user.setRole(role);
                 }
 
-                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)){
-                    Role role = roleRepository.findById(2).orElseThrow(()-> new RuntimeException("Role Not found"));
+                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
+                    Role role = roleRepository.findById(2).orElseThrow(() -> new RuntimeException("Role Not found"));
                     user.setRole(role);
                 }
 
@@ -746,8 +747,8 @@ public class UserServiceImpl implements UserService {
                         .build();
                 petrolPumpEmployeeRepository.save(petrolPumpEmployee);
 
-                String messageBody = "Hii, This password: "+ password+" is for Employee: "+ saveUser.getFullName();
-                String messageSubject = saveUser.getFullName()+"'s password details";
+                String messageBody = "Hii, This password: " + password + " is for Employee: " + saveUser.getFullName();
+                String messageSubject = saveUser.getFullName() + "'s password details";
 
 //                mailHelper.sendEmailForPass(adminEmail,messageBody,messageSubject);
 
@@ -763,13 +764,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> removeEmployee(Integer employeeId) {
         try {
-            if (employeeId == null){
+            if (employeeId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findById(employeeId).orElseThrow(()-> new RuntimeException("Employee not found"));
+            User user = userRepository.findById(employeeId).orElseThrow(() -> new RuntimeException("Employee not found"));
             user.setStatus(EfuelConstants.STATUS_INACTIVE);
             userRepository.save(user);
-            return Map.of(EfuelConstants.MESSAGE,"User has been removed successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "User has been removed successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on removing employee: {}", e.getMessage());
             throw e;
@@ -780,20 +781,20 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> editEmployee(String employeeData) {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
-            if (input != null){
-                if (input.getEmployeeId() == null){
+            if (input != null) {
+                if (input.getEmployeeId() == null) {
                     throw new RuntimeException("Please provide employee id for update");
                 }
-                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(()-> new RuntimeException("Employee not found"));
+                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(() -> new RuntimeException("Employee not found"));
                 Optional.ofNullable(input.getPhone()).ifPresent(employee::setMobile);
                 Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
-                Optional.ofNullable(input.getDesignation()).ifPresent(designation ->{
-                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)){
+                Optional.ofNullable(input.getDesignation()).ifPresent(designation -> {
+                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)) {
                         Role role = roleRepository.findById(1).orElse(null);
                         employee.setDesignation(input.getDesignation());
                         employee.setRole(role);
                     }
-                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)){
+                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
                         Role role = roleRepository.findById(2).orElse(null);
                         employee.setDesignation(input.getDesignation());
                         employee.setRole(role);
@@ -803,29 +804,29 @@ public class UserServiceImpl implements UserService {
                 Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
                 Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
                 Optional.ofNullable(input.getProfileBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getProfilePicture());
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
                     String profileFileName = uploadImageHelper.saveBase64Image(base64);
                     employee.setProfilePicture(profileFileName);
                 });
                 Optional.ofNullable(input.getPanCardInput().getPanNo()).ifPresent(employee::setPanCardNo);
-                Optional.ofNullable(input.getPanCardInput().getPanBase64()).ifPresent(base64 ->{
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getPanCardDoc());
+                Optional.ofNullable(input.getPanCardInput().getPanBase64()).ifPresent(base64 -> {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
                     String panDocName = uploadImageHelper.saveBase64Image(base64);
                     employee.setPanCardDoc(panDocName);
                 });
                 Optional.ofNullable(input.getAadharInput().getAddharNo()).ifPresent(employee::setAadharCardNo);
-                Optional.ofNullable(input.getAadharInput().getAddharBase64()).ifPresent(base64->{
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getAadharCardDoc());
+                Optional.ofNullable(input.getAadharInput().getAddharBase64()).ifPresent(base64 -> {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
                     String aadharDocName = uploadImageHelper.saveBase64Image(base64);
                     employee.setAadharCardDoc(aadharDocName);
                 });
-                Optional.ofNullable(input.getBankPassbookInput().getBankPassbookBase64()).ifPresent(base64->{
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getBankPassbook());
+                Optional.ofNullable(input.getBankPassbookInput().getBankPassbookBase64()).ifPresent(base64 -> {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
                     String bankDocName = uploadImageHelper.saveBase64Image(base64);
                     employee.setBankPassbook(bankDocName);
                 });
-                Optional.ofNullable(input.getPoliceVerificationInput().getPoliceVerificationBase64()).ifPresent(base64->{
-                    EfuelUtil.deleteImageFromFileSystem(imagePath+employee.getPoliceVerificationDoc());
+                Optional.ofNullable(input.getPoliceVerificationInput().getPoliceVerificationBase64()).ifPresent(base64 -> {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
                     String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
                     employee.setPoliceVerificationDoc(policeVerificationDoc);
                 });
@@ -836,7 +837,7 @@ public class UserServiceImpl implements UserService {
             }
             return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
-            log.error("Error on updating employee details: {}",e.getMessage());
+            log.error("Error on updating employee details: {}", e.getMessage());
             throw e;
         }
     }
@@ -844,10 +845,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception {
         try {
-            if (userId == null){
+            if (userId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+            User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
             EmployeeResponse employeeResponse = EmployeeResponse.builder()
                     .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPanCardDoc())))
                     .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getAadharCardDoc())))
@@ -864,16 +865,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getAttendanceDetails(Integer userId) {
         try {
-            if (userId == null){
+            if (userId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
             List<AttendanceDetails> attendanceDetails = attendanceDetailsRepository.findByUserId(userId);
-            if (CollectionUtils.isNotEmpty(attendanceDetails)){
+            if (CollectionUtils.isNotEmpty(attendanceDetails)) {
                 List<AttendanceDetailsResponse> responses = attendanceDetails.stream()
                         .map(attendance -> AttendanceDetailsResponse.builder()
                                 .id(attendance.getId())
-                                .status(attendance.getStatus().equalsIgnoreCase("Ongoing")? "InShift":attendance.getStatus())
+                                .status(attendance.getStatus().equalsIgnoreCase("Ongoing") ? "InShift" : attendance.getStatus())
                                 .startDate(attendance.getStartDate() != null ? attendance.getStartDate().format(formatter) : null)
                                 .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null)
                                 .date(attendance.getDate() != null ? attendance.getDate() : null)
@@ -997,12 +998,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getAllAcceptedTransactionType(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null){
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
             List<TransactionTypeResponse> responses = transactionTypeRepository.getAllTransactionTypeByPetrolPumpId(petrolPumpId);
-            if (CollectionUtils.isNotEmpty(responses)){
+            if (CollectionUtils.isNotEmpty(responses)) {
                 return Map.of(EfuelConstants.MESSAGE, "All accepted transaction type", "transaction_type_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "No transaction type found for this petrol pump", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1015,12 +1016,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> activeOrInactiveTransactionType(Integer id, Boolean isActive) {
         try {
-            if (id == null || isActive == null){
+            if (id == null || isActive == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            TransactionType transactionType = transactionTypeRepository.findById(id).orElseThrow(()-> new RuntimeException(EfuelConstants.TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID +id));
-            if (transactionType.getIsActive() == isActive){
+            TransactionType transactionType = transactionTypeRepository.findById(id).orElseThrow(() -> new RuntimeException(EfuelConstants.TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID + id));
+            if (transactionType.getIsActive() == isActive) {
                 throw new RuntimeException("Your given status and existing status is same please provide different status");
             }
             transactionType.setIsActive(isActive);
@@ -1035,11 +1036,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getDgFuelAndExpenseStatus(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null){
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             List<AdminApprovals> adminApprovals = adminApprovalsRepository.findByPetrolPumpIdOrderByIdAsc(petrolPumpId);
-            if (CollectionUtils.isNotEmpty(adminApprovals)){
+            if (CollectionUtils.isNotEmpty(adminApprovals)) {
                 return Map.of(EfuelConstants.MESSAGE, "Dg fuel and Expense status", "dgFuel_expense_list", adminApprovals, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "Dg fuel and Expense status not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1052,11 +1053,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> activeOrInactiveDgFuelAndExpenseStatus(Integer id, Boolean isActive) {
         try {
-            if (id == null || isActive == null){
+            if (id == null || isActive == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            AdminApprovals adminApprovals = adminApprovalsRepository.findById(id).orElseThrow(()-> new RuntimeException(EfuelConstants.ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID +id));
-            if (adminApprovals.getIsActive() == isActive){
+            AdminApprovals adminApprovals = adminApprovalsRepository.findById(id).orElseThrow(() -> new RuntimeException(EfuelConstants.ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID + id));
+            if (adminApprovals.getIsActive() == isActive) {
                 throw new RuntimeException("Your given status and existing status is same please provide different status");
             }
             adminApprovals.setIsActive(isActive);
@@ -1071,11 +1072,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> notificationSettingsForDensityRegister(Integer petrolPumpId, String notificationType) {
         try {
-            if (petrolPumpId == null || notificationType == null){
+            if (petrolPumpId == null || notificationType == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(()-> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID +petrolPumpId));
-            if (notificationType.equalsIgnoreCase(Optional.ofNullable(petrolPump.getNotificationType()).orElse(""))){
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(() -> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID + petrolPumpId));
+            if (notificationType.equalsIgnoreCase(Optional.ofNullable(petrolPump.getNotificationType()).orElse(""))) {
                 throw new RuntimeException("Your given notification type and existing notification type is same please provide different notification type");
             }
             petrolPump.setNotificationType(notificationType);
@@ -1090,11 +1091,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception {
         try {
-            if (petrolPumpId == null || customerId == null){
+            if (petrolPumpId == null || customerId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Optional<Customer> optionalCustomer = customerRepository.findByCustomerIdAndPetrolPumpIdWithVehicles(customerId, petrolPumpId);
-            if (optionalCustomer.isEmpty()){
+            if (optionalCustomer.isEmpty()) {
                 throw new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND);
             }
 
@@ -1133,7 +1134,7 @@ public class UserServiceImpl implements UserService {
                     creditTerms
             );
 
-            return Map.of(EfuelConstants.MESSAGE, "Customer profile response", "profile_data",profileResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Customer profile response", "profile_data", profileResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting customer profile details: {}", e.getMessage());
             throw e;
@@ -1143,10 +1144,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> deleteCreditCustomer(Integer customerId) {
         try {
-            if (customerId == null){
+            if (customerId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            Customer customer = customerRepository.findById(customerId).orElseThrow(()-> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
+            Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
             customer.setStatus(EfuelConstants.STATUS_INACTIVE);
             customerRepository.save(customer);
             return Map.of(EfuelConstants.MESSAGE, "Customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1159,13 +1160,13 @@ public class UserServiceImpl implements UserService {
     public List<NotificationResponse> sendAllNotifications(Integer userId, Integer petrolPumpId) {
         Optional<User> optionalUser = userRepository.findById(userId);
         if (optionalUser.isEmpty() || optionalUser.get().getDeviceId() == null) {
-            return List.of(new NotificationResponse(0,"Error", "User not found or device ID is missing.", "", false, ""));
+            return List.of(new NotificationResponse(0, "Error", "User not found or device ID is missing.", "", false, ""));
         }
 
         List<UserNoticeMapping> allNotices = userNoticeMappingRepository.findByReceiverId(userId);
 
         if (allNotices.isEmpty()) {
-            return List.of(new NotificationResponse(0,"Info", "No notifications found for this user.", "", false, ""));
+            return List.of(new NotificationResponse(0, "Info", "No notifications found for this user.", "", false, ""));
         }
 
         List<NotificationResponse> responses = new ArrayList<>();
@@ -1190,7 +1191,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (responses.isEmpty()) {
-            return List.of(new NotificationResponse(0,"Info", "No matching notifications for petrol pump.", "", false, ""));
+            return List.of(new NotificationResponse(0, "Info", "No matching notifications for petrol pump.", "", false, ""));
         }
 
         return responses;
@@ -1228,21 +1229,21 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> sendOtp(String emailId) {
         try {
-            if (emailId == null){
+            if (emailId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findByEmailId(emailId).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            User user = userRepository.findByEmailId(emailId).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
             String otp = EfuelUtil.generateNumericOTP();
             String subject = "Otp for forgot password";
-            String body = "This is your 4 digit otp : "+ otp+" for forgot password. \n otp is valid for 5 min.";
+            String body = "This is your 4 digit otp : " + otp + " for forgot password. \n otp is valid for 5 min.";
             Boolean isMailSend = mailHelper.sendEmailForOtp(emailId, subject, body);
-            if (isMailSend){
+            if (isMailSend) {
                 LocalDateTime otpExpireTime = LocalDateTime.now().plusMinutes(5);
                 Map<String, Object> otpData = new HashMap<>();
                 otpData.put("otp", otp);
                 otpData.put("expiresAt", otpExpireTime);
                 storedOpt.put(emailId, otpData);
-                return Map.of(EfuelConstants.MESSAGE, "We have sent a 4-digit otp to your email "+emailId, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(EfuelConstants.MESSAGE, "We have sent a 4-digit otp to your email " + emailId, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "otp send failed", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
@@ -1258,14 +1259,14 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            if (!storedOpt.containsKey(emailId)){
+            if (!storedOpt.containsKey(emailId)) {
                 throw new RuntimeException(EfuelConstants.NO_OTP_FOUND_FOR_THIS_EMAIL_OR_OTP_ALREADY_USED_EXPIRED);
             }
 
             Map<String, Object> otpData = (Map<String, Object>) storedOpt.get(emailId);
             String storedOtpValue = otpData.get("otp").toString();
             LocalDateTime expireTime = (LocalDateTime) otpData.get("expiresAt");
-            if (LocalDateTime.now().isAfter(expireTime)){
+            if (LocalDateTime.now().isAfter(expireTime)) {
                 storedOpt.remove(emailId); // Optional: clean up expired OTP
                 throw new RuntimeException(EfuelConstants.OTP_HAS_EXPIRED);
             }
@@ -1283,11 +1284,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput) {
         try {
-            if (resetPasswordInput == null || resetPasswordInput.getEmailId() == null || resetPasswordInput.getNewPassword() == null || resetPasswordInput.getConfirmNewPassword() == null){
+            if (resetPasswordInput == null || resetPasswordInput.getEmailId() == null || resetPasswordInput.getNewPassword() == null || resetPasswordInput.getConfirmNewPassword() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-            if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())){
+            User user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
                 user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
                 userRepository.save(user);
                 return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1302,12 +1303,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception {
         try {
-            if (profileData == null || file == null || file.isEmpty()){
+            if (profileData == null || file == null || file.isEmpty()) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             UserInput input = EfuelUtil.convertToJson(profileData, UserInput.class);
-            if (input != null){
-                User user = userRepository.findById(input.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            if (input != null) {
+                User user = userRepository.findById(input.getUserId()).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
                 user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
                 userRepository.save(user);
                 return Map.of(EfuelConstants.MESSAGE, "Profile image updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1325,5 +1326,19 @@ public class UserServiceImpl implements UserService {
     }
 
 
-
+//        public Map<String, Object> sendOtp(String mobileNumber) {
+//            if (mobileNumber == null || mobileNumber.trim().isEmpty()) {
+//                throw new RuntimeException("Mobile number must not be empty");
+//            }
+//
+//            String sessionId = smsSenderHelper.sendOtp(mobileNumber);
+//            return Map.of(
+//                    "message", "OTP sent successfully",
+//                    "sessionId", sessionId
+//            );
+//        }
+//    }
 }
+
+
+

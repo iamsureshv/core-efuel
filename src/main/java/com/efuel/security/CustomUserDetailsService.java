@@ -26,4 +26,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 		return new org.springframework.security.core.userdetails.User(user.getEmailId() != null ? user.getEmailId() : user.getMobile(), user.getPassword(),
 				List.of(new SimpleGrantedAuthority(user.getRole().getRoleName().name())));
 	}
+
+
 }
