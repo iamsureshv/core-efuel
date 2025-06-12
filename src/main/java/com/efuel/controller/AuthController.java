@@ -177,6 +177,18 @@ public class AuthController {
 		}
 	}
 
+//	@PostMapping("/sendOtp")
+//	public ResponseEntity<?> sendOtp(@RequestParam String mobileNumber) {
+//		try {
+//			Map<String, Object> response = userService.sendOtp(mobileNumber);
+//			return ResponseEntity.ok(response);
+//		} catch (RuntimeException e) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//					.body(Collections.singletonMap("error", e.getMessage()));
+//		}
+//	}
+
+
 	@PostMapping("/validateOtp")
 	public ResponseEntity<?> validateOtp(@RequestParam String emailId, @RequestParam String otp){
 		try {

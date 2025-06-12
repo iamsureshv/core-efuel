@@ -73,6 +73,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                     fuelData.setInvoicePdf(filePath);
                 }
             }
+
             Optional<PetrolPump> optionalPump = petrolPumpRepository.findById(fuelData.getPetrolPumpId());
             if (optionalPump.isEmpty()) {
                 throw new RuntimeException("Petrol Pump not found with ID: " + fuelData.getPetrolPumpId());
@@ -88,7 +89,9 @@ public class PurchaseServiceImpl implements PurchaseService {
             purchase.setRoundOff(fuelData.getRoundOff());
             purchase.setPurchaseRequestType(EfuelConstants.FUEL);
             purchase.setPetrolPump(pump);
+
             PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
+
             if (fuelData.getFuelTypes() != null && !fuelData.getFuelTypes().isEmpty()) {
                 validateUniqueFuelTypes(fuelData.getFuelTypes());
 
@@ -103,14 +106,17 @@ public class PurchaseServiceImpl implements PurchaseService {
                     typeEntity.setAmount(typeInput.getAmount());
                     purchaseFuelTypeRepository.save(typeEntity);
 
-                    Optional<FuelStock> existingStockOpt = fuelStockRepository.findByPetrolPumpIdAndFuelType(pump.getId(), typeInput.getFuelType());
+                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+                            pump.getId(), typeInput.getFuelType());
+
                     FuelStock fuelStock;
                     double openingStock;
                     double receipt = typeInput.getLitres();
                     double closingStock;
 
-                    if (existingStockOpt.isPresent()) {
-                        fuelStock = existingStockOpt.get();
+                    if (!existingStocks.isEmpty()) {
+                        // Use the first available tank's stock record
+                        fuelStock = existingStocks.get(0);
                         openingStock = fuelStock.getCurrentStock();
                         closingStock = openingStock + receipt;
                         fuelStock.setCurrentStock(closingStock);
@@ -122,7 +128,9 @@ public class PurchaseServiceImpl implements PurchaseService {
                         fuelStock.setFuelType(typeInput.getFuelType());
                         fuelStock.setCurrentStock(closingStock);
                     }
+
                     fuelStock = fuelStockRepository.save(fuelStock);
+
                     FuelStockLog log = FuelStockLog.builder()
                             .fuelStockId(fuelStock.getId())
                             .fuelStock(fuelStock)
@@ -148,6 +156,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new RuntimeException("Failed to save fuel purchase: " + e.getMessage());
         }
     }
+
 
 
     @Override
