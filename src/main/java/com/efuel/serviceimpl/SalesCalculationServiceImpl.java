@@ -408,9 +408,16 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 			List<Integer> fuelStockIds = input.getFuelStockIds();
 			List<Integer> tankNumbers = input.getTankNumbers();
+			List<Double> closingVolumes = input.getClosingVolume();
+
+			if (fuelStockIds == null || closingVolumes == null || fuelStockIds.size() != closingVolumes.size()) {
+				throw new IllegalArgumentException("Mismatch between fuelStockIds and closingVolumes count.");
+			}
 
 			for (int i = 0; i < fuelStockIds.size(); i++) {
 				Integer fuelStockId = fuelStockIds.get(i);
+				Double closingVolume = closingVolumes.get(i);
+
 				FuelStock fuelStock = fuelStockRepository.findById(fuelStockId)
 						.orElseThrow(() -> new IllegalArgumentException("FuelStockId " + fuelStockId + " not found."));
 
@@ -419,7 +426,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							". Expected: " + fuelStock.getFuelType() + ", Provided: " + input.getFuelType());
 				}
 
-				if (input.getClosingVolume() == null || input.getClosingVolume() < 0) {
+				if (closingVolume == null || closingVolume < 0) {
 					throw new IllegalArgumentException("Invalid closing volume for FuelStockId " + fuelStockId);
 				}
 
@@ -430,7 +437,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					tankNumber = validTankNumbers.get(0);
 				} else if (tankNumbers != null && i < tankNumbers.size()) {
 					tankNumber = tankNumbers.get(i);
-
 					if (!validTankNumbers.contains(tankNumber)) {
 						throw new IllegalArgumentException("Invalid tank number " + tankNumber +
 								" for FuelStockId " + fuelStockId);
@@ -438,17 +444,19 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				} else {
 					throw new IllegalArgumentException("Tank number required for FuelStockId " + fuelStockId);
 				}
-				Optional<FuelStockLog> existingLogOpt = fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber);
+
+				Optional<FuelStockLog> existingLogOpt =
+						fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber);
 
 				if (existingLogOpt.isPresent()) {
 					FuelStockLog existingLog = existingLogOpt.get();
-					existingLog.setClosingStock(input.getClosingVolume());
+					existingLog.setClosingStock(closingVolume);
 					existingLog.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 					fuelStockLogRepository.save(existingLog);
 				} else {
 					FuelStockLog newLog = FuelStockLog.builder()
 							.fuelStockId(fuelStockId)
-							.closingStock(input.getClosingVolume())
+							.closingStock(closingVolume)
 							.tankNumber(tankNumber)
 							.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 							.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
@@ -456,14 +464,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					fuelStockLogRepository.save(newLog);
 				}
 
-				// ✅ Also update FuelStock's current stock
-				fuelStock.setCurrentStock(input.getClosingVolume());
+				// ✅ Update FuelStock's current stock
+				fuelStock.setCurrentStock(closingVolume);
 				fuelStockRepository.save(fuelStock);
 			}
 		}
 		return "Closing volume stored successfully.";
 	}
-
 
 
 
@@ -874,9 +881,16 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 			List<Integer> fuelStockIds = input.getFuelStockIds();
 			List<Integer> tankNumbers = input.getTankNumbers();
+			List<Double> closingVolumes = input.getClosingVolume();
+
+			if (fuelStockIds == null || closingVolumes == null || fuelStockIds.size() != closingVolumes.size()) {
+				throw new IllegalArgumentException("Mismatch between fuelStockIds and closingVolumes count.");
+			}
 
 			for (int i = 0; i < fuelStockIds.size(); i++) {
 				Integer fuelStockId = fuelStockIds.get(i);
+				Double closingVolume = closingVolumes.get(i);
+
 				FuelStock fuelStock = fuelStockRepository.findById(fuelStockId)
 						.orElseThrow(() -> new IllegalArgumentException(EfuelConstants.FUEL_STOCK_ID + fuelStockId + EfuelConstants.NOT_FOUND));
 
@@ -885,7 +899,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							". Expected: " + fuelStock.getFuelType() + ", Provided: " + input.getFuelType());
 				}
 
-				if (input.getClosingVolume() == null || input.getClosingVolume() < 0) {
+				if (closingVolume == null || closingVolume < 0) {
 					throw new IllegalArgumentException("Invalid closing volume for FuelStockId " + fuelStockId);
 				}
 
@@ -893,14 +907,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				List<Integer> validTankNumbers = fuelStockLogRepository.findTankNumbersByFuelStockId(fuelStockId);
 
 				if (validTankNumbers.size() == 1) {
-
 					tankNumber = validTankNumbers.get(0);
 				} else if (tankNumbers != null && i < tankNumbers.size()) {
 					tankNumber = tankNumbers.get(i);
 
 					if (!validTankNumbers.contains(tankNumber)) {
 						throw new IllegalArgumentException(EfuelConstants.INVALID_TANK_NUMBER + tankNumber +
-								EfuelConstants.FOR_FUEL_STOCK_ID+ fuelStockId);
+								EfuelConstants.FOR_FUEL_STOCK_ID + fuelStockId);
 					}
 				} else {
 					throw new IllegalArgumentException(EfuelConstants.TANK_NUMBER_REQUIRED_FOR_FUEL_STOCK + fuelStockId);
@@ -908,7 +921,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				FuelStockLog log = FuelStockLog.builder()
 						.fuelStockId(fuelStockId)
-						.closingStock(input.getClosingVolume())
+						.closingStock(closingVolume)
 						.tankNumber(tankNumber)
 						.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
@@ -917,8 +930,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			}
 		}
 		return EfuelConstants.CLOSING_VOLUME_UPDATED_SUCCESSFULLY;
-
 	}
+
 
 	@Transactional
 	@Override

@@ -62,6 +62,7 @@ public class CreditController {
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
         } catch (RuntimeException e) {
             String message = e.getMessage();
+            System.err.println("Exception during fuel credit: " + message);
 
             if (message.contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -76,11 +77,13 @@ public class CreditController {
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
 
             } else {
+                // You can return the original message here for better debugging (optional)
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERROR_CREDIT_INITIATING));
+                        .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
         }
     }
+
 
 
 
