@@ -77,7 +77,6 @@ public class CreditController {
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
 
             } else {
-                // You can return the original message here for better debugging (optional)
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
