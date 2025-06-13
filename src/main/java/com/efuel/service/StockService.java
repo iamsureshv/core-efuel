@@ -5,12 +5,9 @@ import com.efuel.input.FuelStockInput;
 import com.efuel.input.NonFuelStockInput;
 import com.efuel.model.FuelStock;
 import com.efuel.model.NonFuelStock;
-import com.efuel.model.PurchaseDetails;
 import com.efuel.model.Sale;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;

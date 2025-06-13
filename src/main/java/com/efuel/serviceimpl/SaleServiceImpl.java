@@ -150,7 +150,7 @@ public class SaleServiceImpl implements SaleService {
 
 
     @Override
-    public Map<String, Object> getFuelRevenueAndVolumeStats(Integer petrolPumpId) {
+    public Map<String, Object>  getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
         try {
             if (petrolPumpId == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);

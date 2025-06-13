@@ -16,11 +16,21 @@ import java.util.Optional;
 @Repository
 public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
 
-    @Query("Select new com.efuel.response.FuelStockResponse(f.id, f.fuelType, f.tankCapacity/1000, fl.currentStock/1000, fl.openingStock/1000, fl.closingStock/1000, f.petrolPumpId, f.tankNumber, 'kl') " +
-            "From FuelStock f " +
-            "left join FuelStockLog fl on fl.fuelStockId = f.id " +
-            "where f.petrolPumpId = :petrolPumpId and Lower(f.status) = 'active'")
-    List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
+    // @Query("Select new com.efuel.response.FuelStockResponse(f.id, f.fuelType, f.tankCapacity/1000, fl.currentStock/1000, fl.openingStock/1000, fl.closingStock/1000, f.petrolPumpId, f.tankNumber, 'KL') " +
+    //         "From FuelStock f " +
+    //         "left join FuelStockLog fl on fl.fuelStockId = f.id " +
+    //         "where f.petrolPumpId = :petrolPumpId and Lower(f.status) = 'active'")
+    // List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("SELECT new com.efuel.response.FuelStockResponse(" +
+           "f.id, f.fuelType, f.tankCapacity/1000, fl.currentStock/1000, fl.openingStock/1000, fl.closingStock/1000, " +
+           "f.petrolPumpId, f.tankNumber, 'KL') " +
+       "FROM FuelStock f " +
+       "LEFT JOIN FuelStockLog fl ON fl.id = (" +
+           "SELECT MAX(fl2.id) FROM FuelStockLog fl2 WHERE fl2.fuelStockId = f.id" +
+       ") " +
+       "WHERE f.petrolPumpId = :petrolPumpId AND LOWER(f.status) = 'active'")
+List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
 
     @Query("""
