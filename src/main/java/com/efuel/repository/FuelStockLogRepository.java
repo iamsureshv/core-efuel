@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,8 +25,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT DISTINCT f FROM FuelStockLog f WHERE f.saleId = :saleId")
     List<FuelStockLog> findByFuelSaleId(@Param("saleId") Integer saleId);
 
-    @Query("SELECT f.tankNumber FROM FuelStockLog f WHERE f.fuelStockId = :fuelStockId")
-    List<Integer> findTankNumbersByFuelStockId(@Param("fuelStockId") Integer fuelStockId);
 
     @Query("SELECT fs.fuelType, SUM(fsl.closingStock) FROM FuelStockLog fsl " +
             "JOIN FuelStock fs ON fs.id = fsl.fuelStockId " +
@@ -34,14 +33,29 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     List<Object[]> getClosingVolumeByFuelType(@Param("petrolPumpId") Integer petrolPumpId,
                                               @Param("date") String date);
 
-    @Query("SELECT fs.fuelType, f.closingStock FROM FuelStockLog f " +
+//    @Query("SELECT fs.fuelType, f.closingStock FROM FuelStockLog f " +
+//            "JOIN FuelStock fs ON fs.id = f.fuelStockId " +
+//            "WHERE fs.petrolPumpId = :petrolPumpId " +
+//            "AND f.createdTime LIKE CONCAT(:date, '%')")
+//    List<Object[]> getClosingVolumeByFuelTypeAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+
+    @Query("SELECT fs.fuelType, f.closingStock " +
+            "FROM FuelStockLog f " +
             "JOIN FuelStock fs ON fs.id = f.fuelStockId " +
             "WHERE fs.petrolPumpId = :petrolPumpId " +
-            "AND f.createdTime LIKE CONCAT(:date, '%')")
+            "AND f.createdTime = (" +
+            "SELECT MAX(f2.createdTime) FROM FuelStockLog f2 " +
+            "WHERE f2.fuelStockId = fs.id AND f2.createdTime LIKE CONCAT(:date, '%')" +
+            ")")
     List<Object[]> getClosingVolumeByFuelTypeAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 
-    @Query("SELECT s.openingBalance FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.createdTime = :date")
-    Double findOpeningBalanceByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+    @Query("SELECT s.openingBalance FROM SaleCalculation s " +
+            "WHERE s.petrolPumpId = :petrolPumpId " +
+            "AND s.createdTime BETWEEN :startOfDay AND :endOfDay")
+    Double findOpeningBalanceByPetrolPumpIdAndDate(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("endOfDay") LocalDateTime endOfDay);
 
     @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
             "FROM fuel_stock_log fsl " +

@@ -359,6 +359,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
 				nonFuelStock.setExpiryDay(input.getExpirationDate());
 				nonFuelStock.setPrice(input.getPrice());
+				nonFuelStock.setPetrolPumpId(savedPump.getId());
 				nonFuelStocks.add(nonFuelStock);
 
 				ProductsDetails product = new ProductsDetails();

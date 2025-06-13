@@ -67,4 +67,8 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     @Query("SELECT f FROM FuelStock f WHERE f.currentStock < 5 AND f.status = 'ACTIVE'")
     List<FuelStock> findAllLowFuel();
 
+    @Query("SELECT f.tankNumber FROM FuelStock f WHERE f.id = :fuelStockId")
+    List<Integer> findTankNumberById(@Param("fuelStockId") Integer fuelStockId);
+
+
 }

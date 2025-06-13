@@ -39,7 +39,7 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
     @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :pumpId AND n.soldDate BETWEEN :start AND :end")
     List<NonFuelSale> findByPumpAndSoldDateRange(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
 
-    @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :petrolPumpId AND n.soldDate = :soldDate")
+    @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :petrolPumpId AND n.soldDate LIKE CONCAT(:soldDate, '%')")
     List<NonFuelSale> findByPetrolPumpIdAndSoldDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("soldDate") String soldDate);
 
     @Query(value = "SELECT SUM(uom_qty) FROM non_fuel_sales " +

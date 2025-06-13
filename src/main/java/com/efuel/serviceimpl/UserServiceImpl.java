@@ -727,6 +727,7 @@ public class UserServiceImpl implements UserService {
                         .policeVerificationDoc(uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64()))
                         .password(passwordEncoder.encode(password))
                         .status(EfuelConstants.STATUS_ACTIVE)
+                        .firstTimeLogin(false)
                         .build();
 
                 if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)) {
