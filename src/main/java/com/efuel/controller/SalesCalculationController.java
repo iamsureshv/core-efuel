@@ -24,9 +24,9 @@ import lombok.RequiredArgsConstructor;
 public class SalesCalculationController {
 	private final SaleCalculationService salesCalculationService;
 
-	@GetMapping("/last-six-months/{petrolPumpId}")
+	@GetMapping("/last-six-months")
 	public ResponseEntity<Map<String, List<Map<String, String>>>> getLastSixMonthsSalesReport(
-			@PathVariable Integer petrolPumpId) {
+			@RequestParam Integer petrolPumpId) {
 		Map<String, List<Map<String, String>>> report = salesCalculationService
 				.getLastSixMonthsSalesReport(petrolPumpId);
 		return ResponseEntity.ok(report);
