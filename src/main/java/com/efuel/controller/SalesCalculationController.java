@@ -25,9 +25,9 @@ public class SalesCalculationController {
 	private final SaleCalculationService salesCalculationService;
 
 	@GetMapping("/last-six-months")
-	public ResponseEntity<Map<String, List<Map<String, String>>>> getLastSixMonthsSalesReport(
+	public ResponseEntity<Map<String, List<Map<String, Object>>>> getLastSixMonthsSalesReport(
 			@RequestParam Integer petrolPumpId) {
-		Map<String, List<Map<String, String>>> report = salesCalculationService
+		Map<String, List<Map<String, Object>>> report = salesCalculationService
 				.getLastSixMonthsSalesReport(petrolPumpId);
 		return ResponseEntity.ok(report);
 	}
@@ -39,14 +39,14 @@ public class SalesCalculationController {
 		Map<String, Object> response = new HashMap<>();
 
 		if (unitSerialNumbers == null || unitSerialNumbers.isEmpty()) {
-			response.put("status", HttpStatus.NOT_FOUND.value());
-			response.put("message", "No dispensing units found for the given petrol pump ID");
+			response.put(EfuelConstants.STATUS, HttpStatus.NOT_FOUND.value());
+			response.put(EfuelConstants.MESSAGE, "No dispensing units found for the given petrol pump ID");
 			response.put("data", null);
 			return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
 		}
 
-		response.put("status", HttpStatus.OK.value());
-		response.put("message", "Dispensing unit serial numbers fetched successfully");
+		response.put(EfuelConstants.STATUS, HttpStatus.OK.value());
+		response.put(EfuelConstants.MESSAGE, "Dispensing unit serial numbers fetched successfully");
 		response.put("data", unitSerialNumbers);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
