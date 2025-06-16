@@ -22,6 +22,11 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
 
     @Query("SELECT a FROM AdvanceSalary a WHERE FUNCTION('TO_CHAR', a.createdTime, 'YYYY-MM-DD') = :date AND a.petrolPumpId = :petrolPumpId AND a.status ='Approved'")
     List<AdvanceSalary> findByCreatedDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId );
+//@Query(value = "SELECT * FROM advanced_salary a " +
+//        "WHERE TO_CHAR(a.created_time, 'YYYY-MM-DD') LIKE CONCAT(:date, '%') " +
+//        "AND a.petrol_pump_id = :petrolPumpId " +
+//        "AND a.status = 'Approved'", nativeQuery = true)
+//    List<AdvanceSalary> findByCreatedDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 
     List<AdvanceSalary> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
 
