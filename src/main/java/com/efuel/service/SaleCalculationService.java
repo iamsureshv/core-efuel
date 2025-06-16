@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public interface SaleCalculationService {
-	public Map<String, List<Map<String, String>>> getLastSixMonthsSalesReport(Integer petrolpumpId);
+	public Map<String, List<Map<String, Object>>> getLastSixMonthsSalesReport(Integer petrolpumpId);
 
 	public List<String> getAllThedespenseryUnit(Integer petrolpumpId);
 

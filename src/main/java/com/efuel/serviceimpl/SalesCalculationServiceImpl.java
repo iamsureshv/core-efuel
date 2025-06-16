@@ -62,7 +62,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private String uploadPath;
 
 	@Override
-	public Map<String, List<Map<String, String>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
+	public Map<String, List<Map<String, Object>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
 		List<SaleCalculation> allSales = saleCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
 
 		// Map managerId to full name
@@ -73,13 +73,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		DateTimeFormatter responseFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 		LocalDate today = LocalDate.now();
-		Map<String, List<Map<String, String>>> report = new LinkedHashMap<>();
+		Map<String, List<Map<String, Object>>> report = new LinkedHashMap<>();
 
 		for (int i = 0; i < 6; i++) {
 			YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
 			String monthName = yearMonth.getMonth().toString() + " " + yearMonth.getYear();
 
-			List<Map<String, String>> dailyStatus = new ArrayList<>();
+			List<Map<String, Object>> dailyStatus = new ArrayList<>();
 			int lastDay = (i == 0) ? today.getDayOfMonth() : yearMonth.lengthOfMonth();
 
 			for (int day = lastDay; day >= 1; day--) {
@@ -98,17 +98,17 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						})
 						.findFirst();
 
-				Map<String, String> dailyMap = new HashMap<>();
+				Map<String, Object> dailyMap = new HashMap<>();
 				dailyMap.put("date", responseDateStr);
 
 				if (match.isPresent()) {
 					SaleCalculation sc = match.get();
 					Double opening = sc.getOpeningBalance();
-					dailyMap.put("openingBalance", opening != null ? String.valueOf(opening) : "N/A");
+					dailyMap.put("openingBalance", opening != null ? opening : 0.0);
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
 				} else {
-					dailyMap.put("openingBalance", "N/A");
+					dailyMap.put("openingBalance", 0.0);
 					dailyMap.put("status", "Not Submitted");
 					dailyMap.put("user", "N/A");
 				}
@@ -500,20 +500,42 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		if (EfuelConstants.CLOSING.equalsIgnoreCase(filter)) {
 			List<Object[]> results = fuelStockLogRepository.getClosingVolumeByFuelTypeAndDate(petrolPumpId, date);
+
 			if (results.isEmpty()) {
 				throw new RuntimeException("No closing volume records found for Petrol Pump ID: " + petrolPumpId + " on date: " + date);
 			}
-			List<ClosingVolumeResponse> closingVolumes = results.stream().map(obj -> {
-				ClosingVolumeResponse closingResponse = new ClosingVolumeResponse();
-				closingResponse.setFuelType((String) obj[0]);
-				closingResponse.setClosingVolume((Double) obj[1]);
-				return closingResponse;
-			}).collect(Collectors.toList());
+
+			// Group by fuelType
+			Map<String, ClosingVolumeResponse> grouped = new HashMap<>();
+
+			for (Object[] obj : results) {
+				String fuelType = (String) obj[0];
+				Double closingVolume = (Double) obj[1];
+				Integer fuelStockId = (Integer) obj[2];
+				Integer tankNumber = (Integer) obj[3];
+
+				ClosingVolumeResponse closingVolumeResponse = grouped.getOrDefault(fuelType, new ClosingVolumeResponse());
+				closingVolumeResponse.setFuelType(fuelType);
+				closingVolumeResponse.setClosingVolume(closingVolume); // Optional: sum or average if multiple
+
+				if (closingVolumeResponse.getFuelStockIds() == null)
+					closingVolumeResponse.setFuelStockIds(new ArrayList<>());
+				if (closingVolumeResponse.getTankNumbers() == null)
+					closingVolumeResponse.setTankNumbers(new ArrayList<>());
+
+				closingVolumeResponse.getFuelStockIds().add(fuelStockId);
+				closingVolumeResponse.getTankNumbers().add(tankNumber);
+
+				grouped.put(fuelType, closingVolumeResponse);
+			}
+
+			List<ClosingVolumeResponse> closingVolumes = new ArrayList<>(grouped.values());
 			response.setDispensingUnitNo(EfuelConstants.CLOSING);
 			response.setClosingVolumeResponses(closingVolumes);
 			return response;
 		}
 
+		// Else block: for sale filter (OPENING / SALES etc.)
 		FuelSale fuelSale = fuelSaleRepository.findByDispensingUnitAndDate(dispensingUnit, date);
 		if (fuelSale == null) {
 			throw new RuntimeException(EfuelConstants.FUEL_SALE_NOT_FOUND_FOR_DISPENSING_UNIT);
@@ -538,22 +560,25 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		try {
 			String filePath = uploadPath + File.separator + fuelSale.getReceiptCopy();
 			Path path = Paths.get(filePath);
-			if (!Files.exists(path)) {
-				System.err.println("File not found: " + path.toAbsolutePath());
-				response.setReceiptCopy(null);
-			} else {
+			if (Files.exists(path)) {
 				byte[] imageBytes = Files.readAllBytes(path);
 				String base64Image = Base64.getEncoder().encodeToString(imageBytes);
 				response.setReceiptCopy(base64Image);
+			} else {
+				System.err.println("File not found: " + path.toAbsolutePath());
+				response.setReceiptCopy(null);
 			}
 		} catch (IOException e) {
 			System.err.println("Error reading receipt file: " + e.getMessage());
 			e.printStackTrace();
 			response.setReceiptCopy(null);
 		}
+
 		response.setReceiptCopyFilePath(fuelSale.getReceiptCopy());
 		response.setDispensingUnitNo(fuelSale.getDispensingUnit());
 		response.setSales(salesList);
+
+		// Format date and time
 		String dateTime = fuelSale.getDate();
 		if (dateTime != null && dateTime.contains(" ")) {
 			String[] parts = dateTime.split(" ");
@@ -571,6 +596,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}
 			}
 		}
+
 		return response;
 	}
 
