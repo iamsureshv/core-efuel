@@ -2313,7 +2313,7 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     public List<AdvanceSalaryResponse> getAdvanceSalaryList() {
-        List<AdvanceSalary> salaries = advanceSalaryRepository.findAll();
+        List<AdvanceSalary> salaries = advanceSalaryRepository.findByUserId();
 
         return salaries.stream()
                 .map(this::mapToAdvanceSalaryResponse)

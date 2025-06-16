@@ -158,7 +158,7 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
     JOIN n.dispensingUnit du
     LEFT JOIN SellerMargin s ON s.petrolPumpId = du.petrolPumpId AND s.fuelType = n.fuelType
     WHERE du.petrolPumpId = :petrolPumpId
-      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nr.date, 'DD-MM-YYYY HH24:MI'), 'Mon-YYYY') = :monthYear
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nr.date, 'DD-MM-YYYY HH24:MI'), 'FMMonth-YYYY') = :monthYear
     GROUP BY n.fuelType, s.number
 """)
 	List<FuelResponseForProfitLoss> getFuelSalesByPumpAndMonth(

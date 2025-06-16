@@ -37,4 +37,8 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
                                                                @Param("startDate") LocalDateTime startDate,
                                                                @Param("endDate") LocalDateTime endDate);
 
+    @Query("Select a From AdvanceSalary a " +
+            "Left Join User u " +
+            "WHERE u.id = a.user.id")
+    List<AdvanceSalary> findByUserId();
 }
