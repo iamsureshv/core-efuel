@@ -14,6 +14,7 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
@@ -535,19 +536,30 @@ public class CreditController {
      */
 
     @GetMapping("/listofadvancesalary")
-    public ResponseEntity<?> getAdvanceSalaries() {
+    public ResponseEntity<?> getAdvanceSalaries(@RequestParam Integer userId) {
         try {
-            List<AdvanceSalaryResponse> response = creditService.getAdvanceSalaryList();
-            if (response.isEmpty()) {
-                Map<String, String> noContentMessage = new HashMap<>();
-                noContentMessage.put("message", "No advance salary records found.");
-                return ResponseEntity.status(HttpStatus.NO_CONTENT).body(noContentMessage);
+            List<AdvanceSalaryResponse> response = creditService.getAdvanceSalaryList(userId);
+            Map<String, Object> result = new HashMap<>();
+
+            if (CollectionUtils.isNotEmpty(response)) {
+                result.put("status", EfuelConstants.STATUS_SUCCESS);
+                result.put("message", "Advance salary records fetched successfully.");
+                result.put("data", response);
+                return ResponseEntity.ok(result);
             }
-            return ResponseEntity.ok(response);
+
+            result.put("status", EfuelConstants.STATUS_SUCCESS);
+            result.put("message", "No advance salary records found.");
+            return ResponseEntity.ok(result);
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while fetching data.");
+            Map<String, Object> error = new HashMap<>();
+            error.put("status", EfuelConstants.ERROR);
+            error.put("message", "An error occurred while fetching data.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
+
 
 
     @GetMapping("/products")
