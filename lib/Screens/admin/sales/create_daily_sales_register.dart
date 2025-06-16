@@ -1172,8 +1172,7 @@ class _CreateDailySalesRegisterState
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
-        // ref.inv
-        // ref.invalidate(fuelTypeImageProvider);
+         // ref.invalidate(fuelTypeImageProvider);
         ref.invalidate(getTankAndStockProvider);
         ref.invalidate(getMeterReadingProvider);
         ref.invalidate(getDailySalesProvider);
@@ -1204,21 +1203,7 @@ class _CreateDailySalesRegisterState
       ),
     );
   }
-
-  String getselectedTabName(int index) {
-    switch (index) {
-      case 0:
-        return 'MS';
-      case 1:
-        return 'XP95';
-      case 2:
-        return 'HSD';
-      case 3:
-        return 'XG';
-      default:
-        return '';
-    }
-  }
+ 
 
   Widget buildTextField(
     BuildContext context,

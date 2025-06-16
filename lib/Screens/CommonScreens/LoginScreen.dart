@@ -49,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Container(
               height: screenHeight * 0.5,
               width: double.infinity,
-              padding: EdgeInsets.only(bottom: screenHeight * 0.09),
+              padding: EdgeInsets.only(bottom: screenHeight * 0.15),
               decoration: const BoxDecoration(
                 color: Constant.GREEN_PRIMARY,
                 borderRadius: BorderRadius.only(
@@ -344,14 +344,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() {
         _isloading = true;
       });
+      final token = await Utils.getDeviceToken();
+
       final responseData = await ref.read(loginDetailProvider(LoginUser(
         email: _phoneNumberController.text,
         password: _passwordController.text,
+        deviceId: token ?? "",
       )).future);
       Utils.printLog("responseData: $responseData");
       if (responseData != null &&
           responseData.token != null &&
           responseData.token!.isNotEmpty) {
+        await SharedPreferenceUtils.saveDataInSF('token', responseData.token);
+
         await SharedPreferenceUtils.saveDataInSF(
             'PETROLPUMPID', responseData.petrolpumpId);
         await SharedPreferenceUtils.saveDataInSF('USERID', responseData.userId);

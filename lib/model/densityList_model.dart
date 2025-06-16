@@ -35,14 +35,16 @@ class DensityList {
 class DensityEntry {
   final String? date;
   final String? user;
+  final double? openingBalance;
   final String? status;
 
-  DensityEntry({this.date, this.user, this.status});
+  DensityEntry({this.date, this.user, this.openingBalance, this.status});
 
   factory DensityEntry.fromJson(Map<String, dynamic> json) {
     return DensityEntry(
       date: json["date"],
       user: json["user"],
+      openingBalance: json['openingBalance'],
       status: json["status"],
     );
   }
@@ -50,6 +52,7 @@ class DensityEntry {
   Map<String, dynamic> toJson() => {
         "date": date,
         "user": user,
+        "openingBalance": openingBalance,
         "status": status,
       };
 }

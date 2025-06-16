@@ -1,35 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
-import 'package:efuelsoft/provider/AddCreditCustomerProvider/add_credit_customer_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/common_datefield.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 
 class AddCreditCustomerScreen extends ConsumerStatefulWidget {
   const AddCreditCustomerScreen(
@@ -53,7 +24,7 @@ class _AddCreditCustomerScreenState
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
   final _interestRateController = TextEditingController();
-  String selectedRepaymentType = '';
+  String? selectedRepaymentType;
   bool _isLoading = false;
 
   File? aadharImage;
@@ -210,6 +181,7 @@ class _AddCreditCustomerScreenState
                                 .updateCustomerName(value),
                           },
                           isNumberEnable: false,
+                          isLastField: false,
                         ),
                         const SizedBox(height: 8),
                         CommonTextFieldWidget(
@@ -223,6 +195,7 @@ class _AddCreditCustomerScreenState
                                 .updateCompanyName(value),
                           },
                           isNumberEnable: false,
+                          isLastField: false,
                         ),
                         const SizedBox(height: 8),
                         CommonTextFieldWidget(
@@ -236,6 +209,7 @@ class _AddCreditCustomerScreenState
                                 .updatePhoneNumber(value),
                           },
                           isNumberEnable: true,
+                          isLastField: false,
                           maxLength: 10,
                         ),
                         const SizedBox(height: 8),
@@ -250,6 +224,8 @@ class _AddCreditCustomerScreenState
                                 .updateAddress(value),
                           },
                           isNumberEnable: false,
+                          isLastField: false,
+                          maxLines: 5,
                         ),
                       ],
                     ),
@@ -276,169 +252,169 @@ class _AddCreditCustomerScreenState
                   ),
                   _sectionCard(
                     title: 'Vehicle Information',
+                    trailing: IconButton(
+                      icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                      onPressed: () {
+                        setState(() {
+                          vehicleList.add(VehicleList());
+                        });
+                      },
+                    ),
                     child: Column(
-                      children: List.generate(vehicleList.length, (i) {
-                        final vehicleTypeError =
-                            (formState.vehicleTypeErrors.length > i)
-                                ? formState.vehicleTypeErrors[i]
-                                : null;
-                        return Column(
-                          children: [
-                            Stack(
+                      children: [
+                        Column(
+                          children: List.generate(vehicleList.length, (i) {
+                            return Column(
                               children: [
-                                Column(
+                                Stack(
                                   children: [
-                                    Row(
+                                    Column(
                                       children: [
-                                        Expanded(
-                                          child: _buildDropdownCard(
-                                            context,
-                                            title: "Vehicle Type*",
-                                            items: ListUtil.vehicleTypeList,
-                                            selectedValue:
-                                                vehicleList[i].vehicleType ??
-                                                    "",
-                                            errorText: formState
-                                                        .vehicleTypeErrors
-                                                        .length >
-                                                    i
-                                                ? formState.vehicleTypeErrors[i]
-                                                : null,
-                                            // errorText: (formState
-                                            //                 .vehicleTypeErrors
-                                            //                 .length >
-                                            //             i &&
-                                            //         formState.vehicleTypeErrors[
-                                            //                 i] !=
-                                            //             null)
-                                            //     ? formState.vehicleTypeErrors[i]
-                                            //     : null,
-                                            onItemSelected: (value) {
-                                              setState(() {
-                                                vehicleList[i].vehicleType =
-                                                    value;
-                                              });
-                                              ref
-                                                  .read(
-                                                      addCreditCustomerFormProvider
-                                                          .notifier)
-                                                  .updateVehicleTypeAt(
-                                                      i, value);
-                                              // setState(() {
-                                              //   vehicleList[i].vehicleType =
-                                              //       value;
-                                              // });
-                                              // ref
-                                              //     .read(
-                                              //         addCreditCustomerFormProvider
-                                              //             .notifier)
-                                              //     .updateVehicleTypeAt(
-                                              //         i, value);
-                                            },
-                                          ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: _buildDropdownCard(
+                                                context,
+                                                title: "Vehicle Type*",
+                                                items: ListUtil.vehicleTypeList,
+                                                selectedValue: vehicleList[i]
+                                                        .vehicleType ??
+                                                    "Please Select",
+                                                errorText: formState
+                                                            .vehicleTypeErrors
+                                                            .length >
+                                                        i
+                                                    ? formState
+                                                        .vehicleTypeErrors[i]
+                                                    : null,
+                                                onItemSelected: (value) {
+                                                  setState(() {
+                                                    vehicleList[i].vehicleType =
+                                                        value;
+                                                  });
+                                                  ref
+                                                      .read(
+                                                          addCreditCustomerFormProvider
+                                                              .notifier)
+                                                      .updateVehicleTypeAt(
+                                                          i, value);
+                                                },
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: CommonTextFieldWidget(
+                                                header: "Vehicle Number*",
+                                                placeholder: "Enter Number",
+                                                errorText: formState
+                                                            .vehicleNumberErrors
+                                                            .length >
+                                                        i
+                                                    ? formState
+                                                        .vehicleNumberErrors[i]
+                                                    : null,
+                                                controller: vehicleList[i]
+                                                    .vehicleNumber,
+                                                onChanged: (value) => {
+                                                  ref
+                                                      .read(
+                                                          addCreditCustomerFormProvider
+                                                              .notifier)
+                                                      .updateVehicleNumberAt(
+                                                          i, value),
+                                                },
+                                                isNumberEnable: false,
+                                                isLastField: false,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: CommonTextFieldWidget(
-                                            header: "Vehicle Number*",
-                                            placeholder: "Enter Number",
-                                            errorText: formState
-                                                        .vehicleNumberErrors
-                                                        .length >
-                                                    i
-                                                ? formState
-                                                    .vehicleNumberErrors[i]
-                                                : null,
-                                            controller:
-                                                vehicleList[i].vehicleNumber,
-                                            onChanged: (value) => {
-                                              ref
-                                                  .read(
-                                                      addCreditCustomerFormProvider
-                                                          .notifier)
-                                                  .updateVehicleNumberAt(
-                                                      i, value),
-                                            },
-                                            isNumberEnable: false,
-                                          ),
+                                        const SizedBox(
+                                          height: 10,
                                         ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: _buildDropdownCard(
+                                                context,
+                                                title: "Fuel Type*",
+                                                items: ListUtil.vehicleTypeList,
+                                                selectedValue:
+                                                    vehicleList[i].fuelType ??
+                                                        "Please Select",
+                                                selecedType: "fuel_type",
+                                                errorText: formState
+                                                            .fuelTypeErrors
+                                                            .length >
+                                                        i
+                                                    ? formState
+                                                        .fuelTypeErrors[i]
+                                                    : null,
+                                                onItemSelected: (value) {
+                                                  setState(() {
+                                                    vehicleList[i].fuelType =
+                                                        value;
+                                                  });
+                                                  ref
+                                                      .read(
+                                                          addCreditCustomerFormProvider
+                                                              .notifier)
+                                                      .updateFuelTypeAt(
+                                                          i, value);
+                                                },
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: CommonTextFieldWidget(
+                                                header: "Tank Capacity*",
+                                                placeholder: "Enter Number",
+                                                errorText: formState
+                                                            .tankCapacityErrors
+                                                            .length >
+                                                        i
+                                                    ? formState
+                                                        .tankCapacityErrors[i]
+                                                    : null,
+                                                controller:
+                                                    vehicleList[i].tankCapacity,
+                                                onChanged: (value) => {
+                                                  ref
+                                                      .read(
+                                                          addCreditCustomerFormProvider
+                                                              .notifier)
+                                                      .updateTankCapacityAt(
+                                                          i, value),
+                                                },
+                                                isNumberEnable: true,
+                                                isLastField: false,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const DividerWidget(),
                                       ],
                                     ),
-                                    const SizedBox(
-                                      height: 10,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _buildDropdownCard(
-                                            context,
-                                            title: "Fuel Type*",
-                                            items: ListUtil.vehicleTypeList,
-                                            selectedValue:
-                                                vehicleList[i].fuelType ?? "",
-                                            selecedType: "fuel_type",
-                                            errorText: formState
-                                                        .fuelTypeErrors.length >
-                                                    i
-                                                ? formState.fuelTypeErrors[i]
-                                                : null,
-                                            onItemSelected: (value) {
-                                              setState(() {
-                                                vehicleList[i].fuelType = value;
-                                              });
-                                              ref
-                                                  .read(
-                                                      addCreditCustomerFormProvider
-                                                          .notifier)
-                                                  .updateFuelTypeAt(i, value);
-                                            },
-                                          ),
+                                    if (vehicleList.length > 2 &&
+                                        i != 0 &&
+                                        i != 1)
+                                      Positioned(
+                                        top: -17,
+                                        right: -10,
+                                        child: IconButton(
+                                          onPressed: () => removeNozzleInput(i),
+                                          icon: const Icon(Icons.close,
+                                              color: Constant.BLACK_PRIMARY),
                                         ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: CommonTextFieldWidget(
-                                            header: "Tank Capacity*",
-                                            placeholder: "Enter Number",
-                                            errorText: formState
-                                                        .tankCapacityErrors
-                                                        .length >
-                                                    i
-                                                ? formState
-                                                    .tankCapacityErrors[i]
-                                                : null,
-                                            controller:
-                                                vehicleList[i].tankCapacity,
-                                            onChanged: (value) => {
-                                              ref
-                                                  .read(
-                                                      addCreditCustomerFormProvider
-                                                          .notifier)
-                                                  .updateTankCapacityAt(
-                                                      i, value),
-                                            },
-                                            isNumberEnable: false,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
                                   ],
                                 ),
-                                if (vehicleList.length > 2 && i != 0 && i != 1)
-                                  Positioned(
-                                    top: -17,
-                                    right: -10,
-                                    child: IconButton(
-                                      onPressed: () => removeNozzleInput(i),
-                                      icon: const Icon(Icons.close,
-                                          color: Constant.BLACK_PRIMARY),
-                                    ),
-                                  ),
+                                const SizedBox(height: 24),
                               ],
-                            ),
-                            const SizedBox(height: 24),
-                          ],
-                        );
-                      }),
+                            );
+                          }),
+                        ),
+                      ],
                     ),
                   ),
                   _sectionCard(
@@ -454,6 +430,7 @@ class _AddCreditCustomerScreenState
                             .updateCreditLimitAmount(value);
                       },
                       isNumberEnable: true,
+                      isLastField: false,
                     ),
                   ),
                   _sectionCard(
@@ -502,7 +479,8 @@ class _AddCreditCustomerScreenState
                                 context,
                                 title: "Repayment Terms*",
                                 items: ListUtil.repaymentTermsList,
-                                selectedValue: selectedRepaymentType,
+                                selectedValue:
+                                    selectedRepaymentType ?? "Please Select",
                                 errorText: formState.repaymentTypeError,
                                 onItemSelected: (value) {
                                   setState(() {
@@ -528,7 +506,8 @@ class _AddCreditCustomerScreenState
                                           .notifier)
                                       .updateInterestRate(value)
                                 },
-                                isNumberEnable: false,
+                                isNumberEnable: true,
+                                isLastField: true,
                               ),
                             ),
                           ],
@@ -566,7 +545,7 @@ class _AddCreditCustomerScreenState
                           creditLimitAmount: _creditLimitController.text,
                           startDate: _startDateController.text,
                           endDate: _endDateController.text,
-                          repaymentType: selectedRepaymentType,
+                          repaymentType: selectedRepaymentType ?? "",
                           interestRate: _interestRateController.text,
                           vehicleType: vehicleType,
                           vehicleControllers: vehicleNumberController,
@@ -656,9 +635,11 @@ class _AddCreditCustomerScreenState
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Constant.GREEN_PRIMARY,
-                        minimumSize: const Size(double.infinity, 50),
+                        minimumSize:
+                            Size(double.infinity, Constant.CONTAINER_SIZE_50),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius:
+                              BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                         ),
                       ),
                       child: Text(widget.isEdit ? "Update " : 'Submit',
@@ -684,14 +665,16 @@ class _AddCreditCustomerScreenState
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
+    DateTime minDate = DateTime(now.year, now.month - 1, now.day);
+    DateTime maxDate = DateTime(now.year + 10, now.month, now.day);
 
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(
         containerHeight: 210.0,
       ),
-      minTime: DateTime(1900, 1, 1),
-      maxTime: DateTime(2100, 12, 31),
+      minTime: minDate,
+      maxTime: maxDate,
       showTitleActions: true,
       onConfirm: (date) {
         Utils.printLog('Selected Date: $date');
@@ -710,7 +693,6 @@ class _AddCreditCustomerScreenState
               if (date.isAfter(endDate)) {
                 Utils.showToasts("Start Date cannot be after End Date", context,
                     ToastGravity.CENTER);
-
                 _startDateController.clear();
               }
             }
@@ -723,7 +705,6 @@ class _AddCreditCustomerScreenState
               if (date.isBefore(startDate)) {
                 Utils.showToasts("End Date cannot be before Start Date",
                     context, ToastGravity.CENTER);
-
                 _endDateController.clear();
               }
             }
@@ -975,3 +956,4 @@ class VehicleList {
     };
   }
 }
+//989

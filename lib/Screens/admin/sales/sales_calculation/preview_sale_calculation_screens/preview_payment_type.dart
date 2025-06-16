@@ -1,0 +1,185 @@
+import 'package:efuelsoft/common/app_imports.dart';
+
+class PreviewSalesPaymentScreen extends ConsumerStatefulWidget {
+  const PreviewSalesPaymentScreen({super.key});
+
+  @override
+  ConsumerState<PreviewSalesPaymentScreen> createState() =>
+      _PreviewSalesPaymentScreenState();
+}
+
+class _PreviewSalesPaymentScreenState
+    extends ConsumerState<PreviewSalesPaymentScreen> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final savedData = ref.read(salesCalculationProvider);
+    final upiPaymentList = savedData.upiPaymentInputs ?? [];
+    final salesPaymentList = savedData.salePaymentInputs ?? [];
+
+    Utils.printLog(
+      "📲 Sales Payment Inputs as JSON: ${jsonEncode(salesPaymentList.map((e) => e.toJson()).toList())}",
+    );
+    Utils.printLog(
+      "📲 UPI Payment Inputs as JSON: ${jsonEncode(upiPaymentList.map((e) => e.toJson()).toList())}",
+    );
+
+    return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Render UPI Payments First
+          if (upiPaymentList.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: upiPaymentList.map((input) {
+                final title = input.paymentType;
+                final amount = input.upi;
+                final carryForward = input.carryForward;
+                final image = input.paymentImage;
+
+                return PaymentCard(
+                  title: title ?? "",
+                  showTwoFields: false,
+                  imageFile: image,
+                  amountController: amount,
+                  carry: carryForward.toString(),
+                );
+              }).toList(),
+            ),
+
+          // Render Sales Payments
+          if (salesPaymentList.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: salesPaymentList.map((input) {
+                final title = input.paymentType;
+                final amount = input.amount;
+                final utrl = input.utrNo;
+                final image = input.paymentImage;
+
+                return PaymentCard(
+                  title: title ?? "",
+                  showTwoFields: title == "Online Payment",
+                  imageFile: image,
+                  amountController: amount.toString(),
+                  utrController: utrl,
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class PaymentCard extends StatelessWidget {
+  final String title;
+  final bool showTwoFields;
+  final String? imageFile;
+  final String? amountController;
+  final String? utrController;
+  final String? carry;
+
+  const PaymentCard(
+      {super.key,
+      required this.title,
+      required this.showTwoFields,
+      required this.imageFile,
+      required this.amountController,
+      this.utrController,
+      this.carry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: AppStyles.cardContainerDecoration(context),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
+          const SizedBox(height: 12),
+          _buildRow(context, "amount", amountController),
+          if (utrController != null) const DividerWidget(),
+          if (utrController != null) _buildRow(context, "URT", utrController),
+          if (carry != null) const DividerWidget(),
+          if (carry != null) _buildRow(context, "Carry Forward", carry),
+          if (imageFile != null)
+            GestureDetector(
+              onTap: () => NavUtil.navigateToPushScreen(
+                  context, ImagePreviewPage(imageUrls: [imageFile])),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(
+                  color: Constant.WHITE_SECONDARY,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.image, color: Colors.black54),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        "${title}_Image.png",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRow(BuildContext context, String label, dynamic value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_14)),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(
+                value.toString(),
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

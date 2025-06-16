@@ -36,6 +36,7 @@ import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:device_info_plus/device_info_plus.dart';
 
 import 'package:scroll_screenshot/scroll_screenshot.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /**
  * class Util
@@ -78,10 +79,28 @@ class Utils {
     if (token != null && token.isNotEmpty) {
       printLog("DEVICE TOKEN: $token");
       return token;
-    } 
-         printLog("DEVICE TOKEN NOT FOUND");
+    }
+    printLog("DEVICE TOKEN NOT FOUND");
 
     return null;
+  }
+
+  static Future<String?> getBearerToken() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString("token");
+
+    if (token != null && token.isNotEmpty) {
+      printLog("BEARER TOKEN: $token");
+      return token;
+    }
+    printLog("DEVICE TOKEN NOT FOUND");
+
+    return "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5ODQ1NTc4MTI1IiwiaWF0IjoxNzQ5NzkwNTY4LCJleHAiOjE3NDk4MjY1Njh9.EHsX3c9oDrju8KHJa_P6bgCbqnVXcUOBORx3f9GkOZM";
+  }
+
+  static Future<String> encodeFileToBase64(File file) async {
+    final bytes = await file.readAsBytes();
+    return base64Encode(bytes);
   }
 
   /**
@@ -867,13 +886,32 @@ class Utils {
   //   }
   // }
 
-  static Future<T> loadJsonDataobject<T>(String fileName, String key,
-      T Function(Map<String, dynamic>) fromJson) async {
+  // static Future<T> loadJsonDataobject<T>(String fileName, String key,
+  //     T Function(Map<String, dynamic>) fromJson) async {
+  //   try {
+  //     final jsonString =
+  //         await rootBundle.loadString('assets/stub_data/$fileName');
+  //     final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
+  //     return fromJson(jsonData);
+  //   } catch (e) {
+  //     throw 'Failed to load data from local file: $e';
+  //   }
+  // }
+
+  static Future<T> loadJsonDataobject<T>(
+    String fileName,
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+  ) async {
     try {
       final jsonString =
           await rootBundle.loadString('assets/stub_data/$fileName');
       final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
-      return fromJson(jsonData);
+
+      // Use the key to extract the nested object
+      final nestedJson = jsonData[key] as Map<String, dynamic>;
+
+      return fromJson(nestedJson); // ✅ Correct nested JSON
     } catch (e) {
       throw 'Failed to load data from local file: $e';
     }
@@ -1495,11 +1533,12 @@ class Utils {
     // Helper method for icon with top line
     Widget buildNavIcon(String asset, int index) {
       return Column(
+        mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            height: 3,
-            width: 30,
+            height: 2,
+            width: 70,
             color: currentIndex == index ? selectedColor : Colors.transparent,
           ),
           const SizedBox(height: 4),

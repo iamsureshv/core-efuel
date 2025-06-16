@@ -12,7 +12,11 @@ final loginDetailProvider =
   final apiService = ref.watch(loginApiProvider);
   var responseData = await apiService.loginUser(
       "${NetworkUrl.BASE_URL}efuel/auth/login",
-      {"emailOrMobile": params.email, "password": params.password},
+      {
+        "emailOrMobile": params.email,
+        "password": params.password,
+        "deviceId": params.deviceId
+      },
       "Login");
   Utils.printLog("Response From Provider $responseData");
   if (responseData != null) {
@@ -25,9 +29,8 @@ final loginDetailProvider =
 class LoginUser {
   final String email;
   final String password;
+  final String deviceId;
 
-  LoginUser({
-    required this.email,
-    required this.password,
-  });
+  LoginUser(
+      {required this.email, required this.password, required this.deviceId});
 }

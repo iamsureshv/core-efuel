@@ -3,10 +3,8 @@ import 'dart:convert';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
 import 'package:efuelsoft/Screens/admin/profile/settings_screen.dart';
 import 'package:efuelsoft/Screens/admin/profile/update_profile_details_bottom_sheet.dart';
-import 'package:efuelsoft/model/user_profile_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
@@ -17,6 +15,7 @@ import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class LoginUserProfileScreen extends ConsumerStatefulWidget {
   @override
@@ -25,6 +24,7 @@ class LoginUserProfileScreen extends ConsumerStatefulWidget {
 
 class _LoginUserProfileScreenState
     extends ConsumerState<LoginUserProfileScreen> {
+  bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
@@ -36,7 +36,7 @@ class _LoginUserProfileScreenState
     final userProfileDetails = ref.watch(getProfileDetailsProvider(params));
 
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: AppBar(
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(
@@ -44,14 +44,20 @@ class _LoginUserProfileScreenState
             color: Constant.WHITE_PRIMARY,
           ),
         ),
-        title: Center(
-          child: Text(
-            "Profile",
-            style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.GREEN_PRIMARY,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: Text(
+          "Profile",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w700,
+            Constant.CONTAINER_SIZE_18,
           ),
         ),
-        backgroundColor: Constant.GREEN_PRIMARY,
+        centerTitle: true,
         actions: [
           IconButton(
             onPressed: () {
@@ -65,56 +71,73 @@ class _LoginUserProfileScreenState
         ],
       ),
       body: SafeArea(
-        child: userProfileDetails.when(
-          data: (userDetails) {
-            final profile = userDetails.userProfileResponse?.profileResponse;
-            final pump = userDetails.userProfileResponse?.petrolPumpResponse;
-            final subscription =
-                userDetails.userProfileResponse?.subscriptionResponse;
+        child: Stack(
+          children: [
+            userProfileDetails.when(
+              data: (userDetails) {
+                final profile =
+                    userDetails.userProfileResponse?.profileResponse;
+                final pump =
+                    userDetails.userProfileResponse?.petrolPumpResponse;
+                final subscription =
+                    userDetails.userProfileResponse?.subscriptionResponse;
 
-            return Column(
-              children: [
-                _buildProfileHeader(profile),
-                Expanded(
-                  child: Container(
-                    color: Constant.WHITE_SECONDARY,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          _buildInfoCard(
-                            'Personal Information',
-                            _convertProfileToMap(profile),
+                return Column(
+                  children: [
+                    _buildProfileHeader(profile),
+                    Expanded(
+                      child: Container(
+                        color: Constant.WHITE_SECONDARY,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              _buildInfoCard(
+                                'Personal Information',
+                                _convertProfileToMap(profile),
+                              ),
+                              _buildInfoCard(
+                                'Operational Details',
+                                _convertPumpToMap(pump),
+                              ),
+                              _buildInfoCard(
+                                'Subscription Details',
+                                _convertSubToMap(subscription),
+                                includeRenewButton: true,
+                              ),
+                            ],
                           ),
-                          _buildInfoCard(
-                            'Operational Details',
-                            _convertPumpToMap(pump),
-                          ),
-                          _buildInfoCard(
-                            'Subscription Details',
-                            _convertSubToMap(subscription),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
+                    _buildLogoutButton(context),
+                  ],
+                );
+              },
+              loading: () => Center(child: ColorLoader3()),
+              error: (error, stackTrace) => Center(
+                child: Text(
+                  "Error loading data",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
-                _buildLogoutButton(context),
-              ],
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (error, stackTrace) => Center(
-            child: Text(
-              "Error loading data",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
               ),
             ),
-          ),
+            if (_isLoading)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: ColorLoader3(),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -218,9 +241,7 @@ class _LoginUserProfileScreenState
               context: context,
               title: "Confirm Logout?",
               message: "Are you sure you want to logout?",
-              onConfirm: () {
-                NavUtil.clearAndNavigateTo(context, LoginScreen());
-              },
+              onConfirm: _submitUpdate,
             );
           },
           icon: const Icon(Icons.logout, color: Colors.white),
@@ -238,20 +259,48 @@ class _LoginUserProfileScreenState
     );
   }
 
+  void _submitUpdate() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {'partUrl': NetworkUrl.logoutApiUrl};
+
+      final response = await ref.read(postApiThroughUrlProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+
+      if (message?.isNotEmpty == true) {
+        // ignore: use_build_context_synchronously
+        Utils.showToasts(message!, context, ToastGravity.CENTER);
+
+        if (mounted) {
+          setState(() => _isLoading = false);
+          NavUtil.clearAndNavigateTo(context, LoginScreen());
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
   Map<String, String> _convertProfileToMap(profile) {
     if (profile == null) return {};
     return {
       "Full Name": profile.fullName ?? "",
       "Mobile No": profile.mobileNo ?? "",
-      "Company Email": profile.companyEmail ?? "",
+      "Email ID": profile.companyEmail ?? "",
     };
   }
 
   Map<String, String> _convertPumpToMap(pump) {
     if (pump == null) return {};
     return {
-      "Petrol Pump Name": pump.petrolPumpName ?? "",
-      "Petrol Pump Address": pump.petrolPumpAddress ?? "",
+      "Retail Outlet Name": pump.petrolPumpName ?? "",
+      "Retail Outlet Address": pump.petrolPumpAddress ?? "",
     };
   }
 

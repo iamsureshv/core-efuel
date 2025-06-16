@@ -6,10 +6,10 @@ import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 
 class CommonTextFieldWidget extends ConsumerWidget {
-  final String placeholder;
+  final String? placeholder;
   final String? errorText;
   final TextEditingController controller;
-  final Function(String) onChanged;
+  final Function(String)? onChanged;
   final String? header;
   final bool isReadOnly;
   final bool isNumberEnable;
@@ -21,10 +21,10 @@ class CommonTextFieldWidget extends ConsumerWidget {
 
   const CommonTextFieldWidget({
     super.key,
-    required this.placeholder,
+    this.placeholder,
     this.errorText,
     required this.controller,
-    required this.onChanged,
+    this.onChanged,
     this.header,
     this.isReadOnly = false,
     this.isNumberEnable = false,

@@ -1,19 +1,5 @@
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_transaction.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminCreditListScreen extends ConsumerStatefulWidget {
   const AdminCreditListScreen({super.key});
@@ -466,7 +452,6 @@ class CustomerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      // padding: const EdgeInsets.all(10),
       decoration: AppStyles.listCardContainerDecoration(context),
       child: ListTile(
         title: Text(
@@ -492,7 +477,9 @@ class CustomerCard extends ConsumerWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           ref.invalidate(getCreditCustomerDetailsProvider);
+          ref.invalidate(addCreditCustomerFormProvider);
           ref.invalidate(getAllTransactionProvider);
+
           NavUtil.navigateToPushScreen(
               context, TransactionDetailsScreen(customerData: customerData));
         },

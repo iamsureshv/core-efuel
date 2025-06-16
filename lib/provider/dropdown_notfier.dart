@@ -19,7 +19,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
             'drop_down_list',
             (json) => DropdownData.fromJson(json));
       } else {
-        String url = '${NetworkUrl.BASE_URL}efuel/dropdown';
+        String url = '${NetworkUrl.BASE_URL}efuel/dropdown?petrolPumpId=2';
         Utils.printLog("URL ::::::::::::: $url");
         state = await loginService.getAllDropdownServices(url);
       }

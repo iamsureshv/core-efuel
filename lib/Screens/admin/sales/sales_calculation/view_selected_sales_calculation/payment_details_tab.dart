@@ -1,0 +1,162 @@
+import 'package:efuelsoft/common/app_imports.dart';
+
+class PaymentDetailsScreen extends ConsumerStatefulWidget {
+  const PaymentDetailsScreen({super.key});
+
+  @override
+  PaymentDetailsState createState() => PaymentDetailsState();
+}
+
+class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
+  int? petrolpumpID;
+
+  @override
+  initState() {
+    super.initState();
+  }
+
+  Widget _buildInfoRow(String label, String value, {bool isCurrency = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+          ),
+          const Text(":", style: TextStyle(fontSize: 14)),
+          Text(
+            isCurrency ? "₹ $value" : value,
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFileAttachment(String fileName) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F0F0),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.image_outlined, size: 18, color: Colors.grey),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              fileName,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCard(PayMentDetailSaleCalculation payment) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: AppStyles.cardContainerDecoration(context),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              payment.paymentType ?? "Unknown",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_20,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (payment.amount != null)
+              _buildInfoRow("Amount", payment.amount.toString(),
+                  isCurrency: true),
+            if (payment.paymentImageFile != null)
+              _buildFileAttachment(payment.paymentImageFile!),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd-MM-yyyy');
+    return formatter.format(date);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final formattedDate = getFormattedDate(yesterday);
+
+    final tabParams = jsonEncode({
+      'partUrl':
+          "efuel/salesCalculation/payment?petrolPumpId=2&date=$formattedDate",
+    });
+
+    final expensesSaleCalculation =
+        ref.watch(getSaleCalculationPaymentDetail(tabParams));
+
+    return expensesSaleCalculation.when(
+      data: (data) {
+        final payments = data;
+        if (payments == null && payments.isEmpty) {
+          return Center(
+              child: Text(
+            "No Payment Data Availavble",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ));
+        }
+
+        return ListView.builder(
+          itemCount: payments.length,
+          padding: const EdgeInsets.symmetric(
+            vertical: 8,
+            horizontal: 5,
+          ),
+          itemBuilder: (context, index) {
+            final item = payments[index];
+            return _buildCard(item);
+          },
+        );
+      },
+      loading: () => Center(child: ColorLoader3()),
+      error: (error, _) => Center(
+          child: Text(
+        "Error: $error",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_SECONDARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_20,
+        ),
+      )),
+    );
+  }
+}

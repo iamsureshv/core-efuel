@@ -83,22 +83,6 @@ class _AddStockLevelBottomSheetState
     final fuelStock = widget.fuelStock;
     final nonFuelStock = widget.nonFuelStock;
 
-    // if (fuelStock != null) {
-    //   stockId = fuelStock.id;
-    //   fuelType = fuelStock.fuelType ?? "";
-    //   _tankNumberController.text = fuelStock.tank.toString();
-    //   _tankCapacityController.text = fuelStock.tankCapacity.toString();
-    //   _currentLevelController.text = fuelStock.currentStock.toString();
-    // }
-
-    // if (nonFuelStock != null) {
-    //   stockId = nonFuelStock.id;
-    //   _productNameController.text = nonFuelStock.productName ?? "";
-    //   _uomQuantityController.text = nonFuelStock.quantity?.toString() ?? "";
-    //   _priceController.text = nonFuelStock.price.toString();
-    //   _fromDateController.text = nonFuelStock.expiryDay ?? "";
-    // }
-
     if (fuelStock != null) {
       stockId = fuelStock.id;
       fuelType = fuelStock.fuelType ?? "";

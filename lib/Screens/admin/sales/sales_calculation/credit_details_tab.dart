@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:intl/intl.dart';
 
 class CreditDetailsTab extends ConsumerWidget {
   const CreditDetailsTab({super.key});
@@ -192,11 +194,18 @@ class CreditDetailsTab extends ConsumerWidget {
     );
   }
 
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd/MM/yyyy');
+    return formatter.format(date);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final formattedDate = getFormattedDate(now);
     final tabParams = jsonEncode({
       'partUrl':
-          "${NetworkUrl.creditsaleCalculationUrl}?date=05/05/2025&petrolPumpId=2",
+          "${NetworkUrl.creditsaleCalculationUrl}?date=$formattedDate&petrolPumpId=2",
     });
 
     final expensesSaleCalculation =
@@ -260,7 +269,7 @@ class CreditDetailsTab extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("Error: $err")),
     );
   }

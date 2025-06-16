@@ -71,38 +71,38 @@ Future<void> showSelectionBottomSheet({
 
                           //Year selection needed here
 
-                          GestureDetector(
-                            onVerticalDragEnd: (details) {
-                              if (details.primaryVelocity != null) {
-                                if (details.primaryVelocity! > 0 &&
-                                    selectedYearIndex > 0) {
-                                  setState(
-                                      () => selectedYearIndex--); // Swipe down
-                                } else if (details.primaryVelocity! < 0 &&
-                                    selectedYearIndex < 2) {
-                                  setState(
-                                      () => selectedYearIndex++); // Swipe up
-                                }
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              // decoration: BoxDecoration(
-                              //   border: Border.all(color: Colors.grey),
-                              //   borderRadius: BorderRadius.circular(8),
-                              // ),
-                              child: Text(
-                                "${yearOptions[selectedYearIndex]}",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  FontWeight.w600,
-                                  Constant.CONTAINER_SIZE_18,
-                                ),
-                              ),
-                            ),
-                          ),
+                          // GestureDetector(
+                          //   onVerticalDragEnd: (details) {
+                          //     if (details.primaryVelocity != null) {
+                          //       if (details.primaryVelocity! > 0 &&
+                          //           selectedYearIndex > 0) {
+                          //         setState(
+                          //             () => selectedYearIndex--); // Swipe down
+                          //       } else if (details.primaryVelocity! < 0 &&
+                          //           selectedYearIndex < 2) {
+                          //         setState(
+                          //             () => selectedYearIndex++); // Swipe up
+                          //       }
+                          //     }
+                          //   },
+                          //   child: Container(
+                          //     padding: const EdgeInsets.symmetric(
+                          //         horizontal: 12, vertical: 6),
+                          //     // decoration: BoxDecoration(
+                          //     //   border: Border.all(color: Colors.grey),
+                          //     //   borderRadius: BorderRadius.circular(8),
+                          //     // ),
+                          //     child: Text(
+                          //       "${yearOptions[selectedYearIndex]}",
+                          //       style: AppStyles.customTextStyle(
+                          //         context,
+                          //         Constant.BLACK_PRIMARY,
+                          //         FontWeight.w600,
+                          //         Constant.CONTAINER_SIZE_18,
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                       SizedBox(height: Constant.CONTAINER_SIZE_12),

@@ -1,6 +1,7 @@
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/clossing_volume_bottomsheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_fuelSale_data.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/closing_volume_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_sale_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
@@ -88,7 +89,16 @@ class _SalesCalculationPageState
                 return _mainTabController.index == 1
                     ? IconButton(
                         icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
-                        onPressed: () {},
+                        onPressed: () {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "Add Non-fuel Sale",
+                            child: const CreateNonFuelSaleBottomSheet(
+                              header: "Add Non-fuel Sale",
+                              isEdit: false,
+                            ),
+                          );
+                        },
                       )
                     : const SizedBox.shrink();
               },
@@ -194,7 +204,7 @@ class _SalesCalculationPageState
                     CreateNonFuelDetails(),
                     CreditDetailsTab(),
                     FuelAndExpenseScreen(),
-                    SalesPaymentForm(),
+                    SalesPaymentScreen(),
                   ],
                 ),
               ),
@@ -217,10 +227,19 @@ class _SalesCalculationPageState
                   _mainTabController.animateTo(nextIndex);
                   _scrollToSelectedTab();
                 } else {
+                  // Utils.showAnimatedBottomDialog(
+                  //   context: context,
+                  //   header: "Closing Volume",
+                  //   child: const ClossingVolumeBottomSheet(
+                  //     header: "Closing Volume",
+                  //     isEdit: false,
+                  //   ),
+                  // );
+
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Closing Volume",
-                    child: const ClossingVolumeBottomSheet(
+                    child: const ClosingVolumeBottomSheet(
                       header: "Closing Volume",
                       isEdit: false,
                     ),

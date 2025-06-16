@@ -36,6 +36,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.ksnalabs.efuelsoft"
+    // compileSdkVersion 35
     compileSdkVersion flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 

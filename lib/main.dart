@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/forgot_password.dart';
 import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
@@ -274,7 +273,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => LoginScreen(),
+              builder: (_) => DashboardScreen(),
             );
           case '/main':
             return MaterialPageRoute(

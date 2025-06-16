@@ -20,6 +20,18 @@ class ListUtil {
     "December"
   ];
 
+  static final List<String> yearList = [
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+    "2027",
+    "2028",
+  ];
+
   static final List<String> competitorRequestList = [
     "Add Competitor",
     "Edit Competitor",

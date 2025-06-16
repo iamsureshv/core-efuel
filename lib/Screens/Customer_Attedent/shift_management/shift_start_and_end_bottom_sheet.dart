@@ -133,7 +133,7 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                                                 style:
                                                     AppStyles.customTextStyle(
                                                   context,
-                                                  const Color(0xFFF44336),
+                                                  Constant.RED_PRIMARY,
                                                   FontWeight.w500,
                                                   Constant.CONTAINER_SIZE_16,
                                                 ),
@@ -182,7 +182,7 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                                             textAlign: TextAlign.center,
                                             style: AppStyles.customTextStyle(
                                               context,
-                                              const Color(0xFF268F5D),
+                                              Constant.GREEN_PRIMARY,
                                               FontWeight.w500,
                                               Constant.CONTAINER_SIZE_16,
                                             ),
@@ -205,15 +205,17 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          label: const Text(
+                          label: Text(
                             'Cancel',
-                            style: TextStyle(
-                              color: Color(0xff06883E),
-                            ),
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.GREEN_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16),
                           ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(
-                              color: Color(0xff06883E),
+                              color: Constant.GREEN_PRIMARY,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -296,11 +298,12 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                                 }
                               });
                             } else {
-                              Utils.showToast("please take selfie");
+                              Utils.showToasts("Please take selfie first",
+                                  context, ToastGravity.CENTER);
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff06883E),
+                            backgroundColor: Constant.GREEN_PRIMARY,
                             foregroundColor: Constant.WHITE_PRIMARY,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -328,20 +331,23 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
             ),
           ),
           if (_isLoading)
-            SizedBox(height: 350, child: Center(child: ColorLoader3())),
+            SizedBox(
+              height: Constant.CONTAINER_SIZE_350,
+              child: Center(
+                child: ColorLoader3(),
+              ),
+            ),
           Positioned(
-            top: -50,
-            right: 12,
+            top: -Constant.CONTAINER_SIZE_50,
+            right: Constant.CONTAINER_SIZE_12,
             child: GestureDetector(
               onTap: () {
-                Utils.printLog("Bottom sheet closed ");
                 NavUtil.onBackPressed(context);
-                // Navigator.pop(context);
               },
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(Constant.SIZE_08),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: Constant.WHITE_PRIMARY,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -350,10 +356,10 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.close,
-                  size: 24,
-                  color: Colors.black,
+                  size: Constant.CONTAINER_SIZE_24,
+                  color: Constant.BLACK_PRIMARY,
                 ),
               ),
             ),
@@ -466,8 +472,11 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                                 style: AppStyles.alertBoxButtonStyle(),
                                 child: Text(
                                   'Yes',
-                                  style: AppStyles.customTextStyle(context,
-                                      Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.WHITE_PRIMARY,
+                                      FontWeight.w500,
+                                      16),
                                 ),
                               ),
                             ),

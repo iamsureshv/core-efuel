@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/saleCalculation_details_screen.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/sale_calculation_details_screen.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
@@ -25,22 +26,6 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   final List<String> credit = [
     "Pending/Approved",
     "Rejected",
-  ];
-
-  final List<String> months = [
-    "All",
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
   ];
 
   @override
@@ -150,7 +135,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   Widget build(BuildContext context) {
     final selectedMonth = ref.watch(selectedMonthProvider);
     var params = jsonEncode({
-      'partUrl': "efuel/salesCalculation/last-six-months/$petrolpumpID",
+      'partUrl': "efuel/salesCalculation/last-six-months?petrolPumpId=2",
     });
 
     final nonFuelSaleDetails = ref.watch(getDensityListProvider(params));
@@ -168,7 +153,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                   child: _buildSelectionField(
                     context: context,
                     title: selectedMonth ?? "Select Month",
-                    items: months,
+                    items: ListUtil.monthList,
                     selectedValue: selectedMonth,
                     selectedFilter: selectedMonth != 'All',
                     onItemSelected: (value) {
@@ -205,11 +190,12 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
             data: (data) {
               final Map<String, List<Map<String, String>>> fullList = {};
 
-              // Convert dataByMonth to List<Map<String, String>>
               data.dataByMonth.forEach((month, entries) {
                 fullList[month] = entries.map((entry) {
                   return {
                     "date": entry.date ?? "",
+                    "user": entry.user ?? "",
+                    "openingBalance": entry.openingBalance.toString() ?? "",
                     "status": entry.status ?? "Not Submitted"
                   };
                 }).toList();
@@ -222,8 +208,9 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                     month.toLowerCase() == "$selectedMonth 2025".toLowerCase();
                 if (isMonthMatched) {
                   final filteredDates = dates.where((dateObj) {
-                    if (selectedStatus == null || selectedStatus!.isEmpty)
+                    if (selectedStatus == null || selectedStatus!.isEmpty) {
                       return true;
+                    }
                     return dateObj["status"] == selectedStatus;
                   }).toList();
                   if (filteredDates.isNotEmpty) {
@@ -273,7 +260,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                         margin: EdgeInsets.symmetric(
                             vertical: Constant.SIZE_05, horizontal: 8),
                         child: Text(
-                          formattedMonth, // This will show the month in capitalized format
+                          formattedMonth,
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -290,9 +277,17 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                             onTap: () {
                               ref.invalidate(getNonFuelSaleProvider);
 
-                              ref.read(editnonfuelsaleCal.notifier).state=false;
-                              NavUtil.navigateToPushScreen(context, SalesCalculationPage());
-
+                              ref.read(editnonfuelsaleCal.notifier).state =
+                                  false;
+                              NavUtil.navigateToPushScreen(
+                                  context,
+                                  SalesCalculationPage(
+                                    saleDate: sale['date'] ?? "",
+                                    status: sale['status'] ?? "",
+                                    managerName: sale['user'] ?? "",
+                                    openingBalance:
+                                        sale['openingBalance'] ?? "0.0",
+                                  ));
                             },
                             child: Container(
                               decoration: AppStyles.listCardContainerDecoration(
@@ -337,20 +332,24 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    sale["status"] == "Not Submitted"
-                                        ? Text(
-                                            sale["status"] ?? "",
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              sale['status'] == "Not Submitted"
-                                                  ? Constant.RED_PRIMARY
-                                                  : Colors
-                                                      .black, // or any other color
-                                              Constant.FONT_WEIGHT_400,
-                                              Constant.CONTAINER_SIZE_14,
-                                            ),
-                                          )
-                                        : SizedBox.shrink(),
+                                    if (sale["status"] != null &&
+                                        sale["status"].toString().isNotEmpty)
+                                      Text(
+                                        sale["status"] ?? "",
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          sale["status"] == "Pending"
+                                              ? Colors.orange
+                                              : sale["status"] == "Approved"
+                                                  ? Colors.green
+                                                  : sale["status"] ==
+                                                          "Not Submitted"
+                                                      ? Constant.RED_PRIMARY
+                                                      : Colors.black,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
                                     SizedBox(width: Constant.SIZE_05),
                                     SvgPicture.asset(
                                         ImageAndSvgUtils.ARROW_FORWARD_IOS),

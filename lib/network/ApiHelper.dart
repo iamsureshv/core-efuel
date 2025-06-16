@@ -23,11 +23,7 @@ class ApiHelper {
    * */
 
   Future apiRequest(String url) async {
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = Utils.token; //prefs.getString("token");
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = prefs.getString("token");
-    // print("Get MethodUser Token== $token");
+    String? token = await Utils.getBearerToken();
 
     HttpClient httpClient = HttpClient();
     Utils.printLog("get call started==url==$url");
@@ -41,9 +37,11 @@ class ApiHelper {
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
 
-      // if (token != null) {
-      //   request.headers.set('Authorization', "Bearer $token");
-      // }
+      if (token != null) {
+        Utils.printLog('Using token: $token');
+
+        request.headers.set('Authorization', "Bearer $token");
+      }
       response = await request.close();
       print("Network call success.");
     } on TimeoutException catch (_) {
@@ -58,6 +56,8 @@ class ApiHelper {
 
   Future apiPostRequestBodyRequest(String url, String requestBody) async {
     HttpClient httpClient = HttpClient();
+    String? token = await Utils.getBearerToken();
+
     Utils.printLog("post call started==url==$url");
     Utils.printLog("post call started==body==$requestBody");
 
@@ -68,6 +68,9 @@ class ApiHelper {
       request = await httpClient.postUrl(Uri.parse(url));
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
+      if (token != null) {
+        request.headers.set('Authorization', "Bearer $token");
+      }
       if (requestBody != null && requestBody.isNotEmpty) {
         request.write(requestBody);
       }
@@ -85,11 +88,7 @@ class ApiHelper {
   }
 
   Future apiPostURLRequest(String url) async {
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = Utils.token; //prefs.getString("token");
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final token = prefs.getString("token");
-    // print("Get MethodUser Token== $token");
+    String? token = await Utils.getBearerToken();
 
     HttpClient httpClient = HttpClient();
     Utils.printLog("get call started==url==$url");
@@ -101,10 +100,9 @@ class ApiHelper {
       ));
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
-
-      // if (token != null) {
-      //   request.headers.set('Authorization', "Bearer $token");
-      // }
+      if (token != null) {
+        request.headers.set('Authorization', "Bearer $token");
+      }
       response = await request.close();
       print("Network call success.");
     } on TimeoutException catch (_) {
@@ -121,6 +119,8 @@ class ApiHelper {
 
   Future apiDeleteURLRequestHelper(String url, requestData) async {
     HttpClient httpClient = HttpClient();
+    String? token = await Utils.getBearerToken();
+
     Utils.printLog("get call started==url==$url");
     HttpClientResponse? response;
     try {
@@ -131,7 +131,9 @@ class ApiHelper {
       ));
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
-
+      if (token != null) {
+        request.headers.set('Authorization', "Bearer $token");
+      }
       if (requestData != null && requestData.isNotEmpty) {
         String encodedParams = json.encode(requestData);
 
@@ -139,18 +141,20 @@ class ApiHelper {
         request.write(encodedParams);
       }
       response = await request.close();
-      print("Network call success.");
+      Utils.printLog("Network call success.");
     } on TimeoutException catch (_) {
       Utils.printLog('Timed out');
       return http.Response('Error', 408);
     } catch (excetion) {
-      Utils.printLog("Network call failed, excetion==${excetion}");
+      Utils.printLog("Network call failed, excetion==$excetion");
       return http.Response('Error', 409);
     }
     return response;
   }
 
   Future apiPutURLRequestHelper(String url, String requestData) async {
+    String? token = await Utils.getBearerToken();
+
     HttpClient httpClient = HttpClient();
     Utils.printLog("Put call started==url==$url");
     Utils.printLog("Put call started==Body==$requestData");
@@ -165,9 +169,9 @@ class ApiHelper {
       request.headers.set('Accept', 'application/json');
       request.headers.set('Content-type', 'application/json');
 
-      // if (token != null) {
-      //   request.headers.set('Authorization', "Bearer $token");
-      // }
+      if (token != null) {
+        request.headers.set('Authorization', "Bearer $token");
+      }
 
       if (requestData != null && requestData.isNotEmpty) {
         request.write(requestData);
@@ -186,9 +190,8 @@ class ApiHelper {
 
   Future<HttpClientResponse> apiRequestPost(
       String url, Map<String, dynamic> params) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = await SharedPreferenceUtils.getStringValuesSF("TOKEN");
-    Utils.printLog('tokenkey :$token');
+    String? token = await Utils.getBearerToken();
+
     HttpClient httpClient = HttpClient();
     Utils.printLog("GET call started == url == $url");
     String encodedParams = json.encode(params);
@@ -210,7 +213,7 @@ class ApiHelper {
       }
       request.write(encodedParams);
       HttpClientResponse response =
-          await request.close().timeout(Duration(seconds: 15));
+          await request.close().timeout(const Duration(seconds: 15));
       Utils.printLog("Network call success...");
       Utils.printLog("Response status code: ${response.statusCode}");
       if (response.statusCode == 401) {
@@ -226,9 +229,12 @@ class ApiHelper {
     }
   }
 
+//TODO
   Future<http.Response> apiPostLoginRequest(String url, Map jsonMap) async {
     Utils.printLog("call started==url==$url");
     var response;
+    String? token = await Utils.getBearerToken();
+
     try {
       var body = json.encode(jsonMap);
       Utils.printLog("body====$body");
@@ -247,11 +253,14 @@ class ApiHelper {
     return response;
   }
 
+//TODO
   Future asyncForgotPasswordPostFileUpload(
     String url,
     String keyName,
   ) async {
     var response;
+    String? token = await Utils.getBearerToken();
+
     Utils.printLog("URL' S :::: $url");
     try {
       response = await http.post(Uri.parse(url), headers: {
@@ -277,7 +286,7 @@ class ApiHelper {
     File? file,
   ) async {
     var response;
-    // final token = Utils.token;
+    String? token = await Utils.getBearerToken();
 
     try {
       Utils.printLog('URL : $url ');
@@ -286,15 +295,16 @@ class ApiHelper {
       // Add text fields
       Utils.printLog("Data : ${requestData}");
       Utils.printLog("Key Name : ${keyName}");
-      Utils.printLog("File Key Name : ${fileKeyName}");
 
       request.fields[keyName] = requestData;
 
       // Add token to request headers
-      // request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Authorization'] = 'Bearer $token';
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
-      if (file != null) {
+       if (file != null && file.path.isNotEmpty) {
+        Utils.printLog("File Key Name : ${fileKeyName}");
+
         // Create multipart using filepath, string or bytes
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request
@@ -320,7 +330,7 @@ class ApiHelper {
     File? file,
   ) async {
     var response;
-    // final token = Utils.token;
+    String? token = await Utils.getBearerToken();
 
     try {
       Utils.printLog('URL : $url ');
@@ -334,7 +344,7 @@ class ApiHelper {
       request.fields[keyName] = requestData;
 
       // Add token to request headers
-      // request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Authorization'] = 'Bearer $token';
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
       if (file != null) {
@@ -364,6 +374,7 @@ class ApiHelper {
       File? driverPhoto,
       File? receiptPhoto) async {
     var response;
+    String? token = await Utils.getBearerToken();
 
     try {
       Utils.printLog('URL : $url ');
@@ -378,6 +389,10 @@ class ApiHelper {
 
       request.headers['Content-Type'] = 'multipart/form-data';
 
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
       request.headers['Accept'] = 'application/json';
       if (driverPhoto != null && driverPhoto.path.isNotEmpty) {
         var pic =
@@ -415,6 +430,8 @@ class ApiHelper {
       String remarks) async {
     var response;
 
+    String? token = await Utils.getBearerToken();
+
     try {
       Utils.printLog('URL : $url ');
       var request = http.MultipartRequest("POST", Uri.parse(url));
@@ -427,6 +444,10 @@ class ApiHelper {
       // request.fields["customerId"] = customerId;
       request.fields["customerId"] = customerId.toString();
 
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
       if (remarks != null && remarks.isNotEmpty) {
         request.fields["remarks"] = customerId.toString();
       }
@@ -435,26 +456,6 @@ class ApiHelper {
 
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = '*/*';
-
-      // if (driverPhoto != null) {
-      //   // Create multipart using filepath, string or bytes
-      //   var pic =
-      //       await http.MultipartFile.fromPath("driverPhoto", driverPhoto.path);
-      //   // Add multipart to request
-      //   request.files.add(pic);
-      // } else {
-      //   request.fields['driverPhoto'] = '';
-      // }
-
-      // if (receiptPhoto != null) {
-      //   // Create multipart using filepath, string or bytes
-      //   var pic = await http.MultipartFile.fromPath(
-      //       "receiptPhoto", receiptPhoto.path);
-      //   // Add multipart to request
-      //   request.files.add(pic);
-      // } else {
-      //   request.fields['receiptPhoto'] = '';
-      // }
 
       response = await request.send();
       print(response);
@@ -482,6 +483,7 @@ class ApiHelper {
       String imageKey3,
       List<File> image3) async {
     var response;
+    String? token = await Utils.getBearerToken();
 
     try {
       Utils.printLog('URL : $url ');
@@ -496,7 +498,6 @@ class ApiHelper {
 
       if (petrolPumpID != 0) {
         Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
-
         request.fields["petrolPumpId"] = petrolPumpID.toString();
       }
       if (fuelTypeData.isNotEmpty) {
@@ -505,6 +506,10 @@ class ApiHelper {
         request.fields[fuelTypeKey] = fuelTypeData;
       }
       request.headers['Content-Type'] = 'application/form-data';
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null && invoicePdf.path.isNotEmpty) {
@@ -561,6 +566,7 @@ class ApiHelper {
       String imageKey3,
       List<File> image3) async {
     var response;
+    String? token = await Utils.getBearerToken();
 
     try {
       Utils.printLog('URL : $url ');
@@ -583,6 +589,10 @@ class ApiHelper {
         request.fields[fuelTypeKey] = fuelTypeData;
       }
       request.headers['Content-Type'] = 'application/form-data';
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null && invoicePdf.path.isNotEmpty) {

@@ -108,10 +108,14 @@ class Constant {
   static late double CONTAINER_SIZE_210 = 210.0;
   static late double CONTAINER_SIZE_220 = 220.0;
   static late double CONTAINER_SIZE_230 = 230.0;
+  static late double CONTAINER_SIZE_250 = 250.0;
+
   static late double CONTAINER_SIZE_300 = 300.0;
   static late double CONTAINER_SIZE_310 = 310.0;
   static late double CONTAINER_SIZE_320 = 320.0;
   static late double CONTAINER_SIZE_330 = 330.0;
+  static late double CONTAINER_SIZE_350 = 350.0;
+
   static late double CONATAINER_SIZE_400 = 400.0;
 
   //Status Code

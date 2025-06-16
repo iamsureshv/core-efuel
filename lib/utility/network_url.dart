@@ -9,7 +9,7 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.235.240:9091/';
+  static const String BASE_URL = 'http://192.168.1.9:9091/';
 
   static const String USER_ID = "32";
   static const String profileUrl = "efuel/user/getadminprofiledetails";
@@ -60,6 +60,7 @@ class NetworkUrl {
   static const String updateAdvancesalaryUrl = "efuel/updateadvancesalary";
   static const String createNonFuelSaleUrl =
       "efuel/nonfuelsale/createnonfuelsale";
+
   static const String createFuelStockUrl = "efuel/stock/addfuelstock";
   static const String updateFuelStockUrl = "efuel/stock/updatefuelstock";
   static const String createNonFuelStockUrl = "efuel/stock/addnonfuelstock";
@@ -202,12 +203,21 @@ class NetworkUrl {
   static const String dboardCreditAndPaymentUrl =
       "efuel/dashboard/creditandpayment";
 
+  //Sales Calculation Apis
+
+  static const String closingVolumeUrl =
+      "efuel/salesCalculation/getfueltypeandtanknumber";
+
+  static const String createSalesCalculationUrl =
+      "efuel/salesCalculation/addsalescalculation";
+
   static const String totalFuelRevenueUrl = "efuel/sales/fuelrevenudetails";
   static const String allFuelTypesUrl = "efuel/user/getallfueltype";
 
   static const String emailOTPUrl = "efuel/auth/sendOtp";
   static const String validateOTPUrl = "efuel/auth/validateOtp";
   static const String resetPasswordUrl = "efuel/auth/resetPassword";
+  static const String logoutApiUrl = "efuel/auth/logout";
 }
 
 

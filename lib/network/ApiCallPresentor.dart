@@ -90,11 +90,7 @@ class ApiCallPresentor {
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
     if (responseBody != null) {
-      // if (responseType == 'json') {
-      //   return json.decode(responseBody) as Map<String, dynamic>;
-      // } else {
       return responseBody;
-      // }
     } else {
       throw Exception("Received null response body");
     }

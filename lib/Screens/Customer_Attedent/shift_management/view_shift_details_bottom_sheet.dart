@@ -2,10 +2,11 @@ import 'dart:convert';
 
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -85,7 +86,11 @@ class _ViewShiftBottomSheetSheetState
                       ),
                       GestureDetector(
                         onTap: () {
-                          showImagePopup(context, shift.shiftStartSelfie!);
+                          NavUtil.navigateToPushScreen(
+                              context,
+                              ImagePreviewPage(
+                                imageUrls: [shift.shiftStartSelfie],
+                              ));
                         },
                         child: Text("View Photo",
                             style: AppStyles.customTextStyle(
@@ -99,7 +104,6 @@ class _ViewShiftBottomSheetSheetState
                     ],
                   ),
                   const SizedBox(height: 20),
-                  // Half-Day Radio Buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -109,16 +113,12 @@ class _ViewShiftBottomSheetSheetState
                       Text(formatDate(shift.shiftStartTime ?? ""),
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF000000), FontWeight.w500, 16)),
-                      // Text(shift.shiftStartTime ?? "",
-                      //     style: AppStyles.customTextStyle(context,
-                      //         const Color(0xFF000000), FontWeight.w500, 16)),
                     ],
                   ),
                   const Divider(
                     color: Color(0xFFC6C6C6),
                     thickness: 0.5,
                   ),
-
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -126,13 +126,9 @@ class _ViewShiftBottomSheetSheetState
                       Text("Time",
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF666666), FontWeight.w400, 14)),
-
                       Text(formatTime(shift.shiftStartTime ?? ""),
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF000000), FontWeight.w500, 16)),
-                      // Text(shift.shiftStartTime ?? "",
-                      //     style: AppStyles.customTextStyle(context,
-                      //         const Color(0xFF000000), FontWeight.w500, 16)),
                     ],
                   ),
                   const Divider(
@@ -146,18 +142,12 @@ class _ViewShiftBottomSheetSheetState
                       Text("Day",
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF666666), FontWeight.w400, 14)),
-
-                      // Text(formatDay(shift.shiftStartDay ?? ""),
-                      //     style: AppStyles.customTextStyle(context,
-                      //         const Color(0xFF000000), FontWeight.w500, 16)),
                       Text(shift.shiftStartDay ?? "",
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF000000), FontWeight.w500, 16)),
                     ],
                   ),
-                  // _buildDateField("Date"),
                   const SizedBox(height: 20),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -168,7 +158,11 @@ class _ViewShiftBottomSheetSheetState
                       ),
                       GestureDetector(
                         onTap: () {
-                          showImagePopup(context, shift.shiftEndSelfie!);
+                          NavUtil.navigateToPushScreen(
+                              context,
+                              ImagePreviewPage(
+                                imageUrls: [shift.shiftEndSelfie],
+                              ));
                         },
                         child: Text("View Photo",
                             style: AppStyles.customTextStyle(
@@ -181,22 +175,16 @@ class _ViewShiftBottomSheetSheetState
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 20),
-                  // Half-Day Radio Buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text("Date",
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF666666), FontWeight.w400, 14)),
-
                       Text(formatDate(shift.shiftEndTime ?? ""),
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF000000), FontWeight.w500, 16)),
-                      // Text(shift.shiftEndTime ?? "",
-                      //     style: AppStyles.customTextStyle(context,
-                      //         const Color(0xFF000000), FontWeight.w500, 16)),
                     ],
                   ),
                   const Divider(
@@ -210,13 +198,9 @@ class _ViewShiftBottomSheetSheetState
                       Text("Time",
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF666666), FontWeight.w400, 14)),
-
                       Text(formatTime(shift.shiftEndTime ?? ""),
                           style: AppStyles.customTextStyle(context,
                               const Color(0xFF000000), FontWeight.w500, 16)),
-                      // Text(shift.shiftEndTime ?? "",
-                      //     style: AppStyles.customTextStyle(context,
-                      //         const Color(0xFF000000), FontWeight.w500, 16)),
                     ],
                   ),
                   const Divider(
@@ -275,7 +259,6 @@ class _ViewShiftBottomSheetSheetState
           SizedBox(height: 350, child: Center(child: ColorLoader3())),
       error: (error, stack) => SizedBox(
         height: 350,
-     
         child: Center(child: Text("Error: $error")),
       ),
     );
@@ -306,89 +289,6 @@ class _ViewShiftBottomSheetSheetState
     return outputFormat.format(dateTime);
   }
 
-  /**
-   * This method is used to show  profile image , 
-   * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(Constant.SIZE_10),
-                                  child: (profile != null && profile.isNotEmpty)
-                                      ? Image.memory(
-                                          base64Decode(profile),
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) {
-                                            return Container(
-                                              color: Colors.grey[200],
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  color: Colors.grey,
-                                                  size: 50,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        )
-                                      : Image.asset(
-                                          ImageAndSvgUtils.NO_IMAGE_JPG,
-                                          fit: BoxFit.cover,
-                                        )),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Map<String, dynamic> getJsonData() {
     final data = {
       "shiftStart": null,
@@ -402,6 +302,3 @@ class _ViewShiftBottomSheetSheetState
     return data;
   }
 }
-
-  // Show the second bottom sheet for Half a Day selection
-  

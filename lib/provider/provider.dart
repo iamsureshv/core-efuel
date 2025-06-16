@@ -1,96 +1,26 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/advance_and_credit_list_model.dart';
-import 'package:efuelsoft/model/all_complaines_list_model.dart';
-import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
-import 'package:efuelsoft/model/all_dg_fuel_and_expense_model.dart';
-import 'package:efuelsoft/model/all_transaction_type_model.dart';
-import 'package:efuelsoft/model/approvals_models/pending_expanses_approval_model.dart';
-import 'package:efuelsoft/model/approvals_models/sales_calculation_approval_model.dart';
-import 'package:efuelsoft/model/approved_request_list_model.dart';
-import 'package:efuelsoft/model/attendance_model.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/model/compitator_list_model.dart';
-import 'package:efuelsoft/model/compitator_performance_list_model.dart';
-import 'package:efuelsoft/model/creditSaleCalculation.dart';
-import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
-import 'package:efuelsoft/model/credit_payment_approval_model.dart';
-import 'package:efuelsoft/model/cso_reports_list_model.dart';
-import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
-import 'package:efuelsoft/model/dashboard_models/payment_and_credit_model.dart';
-import 'package:efuelsoft/model/dashboard_models/profit_and_loss_dashboard_model.dart';
-import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_fuel_model.dart';
-import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
-import 'package:efuelsoft/model/dashboard_revenue_model.dart';
-import 'package:efuelsoft/model/densityList_model.dart';
-import 'package:efuelsoft/model/density_model.dart';
-import 'package:efuelsoft/model/density_register_detail_model.dart';
-import 'package:efuelsoft/model/despensing_unit_list_model.dart';
-import 'package:efuelsoft/model/dip_and_stock_model.dart';
-import 'package:efuelsoft/model/dispensingUnitDetails.dart';
-import 'package:efuelsoft/model/dispensing_unitList_model.dart';
-import 'package:efuelsoft/model/employee_attendance_model.dart';
-import 'package:efuelsoft/model/employee_list_model.dart';
-import 'package:efuelsoft/model/expenseSalecalculation.dart';
-import 'package:efuelsoft/model/expenses_list_model.dart';
-import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
-import 'package:efuelsoft/model/fuel_type_list_model.dart';
-import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
-import 'package:efuelsoft/model/get_all_audit_report.dart';
-import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
-import 'package:efuelsoft/model/get_all_month_profit_loss_model.dart';
-import 'package:efuelsoft/model/get_audit_report_by_date_model.dart';
-import 'package:efuelsoft/model/get_credit_list_model.dart';
-import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
-import 'package:efuelsoft/model/get_editable_competator_model.dart';
-import 'package:efuelsoft/model/get_yesterday_sales_calculation_model.dart';
-import 'package:efuelsoft/model/meeter_reading_model.dart';
-import 'package:efuelsoft/model/non_fuel_sale_chart_model.dart';
-import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
-import 'package:efuelsoft/model/notification_list_model.dart';
-import 'package:efuelsoft/model/paymentDetail_model.dart';
-import 'package:efuelsoft/model/payment_recived_model.dart';
-import 'package:efuelsoft/model/pending_approval_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
-import 'package:efuelsoft/model/purchase_list_model.dart';
-import 'package:efuelsoft/model/sales_calculation_list.dart';
-import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
-import 'package:efuelsoft/model/stock_level_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/user_profile_model.dart';
-import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
-import 'package:efuelsoft/model/view_audit_details_report_model.dart';
-import 'package:efuelsoft/model/view_complaines_model.dart';
-import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
-import 'package:efuelsoft/model/view_cso_report_model.dart';
-import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
-import 'package:efuelsoft/model/view_employee_details_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
-import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
-import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
-import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_sale_model.dart';
-import 'package:efuelsoft/model/view_other_expenses_model.dart';
 import 'package:efuelsoft/model/view_profit_and_loss_model.dart';
 import 'package:efuelsoft/model/view_shift_detail_model.dart';
 import 'package:efuelsoft/model/view_stock_variation_model.dart';
-import 'package:efuelsoft/provider/provider_details.dart';
-import 'package:efuelsoft/service/service.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:efuelsoft/model/creditSaleCalculation.dart';
+import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
+import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
+import 'package:efuelsoft/model/view_non_fuel_sale_model.dart';
+import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
+import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
+import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
+import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
+import 'package:efuelsoft/model/non_fuel_sale_chart_model.dart';
+import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
+import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
+import 'package:efuelsoft/model/payment_recived_model.dart';
+import 'package:efuelsoft/model/get_audit_report_by_date_model.dart';
+import 'package:efuelsoft/model/dashboard_models/profit_and_loss_dashboard_model.dart';
+import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
+import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/model/dispensingUnitDetails.dart';
+import 'package:efuelsoft/model/density_register_detail_model.dart';
+
+import 'package:efuelsoft/common/app_imports.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey(debugLabel: "Main Navigator");
@@ -572,27 +502,7 @@ final getCreditCustomerListProvider =
   } else if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
-
-      final selectedcreditRequest =
-          ref.watch(selectedCreditRequestTypeProvider);
-
-      final selectedMonth = ref.watch(selectedCreditMonthProvider);
-      final selectedStock = ref.watch(selectedCreditStockProvider);
-      Utils.printLog("Selected Filter $selectedMonth");
-      String currentYear = DateTime.now().year.toString();
-      String formattedFilter = "$selectedMonth-$currentYear";
-      print("Selected Filter $formattedFilter");
-      var params = {
-        if (selectedcreditRequest.isNotEmpty) 'status': selectedcreditRequest,
-        if (selectedStock.isNotEmpty) 'creditReqType': selectedStock,
-        if (selectedMonth.isNotEmpty) "month": formattedFilter
-      };
-      Utils.printLog(" Paramd ::::::::::::: $params");
-
-      String queryString = Uri(queryParameters: params).query;
-      final serachWord = ref.watch(selectedsearchData);
-      String url =
-          '${NetworkUrl.BASE_URL}efuel/search?petrolPumpId=2&name=$serachWord&$queryString';
+      String url = '${NetworkUrl.BASE_URL}efuel/search?petrolPumpId=2';
       Utils.printLog(" url ::::::::::::: $url");
 
       return await loginService.getCreditCustomerListServices(url);
@@ -1377,7 +1287,7 @@ final getTotalRevenueProvider =
       throw e.toString();
     }
   } else {
-    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+    throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
@@ -1393,6 +1303,27 @@ final getFuelTypeListProvider =
     try {
       var loginService = ref.watch(loginApiProvider);
       return await loginService.getFuelTypeListService(url);
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getClosingVolumeProvider =
+    FutureProvider.family<List<ClosingVolumeFuelTypeModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getClosingVolumeService(url);
     } catch (e) {
       throw e.toString();
     }
@@ -1997,7 +1928,8 @@ final getExpensesSaleCalculation = FutureProvider.family
 });
 
 final getSaleCalculationPaymentDetail = FutureProvider.family
-    .autoDispose<PayMentDetailSaleCalculation, String>((ref, params) async {
+    .autoDispose<List<PayMentDetailSaleCalculation>, String>(
+        (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Utils.printLog("Api Starting Calling :::::");
 
@@ -2072,6 +2004,56 @@ final getdispensingUnitDetail = FutureProvider.family
       Utils.printLog("get call started==url==$url");
 
       var responseData = await loginService.getDispensingUnitDetils(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getFuelSaleDetailsProvider = FutureProvider.family
+    .autoDispose<ViewFuelSalesCalcualtionModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      var responseData = await loginService.getFuleSalesDetailsServices(url);
+      Utils.printLog("Responce in Provider:::::: $responseData");
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getSummaryReportProvider = FutureProvider.family
+    .autoDispose<ReportSummaryModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Utils.printLog("Api Starting Calling :::::");
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  String partUrl = decodedParams['partUrl'] ?? '';
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  Utils.printLog("URL getcreditdetails :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      Utils.printLog("get call started==url==$url");
+
+      var responseData = await loginService.getReportSummaryServices(url);
       Utils.printLog("Responce in Provider:::::: $responseData");
       return responseData;
     } catch (e) {
@@ -2530,6 +2512,33 @@ Future<void> addLeaveRequest(Map<String, dynamic> newLeave) async {
   String updatedJson = json.encode({"attendence": attendanceData});
   await file.writeAsString(updatedJson);
 }
+
+final createSalesCalculationProvider =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String partUrl = params['url'];
+      // String jsonKeyName = params['jsonKeyName'];
+      var body = (params['jsonData'] as Map<String, dynamic>);
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+      var responseData = await loginService.postFormDataServices(
+          url, "SalesCalculationJson", json.encode(body), "", File(""), "");
+
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
 
 final creditNonFuelCustomerRequestProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -3043,7 +3052,7 @@ final postApiThroughUrlProvider =
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
-      var partUrl = params['partUrl'];
+      var partUrl = params['partUrl'] ?? "";
 
       String url = '${NetworkUrl.BASE_URL}$partUrl';
 
@@ -4650,8 +4659,11 @@ final dashboardProfitAndLossProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
+  String year = decodedParams['year'] ?? '';
+
   String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
-  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$year';
 
   if (networkConnected) {
     try {
@@ -4693,8 +4705,18 @@ final dashboardCreditAndPaymentProvider =
   String partUrl = decodedParams['partUrl'] ?? '';
   String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+  if (!NetworkUrl.STUB_DATA) {
+    Utils.printLog("Credit Stub Data Loading}");
 
-  if (networkConnected) {
+    final stubData =
+        await Utils.loadJsonDataobject<DashboardCreditAndPaymentModel>(
+            'credit_and_payment_dashboard.json',
+            'credit_and_payment',
+            (json) => DashboardCreditAndPaymentModel.fromJson(json));
+    Utils.printLog("Credit Stub Data: ${jsonEncode(stubData.toJson())}");
+
+    return stubData;
+  } else if (networkConnected) {
     try {
       var loginService = ref.watch(loginApiProvider);
       return await loginService.getDashboardCreditAndPaymentService(url);

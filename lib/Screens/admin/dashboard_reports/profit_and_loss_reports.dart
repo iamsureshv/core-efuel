@@ -1,13 +1,18 @@
 import 'dart:convert';
+import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 
 class ProfitAndLossReportsScreen extends ConsumerStatefulWidget {
   const ProfitAndLossReportsScreen({super.key});
@@ -20,11 +25,13 @@ class ProfitAndLossReportsScreen extends ConsumerStatefulWidget {
 class _ProfitAndLossReportsScreenState
     extends ConsumerState<ProfitAndLossReportsScreen> {
   int? _selectedMonthIndex;
+  String? selectedMonth;
 
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'petrolPumpId': "2",
+      'year': selectedMonth ?? "2025",
       'partUrl': NetworkUrl.dboardProfitAndLossUrl,
     });
 
@@ -34,7 +41,64 @@ class _ProfitAndLossReportsScreenState
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            decoration: AppStyles.listCardContainerDecoration(context),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+            width: double.infinity,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSelectionField(
+                  context: context,
+                  title: "Year",
+                  items: ListUtil.yearList,
+                  selectedValue: selectedMonth,
+                  selectedFilter: selectedMonth != null,
+                  onItemSelected: (value) => setState(() {
+                    selectedMonth = value;
+                  }),
+                ),
+                Row(
+                  children: [
+                    TextButton.icon(
+                      iconAlignment: IconAlignment.start,
+                      onPressed: () {},
+                      label: Text(
+                        "Profit",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_12),
+                      ),
+                      icon: const Icon(Icons.circle,
+                          size: 12, color: Constant.GREEN_PRIMARY),
+                    ),
+                    TextButton.icon(
+                      iconAlignment: IconAlignment.start,
+                      onPressed: () {},
+                      label: Text(
+                        "Loss",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_12),
+                      ),
+                      icon: const Icon(Icons.circle,
+                          size: 12, color: Constant.RED_PRIMARY),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Text(),
           Expanded(
             child: profitAndLossAsyncValue.when(
               data: (model) {
@@ -99,6 +163,84 @@ class _ProfitAndLossReportsScreenState
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSelectionField({
+    required BuildContext context,
+    required String title,
+    required List<String> items,
+    required String? selectedValue,
+    required bool? selectedFilter,
+    required Function(String) onItemSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: Constant.CONTAINER_SIZE_100,
+          height: Constant.CONTAINER_SIZE_48,
+          child: GestureDetector(
+            onTap: () {
+              showSelectionBottomSheet(
+                context: context,
+                title: title,
+                items: items,
+                selectedFilter: selectedFilter,
+                selectedValue: selectedValue,
+                onItemSelected: onItemSelected,
+              );
+            },
+            child: Container(
+              height: Constant.CONTAINER_SIZE_42,
+              padding: EdgeInsets.symmetric(
+                  horizontal: Constant.CONTAINER_SIZE_12,
+                  vertical: Constant.CONTAINER_SIZE_10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                border: Border.all(
+                  color: const Color(0xFF666666),
+                  width: 0.3,
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(selectedValue ?? title,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14),
+                        textAlign: TextAlign.left,
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      showSelectionBottomSheet(
+                        context: context,
+                        title: title,
+                        items: items,
+                        selectedFilter: selectedFilter,
+                        selectedValue: selectedValue,
+                        onItemSelected: onItemSelected,
+                      );
+                    },
+                    child: SizedBox(
+                      height: Constant.CONTAINER_SIZE_10,
+                      width: Constant.CONTAINER_SIZE_10,
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.ARROW_DOWN_SVG,
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -199,14 +341,15 @@ class _ProfitAndLossReportsScreenState
 // // ─────────────────────────────────────────────────────────────────────────────
 // // ─────────────────────── Chart Widget (Private) ──────────────────────────────
 // // ─────────────────────────────────────────────────────────────────────────────
-class _ProfitLossChart extends StatelessWidget {
+
+class _ProfitLossChart extends StatefulWidget {
   final List<String> months;
   final List<double?> profitLossData;
   final double maxY;
   final int? selectedIndex;
   final Function(int) onMonthSelected;
 
-  const _ProfitLossChart({
+  _ProfitLossChart({
     required this.months,
     required this.profitLossData,
     required this.maxY,
@@ -215,22 +358,43 @@ class _ProfitLossChart extends StatelessWidget {
   });
 
   @override
+  State<_ProfitLossChart> createState() => _ProfitLossChartState();
+}
+
+class _ProfitLossChartState extends State<_ProfitLossChart> {
+  final ScrollController _scrollController = ScrollController();
+
+  bool _atEnd = false;
+
+  void _toggleScroll() {
+    final double scrollAmount = _scrollController.position.maxScrollExtent;
+    _scrollController.animateTo(
+      _atEnd ? 0 : scrollAmount,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
+    setState(() {
+      _atEnd = !_atEnd;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final baseMaxY = maxY == 0 ? 10000 : maxY;
+    final barWidth = 40.0;
+    final baseMaxY = widget.maxY == 0 ? 10000 : widget.maxY;
     final roundedMaxY = ((baseMaxY / 30000).ceil()) * 30000;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Amount header + Chart row
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Amount header, rotated, centered vertically
+            // Rotated Y-axis label
             Container(
-              height: 200,
+              height: Constant.CONTAINER_SIZE_200,
               alignment: Alignment.center,
               child: RotatedBox(
                 quarterTurns: 3,
@@ -245,137 +409,165 @@ class _ProfitLossChart extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 5),
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 1.7,
-                child: BarChart(
-                  BarChartData(
-                    alignment: BarChartAlignment.spaceAround,
-                    maxY: roundedMaxY.toDouble(),
-                    minY: 0,
-                    barTouchData: BarTouchData(
-                      enabled: true,
-                      touchTooltipData: BarTouchTooltipData(),
-                      touchCallback: (event, response) {
-                        if (!event.isInterestedForInteractions ||
-                            response?.spot == null) return;
-                        final index = response!.spot!.touchedBarGroupIndex;
-                        if (index >= 0 && index < months.length) {
-                          onMonthSelected(index);
-                        }
-                      },
-                    ),
-                    borderData: FlBorderData(show: false),
-                    gridData: const FlGridData(show: false),
-                    titlesData: FlTitlesData(
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 40,
-                          interval: 30000,
-                          getTitlesWidget: (value, _) {
-                            if (value == 0) {
-                              return Text(
-                                '0',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_12,
-                                ),
-                              );
-                            } else if (value % 30000 == 0) {
-                              return Text(
-                                '${(value / 1000).toInt()}k',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_12,
-                                ),
-                              );
-                            } else {
-                              return const SizedBox.shrink();
-                            }
-                          },
-                        ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: (value, _) {
-                            final index = value.toInt();
-                            if (index >= months.length) {
-                              return const SizedBox.shrink();
-                            }
-                            final isSelected = selectedIndex == index;
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                months[index].substring(0, 3),
-                                style: TextStyle(
-                                  fontSize: Constant.CONTAINER_SIZE_12,
-                                  fontWeight: isSelected
-                                      ? Constant.FONT_WEIGHT_500
-                                      : Constant.FONT_WEIGHT_500,
-                                  color: isSelected
-                                      ? Constant.GREEN_PRIMARY
-                                      : Constant.BLACK_PRIMARY,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                    ),
-                    barGroups: List.generate(
-                      months.length,
-                      (i) {
-                        final value = profitLossData[i];
-                        final isSelected = i == selectedIndex;
-                        final isProfit = (value ?? 0) >= 0;
+            SizedBox(width: Constant.SIZE_05),
 
-                        return BarChartGroupData(
-                          x: i,
-                          barsSpace: 4,
-                          barRods: [
-                            BarChartRodData(
-                              toY: value ?? 0,
-                              width: isSelected ? 14 : 10,
-                              borderRadius: BorderRadius.circular(4),
-                              color: isProfit
-                                  ? Constant.GREEN_PRIMARY
-                                  : Constant.RED_PRIMARY,
-                              rodStackItems: isSelected
-                                  ? [
-                                      BarChartRodStackItem(
-                                        0,
-                                        value ?? 0,
-                                        Colors.black.withOpacity(
-                                            0.1), // light highlight underlay
+            // Horizontal scrollable chart with arrow icon
+            Expanded(
+              child: Stack(
+                children: [
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    controller: _scrollController,
+                    child: SizedBox(
+                      width: widget.months.length * barWidth,
+                      height: Constant.CONTAINER_SIZE_200,
+                      child: BarChart(
+                        BarChartData(
+                          alignment: BarChartAlignment.spaceAround,
+                          maxY: roundedMaxY.toDouble(),
+                          minY: 0,
+                          barTouchData: BarTouchData(
+                            enabled: true,
+                            touchTooltipData: BarTouchTooltipData(),
+                            touchCallback: (event, response) {
+                              if (!event.isInterestedForInteractions ||
+                                  response?.spot == null) return;
+                              final index =
+                                  response!.spot!.touchedBarGroupIndex;
+                              if (index >= 0 && index < widget.months.length) {
+                                widget.onMonthSelected(index);
+                              }
+                            },
+                          ),
+                          borderData: FlBorderData(show: false),
+                          gridData: const FlGridData(show: false),
+                          titlesData: FlTitlesData(
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 40,
+                                interval: 30000,
+                                getTitlesWidget: (value, _) {
+                                  if (value == 0) {
+                                    return Text(
+                                      '0',
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_12,
                                       ),
-                                    ]
-                                  : [],
+                                    );
+                                  } else if (value % 30000 == 0) {
+                                    return Text(
+                                      '${(value / 1000).toInt()}k',
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_12,
+                                      ),
+                                    );
+                                  } else {
+                                    return const SizedBox.shrink();
+                                  }
+                                },
+                              ),
                             ),
-                          ],
-                        );
-                      },
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, _) {
+                                  final index = value.toInt();
+                                  if (index >= widget.months.length) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  final isSelected =
+                                      widget.selectedIndex == index;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      widget.months[index].substring(0, 3),
+                                      style: TextStyle(
+                                        fontSize: Constant.CONTAINER_SIZE_12,
+                                        fontWeight: isSelected
+                                            ? Constant.FONT_WEIGHT_500
+                                            : Constant.FONT_WEIGHT_500,
+                                        color: isSelected
+                                            ? Constant.GREEN_PRIMARY
+                                            : Constant.BLACK_PRIMARY,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            rightTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                          ),
+                          barGroups: List.generate(
+                            widget.months.length,
+                            (i) {
+                              final value = widget.profitLossData[i];
+                              final isSelected = i == widget.selectedIndex;
+                              final isProfit = (value ?? 0) >= 0;
+
+                              return BarChartGroupData(
+                                x: i,
+                                barsSpace: 4,
+                                barRods: [
+                                  BarChartRodData(
+                                    toY: value ?? 0,
+                                    width: isSelected ? 14 : 10,
+                                    borderRadius: BorderRadius.circular(4),
+                                    color: isProfit
+                                        ? Constant.GREEN_PRIMARY
+                                        : Constant.RED_PRIMARY,
+                                    rodStackItems: isSelected
+                                        ? [
+                                            BarChartRodStackItem(
+                                              0,
+                                              value ?? 0,
+                                              Colors.black.withOpacity(
+                                                  0.1), // light highlight underlay
+                                            ),
+                                          ]
+                                        : [],
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  // Toggle scroll button
+
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: GestureDetector(
+                      onTap: _toggleScroll,
+                      child: _atEnd
+                          ? const ShimmerArrows(
+                              spacing: 1,
+                              direction: ShimmerArrowDirection.backward)
+                          : const ShimmerArrows(
+                              spacing: 1,
+                              direction: ShimmerArrowDirection.forward),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-
-        // Months header centered under chart
         SizedBox(
-          height: 30,
+          height: Constant.CONTAINER_SIZE_30,
           child: Center(
             child: Text(
               'Months',

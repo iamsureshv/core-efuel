@@ -279,7 +279,15 @@ class CreditCustomerFormNotifier
   }
 
   void updatePhoneNumber(String value) {
-    final error = value.trim().isEmpty ? "Phone number is required" : null;
+    final trimmed = value.trim();
+    String? error;
+
+    if (trimmed.isEmpty) {
+      error = "Phone number is required";
+    } else if (!RegExp(r'^\d{10}$').hasMatch(trimmed)) {
+      error = "Phone number must be exactly 10 digits";
+    }
+
     state = state.copyWith(
       phoneNumber: value,
       phoneNumberError: error,

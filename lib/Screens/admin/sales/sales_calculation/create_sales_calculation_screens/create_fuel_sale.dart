@@ -1,22 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
+import 'package:efuelsoft/model/dispensingUnitDetails.dart';
 
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CreateFuelsaleData extends ConsumerStatefulWidget {
   const CreateFuelsaleData({super.key});
@@ -30,19 +16,23 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     with TickerProviderStateMixin {
   late TabController _subTabController;
   final List<String> subTabs = [];
+  final Map<String, List<NozzleReadings>> readingsByUnit = {};
+
+  final Map<String, TextEditingController> _dateControllers = {};
+  final Map<String, TextEditingController> _timeControllers = {};
+  final Map<String, List<File>> _receiptImages = {};
+
   bool isDataLoaded = false;
   bool isNozzle = false;
-  List<File> receiptImages = [];
-  final _dateController = TextEditingController();
-  final _timeController = TextEditingController();
+  final Map<String, List<File>> receiptImagesByTab = {};
 
-  @override
-  void dispose() {
-    _subTabController.dispose();
-    super.dispose();
+  void initControllersForTab(String tab) {
+    _dateControllers.putIfAbsent(tab, () => TextEditingController());
+    _timeControllers.putIfAbsent(tab, () => TextEditingController());
+    _receiptImages.putIfAbsent(tab, () => <File>[]);
   }
 
-  final ImagePicker picker = ImagePicker();
+  final ImagePicker picker1 = ImagePicker();
 
   Map<String, dynamic> finalData = {
     'date': '',
@@ -55,13 +45,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   String scannedText = '';
   List<Map<String, String>> parsedResults = [];
 
-  Future<void> captureReceipt() async {
-    final XFile? image = await picker.pickImage(source: ImageSource.camera);
+  Future<void> captureReceipt(selectedDispenseUnit) async {
+    final XFile? image = await picker1.pickImage(source: ImageSource.camera);
 
     if (image != null) {
       setState(() {
-        // _selectedImage = File(image.path);
-        receiptImages.add(File(image.path));
+        _receiptImages[selectedDispenseUnit]!.add(File(image.path));
       });
       await processText(image.path);
     } else {
@@ -134,8 +123,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           'cumVolume': cumVolume,
         }
       ];
-      _dateController.text = finalData['date'];
-      _timeController.text = finalData['time'];
+      // _dateController.text = finalData['date'];
+      // _timeController.text = finalData['time'];
 
       debugPrint("Final Data: $finalData");
 
@@ -162,7 +151,16 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     return mismatches <= 3;
   }
 
-  Widget _buildSalesVolume(AsyncValue<dynamic> dispensingUnitListDetails) {
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd-MM-yyyy');
+    return formatter.format(date);
+  }
+
+  Widget _buildSalesVolume(
+      AsyncValue<DispensingUnitDetails> dispensingUnitListDetails,
+      String selectedDU) {
+    initControllersForTab(selectedDU);
+
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -177,14 +175,18 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 });
                 return Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: Center(
-                    child: Text(
-                      "No nozzle data available.",
-                      style: AppStyles.customTextStyle(
+                  child: SizedBox(
+                    height: Constant.CONATAINER_SIZE_400,
+                    child: Center(
+                      child: Text(
+                        "No nozzle data available.",
+                        style: AppStyles.customTextStyle(
                           context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_500,
-                          Constant.CONTAINER_SIZE_16),
+                          Constant.BLACK_SECONDARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
+                      ),
                     ),
                   ),
                 );
@@ -211,28 +213,29 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text("Image",
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    FontWeight.w600,
-                                    20)),
+                            child: Text(
+                              "Image",
+                              style: AppStyles.customTextStyle(context,
+                                  Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                            ),
                           ),
                           const SizedBox(height: 16),
                           DottedBoxCaptureButton(
-                            onPressed: captureReceipt,
+                            onPressed: () => captureReceipt(selectedDU),
                             title:
                                 'Capture/Upload Dispensing Unit Receipt Copy',
                             buttonText: 'Choose',
                           ),
                           const SizedBox(height: 10),
-                          if (receiptImages.isNotEmpty)
+                          if (_receiptImages.isNotEmpty)
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: receiptImages.length,
+                              itemCount: _receiptImages[selectedDU]!.length,
                               itemBuilder: (context, index) {
-                                final imageFile = receiptImages[index];
+                                final imageFile =
+                                    _receiptImages[selectedDU]![index];
+
                                 return GestureDetector(
                                   onTap: () async {
                                     if (imageFile != null) {
@@ -281,20 +284,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                           context: context,
                                           onRemove: () {
                                             setState(() {
-                                              receiptImages.removeAt(index);
-                                              // If you want to also remove from finalData['nozzles'], you can do:
-                                              // if (finalData['nozzles']
-                                              //         .isNotEmpty &&
-                                              //     index <
-                                              //         finalData['nozzles']
-                                              //             .length) {
-                                              //   finalData['nozzles']
-                                              //       .removeAt(index);
-                                              //   nozzleCount =
-                                              //       finalData['nozzles']
-                                              //               .length +
-                                              //           1;
-                                              // }
+                                              _receiptImages[selectedDU]!
+                                                  .removeAt(index);
                                             });
                                           },
                                         )
@@ -317,25 +308,24 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                         child: Row(
                           children: [
                             Expanded(
-                              child: CommonTextFieldWidget(
+                              child: CommonDateFieldWidget(
                                 header: "Date*",
-                                placeholder: "OCR",
                                 errorText: null,
-                                controller: _dateController,
-                                onChanged: (value) => {},
-                                isNumberEnable: true,
+                                controller: _dateControllers[selectedDU]!,
+                                onTaped: (value) => {
+                                  _selectDateOrTime("Date", selectedDU),
+                                },
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: CommonTextFieldWidget(
+                              child: CommonDateFieldWidget(
                                 header: "Time",
-                                placeholder: "OCR",
                                 errorText: null,
-                                controller: _timeController,
-                                onChanged: (value) => {},
-                                isNumberEnable: true,
-                                isReadOnly: true,
+                                controller: _timeControllers[selectedDU]!,
+                                onTaped: (value) => {
+                                  _selectDateOrTime("Time", selectedDU),
+                                },
                               ),
                             ),
                           ],
@@ -365,20 +355,28 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             const SizedBox(height: 10),
                             ...List.generate(data.length, (index) {
                               final item = data[index];
+                              final filtered = finalData['nozzles']
+                                  .where((nozzle) =>
+                                      nozzle['dispensingUnit'] == selectedDU &&
+                                      nozzle['nozzleId'] == item.nozzleId)
+                                  .map((n) => n['cumVolume'].toString())
+                                  .toList();
+
                               final cumVolume =
-                                  (finalData['nozzles'].length > index)
-                                      ? finalData['nozzles'][index]['cumVolume']
-                                          .toString()
-                                      : '';
+                                  filtered.isNotEmpty ? filtered.first : '';
+
                               return Column(
                                 children: [
                                   _buildNozzleSection(
-                                    nozzle: item.nozzleNumber?.toString() ?? "",
+                                    id: index,
+                                    nozzle: item.nozzleId?.toString() ?? "",
                                     opening:
                                         item.closingReading?.toString() ?? "",
                                     dispensingUnit:
                                         item.dispensingUnitId.toString() ?? "",
-                                    pricePerLiter: item.perLiterPrice ?? "0.0",
+                                    pricePerLiter: item.perLiterPrice != null
+                                        ? item.perLiterPrice ?? 0.0
+                                        : 0.0,
                                     cumulativeVolume: cumVolume,
                                   ),
                                   const SizedBox(height: 20),
@@ -394,7 +392,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 ),
               );
             },
-            loading: () => Center(child: ColorLoader3()),
+            loading: () => SizedBox(
+                height: Constant.CONATAINER_SIZE_400,
+                child: Center(child: ColorLoader3())),
             error: (err, _) => Text('Error loading nozzle data: $err'),
           ),
         ],
@@ -402,12 +402,53 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     );
   }
 
-  String getFormattedDate(DateTime date) {
-    final DateFormat formatter = DateFormat('dd-MM-yyyy');
-    return formatter.format(date);
+  Future<void> _selectDateOrTime(String label, String selectedDU) async {
+    DateTime now = DateTime.now();
+    Utils.printLog("Clicked $label");
+
+    final lowerLabel = label.toLowerCase();
+
+    if (lowerLabel == "date") {
+      // Show Date Picker
+      picker.DatePicker.showDatePicker(
+        context,
+        theme: const picker.DatePickerTheme(
+          containerHeight: 210.0,
+        ),
+        minTime: DateTime(1900, 1, 1),
+        maxTime: now,
+        showTitleActions: true,
+        onConfirm: (date) {
+          String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+          setState(() {
+            _dateControllers[selectedDU]?.text = formattedDate;
+          });
+        },
+        currentTime: now,
+        locale: picker.LocaleType.en,
+      );
+    } else if (lowerLabel == "time") {
+      // Show Time Picker
+      picker.DatePicker.showTimePicker(
+        context,
+        theme: const picker.DatePickerTheme(
+          containerHeight: 210.0,
+        ),
+        showTitleActions: true,
+        onConfirm: (time) {
+          String formattedTime = DateFormat('HH:mm:ss').format(time);
+          setState(() {
+            _timeControllers[selectedDU]?.text = formattedTime;
+          });
+        },
+        currentTime: now,
+        locale: picker.LocaleType.en,
+      );
+    }
   }
 
   Widget _buildNozzleSection({
+    required int id,
     required String nozzle,
     required String opening,
     required String dispensingUnit,
@@ -423,9 +464,10 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     bool isError = false;
 
-    void calculateVolumeAndAmount(String closingValue) {
+    Future<void> calculateVolumeAndAmount() async {
       final open = double.tryParse(openingController.text) ?? 0;
-      final close = double.tryParse(closingValue) ?? 0;
+      final close = double.tryParse(closingController.text) ?? 0;
+      final cum = double.tryParse(cumulativeController.text) ?? 0;
 
       if (close < open) {
         isError = true;
@@ -434,9 +476,83 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       } else {
         isError = false;
         final volume = close - open;
-        volumeController.text = volume.toStringAsFixed(2);
         final amount = volume * pricePerLiter;
+        volumeController.text = volume.toStringAsFixed(2);
         amountController.text = amount.toStringAsFixed(2);
+
+        final reading = NozzleReadings(
+          nozzleId: int.tryParse(nozzle) ?? 0,
+          openingReading: open,
+          closingReading: close,
+          saleVolume: volume,
+          saleAmount: amount,
+          cumulativeVolume: cum,
+        );
+
+        // Add/update reading per dispensing unit
+        readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+
+        final idx = readingsByUnit[dispensingUnit]!
+            .indexWhere((r) => r.nozzleId == reading.nozzleId);
+        if (idx >= 0) {
+          readingsByUnit[dispensingUnit]![idx] = reading;
+        } else {
+          readingsByUnit[dispensingUnit]!.add(reading);
+        }
+
+        // Optional: base64 encode receipt (currently commented out)
+        String? base64String;
+        if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+          Uint8List imageBytes =
+              await _receiptImages[dispensingUnit]!.first.readAsBytes();
+          base64String = base64Encode(imageBytes);
+        }
+
+        final String? date = _dateControllers[dispensingUnit]?.text;
+        final String? time = _timeControllers[dispensingUnit]?.text;
+
+        final fuelRequest = FuelSaleRequests(
+          id: id,
+          dispensingUnit: dispensingUnit,
+          date: date,
+          time: time,
+          receiptCopy: base64String, // Add if needed
+          nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+        );
+
+        // Add/update fuel sale request in provider without duplicating by date
+        final currentState = ref.read(salesCalculationProvider);
+        final existingList = currentState.fuelSaleRequests ?? [];
+
+        final existingIdx = existingList.indexWhere(
+          (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+        );
+
+        if (existingIdx >= 0) {
+          // Update existing
+          final updatedList = [...existingList];
+          updatedList[existingIdx] = fuelRequest;
+
+          ref
+              .read(salesCalculationProvider.notifier)
+              .updateFuelSaleRequests(updatedList);
+        } else {
+          // Add new
+          final updatedList = [...existingList, fuelRequest];
+
+          ref.read(salesCalculationProvider.notifier).setOpeningBalance(2000);
+          ref
+              .read(salesCalculationProvider.notifier)
+              .updateFuelSaleRequests(updatedList);
+        }
+
+        final savedData = ref.read(salesCalculationProvider);
+        final fuelSaleRequestsList = savedData.fuelSaleRequests;
+
+        Utils.printLog("Readings by Unit: ${jsonEncode(readingsByUnit)}");
+        Utils.printLog(
+          "Saved fuelSaleRequests: ${jsonEncode(fuelSaleRequestsList?.map((e) => e.toJson()).toList())}",
+        );
       }
     }
 
@@ -465,6 +581,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                     controller: TextEditingController(text: nozzle),
                     onChanged: (value) => {},
                     isNumberEnable: true,
+                    isReadOnly: true,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -491,11 +608,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                     errorText: null,
                     controller: closingController,
                     onChanged: (value) => {
-                      setState(
-                        () {
-                          calculateVolumeAndAmount(value);
-                        },
-                      ),
+                      setState(() {
+                        calculateVolumeAndAmount();
+                      }),
                     },
                     isNumberEnable: true,
                   ),
@@ -543,7 +658,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                     placeholder: "Enter Number",
                     errorText: null,
                     controller: cumulativeController,
-                    onChanged: (value) => {},
+                    onChanged: (value) => {calculateVolumeAndAmount()},
                     isNumberEnable: true,
                   ),
                 ),
@@ -646,8 +761,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             final selectedDispenseUnit = subTabs[index];
                             final now = DateTime.now();
                             final formattedDate = getFormattedDate(now);
-                            print(formattedDate);
-
+                            Utils.printLog(formattedDate);
                             final params = jsonEncode({
                               'partUrl':
                                   "efuel/salesCalculation/listOfNozzles?petrolpumpId=2&dispensingUnit=$selectedDispenseUnit&date=$formattedDate",
@@ -655,7 +769,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                             final dispensingUnitListDetails =
                                 ref.watch(getdispensingUnitDetail(params));
-                            return _buildSalesVolume(dispensingUnitListDetails);
+                            return _buildSalesVolume(dispensingUnitListDetails,
+                                selectedDispenseUnit);
                           }),
                         ),
                       ),

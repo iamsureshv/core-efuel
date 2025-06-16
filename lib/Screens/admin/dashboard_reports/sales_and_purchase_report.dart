@@ -102,6 +102,7 @@ class _SalesAndPurchaseReportsScreenState
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: Constant.CONTAINER_SIZE_10),
               _buildTabHeader(context),
@@ -372,7 +373,7 @@ class _SalesAndPurchaseReportsScreenState
 
   Widget _buildFilterRow(BuildContext context) {
     return SizedBox(
-      width: Constant.CONTAINER_SIZE_200,
+      // width: Constant.CONTAINER_SIZE_250,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_10),
         child: Row(
@@ -414,6 +415,19 @@ class _SalesAndPurchaseReportsScreenState
                 }),
               ),
             ),
+            SizedBox(width: Constant.SIZE_08),
+            Expanded(
+              child: _buildSelectionField(
+                context: context,
+                title: "Year",
+                items: ListUtil.yearList,
+                selectedValue: selectedMonth,
+                selectedFilter: selectedMonth != null,
+                onItemSelected: (value) => setState(() {
+                  selectedMonth = value;
+                }),
+              ),
+            )
           ],
         ),
       ),

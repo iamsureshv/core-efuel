@@ -12,12 +12,15 @@ class CommonDateFieldWidget extends ConsumerWidget {
   final TextEditingController controller;
   final Function(String) onTaped;
   final String? header;
+  // final String? placeholder;
+
   const CommonDateFieldWidget({
     super.key,
     this.errorText,
     required this.controller,
     required this.onTaped,
     this.header,
+    // this.placeholder,
   });
 
   @override

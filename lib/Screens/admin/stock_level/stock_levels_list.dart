@@ -152,19 +152,17 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
     );
   }
 
-  Widget _buildCurrentStockTab(
-    WidgetRef ref,
-  ) {
+  Widget _buildCurrentStockTab(WidgetRef ref) {
     final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
 
-    return fuelStockLevel.when(
-      data: (stockList) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Fuel Stock Levels",
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Text(
+              "Fuel Stock",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -172,126 +170,187 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
                 Constant.CONTAINER_SIZE_24,
               ),
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: AppStyles.cardContainerDecoration(context),
-              child: GridView.count(
-                shrinkWrap: true,
-                crossAxisCount: 2,
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.7,
-                physics: const NeverScrollableScrollPhysics(),
-                children: (stockList.fuelStockList ?? []).map((stock) {
-                  return FuelCard(
-                    title: stock.fuelType ?? "N/A",
-                    capacity: "Tank ${stock.id ?? "-"}",
-                    value:
-                        "${(stock.currentStock ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
-                    quantity:
-                        "${(stock.tankCapacity ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
-                    onEdit: () {
-                      showModalBottomSheet(
-                        context: context,
-                        backgroundColor: Colors.transparent,
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+          ),
+        ),
+        // Text(
+        //   "Fuel Stock",
+        //   style: AppStyles.customTextStyle(
+        //     context,
+        //     Constant.BLACK_PRIMARY,
+        //     Constant.FONT_WEIGHT_600,
+        //     Constant.CONTAINER_SIZE_24,
+        //   ),
+        // ),
+        Container(
+          child: fuelStockLevel.when(
+            data: (stockList) {
+              if (stockList.fuelStockList == null) {
+                return Center(
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    margin: const EdgeInsets.all(10),
+                    height: 100,
+                    decoration: AppStyles.cardContainerDecoration(context),
+                    child: Center(
+                      child: Text(
+                        "No Fuel Stock Available",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_SECONDARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_20,
                         ),
-                        builder: (BuildContext context) {
-                          return Padding(
-                            padding: EdgeInsets.only(
-                                bottom:
-                                    MediaQuery.of(context).viewInsets.bottom),
-                            child: AddStockLevelBottomSheet(
-                              selectedLeaveType: 'Fuel Stock',
-                              isEdit: true,
-                              fuelStock: stock,
-                            ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: AppStyles.cardContainerDecoration(context),
+                      child: GridView.count(
+                        shrinkWrap: true,
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 4,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1.7,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: (stockList.fuelStockList ?? []).map((stock) {
+                          return FuelCard(
+                            title: stock.fuelType ?? "N/A",
+                            capacity: "Tank ${stock.id ?? "-"}",
+                            value:
+                                "${(stock.currentStock ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
+                            quantity:
+                                "${(stock.tankCapacity ?? 0.0).toStringAsFixed(2)} ${stock.uom ?? ""}",
+                            onEdit: () {
+                              showModalBottomSheet(
+                                context: context,
+                                backgroundColor: Colors.transparent,
+                                isScrollControlled: true,
+                                useSafeArea: true,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(
+                                          Constant.CONTAINER_SIZE_20)),
+                                ),
+                                builder: (BuildContext context) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(context)
+                                            .viewInsets
+                                            .bottom),
+                                    child: AddStockLevelBottomSheet(
+                                      selectedLeaveType: 'Fuel Stock',
+                                      isEdit: true,
+                                      fuelStock: stock,
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            onRemove: () {
+                              Utils.showCustomDialogueBox(
+                                  context: context,
+                                  title: "Confirm Deletion?",
+                                  message:
+                                      "Are you sure you want to delete this? This action cannot be undone.",
+                                  onConfirm: () async {
+                                    Utils.printLog("Delete button clicked");
+
+                                    try {
+                                      setState(() {
+                                        _isLoading = true;
+                                      });
+                                      final params = {
+                                        "id": stock.id,
+                                        "fuelType": "Fuel"
+                                      };
+                                      Utils.printLog("Json Params $params");
+
+                                      final responseData = await ref.read(
+                                          deleteApiProvider(params).future);
+
+                                      if (responseData != null) {
+                                        String? message =
+                                            responseData.message?.isNotEmpty ==
+                                                    true
+                                                ? responseData.message
+                                                : responseData.error;
+
+                                        Utils.printLog(
+                                            "Final Message: $message");
+
+                                        if (message != null &&
+                                            message.isNotEmpty) {
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback((_) {
+                                            Utils.showToasts(message, context,
+                                                ToastGravity.CENTER);
+                                            ref.invalidate(
+                                                getFuelStockLevelsProvider);
+                                          });
+                                        }
+
+                                        if (mounted) {
+                                          setState(() {
+                                            _isLoading = false;
+                                          });
+                                        }
+                                        // // ignore: use_build_context_synchronously
+                                        // NavUtil.onBackPressed(context);
+                                      } else {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+                                    } catch (e) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                      Utils.printLog(
+                                          'Error in Deletion button onPressed: $e');
+                                    }
+                                  });
+                            },
                           );
-                        },
-                      );
-                    },
-                    onRemove: () {
-                      Utils.showCustomDialogueBox(
-                          context: context,
-                          title: "Confirm Deletion?",
-                          message:
-                              "Are you sure you want to delete this? This action cannot be undone.",
-                          onConfirm: () async {
-                            Utils.printLog("Delete button clicked");
-
-                            try {
-                              setState(() {
-                                _isLoading = true;
-                              });
-                              final params = {
-                                "id": stock.id,
-                                "fuelType": "Fuel"
-                              };
-                              Utils.printLog("Json Params $params");
-
-                              final responseData = await ref
-                                  .read(deleteApiProvider(params).future);
-
-                              if (responseData != null) {
-                                String? message =
-                                    responseData.message?.isNotEmpty == true
-                                        ? responseData.message
-                                        : responseData.error;
-
-                                Utils.printLog("Final Message: $message");
-
-                                if (message != null && message.isNotEmpty) {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    Utils.showToasts(
-                                        message, context, ToastGravity.CENTER);
-                                    ref.invalidate(getFuelStockLevelsProvider);
-                                  });
-                                }
-
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-                                // // ignore: use_build_context_synchronously
-                                // NavUtil.onBackPressed(context);
-                              } else {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                              }
-                            } catch (e) {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                              Utils.printLog(
-                                  'Error in Deletion button onPressed: $e');
-                            }
-                            // },
-                          });
-                    },
-                  );
-                }).toList(),
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+            loading: () => Center(child: ColorLoader3()),
+            error: (err, stack) => Center(child: Text("Error: $err")),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Text(
+              "Non-fuel Stock",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_24,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              "Non-fuel Stock",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            const NonFuelStockGroupedView(),
-          ],
+          ),
         ),
-      ),
-      loading: () => Center(child: ColorLoader3()),
-      error: (err, stack) => Center(child: Text("Error: $err")),
+        const SizedBox(height: 12),
+        const NonFuelStockGroupedView(),
+      ],
     );
   }
 }

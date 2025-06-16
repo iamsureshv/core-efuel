@@ -1,20 +1,4 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/edit_non_fuel_product_bottom_sheet.dart';
-import 'package:efuelsoft/model/getCreate_Nonfuel_detail_model.dart';
-import 'package:efuelsoft/model/successModel.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 // Helper class to include productType with each product
 class ProductWithType {
@@ -24,19 +8,28 @@ class ProductWithType {
   ProductWithType(this.productType, this.product);
 }
 
-class CreateNonFuelDetails extends ConsumerWidget {
+class CreateNonFuelDetails extends ConsumerStatefulWidget {
   const CreateNonFuelDetails({super.key});
 
+  @override
+  NonFuelSalescalculationDetailsState createState() =>
+      NonFuelSalescalculationDetailsState();
+}
+
+class NonFuelSalescalculationDetailsState
+    extends ConsumerState<CreateNonFuelDetails> {
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
     return formatter.format(date);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(
+    BuildContext context,
+  ) {
     final now = DateTime.now();
     final formattedDate = getFormattedDate(now);
-    Utils.printLog(formattedDate); // Output: e.g., "14-05-2025"
+    Utils.printLog(formattedDate);
     var params = jsonEncode({
       'partUrl':
           "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=$formattedDate",
@@ -64,6 +57,7 @@ class CreateNonFuelDetails extends ConsumerWidget {
               ),
             );
           }
+
           return Column(
             children: [
               Expanded(
@@ -85,7 +79,7 @@ class CreateNonFuelDetails extends ConsumerWidget {
 
                     final total =
                         "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
-
+                    // storeNonFuleDataInProvider();
                     return _buildSalesCard(
                       context,
                       title: category.category ?? "Unknown",
@@ -138,16 +132,6 @@ class CreateNonFuelDetails extends ConsumerWidget {
                           isEdit: true,
                         ),
                       );
-                      // showModalBottomSheet(
-                      //   context: context,
-                      //   shape: const RoundedRectangleBorder(
-                      //     borderRadius:
-                      //         BorderRadius.vertical(top: Radius.circular(16)),
-                      //   ),
-                      //   isScrollControlled: true,
-                      //   builder: (_) =>
-                      //       _buildEditBottomSheet(context, title, items, ref),
-                      // );
                     },
                     child: SvgPicture.asset("assets/svgs/edit.svg"),
                   )
@@ -234,154 +218,6 @@ class CreateNonFuelDetails extends ConsumerWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEditBottomSheet(BuildContext context, String title,
-      List<ProductWithType> items, WidgetRef ref) {
-    final qtyControllers = items
-        .map((e) =>
-            TextEditingController(text: e.product.uomQty?.toString() ?? "0"))
-        .toList();
-
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        top: 16,
-        left: 16,
-        right: 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(10),
-              )),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("Edit $title",
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(items.length, (index) {
-            final item = items[index];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        text: "${item.productType}\n",
-                        style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14),
-                        children: [
-                          TextSpan(
-                            text: item.product.productName ?? "",
-                            style: const TextStyle(
-                              color: Colors.black87,
-                              fontSize: 13,
-                              fontWeight: FontWeight.normal,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 60,
-                    child: TextFormField(
-                      controller: qtyControllers[index],
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      decoration: const InputDecoration(
-                        isDense: true,
-                        contentPadding: EdgeInsets.all(8),
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: ElevatedButton(
-              onPressed: () async {
-                final List<Map<String, dynamic>> updatedData = [];
-
-                for (int i = 0; i < items.length; i++) {
-                  final qty =
-                      double.tryParse(qtyControllers[i].text.trim()) ?? 0.0;
-                  final product = items[i];
-
-                  updatedData.add({
-                    "productName": product.product.productName,
-                    "productType": product.productType,
-                    "quantity": qty,
-                    "petrolPumpId": 2,
-                    "soldDate": "05-05-2025",
-                  });
-                }
-                final params = {
-                  "jsonData": updatedData,
-                  'url': "efuel/nonfuelsale/editnonfuelsalequantity"
-                };
-                try {
-                  final SuccessErrorMessageModel responseData;
-                  responseData =
-                      await ref.read(editnonfuelsalecreate(params).future);
-                  if (responseData.error != "success") {
-                    NavUtil.onBackPressed(context);
-                    var params = jsonEncode({
-                      'partUrl':
-                          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=05-05-2025",
-                    });
-
-                    ref.invalidate(getcreateNonFueldetails(params));
-                  }
-                } catch (e) {}
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                "Save Changes",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.WHITE_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16),
-              ),
-            ),
-          ),
-          SizedBox(
-            height: Constant.CONTAINER_SIZE_10,
-          )
         ],
       ),
     );
