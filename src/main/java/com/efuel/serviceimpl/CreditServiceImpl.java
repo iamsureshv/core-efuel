@@ -2357,10 +2357,11 @@ public class CreditServiceImpl implements CreditService {
             List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate,petrolPumpId);
             List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, formattedDate);
             for (CreditGivenResponse response : creditGivenResponses){
+                System.out.println(response.getCustomerId());
                 List<FuelCreditResponse>  fuelCreditResponses = creditRepository.getFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
-                List<NonFuelCreditResponse> nonnFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
+                List<NonFuelCreditResponse> nonFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
                 response.setFUEL(fuelCreditResponses);
-                response.setNon_Fuel(nonnFuelCreditResponses);
+                response.setNon_Fuel(nonFuelCreditResponses);
             }
             List<AdvanceSalaryResponse> advanceSalaryResponses = new ArrayList<>();
 

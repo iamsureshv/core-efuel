@@ -1,5 +1,6 @@
 package com.efuel.response;
 
+import com.efuel.model.FuelType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FuelCreditResponse {
-    private String fuel_type;
+    private FuelType fuel_type;
     private Double quantity;
     private Double creditAmount;
 }

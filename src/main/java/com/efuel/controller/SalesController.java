@@ -53,7 +53,7 @@ public class SalesController {
     @GetMapping("/fuelrevenudetails")
     public ResponseEntity<?> getFuelStats(@RequestParam Integer petrolPumpId) {
         try {
-            Map<String, Object> stats = saleService.getFuelRevenueAndVolumeStats(petrolPumpId);
+            Map<String, Object> stats = saleService.getFuelRevenueAndVolumeStatus(petrolPumpId);
             return ResponseEntity.ok(stats);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
