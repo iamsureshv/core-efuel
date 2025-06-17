@@ -51,10 +51,10 @@ public class SalesController {
 
 
     @GetMapping("/fuelrevenudetails")
-    public ResponseEntity<?> getFuelStats(@RequestParam Integer petrolPumpId) {
+    public ResponseEntity<?> getFuelStatus(@RequestParam Integer petrolPumpId) {
         try {
-            Map<String, Object> stats = saleService.getFuelRevenueAndVolumeStatus(petrolPumpId);
-            return ResponseEntity.ok(stats);
+            Map<String, Object> revenueStatus = saleService.getFuelRevenueAndVolumeStatus(petrolPumpId);
+            return ResponseEntity.ok(revenueStatus);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));

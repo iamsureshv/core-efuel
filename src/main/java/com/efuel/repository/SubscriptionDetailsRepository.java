@@ -16,3 +16,4 @@ public interface SubscriptionDetailsRepository extends JpaRepository<Subscriptio
     String findSubscriptionEndDateByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 }
+

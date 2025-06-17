@@ -112,7 +112,7 @@ public class NonFuelSaleController {
     @GetMapping("/getAllMonthWiseNonFuelSale")
     public ResponseEntity<?> getAllMonthWiseNonFuelSale(@RequestParam(required = false) Integer petrolPumpId){
         try {
-            return ResponseEntity.ok(nonFuelSaleService.getLast6MonthsNonFuelSalesSummary(petrolPumpId));
+            return ResponseEntity.ok(nonFuelSaleService.getLastMonthsWiseNonFuelSalesSummary(petrolPumpId));
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));

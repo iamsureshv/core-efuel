@@ -63,49 +63,6 @@ public class AuthController {
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
 
-//	@PostMapping("/login")
-//	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-//		try {
-//			User user = userRepository.findByEmailIdOrMobile(request.getEmailOrMobile()).orElse(null);
-//			if (user == null) {
-//				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//						.body(Collections.singletonMap(EfuelConstants.MESSAGE,EfuelConstants.USER_NOT_FOUND ));
-//			}
-//			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
-//				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
-//				user.setDeviceId(request.getDeviceId());
-//				userRepository.save(user);
-//			}
-//
-//			Integer petrolPumpId = petrolPumpEmployeeRepository.findByEmployeeId(user.getId())
-//					.map(PetrolPumpEmployee::getPetrolPumpId).orElse(null);
-//
-//			Authentication authentication = authenticationManager.authenticate(
-//					new UsernamePasswordAuthenticationToken(request.getEmailOrMobile(), request.getPassword()));
-//
-//			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
-//			String token = jwtUtil.generateToken(userDetails);
-//			AuthResponse response = new AuthResponse();
-//			response.setToken(token);
-//			response.setEmail(user.getEmailId());
-//			response.setName(user.getFullName());
-//			response.setUserId(user.getId());
-//			response.setRole(user.getRole().getRoleName().name());
-//			response.setPetrolpumpId(petrolPumpId);
-//			response.setProfilePicture(user.getProfilePicture());
-//			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
-//			response.setIsSubscribed(user.getIsSubscribed());
-//			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
-//			return ResponseEntity.ok(response);
-//		} catch (BadCredentialsException ex) {
-//			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
-//		} catch (Exception ex) {
-//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed: " + ex.getMessage()));
-//		}
-//	}
-
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
 		try {
@@ -182,17 +139,6 @@ public class AuthController {
 			}
 		}
 	}
-
-//	@PostMapping("/sendOtp")
-//	public ResponseEntity<?> sendOtp(@RequestParam String mobileNumber) {
-//		try {
-//			Map<String, Object> response = userService.sendOtp(mobileNumber);
-//			return ResponseEntity.ok(response);
-//		} catch (RuntimeException e) {
-//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//					.body(Collections.singletonMap("error", e.getMessage()));
-//		}
-//	}
 
 
 	@PostMapping("/validateOtp")

@@ -21,7 +21,7 @@ public interface NonFuelSaleService {
 
    Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate);
 
-   Map<String, Object> getLast6MonthsNonFuelSalesSummary(Integer petrolPumpId);
+   Map<String, Object> getLastMonthsWiseNonFuelSalesSummary(Integer petrolPumpId);
 }
 
 
