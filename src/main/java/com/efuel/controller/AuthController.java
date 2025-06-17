@@ -50,6 +50,8 @@ public class AuthController {
 	private CustomUserDetailsService userDetailsService;
 	@Autowired
 	private PetrolPumpEmployeeRepository petrolPumpEmployeeRepository;
+	@Autowired
+	private SubscriptionDetailsRepository subscriptionDetailsRepository;
 
 	@Autowired
 	private JwtUtil jwtUtil;
@@ -135,6 +137,8 @@ public class AuthController {
 
 			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
 			String token = jwtUtil.generateToken(userDetails);
+			String subOpt = subscriptionDetailsRepository
+						.findSubscriptionEndDateByPetrolPumpId(petrolPumpId);
 
 			AuthResponse response = new AuthResponse();
 			response.setToken(token);
@@ -146,6 +150,8 @@ public class AuthController {
 			response.setProfilePicture(user.getProfilePicture());
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			response.setIsSubscribed(user.getIsSubscribed());
+			response.setSubscriptionEndDate(subOpt);
+
 			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 
 			return ResponseEntity.ok(response);

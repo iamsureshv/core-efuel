@@ -464,7 +464,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
         return new ExpenseDetailsResponse(
                 expense.getId(),
-                null,
+                expense.getExpenseType(),
                 expense.getTitle(),
                 expense.getTotalAmount(),
                 expense.getDescription(),

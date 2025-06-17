@@ -1056,6 +1056,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					return new SalesCalculationResponse(
 							sc.getId(),
+							sc.getOpeningBalance(),
+							sc.getStatus(),
 							formattedDate,
 							createdByName
 					);
