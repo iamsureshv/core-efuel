@@ -125,7 +125,6 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
 
 
 
-
     @Query("SELECT nf.productType, SUM(nf.total), EXTRACT(MONTH FROM nf.createdTime) " +
             "FROM NonFuelSale nf " +
             "WHERE nf.petrolPumpId = :petrolPumpId AND nf.createdTime >= :startDate " +

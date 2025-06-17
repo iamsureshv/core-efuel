@@ -9,3 +9,4 @@ import java.util.Optional;
 public interface SubscriptionDetailsRepository extends JpaRepository<SubscriptionDetails,Integer> {
     Optional<SubscriptionDetails> findByPetrolPumpId(Integer petrolPumpId);
 }
+

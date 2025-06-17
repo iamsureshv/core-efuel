@@ -24,6 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
@@ -36,37 +37,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
-
-//    @Override
-//    public String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInputs) {
-//        try {
-//            ArrayList<NonFuelSale> nonFuelSaleList = new ArrayList<>();
-//            for (NonFuelSaleInput nonFuelSaleInput : noneFuelSaleInputs){
-//                if (!isAValidInput(nonFuelSaleInput)) {
-//                    throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//                }
-//                NonFuelSale nonFuelSale = NonFuelSale.builder()
-//                        .productName(nonFuelSaleInput.getProductName())
-//                        .productCategory(nonFuelSaleInput.getProductCategory())
-//                        .productType(nonFuelSaleInput.getProductType())
-//                        .uomQty(nonFuelSaleInput.getUomQty())
-//                        .total(nonFuelSaleInput.getTotal())
-//                        .paymentType(nonFuelSaleInput.getPaymentType())
-//                        .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
-//                        .status(EfuelConstants.PENDING)
-//                        .userId(nonFuelSaleInput.getUserId())
-//                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-//                        .build();
-//                nonFuelSaleList.add(nonFuelSale);
-//            }
-//            nonFuelSaleRepository.saveAll(nonFuelSaleList);
-//            return EfuelConstants.NON_FUEL_SALE_CREATED_SUCCESSFULLY;
-//        }catch (Exception e){
-//            log.error("Error on creating non-fuel sale: {}", e.getMessage());
-//            throw e;
-//        }
-//
-//    }
 
     @Transactional(rollbackOn = Exception.class)
     @Override
@@ -322,122 +292,6 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         }
     }
 
-
-//    @Override
-//    public Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate) {
-//        try {
-//            if (soldDate == null) {
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//
-//            List<NonFuelSale> sales = nonFuelSaleRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
-//            List<ProductDetails> productDetails = productRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
-//
-//            // Group by productCategory → productType
-//            Map<String, Map<String, List<NonFuelSale>>> grouped = sales.stream()
-//                    .collect(Collectors.groupingBy(
-//                            NonFuelSale::getProductCategory,
-//                            Collectors.groupingBy(NonFuelSale::getProductType)
-//                    ));
-//
-//            Map<String, Map<String, List<ProductDetails>>> groupedd = productDetails.stream()
-//                    .collect(Collectors.groupingBy(
-//                            ProductDetails::getProductCategory,
-//                            Collectors.groupingBy(ProductDetails::getProductType)
-//                    ));
-//
-//            List<CategoryWiseNonFuelSaleResponse> responseList = new ArrayList<>();
-//            List<NonFuelSaleProductDetailResponse> productList = new ArrayList<>();
-//
-//
-//            for (Map.Entry<String, Map<String, List<NonFuelSale>>> categoryEntry : grouped.entrySet()) {
-//                String category = categoryEntry.getKey();
-//                Map<String, List<NonFuelSale>> typeMap = categoryEntry.getValue();
-//
-//                List<ProductTypeGroup> productTypeGroups = new ArrayList<>();
-//
-//                for (Map.Entry<String, List<NonFuelSale>> typeEntry : typeMap.entrySet()) {
-//                    String productType = typeEntry.getKey();
-//                    List<NonFuelSale> salesOfType = typeEntry.getValue();
-//
-//                    // Group by productName only
-//                    Map<String, List<NonFuelSale>> groupedByProductName =
-//                            salesOfType.stream()
-//                                    .collect(Collectors.groupingBy(NonFuelSale::getProductName));
-//
-//
-//                    for (Map.Entry<String, List<NonFuelSale>> productEntry : groupedByProductName.entrySet()) {
-//                        String productName = productEntry.getKey();
-//                        List<NonFuelSale> groupedSales = productEntry.getValue();
-//
-//                        double totalQty = groupedSales.stream().mapToDouble(NonFuelSale::getUomQty).sum();
-//                        double totalAmount = groupedSales.stream().mapToDouble(NonFuelSale::getTotal).sum();
-//
-//                        // Just pick the first paymentType found
-//                        String paymentType = groupedSales.get(0).getPaymentType();
-//
-//                        productList.add(new NonFuelSaleProductDetailResponse(
-//                                productName,
-//                                totalQty,
-//                                paymentType,
-//                                totalAmount
-//                        ));
-//                    }
-//
-//                    productTypeGroups.add(new ProductTypeGroup(productType, productList));
-//                }
-//
-//                responseList.add(new CategoryWiseNonFuelSaleResponse(category, productTypeGroups));
-//            }
-//
-//
-//            for (Map.Entry<String, Map<String, List<ProductDetails>>> categoryEntry : groupedd.entrySet()) {
-//                String category = categoryEntry.getKey();
-//                Map<String, List<ProductDetails>> typeMap = categoryEntry.getValue();
-//
-//                List<ProductTypeGroup> productTypeGroups = new ArrayList<>();
-//
-//                for (Map.Entry<String, List<ProductDetails>> typeEntry : typeMap.entrySet()) {
-//                    String productType = typeEntry.getKey();
-//                    List<ProductDetails> salesOfType = typeEntry.getValue();
-//
-//                    // Group by productName only
-//                    Map<String, List<ProductDetails>> groupedByProductName =
-//                            salesOfType.stream()
-//                                    .collect(Collectors.groupingBy(ProductDetails::getProductName));
-//
-////                    List<NonFuelSaleProductDetailResponse> productList = new ArrayList<>();
-//
-//                    for (Map.Entry<String, List<ProductDetails>> productEntry : groupedByProductName.entrySet()) {
-//                        String productName = productEntry.getKey();
-//                        List<ProductDetails> groupedSales = productEntry.getValue();
-//
-//                        double totalQty = groupedSales.stream().mapToDouble(ProductDetails::getUomQuantity).sum();
-//                        double totalAmount = groupedSales.stream().mapToDouble(ProductDetails::getPrice).sum();
-//
-//                        // Just pick the first paymentType found
-////                        String paymentType = groupedSales.get(0).getPaymentType();
-//
-//                        productList.add(new NonFuelSaleProductDetailResponse(
-//                                productName,
-//                                totalQty,
-//                                null,
-//                                totalAmount
-//                        ));
-//                    }
-//                }
-//            }
-//            return Map.of(EfuelConstants.MESSAGE, "All Non fuel sale list", "Non_fuel_Sale", responseList, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-//
-//        } catch (Exception e) {
-//            log.error("Error on getting non-fuel sale list for sale calculation: {}", e.getMessage());
-//            throw e;
-//        }
-//    }
-
-
-
-
     @Override
     public Map<String, Object> getCategoryWiseNonFuelSaleForSale(Integer petrolPumpId, String soldDate) {
         try {
@@ -553,60 +407,54 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
         }
     }
 
-
     @Override
-    public Map<String, Object> getLast6MonthsNonFuelSalesSummary(Integer petrolPumpId) {
+    public Map<String, Object> getLastMonthsWiseNonFuelSalesSummary(Integer petrolPumpId) {
         if (petrolPumpId == null) {
             throw new IllegalArgumentException("Petrol Pump ID is required.");
         }
 
-        // Get start of the month 5 months ago (i.e., covering 6 months including current)
-        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(5).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime startOfYear = LocalDate.now().withDayOfYear(1).atStartOfDay();
+        LocalDateTime endOfYear = startOfYear.plusYears(1).minusSeconds(1);
 
-        // Get data from both sources
-        List<Object[]> nonFuelSales = nonFuelSaleRepository.fetchNonFuelSalesSummary(petrolPumpId, sixMonthsAgo);
-        List<Object[]> productSales = productRepository.fetchProductDetailsSalesSummary(petrolPumpId, sixMonthsAgo);
+        List<Object[]> nonFuelSales = nonFuelSaleRepository.fetchNonFuelSalesSummary(petrolPumpId, startOfYear);
+        List<Object[]> productSales = productRepository.fetchProductDetailsSalesSummary(petrolPumpId, startOfYear);
 
-        // Merge the results into a month-productType map
         Map<Integer, Map<String, Double>> monthlyProductMap = new HashMap<>();
-
         mergeData(nonFuelSales, monthlyProductMap);
         mergeData(productSales, monthlyProductMap);
 
-        // Build final response
-        List<Map<String, Object>> responseData = monthlyProductMap.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey()) // sort by month
-                .map(entry -> {
-                    int monthNumber = entry.getKey();
-                    Map<String, Double> productTypeMap = entry.getValue();
-
+        List<Map<String, Object>> responseData = IntStream.rangeClosed(1, 12)
+                .mapToObj(month -> {
                     Map<String, Object> monthData = new HashMap<>();
-                    monthData.put("month", Month.of(monthNumber).getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+                    monthData.put("month", Month.of(month).getDisplayName(TextStyle.FULL, Locale.ENGLISH));
 
-                    List<Map<String, Object>> productList = productTypeMap.entrySet().stream()
-                            .map(e -> {
+                    Map<String, Double> productMap = monthlyProductMap.getOrDefault(month, Collections.emptyMap());
+                    List<Map<String, Object>> products = productMap.entrySet().stream()
+                            .map(entry -> {
                                 Map<String, Object> product = new HashMap<>();
-                                product.put("productType", e.getKey());
-                                product.put("totalAmount", e.getValue());
+                                product.put("productType", entry.getKey());
+                                product.put("totalAmount", entry.getValue());
                                 return product;
                             })
                             .collect(Collectors.toList());
 
-                    monthData.put("product", productList);
+                    monthData.put("product", products);
                     return monthData;
                 })
-                .toList(); // Java 8 compatible
+                .toList();  // <- Java 8 compatible
 
         return Map.of(
                 "status", "success",
-                "message", "Last 6 months non-fuel sales summary",
+                "message", "Yearly non-fuel sales summary",
                 "data", responseData
         );
     }
 
     private void mergeData(List<Object[]> dataList, Map<Integer, Map<String, Double>> targetMap) {
         for (Object[] row : dataList) {
-            String productType = (String) row[0];
+            if (row.length < 3 || row[0] == null || row[2] == null) continue;
+
+            String productType = String.valueOf(row[0]);
             Double total = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
             Integer month = ((Number) row[2]).intValue();
 

@@ -60,6 +60,7 @@ public class AuthController {
 	private final PushNotificationService pushNotificationService;
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
+	private final SubscriptionDetailsRepository subscriptionDetailsRepository;
 
 //	@PostMapping("/login")
 //	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
