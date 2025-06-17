@@ -490,7 +490,8 @@ public class ShiftServiceImpl implements ShiftService {
             return;
         }
 
-        List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, leaveInput.getPetrolPumpId());
+        LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+        List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, leaveInput.getPetrolPumpId(),todaysDate);
 
         if (recipients.isEmpty()) {
             log.warn("No recipients found with role {} at petrolPumpId {}", targetRoleId, leaveInput.getPetrolPumpId());

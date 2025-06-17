@@ -31,13 +31,12 @@ public class ExpenseController {
     @PostMapping("/adddgfuel")
     public ResponseEntity<Map<String, String>> addDgFuel(
             @RequestPart("dgFuellingInput") String dgFuellingInputJson,
-            @RequestPart("receiptImage") MultipartFile receiptImage,
-            @RequestPart("fillingVideo") MultipartFile fillingVideo) {
+            @RequestPart("receiptImage") MultipartFile receiptImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             DGFuelingInput dgFuellingInput = objectMapper.readValue(dgFuellingInputJson, DGFuelingInput.class);
 
-            expenseService.saveDGFuelling(dgFuellingInput, receiptImage, fillingVideo);
+            expenseService.saveDGFuelling(dgFuellingInput, receiptImage);
 
             Map<String, String> response = new HashMap<>();
             response.put("message", "dg fuel added successfully");
@@ -54,13 +53,12 @@ public class ExpenseController {
     public ResponseEntity<Map<String, String>> updateDgFuel(
             @RequestParam Integer expenseId,
             @RequestPart("dgFuellingInput") String dgFuellingInputJson,
-            @RequestPart(value = "receiptImage", required = false) MultipartFile receiptImage,
-            @RequestPart(value = "fillingVideo", required = false) MultipartFile fillingVideo) {
+            @RequestPart(value = "receiptImage", required = false) MultipartFile receiptImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             DGFuelingInput dgFuellingInput = objectMapper.readValue(dgFuellingInputJson, DGFuelingInput.class);
 
-            expenseService.updateDGFuelling(expenseId, dgFuellingInput, receiptImage, fillingVideo);
+            expenseService.updateDGFuelling(expenseId, dgFuellingInput, receiptImage);
 
             Map<String, String> response = new HashMap<>();
             response.put(EfuelConstants.MESSAGE, "DG fuel record updated successfully");

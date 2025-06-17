@@ -92,12 +92,16 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
                                       @Param("productType") String productType);
 
 
-    @Query(value = "SELECT TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +
-            "COALESCE(SUM(total), 0) " +
-            "FROM non_fuel_sales " +
-            "WHERE petrol_pump_id = :petrolPumpId " +
-            "GROUP BY TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM') " +
-            "ORDER BY saleMonth DESC", nativeQuery = true)
+    @Query(value = """
+        SELECT 
+            TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth,
+            LOWER(product_type) AS productType,
+            COALESCE(SUM(total), 0)
+        FROM non_fuel_sales
+        WHERE petrol_pump_id = :petrolPumpId
+        GROUP BY TO_CHAR(TO_DATE(sold_date, 'DD-MM-YYYY'), 'YYYY-MM'), LOWER(product_type)
+        ORDER BY saleMonth DESC
+    """, nativeQuery = true)
     List<Object[]> getMonthWiseNonFuelSales(@Param("petrolPumpId") Integer petrolPumpId);
 
 

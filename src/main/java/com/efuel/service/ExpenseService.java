@@ -13,7 +13,7 @@ import java.util.Map;
 
 @Service
 public interface ExpenseService {
-    void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo);
+    void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage);
 
     List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId);
 
@@ -25,7 +25,7 @@ public interface ExpenseService {
 
     void deleteExpenseById(Integer expenseId);
 
-    void updateDGFuelling(Integer expenseId, DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo) throws Exception;
+    void updateDGFuelling(Integer expenseId, DGFuelingInput dgFuellingInput, MultipartFile receiptImage) throws Exception;
 
     ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId);
 

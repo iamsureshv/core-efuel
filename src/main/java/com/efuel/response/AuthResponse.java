@@ -19,6 +19,7 @@ public class AuthResponse {
 	private String name;
 	private Integer petrolpumpId;
 	private String profilePicture;
+	private String subscriptionEndDate;
 //	private 
 	private String role;
     private Boolean isSubscribed;

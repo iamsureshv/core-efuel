@@ -75,7 +75,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		LocalDate today = LocalDate.now();
 		Map<String, List<Map<String, Object>>> report = new LinkedHashMap<>();
 
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 12; i++) {
 			YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
 			String monthName = yearMonth.getMonth().toString() + " " + yearMonth.getYear();
 
@@ -104,6 +104,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				if (match.isPresent()) {
 					SaleCalculation sc = match.get();
 					Double opening = sc.getOpeningBalance();
+					dailyMap.put("salesCalculationId", sc.getId());
 					dailyMap.put("openingBalance", opening != null ? opening : 0.0);
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
@@ -1055,6 +1056,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					return new SalesCalculationResponse(
 							sc.getId(),
+							sc.getOpeningBalance(),
+							sc.getStatus(),
 							formattedDate,
 							createdByName
 					);

@@ -14,15 +14,16 @@ import java.util.Optional;
 public interface SaleCalculationRepository extends JpaRepository<SaleCalculation , Integer> {
 
     @Query(value = "SELECT * FROM sales_calculations " +
-            "WHERE to_date(stored_date, 'DD-MM-YYYY') >= CURRENT_DATE - INTERVAL '5 MONTH' " +
+            "WHERE to_date(stored_date, 'DD-MM-YYYY') >= CURRENT_DATE - INTERVAL '12 MONTH' " +
             "AND petrolpump_id = :petrolPumpId", nativeQuery = true)
     List<SaleCalculation> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 
 
 
-    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.storedDate = :storedDate")
+    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND TRIM(s.storedDate) = :storedDate")
     Optional<SaleCalculation> findCalculation(@Param("petrolPumpId") Integer petrolPumpId,
                                               @Param("storedDate") String storedDate);
+
 
     @Query("SELECT sc FROM SaleCalculation sc " +
             "WHERE sc.petrolPumpId = :petrolPumpId " +
