@@ -19,6 +19,8 @@ public class EmployeeInput {
 
     private String fullName;
 
+    private String emailId;
+
     private String phone;
 
     private String secondaryPhone;

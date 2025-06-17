@@ -63,7 +63,7 @@ public interface CreditService {
 
     String getRejectedRemarkByCreditIds(List<Integer> creditIds, Integer customerId);
 
-    List<AdvanceSalaryResponse> getAdvanceSalaryList();
+    List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId);
 
     String getRejectedRemarksByAdvanceSalaryId(Integer advanceSalaryId);
 

@@ -8,7 +8,7 @@ import lombok.Data;
 public class DensityDetailsFullRequest {
 	private DensityDetailsRequest densityDetailsRequest;
 	private List<TankerDetailsRequest> tankerDetailsRequests;
-	private ReciptDetailsreq reciptDetailsreq;
+	private ReciptDetailsreq reciptDetailsReq;
 	private PredecantationdensityReq predecantationdensityReq;
 	private PostDecantationDensityReq postDecantationDensityReq;
 }

@@ -13,7 +13,7 @@ import com.efuel.response.DensityDetailsResponse;
 public interface DensityService {
 	public Map<String, Object> saveDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files);
 
-	public Map<String, Object> updateDensityDetails(DensityDetailsFullRequest request, MultipartFile file);
+	public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files);
 
 	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId);
 

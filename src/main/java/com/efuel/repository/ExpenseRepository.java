@@ -109,7 +109,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     FROM ExpenseDetails e
     WHERE e.petrolPumpId = :petrolPumpId
       AND e.status = 'Approved'
-      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY HH24:MI'), 'Mon-YYYY') = :monthYear
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY HH24:MI'), 'FMMonth-YYYY') = :monthYear
     GROUP BY e.expenseType
 """)
     List<ExpenseResponseForProfitLoss> getMonthlyExpensesByPumpAndMonth(

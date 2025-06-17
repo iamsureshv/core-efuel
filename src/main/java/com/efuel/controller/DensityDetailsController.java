@@ -7,13 +7,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.efuel.constants.EfuelConstants;
@@ -53,17 +47,17 @@ public class DensityDetailsController {
 		}
 	}
 
-	@PostMapping("/update")
-	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String request,
-			@RequestPart(value = "multipartFile", required = false) MultipartFile file) {
+	@PutMapping("/update")
+	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
+																	@RequestPart("multipartFile") List<MultipartFile> files) {
 
 		try {
 			// Convert JSON string to Java object
 			ObjectMapper objectMapper = new ObjectMapper();
-			DensityDetailsFullRequest densityRequest = objectMapper.readValue(request, DensityDetailsFullRequest.class);
-
+			List<DensityDetailsFullRequest> requests = Arrays.asList(
+					objectMapper.readValue(data, DensityDetailsFullRequest[].class));
 			// Call service with deserialized object
-			Map<String, Object> response = densityService.updateDensityDetails(densityRequest, file);
+			Map<String, Object> response = densityService.updateDensityDetails(requests, files);
 			return ResponseEntity.ok(response);
 
 		} catch (Exception e) {

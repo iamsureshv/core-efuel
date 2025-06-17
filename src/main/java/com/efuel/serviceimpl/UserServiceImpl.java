@@ -713,6 +713,7 @@ public class UserServiceImpl implements UserService {
                 final String password = "Welcome@123";
                 User user = User.builder()
                         .mobile(input.getPhone())
+                        .emailId(input.getEmailId())
                         .secondaryContact(input.getSecondaryPhone())
                         .designation(input.getDesignation())
                         .fullName(input.getFullName())

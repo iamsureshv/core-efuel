@@ -78,7 +78,7 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
     FROM NonFuelSale nfs
     WHERE nfs.petrolPumpId = :petrolPumpId
       AND nfs.status = 'Approved'
-      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nfs.soldDate, 'DD-MM-YYYY'), 'Mon-YYYY') = :monthYear
+      AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', nfs.soldDate, 'DD-MM-YYYY'), 'FMMonth-YYYY') = :monthYear
     GROUP BY nfs.productCategory
 """)
     List<NonFuelResponseForProfitLoss> getNonFuelSalesByPumpAndMonth(
