@@ -29,7 +29,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/efuel")
@@ -39,6 +38,9 @@ public class CreditController {
 
     private final CreditService creditService;
 
+    /*
+    This API i created to get the price of the each fuel types.
+     */
     @GetMapping("/pricedetails")
     public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType) {
         if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
@@ -52,8 +54,8 @@ public class CreditController {
         }
     }
     /*
-   In this API  CA has to create the credits for manager/owner and he has to approve.During credit creation he used the
-   details of company name, vehicle details and fuel details.
+   In this API  CA has to create the credits for manager/owner and he need to approve.During credit creation he used the
+   details like customer name and vehicles details.
     */
     @PostMapping("/fuelcredit")
     public ResponseEntity<?> initiateCreditForFuel(@RequestBody List<FuelTypeCreditInput> requests) {
@@ -84,9 +86,10 @@ public class CreditController {
     }
 
 
-
-
-
+/*
+In this If customer attendant creates the credits it need to approve by manager/admin. If the credit created by
+manager means it need to approve by admin, this method to create for non fuel credit.
+ */
     @PostMapping("/nonfuelcredit")
     public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
         try {
@@ -108,6 +111,9 @@ public class CreditController {
         }
     }
 
+    /*
+    This API will help to get the credit details,when customer attendant and manager credit creates it will be in a pending status.
+     */
     @GetMapping("/getcreditdetails")
     public ResponseEntity<?> getCreditDetails(@RequestParam(required = false) Integer userId,
                                               @RequestParam(required = false) Integer customerId,
@@ -129,6 +135,9 @@ public class CreditController {
         }
     }
 
+    /*
+
+     */
     @PutMapping("/creditapprove")
     public ResponseEntity<?> approveCredit(@RequestParam(required = false) Integer customerId,
                                            @RequestBody(required = false) List<CreditApproveInput> approvals,

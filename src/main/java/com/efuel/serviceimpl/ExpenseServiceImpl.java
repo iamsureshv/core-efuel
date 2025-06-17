@@ -67,7 +67,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private String uploadPath;
 
     @Override
-    public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage, MultipartFile fillingVideo) {
+    public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage) {
         try {
             ExpenseDetails expenseDetails = new ExpenseDetails();
             expenseDetails.setVolume(dgFuellingInput.getLitre());
@@ -100,10 +100,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                     String filePath = response.getFileNames().get(0);
                     expenseDetails.setDgFuelReceipt(filePath);
                 }
-            }
-            if (fillingVideo != null && !fillingVideo.isEmpty()) {
-                String uploadedVideoName = uploadImageHelper.uploadVideo(fillingVideo);
-                expenseDetails.setDgFuelVideo(uploadedVideoName);
             }
 
             expenseRepository.save(expenseDetails);
@@ -408,17 +404,9 @@ public class ExpenseServiceImpl implements ExpenseService {
             base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt()); // Decrypt the image and convert to Base64
         }
 
-        if (expense.getDgFuelVideo() != null) {
-            String videoPath = Paths.get(uploadPath, expense.getDgFuelVideo()).toString();
-            base64Video = retrieveImageHelper.encodeFileToBase64WithStreaming(videoPath); // Video as Base64
-        }
-
-
         return new MediaExpenseResponse(
                 base64Receipt,
-                base64Video,
                 expense.getDgFuelReceipt(),
-                expense.getDgFuelVideo(),
                 expense.getVolume(),
                 expense.getTotalAmount(),
                 expense.getId()
@@ -436,7 +424,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void updateDGFuelling(Integer expenseId, DGFuelingInput dgFuellingInput,
-                                 MultipartFile receiptImage, MultipartFile fillingVideo) throws Exception {
+                                 MultipartFile receiptImage) throws Exception {
         ExpenseDetails expenseDetails = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new RuntimeException("Expense not found with ID: " + expenseId));
 
@@ -454,10 +442,6 @@ public class ExpenseServiceImpl implements ExpenseService {
             } else {
                 throw new RuntimeException("Failed to upload updated receipt image");
             }
-        }
-        if (fillingVideo != null && !fillingVideo.isEmpty()) {
-            String uploadedVideoName = uploadImageHelper.uploadVideo(fillingVideo);
-            expenseDetails.setDgFuelVideo(uploadedVideoName);
         }
         expenseRepository.save(expenseDetails);
     }
