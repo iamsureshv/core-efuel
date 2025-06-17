@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -149,10 +151,56 @@ public class SaleServiceImpl implements SaleService {
 //    }
 
 
+//    @Override
+//    public Map<String, Object>  getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            LocalDateTime now = LocalDateTime.now();
+//            LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+//            LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+//            LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+//
+//            // Get fuel revenue and volume stats
+//            Map<String, Object> todayStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now);
+//            Map<String, Object> weekStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now);
+//            Map<String, Object> monthStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now);
+//
+//            // Format current date to match storedDate prefix: "dd-MM-yyyy"
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//            String todayDatePrefix = now.format(formatter); // e.g., "03-06-2025"
+//
+//            // Fetch SaleCalculation to get opening balance
+//            Optional<SaleCalculation> saleCalcOpt =
+//                    saleCalculationRepository.findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
+//
+//            Double openingBalance = saleCalcOpt.map(SaleCalculation::getOpeningBalance).orElse(0.0);
+//
+//            // Prepare response
+//            Map<String, Object> response = new HashMap<>();
+//            response.put("todayOpeningBalance", openingBalance);
+//            response.put("today", todayStats);
+//            response.put("week", weekStats);
+//            response.put("month", monthStats);
+//
+//            return Map.of(
+//                    EfuelConstants.MESSAGE, "Fuel revenue details",
+//                    "revenue", response,
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            );
+//        } catch (Exception e) {
+//            log.error("Error on getting fuel revenue details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+
     @Override
-    public Map<String, Object>  getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
+    public Map<String, Object> getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null){
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
@@ -162,30 +210,32 @@ public class SaleServiceImpl implements SaleService {
             LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
 
             // Get fuel revenue and volume stats
-            Map<String, Object> todayStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now);
-            Map<String, Object> weekStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now);
-            Map<String, Object> monthStats = nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now);
+            Map<String, Object> todayStats = formatStats(
+                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now));
+            Map<String, Object> weekStats = formatStats(
+                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now));
+            Map<String, Object> monthStats = formatStats(
+                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now));
 
-            // Format current date to match storedDate prefix: "dd-MM-yyyy"
+            // Get today's date prefix
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            String todayDatePrefix = now.format(formatter); // e.g., "03-06-2025"
+            String todayDatePrefix = now.format(formatter);
 
-            // Fetch SaleCalculation to get opening balance
-            Optional<SaleCalculation> saleCalcOpt =
-                    saleCalculationRepository.findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
-
-            Double openingBalance = saleCalcOpt.map(SaleCalculation::getOpeningBalance).orElse(0.0);
+            // Fetch opening balance
+            Optional<SaleCalculation> saleCalcOpt = saleCalculationRepository
+                    .findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
+            double openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.map(SaleCalculation::getOpeningBalance).orElse(0.0));
 
             // Prepare response
-            Map<String, Object> response = new HashMap<>();
-            response.put("todayOpeningBalance", openingBalance);
-            response.put("today", todayStats);
-            response.put("week", weekStats);
-            response.put("month", monthStats);
+            Map<String, Object> revenueData = new HashMap<>();
+            revenueData.put("todayOpeningBalance", openingBalance);
+            revenueData.put("today", todayStats);
+            revenueData.put("week", weekStats);
+            revenueData.put("month", monthStats);
 
             return Map.of(
                     EfuelConstants.MESSAGE, "Fuel revenue details",
-                    "revenue", response,
+                    "revenue", revenueData,
                     EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
             );
         } catch (Exception e) {
@@ -193,6 +243,30 @@ public class SaleServiceImpl implements SaleService {
             throw e;
         }
     }
+
+
+
+    private double truncateTo2DecimalPlaces(double value) {
+        return BigDecimal.valueOf(value)
+                .setScale(2, RoundingMode.DOWN)
+                .doubleValue();
+    }
+
+    private Map<String, Object> formatStats(Map<String, Object> stats) {
+        Map<String, Object> formatted = new HashMap<>();
+        for (Map.Entry<String, Object> entry : stats.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof Number) {
+                double val = ((Number) value).doubleValue();
+                formatted.put(entry.getKey(), truncateTo2DecimalPlaces(val));
+            } else {
+                formatted.put(entry.getKey(), value);
+            }
+        }
+        return formatted;
+    }
+
+
 
 
 }
