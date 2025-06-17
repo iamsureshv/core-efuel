@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -71,10 +72,17 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 """)
 	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 
-	@Query("SELECT u FROM User u " +
-			"LEFT JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
-			"WHERE u.role.id = 3 AND pe.petrolPumpId = :petrolPumpId")
+	@Query(value = "SELECT u.* FROM users_detail u " +
+			"LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +
+			"WHERE u.role_id = 3 AND pe.petrol_pump_id = :petrolPumpId " +
+			"AND TRIM(UPPER(u.status)) = 'ACTIVE'",
+			nativeQuery = true)
 	List<User> findAdminsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+//	@Query("SELECT u FROM User u " +
+//			"LEFT JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
+//			"WHERE u.role.id = 3 AND pe.petrolPumpId = :petrolPumpId")
+//	List<User> findAdminsByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
     List<User> findByRoleId(Integer roleId);
@@ -96,13 +104,29 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"ORDER BY u.fullName ASC")
 	List<User> findAllAdminManagerByPetrolPumpIds(@Param("petrolPumpIds") Set<Integer> petrolPumpIds);
 
-	@Query("SELECT u FROM User u " +
-			"JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
-			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
-	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
-										   @Param("petrolPumpId") Integer petrolPumpId);
+//	@Query("SELECT u FROM User u " +
+//			"JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
+//			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
+//	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
+//										   @Param("petrolPumpId") Integer petrolPumpId);
 
-    User findByIdAndDeviceIdNotNull(Integer userId);
+	@Query(value = "SELECT u.* FROM users_detail u " +
+			"JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +
+			"JOIN shift_details s ON s.user_id = u.id " +
+			"WHERE u.role_id = :roleId " +
+			"AND pe.petrol_pump_id = :petrolPumpId " +
+			"AND s.petrol_pump_id = :petrolPumpId " +
+			"AND s.shift_start_time = :shiftDate " +
+			"AND s.status = 'Ongoing' " +
+			"AND TRIM(UPPER(u.status)) = 'ACTIVE'",
+			nativeQuery = true)
+	List<User> findByRoleIdAndPetrolPumpId(@Param("roleId") Integer roleId,
+											 @Param("petrolPumpId") Integer petrolPumpId,
+											 @Param("shiftDate") LocalDateTime shiftDate);
+
+
+
+	User findByIdAndDeviceIdNotNull(Integer userId);
 
 	@Query("SELECT u FROM User u WHERE u.id IN (SELECT p.employeeId FROM PetrolPumpEmployee p WHERE p.petrolPumpId = :petrolPumpId)")
 	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);

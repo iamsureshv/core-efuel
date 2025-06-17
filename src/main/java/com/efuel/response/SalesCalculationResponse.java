@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class SalesCalculationResponse {
     private Integer salesCalculationId;
+    private Double openingBalance;
+    private String status;
     private String createdDate;
     private String createdBy;
 }

@@ -12,9 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class MediaExpenseResponse {
     private String dgFuelReceipt;
-    private String dgFuelVideo;
     private String  dgFuelReceiptFile;
-    private String dgFuelVideoFile;
     private Double volume;
     private Double totalAmount;
     private Integer expenseId;

@@ -76,12 +76,26 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     FROM purchase_details pd
     JOIN purchase_product pp ON pp.purchase_id = pd.id
     WHERE pd.petrol_pump_id = :petrolPumpId
-      AND LOWER(pd.purchase_request_type) = LOWER(:purchaseType)
+      AND LOWER(COALESCE(pd.purchase_request_type, '')) = LOWER(:purchaseType)
     GROUP BY TO_CHAR(pd.created_time, 'YYYY-MM'), LOWER(pp.product_category)
     ORDER BY purchaseMonth DESC, productCategory
     """, nativeQuery = true)
     List<Object[]> getMonthWisePurchase(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("purchaseType") String purchaseType);
+
+    @Query(value = """
+    SELECT 
+        TO_CHAR(pd.created_time, 'YYYY-MM') AS purchaseMonth,
+        LOWER(pft.fuel_type) AS fuelType,
+        SUM(CAST(pft.litres AS DOUBLE PRECISION)) AS totalLitres
+    FROM purchase_details pd
+    JOIN purchase_fuel_type pft ON pft.purchase_id = pd.id
+    WHERE pd.petrol_pump_id = :petrolPumpId
+    GROUP BY TO_CHAR(pd.created_time, 'YYYY-MM'), LOWER(pft.fuel_type)
+    ORDER BY purchaseMonth DESC, fuelType
+    """, nativeQuery = true)
+    List<Object[]> getMonthWiseFuelPurchase(@Param("petrolPumpId") Integer petrolPumpId);
+
 
 
 

@@ -144,7 +144,8 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                 return;
             }
 
-            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId);
+            LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId,todaysDate);
             if (recipients == null || recipients.isEmpty()) {
                 log.warn("No user found with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
                 return;
