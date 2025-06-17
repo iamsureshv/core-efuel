@@ -195,7 +195,7 @@ public class DensityServiceImpl implements DensityService {
 			tankerDetailsRepository.saveAll(tankerList);
 
 			// Save Receipt Details
-			ReciptDetailsreq receiptReq = request.getReciptDetailsreq();
+			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
 			ReceiptDetails receipt = new ReceiptDetails();
 			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
 			receipt.setChamber1(receiptReq.getChamber1());
@@ -231,94 +231,188 @@ public class DensityServiceImpl implements DensityService {
 
 	@Override
 	@Transactional
-	public Map<String, Object> updateDensityDetails(DensityDetailsFullRequest request, MultipartFile file) {
-
-		Integer densityId = request.getDensityDetailsRequest().getId();
-		if (densityId == null) {
-			throw new IllegalArgumentException("DensityDetails ID must be provided for update.");
+	public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files) {
+		if (requests == null || files == null || requests.size() != files.size()) {
+			throw new IllegalArgumentException("Mismatch between request and file list sizes.");
 		}
 
-		// Find existing record by ID
-		Optional<DensityDetails> optionalDensity = densityDetailsRepository.findById(densityId);
-		if (optionalDensity.isEmpty()) {
-			throw new IllegalArgumentException("No DensityDetails record found with ID: " + densityId);
-		}
+		for (int i = 0; i < requests.size(); i++) {
+			DensityDetailsFullRequest request = requests.get(i);
+			MultipartFile file = files.get(i);
 
-		DensityDetails densityDetails = optionalDensity.get();
-		if (file != null && !file.isEmpty()) {
-			List<MultipartFile> fileList = Arrays.asList(file);
-			try {
-				MultipleImageResponse res = uploadImageHelper.uploadImages(fileList);
-				densityDetails.setImage(res.getFileNames().get(0));
-			} catch (Exception e) {
-				e.printStackTrace();
-				return Map.of(EfuelConstants.MESSAGE, "Image upload failed. ");
-
+			Integer densityId = request.getDensityDetailsRequest().getId();
+			if (densityId == null) {
+				throw new IllegalArgumentException("DensityDetails ID must be provided for update at index " + i);
 			}
+
+			Optional<DensityDetails> optionalDensity = densityDetailsRepository.findById(densityId);
+			if (optionalDensity.isEmpty()) {
+				throw new IllegalArgumentException("No DensityDetails record found with ID: " + densityId);
+			}
+
+			DensityDetails densityDetails = optionalDensity.get();
+
+			// Upload new image if provided
+			if (file != null && !file.isEmpty()) {
+				try {
+					MultipleImageResponse res = uploadImageHelper.uploadImages(List.of(file));
+					densityDetails.setImage(res.getFileNames().get(0));
+				} catch (Exception e) {
+					e.printStackTrace();
+					return Map.of(EfuelConstants.MESSAGE, "Image upload failed at index " + i);
+				}
+			}
+
+			// Update main density details
+			densityDetails.setFuelType(request.getDensityDetailsRequest().getFuelType());
+			densityDetails.setStoreDate(request.getDensityDetailsRequest().getDate());
+			densityDetails.setRemark(request.getDensityDetailsRequest().getRemark());
+			densityDetails.setPetrolPumpId(request.getDensityDetailsRequest().getPetrolpumpId());
+			densityDetails.setUserId(request.getDensityDetailsRequest().getUserId());
+			densityDetailsRepository.save(densityDetails);
+
+			// Update tanker details
+			tankerDetailsRepository.deleteByDensitydetailsId(String.valueOf(densityId));
+			List<TankerDetails> updatedTankers = request.getTankerDetailsRequests().stream().map(t -> {
+				TankerDetails tanker = new TankerDetails();
+				tanker.setTankName(t.getTankName());
+				tanker.setObservedDensity(t.getObservedDensity());
+				tanker.setObservedTemp(t.getObservedTemp());
+				tanker.setDensityAt15degCel(t.getDensityAt15degCel());
+				tanker.setDensitydetailsId(String.valueOf(densityId));
+				return tanker;
+			}).collect(Collectors.toList());
+			tankerDetailsRepository.saveAll(updatedTankers);
+
+			// Update receipt details
+			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
+			ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(densityId)
+					.orElse(new ReceiptDetails());
+			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+			receipt.setChamber1(receiptReq.getChamber1());
+			receipt.setChamber2(receiptReq.getChamber2());
+			receipt.setChamber3(receiptReq.getChamber3());
+			receipt.setChamber4(receiptReq.getChamber4());
+			receipt.setDensity15DegCelPerChalan(receiptReq.getDensity15DegCelPerChalan());
+			receipt.setDensityDetailsId(densityId);
+			receiptDetailsRepository.save(receipt);
+
+			// Update pre-decantation check
+			PredecantationdensityReq preReq = request.getPredecantationdensityReq();
+			PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
+					.orElse(new PreDecantationDensityCheck());
+			pre.setObservedDensity(preReq.getObservedDensity());
+			pre.setObservedTempreture(preReq.getObservedTempreture());
+			pre.setDensityAt15DegCel(preReq.getDensityAt15DegCel());
+			pre.setDensityDetailsId(densityId);
+			preDecantationDensityCheckRepository.save(pre);
+
+			// Update post-decantation check
+			PostDecantationDensityReq postReq = request.getPostDecantationDensityReq();
+			PostDecantationCheck post = postDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
+					.orElse(new PostDecantationCheck());
+			post.setObservedDensity(postReq.getObservedDensity());
+			post.setObservedTempreture(postReq.getObservedTempreture());
+			post.setDensityAt15DegCel(postReq.getDensityAt15DegCel());
+			post.setDensityDetailsId(densityId);
+			postDecantationDensityCheckRepository.save(post);
 		}
 
-		// Update main density details
-		densityDetails.setFuelType(request.getDensityDetailsRequest().getFuelType());
-		densityDetails.setStoreDate(request.getDensityDetailsRequest().getDate());
-		densityDetails.setRemark(request.getDensityDetailsRequest().getRemark());
-		densityDetails.setPetrolPumpId(request.getDensityDetailsRequest().getPetrolpumpId());
-		densityDetails.setUserId(request.getDensityDetailsRequest().getUserId());
-
-		densityDetailsRepository.save(densityDetails);
-
-		// Delete old tanker details and save new ones
-		tankerDetailsRepository.deleteByDensitydetailsId(String.valueOf(densityId)); // Custom repo method required
-		List<TankerDetails> updatedTankers = request.getTankerDetailsRequests().stream().map(t -> {
-			TankerDetails tanker = new TankerDetails();
-			tanker.setTankName(t.getTankName());
-			tanker.setObservedDensity(t.getObservedDensity());
-			tanker.setObservedTemp(t.getObservedTemp());
-			tanker.setDensityAt15degCel(t.getDensityAt15degCel());
-			tanker.setDensitydetailsId(String.valueOf(densityId));
-			return tanker;
-		}).collect(Collectors.toList());
-		tankerDetailsRepository.saveAll(updatedTankers);
-
-		// Update receipt details
-		ReciptDetailsreq receiptReq = request.getReciptDetailsreq();
-		ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(densityId)
-				.orElse(new ReceiptDetails());
-		receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
-		receipt.setChamber1(receiptReq.getChamber1());
-		receipt.setChamber2(receiptReq.getChamber2());
-		receipt.setChamber3(receiptReq.getChamber3());
-		receipt.setChamber4(receiptReq.getChamber4());
-		receipt.setDensity15DegCelPerChalan(receiptReq.getDensity15DegCelPerChalan());
-		receipt.setDensityDetailsId(densityId);
-		receiptDetailsRepository.save(receipt);
-
-		// Update pre-decantation
-		PredecantationdensityReq preReq = request.getPredecantationdensityReq();
-		PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
-				.orElse(new PreDecantationDensityCheck());
-		pre.setObservedDensity(preReq.getObservedDensity());
-		pre.setObservedTempreture(preReq.getObservedTempreture());
-		pre.setDensityAt15DegCel(preReq.getDensityAt15DegCel());
-		pre.setDensityDetailsId(densityId);
-		preDecantationDensityCheckRepository.save(pre);
-
-		// Update post-decantation
-		PostDecantationDensityReq postReq = request.getPostDecantationDensityReq();
-		PostDecantationCheck post = postDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
-				.orElse(new PostDecantationCheck());
-		post.setObservedDensity(postReq.getObservedDensity());
-		post.setObservedTempreture(postReq.getObservedTempreture());
-		post.setDensityAt15DegCel(postReq.getDensityAt15DegCel());
-		post.setDensityDetailsId(densityId);
-		postDecantationDensityCheckRepository.save(post);
-
-		// Handle file update
-		if (file != null && !file.isEmpty()) {
-			// Save/update the file in the desired location and update file path if needed
-		}
-
-		return Map.of(EfuelConstants.MESSAGE, "Density details updated successfully ");
+		return Map.of(EfuelConstants.MESSAGE, "All density details updated successfully.");
 	}
+
+
+
+//	@Override
+//	@Transactional
+//	public Map<String, Object> updateDensityDetails(DensityDetailsFullRequest request, MultipartFile file) {
+//
+//		Integer densityId = request.getDensityDetailsRequest().getId();
+//		if (densityId == null) {
+//			throw new IllegalArgumentException("DensityDetails ID must be provided for update.");
+//		}
+//
+//		// Find existing record by ID
+//		Optional<DensityDetails> optionalDensity = densityDetailsRepository.findById(densityId);
+//		if (optionalDensity.isEmpty()) {
+//			throw new IllegalArgumentException("No DensityDetails record found with ID: " + densityId);
+//		}
+//
+//		DensityDetails densityDetails = optionalDensity.get();
+//		if (file != null && !file.isEmpty()) {
+//			List<MultipartFile> fileList = Arrays.asList(file);
+//			try {
+//				MultipleImageResponse res = uploadImageHelper.uploadImages(fileList);
+//				densityDetails.setImage(res.getFileNames().get(0));
+//			} catch (Exception e) {
+//				e.printStackTrace();
+//				return Map.of(EfuelConstants.MESSAGE, "Image upload failed. ");
+//
+//			}
+//		}
+//
+//		// Update main density details
+//		densityDetails.setFuelType(request.getDensityDetailsRequest().getFuelType());
+//		densityDetails.setStoreDate(request.getDensityDetailsRequest().getDate());
+//		densityDetails.setRemark(request.getDensityDetailsRequest().getRemark());
+//		densityDetails.setPetrolPumpId(request.getDensityDetailsRequest().getPetrolpumpId());
+//		densityDetails.setUserId(request.getDensityDetailsRequest().getUserId());
+//
+//		densityDetailsRepository.save(densityDetails);
+//
+//		// Delete old tanker details and save new ones
+//		tankerDetailsRepository.deleteByDensitydetailsId(String.valueOf(densityId)); // Custom repo method required
+//		List<TankerDetails> updatedTankers = request.getTankerDetailsRequests().stream().map(t -> {
+//			TankerDetails tanker = new TankerDetails();
+//			tanker.setTankName(t.getTankName());
+//			tanker.setObservedDensity(t.getObservedDensity());
+//			tanker.setObservedTemp(t.getObservedTemp());
+//			tanker.setDensityAt15degCel(t.getDensityAt15degCel());
+//			tanker.setDensitydetailsId(String.valueOf(densityId));
+//			return tanker;
+//		}).collect(Collectors.toList());
+//		tankerDetailsRepository.saveAll(updatedTankers);
+//
+//		// Update receipt details
+//		ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
+//		ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(densityId)
+//				.orElse(new ReceiptDetails());
+//		receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+//		receipt.setChamber1(receiptReq.getChamber1());
+//		receipt.setChamber2(receiptReq.getChamber2());
+//		receipt.setChamber3(receiptReq.getChamber3());
+//		receipt.setChamber4(receiptReq.getChamber4());
+//		receipt.setDensity15DegCelPerChalan(receiptReq.getDensity15DegCelPerChalan());
+//		receipt.setDensityDetailsId(densityId);
+//		receiptDetailsRepository.save(receipt);
+//
+//		// Update pre-decantation
+//		PredecantationdensityReq preReq = request.getPredecantationdensityReq();
+//		PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
+//				.orElse(new PreDecantationDensityCheck());
+//		pre.setObservedDensity(preReq.getObservedDensity());
+//		pre.setObservedTempreture(preReq.getObservedTempreture());
+//		pre.setDensityAt15DegCel(preReq.getDensityAt15DegCel());
+//		pre.setDensityDetailsId(densityId);
+//		preDecantationDensityCheckRepository.save(pre);
+//
+//		// Update post-decantation
+//		PostDecantationDensityReq postReq = request.getPostDecantationDensityReq();
+//		PostDecantationCheck post = postDecantationDensityCheckRepository.findByDensityDetailsId(densityId)
+//				.orElse(new PostDecantationCheck());
+//		post.setObservedDensity(postReq.getObservedDensity());
+//		post.setObservedTempreture(postReq.getObservedTempreture());
+//		post.setDensityAt15DegCel(postReq.getDensityAt15DegCel());
+//		post.setDensityDetailsId(densityId);
+//		postDecantationDensityCheckRepository.save(post);
+//
+//		// Handle file update
+//		if (file != null && !file.isEmpty()) {
+//			// Save/update the file in the desired location and update file path if needed
+//		}
+//
+//		return Map.of(EfuelConstants.MESSAGE, "Density details updated successfully ");
+//	}
 
 //	@Override
 //	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId) {
