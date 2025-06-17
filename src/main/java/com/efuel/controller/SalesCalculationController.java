@@ -243,24 +243,31 @@ public class SalesCalculationController {
 
 
 	@PostMapping("/approvesalescalculation")
-	public ResponseEntity<String> approveSalesCalculation(@RequestParam Integer salesCalculationId,
-														  @RequestParam Integer petrolPumpId,
-														  @RequestParam Boolean isApproved,
-														  @RequestParam(required = false) String remarks,
-														  @RequestParam Integer approvedById) {
+	public ResponseEntity<Map<String, String>> approveSalesCalculation(
+			@RequestParam Integer salesCalculationId,
+			@RequestParam Integer petrolPumpId,
+			@RequestParam Boolean isApproved,
+			@RequestParam(required = false) String remarks,
+			@RequestParam Integer approvedById) {
+
+		Map<String, String> response = new HashMap<>();
 
 		if (!isApproved && (remarks == null || remarks.trim().isEmpty())) {
-			return ResponseEntity.badRequest().body("Remarks are mandatory when rejecting the sales calculation.");
+			response.put("error", "Remarks are mandatory when rejecting the sales calculation.");
+			return ResponseEntity.badRequest().body(response);
 		}
 
 		salesCalculationService.approveSalesCalcualtion(salesCalculationId, petrolPumpId, isApproved, remarks, approvedById);
 
 		if (isApproved) {
-			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation successfully approved by Admin.").toString());
+			response.put("message", "Sales calculation successfully approved by Admin.");
 		} else {
-			return ResponseEntity.ok(Collections.singletonMap("message","Sales calculation rejected by Admin with remarks.").toString());
+			response.put("message", "Sales calculation rejected by Admin with remarks.");
 		}
+
+		return ResponseEntity.ok(response);
 	}
+
 
 	@GetMapping("/listofsalescalculation")
 	public ResponseEntity<?> getListOfSalesCalculation(@RequestParam Integer petrolPumpId) {

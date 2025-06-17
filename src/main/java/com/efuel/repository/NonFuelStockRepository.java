@@ -2,7 +2,9 @@ package com.efuel.repository;
 
 import com.efuel.model.NonFuelStock;
 import com.efuel.response.NonFuelStockResponse;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -35,4 +37,24 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
     List<NonFuelStock> findExpiringStocksInNext10Days();
 
 
+    @Modifying
+    @Transactional
+    @Query("UPDATE NonFuelStock n SET n.productName = :newValue WHERE n.petrolPumpId = :pumpId AND n.productName = :oldValue")
+    void updateProductName(@Param("pumpId") Integer pumpId,
+                           @Param("oldValue") String oldValue,
+                           @Param("newValue") String newValue);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE NonFuelStock n SET n.productCategory = :newValue WHERE n.petrolPumpId = :pumpId AND n.productCategory = :oldValue")
+    void updateProductCategory(@Param("pumpId") Integer pumpId,
+                               @Param("oldValue") String oldValue,
+                               @Param("newValue") String newValue);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE NonFuelStock n SET n.productType = :newValue WHERE n.petrolPumpId = :pumpId AND n.productType = :oldValue")
+    void updateProductType(@Param("pumpId") Integer pumpId,
+                           @Param("oldValue") String oldValue,
+                           @Param("newValue") String newValue);
 }
