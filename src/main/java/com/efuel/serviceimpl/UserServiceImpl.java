@@ -1209,24 +1209,24 @@ public class UserServiceImpl implements UserService {
                 : updatedCount + " notifications marked as read.";
     }
 
-//    @Override
-//    public Boolean removeDeviceForUser(LogOutRequest logOutRequest) {
-//        try {
-//            if (logOutRequest == null || logOutRequest.getUserId() == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            User user = userRepository.findByIdAndDeviceIdNotNull(logOutRequest.getUserId());
-//            if (user != null) {
-//                user.setDeviceId(null);
-//                userRepository.save(user);
-//                return true;
-//            }
-//            return false;
-//        } catch (Exception e) {
-//            log.error("Error on logout: {}", e.getMessage());
-//            throw e;
-//        }
-//    }
+    @Override
+    public Map<String, Object> updatePassword(PasswordInput passwordInput) {
+        try {
+            if (passwordInput == null || passwordInput.getNewPassword() == null || passwordInput.getConfirmPassword() == null || passwordInput.getUserId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            User user = userRepository.findById(passwordInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+            if (passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())){
+                user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
+                userRepository.save(user);
+                return Map.of(EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "New password and Confirm password is not same", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on updating password: {}", e.getMessage());
+            throw e;
+        }
+    }
 
     @Override
     public Map<String, Object> sendOtp(String emailId) {

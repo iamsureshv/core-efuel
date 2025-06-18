@@ -89,5 +89,5 @@ public interface UserService {
 
     String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds);
 
-//    Boolean removeDeviceForUser(LogOutRequest logOutRequest);
+    Map<String, Object> updatePassword(PasswordInput passwordInput);
 }

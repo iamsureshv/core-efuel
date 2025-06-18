@@ -2,7 +2,6 @@ package com.efuel.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
-import org.mockito.internal.matchers.NotNull;
 
 @Getter
 @Setter
