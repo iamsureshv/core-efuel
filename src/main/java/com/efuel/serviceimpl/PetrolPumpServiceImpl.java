@@ -52,6 +52,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
 	private final DropDownRepository dropDownRepository;
+	private final  NonFuelStockRepository nonFuelStockRepository;
 	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
@@ -342,9 +343,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				.map(String::trim)
 				.distinct()
 				.toList();
-		updatePetrolPumpDropdownIfMissing("product_category", inputCategories, savedPump.getId());
-		updatePetrolPumpDropdownIfMissing("product_type", inputTypes, savedPump.getId());
-		updatePetrolPumpDropdownIfMissing("product_name", inputNames, savedPump.getId());
+		updatePetrolPumpDropdownIfMissing("productCategory", inputCategories, savedPump.getId());
+		updatePetrolPumpDropdownIfMissing("productType", inputTypes, savedPump.getId());
+		updatePetrolPumpDropdownIfMissing("productName", inputNames, savedPump.getId());
 
 
 		List<NonFuelStock> nonFuelStocks = new ArrayList<>();
@@ -711,6 +712,77 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	@Override
+	@Transactional
+	public boolean updateDropdownValue(String key, String oldValue, String newValue, Integer pumpId) {
+		switch (key) {
+			case "productName" -> nonFuelStockRepository.updateProductName(pumpId, oldValue, newValue);
+			case "productCategory" -> nonFuelStockRepository.updateProductCategory(pumpId, oldValue, newValue);
+			case "productType" -> nonFuelStockRepository.updateProductType(pumpId, oldValue, newValue);
+			default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
+		}
+
+		Optional<PetrolPumpDropDown> dropDownOpt =
+				petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
+
+		if (dropDownOpt.isPresent()) {
+			PetrolPumpDropDown dropdown = dropDownOpt.get();
+			String[] values = dropdown.getValue().split(",");
+			List<String> updatedValues = new ArrayList<>();
+
+			boolean found = false;
+			for (String val : values) {
+				if (val.trim().equalsIgnoreCase(oldValue.trim())) {
+					updatedValues.add(newValue.trim());
+					found = true;
+				} else {
+					updatedValues.add(val.trim());
+				}
+			}
+
+			if (!found) return false;
+
+			dropdown.setValue(String.join(",", updatedValues));
+			petrolPumpDropDownRepository.save(dropdown);
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	@Transactional
+	public boolean deleteDropdownValue(String key, String value, Integer pumpId) {
+		try {
+			Optional<PetrolPumpDropDown> dropDownOpt =
+					petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
+
+			if (dropDownOpt.isPresent()) {
+				PetrolPumpDropDown dropdown = dropDownOpt.get();
+				String[] values = dropdown.getValue().split(",");
+				List<String> updatedValues = new ArrayList<>();
+
+				boolean found = false;
+				for (String val : values) {
+					if (!val.trim().equalsIgnoreCase(value.trim())) {
+						updatedValues.add(val.trim());
+					} else {
+						found = true;
+					}
+				}
+
+				if (!found) {
+					return false;
+				}
+				dropdown.setValue(String.join(",", updatedValues));
+				petrolPumpDropDownRepository.save(dropdown);
+				return true;
+			}
+
+			return false;
+		} catch (Exception e) {
+			return false;
+		}
+	}
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {

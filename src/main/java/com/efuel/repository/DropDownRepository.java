@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface DropDownRepository extends JpaRepository<Dropdown,Integer> {
     Optional<Dropdown> findByKey(String key);
+
 }
