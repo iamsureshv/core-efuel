@@ -41,7 +41,7 @@ public interface UserService {
 
     Map<String, Object> editDailyCompliance(String dailyComplianceInputData, MultipartFile file) throws Exception;
 
-    Map<String, Object> getComplianceDetailsByDate(String date);
+    Map<String, Object> getComplianceDetailsByDate(String date, Integer petrolPumpId);
 
     Map<String, Object> createAnnouncement(AnnouncementInput announcementInput);
 

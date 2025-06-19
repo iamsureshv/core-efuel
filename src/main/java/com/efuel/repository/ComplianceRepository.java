@@ -15,6 +15,6 @@ public interface ComplianceRepository extends JpaRepository<Compliance, Integer>
     @Query("select c.complianceDate from Compliance c where c.petrolPumpId = :petrolPumpId")
     Set<String> findDatesByPetrolPumpId(Integer petrolPumpId);
 
-    @Query("select c from Compliance c where c.complianceDate LIKE CONCAT(:date, '%')")
-    Compliance findByComplianceDate(String date);
+    @Query("select c from Compliance c where c.complianceDate LIKE CONCAT(:date, '%') AND c.petrolPumpId = :petrolPumpId")
+    Compliance findByComplianceDateAndPetrolPumpId(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 }

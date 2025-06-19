@@ -351,42 +351,42 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private void addFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
-
-        String [] fuelType = {"MS", "HSD", "XP95", "XD"};
-        String [] data = {"Date", "Rate", "Nozzle Sales", "Amount", "Cumulative Amount"};
-        Sheet fuelSheet = workbook.createSheet("Fuel Sales");
-        Row fuelHeader = fuelSheet.createRow(0);
-        Row sabHeader = fuelSheet.createRow(1);
-        for (int i = 0; i < fuelType.length; i ++){
-            fuelHeader.createCell(i).setCellValue(fuelType[i]);
-            for (int j = 0; j < data.length; j++) {
-                sabHeader.createCell(j).setCellValue(data[j]);
-            }
-        }
 //        List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
-//        System.out.println("Fuel sale: "+fuelSales.size());
-//        Sheet sheet = workbook.createSheet("Fuel Sale & Nozzle");
-//        Row header = sheet.createRow(0);
-//        header.createCell(0).setCellValue("Date");
-//        header.createCell(1).setCellValue("Dispensing Unit");
-//        header.createCell(2).setCellValue("Opening Reading");
-//        header.createCell(3).setCellValue("Closing Reading");
-//        header.createCell(4).setCellValue("Volume");
-//        header.createCell(5).setCellValue("Amount");
-//
-//        int rowIndex = 1;
-//        for (FuelSale f : fuelSales) {
-//            List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(f.getId());
-//            for (NozzleReading r : readings) {
-//                Row row = sheet.createRow(rowIndex++);
-//                row.createCell(0).setCellValue(safeString(f.getDate()));
-//                row.createCell(1).setCellValue(safeString(f.getDispensingUnit()));
-//                row.createCell(2).setCellValue(safeDouble(r.getOpeningReading()));
-//                row.createCell(3).setCellValue(safeDouble(r.getClosingReading()));
-//                row.createCell(4).setCellValue(safeDouble(r.getSaleVolume()));
-//                row.createCell(5).setCellValue(safeDouble(r.getSaleAmount()));
+//        String [] fuelType = {"MS", "HSD", "XP95", "XD"};
+//        String [] data = {"Date", "Rate", "Nozzle Sales", "Amount", "Cumulative Amount"};
+//        Sheet fuelSheet = workbook.createSheet("Fuel Sales");
+//        Row fuelHeader = fuelSheet.createRow(0);
+//        Row sabHeader = fuelSheet.createRow(1);
+//        for (int i = 0; i < fuelType.length; i ++){
+//            fuelHeader.createCell(i).setCellValue(fuelType[i]);
+//            for (int j = 0; j < data.length; j++) {
+//                sabHeader.createCell(j).setCellValue(data[j]);
 //            }
 //        }
+        List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
+        System.out.println("Fuel sale: "+fuelSales.size());
+        Sheet sheet = workbook.createSheet("Fuel Sale & Nozzle");
+        Row header = sheet.createRow(0);
+        header.createCell(0).setCellValue("Date");
+        header.createCell(1).setCellValue("Dispensing Unit");
+        header.createCell(2).setCellValue("Opening Reading");
+        header.createCell(3).setCellValue("Closing Reading");
+        header.createCell(4).setCellValue("Volume");
+        header.createCell(5).setCellValue("Amount");
+
+        int rowIndex = 1;
+        for (FuelSale f : fuelSales) {
+            List<NozzleReading> readings = nozzleReadingRepository.findByFuelSaleId(f.getId());
+            for (NozzleReading r : readings) {
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(safeString(f.getDate()));
+                row.createCell(1).setCellValue(safeString(f.getDispensingUnit()));
+                row.createCell(2).setCellValue(safeDouble(r.getOpeningReading()));
+                row.createCell(3).setCellValue(safeDouble(r.getClosingReading()));
+                row.createCell(4).setCellValue(safeDouble(r.getSaleVolume()));
+                row.createCell(5).setCellValue(safeDouble(r.getSaleAmount()));
+            }
+        }
     }
 
     private void addNonFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
