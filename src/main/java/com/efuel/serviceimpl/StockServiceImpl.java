@@ -723,12 +723,102 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
-    public List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate) {
+    public List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate, Integer petrolPumpId) {
         LocalDateTime startDateTime = startDate.atStartOfDay();
         LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
-        return saleRepository.getRecordsByCreatedDate(startDateTime,endDateTime);
-
+        return saleRepository.getRecordsByCreatedTimeAndPumpId(startDateTime, endDateTime, petrolPumpId);
     }
+
+    @Override
+    public byte[] generateDSRExcel(List<Sale> sales) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("DSR");
+
+        Row headerRow1 = sheet.createRow(0);
+        Row headerRow2 = sheet.createRow(1);
+
+        List<Integer> tankNumbers = List.of(1, 2);
+        List<Integer> pumpNumbers = List.of(1, 2, 3);
+
+        int colIndex = 0;
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Date");
+        colIndex++;
+
+        for (Integer tank : tankNumbers) {
+            int startCol = colIndex;
+            headerRow2.createCell(colIndex++).setCellValue("Dip");
+            headerRow2.createCell(colIndex++).setCellValue("Water Dip");
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, startCol, colIndex - 1));
+            headerRow1.createCell(startCol).setCellValue("Tank " + tank);
+        }
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Opening Stock");
+        colIndex++;
+
+        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+        headerRow1.createCell(colIndex).setCellValue("Receipt");
+        colIndex++;
+
+        int pumpStart = colIndex;
+        for (Integer pump : pumpNumbers) {
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Opening");
+            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Sale");
+        }
+        sheet.addMergedRegion(new CellRangeAddress(0, 0, pumpStart, colIndex - 1));
+        headerRow1.createCell(pumpStart).setCellValue("Pumps");
+
+        int rowIndex = 2;
+        for (Sale sale : sales) {
+            Row row = sheet.createRow(rowIndex++);
+            int col = 0;
+            row.createCell(col++).setCellValue(sale.getSaleDate().toString());
+
+            for (Integer tank : tankNumbers) {
+                row.createCell(col++).setCellValue(100.0);
+                row.createCell(col++).setCellValue(5.0);
+            }
+
+            row.createCell(col++).setCellValue(500.0);
+            row.createCell(col++).setCellValue(100.0);
+
+            for (Integer pump : pumpNumbers) {
+                row.createCell(col++).setCellValue(12345);
+                row.createCell(col++).setCellValue(10);
+            }
+        }
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        workbook.close();
+        return bos.toByteArray();
+    }
+
+    @Override
+    public byte[] generateSalesCalculationExcel(List<Sale> sales) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Sales Calculation");
+
+        Row header = sheet.createRow(0);
+        header.createCell(0).setCellValue("Sale Date");
+        header.createCell(1).setCellValue("Total Amount");
+        header.createCell(2).setCellValue("Tax");
+        header.createCell(3).setCellValue("Final Amount");
+
+        int rowIndex = 1;
+        for (Sale sale : sales) {
+            Row row = sheet.createRow(rowIndex++);
+            row.createCell(0).setCellValue(sale.getSaleDate().toString());
+
+        }
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        workbook.close();
+        return bos.toByteArray();
+    }
+
 
     public byte[] generateExcel(List<Sale> sales) throws IOException {
         Workbook workbook = new XSSFWorkbook();

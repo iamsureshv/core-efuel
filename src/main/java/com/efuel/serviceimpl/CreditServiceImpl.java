@@ -412,10 +412,6 @@ public class CreditServiceImpl implements CreditService {
         User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException(EfuelConstants.APPROVER_NOT_FOUND));
 
-        if (!approve && (remarks == null || remarks.isEmpty())) {
-            throw new RuntimeException("Remarks are mandatory for rejection.");
-        }
-
         for (CreditApproveInput approval : approvals) {
             CreditDetails creditDetails = creditRepository.findById(approval.getCreditId())
                     .orElseThrow(() -> new RuntimeException("Credit not found"));
@@ -2278,14 +2274,19 @@ public class CreditServiceImpl implements CreditService {
         return response;
     }
 
-    public Map<String, String> getProductsByCategory(String category) {
+    public Map<String, String> getProductsByCategory(String category, Integer petrolPumpId) {
         Map<String, String> response = new HashMap<>();
 
         if (category == null || category.isEmpty()) {
             throw new RuntimeException("Category is required for fetching products");
         }
+        if (petrolPumpId == null) {
+            throw new RuntimeException("Petrol Pump ID is required");
+        }
 
-        List<ProductsDetails> products = productsDetailsRepository.findByProductCategory(category);
+        List<ProductsDetails> products = productsDetailsRepository
+                .findByProductCategoryAndPetrolPumpId(category, petrolPumpId);
+
         if (products.isEmpty()) {
             throw new RuntimeException(EfuelConstants.NO_PRODUCT_FOUND_FOR_THIS_CATEGORY + category);
         }
@@ -2307,7 +2308,6 @@ public class CreditServiceImpl implements CreditService {
 
         return response;
     }
-
 
 
 

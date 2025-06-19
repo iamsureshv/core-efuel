@@ -43,11 +43,6 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
 """, nativeQuery = true)
     List<Sale> findBySaleDateAndPetrolPumpId(String saleDate, Integer petrolPumpId);
 
-
-    @Query("SELECT p FROM Sale p WHERE p.createdTime BETWEEN :startDateTime AND :endDateTime")
-    List<Sale> getRecordsByCreatedDate( @Param("startDateTime") LocalDateTime startDateTime, @Param("endDateTime") LocalDateTime endDateTime);
-
-
     boolean existsByFuelTypeAndSaleDate(String fuelType, String formattedTodayDate);
 
     Optional<Sale> findByFuelTypeAndSaleDate(String fuelType, String formattedTodayDate);
@@ -57,6 +52,7 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     @Query("select s from Sale s where s.saleDate LIKE CONCAT(:date, '%')")
     List<Sale> findBySaleDate(String date);
 
-
+    @Query("SELECT s FROM Sale s WHERE s.createdTime BETWEEN :startDate AND :endDate AND s.petrolPumpId = :pumpId")
+    List<Sale> getRecordsByCreatedTimeAndPumpId(LocalDateTime startDate, LocalDateTime endDate, Integer pumpId);
 
 }

@@ -71,7 +71,7 @@ public interface CreditService {
 
     List<Map<String, Object>> getAllProductDetails();
 
-    Map<String, String> getProductsByCategory(String category);
+    Map<String, String> getProductsByCategory(String category,Integer petrolPumpId);
 
     List<Map<String, Object>> getCreditDetailsAfterApproveByUserOrCustomer(Integer userId, Integer customerId, String creditReqType, String approvedDate);
 

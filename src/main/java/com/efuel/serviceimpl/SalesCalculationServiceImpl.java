@@ -223,13 +223,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.map(a -> {
 					AdvanceSalaryResponse dto = new AdvanceSalaryResponse();
 					dto.setId(a.getId());
-					dto.setUserName(a.getUser().getUserName());
+					dto.setUserName(a.getUser().getFullName());
 					dto.setUserId(a.getUser().getId());
 					dto.setPetrolPumpId(a.getPetrolPumpId());
 					dto.setRequestedAmount(a.getRequestedAmount());
 					dto.setRequestedDate(a.getDate());
 					dto.setPurpose(a.getPurpose());
-
 					return dto;
 				})
 				.collect(Collectors.toList());
