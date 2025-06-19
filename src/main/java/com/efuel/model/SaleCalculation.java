@@ -6,11 +6,13 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 import com.efuel.util.EfuelUtil;
+import lombok.ToString;
 
 @Entity
 @Table(name = "sales_calculations")
 @Data
 @NoArgsConstructor
+@ToString
 public class SaleCalculation {
 
 	@Id

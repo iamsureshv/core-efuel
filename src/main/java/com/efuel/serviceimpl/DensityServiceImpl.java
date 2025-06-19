@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.efuel.helper.RetrieveImageHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -61,6 +62,7 @@ public class DensityServiceImpl implements DensityService {
 	private final PostDecantationDensityCheckRepository postDecantationDensityCheckRepository;
 	private final UserRepository userRepository;
 	private final UploadImageHelper uploadImageHelper;
+	private final RetrieveImageHelper retrieveImageHelper;
 
 //	@Override
 //	public Map<String, Object> saveDensityDetails(DensityDetailsFullRequest request, MultipartFile file) {
@@ -509,7 +511,7 @@ public class DensityServiceImpl implements DensityService {
 	}
 
 	@Override
-	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType) {
+	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType) throws Exception {
 		System.err.println(storeDate);
 		DensityDetails density = densityDetailsRepository.findFirstByStoreDateAndFuelType(storeDate, fuelType)
 				.orElse(null);
@@ -521,6 +523,7 @@ public class DensityServiceImpl implements DensityService {
 
 		DensityDetailsResponse res = new DensityDetailsResponse();
 		BeanUtils.copyProperties(density, res);
+		res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(res.getImage()));
 
 		// Load associated PreDecantation
 		PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId())

@@ -17,7 +17,7 @@ public interface DensityService {
 
 	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId);
 
-	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType);
+	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType) throws Exception;
 
 	public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
 			Integer petrolPumpId);

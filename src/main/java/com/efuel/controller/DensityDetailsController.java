@@ -71,7 +71,7 @@ public class DensityDetailsController {
 	}
 
 	@GetMapping("/density-details")
-	public ResponseEntity<?> getByDateAndFuelType(@RequestParam String date, @RequestParam String fuelType) {
+	public ResponseEntity<?> getByDateAndFuelType(@RequestParam String date, @RequestParam String fuelType) throws Exception {
 		DensityDetailsResponse result = densityService.getDensityDetailsByDateAndFuelType(date, fuelType);
 
 		Map<String, Object> response = new HashMap<>();
