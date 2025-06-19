@@ -51,15 +51,4 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     SaleCalculation findLatestSaleCalculationByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
-
-//    @Query(value = "SELECT * FROM sales_calculation " +
-//            "WHERE petrolpump_id = :petrolPumpId " +
-//            "AND stored_date LIKE CONCAT(:datePrefix, '%') " +
-//            "ORDER BY created_time DESC " +
-//            "LIMIT 1",
-//            nativeQuery = true)
-//    Optional<SaleCalculation> findLatestByPetrolPumpIdAndStoredDatePrefix(
-//            @Param("petrolPumpId") Integer petrolPumpId,
-//            @Param("datePrefix") String datePrefix);
-
 }
