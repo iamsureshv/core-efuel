@@ -20,4 +20,5 @@ public class SalesCalculationInput {
     private List<SalePaymentInput> salePaymentInputs;
     private List<UpiPaymentInput> upiPaymentInputs;
    private List<ClosingVolumeInput> closingVolumeInputs;
+   private Double totalAmount;
 }

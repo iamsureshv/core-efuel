@@ -252,6 +252,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		SaleCalculation saleCalculation = new SaleCalculation();
 		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
+		saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
 		saleCalculation.setManagerId(userId);
 		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
@@ -740,7 +741,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate localDate = LocalDate.parse(date, formatter);
-
 		LocalDateTime startOfDay = localDate.atStartOfDay();
 		LocalDateTime endOfDay = localDate.atTime(LocalTime.MAX);
 
@@ -783,11 +783,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + fuelType);
 				continue;
 			}
+
 			FuelSaleResponse response = new FuelSaleResponse();
 			response.setFuelType(fuelType);
 			response.setSalesAmount(totalSaleAmount);
 			response.setQuantity(totalSaleAmount / fuelPrice);
-
 			fuelSaleResponses.add(response);
 		}
 		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
@@ -797,27 +797,21 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		if (nonFuelSales != null && !nonFuelSales.isEmpty()) {
 			Map<String, NonFuelSaleResponse> groupedMap = new LinkedHashMap<>();
-
 			for (NonFuelSale sale : nonFuelSales) {
 				String key = sale.getProductCategory() + "-" + sale.getPaymentType();
-				if (!groupedMap.containsKey(key)) {
-					groupedMap.put(key, new NonFuelSaleResponse(
-							sale.getId(),
-							sale.getProductCategory(),
-							sale.getUomQty(),
-							sale.getPaymentType(),
-							sale.getTotal()
-					));
-				} else {
-					NonFuelSaleResponse existing = groupedMap.get(key);
-					existing.setUomQty(existing.getUomQty() + sale.getUomQty());
-					existing.setTotal(existing.getTotal() + sale.getTotal());
-				}
+				groupedMap.computeIfAbsent(key, k -> new NonFuelSaleResponse(
+						sale.getId(), sale.getProductCategory(), sale.getUomQty(),
+						sale.getPaymentType(), sale.getTotal()
+				));
+
+				NonFuelSaleResponse existing = groupedMap.get(key);
+				existing.setUomQty(existing.getUomQty() + sale.getUomQty());
+				existing.setTotal(existing.getTotal() + sale.getTotal());
 			}
 			nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
 		}
-
 		summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
+
 		String paymentDate = date.replace("-", "/");
 		Double onlinePayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
 		summaryReportResponse.setOnlinePayment(onlinePayment != null ? onlinePayment : 0.0);
@@ -828,13 +822,18 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.sum();
 		summaryReportResponse.setCreditGiven(totalCreditGiven);
 
-
 		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
 		summaryReportResponse.setExpenses(expenses != null ? -Math.abs(expenses) : 0.0);
 
 		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
 		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
 
+		// Removed previous closing balance calculation
+		// Now fetching closingVolume from SalesCalculation table
+		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date);
+		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
+
+		// You can optionally still set total (excluding closingBalance)
 		double totalFuelSales = fuelSaleResponses.stream()
 				.mapToDouble(res -> res.getSalesAmount() != null ? res.getSalesAmount() : 0.0)
 				.sum();
@@ -850,9 +849,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		summaryReportResponse.setTotal(Math.max(finalTotal, 0.0));
 		summaryReportResponse.setOnlinePaymentWithoutTotal(finalTotal - summaryReportResponse.getOnlinePayment());
-		summaryReportResponse.setClosingBalance(finalTotal);
+
 		return summaryReportResponse;
 	}
+
 
 
 

@@ -12,4 +12,5 @@ import com.efuel.model.SaleCalculation;
 public interface SalesCalculationRepository extends JpaRepository<SalesCalculation, Integer> {
 
     List<SalesCalculation> findAllBySaleId(Integer saleId);
+
 }
