@@ -152,7 +152,21 @@ public class SaleServiceImpl implements SaleService {
 
             SaleCalculation saleCalcOpt = saleCalculationRepository.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
             System.err.println(saleCalcOpt);
-            double openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getOpeningBalance() != null ?saleCalcOpt.getOpeningBalance() : 0.0);
+            double closingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getClosingBalance() != null ?saleCalcOpt.getClosingBalance() : 0.0);
+
+            // If sales calculation found if storedDate is equal to today date then use its opening balance or else use closing balance
+            double openingBalance = 0.0;
+            if (saleCalcOpt != null && saleCalcOpt.getStoredDate() != null) {
+                String storedDate = saleCalcOpt.getStoredDate();
+                if (storedDate.contains(todayDatePrefix)) {
+                    openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
+                } else {
+                    openingBalance = closingBalance;
+                }
+            } else {
+                openingBalance = closingBalance;
+            }
+
 
             // Prepare response
             Map<String, Object> revenueData = new HashMap<>();
