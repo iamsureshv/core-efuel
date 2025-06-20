@@ -4,14 +4,7 @@ import java.time.LocalDateTime;
 
 import com.efuel.util.EfuelUtil;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -51,6 +44,12 @@ public class DensityDetails {
 
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
+
+	@OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
+	private PreDecantationDensityCheck preDecantationDensityCheck;
+
+	@OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
+	private PostDecantationCheck postDecantationCheck;
 
 	@PrePersist
 	protected void onCreate() {

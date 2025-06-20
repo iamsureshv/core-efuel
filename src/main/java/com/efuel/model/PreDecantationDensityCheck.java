@@ -4,14 +4,7 @@ import java.time.LocalDateTime;
 
 import com.efuel.util.EfuelUtil;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -34,7 +27,7 @@ public class PreDecantationDensityCheck {
 	@Column(name = "density_at_15_deg_cel")
 	private String densityAt15DegCel;
 
-	@Column(name = "density_details_id")
+	@Column(name = "density_details_id", insertable = false, updatable = false)
 	private Integer densityDetailsId;
 
 	@Column(name = "created_time")
@@ -42,6 +35,10 @@ public class PreDecantationDensityCheck {
 
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
+
+	@OneToOne
+	@JoinColumn(name = "density_details_id", referencedColumnName = "id")
+	private DensityDetails densityDetails;
 
 	@PrePersist
 	protected void onCreate() {

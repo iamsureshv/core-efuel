@@ -1,5 +1,8 @@
 package com.efuel.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -23,4 +26,6 @@ public interface DensityService {
 			Integer petrolPumpId);
 
 	public Map<String, Object> getAllTankDetails(Integer petrolPumpId);
+
+	ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException;
 }
