@@ -132,26 +132,6 @@ public class DensityDetailsController {
 		return ResponseEntity.ok(response);
 	}
 
-
-//	@GetMapping("/excel-report")
-//	public ResponseEntity<Resource> downloadReport(
-//			@RequestParam Integer petrolPumpId,
-//			@RequestParam String startDate,
-//			@RequestParam String endDate) throws IOException {
-//
-//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-//		LocalDateTime start = LocalDate.parse(startDate, formatter).atStartOfDay();
-//		LocalDateTime end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
-//
-//		ByteArrayInputStream stream = densityService.generateExcelReport(petrolPumpId, start, end);
-//		InputStreamResource resource = new InputStreamResource(stream);
-//
-//		return ResponseEntity.ok()
-//				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=density_report.xlsx")
-//				.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-//				.body(resource);
-//	}
-
 	@GetMapping("/excel-report")
 	public ResponseEntity<Resource> downloadReport(
 			@RequestParam Integer petrolPumpId,
