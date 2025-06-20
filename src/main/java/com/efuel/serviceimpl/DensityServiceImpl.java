@@ -564,11 +564,11 @@ public class DensityServiceImpl implements DensityService {
 			return Map.of(
 					EfuelConstants.MESSAGE, "No density data found.",
 					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
-					"data", Collections.emptyMap()
+					"data", Collections.emptyList()
 			);
 		}
 
-		Map<String, DensityDetailsResponse> responseMap = new HashMap<>();
+		List<Map<String, Object>> formattedData = new ArrayList<>();
 
 		for (DensityDetails density : densityList) {
 			DensityDetailsResponse res = new DensityDetailsResponse();
@@ -608,13 +608,18 @@ public class DensityServiceImpl implements DensityService {
 			}).collect(Collectors.toList());
 			res.setTankerDetails(tankerResponses);
 
-			responseMap.put(density.getFuelType(), res); // segregate by fuel type
+			// Add to final formatted list
+			Map<String, Object> fuelEntry = new LinkedHashMap<>();
+			fuelEntry.put("fuelTypeTab", density.getFuelType());
+			fuelEntry.put("fuelData", res);
+
+			formattedData.add(fuelEntry);
 		}
 
 		return Map.of(
 				EfuelConstants.MESSAGE, "Density details grouped by fuel type.",
 				EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
-				"data", responseMap
+				"data", formattedData
 		);
 	}
 
