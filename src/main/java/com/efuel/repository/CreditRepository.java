@@ -97,51 +97,68 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                                            @Param("completedDate") String completedDate);
 
 
+//    @Query("SELECT new com.efuel.response.FuelCreditResponse(" +
+//            "v.fuelType, " +  // No .name() needed here
+//            "v.approvedLitres, " +
+//            "cd.creditAmount) " +
+//            "FROM CreditDetails cd " +
+//            "JOIN cd.vehicleDetails v " +
+//            "JOIN cd.customer c " +
+//            "WHERE c.id = :customerId " +
+//            "AND cd.petrolPumpId = :petrolPumpId " +
+//            "AND cd.status = 'Completed' " +
+//            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate")
+//    List<FuelCreditResponse> getFuelCreditDetails(@Param("customerId") Integer customerId,
+//                                                  @Param("petrolPumpId") Integer petrolPumpId,
+//                                                  @Param("completedDate") String completedDate);
+
+
     @Query("SELECT new com.efuel.response.FuelCreditResponse(" +
-            "v.fuelType, " +  // No .name() needed here
-            "v.approvedLitres, " +
-            "cd.creditAmount) " +
+            "v.fuelType, " +
+            "SUM(v.approvedLitres), " +
+            "SUM(cd.creditAmount)) " +
             "FROM CreditDetails cd " +
             "JOIN cd.vehicleDetails v " +
             "JOIN cd.customer c " +
             "WHERE c.id = :customerId " +
             "AND cd.petrolPumpId = :petrolPumpId " +
             "AND cd.status = 'Completed' " +
-            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate")
+            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate " +
+            "GROUP BY v.fuelType")
     List<FuelCreditResponse> getFuelCreditDetails(@Param("customerId") Integer customerId,
                                                   @Param("petrolPumpId") Integer petrolPumpId,
                                                   @Param("completedDate") String completedDate);
 
-
-//    @Query("SELECT new com.efuel.response.NonFuelCreditResponse(" +
-//            "pd.productName, " +
-//            "pd.approvedQuantity, " +
-//            "cd.creditAmount) " +
+//    @Query("SELECT new com.efuel.response.NonFuelCreditResponse( " +
+//            "pd.productName, pd.approvedQuantity, cd.creditAmount) " +
 //            "FROM CreditDetails cd " +
-//            "JOIN cd.productDetails pd " +
-//            "JOIN cd.customer c " +
+//            "left JOIN cd.productDetails pd " +
+//            "left JOIN cd.customer c " +
 //            "WHERE c.id = :customerId " +
 //            "AND cd.petrolPumpId = :petrolPumpId " +
 //            "AND cd.status = 'Completed' " +
-//            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate " +
-//            "AND pd.productCategory = 'NON_FUEL'")
+//            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate"
+//           )
 //    List<NonFuelCreditResponse> getNonFuelCreditDetails(@Param("customerId") Integer customerId,
 //                                                        @Param("petrolPumpId") Integer petrolPumpId,
 //                                                        @Param("completedDate") String completedDate);
 
     @Query("SELECT new com.efuel.response.NonFuelCreditResponse( " +
-            "pd.productName, pd.approvedQuantity, cd.creditAmount) " +
+            "pd.productName, " +
+            "SUM(pd.approvedQuantity), " +
+            "SUM(cd.creditAmount)) " +
             "FROM CreditDetails cd " +
-            "left JOIN cd.productDetails pd " +
-            "left JOIN cd.customer c " +
+            "LEFT JOIN cd.productDetails pd " +
+            "LEFT JOIN cd.customer c " +
             "WHERE c.id = :customerId " +
             "AND cd.petrolPumpId = :petrolPumpId " +
             "AND cd.status = 'Completed' " +
-            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate"
-           )
+            "AND FUNCTION('TO_CHAR', cd.completedDate, 'YYYY-MM-DD') = :completedDate " +
+            "GROUP BY pd.productName")
     List<NonFuelCreditResponse> getNonFuelCreditDetails(@Param("customerId") Integer customerId,
                                                         @Param("petrolPumpId") Integer petrolPumpId,
                                                         @Param("completedDate") String completedDate);
+
 
 
     @Query(value = "SELECT SUM(credit_given_amount) FROM credit_amount WHERE petrol_pump_id = :petrolPumpId AND DATE(created_date) = :date", nativeQuery = true)

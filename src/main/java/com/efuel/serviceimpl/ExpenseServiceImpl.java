@@ -586,7 +586,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             document.add(new Paragraph("From: " + startDate + " To: " + endDate));
             document.add(new Paragraph("\n"));
 
-            Table table = new Table(4);
+            Table table = new Table(5);
             table.addHeaderCell("Title");
             table.addHeaderCell("Description");
             table.addHeaderCell("Amount");
@@ -595,8 +595,8 @@ public class ExpenseServiceImpl implements ExpenseService {
 
             for (ExpenseDetailsResponse expense : expenses) {
                 // Use null-safe handling
-                String title = expense.getTitle() != null ? expense.getTitle() : "";
-                String description = expense.getDescription() != null ? expense.getDescription() : "";
+                String title = expense.getTitle() != null ? expense.getTitle() : "N/A";
+                String description = expense.getDescription() != null ? expense.getDescription() : "N/A";
                 String amount = expense.getAmount() != null ? String.valueOf(expense.getAmount()) : "0.00";
                 String date = expense.getExpenseDate() != null ? expense.getExpenseDate() : "";
                 String expenseType = expense.getExpenseType() != null ? expense.getExpenseType() : "";

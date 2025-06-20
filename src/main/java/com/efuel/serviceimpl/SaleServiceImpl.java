@@ -129,6 +129,11 @@ public class SaleServiceImpl implements SaleService {
             LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
             LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
 
+//            System.err.println("Today:"+startOfToday);
+//            System.err.println("This week:"+startOfWeek);
+//            System.err.println("This month:"+startOfMonth);
+
+
             // Get fuel revenue and volume stats
             Map<String, Object> todayStats = formatStats(
                     nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now));
@@ -142,9 +147,12 @@ public class SaleServiceImpl implements SaleService {
             String todayDatePrefix = now.format(formatter);
 
             // Fetch opening balance
-            Optional<SaleCalculation> saleCalcOpt = saleCalculationRepository
-                    .findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
-            double openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.map(SaleCalculation::getOpeningBalance).orElse(0.0));
+//            Optional<SaleCalculation> saleCalcOpt = saleCalculationRepository
+//                    .findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
+
+            SaleCalculation saleCalcOpt = saleCalculationRepository.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
+            System.err.println(saleCalcOpt);
+            double openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getOpeningBalance() != null ?saleCalcOpt.getOpeningBalance() : 0.0);
 
             // Prepare response
             Map<String, Object> revenueData = new HashMap<>();

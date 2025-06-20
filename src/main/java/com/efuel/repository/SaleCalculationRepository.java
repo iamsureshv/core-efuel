@@ -44,9 +44,13 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
 
     List<SaleCalculation> findByPetrolPumpId(Integer petrolPumpId);
 
-    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.storedDate LIKE CONCAT(:datePrefix, '%') ORDER BY s.createdTime DESC LIMIT 1")
+    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.storedDate LIKE CONCAT(:datePrefix, '%') AND LOWER(s.status) = 'approved' ORDER BY s.createdTime DESC LIMIT 1")
     Optional<SaleCalculation> findLatestByPetrolPumpIdAndStoredDatePrefix(@Param("petrolPumpId") Integer petrolPumpId, @Param("datePrefix") String datePrefix);
 
     @Query("SELECT s.closingBalance FROM SaleCalculation s WHERE s.petrolPumpId = :pumpId AND s.storedDate LIKE CONCAT(:storedDate, '%')")
     Double findClosingBalanceByPumpIdAndDate(@Param("pumpId") Integer pumpId, @Param("storedDate") String storedDate);
+
+    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND LOWER(s.status) = 'approved' ORDER BY s.id DESC LIMIT 1")
+    SaleCalculation findLatestSaleCalculationByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
 }

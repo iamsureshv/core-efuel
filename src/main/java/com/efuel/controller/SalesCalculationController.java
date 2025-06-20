@@ -275,9 +275,9 @@ public class SalesCalculationController {
 	}
 
 	@GetMapping("/getTankAndFuelType")
-	public ResponseEntity<?> getAllTankAndFuelType(Integer petrolPumpId){
+	public ResponseEntity<?> getAllTankAndFuelType(@RequestParam Integer petrolPumpId, @RequestParam(required = false) String fuelType){
 		try {
-			Map<String, Object> response = salesCalculationService.getAllFuelTypeAndTank(petrolPumpId);
+			Map<String, Object> response = salesCalculationService.getAllFuelTypeAndTank(petrolPumpId,fuelType);
 			return ResponseEntity.ok(response);
 		}catch (RuntimeException e){
 			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

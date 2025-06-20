@@ -71,8 +71,8 @@ public class DensityDetailsController {
 	}
 
 	@GetMapping("/density-details")
-	public ResponseEntity<?> getByDateAndFuelType(@RequestParam String date, @RequestParam String fuelType) {
-		DensityDetailsResponse result = densityService.getDensityDetailsByDateAndFuelType(date, fuelType);
+	public ResponseEntity<?> getByDateAndFuelType(@RequestParam String date, @RequestParam Integer petrolPumpId) throws Exception {
+		Map<String, Object> result = densityService.getDensityDetailsByDateAndPetrolPumpId(date, petrolPumpId);
 
 		Map<String, Object> response = new HashMap<>();
 
@@ -83,10 +83,10 @@ public class DensityDetailsController {
 			return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
 		}
 
-		response.put("status", HttpStatus.OK.value());
-		response.put("message", "Density details fetched successfully");
-		response.put("data", result);
-		return new ResponseEntity<>(response, HttpStatus.OK);
+//		response.put("status", HttpStatus.OK.value());
+//		response.put("message", "Density details fetched successfully");
+//		response.put("data", result);
+		return new ResponseEntity<>(result, HttpStatus.OK);
 	}
 
 	@GetMapping("/export-density-details")

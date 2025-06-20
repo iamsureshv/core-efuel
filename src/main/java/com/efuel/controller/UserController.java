@@ -404,9 +404,9 @@ public class UserController {
     This api for get all compliance  details of a petrol pump
      */
     @GetMapping("/getallcompliancedetails")
-    public ResponseEntity<?> getAllComplianceDetails(@RequestParam(required = false) String date) throws Exception {
+    public ResponseEntity<?> getAllComplianceDetails(@RequestParam(required = false) String date, @RequestParam Integer petrolPumpId) throws Exception {
         try {
-            Map<String, Object> response = userService.getComplianceDetailsByDate(date);
+            Map<String, Object> response = userService.getComplianceDetailsByDate(date,petrolPumpId);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             log.info(e.getMessage());

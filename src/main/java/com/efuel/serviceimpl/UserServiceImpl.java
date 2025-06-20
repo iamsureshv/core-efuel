@@ -427,6 +427,11 @@ public class UserServiceImpl implements UserService {
             if (dailyComplianceInput == null || dailyComplianceInput.getPetrolPumpId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            String currentTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10);
+            Compliance oldCompliance = complianceRepository.findByComplianceDateAndPetrolPumpId(currentTime, 2);
+            if (oldCompliance != null){
+                return Map.of(EfuelConstants.MESSAGE, "You already added compliance for this date", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
             Compliance compliance = Compliance.builder()
                     .petrolPumpId(dailyComplianceInput.getPetrolPumpId())
                     .complianceDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
@@ -487,9 +492,9 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    public Map<String, Object> getComplianceDetailsByDate(String date) {
+    public Map<String, Object> getComplianceDetailsByDate(String date, Integer petrolPumpId) {
         try {
-            Compliance compliance = complianceRepository.findByComplianceDate(date);
+            Compliance compliance = complianceRepository.findByComplianceDateAndPetrolPumpId(date, petrolPumpId);
             List<Sale> sales = saleRepository.findBySaleDate(date);
 
             DateTimeFormatter uiFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -1228,31 +1233,70 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+//    @Override
+//    public Map<String, Object> sendOtp(String emailId) {
+//        try {
+//            if (emailId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            User user = userRepository.findByEmailId(emailId).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+//            String otp = EfuelUtil.generateNumericOTP();
+//            String subject = "Otp for forgot password";
+//            String body = "This is your 4 digit otp : " + otp + " for forgot password. \n otp is valid for 5 min.";
+//            Boolean isMailSend = mailHelper.sendEmailForOtp(emailId, subject, body);
+//            if (isMailSend) {
+//                LocalDateTime otpExpireTime = LocalDateTime.now().plusMinutes(5);
+//                Map<String, Object> otpData = new HashMap<>();
+//                otpData.put("otp", otp);
+//                otpData.put("expiresAt", otpExpireTime);
+//                storedOpt.put(emailId, otpData);
+//                return Map.of(EfuelConstants.MESSAGE, "We have sent a 4-digit otp to your email " + emailId, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//            }
+//            return Map.of(EfuelConstants.MESSAGE, "otp send failed", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//            log.error("Error on sending otp to email: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
     public Map<String, Object> sendOtp(String emailId) {
         try {
             if (emailId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findByEmailId(emailId).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+            User user = userRepository.findByEmailId(emailId)
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
             String otp = EfuelUtil.generateNumericOTP();
-            String subject = "Otp for forgot password";
-            String body = "This is your 4 digit otp : " + otp + " for forgot password. \n otp is valid for 5 min.";
-            Boolean isMailSend = mailHelper.sendEmailForOtp(emailId, subject, body);
+            String subject = "OTP for Password Reset";
+
+            Boolean isMailSend = mailHelper.sendEmailForOtp(emailId, user.getFullName(), otp, subject);
+
             if (isMailSend) {
                 LocalDateTime otpExpireTime = LocalDateTime.now().plusMinutes(5);
                 Map<String, Object> otpData = new HashMap<>();
                 otpData.put("otp", otp);
                 otpData.put("expiresAt", otpExpireTime);
                 storedOpt.put(emailId, otpData);
-                return Map.of(EfuelConstants.MESSAGE, "We have sent a 4-digit otp to your email " + emailId, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(
+                        EfuelConstants.MESSAGE, "We have sent a 4-digit OTP to your email " + emailId,
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "otp send failed", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Failed to send OTP email.",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
         } catch (Exception e) {
-            log.error("Error on sending otp to email: {}", e.getMessage());
+            log.error("Error sending OTP email: {}", e.getMessage());
             throw e;
         }
     }
+
+
 
     @Override
     public Map<String, Object> validateOtp(String emailId, String otp) {
