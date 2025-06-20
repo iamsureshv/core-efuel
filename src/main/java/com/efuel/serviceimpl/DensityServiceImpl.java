@@ -722,58 +722,6 @@ public class DensityServiceImpl implements DensityService {
 		return null;
 	}
 
-
-
-//	@Override
-//	public ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException {
-//		List<DensityDetails> details = densityDetailsRepository.findWithChecksByPetrolPumpIdAndDateRange(petrolPumpId, startDate, endDate);
-//
-//		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-//			Sheet sheet = workbook.createSheet("Density Report");
-//
-//			String[] headers = {
-//					"ID", "Store Date", "Fuel Type", "Remark", "Image", "Petrol Pump ID", "User ID",
-//					"Pre Obs Density", "Pre Obs Temp", "Pre Density@15C",
-//					"Post Obs Density", "Post Obs Temp", "Post Density@15C",
-//					"Created Time", "Updated Time"
-//			};
-//
-//			Row headerRow = sheet.createRow(0);
-//			for (int i = 0; i < headers.length; i++) {
-//				headerRow.createCell(i).setCellValue(headers[i]);
-//			}
-//
-//			int rowIdx = 1;
-//			for (DensityDetails d : details) {
-//				Row row = sheet.createRow(rowIdx++);
-//				row.createCell(0).setCellValue(d.getId());
-//				row.createCell(1).setCellValue(d.getStoreDate());
-//				row.createCell(2).setCellValue(d.getFuelType());
-//				row.createCell(3).setCellValue(d.getRemark());
-//				row.createCell(4).setCellValue(d.getImage());
-//				row.createCell(5).setCellValue(d.getPetrolPumpId());
-//				row.createCell(6).setCellValue(d.getUserId());
-//
-//				PreDecantationDensityCheck pre = d.getPreDecantationDensityCheck();
-//				PostDecantationCheck post = d.getPostDecantationCheck();
-//
-//				row.createCell(7).setCellValue(pre != null ? pre.getObservedDensity() : "");
-//				row.createCell(8).setCellValue(pre != null ? pre.getObservedTempreture() : "");
-//				row.createCell(9).setCellValue(pre != null ? pre.getDensityAt15DegCel() : "");
-//
-//				row.createCell(10).setCellValue(post != null ? post.getObservedDensity() : "");
-//				row.createCell(11).setCellValue(post != null ? post.getObservedTempreture() : "");
-//				row.createCell(12).setCellValue(post != null ? post.getDensityAt15DegCel() : "");
-//
-//				row.createCell(13).setCellValue(d.getCreatedTime().toString());
-//				row.createCell(14).setCellValue(d.getUpdatedTime().toString());
-//			}
-//
-//			workbook.write(out);
-//			return new ByteArrayInputStream(out.toByteArray());
-//		}
-//    }
-
 	@Override
 	public ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException {
 		List<DensityDetails> details;
