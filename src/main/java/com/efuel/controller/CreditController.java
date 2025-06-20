@@ -33,11 +33,14 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/efuel")
-@RequiredArgsConstructor
 @Slf4j
 public class CreditController {
 
     private final CreditService creditService;
+
+    public CreditController(CreditService creditService) {
+        this.creditService = creditService;
+    }
 
     /*
     This API i created to get the price of the each fuel types.
@@ -63,6 +66,7 @@ public class CreditController {
         try {
             creditService.initiateCreditForFuel(requests);
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
+
         } catch (RuntimeException e) {
             String message = e.getMessage();
             System.err.println("Exception during fuel credit: " + message);
@@ -146,6 +150,10 @@ manager means it need to approve by admin, this method to create for non fuel cr
                                            @RequestParam boolean approve,
                                            @RequestParam Integer approverId) {
         try {
+            if (!approve && (remarks == null || remarks.isEmpty())) {
+                throw new RuntimeException("Remarks are mandatory for rejection.");
+            }
+
             System.out.println("Approvals received: " + approvals);
             creditService.approveCredit(customerId, approvals, remarks, approve, approverId);
             String successMessage = approve ? EfuelConstants.CREDIT_APPROVED : EfuelConstants.CREDIT_REJECTED;
@@ -572,14 +580,17 @@ manager means it need to approve by admin, this method to create for non fuel cr
 
 
     @GetMapping("/products")
-    public ResponseEntity<?> getProductsByCategory(@RequestParam String category) {
+    public ResponseEntity<?> getProductsByCategory(
+            @RequestParam String category,
+            @RequestParam Integer petrolPumpId) {
         try {
-            Map<String, String> productDetails = creditService.getProductsByCategory(category);
+            Map<String, String> productDetails = creditService.getProductsByCategory(category, petrolPumpId);
             return ResponseEntity.ok(productDetails);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
+
 
 
     @GetMapping("/getcredits")

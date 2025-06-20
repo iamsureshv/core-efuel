@@ -49,6 +49,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final DropDownRepository dropDownRepository;
     private final UploadImageHelper uploadImageHelper;
     private final RetrieveImageHelper retrieveImageHelper;
+    private final ProductsDetailsRepository productsDetailsRepository;
     private final FuelStockLogRepository fuelStockLogRepository;
     private final FuelStockRepository fuelStockRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
@@ -162,7 +163,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     public String saveNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) {
         try {
-
             if (purchaseRepository.existsByInvoiceNo(fuelData.getInvoiceNo())) {
                 throw new RuntimeException("Invoice number already exists. Please use a unique invoice number.");
             }
@@ -170,10 +170,10 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (invoicePdf != null && !invoicePdf.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(invoicePdf));
                 if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                    String filePath = response.getFileNames().get(0);
-                    fuelData.setInvoicePdf(filePath);
+                    fuelData.setInvoicePdf(response.getFileNames().get(0));
                 }
             }
+
             Optional<PetrolPump> optionalPump = petrolPumpRepository.findById(fuelData.getPetrolPumpId());
             if (optionalPump.isEmpty()) {
                 throw new RuntimeException("Petrol Pump not found with ID: " + fuelData.getPetrolPumpId());
@@ -203,13 +203,11 @@ public class PurchaseServiceImpl implements PurchaseService {
             PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
 
             if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
-
-
                 for (ProductInput input : fuelData.getProductInputs()) {
+                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId(), input);
+                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId(), input);
+                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId(), input);
 
-                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId());
-                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId());
-                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId());
                     PurchaseProduct product = new PurchaseProduct();
                     product.setPurchaseDetails(savedPurchase);
                     product.setProductName(input.getProductName());
@@ -218,6 +216,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                     product.setPrice(input.getPrice());
                     product.setUomQuantity(input.getUomQuantity());
                     purchaseProductRepository.save(product);
+
                     Optional<NonFuelStock> stockOpt = nonFuelStockRepository
                             .findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(
                                     pump.getId(),
@@ -227,8 +226,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
                     if (stockOpt.isPresent()) {
                         NonFuelStock stock = stockOpt.get();
-                        Double existingQty = stock.getQuantity() != null ? stock.getQuantity() : 0;
-                        stock.setQuantity(existingQty + input.getUomQuantity());
+                        stock.setQuantity((stock.getQuantity() != null ? stock.getQuantity() : 0) + input.getUomQuantity());
                         nonFuelStockRepository.save(stock);
                     } else {
                         NonFuelStock newStock = NonFuelStock.builder()
@@ -245,6 +243,8 @@ public class PurchaseServiceImpl implements PurchaseService {
                 }
             }
 
+            saveFinalProductDetailsFromMap(); // Save products once at end
+
             return EfuelConstants.NON_FUEL_PURCHASE_SUCCESSFULL;
 
         } catch (DataIntegrityViolationException ex) {
@@ -258,29 +258,77 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-    private void appendToDropdownIfMissing(String key, String value, Integer petrolPumpId) {
+
+    private final Map<String, ProductsDetails> tempProductDetailsMap = new HashMap<>();
+
+    private void appendToDropdownIfMissing(String key, String value, Integer petrolPumpId, ProductInput input) {
         Optional<PetrolPumpDropDown> existing = petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId);
+        String flaggedValue = value + "#true";
+        boolean isNewValue = false;
 
         if (existing.isPresent()) {
             PetrolPumpDropDown dropDown = existing.get();
-            List<String> existingValues = Arrays.stream(dropDown.getValue().split(","))
-                    .map(String::trim)
-                    .map(String::toLowerCase)
+            List<String> existingRawValues = Arrays.stream(dropDown.getValue().split(","))
+                    .map(s -> s.split("#")[0].trim().toLowerCase())
                     .toList();
 
-            if (!existingValues.contains(value.toLowerCase())) {
-                String updatedValue = dropDown.getValue() + "," + value;
-                dropDown.setValue(updatedValue);
+            if (!existingRawValues.contains(value.trim().toLowerCase())) {
+                dropDown.setValue(dropDown.getValue() + "," + flaggedValue);
                 petrolPumpDropDownRepository.save(dropDown);
+                isNewValue = true;
             }
+
         } else {
             PetrolPumpDropDown newEntry = new PetrolPumpDropDown();
             newEntry.setKey(key);
-            newEntry.setValue(value);
+            newEntry.setValue(flaggedValue);
             newEntry.setPetrolPumpId(petrolPumpId);
             petrolPumpDropDownRepository.save(newEntry);
+            isNewValue = true;
+        }
+
+        if (isNewValue) {
+            insertProductDetailsWithTrueFlag(petrolPumpId, input);
         }
     }
+
+
+    private void insertProductDetailsWithTrueFlag(Integer petrolPumpId, ProductInput input) {
+        String category = input.getProductCategory() + "#true";
+        String type = input.getProductType() + "#true";
+        String name = input.getProductName() + "#true";
+
+        String compositeKey = category + "|" + type + "|" + name + "|" + petrolPumpId;
+
+        if (!tempProductDetailsMap.containsKey(compositeKey)) {
+            ProductsDetails product = new ProductsDetails();
+            product.setPetrolPumpId(petrolPumpId);
+            product.setProductCategory(category);
+            product.setProductType(type);
+            product.setProductName(name);
+            product.setQuantity("0");
+            product.setPrice("0");
+            tempProductDetailsMap.put(compositeKey, product);
+        }
+    }
+
+    private void saveFinalProductDetailsFromMap() {
+        for (ProductsDetails product : tempProductDetailsMap.values()) {
+            boolean exists = productsDetailsRepository.existsByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
+                    product.getPetrolPumpId(),
+                    product.getProductCategory(),
+                    product.getProductType(),
+                    product.getProductName()
+            );
+
+            if (!exists) {
+                productsDetailsRepository.save(product);
+            }
+        }
+        tempProductDetailsMap.clear();
+    }
+
+
 
     @Override
     public List<MonthlyPurchaseResponse> getMonthlyPurchases() {

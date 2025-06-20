@@ -37,6 +37,9 @@ public class SaleCalculation {
 	@Column(name = "opening_balance")
 	private Double openingBalance;
 
+	@Column(name = "closing_balance")
+	private Double closingBalance;
+
 	@Column(name = "remarks")
 	private String remarks;
 

@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface CustomerRepository extends JpaRepository<Customer,Integer> {
     List<Customer> findByNameContainingIgnoreCase(String name);
 
-    List<Customer> findByCompanyNameContainingIgnoreCase(String companyName);
+//    List<Customer> findByCompanyNameContainingIgnoreCase(String companyName);
 
     List<Customer> findByNameContainingIgnoreCaseOrCompanyNameContainingIgnoreCase(String name, String name1);
 

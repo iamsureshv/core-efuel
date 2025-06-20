@@ -7,16 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.efuel.repository.PetrolPumpEmployeeRepository;
-import com.efuel.repository.PetrolPumpRepository;
-import com.efuel.repository.RoleRepository;
-import com.efuel.repository.UserRepository;
 import com.efuel.service.PetrolPumpService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -62,7 +56,7 @@ public class AdminController {
 			return ResponseEntity.ok(response);
 		} catch (Exception e) {
 			Map<String, String> errorResponse = new HashMap<>();
-			errorResponse.put(EfuelConstants.MESSAGE, "Error updating dropdown value: " + e.getMessage());
+			errorResponse.put(EfuelConstants.ERROR, "Error updating dropdown value: " + e.getMessage());
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
 		}
 	}
@@ -77,7 +71,7 @@ public class AdminController {
 			response.put(EfuelConstants.MESSAGE, "Dropdown value deleted successfully.");
 			return ResponseEntity.ok(response);
 		} else {
-			response.put(EfuelConstants.MESSAGE, "Failed to delete dropdown value.");
+			response.put(EfuelConstants.ERROR, "Failed to delete dropdown value.");
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}

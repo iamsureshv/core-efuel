@@ -10,11 +10,7 @@ import java.util.List;
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SalesDispensingUnitResponse {
-    private String dispensingUnitNo;
-    private String receiptCopy;
-    private String receiptCopyFilePath;
-    private String date;
-    private String time;
-    private List<SaleDetailsResponse> sales;
+    private List<DispensingUnitSalesDetailResponse> dispensingUnitSalesDetailResponses;
     private List<ClosingVolumeResponse> closingVolumeResponses;
+
 }

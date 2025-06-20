@@ -46,7 +46,7 @@ public interface StockService {
 
     ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId);
 
-    List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate);
+    List<Sale> getSalesBetweenDates(LocalDate startDate, LocalDate endDate,Integer petrolPumpId);
 
     byte[] generateExcel(List<Sale> purchases) throws IOException;
 
@@ -58,4 +58,7 @@ public interface StockService {
 
     List<FuelStock> getAllLowFuelStock();
 
+    byte[] generateDSRExcel(List<Sale> sales) throws IOException;
+
+    byte[] generateSalesCalculationExcel(List<Sale> sales) throws IOException;
 }

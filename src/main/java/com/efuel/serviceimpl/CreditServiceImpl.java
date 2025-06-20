@@ -412,10 +412,6 @@ public class CreditServiceImpl implements CreditService {
         User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException(EfuelConstants.APPROVER_NOT_FOUND));
 
-        if (!approve && (remarks == null || remarks.isEmpty())) {
-            throw new RuntimeException("Remarks are mandatory for rejection.");
-        }
-
         for (CreditApproveInput approval : approvals) {
             CreditDetails creditDetails = creditRepository.findById(approval.getCreditId())
                     .orElseThrow(() -> new RuntimeException("Credit not found"));
@@ -1830,8 +1826,6 @@ public class CreditServiceImpl implements CreditService {
             log.warn("No Admin users found. Notification not sent.");
             return;
         }
-
-        // 1. Save NotificationDetails
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("Advance Salary Request");
         notificationDetails.setSubject("Advance salary requested by " + sender.getFullName() + " for: " + purpose);
@@ -1839,8 +1833,6 @@ public class CreditServiceImpl implements CreditService {
         notificationDetails.setStatus(EfuelConstants.PENDING);
         notificationDetails.setPetrolPumpId(petrolPumpId);
         notificationDetailsRepository.save(notificationDetails);
-
-        // 2. Prepare Push Notification
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("Advance Salary Request");
         notification.setBody("Advance salary request from " + sender.getFullName());
@@ -1858,11 +1850,9 @@ public class CreditServiceImpl implements CreditService {
         );
         notification.setData(dataMap);
 
-        // 3. Send Notification
         String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("Push Notification Result: {}", notificationResponse);
 
-        // 4. Create UserNoticeMapping for each Admin
         for (User admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(admin.getId());
@@ -2278,14 +2268,19 @@ public class CreditServiceImpl implements CreditService {
         return response;
     }
 
-    public Map<String, String> getProductsByCategory(String category) {
+    public Map<String, String> getProductsByCategory(String category, Integer petrolPumpId) {
         Map<String, String> response = new HashMap<>();
 
         if (category == null || category.isEmpty()) {
             throw new RuntimeException("Category is required for fetching products");
         }
+        if (petrolPumpId == null) {
+            throw new RuntimeException("Petrol Pump ID is required");
+        }
 
-        List<ProductsDetails> products = productsDetailsRepository.findByProductCategory(category);
+        List<ProductsDetails> products = productsDetailsRepository
+                .findByProductCategoryAndPetrolPumpId(category, petrolPumpId);
+
         if (products.isEmpty()) {
             throw new RuntimeException(EfuelConstants.NO_PRODUCT_FOUND_FOR_THIS_CATEGORY + category);
         }
@@ -2307,7 +2302,6 @@ public class CreditServiceImpl implements CreditService {
 
         return response;
     }
-
 
 
 

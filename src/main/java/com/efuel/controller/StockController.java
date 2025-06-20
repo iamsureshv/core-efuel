@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -25,6 +26,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @RestController
 @RequestMapping("/efuel/stock")
@@ -309,25 +312,38 @@ public class StockController {
         return stockService.getDailySalesRegiterDeails(saleDate, petrolPumpId);
     }
 
-    @GetMapping("/downloaddsr")
-    public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
+    @GetMapping("/download-dsr-sales")
+    public ResponseEntity<ByteArrayResource> downloadDSRAndSalesCalculation(
             @RequestParam("startDate") String startDateStr,
-            @RequestParam("endDate") String endDateStr
+            @RequestParam("endDate") String endDateStr,
+            @RequestParam("petrolPumpId") Integer petrolPumpId
     ) throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        endDateStr = endDateStr.trim();
+        LocalDate startDate = LocalDate.parse(startDateStr.trim(), formatter);
+        LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
 
-        LocalDate startDate = LocalDate.parse(startDateStr, formatter);
-        LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+        List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
+        byte[] dsrBytes = stockService.generateDSRExcel(sales);
+        byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(sales);
+        ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
 
-        List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate);
-        byte[] excelFile = stockService.generateExcel(sales);
+            ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");
+            zos.putNextEntry(dsrEntry);
+            zos.write(dsrBytes);
+            zos.closeEntry();
 
-        ByteArrayResource resource = new ByteArrayResource(excelFile);
+            ZipEntry salesEntry = new ZipEntry("sales_calculation.xlsx");
+            zos.putNextEntry(salesEntry);
+            zos.write(salesCalcBytes);
+            zos.closeEntry();
+        }
+
+        ByteArrayResource resource = new ByteArrayResource(zipOutputStream.toByteArray());
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
-                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dsr_and_sales.zip")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(resource);
     }
 
