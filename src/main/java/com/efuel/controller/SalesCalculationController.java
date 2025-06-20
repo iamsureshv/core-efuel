@@ -124,11 +124,9 @@ public class SalesCalculationController {
 
 	@GetMapping("/fuelsale")
 	public ResponseEntity<?> getDispensingUnitDetails(@RequestParam Integer petrolPumpId,
-													  @RequestParam(required = false) String dispensingUnit,
-													  @RequestParam(required = false) String filter,
 													  @RequestParam String date) {
 		try {
-			SalesDispensingUnitResponse response = salesCalculationService.getFuelSaleDetails(petrolPumpId, dispensingUnit, filter, date);
+			SalesDispensingUnitResponse response = salesCalculationService.getFuelSaleDetails(petrolPumpId, date);
 
 			if (response != null) {
 				Map<String, Object> successResponse = new HashMap<>();
@@ -144,6 +142,7 @@ public class SalesCalculationController {
 					.body(Collections.singletonMap("error", "Failed to fetch fuel sale details: " + e.getMessage()));
 		}
 	}
+
 
 	@GetMapping("/payment")
 	public ResponseEntity<?> getPaymentDetails(@RequestParam Integer petrolPumpId,

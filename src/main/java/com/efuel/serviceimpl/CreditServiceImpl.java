@@ -1826,8 +1826,6 @@ public class CreditServiceImpl implements CreditService {
             log.warn("No Admin users found. Notification not sent.");
             return;
         }
-
-        // 1. Save NotificationDetails
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("Advance Salary Request");
         notificationDetails.setSubject("Advance salary requested by " + sender.getFullName() + " for: " + purpose);
@@ -1835,8 +1833,6 @@ public class CreditServiceImpl implements CreditService {
         notificationDetails.setStatus(EfuelConstants.PENDING);
         notificationDetails.setPetrolPumpId(petrolPumpId);
         notificationDetailsRepository.save(notificationDetails);
-
-        // 2. Prepare Push Notification
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("Advance Salary Request");
         notification.setBody("Advance salary request from " + sender.getFullName());
@@ -1854,11 +1850,9 @@ public class CreditServiceImpl implements CreditService {
         );
         notification.setData(dataMap);
 
-        // 3. Send Notification
         String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("Push Notification Result: {}", notificationResponse);
 
-        // 4. Create UserNoticeMapping for each Admin
         for (User admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(admin.getId());

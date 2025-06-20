@@ -800,17 +800,36 @@ public class StockServiceImpl implements StockService {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Sales Calculation");
 
-        Row header = sheet.createRow(0);
-        header.createCell(0).setCellValue("Sale Date");
-        header.createCell(1).setCellValue("Total Amount");
-        header.createCell(2).setCellValue("Tax");
-        header.createCell(3).setCellValue("Final Amount");
+        Map<String, List<Sale>> fuelTypeGroups = sales.stream()
+                .collect(Collectors.groupingBy(Sale::getFuelType));
 
-        int rowIndex = 1;
-        for (Sale sale : sales) {
-            Row row = sheet.createRow(rowIndex++);
-            row.createCell(0).setCellValue(sale.getSaleDate().toString());
+        int rowIndex = 0;
 
+        for (Map.Entry<String, List<Sale>> entry : fuelTypeGroups.entrySet()) {
+            String fuelType = entry.getKey();
+            List<Sale> fuelSales = entry.getValue();
+
+            sheet.createRow(rowIndex++).createCell(0).setCellValue("Sale - " + fuelType);
+            Row header = sheet.createRow(rowIndex++);
+            header.createCell(0).setCellValue("Sale Date");
+            header.createCell(1).setCellValue("Rate");
+            header.createCell(2).setCellValue("Nozzle Sale (Litres)");
+            header.createCell(3).setCellValue("Amount");
+            header.createCell(4).setCellValue("Cumulative Amount");
+
+            double cumulative = 0;
+            for (Sale sale : fuelSales) {
+                double amount = 0.0;
+                cumulative += amount;
+
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(sale.getSaleDate().toString());
+                row.createCell(1).setCellValue(sale.getIsApproved());
+                row.createCell(2).setCellValue(sale.getCreatedTime());
+                row.createCell(3).setCellValue(amount);
+                row.createCell(4).setCellValue(cumulative);
+            }
+            rowIndex++;
         }
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();

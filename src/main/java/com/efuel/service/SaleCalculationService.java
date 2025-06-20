@@ -25,7 +25,7 @@ public interface SaleCalculationService {
 
 	String storeStockData(Integer petrolPumpId,List<ClosingVolumeInput> closingVolumeInputs);
 
-	SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String dispensingUnit,String filter, String date);
+	SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String date);
 
 	List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date);
 

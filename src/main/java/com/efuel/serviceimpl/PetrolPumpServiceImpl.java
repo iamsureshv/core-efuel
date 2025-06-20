@@ -254,6 +254,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
 			stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
 			stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
 			stock.setPetrolPumpId(savedPump.getId());
 			return stock;
 		}).collect(Collectors.toList());

@@ -323,10 +323,8 @@ public class StockController {
         LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
 
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
-
         byte[] dsrBytes = stockService.generateDSRExcel(sales);
         byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(sales);
-
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
 
