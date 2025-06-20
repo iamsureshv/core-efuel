@@ -1073,13 +1073,26 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 	@Override
-	public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId) {
+	public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId, String fuelType) {
         try {
 			if (petrolPumpId == null){
 				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 			}
 			List<TankFuelTypeResponse> responses = tankRepository.getAllTankAndFuelType(petrolPumpId);
 			if (CollectionUtils.isNotEmpty(responses)){
+				if (fuelType != null && !fuelType.isBlank()) {
+					responses = responses.stream()
+							.filter(t -> t.getFuelType() != null && t.getFuelType().equalsIgnoreCase(fuelType))
+							.toList();
+				}
+
+				if (responses.isEmpty()) {
+					return Map.of(
+							EfuelConstants.MESSAGE, "No tank found for fuel type: " + fuelType,
+							EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+					);
+				}
+
 				return Map.of(EfuelConstants.MESSAGE,EfuelConstants.ALL_TANK_FUEL_TYPE_LIST, EfuelConstants.TANK_FUEL_LIST, responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}
 			return Map.of(EfuelConstants.MESSAGE,EfuelConstants.NO_TANK_FUEL_LIST_FOUND,EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

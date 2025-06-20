@@ -17,7 +17,7 @@ public interface DensityDetailsRepository extends JpaRepository<DensityDetails, 
 			+ "AND density_details.petrolpump_id = :petrolPumpId", nativeQuery = true)
 	List<DensityDetails> findLastFiveMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 
-	Optional<DensityDetails> findFirstByStoreDateAndFuelType(String storeDate, String fuelType);
+	List<DensityDetails> findByStoreDateAndPetrolPumpId(String storeDate, Integer petrolPumpId);
 
 	List<DensityDetails> findByPetrolPumpId(Integer petrolPumpId);
 

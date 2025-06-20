@@ -3,16 +3,11 @@ package com.efuel.serviceimpl;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.efuel.helper.RetrieveImageHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -61,6 +56,7 @@ public class DensityServiceImpl implements DensityService {
 	private final PostDecantationDensityCheckRepository postDecantationDensityCheckRepository;
 	private final UserRepository userRepository;
 	private final UploadImageHelper uploadImageHelper;
+	private final RetrieveImageHelper retrieveImageHelper;
 
 //	@Override
 //	public Map<String, Object> saveDensityDetails(DensityDetailsFullRequest request, MultipartFile file) {
@@ -508,57 +504,126 @@ public class DensityServiceImpl implements DensityService {
 		return report;
 	}
 
+//	@Override
+//	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, Integer petrolPumpId) throws Exception {
+//		System.err.println(storeDate);
+//		List<DensityDetails> density = densityDetailsRepository.findFirstByStoreDateAndPetrolPumpId(storeDate, petrolPumpId);
+//		System.err.println(density);
+//
+//		if (density == null) {
+//			return null; // Or throw custom NotFoundException if you prefer
+//		}
+//
+//		DensityDetailsResponse res = new DensityDetailsResponse();
+//		BeanUtils.copyProperties(density, res);
+//		res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(res.getImage()));
+//
+//		// Load associated PreDecantation
+//		PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId())
+//				.orElse(null);
+//		if (pre != null) {
+//			PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
+//			BeanUtils.copyProperties(pre, preRes);
+//			res.setPreDecantation(preRes);
+//		}
+//
+//		// Load PostDecantation
+//		PostDecantationCheck post = postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId())
+//				.orElse(null);
+//		if (post != null) {
+//			PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
+//			BeanUtils.copyProperties(post, postRes);
+//			res.setPostDecantation(postRes);
+//		}
+//
+//		// Load Receipt
+//		ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(density.getId()).orElse(null);
+//		if (receipt != null) {
+//			ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
+//			BeanUtils.copyProperties(receipt, receiptRes);
+//			res.setReceiptDetails(receiptRes);
+//		}
+//
+//		// Load Tanker
+//		List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
+//		List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
+//			TankerDetailsResponse tRes = new TankerDetailsResponse();
+//			BeanUtils.copyProperties(t, tRes);
+//			return tRes;
+//		}).collect(Collectors.toList());
+//		res.setTankerDetails(tankerResponses);
+//
+//		return res;
+//	}
+
 	@Override
-	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, String fuelType) {
-		System.err.println(storeDate);
-		DensityDetails density = densityDetailsRepository.findFirstByStoreDateAndFuelType(storeDate, fuelType)
-				.orElse(null);
-		System.err.println(density);
+	public Map<String, Object> getDensityDetailsByDateAndPetrolPumpId(String storeDate, Integer petrolPumpId) throws Exception {
+		List<DensityDetails> densityList = densityDetailsRepository.findByStoreDateAndPetrolPumpId(storeDate, petrolPumpId);
 
-		if (density == null) {
-			return null; // Or throw custom NotFoundException if you prefer
+		if (densityList == null || densityList.isEmpty()) {
+			return Map.of(
+					EfuelConstants.MESSAGE, "No density data found.",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+					"data", Collections.emptyList()
+			);
 		}
 
-		DensityDetailsResponse res = new DensityDetailsResponse();
-		BeanUtils.copyProperties(density, res);
+		List<Map<String, Object>> formattedData = new ArrayList<>();
 
-		// Load associated PreDecantation
-		PreDecantationDensityCheck pre = preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId())
-				.orElse(null);
-		if (pre != null) {
-			PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
-			BeanUtils.copyProperties(pre, preRes);
-			res.setPreDecantation(preRes);
+		for (DensityDetails density : densityList) {
+			DensityDetailsResponse res = new DensityDetailsResponse();
+			BeanUtils.copyProperties(density, res);
+
+			if (density.getImage() != null) {
+				res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
+			}
+
+			// Pre-decantation
+			preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(pre -> {
+				PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
+				BeanUtils.copyProperties(pre, preRes);
+				res.setPreDecantation(preRes);
+			});
+
+			// Post-decantation
+			postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(post -> {
+				PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
+				BeanUtils.copyProperties(post, postRes);
+				res.setPostDecantation(postRes);
+			});
+
+			// Receipt
+			receiptDetailsRepository.findByDensityDetailsId(density.getId()).ifPresent(receipt -> {
+				ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
+				BeanUtils.copyProperties(receipt, receiptRes);
+				res.setReceiptDetails(receiptRes);
+			});
+
+			// Tankers
+			List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
+			List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
+				TankerDetailsResponse tRes = new TankerDetailsResponse();
+				BeanUtils.copyProperties(t, tRes);
+				return tRes;
+			}).collect(Collectors.toList());
+			res.setTankerDetails(tankerResponses);
+
+			// Add to final formatted list
+			Map<String, Object> fuelEntry = new LinkedHashMap<>();
+			fuelEntry.put("fuelTypeTab", density.getFuelType());
+			fuelEntry.put("fuelData", res);
+
+			formattedData.add(fuelEntry);
 		}
 
-		// Load PostDecantation
-		PostDecantationCheck post = postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId())
-				.orElse(null);
-		if (post != null) {
-			PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
-			BeanUtils.copyProperties(post, postRes);
-			res.setPostDecantation(postRes);
-		}
-
-		// Load Receipt
-		ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(density.getId()).orElse(null);
-		if (receipt != null) {
-			ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
-			BeanUtils.copyProperties(receipt, receiptRes);
-			res.setReceiptDetails(receiptRes);
-		}
-
-		// Load Tanker
-		List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
-		List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
-			TankerDetailsResponse tRes = new TankerDetailsResponse();
-			BeanUtils.copyProperties(t, tRes);
-			return tRes;
-		}).collect(Collectors.toList());
-		res.setTankerDetails(tankerResponses);
-
-		return res;
+		return Map.of(
+				EfuelConstants.MESSAGE, "Density details grouped by fuel type.",
+				EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+				"data", formattedData
+		);
 	}
+
+
 
 	@Override
 	public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
