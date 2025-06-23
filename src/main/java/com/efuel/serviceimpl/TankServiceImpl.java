@@ -29,7 +29,7 @@ public class TankServiceImpl implements TankService {
 			}
 			List<Tank> tanks = tankRepository.findByPetrolPumpIdAndFuelType(petrolPumpId, fuelType);
 			if (CollectionUtils.isNotEmpty(tanks)) {
-				List<Integer> tankNameList = tanks.stream().map(Tank::getTankNumber).collect(Collectors.toList());
+				List<Integer> tankNameList = tanks.stream().map(Tank::getTankNumber).toList();
 				return Map.of(EfuelConstants.MESSAGE, "All tank list of fule: " + fuelType, "tank_list", tankNameList,
 						EfuelConstants.STATUS, EfuelConstants.SUCCESS, "tank_count", tankNameList.size());
 			}
