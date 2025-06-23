@@ -3,6 +3,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -34,6 +35,18 @@ class _RejectedPendingApprovalBottomSheetState
   void initState() {
     // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -167,7 +180,7 @@ class _RejectedPendingApprovalBottomSheetState
                                   final params = {
                                     'selectedId': widget.id,
                                     'request': widget.requestData,
-                                    'userId': NetworkUrl.USER_ID,
+                                    'userId': loginUserId,
                                     'status': "false",
                                     'remarks': _remarksController.text
                                   };

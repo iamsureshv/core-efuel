@@ -1,5 +1,5 @@
 import 'package:efuelsoft/Screens/CommonScreens/ForgotPasswordOtpValidateScreen.dart';
-import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -12,6 +12,7 @@ import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class ForgetPasswordScreen extends ConsumerStatefulWidget {
@@ -38,7 +39,7 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
         curve: Curves.easeInOut,
         child: Stack(
           children: [
-            _buildTopBackground(context, screenHeight),
+            _buildHeader(context, screenHeight),
             _buildFormCard(context, validationState),
             if (_isLoading) Positioned.fill(child: ColorLoader3()),
           ],
@@ -47,26 +48,22 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
     );
   }
 
-  Widget _buildTopBackground(BuildContext context, double screenHeight) {
+  Widget _buildHeader(BuildContext context, double screenHeight) {
     return Container(
       height: screenHeight * 0.5,
       width: double.infinity,
-      padding: EdgeInsets.only(bottom: screenHeight * 0.09),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.only(bottom: screenHeight * 0.20),
+      decoration: BoxDecoration(
         color: Constant.GREEN_PRIMARY,
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(Constant.CONTAINER_SIZE_15),
+          bottomRight: Radius.circular(Constant.CONTAINER_SIZE_15),
         ),
       ),
       child: Center(
-        child: SizedBox(
-          height: 100,
-          width: 200,
-          child: Image.asset(
-            ImageAndSvgUtils.LOGO_IMG,
-            fit: BoxFit.contain,
-          ),
+        child: SvgPicture.asset(
+          ImageAndSvgUtils.LOGO_IMG_SVG,
+          height: Constant.CONTAINER_SIZE_50,
         ),
       ),
     );
@@ -170,7 +167,10 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
     return Align(
       alignment: Alignment.center,
       child: TextButton(
-        onPressed: () => NavUtil.navigateToPushScreen(context, LoginScreen()),
+        onPressed: () => NavUtil.navigateToPushScreen(
+          context,
+          const LoginScreen(),
+        ),
         child: Text(
           "Back",
           style: AppStyles.customTextStyle(

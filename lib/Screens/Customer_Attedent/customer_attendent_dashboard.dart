@@ -1,30 +1,7 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/notifications/notification_list.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
-import 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dropdown_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:table_calendar/table_calendar.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
-  CustomerAttendentDashboardScreen({super.key});
+  const CustomerAttendentDashboardScreen({super.key});
 
   @override
   ConsumerState<CustomerAttendentDashboardScreen> createState() =>
@@ -33,39 +10,15 @@ class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
 
 class _CustomerAttendentDashboardScreenState
     extends ConsumerState<CustomerAttendentDashboardScreen> {
-  DateTime _focusedDay = DateTime.now();
-
   DateTime _selectedDay = DateTime.now();
 
   CalendarFormat _calendarFormat = CalendarFormat.month;
 
-  // Define highlighted dates
-  List<DateTime> presentDays = [
-    DateTime(2025, 2, 10),
-    DateTime(2025, 2, 11),
-    DateTime(2025, 2, 12),
-    DateTime(2025, 2, 13),
-    DateTime(2025, 2, 14),
-  ];
-
-  List<DateTime> leaveDays = [
-    DateTime(2025, 2, 9),
-    DateTime(2025, 2, 15),
-  ];
-
-  List<DateTime> approvedLeaveDays = [
-    DateTime(2024, 10, 9),
-    DateTime(2024, 10, 10),
-  ];
-
   // Available years for the dropdown
   final List<int> _years = List.generate(11, (index) => 2020 + index);
 
-  int _selectedYear = DateTime.now().year;
-
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     Future.microtask(() {
       ref.read(dropdownProvider.notifier).fetchDropdownData();
@@ -73,6 +26,14 @@ class _CustomerAttendentDashboardScreenState
   }
 
   int? _selectedMonthIndex;
+
+  DateTime _focusedDay = DateTime.now();
+  String _selectedMonth = DateFormat.MMMM().format(DateTime.now()); // e.g. June
+  int _selectedYear = DateTime.now().year;
+  bool _isLoading = false;
+  List<DateTime> presentDays = [];
+  List<DateTime> leaveDays = [];
+  List<DateTime> approvedLeaveDays = [];
 
   @override
   Widget build(BuildContext context) {
@@ -86,186 +47,221 @@ class _CustomerAttendentDashboardScreenState
     final profitAndLossAsyncValue =
         ref.watch(dashboardNonFuelSaleProvider(params));
 
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
-          "HOME",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w700,
-            Constant.CONTAINER_SIZE_24,
+    final params2 = jsonEncode({
+      'petrolPumpId': "2",
+      'userId': 32,
+      'year': _selectedYear.toString(),
+      'month': _selectedMonth,
+      'partUrl': NetworkUrl.dboardAttendanceUrl,
+    });
+
+    final attendanceDetailsAsync =
+        ref.watch(dashboardAttendanceProvider(params2));
+
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showExitConfirmationDialog(context);
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          title: Text(
+            "HOME",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w700,
+              Constant.CONTAINER_SIZE_24,
+            ),
           ),
-        ),
-        centerTitle: true,
-        actions: [
-          GestureDetector(
-            onTap: () async {
-              await showProfileDialogueBox(context, () async {});
-            },
-            child: const CircleAvatar(
-              radius: 16,
-              backgroundImage: NetworkImage(
-                "https://randomuser.me/api/portraits/men/45.jpg",
+          centerTitle: true,
+          actions: [
+            GestureDetector(
+              onTap: () async {
+                await showProfileDialogueBox(context, () async {});
+              },
+              child: const CircleAvatar(
+                radius: 16,
+                backgroundImage: NetworkImage(
+                  "https://randomuser.me/api/portraits/men/45.jpg",
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: () {
-              NavUtil.navigateToPushScreen(context, NotificationScreen());
-            },
-            child: SvgPicture.asset(
-              ImageAndSvgUtils.NOTIFICATION_SVG,
-              color: Colors.black,
+            const SizedBox(width: 12),
+            GestureDetector(
+              onTap: () {
+                NavUtil.navigateToPushScreen(context, NotificationScreen());
+              },
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.NOTIFICATION_SVG,
+                color: Colors.black,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: SafeArea(
-        child: Container(
-          color: Constant.WHITE_SECONDARY,
-          height: double.infinity,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 12),
-                  child: GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 1.2,
-                    children: [
-                      _buildGridItem(
+            const SizedBox(width: 12),
+          ],
+        ),
+        body: SafeArea(
+          child: Container(
+            color: Constant.WHITE_SECONDARY,
+            height: double.infinity,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 12),
+                    child: GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 1.2,
+                      children: [
+                        _buildGridItem(
+                            context,
+                            "Shift",
+                            ImageAndSvgUtils.PERSION_SHIFT_SVG,
+                            const Color(0xFFCBDBFF),
+                            OnShiftScreen()),
+                        _buildGridItem(
+                            context,
+                            "Credit",
+                            ImageAndSvgUtils.CREDIT_CARD_SVG,
+                            const Color(0xFFFFF1CB),
+                            const CreditScreen()),
+                        _buildGridItem(
                           context,
-                          "Shift",
-                          ImageAndSvgUtils.PERSION_SHIFT_SVG,
-                          const Color(0xFFCBDBFF),
-                          OnShiftScreen()),
-                      _buildGridItem(
-                          context,
-                          "Credit",
-                          ImageAndSvgUtils.CREDIT_CARD_SVG,
-                          const Color(0xFFFFF1CB),
-                          CreditScreen()),
-                      _buildGridItem(
-                        context,
-                        "Approved Request",
-                        ImageAndSvgUtils.CREDIT_APPROVE1_SVG,
-                        Color(0xFFCBEAFF),
-                        ApprovedRequestList(),
-                        showBadge: true,
-                      ),
-                      _buildGridItem(
-                          context,
-                          "Non-fuel Sale",
-                          ImageAndSvgUtils.STORES_SVG,
-                          Color(0xFFFFE1CB),
-                          NonFuelSaleList()),
-                    ],
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0),
-                    child: Text(
-                      "Attendance",
-                      style: AppStyles.customTextStyle(
-                          context,
-                          const Color(0xFF000000),
-                          FontWeight.w600,
-                          Constant.CONTAINER_SIZE_24),
-                      textAlign: TextAlign.right,
+                          "Approved Request",
+                          ImageAndSvgUtils.CREDIT_APPROVE1_SVG,
+                          const Color(0xFFCBEAFF),
+                          const ApprovedRequestList(),
+                          showBadge: true,
+                        ),
+                        _buildGridItem(
+                            context,
+                            "Non-fuel Sale",
+                            ImageAndSvgUtils.STORES_SVG,
+                            const Color(0xFFFFE1CB),
+                            const NonFuelSaleList()),
+                      ],
                     ),
                   ),
-                ),
-                Container(
-                  decoration: AppStyles.listCardContainerDecoration(context),
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 10),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Column(
-                    children: [
-                      _buildLegend(context),
-                      const SizedBox(height: 5),
-                      _buildCustomHeader(),
-                      const SizedBox(height: 5),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          return ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: 0,
-                              maxHeight: constraints.maxHeight,
-                            ),
-                            child: _buildCalendar(),
-                          );
-                        },
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: Text(
+                        "Attendance",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            const Color(0xFF000000),
+                            FontWeight.w600,
+                            Constant.CONTAINER_SIZE_24),
+                        textAlign: TextAlign.right,
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                profitAndLossAsyncValue.when(
-                  data: (model) {
-                    final fullDataList = model.data ?? [];
+                  Container(
+                    decoration: AppStyles.listCardContainerDecoration(context),
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Column(
+                      children: [
+                        _buildLegend(context),
+                        const SizedBox(height: 5),
+                        _buildCustomHeader(),
+                        const SizedBox(height: 5),
+                        attendanceDetailsAsync.when(
+                          data: (attendanceData) {
+                            final data = attendanceData.data;
 
-                    final months = fullDataList
-                        .map((e) => e.month)
-                        .whereType<String>()
-                        .toList();
+                            presentDays.clear();
+                            leaveDays.clear();
+                            approvedLeaveDays.clear();
 
-                    final profitLossData = fullDataList
-                        .map((monthData) => monthData.product!.fold<double>(
-                            0, (sum, p) => sum + (p.totalAmount ?? 0)))
-                        .toList();
+                            for (var status in data!.statusList!) {
+                              final parsedDate =
+                                  DateTime.tryParse(status.date ?? '');
+                              if (parsedDate != null) {
+                                if (status.status == "Present") {
+                                  presentDays.add(parsedDate);
+                                } else if (status.status == "Leave Pending") {
+                                  leaveDays.add(parsedDate);
+                                } else if (status.status == "Approved Leave") {
+                                  approvedLeaveDays.add(parsedDate);
+                                }
+                              }
+                            }
 
-                    final maxY = profitLossData.reduce((a, b) => a > b ? a : b);
+                            return _buildCalendar();
+                          },
+                          loading: () => Center(child: ColorLoader3()),
+                          error: (err, stack) => Text('Error: $err'),
+                        )
+                      ],
+                    ),
+                  ),
+                  profitAndLossAsyncValue.when(
+                    data: (model) {
+                      final fullDataList = model.data ?? [];
 
-                    return SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          Container(
-                            decoration:
-                                AppStyles.listCardContainerDecoration(context),
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: 16.0, vertical: 10),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            child: Column(
-                              children: [
-                                SizedBox(height: Constant.CONTAINER_SIZE_12),
-                                _ProfitLossChart(
-                                  months: months,
-                                  profitLossData: profitLossData,
-                                  maxY: maxY,
-                                  selectedIndex: _selectedMonthIndex,
-                                  onMonthSelected: (index) {
-                                    setState(() => _selectedMonthIndex = index);
-                                  },
-                                ),
-                              ],
+                      final months = fullDataList
+                          .map((e) => e.month)
+                          .whereType<String>()
+                          .toList();
+
+                      final profitLossData = fullDataList
+                          .map((monthData) => monthData.product!.fold<double>(
+                              0, (sum, p) => sum + (p.totalAmount ?? 0)))
+                          .toList();
+
+                      final maxY =
+                          profitLossData.reduce((a, b) => a > b ? a : b);
+
+                      return SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            Container(
+                              decoration: AppStyles.listCardContainerDecoration(
+                                  context),
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 16.0, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 10),
+                              child: Column(
+                                children: [
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
+                                  _ProfitLossChart(
+                                    months: months,
+                                    profitLossData: profitLossData,
+                                    maxY: maxY,
+                                    selectedIndex: _selectedMonthIndex,
+                                    onMonthSelected: (index) {
+                                      setState(
+                                          () => _selectedMonthIndex = index);
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          SizedBox(height: Constant.CONTAINER_SIZE_16),
-                        ],
-                      ),
-                    );
-                  },
-                  loading: () => Center(child: ColorLoader3()),
-                  error: (_, __) => _buildErrorWidget(context),
-                )
-              ],
+                            SizedBox(height: Constant.CONTAINER_SIZE_16),
+                          ],
+                        ),
+                      );
+                    },
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (_, __) => _buildErrorWidget(context),
+                  )
+                ],
+              ),
             ),
           ),
         ),
@@ -339,12 +335,7 @@ class _CustomerAttendentDashboardScreenState
                           Expanded(
                             child: SizedBox(
                               child: ElevatedButton.icon(
-                                onPressed: () {
-                                  ref.invalidate(getApprovalListProvider);
-
-                                  NavUtil.navigateToWithReplacement(
-                                      context, LoginScreen());
-                                },
+                                onPressed: _submitUpdate,
                                 style: AppStyles.alertBoxButtonStyle(),
                                 icon: const Icon(
                                   Icons.logout,
@@ -404,6 +395,34 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
+  void _submitUpdate() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {'partUrl': NetworkUrl.logoutApiUrl};
+
+      final response = await ref.read(postApiThroughUrlProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+
+      if (message?.isNotEmpty == true) {
+        // ignore: use_build_context_synchronously
+        Utils.showToasts(message!, context, ToastGravity.CENTER);
+
+        if (mounted) {
+          setState(() => _isLoading = false);
+          NavUtil.clearAndNavigateTo(context, const LoginScreen());
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
   Widget _buildGridItem(context, String title, icon, Color color, screen,
       {bool showBadge = false}) {
     return GestureDetector(
@@ -437,12 +456,13 @@ class _CustomerAttendentDashboardScreenState
                 children: [
                   SvgPicture.asset(
                     icon,
-                    color: Constant.BLACK_PRIMARY,
-                    // colorFilter:ColorFilter.mode(color, blendMode)
-                    width: 38,
-                    height: 38,
+                    colorFilter: const ColorFilter.mode(
+                      Constant.BLACK_PRIMARY,
+                      BlendMode.srcIn,
+                    ),
+                    width: title == "Credit" ? 25 : 38,
+                    height: title == "Credit" ? 25 : 38,
                   ),
-                  // Icon(icon, size: 40, color: Colors.black),
                   const SizedBox(height: 8),
                   Text(
                     title,
@@ -502,7 +522,6 @@ class _CustomerAttendentDashboardScreenState
 
   Widget _buildCustomHeader() {
     return Row(
-      // crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -523,17 +542,17 @@ class _CustomerAttendentDashboardScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             GestureDetector(
-              child: const Icon(
-                Icons.chevron_left,
-                color: Constant.BLACK_PRIMARY,
-              ),
-              onTap: () {
-                setState(() {
-                  _focusedDay =
-                      DateTime(_focusedDay.year, _focusedDay.month - 1);
-                });
-              },
-            ),
+                child: const Icon(
+                  Icons.chevron_left,
+                  color: Constant.BLACK_PRIMARY,
+                ),
+                onTap: () {
+                  setState(() {
+                    _focusedDay =
+                        DateTime(_focusedDay.year, _focusedDay.month - 1);
+                    _selectedMonth = DateFormat.MMMM().format(_focusedDay);
+                  });
+                }),
             Padding(
               padding: const EdgeInsets.only(bottom: 1.0),
               child: Text(
@@ -732,26 +751,8 @@ class _CustomerAttendentDashboardScreenState
       ),
     );
   }
-
-  Widget _buildNoDataFoundWidget(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(top: Constant.CONTAINER_SIZE_20),
-      child: Text(
-        "No data found for selected month.",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_SECONDARY,
-          Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_14,
-        ),
-      ),
-    );
-  }
 }
 
-// // ─────────────────────────────────────────────────────────────────────────────
-// // ─────────────────────── Chart Widget (Private) ──────────────────────────────
-// // ─────────────────────────────────────────────────────────────────────────────
 class _ProfitLossChart extends StatelessWidget {
   final List<String> months;
   final List<double> profitLossData;

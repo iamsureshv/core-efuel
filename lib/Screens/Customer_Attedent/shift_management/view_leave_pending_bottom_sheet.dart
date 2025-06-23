@@ -6,6 +6,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -44,8 +45,19 @@ class _ViewLeavePendingBottomSheetState
   bool _isLoading = false;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -109,89 +121,86 @@ class _ViewLeavePendingBottomSheetState
                               if (widget.status == "Pending")
                                 GestureDetector(
                                   onTap: () async {
-                                    await showCustomDialogueBox(context,
-                                        () async {
-                                      final networkConnected = await ref
-                                          .read(networkProvider.notifier)
-                                          .isNetworkAvailable();
+                                    await Utils.showCustomDialogueBox(
+                                        context: context,
+                                        title: "Confirm Deletion",
+                                        message:
+                                            "Are you sure you want to delete this leave request? This action cannot be undone.?",
+                                        onConfirm: () async {
+                                          final networkConnected = await ref
+                                              .read(networkProvider.notifier)
+                                              .isNetworkAvailable();
 
-                                      if (!networkConnected) {
-                                        Utils.printLog(
-                                            StringsUtil.NO_CONNECTION_TEXT);
-                                        return;
-                                      } else {
-                                        try {
-                                          setState(() {
-                                            _isLoading = true;
-                                          });
-                                          final params = {
-                                            'selectedId':
-                                                shift.leaveId.toString(),
-                                            'userId': "1",
-                                            //  shift.leaveId.toString(),
-                                          };
-                                          Utils.printLog("Json Params $params");
-
-                                          final responseData = await ref.read(
-                                              deleteShiftProvider(params)
-                                                  .future);
-
-                                          if (responseData != null) {
-                                            String? message = responseData
-                                                        .message?.isNotEmpty ==
-                                                    true
-                                                ? responseData.message
-                                                : responseData.error;
-
+                                          if (!networkConnected) {
                                             Utils.printLog(
-                                                "Final Message: $message");
-
-                                            if (message != null &&
-                                                message.isNotEmpty) {
-                                              WidgetsBinding.instance
-                                                  .addPostFrameCallback((_) {
-                                                Utils.showToasts(
-                                                    message,
-                                                    context,
-                                                    ToastGravity.CENTER);
+                                                StringsUtil.NO_CONNECTION_TEXT);
+                                            return;
+                                          } else {
+                                            try {
+                                              setState(() {
+                                                _isLoading = true;
                                               });
-                                            }
+                                              final params = {
+                                                'selectedId':
+                                                    shift.leaveId.toString(),
+                                                'userId': loginUserId,
+                                              };
+                                              Utils.printLog(
+                                                  "Json Params $params");
 
-                                            ref.invalidate(getShiftLitProvider);
+                                              final responseData = await ref
+                                                  .read(deleteShiftProvider(
+                                                          params)
+                                                      .future);
 
-                                            if (mounted) {
+                                              if (responseData != null) {
+                                                String? message = responseData
+                                                            .message
+                                                            ?.isNotEmpty ==
+                                                        true
+                                                    ? responseData.message
+                                                    : responseData.error;
+
+                                                Utils.printLog(
+                                                    "Final Message: $message");
+
+                                                if (message != null &&
+                                                    message.isNotEmpty) {
+                                                  WidgetsBinding.instance
+                                                      .addPostFrameCallback(
+                                                          (_) {
+                                                    Utils.showToasts(
+                                                        message,
+                                                        context,
+                                                        ToastGravity.CENTER);
+                                                  });
+                                                }
+
+                                                ref.invalidate(
+                                                    getShiftLitProvider);
+
+                                                if (mounted) {
+                                                  setState(() {
+                                                    _isLoading = false;
+                                                  });
+                                                }
+
+                                                // ignore: use_build_context_synchronously
+                                                NavUtil.onBackPressed(context);
+                                              } else {
+                                                setState(() {
+                                                  _isLoading = false;
+                                                });
+                                              }
+                                            } catch (e) {
                                               setState(() {
                                                 _isLoading = false;
                                               });
+                                              Utils.printLog(
+                                                  'Error in Deletion button onPressed: $e');
                                             }
-
-                                            // ignore: use_build_context_synchronously
-                                            NavUtil.onBackPressed(context);
-
-                                            // if (responseData != null) {
-                                            //   Utils.showToasts(message, context,
-                                            //       ToastGravity.CENTER);
-                                            //   // });
-                                            //   // Utils.showToast(
-                                            //   //     responseData.message!);
-                                            //   ref.invalidate(getShiftLitProvider);
-
-                                            //   // ignore: use_build_context_synchronously
-                                            //   NavUtil.onBackPressed(context);
-                                          } else {
-                                            setState(() {
-                                              _isLoading = false;
-                                            });
                                           }
-                                        } catch (e) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                          Utils.printLog(
-                                              'Error in Deletion button onPressed: $e');
-                                        }
-                                      }
-                                    });
+                                        });
                                   },
                                   child: SvgPicture.asset(
                                       ImageAndSvgUtils.TRASH_BIN_SVG,
@@ -204,18 +213,26 @@ class _ViewLeavePendingBottomSheetState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text("Leave Type",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      const Color(0xFF666666),
-                                      FontWeight.w400,
-                                      14)),
-                              Text(parseLeaveType(shift.type) ?? "",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      const Color(0xFF000000),
-                                      FontWeight.w500,
-                                      16)),
+                              Expanded(
+                                child: Text("Leave Type",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        const Color(0xFF666666),
+                                        FontWeight.w400,
+                                        14)),
+                              ),
+                              const Text(":"),
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.topRight,
+                                  child: Text(parseLeaveType(shift.type) ?? "",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          const Color(0xFF000000),
+                                          FontWeight.w500,
+                                          16)),
+                                ),
+                              ),
                             ],
                           ),
                           const Divider(
@@ -334,12 +351,7 @@ class _ViewLeavePendingBottomSheetState
                       right: 12,
                       child: GestureDetector(
                         onTap: () {
-                          setState(() {
-                            // _fromDateController.clear();
-                            // _toDateController.clear();
-                            // _purposeController.clear();
-                            // selectedLeaveType = '';
-                          });
+                          setState(() {});
                           Navigator.pop(context);
                         },
                         child: Container(
@@ -379,110 +391,6 @@ class _ViewLeavePendingBottomSheetState
   }
 }
 
-Future<void> showCustomDialogueBox(
-  BuildContext context,
-  VoidCallback onConfirm, // Accept callback function
-) async {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return Dialog(
-        surfaceTintColor: Constant.WHITE_PRIMARY,
-        insetPadding: EdgeInsets.all(Constant.SIZE_15),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 20.0),
-                      child: Text(
-                        "Confirm Leave Cancellation?",
-                        style: AppStyles.customTextStyle(context,
-                            Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                      ),
-                    ),
-                    const SizedBox(height: 10.0),
-                    Text(
-                      "Are you sure you want to cancel your leave?",
-                      style: AppStyles.customTextStyle(context,
-                          const Color(0xFF666666), FontWeight.w400, 16),
-                      textAlign: TextAlign.left,
-                    ),
-                    const SizedBox(height: 20.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Container(
-                            // width: 200,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                NavUtil.onBackPressed(context);
-                              },
-                              style: AppStyles.outlineButtonStyle(),
-                              child: Text(
-                                'No',
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    const Color(0xFF268F5D),
-                                    FontWeight.w500,
-                                    16),
-                                // style: AppStyles.subHeadingBlueStyle()
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 20.0),
-                        Expanded(
-                          child: SizedBox(
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.pop(context); // Close the dialog
-                                onConfirm(); // Execute callback function
-                              },
-                              style: AppStyles.alertBoxButtonStyle(),
-                              child: Text(
-                                'Yes',
-                                style: AppStyles.customTextStyle(context,
-                                    Constant.WHITE_PRIMARY, FontWeight.w500, 16),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: 0,
-                right: -3,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
 parseLeaveType(value) {
   if (value == 'HALF_DAY') {
     return 'Half a Day';
@@ -490,6 +398,3 @@ parseLeaveType(value) {
     return 'Full day';
   }
 }
-
-  // Show the second bottom sheet for Half a Day selection
-  

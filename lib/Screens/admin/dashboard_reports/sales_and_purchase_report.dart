@@ -35,6 +35,8 @@ class _SalesAndPurchaseReportsScreenState
   SalesTab selectedSalesTab = SalesTab.sales;
 
   String? selectedMonth;
+  String? selectedYear = "2025";
+
   String selectedFuelType = "MS";
   String selectedProductType = "lubricant";
 
@@ -45,6 +47,7 @@ class _SalesAndPurchaseReportsScreenState
     required String petrolPumpId,
   }) {
     return jsonEncode({
+      'year': selectedYear,
       'petrolPumpId': petrolPumpId,
       'partUrl': tab == StockTab.fuel
           ? NetworkUrl.dboardSalesAndPurchaseFuelUrl
@@ -421,10 +424,10 @@ class _SalesAndPurchaseReportsScreenState
                 context: context,
                 title: "Year",
                 items: ListUtil.yearList,
-                selectedValue: selectedMonth,
-                selectedFilter: selectedMonth != null,
+                selectedValue: selectedYear,
+                selectedFilter: selectedYear != null,
                 onItemSelected: (value) => setState(() {
-                  selectedMonth = value;
+                  selectedYear = value;
                 }),
               ),
             )

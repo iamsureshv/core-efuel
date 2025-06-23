@@ -1,16 +1,6 @@
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/Screens/admin/add_product_type_and_name_bottom_sheet/add_product_type_and_name_bottom_sheet.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/custom_radio_button_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   final String selectedType;
@@ -25,15 +15,15 @@ class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   }) : super(key: key);
 
   @override
-  _CommonDropdownBottomSheetState createState() =>
-      _CommonDropdownBottomSheetState();
+  CommonDropdownBottomSheetState createState() =>
+      CommonDropdownBottomSheetState();
 }
 
-class _CommonDropdownBottomSheetState
+class CommonDropdownBottomSheetState
     extends ConsumerState<CommonDropdownBottomSheet> {
   String? tempSelectedValue;
   late TextEditingController _searchWord;
-
+  bool _isLoading = false;
   @override
   void initState() {
     super.initState();
@@ -81,14 +71,38 @@ class _CommonDropdownBottomSheetState
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.title,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w700,
-                Constant.CONTAINER_SIZE_22,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w700,
+                      Constant.CONTAINER_SIZE_22,
+                    ),
+                  ),
+                ),
+                if (widget.selectedType == "product_type" ||
+                    widget.selectedType == "product_name")
+                  IconButton(
+                    icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                    onPressed: () {
+                      NavUtil.onBackPressed(context);
+                      Utils.printLog("Selected Typ ${widget.selectedType}");
+                      Utils.showAnimatedBottomDialog(
+                        context: context,
+                        header: "",
+                        child: AddProductTypeAndNameBottomSheet(
+                          header: "Add Custom Product Type",
+                          isEdit: false,
+                          selectedType: widget.selectedType,
+                        ),
+                      );
+                    },
+                  ),
+              ],
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_12),
             if (widget.title == "Product Name*")
@@ -105,7 +119,7 @@ class _CommonDropdownBottomSheetState
                   prefixIcon: IconButton(
                     icon: SvgPicture.asset(
                       ImageAndSvgUtils.SEARCH_SVG,
-                      color: const Color(0xFF666666),
+                      color: Constant.BLACK_SECONDARY,
                     ),
                     onPressed: () {},
                   ),
@@ -113,7 +127,7 @@ class _CommonDropdownBottomSheetState
                       ? IconButton(
                           icon: SvgPicture.asset(
                             ImageAndSvgUtils.CLOSE_SVG,
-                            color: const Color(0xFF666666),
+                            color: Constant.BLACK_SECONDARY,
                           ),
                           onPressed: () {
                             _searchWord.clear();
@@ -138,7 +152,7 @@ class _CommonDropdownBottomSheetState
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                      color: Color(0xFF666666),
+                      color: Constant.BLACK_SECONDARY,
                       width: 0.3,
                     ),
                   ),
@@ -155,7 +169,7 @@ class _CommonDropdownBottomSheetState
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                      color: Color(0xFF666666),
+                      color: Constant.BLACK_SECONDARY,
                       width: 0.2,
                     ),
                   ),
@@ -205,113 +219,100 @@ class _CommonDropdownBottomSheetState
                                 });
                               },
                               borderWidth: 1.5,
-                              size: 24.0,
+                              size: Constant.CONTAINER_SIZE_24,
                               selectedColor: Constant.GREEN_PRIMARY,
                               unselectedColor: Constant.BLACK_PRIMARY,
                             ),
                             dense: true,
+                            trailing: (widget.selectedType == "product_type" ||
+                                    widget.selectedType == "product_name")
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        onPressed: () {
+                                          NavUtil.onBackPressed(context);
+
+                                          Utils.showAnimatedBottomDialog(
+                                            context: context,
+                                            header: "",
+                                            child:
+                                                AddProductTypeAndNameBottomSheet(
+                                              header:
+                                                  "Update Custom Product Type",
+                                              isEdit: true,
+                                              selectedValue: item,
+                                              selectedType: widget.selectedType,
+                                            ),
+                                          );
+                                        },
+                                        icon: SvgPicture.asset(
+                                            ImageAndSvgUtils.EDIT_SVG),
+                                        color: Constant.BLACK_PRIMARY,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      IconButton(
+                                        onPressed: () async {
+                                          await Utils.showCustomDialogueBox(
+                                              context: context,
+                                              title: "Confirm Deletion",
+                                              message:
+                                                  "Are you sure you want to delete this ${widget.selectedType}? This action cannot be undone.",
+                                              onConfirm: () async {
+                                                final params = {
+                                                  'partUrl':
+                                                      "${NetworkUrl.deleteDropdownUrl}?key=productCategory&value=$item&pumpId=2"
+                                                };
+
+                                                final responseData =
+                                                    await ref.read(
+                                                        deleteAuditReportProvider(
+                                                                params)
+                                                            .future);
+
+                                                final message = responseData
+                                                            .message
+                                                            ?.isNotEmpty ==
+                                                        true
+                                                    ? responseData.message
+                                                    : responseData.error;
+
+                                                if (message != null &&
+                                                    message.isNotEmpty) {
+                                                  if (mounted) {
+                                                    Utils.showToasts(
+                                                      message,
+                                                      // ignore: use_build_context_synchronously
+                                                      context,
+                                                      ToastGravity.CENTER,
+                                                    );
+                                                    // ref.invalidate(
+                                                    //     getAllAuditReportProvider);
+                                                    setState(() =>
+                                                        _isLoading = false);
+                                                    // ignore: use_build_context_synchronously
+                                                    NavUtil.onBackPressed(
+                                                        context);
+                                                  }
+                                                } else {
+                                                  if (mounted) {
+                                                    setState(() =>
+                                                        _isLoading = false);
+                                                  }
+                                                }
+                                              });
+                                        },
+                                        icon: SvgPicture.asset(
+                                            ImageAndSvgUtils.TRASH_BIN_SVG),
+                                        color: Constant.BLACK_PRIMARY,
+                                      ),
+                                    ],
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                         );
                       },
                     ),
-
-              // : ListView.builder(
-              //     itemCount: filteredData.length,
-              //     itemBuilder: (context, index) {
-              //       final item = filteredData[index];
-              //       return ListTile(
-              //         title: Text(
-              //           item,
-              //           style: AppStyles.customTextStyle(
-              //             context,
-              //             Constant.BLACK_PRIMARY,
-              //             FontWeight.w400,
-              //             Constant.CONTAINER_SIZE_16,
-              //           ),
-              //         ),
-              //         leading: CustomRadioButton(
-              //           value: item,
-              //           groupValue: tempSelectedValue!,
-              //           onChanged: (value) {
-              //             setState(() {
-              //               tempSelectedValue = value!;
-              //             });
-              //           },
-              //           borderWidth: 1.5,
-              //           size: 24.0,
-              //           selectedColor: Constant.GREEN_PRIMARY,
-              //           unselectedColor: Constant.BLACK_PRIMARY,
-              //         ),
-              //         dense: true,
-              //       );
-              //     },
-              //   ),
-
-              // : ListView.builder(
-              //     itemCount: filteredData.length,
-              //     itemBuilder: (context, index) {
-              //       final item = filteredData[index];
-              //       return ListTile(
-              //         title: Text(
-              //           item,
-              //           style: AppStyles.customTextStyle(
-              //             context,
-              //             Constant.BLACK_PRIMARY,
-              //             FontWeight.w400,
-              //             Constant.CONTAINER_SIZE_16,
-              //           ),
-              //         ),
-              //         leading: Transform.scale(
-              //           scale: 1.3,
-              //           child: Radio<String>(
-              //             value: item,
-              //             groupValue: tempSelectedValue,
-              //             onChanged: (value) {
-              //               setState(() {
-              //                 tempSelectedValue = value;
-              //               });
-              //             },
-              //             fillColor:
-              //                 MaterialStateProperty.resolveWith<Color>(
-              //               (Set<MaterialState> states) {
-              //                 if (states.contains(MaterialState.selected)) {
-              //                   return Constant.GREEN_PRIMARY;
-              //                 }
-              //                 return Constant.BLACK_PRIMARY;
-              //               },
-              //             ),
-              //           ),
-              //         ),
-              //         dense: true,
-              //       );
-              //     },
-              //   ),
-
-              // : ListView.builder(
-              //     itemCount: filteredData.length,
-              //     itemBuilder: (context, index) {
-              //       final item = filteredData[index];
-              //       return RadioListTile<String>(
-              //         title: Text(
-              //           item,
-              //           style: AppStyles.customTextStyle(
-              //               context,
-              //               Constant.BLACK_PRIMARY,
-              //               FontWeight.w400,
-              //               Constant.CONTAINER_SIZE_16),
-              //         ),
-              //         dense: true,
-              //         activeColor: Constant.GREEN_PRIMARY,
-              //         value: item,
-              //         groupValue: tempSelectedValue,
-              //         onChanged: (value) {
-              //           setState(() {
-              //             tempSelectedValue = value;
-              //           });
-              //         },
-              //       );
-              //     },
-              //   ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_12),
             SizedBox(
@@ -327,10 +328,11 @@ class _CommonDropdownBottomSheetState
                 child: Text(
                   StringsUtil.CONTINUE_LABEL,
                   style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16),
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
                 ),
               ),
             ),
@@ -340,262 +342,3 @@ class _CommonDropdownBottomSheetState
     );
   }
 }
-
-
-// import 'package:efuelsoft/provider/dropdown_notfier.dart';
-// import 'package:efuelsoft/provider/provider.dart';
-// import 'package:efuelsoft/utility/constant.dart';
-// import 'package:efuelsoft/utility/image_svg_utility.dart';
-// import 'package:efuelsoft/utility/nav_util.dart';
-// import 'package:efuelsoft/utility/strings_utility.dart';
-// import 'package:efuelsoft/utility/styles_utility.dart';
-// import 'package:efuelsoft/utility/utils.dart';
-// import 'package:efuelsoft/widgets/search_bar_widget.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:flutter_svg/svg.dart';
-
-// Future<void> showCommonDropdownBottomSheet({
-//   required WidgetRef ref,
-//   required BuildContext context,
-//   required String selectedType,
-//   required String title,
-//   required Function(String) onSelected,
-// }) {
-//   String? tempSelectedValue = selectedType;
-//   final TextEditingController _searchWord = TextEditingController();
-
-//   final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
-
-//   return showModalBottomSheet(
-//     backgroundColor: Constant.WHITE_PRIMARY,
-//     context: context,
-//     isScrollControlled: false,
-//     shape: RoundedRectangleBorder(
-//       borderRadius: BorderRadius.vertical(
-//           top: Radius.circular(Constant.CONTAINER_SIZE_16)),
-//     ),
-//     builder: (context) {
-//       final dropdownData = ref.watch(dropdownProvider);
-//       List<String> dropdownItems =
-//           Utils.getDropdownItems(selectedType, dropdownData);
-
-//       Utils.printLog("Selected Dropdown Items $dropdownItems");
-
-//       final filteredData = dropdownItems.where((item) {
-//         return (item.toLowerCase().contains(searchQuery.toLowerCase()));
-//       }).toList();
-
-//       return StatefulBuilder(
-//         builder: (context, setState) {
-//           double contentHeight = (filteredData.length * 50) + 140;
-//           double maxHeight = 400;
-//           return Stack(
-//             clipBehavior: Clip.none,
-//             children: [
-//               Container(
-//                 decoration: BoxDecoration(
-//                   borderRadius: BorderRadius.vertical(
-//                       top: Radius.circular(Constant.CONTAINER_SIZE_16)),
-//                   color: Constant.WHITE_PRIMARY,
-//                 ),
-//                 height: contentHeight > maxHeight ? maxHeight : contentHeight,
-//                 child: Padding(
-//                   padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-//                   child: Column(
-//                     children: [
-//                       Row(
-//                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                         children: [
-//                           Expanded(
-//                             child: Text(
-//                               title,
-//                               style: AppStyles.customTextStyle(
-//                                 context,
-//                                 Constant.BLACK_PRIMARY,
-//                                 FontWeight.w700,
-//                                 Constant.CONTAINER_SIZE_22,
-//                               ),
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                       SizedBox(height: Constant.CONTAINER_SIZE_12),
-//                       if (title == "Product Name*")
-//                         TextField(
-//                           inputFormatters: [
-//                             FilteringTextInputFormatter.deny(
-//                                 StringsUtil.EMOJI_DENY_REGEX)
-//                           ],
-//                           keyboardType: TextInputType.visiblePassword,
-//                           controller: _searchWord,
-//                           onChanged: (value) {
-//                             ref.watch(searchQueryProvider.notifier).state =
-//                                 value;
-//                           },
-//                           decoration: InputDecoration(
-//                             prefixIcon: IconButton(
-//                               icon: SvgPicture.asset(
-//                                 ImageAndSvgUtils.SEARCH_SVG,
-//                                 color: const Color(0xFF666666),
-//                               ),
-//                               onPressed: () {},
-//                             ),
-//                             suffixIcon: (_searchWord.text.isNotEmpty)
-//                                 ? IconButton(
-//                                     icon: SvgPicture.asset(
-//                                       ImageAndSvgUtils.CLOSE_SVG,
-//                                       color: const Color(0xFF666666),
-//                                     ),
-//                                     onPressed: () {
-//                                       _searchWord.clear();
-//                                       ref.invalidate(searchQueryProvider);
-//                                     },
-//                                   )
-//                                 : const SizedBox(),
-
-//                             contentPadding: const EdgeInsets.symmetric(
-//                               vertical: 10,
-//                             ),
-//                             hintText: "Search by Customer Name",
-//                             hintStyle: AppStyles.customTextStyle(
-//                               context,
-//                               const Color(0xFFC6C6C6),
-//                               Constant.FONT_WEIGHT_400,
-//                               Constant.CONTAINER_SIZE_14,
-//                             ),
-//                             filled: true,
-//                             fillColor: Constant.WHITE_PRIMARY,
-//                             // Default Border
-//                             border: OutlineInputBorder(
-//                               borderRadius: BorderRadius.circular(10),
-//                               borderSide: const BorderSide(
-//                                 color: Color(0xFF666666),
-//                                 width: 0.3,
-//                               ),
-//                             ),
-
-//                             // Focused Border (When clicked)
-//                             focusedBorder: OutlineInputBorder(
-//                               borderRadius: BorderRadius.circular(10),
-//                               borderSide: const BorderSide(
-//                                 color: Color(
-//                                     0xFF007A4D), // Green Border when focused
-//                                 width: 1.5,
-//                               ),
-//                             ),
-
-//                             enabledBorder: OutlineInputBorder(
-//                               borderRadius: BorderRadius.circular(10),
-//                               borderSide: const BorderSide(
-//                                 color: Color(0xFF666666),
-//                                 width: 0.2, // Reduced width
-//                               ),
-//                             ),
-//                           ),
-//                         ),
-//                       // SearchBarWidget(),
-//                       if (title == "Product Name*")
-//                         SizedBox(height: Constant.SIZE_08),
-//                       Expanded(
-//                         child: Scrollbar(
-//                           thumbVisibility: true,
-//                           thickness: Constant.SIZE_04,
-//                           radius: Radius.circular(Constant.SIZE_08),
-//                           child: SingleChildScrollView(
-//                             child: Column(
-//                               children: [
-//                                 ListView.builder(
-//                                   shrinkWrap: true,
-//                                   physics: const NeverScrollableScrollPhysics(),
-//                                   itemCount: filteredData.length,
-//                                   itemBuilder: (context, index) {
-//                                     final item = filteredData[index];
-//                                     return RadioListTile<String>(
-//                                       title: Text(
-//                                         item,
-//                                         style: AppStyles.customTextStyle(
-//                                             context,
-//                                             Constant.BLACK_PRIMARY,
-//                                             Constant.FONT_WEIGHT_400,
-//                                             Constant.CONTAINER_SIZE_16),
-//                                       ),
-//                                       value: item,
-//                                       visualDensity: VisualDensity.compact,
-//                                       materialTapTargetSize:
-//                                           MaterialTapTargetSize.shrinkWrap,
-//                                       activeColor: Constant.GREEN_PRIMARY,
-//                                       groupValue: tempSelectedValue,
-//                                       onChanged: (value) {
-//                                         setState(() {
-//                                           tempSelectedValue = value;
-//                                         });
-//                                       },
-//                                     );
-//                                   },
-//                                 ),
-//                               ],
-//                             ),
-//                           ),
-//                         ),
-//                       ),
-//                       SizedBox(height: Constant.CONTAINER_SIZE_12),
-//                       SizedBox(
-//                         width: double.infinity,
-//                         child: ElevatedButton(
-//                           onPressed: tempSelectedValue != null
-//                               ? () {
-//                                   onSelected(tempSelectedValue!);
-//                                   NavUtil.onBackPressed(context);
-//                                 }
-//                               : null,
-//                           style: AppStyles.alertBoxButtonStyle(),
-//                           child: Text(
-//                             StringsUtil.CONTINUE_LABEL,
-//                             style: AppStyles.customTextStyle(
-//                                 context,
-//                                 Constant.WHITE_PRIMARY,
-//                                 FontWeight.w500,
-//                                 Constant.CONTAINER_SIZE_16),
-//                           ),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//               ),
-//               Positioned(
-//                 top: -Constant.CONTAINER_SIZE_50,
-//                 right: Constant.CONTAINER_SIZE_12,
-//                 child: GestureDetector(
-//                   onTap: () {
-//                     NavUtil.onBackPressed(context);
-//                   },
-//                   child: Container(
-//                     padding: EdgeInsets.all(Constant.SIZE_08),
-//                     decoration: BoxDecoration(
-//                       color: Constant.WHITE_PRIMARY,
-//                       shape: BoxShape.circle,
-//                       boxShadow: [
-//                         BoxShadow(
-//                           color: Colors.black26,
-//                           blurRadius: Constant.SIZE_05,
-//                         ),
-//                       ],
-//                     ),
-//                     child: Icon(
-//                       Icons.close,
-//                       size: Constant.CONTAINER_SIZE_24,
-//                       color: Constant.BLACK_PRIMARY,
-//                     ),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           );
-//         },
-//       );
-//     },
-//   );
-// }

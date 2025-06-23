@@ -1,14 +1,13 @@
-
-
 import 'dart:convert';
-import 'package:efuelsoft/Screens/admin/density_register_screen/edit_density_register.dart';
+
+import 'package:efuelsoft/model/density_register_detail_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/divider_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -17,30 +16,17 @@ class DensityDetailsScreen extends ConsumerStatefulWidget {
   final String? date;
   final String? createdby;
 
-  DensityDetailsScreen({Key? key, this.date, this.createdby}) : super(key: key);
+  const DensityDetailsScreen({Key? key, this.date, this.createdby})
+      : super(key: key);
 
   @override
   DensityDetailsState createState() => DensityDetailsState();
 }
 
 class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
-  String selectedFuelType = "MS";
+  String? selectedFuelType;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final params = jsonEncode({
-        'partUrl':
-            "efuel/densityDetails/density-details?date=${widget.date}&fuelType=$selectedFuelType",
-      });
-      ref.invalidate(getDensityDetails(params));
-    });
-  }
-
-  Widget _buildSelectedTabBarPreview(BuildContext context) {
-    final List<String> tabOptions = ['MS', 'XP 95', 'HSD', 'XG'];
-
+  Widget _buildSelectedTabBarPreview(List<String> tabOptions) {
     return Container(
       color: Constant.WHITE_SECONDARY,
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -65,10 +51,13 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Constant.BLACK_PRIMARY
-                        : Colors.transparent,
-                    border:
-                        Border.all(width: 1, color: Constant.BLACK_SECONDARY),
-                    borderRadius: BorderRadius.circular(8),
+                        : Constant.transparent,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    border: Border.all(
+                      color: const Color(0xFFC6C6C6),
+                      width: 0.5,
+                    ),
                   ),
                   child: Center(
                     child: Padding(
@@ -77,9 +66,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         section,
                         style: AppStyles.customTextStyle(
                           context,
-                          isSelected
-                              ? Colors.white
-                              : Constant.BLACK_SECONDARY,
+                          isSelected ? Colors.white : Constant.BLACK_SECONDARY,
                           Constant.FONT_WEIGHT_500,
                           Constant.CONTAINER_SIZE_16,
                         ),
@@ -99,7 +86,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'partUrl':
-          "efuel/densityDetails/density-details?date=${widget.date}&fuelType=$selectedFuelType",
+          "efuel/densityDetails/density-details?date=18-06-2025&petrolPumpId=2",
     });
 
     final densityResponse = ref.watch(getDensityDetails(params));
@@ -112,101 +99,72 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-       actions: [
-  if (densityResponse.hasValue && densityResponse.value?.data != null)
-    IconButton(
-      onPressed: () {
-        final data = densityResponse.value!.data!;
-        NavUtil.navigateToPushScreen(
-          context,
-          EditDensityRegisterPage(
-            existingData: data,
-            Date: widget.date,
-            createdBy: widget.createdby,
-            selctedTab: selectedFuelType,
-          ),
-        );
-      },
-      icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-    ),
-],
-
+        actions: [
+          if (densityResponse.hasValue &&
+              (densityResponse.value?.data ?? []).isNotEmpty)
+            IconButton(
+              onPressed: () {},
+              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+            ),
+        ],
       ),
       backgroundColor: Constant.WHITE_SECONDARY,
-      body: Column(
-        children: [
-          SizedBox(height: Constant.SIZE_05),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.date ?? "",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_600,
-                  Constant.CONTAINER_SIZE_24,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.createdby ?? "",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_18,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: Constant.CONTAINER_SIZE_10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [_buildSelectedTabBarPreview(context)],
-          ),
-          Expanded(
-            child: densityResponse.when(
-              data: (response) {
-                final data = response?.data;
-                if (data == null) {
-                  return const Center(child: Text("No Data Found"));
-                }
+      body: densityResponse.when(
+        data: (response) {
+          final List<Data> dataList = response.data ?? [];
+          if (dataList.isEmpty) {
+            return const Center(child: Text("No Data Found"));
+          }
 
-                return ListView(
+          final List<String> fuelTabs =
+              dataList.map((e) => e.fuelTypeTab ?? "").toList();
+          // Initialize selectedFuelType with the first tab if not set
+          if (selectedFuelType == null && fuelTabs.isNotEmpty) {
+            selectedFuelType = fuelTabs.first;
+          }
+
+          final Data selectedData = dataList.firstWhere(
+            (element) => element.fuelTypeTab == selectedFuelType,
+            orElse: () => Data(),
+          );
+
+          if (selectedData.fuelData == null) {
+            return const Center(child: Text("No data for selected fuel type"));
+          }
+
+          final fuelData = selectedData.fuelData!;
+
+          return Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [_buildSelectedTabBarPreview(fuelTabs)],
+              ),
+              Expanded(
+                child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     _buildSectionCard(
                       context,
                       title: "Morning Density Check",
                       child: Column(
-                        children: data.tankerDetails?.map((tank) {
+                        children: fuelData.tankerDetails?.map((tank) {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(tank.tankName ?? "-",
+                                  Text(tank.tankName ?? '-',
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium),
-
-                                  _buildRow(
-                                      "Observed Density",
-                                      tank.observedDensity,
-                                      context),
-                                      Divider(),
+                                  _buildRow("Observed Density",
+                                      tank.observedDensity, context),
+                                  const DividerWidget(),
                                   _buildRow("Temperature", tank.observedTemp,
                                       context),
-                                        Divider(),
+                                  const DividerWidget(),
                                   _buildRow("Density at 15°C",
-                                      tank.densityAt15DegCel, context),
-                                  // const Divider(),
-                                  SizedBox(height: Constant.CONTAINER_SIZE_16,)
+                                      tank.densityAt15degCel, context),
+                                  const SizedBox(height: 16),
                                 ],
                               );
                             }).toList() ??
@@ -219,26 +177,28 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                       title: "Receipt Details",
                       child: Column(
                         children: [
-                          _buildRow("Receipt Quantity",
-                              data.receiptDetails?.receiptQuantity, context),
-                                const Divider(),
-                          _buildRow("Chamber 1", data.receiptDetails?.chamber1,
+                          _buildRow(
+                              "Receipt Quantity",
+                              fuelData.receiptDetails?.receiptQuantity,
                               context),
-                                const Divider(),
-                          _buildRow("Chamber 2", data.receiptDetails?.chamber2,
-                              context),
-                                const Divider(),
-                          _buildRow("Chamber 3", data.receiptDetails?.chamber3,
-                              context),
-                                const Divider(),
-                          _buildRow("Chamber 4", data.receiptDetails?.chamber4,
-                              context),
-                                const Divider(),
+                          const DividerWidget(),
+                          _buildRow("Chamber 1",
+                              fuelData.receiptDetails?.chamber1, context),
+                          const DividerWidget(),
+                          _buildRow("Chamber 2",
+                              fuelData.receiptDetails?.chamber2, context),
+                          const DividerWidget(),
+                          _buildRow("Chamber 3",
+                              fuelData.receiptDetails?.chamber3, context),
+                          const DividerWidget(),
+                          _buildRow("Chamber 4",
+                              fuelData.receiptDetails?.chamber4, context),
+                          const DividerWidget(),
                           _buildRow(
                               "Density at 15°C (Challan)",
-                              data.receiptDetails?.density15DegCelPerChalan,
+                              fuelData.receiptDetails?.density15DegCelPerChalan,
                               context),
-                              SizedBox(height: Constant.CONTAINER_SIZE_16,)
+                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
@@ -248,15 +208,21 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                       title: "Pre-Decantation",
                       child: Column(
                         children: [
-                          _buildRow("Observed Density",
-                              data.preDecantation?.observedDensity, context),
-                                const Divider(),
-                          _buildRow("Temperature",
-                              data.preDecantation?.observedTempreture, context),
-                                const Divider(),
-                          _buildRow("Density at 15°C",
-                              data.preDecantation?.densityAt15DegCel, context),
-                              SizedBox(height:  Constant.CONTAINER_SIZE_16)
+                          _buildRow(
+                              "Observed Density",
+                              fuelData.preDecantation?.observedDensity,
+                              context),
+                          const DividerWidget(),
+                          _buildRow(
+                              "Temperature",
+                              fuelData.preDecantation?.observedTempreture,
+                              context),
+                          const DividerWidget(),
+                          _buildRow(
+                              "Density at 15°C",
+                              fuelData.preDecantation?.densityAt15DegCel,
+                              context),
+                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
@@ -266,15 +232,21 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                       title: "Post-Decantation",
                       child: Column(
                         children: [
-                          _buildRow("Observed Density",
-                              data.postDecantation?.observedDensity, context),
-                                const Divider(),
-                          _buildRow("Temperature",
-                              data.postDecantation?.observedTempreture, context),
-                                const Divider(),
-                          _buildRow("Density at 15°C",
-                              data.postDecantation?.densityAt15DegCel, context),
-                              SizedBox(height: Constant.CONTAINER_SIZE_16,)
+                          _buildRow(
+                              "Observed Density",
+                              fuelData.postDecantation?.observedDensity,
+                              context),
+                          const DividerWidget(),
+                          _buildRow(
+                              "Temperature",
+                              fuelData.postDecantation?.observedTempreture,
+                              context),
+                          const DividerWidget(),
+                          _buildRow(
+                              "Density at 15°C",
+                              fuelData.postDecantation?.densityAt15DegCel,
+                              context),
+                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
@@ -282,17 +254,17 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                     _buildSectionCard(
                       context,
                       title: "Remarks",
-                      child: Text(data.remark ?? "-",
+                      child: Text(fuelData.remark ?? '-',
                           style: Theme.of(context).textTheme.bodyMedium),
                     ),
                   ],
-                );
-              },
-              loading: () =>  Center(child: ColorLoader3()),
-              error: (err, stack) => Center(child: Text("Error: $err")),
-            ),
-          ),
-        ],
+                ),
+              ),
+            ],
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Error: $e')),
       ),
     );
   }
@@ -339,11 +311,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Constant.WHITE_PRIMARY,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -1,7 +1,5 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/reject_credit_payment_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/reject_expanse_bottom_sheet.dart';
 import 'package:efuelsoft/model/approvals_models/pending_expanses_approval_model.dart';
-import 'package:efuelsoft/model/credit_payment_approval_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';

@@ -121,17 +121,31 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
     return expensesSaleCalculation.when(
       data: (data) {
         final payments = data;
-        if (payments == null && payments.isEmpty) {
+        // if (payments == null && payments.isEmpty) {
+        //   return Center(
+        //       child: Text(
+        //     "No Payment Data Availavble",
+        //     style: AppStyles.customTextStyle(
+        //       context,
+        //       Constant.BLACK_SECONDARY,
+        //       FontWeight.w500,
+        //       Constant.CONTAINER_SIZE_20,
+        //     ),
+        //   ));
+        // }
+
+        if (payments.isEmpty) {
           return Center(
-              child: Text(
-            "No Payment Data Availavble",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_SECONDARY,
-              FontWeight.w500,
-              Constant.CONTAINER_SIZE_20,
+            child: Text(
+              "No Payment Data Available",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
-          ));
+          );
         }
 
         return ListView.builder(
@@ -147,16 +161,20 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
         );
       },
       loading: () => Center(child: ColorLoader3()),
-      error: (error, _) => Center(
+      error: (error, _) {
+        Utils.printLog("Pased Error $error");
+        return Center(
           child: Text(
-        "Error: $error",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_SECONDARY,
-          FontWeight.w500,
-          Constant.CONTAINER_SIZE_20,
-        ),
-      )),
+            error.toString(),
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+        );
+      },
     );
   }
 }

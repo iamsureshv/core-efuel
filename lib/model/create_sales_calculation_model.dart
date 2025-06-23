@@ -61,6 +61,27 @@ class CreateSalesCalculationModel {
     }
     return data;
   }
+
+  Map<String, dynamic> toUpdateJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.fuelSaleRequests != null) {
+      data['fuelSaleRequests'] =
+          this.fuelSaleRequests!.map((v) => v.toJson()).toList();
+    }
+    if (this.salePaymentInputs != null) {
+      data['salePaymentInputs'] =
+          this.salePaymentInputs!.map((v) => v.toJson()).toList();
+    }
+    if (this.upiPaymentInputs != null) {
+      data['upiPaymentInputs'] =
+          this.upiPaymentInputs!.map((v) => v.toJson()).toList();
+    }
+    if (this.closingVolumeInputs != null) {
+      data['closingVolumeInputs'] =
+          this.closingVolumeInputs!.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
 }
 
 class FuelSaleRequests {

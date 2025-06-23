@@ -1,11 +1,4 @@
-import 'dart:convert';
-import 'package:efuelsoft/model/common_dropdown_model.dart';
-import 'package:efuelsoft/model/forgot_password_generator_otp_value.dart';
-import 'package:efuelsoft/model/login_model.dart';
-import 'package:efuelsoft/network/ApiCallPresentor.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 /**
  * class LoginService
@@ -19,62 +12,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
  */
 
 class LoginService {
-  Future<Login> loginUser(String partUrl, Map<String, dynamic> requestData,
-      String requestType) async {
-    print("requestData::::::: $requestData");
-    await Future.delayed(const Duration(seconds: 2));
+  Future<Login> loginUser(
+    String partUrl,
+    String requestData,
+  ) async {
     ApiCallPresentor presenter = ApiCallPresentor();
-    var response = await presenter.postApiData(
-        partUrl, requestData, StringsUtil.LOGIN_USER);
-    if (response!.statusCode == 200) {
-      var jsonResponse = json.decode(response.body);
+    var response = await presenter.postAPIDataPresenter(partUrl, requestData);
+    if (response != null) {
+      Utils.printLog("responseData in Service1: $response");
+
+      var jsonResponse = json.decode(response);
+      Utils.printLog("responseData in Service:2 $jsonResponse");
+
       var responseData = Login.fromJson(jsonResponse);
       Utils.printLog("responseData in Service: $responseData");
       return responseData;
     } else {
       throw Exception('Failed to load data');
     }
-  }
-
-  // Future<ForgotPasswordOtpGeneratorModel> forgotPasswordOtpValidation(
-  //     String partUrl,
-  //     Map<String, dynamic> requestData,
-  //     String requestType) async {
-  //   print("requestData::::::: $requestData");
-  //   ApiCallPresentor presenter = ApiCallPresentor();
-  //   var response = await presenter.postApiData(
-  //       partUrl, requestData, StringsUtil.LOGIN_USER);
-  //   if (response!.statusCode == 200) {
-  //     var jsonResponse = json.decode(response.body);
-  //     var responseData = ForgotPasswordOtpGeneratorModel.fromJson(jsonResponse);
-  //     Utils.printLog("responseData in Service: $responseData");
-  //     return responseData;
-  //   } else {
-  //     throw Exception('Failed to load data');
-  //   }
-  // }
-
-  Future<ForgotPasswordOtpGeneratorModel> forgotPassword(
-      String partUrl, String requestType) async {
-    ApiCallPresentor presenter = ApiCallPresentor();
-    var response =
-        await presenter.asyncPasswordPostFileUpload(partUrl, "userData", '');
-    Utils.printLog("Response Data in Register Service: $response");
-
-    if (response != null) {
-      Utils.printLog("responseData in Service: $response");
-      try {
-        var jsonResponse = json.decode(response);
-        var registerResponse =
-            ForgotPasswordOtpGeneratorModel.fromJson(jsonResponse);
-        return registerResponse;
-      } catch (e) {
-        Utils.printLog("Failed to decode JSON: $e, response: $response");
-        throw Exception('Failed to parse response');
-      }
-    } else {
-      throw Exception('Failed to register user');
-    }
+    // if (response!.statusCode == 200) {
+    //   var jsonResponse = json.decode(response);
+    //   var responseData = Login.fromJson(jsonResponse);
+    //   Utils.printLog("responseData in Service: $responseData");
+    //   return responseData;
+    // } else {
+    //   throw Exception('Failed to load data');
+    // }
   }
 
   Future<DropdownData> getAllDropdownServices(String partUrl) async {
@@ -91,7 +54,6 @@ class LoginService {
       throw Exception('Failed to load data');
     }
   }
-  // getAllDropdownServices(String url) {}
 }
 
 /***

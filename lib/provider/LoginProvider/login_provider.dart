@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:efuelsoft/model/login_model.dart';
 import 'package:efuelsoft/provider/common_Provider/LoginProvider/login_notifier.dart';
 import 'package:efuelsoft/service/Common_service/login_service.dart';
@@ -8,21 +10,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final loginNotifierProvider = ChangeNotifierProvider((ref) => LoginState());
 
 final loginDetailProvider =
-    FutureProvider.family<Login, LoginUser>((ref, params) async {
+    FutureProvider.family<Login, Map<String, dynamic>>((ref, params) async {
   final apiService = ref.watch(loginApiProvider);
-  var responseData = await apiService.loginUser(
-      "${NetworkUrl.BASE_URL}efuel/auth/login",
-      {
-        "emailOrMobile": params.email,
-        "password": params.password,
-        "deviceId": params.deviceId
-      },
-      "Login");
-  Utils.printLog("Response From Provider $responseData");
-  if (responseData != null) {
+
+  final body = params['jsonData'] is Map<String, dynamic>
+      ? params['jsonData']
+      : <String, dynamic>{};
+
+  Utils.printLog("body ::::::::::::: $body");
+
+  try {
+    String partUrl = params['url'] ?? '';
+
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
+    Utils.printLog("url ::::::::::::: $url");
+    var responseData = await apiService.loginUser(
+      url,
+      json.encode(body),
+    );
+
     return responseData;
-  } else {
-    throw Exception();
+  } catch (e) {
+    Utils.printLog('Error in login : $e');
+    throw ('Failed to login user');
   }
 });
 

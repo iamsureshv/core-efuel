@@ -55,6 +55,9 @@ class ImageAndSvgUtils {
   static const IMG_PLACEHOLDER = "assets/svgs/image_placeholder.svg";
   static const CREDIT_CARD = "assets/images/credit_card.png";
   static const LOGO_IMG = "assets/images/logo.png";
+  static const LOGO_IMG_SVG = "assets/svgs/logo.svg";
+
+  
 
   // PETROPEEK-01.png
 }

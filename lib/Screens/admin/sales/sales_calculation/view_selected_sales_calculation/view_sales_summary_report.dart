@@ -8,6 +8,25 @@ class SalesSummaryReporttab extends ConsumerStatefulWidget {
 }
 
 class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   Widget _buildKeyValueRow(String key, String value,
       {bool isHighlighted = false}) {
     final isNegative = double.tryParse(value.replaceAll(",", "")) != null &&
@@ -80,13 +99,13 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/reportsummary?petrolPumpId=2&date=$formattedDate",
+          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=$formattedDate",
     });
 
     final closingData = ref.watch(getSummaryReportProvider(params));
 
     return closingData.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text('Error: $err')),
       data: (response) {
         final data = response.data;
@@ -161,140 +180,3 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
     );
   }
 }
-
-
-
-
-// import 'package:efuelsoft/common/app_imports.dart';
-// import 'package:efuelsoft/provider/provider.dart';
-// import 'package:efuelsoft/utility/constant.dart';
-// import 'package:efuelsoft/utility/styles_utility.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:flutter_svg/flutter_svg.dart';
-
-// class SalesSummaryReporttab extends ConsumerStatefulWidget {
-//   const SalesSummaryReporttab({super.key});
-
-//   @override
-//   SalesSummaryReporttabState createState() => SalesSummaryReporttabState();
-// }
-
-// class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
-//   /// General key-value row builder with optional highlight and auto negative detection
-//   Widget _buildKeyValueRow(String key, String value,
-//       {bool isHighlighted = false}) {
-//     final isNegative = value.contains('-');
-
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(vertical: 4.0),
-//       child: Row(
-//         children: [
-//           Expanded(
-//             flex: 4,
-//             child: Text(
-//               key,
-//               style: AppStyles.customTextStyle(
-//                 context,
-//                 isHighlighted
-//                     ? Constant.BLACK_PRIMARY
-//                     : Constant.BLACK_SECONDARY,
-//                 isHighlighted
-//                     ? Constant.FONT_WEIGHT_500
-//                     : Constant.FONT_WEIGHT_400,
-//                 isHighlighted
-//                     ? Constant.CONTAINER_SIZE_16
-//                     : Constant.CONTAINER_SIZE_14,
-//               ),
-//             ),
-//           ),
-//           const SizedBox(width: 8),
-//           const Text(":", style: TextStyle(fontSize: 14)),
-//           const SizedBox(width: 8),
-//           Expanded(
-//             flex: 5,
-//             child: Align(
-//               alignment: Alignment.centerRight,
-//               child: Row(
-//                 mainAxisSize: MainAxisSize.min,
-//                 children: [
-//                   SvgPicture.asset("assets/svgs/rupee.svg",
-//                       width: 18, height: 18),
-//                   const SizedBox(width: 4),
-//                   Text(
-//                     value,
-//                     style: TextStyle(
-//                       fontWeight: FontWeight.bold,
-//                       color: isNegative ? Colors.red : Colors.black,
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   String getFormattedDate(DateTime date) {
-//     return DateFormat('dd-MM-yyyy').format(date);
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final yesterday = DateTime.now().subtract(const Duration(days: 1));
-//     final formattedDate = getFormattedDate(yesterday);
-
-//     final params = jsonEncode({
-//       'partUrl':
-//           "efuel/salesCalculation/reportsummary?petrolPumpId=2&date=$formattedDate",
-//     });
-//     final closingData = ref.watch(getSummaryReportProvider(params));
-//     return SingleChildScrollView(
-//       padding: const EdgeInsets.all(12),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           _buildKeyValueRow('Opening Balance', '30,000', isHighlighted: true),
-//           const SizedBox(height: 10),
-
-//           // Fuel Sales Section
-//           Text(
-//             "Fuel Sales",
-//             style: AppStyles.customTextStyle(
-//               context,
-//               Constant.BLACK_PRIMARY,
-//               Constant.FONT_WEIGHT_500,
-//               Constant.CONTAINER_SIZE_16,
-//             ),
-//           ),
-//           _buildKeyValueRow('MS (50 ltr)', '5,000'),
-//           _buildKeyValueRow('XP 95 (20 ltr)', '2,500'),
-//           _buildKeyValueRow('HSD (50 ltr)', '4,500'),
-//           _buildKeyValueRow('XG (20 ltr)', '2,000'),
-//           const SizedBox(height: 10),
-
-//           // Non-fuel Sales Section
-//           Text(
-//             "Non-fuel Sales",
-//             style: AppStyles.customTextStyle(
-//               context,
-//               Constant.BLACK_PRIMARY,
-//               Constant.FONT_WEIGHT_500,
-//               Constant.CONTAINER_SIZE_16,
-//             ),
-//           ),
-//           _buildKeyValueRow('Lubricant (2)', '2,000'),
-//           _buildKeyValueRow('Snack (30)', '500'),
-//           const SizedBox(height: 10),
-
-//           // Other transactions
-//           _buildKeyValueRow('Credit Payment Received', '3,000'),
-//           _buildKeyValueRow('Credit Given & Expenses', '-4,000'),
-//           _buildKeyValueRow('Expenses', '-1,000'),
-//         ],
-//       ),
-//     );
-//   }
-// }

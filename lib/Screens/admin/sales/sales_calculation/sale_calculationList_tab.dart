@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/sale_calculation_details_screen.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -15,13 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class CurrentStockTab extends ConsumerStatefulWidget {
+  const CurrentStockTab({super.key});
+
   @override
   CurrentStockTabState createState() => CurrentStockTabState();
 }
 
 class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   String? selectedStatus;
-  int? petrolpumpID;
+  int? petrolPumpId;
 
   final List<String> credit = [
     "Pending/Approved",
@@ -31,16 +34,13 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   @override
   void initState() {
     super.initState();
-    FetchpetrolPumpID();
+    fetchpetrolPumpID();
   }
 
-  FetchpetrolPumpID() async {
-    await SharedPreferenceUtils.getIntValuesSF("PETROLPUMPID")
-        .then((petrolpumpId) {
-      Utils.printLog("petrolpumpId   ::: $petrolpumpId");
-      setState(() {
-        petrolpumpID = petrolpumpId;
-      });
+  fetchpetrolPumpID() async {
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+    setState(() {
+      petrolPumpId = pumpId;
     });
   }
 
@@ -135,7 +135,8 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   Widget build(BuildContext context) {
     final selectedMonth = ref.watch(selectedMonthProvider);
     var params = jsonEncode({
-      'partUrl': "efuel/salesCalculation/last-six-months?petrolPumpId=2",
+      'partUrl':
+          "efuel/salesCalculation/last-six-months?petrolPumpId=$petrolPumpId",
     });
 
     final nonFuelSaleDetails = ref.watch(getDensityListProvider(params));
@@ -143,7 +144,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Row(
             children: [
               Expanded(
@@ -188,11 +189,12 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
         Expanded(
           child: nonFuelSaleDetails.when(
             data: (data) {
-              final Map<String, List<Map<String, String>>> fullList = {};
+              final Map<String, List<Map<String, dynamic>>> fullList = {};
 
               data.dataByMonth.forEach((month, entries) {
                 fullList[month] = entries.map((entry) {
                   return {
+                    "id": entry.salesCalculationId.toString() ?? "",
                     "date": entry.date ?? "",
                     "user": entry.user ?? "",
                     "openingBalance": entry.openingBalance.toString() ?? "",
@@ -202,7 +204,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
               });
 
               // Filtering
-              final Map<String, List<Map<String, String>>> filteredData = {};
+              final Map<String, List<Map<String, dynamic>>> filteredData = {};
               fullList.forEach((month, dates) {
                 bool isMonthMatched = selectedMonth == "All" ||
                     month.toLowerCase() == "$selectedMonth 2025".toLowerCase();
@@ -247,7 +249,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                           e[0].toUpperCase() + e.substring(1).toLowerCase())
                       .join(" ");
 
-                  List<Map<String, String>> salesList = filteredData[month]!;
+                  List<Map<String, dynamic>> salesList = filteredData[month]!;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,15 +281,31 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
 
                               ref.read(editnonfuelsaleCal.notifier).state =
                                   false;
-                              NavUtil.navigateToPushScreen(
+                              if (sale['status'] == "Not Submitted") {
+                                NavUtil.navigateToPushScreen(
+                                  context,
+                                  CreateSalesCalculationPage(
+                                    isEdit: false,
+                                    openingBalance:
+                                        sale['openingBalance'] ?? "0.0",
+                                    saleDate: sale['date'] ?? "",
+                                  ),
+                                );
+                              } else {
+                                Utils.printLog(
+                                    "Sales Calculation Id ${sale['id']}");
+                                NavUtil.navigateToPushScreen(
                                   context,
                                   SalesCalculationPage(
+                                    id: sale['id'] ?? "",
                                     saleDate: sale['date'] ?? "",
                                     status: sale['status'] ?? "",
                                     managerName: sale['user'] ?? "",
                                     openingBalance:
                                         sale['openingBalance'] ?? "0.0",
-                                  ));
+                                  ),
+                                );
+                              }
                             },
                             child: Container(
                               decoration: AppStyles.listCardContainerDecoration(

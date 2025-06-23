@@ -251,8 +251,8 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
               const Text("UPI Payments",
                   style: TextStyle(fontWeight: FontWeight.bold)),
               IconButton(
-                  icon: const Icon(Icons.add_circle_outline),
-                  onPressed: _addEntry),
+                  icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                  onPressed: _addEntry)
             ],
           ),
           ListView.builder(

@@ -1,15 +1,10 @@
-import 'dart:io';
-
 import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:image_picker/image_picker.dart';
 
 class DottedBoxCaptureButton extends ConsumerStatefulWidget {
   const DottedBoxCaptureButton(
@@ -33,7 +28,7 @@ class _DottedBoxCaptureButtonState
     return DottedBorder(
       color: Colors.grey,
       strokeWidth: 1,
-      dashPattern: [6, 3],
+      dashPattern: const [6, 3],
       borderType: BorderType.RRect,
       radius: const Radius.circular(12),
       child: Container(
@@ -59,19 +54,7 @@ class _DottedBoxCaptureButtonState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            // OutlinedButton.icon(
-            //   onPressed: widget.onPressed,
-            //   icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-            //   label: Text(
-            //     widget.buttonText,
-            //     style: AppStyles.customTextStyle(
-            //         context,
-            //         Constant.GREEN_PRIMARY,
-            //         Constant.FONT_WEIGHT_500,
-            //         Constant.CONTAINER_SIZE_14),
-            //   ),
-            //   style: AppStyles.outlineButtonStyle(),
-            // )
+            
 
             Center(
               child: GestureDetector(

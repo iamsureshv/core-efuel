@@ -1,21 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/user_profile_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 
 class UpdateProfileBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -46,7 +30,7 @@ class _UpdateProfileBottomSheetState
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     _fullNameController.text = widget.profile?.fullName ?? "";
     _phoneController.text = widget.profile?.mobileNo ?? "";
     _emailController.text = widget.profile?.companyEmail ?? "";
@@ -66,6 +50,17 @@ class _UpdateProfileBottomSheetState
     final tempDir = await getTemporaryDirectory();
     final file = File('${tempDir.path}/$fileName');
     return await file.writeAsBytes(bytes);
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   Future<void> captureReceipt() async {
@@ -217,6 +212,8 @@ class _UpdateProfileBottomSheetState
   }
 
   Widget _buildOtherInformationTab() {
+    final formState = ref.watch(addEmployeeProvider);
+
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_24),
@@ -226,22 +223,33 @@ class _UpdateProfileBottomSheetState
             CommonTextFieldWidget(
               header: "Full Name*",
               placeholder: 'Enter Text',
+              errorText: formState.fullNameError,
               controller: _fullNameController,
-              onChanged: (val) {},
+              onChanged: (val) {
+                ref.read(addEmployeeProvider).setFullName(val);
+              },
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_12),
             CommonTextFieldWidget(
               header: "Mobile Number*",
               placeholder: 'Enter Text',
               controller: _phoneController,
-              onChanged: (val) {},
+              errorText: formState.phoneNumberError,
+              onChanged: (val) {
+                ref.read(addEmployeeProvider).setPhoneNumber(val);
+              },
+              isNumberEnable: true,
+              maxLength: 10,
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_12),
             CommonTextFieldWidget(
               header: "Company Email*",
               placeholder: 'Enter Text',
               controller: _emailController,
-              onChanged: (val) {},
+              errorText: formState.emailError,
+              onChanged: (val) {
+                ref.read(addEmployeeProvider).setEmail(val);
+              },
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_24),
             SizedBox(
@@ -276,44 +284,73 @@ class _UpdateProfileBottomSheetState
   }
 
   void _submitUpdate() async {
-    setState(() => _isLoading = true);
+    bool validation = ref.read(addEmployeeProvider).validateUserProfile(
+          context,
+          _fullNameController.text,
+          _phoneController.text,
+          _emailController.text,
+        );
 
-    try {
-      final params = {
-        'jsonKey1': "userData",
-        'jsonData': getUpdateCertificateJsonData(),
-        'filekeyname1': "file",
-        "image1": imageFile,
-        'url': NetworkUrl.updateProfileUrl
-      };
+    if (validation) {
+      final hasChanged = _fullNameController.text.trim() !=
+              (widget.profile?.fullName ?? "").trim() ||
+          _phoneController.text.trim() !=
+              (widget.profile?.mobileNo ?? "").trim() ||
+          _emailController.text.trim() !=
+              (widget.profile?.companyEmail ?? "").trim() ;
+          // imageFile?.path != null &&
+          //     imageFile?.path !=
+          //         (widget.profile?.base64Image?.isNotEmpty == true
+          //             ? "profile_image.jpg"
+          //             : null);
 
-      final response =
-          await ref.read(updateAdminProfileProvider(params).future);
+      if (!hasChanged) {
+        Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+        return;
+      }
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
+      setState(() => _isLoading = true);
 
-      if (message?.isNotEmpty == true) {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(message!, context, ToastGravity.CENTER);
-        ref.invalidate(getProfileDetailsProvider);
+      try {
+        final params = {
+          'jsonKey1': "userData",
+          'jsonData': getUpdateCertificateJsonData(),
+          'filekeyname1': "file",
+          "image1": imageFile,
+          'url': NetworkUrl.updateProfileUrl
+        };
 
+        final response =
+            await ref.read(updateAdminProfileProvider(params).future);
+
+        final message = response.message?.isNotEmpty == true
+            ? response.message
+            : response.error;
+
+        if (message?.isNotEmpty == true) {
+          // ignore: use_build_context_synchronously
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+          ref.invalidate(getProfileDetailsProvider);
+
+          if (mounted) {
+            setState(() => _isLoading = false);
+            NavUtil.onBackPressed(context);
+          }
+        }
+      } catch (e) {
         if (mounted) {
           setState(() => _isLoading = false);
-          NavUtil.onBackPressed(context);
         }
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    } else {
+      Utils.showToasts(
+          "Please Fill Mandatory Fields", context, ToastGravity.CENTER);
     }
   }
 
   Map<String, dynamic> getUpdateCertificateJsonData() {
     return {
-      "userId": 1,
+      "userId": loginUserId,
       "petrolPumpId": 2,
       "fullName": _fullNameController.text.trim(),
       "mobile": _phoneController.text.trim(),

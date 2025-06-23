@@ -10,6 +10,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -22,11 +23,13 @@ import 'package:intl/intl.dart';
 import 'package:location/location.dart';
 
 class OnShiftScreen extends ConsumerStatefulWidget {
+  const OnShiftScreen({super.key});
+
   @override
-  _ShiftDateTimePageState createState() => _ShiftDateTimePageState();
+  ShiftDateTimePageState createState() => ShiftDateTimePageState();
 }
 
-class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
+class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   String? selectedMonth;
   String? selectedStatus;
   String? selectedLeaveType;
@@ -38,14 +41,13 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-
     loadStatus();
   }
 
   loadStatus() async {
-    final jsonString = await rootBundle.loadString('assets/stub_data/shift_status.json');
+    final jsonString =
+        await rootBundle.loadString('assets/stub_data/shift_status.json');
     Utils.printLog("Status List $jsonString");
     final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
     final jsonList = List<String>.from(jsonData["shift_status"]);
@@ -72,21 +74,6 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
     }
   }
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -96,7 +83,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
-        backgroundColor: const Color(0xFFF9F9F9),
+        backgroundColor: Constant.WHITE_SECONDARY,
         title: Text(
           "Shift",
           style: AppStyles.customTextStyle(
@@ -114,7 +101,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF9F9F9),
+        color: Constant.WHITE_SECONDARY,
         child: Stack(
           children: [
             Padding(
@@ -144,7 +131,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                               style: AppStyles.customUnderLinedTextStyle(
                                 context,
                                 Constant.GREEN_PRIMARY,
-                                FontWeight.w400,
+                                Constant.FONT_WEIGHT_500,
                                 Constant.CONTAINER_SIZE_14,
                               ),
                               textAlign: TextAlign.end),
@@ -164,7 +151,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                           child: _buildSelectionField(
                             context: context,
                             title: "Select Month",
-                            items: months,
+                            items: ListUtil.monthList,
                             selectedValue: selectedMonth,
                             selectedFilter:
                                 selectedMonth != null ? true : false,
@@ -306,7 +293,6 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                       ),
                     ),
                   ),
-                  
                 ],
               ),
             ),
@@ -526,7 +512,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       child: Container(
         margin: EdgeInsets.only(bottom: height * 0.02),
         // padding: EdgeInsets.all(height * 0.02),
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
 
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
@@ -535,7 +521,7 @@ class _ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
             Row(
               children: [
                 Text(
-                  formatterDate(shiftList.startDate!),
+                  Utils.toSlashDateFormat(shiftList.startDate!),
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

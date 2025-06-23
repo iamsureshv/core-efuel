@@ -23,11 +23,11 @@ class ViewShiftBottomSheet extends ConsumerStatefulWidget {
   final String? endDate;
 
   @override
-  _ViewShiftBottomSheetSheetState createState() =>
-      _ViewShiftBottomSheetSheetState();
+  ViewShiftBottomSheetSheetState createState() =>
+      ViewShiftBottomSheetSheetState();
 }
 
-class _ViewShiftBottomSheetSheetState
+class ViewShiftBottomSheetSheetState
     extends ConsumerState<ViewShiftBottomSheet> {
   String currentMonth = '';
   String currentDate = '';
@@ -36,7 +36,6 @@ class _ViewShiftBottomSheetSheetState
   DateTime? selectedDate;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
   }
 
@@ -96,7 +95,7 @@ class _ViewShiftBottomSheetSheetState
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.GREEN_PRIMARY,
-                              FontWeight.w400,
+                              Constant.FONT_WEIGHT_600,
                               Constant.CONTAINER_SIZE_14,
                             ),
                             textAlign: TextAlign.end),
@@ -107,12 +106,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Date",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(formatDate(shift.shiftStartTime ?? ""),
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Date",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(formatDate(shift.shiftStartTime ?? ""),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(
@@ -123,12 +133,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Time",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(formatTime(shift.shiftStartTime ?? ""),
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Time",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(formatTime(shift.shiftStartTime ?? ""),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(
@@ -139,12 +160,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Day",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(shift.shiftStartDay ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Day",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(shift.shiftStartDay ?? "",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -168,7 +200,7 @@ class _ViewShiftBottomSheetSheetState
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.GREEN_PRIMARY,
-                              FontWeight.w400,
+                              Constant.FONT_WEIGHT_600,
                               Constant.CONTAINER_SIZE_14,
                             ),
                             textAlign: TextAlign.end),
@@ -179,12 +211,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Date",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(formatDate(shift.shiftEndTime ?? ""),
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Date",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(formatDate(shift.shiftEndTime ?? ""),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(
@@ -195,12 +238,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Time",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(formatTime(shift.shiftEndTime ?? ""),
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Time",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(formatTime(shift.shiftEndTime ?? ""),
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(
@@ -211,12 +265,23 @@ class _ViewShiftBottomSheetSheetState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Day",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF666666), FontWeight.w400, 14)),
-                      Text(shift.shiftEndDay ?? "",
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF000000), FontWeight.w500, 16)),
+                      Expanded(
+                        child: Text("Day",
+                            style: AppStyles.customTextStyle(context,
+                                const Color(0xFF666666), FontWeight.w400, 14)),
+                      ),
+                      const Text(":"),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Text(shift.shiftEndDay ?? "",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  const Color(0xFF000000),
+                                  FontWeight.w500,
+                                  16)),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -229,7 +294,7 @@ class _ViewShiftBottomSheetSheetState
                     setState(() {
                       selectedLeaveType = '';
                     });
-                    Navigator.pop(context);
+                    NavUtil.onBackPressed(context);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),
@@ -269,7 +334,7 @@ class _ViewShiftBottomSheetSheetState
     if (dateTimeStr.isEmpty) return "";
     DateFormat inputFormat = DateFormat("dd-MM-yyyy HH:mm");
     DateTime dateTime = inputFormat.parse(dateTimeStr);
-    DateFormat outputFormat = DateFormat("dd-MM-yyyy"); // Extracts only Date
+    DateFormat outputFormat = DateFormat("dd/MM/yyyy");
     return outputFormat.format(dateTime);
   }
 
@@ -277,7 +342,7 @@ class _ViewShiftBottomSheetSheetState
     if (dateTimeStr.isEmpty) return "";
     DateFormat inputFormat = DateFormat("dd-MM-yyyy HH:mm");
     DateTime dateTime = inputFormat.parse(dateTimeStr);
-    DateFormat outputFormat = DateFormat("hh:mm a"); // Extracts only Time
+    DateFormat outputFormat = DateFormat("hh:mm a");
     return outputFormat.format(dateTime);
   }
 
@@ -285,20 +350,7 @@ class _ViewShiftBottomSheetSheetState
     if (dateTimeStr.isEmpty) return "";
     DateFormat inputFormat = DateFormat("dd-MM-yyyy HH:mm");
     DateTime dateTime = inputFormat.parse(dateTimeStr);
-    DateFormat outputFormat = DateFormat("EEEE"); // Extracts Day (e.g., Monday)
+    DateFormat outputFormat = DateFormat("EEEE");
     return outputFormat.format(dateTime);
-  }
-
-  Map<String, dynamic> getJsonData() {
-    final data = {
-      "shiftStart": null,
-      "shiftEnd": "20-02-2025 17:00",
-      "action": "END",
-      "status": "PRESENT",
-      "month": "Feb-2025",
-      "location": {"latitude": "12.9716", "longitude": "77.5946"},
-      "leave": null
-    };
-    return data;
   }
 }

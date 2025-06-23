@@ -3,8 +3,11 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/forgot_password.dart';
-import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
+import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
+import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/Screens/setup/initials_setup.dart';
+import 'package:efuelsoft/Screens/setup/preview_screen.dart';
 import 'package:efuelsoft/firebase_api.dart';
 import 'package:efuelsoft/firebaseoption.dart';
 import 'package:efuelsoft/service/show_push_notification_services.dart';
@@ -215,7 +218,7 @@ Future<void> main() async {
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Color(0xFF007A4D),
+      statusBarColor: Constant.GREEN_PRIMARY,
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.light,
     ),
@@ -273,15 +276,15 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(
-              builder: (_) => DashboardScreen(),
+              builder: (_) =>  LoginScreen(),
             );
           case '/main':
             return MaterialPageRoute(
-              builder: (_) => LoginScreen(),
+              builder: (_) => const LoginScreen(),
             );
           case '/login':
             return MaterialPageRoute(
-              builder: (_) => LoginScreen(),
+              builder: (_) => const LoginScreen(),
             );
 
           default:

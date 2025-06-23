@@ -1,35 +1,6 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/create_advace_salary_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_pending_advance_salary_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/non_fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/credit_pending_approval_nonfuel.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_fuel_credit.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_completed_fuel_credit.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_pending_fuel_credit.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_rejected_credit_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
-import 'package:efuelsoft/model/get_credit_list_model.dart';
-import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/filter_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 
 class CreditScreen extends ConsumerStatefulWidget {
   const CreditScreen({super.key});
@@ -40,17 +11,10 @@ class CreditScreen extends ConsumerStatefulWidget {
 
 class _CreditScreenState extends ConsumerState<CreditScreen> {
   int selectedTabIndex = 0;
-  List allOrders = [];
   bool isLoading = true;
-  int offset = 0;
-  final int limit = 10;
-  bool hasMoreData = true;
-  bool isFetchingMore = false;
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchWord = TextEditingController();
-  int totalPages = 0;
   int currentPage = 1;
-  int intialTotalPages = 0;
   String selectedLeaveType = '';
   String? selectedStatus;
   String? selectedCreditStatus;
@@ -59,38 +23,16 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   String? role;
   String? selectedCreditRequest;
 
-  final List<Map<String, String>> customers = [
-    {"name": "Kiran Kumar"},
-    {"name": "Shiva Kumar", "companyName": "Company Name"},
-    {"name": "Suresh", "companyName": "Company Name"},
-    {"name": "Shreedhar"},
-  ];
-
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
   }
 
   final List<String> credit = [
     "Pending/Approved",
     "Rejected",
   ];
-
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
-  // String selectedMonthTab = "All";
 
   final List<String> creditRequestList = [
     "Fuel",
@@ -101,6 +43,17 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -116,7 +69,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     return WillPopScope(
       onWillPop: () async {
         NavUtil.navigateToPushScreen(
-            context, CustomerAttendentDashboardScreen());
+            context, const CustomerAttendentDashboardScreen());
         return false;
       },
       child: Scaffold(
@@ -136,7 +89,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             icon: const Icon(Icons.arrow_back_ios),
             onPressed: () async {
               NavUtil.navigateToPushScreen(
-                  context, CustomerAttendentDashboardScreen());
+                  context, const CustomerAttendentDashboardScreen());
             },
           ),
         ),
@@ -161,19 +114,21 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           child: ListView.builder(
                             shrinkWrap: true,
                             scrollDirection: Axis.horizontal,
-                            itemCount: months.length + 1,
+                            itemCount: ListUtil.monthList.length + 1,
                             physics: const AlwaysScrollableScrollPhysics(),
                             itemBuilder: (context, index) {
                               bool isAllSelected =
                                   index == 0 && selectedMonth == "All";
                               bool isSelected = index > 0 &&
-                                  selectedMonth == months[index - 1];
+                                  selectedMonth ==
+                                      ListUtil.monthList[index - 1];
 
                               return GestureDetector(
                                 onTap: () {
                                   setState(() {
-                                    selectedMonth =
-                                        index == 0 ? "All" : months[index - 1];
+                                    selectedMonth = index == 0
+                                        ? "All"
+                                        : ListUtil.monthList[index - 1];
                                   });
                                 },
                                 child: Container(
@@ -192,7 +147,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      index == 0 ? "All" : months[index - 1],
+                                      index == 0
+                                          ? "All"
+                                          : ListUtil.monthList[index - 1],
                                       style: AppStyles.customTextStyle(
                                         context,
                                         (isAllSelected || isSelected)
@@ -211,93 +168,14 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       ),
                     ],
                   ),
-                //TODO
-                // Row(
-                //   children: [
-                //     Expanded(
-                //       child: SizedBox(
-                //         height: Constant.CONTAINER_SIZE_50,
-                //         child: ListView.builder(
-                //           shrinkWrap: true,
-                //           scrollDirection: Axis.horizontal,
-                //           itemCount: months.length + 1,
-                //           physics: const AlwaysScrollableScrollPhysics(),
-                //           itemBuilder: (context, index) {
-                //             bool isAllSelected =
-                //                 index == 0 && selectedMonth == "All";
-                //             bool isSelected = index > 0 &&
-                //                 selectedMonth == months[index - 1];
-
-                //             return GestureDetector(
-                //               onTap: () {
-                //                 setState(() {
-                //                   selectedMonth =
-                //                       index == 0 ? "All" : months[index - 1];
-                //                 });
-                //               },
-                //               child: Container(
-                //                 width: Constant.CONTAINER_SIZE_90,
-                //                 height: Constant.CONTAINER_SIZE_40,
-                //                 margin: const EdgeInsets.symmetric(
-                //                     vertical: 7, horizontal: 5),
-                //                 padding: const EdgeInsets.symmetric(
-                //                     vertical: 5, horizontal: 8),
-                //                 decoration: BoxDecoration(
-                //                   color: isAllSelected || isSelected
-                //                       ? const Color(0xFFEAF7F1)
-                //                       : Constant.WHITE_PRIMARY,
-                //                   borderRadius: BorderRadius.circular(10),
-                //                   border: Border(
-                //                     bottom: BorderSide(
-                //                       color: isAllSelected || isSelected
-                //                           ? Colors.green
-                //                           : Colors.transparent,
-                //                       width: 3,
-                //   floa                  ),
-                //                   ),
-                //                 ),
-                //                 child: Center(
-                //                   child: Text(
-                //                     index == 0 ? "All" : months[index - 1],
-                //                     style: AppStyles.customTextStyle(
-                //                       context,
-                //                       (isAllSelected || isSelected)
-                //                           ? Constant.GREEN_PRIMARY
-                //                           : Constant.BLACK_PRIMARY,
-                //                       Constant.FONT_WEIGHT_400,
-                //                       Constant.CONTAINER_SIZE_13,
-                //                     ),
-                //                   ),
-                //                 ),
-                //               ),
-                //             );
-                //           },
-                //         ),
-                //       ),
-                //     ),
-                //   ],
-                // ),
-
                 if (selectedTabIndex != 2) SizedBox(height: Constant.SIZE_05),
                 if (selectedTabIndex != 2) _buildSearchBar(),
-
                 Expanded(
-                  child: customers.isEmpty
-                      ? Center(
-                          child: Text(
-                          StringsUtil.NO_DATA_AVAILABLE,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w600,
-                            Constant.CONTAINER_SIZE_28,
-                          ),
-                        ))
-                      : selectedTabIndex == 0
-                          ? _buildCustomerList()
-                          : selectedTabIndex == 1
-                              ? _buildCreditStatusList()
-                              : _buildAdvanceSalaryList(),
+                  child: selectedTabIndex == 0
+                      ? _buildCustomerList()
+                      : selectedTabIndex == 1
+                          ? _buildCreditStatusList()
+                          : _buildAdvanceSalaryList(),
                 ),
               ],
             ),
@@ -936,237 +814,228 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   }
 
   Widget _buildAdvanceSalaryList() {
-    return ref.watch(getAdvanceSalaryListProvider("")).when(
-          data: (data) {
-            if (data.isEmpty) {
-              return Center(
-                  child: Text(
-                "No Data Available",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
+    var params = jsonEncode({
+      "userId": loginUserId.toString(),
+    });
+    final salaryDataAsync = ref.watch(getAdvanceSalaryListProvider(params));
+    return salaryDataAsync.when(
+      data: (data) {
+        if (data.isEmpty) {
+          return Center(
+              child: Text(
+            "No Data Available",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ));
+        }
+
+        // Define the current year
+        int currentYear = DateTime.now().year;
+
+        // Step 1: Filter the data
+        List<AdvanceSalaryListModel> filteredData = data.where((item) {
+          if (item.requestedDate == null || item.requestedDate!.isEmpty) {
+            return false;
+          }
+          try {
+            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
+            String itemMonth = DateFormat("MMMM").format(date);
+            int itemYear = date.year;
+            if (selectedMonth == "All") {
+              return true;
+            }
+            // Include items that match the selected month and current year
+            return itemMonth == selectedMonth && itemYear == currentYear;
+          } catch (e) {
+            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
+            return false;
+          }
+        }).toList();
+
+        // Step 2: Group the filtered data by 'Month-Year'
+        Map<String, List<AdvanceSalaryListModel>> groupedData = {};
+        for (var item in filteredData) {
+          try {
+            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
+            String itemMonth = DateFormat("MMMM").format(date);
+            int itemYear = date.year;
+            String key = "$itemMonth-$itemYear";
+
+            if (!groupedData.containsKey(key)) {
+              groupedData[key] = [];
+            }
+            groupedData[key]!.add(item);
+          } catch (e) {
+            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
+          }
+        }
+
+        var sortedKeys = groupedData.keys.toList()
+          ..sort((a, b) {
+            DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
+            DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
+            return dateB.compareTo(dateA);
+          });
+
+        return groupedData.isEmpty
+            ? Center(
+                child: Text(
+                  'No data found for this $selectedMonth month',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
                 ),
-              ));
-            }
+              )
+            : ListView(
+                padding: EdgeInsets.only(top: Constant.SIZE_08),
+                children: sortedKeys.expand((monthYear) {
+                  // Sort items within the month by createdDate in descending order
+                  groupedData[monthYear]!.sort((a, b) {
+                    DateTime dateA =
+                        DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
+                    DateTime dateB =
+                        DateFormat("dd-MM-yyyy").parse(b.requestedDate!);
+                    return dateB.compareTo(dateA);
+                  });
 
-            // Define the current year
-            int currentYear = DateTime.now().year;
-
-            // Step 1: Filter the data
-            List<AdvanceSalaryListModel> filteredData = data.where((item) {
-              if (item.requestedDate == null || item.requestedDate!.isEmpty) {
-                return false;
-              }
-              try {
-                DateTime date =
-                    DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
-                String itemMonth = DateFormat("MMMM").format(date);
-                int itemYear = date.year;
-                if (selectedMonth == "All") {
-                  return true;
-                }
-                // Include items that match the selected month and current year
-                return itemMonth == selectedMonth && itemYear == currentYear;
-              } catch (e) {
-                Utils.printLog(
-                    "Date parsing error: ${item.requestedDate} - $e");
-                return false;
-              }
-            }).toList();
-
-            // Step 2: Group the filtered data by 'Month-Year'
-            Map<String, List<AdvanceSalaryListModel>> groupedData = {};
-            for (var item in filteredData) {
-              try {
-                DateTime date =
-                    DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
-                String itemMonth = DateFormat("MMMM").format(date);
-                int itemYear = date.year;
-                String key = "$itemMonth-$itemYear";
-
-                if (!groupedData.containsKey(key)) {
-                  groupedData[key] = [];
-                }
-                groupedData[key]!.add(item);
-              } catch (e) {
-                Utils.printLog(
-                    "Date parsing error: ${item.requestedDate} - $e");
-              }
-            }
-
-            var sortedKeys = groupedData.keys.toList()
-              ..sort((a, b) {
-                DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
-                DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
-                return dateB.compareTo(dateA);
-              });
-
-            return groupedData.isEmpty
-                ? Center(
-                    child: Text(
-                      'No data found for this $selectedMonth month',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                  )
-                : ListView(
-                    padding: EdgeInsets.only(top: Constant.SIZE_08),
-                    children: sortedKeys.expand((monthYear) {
-                      // Sort items within the month by createdDate in descending order
-                      groupedData[monthYear]!.sort((a, b) {
-                        DateTime dateA =
-                            DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
-                        DateTime dateB =
-                            DateFormat("dd-MM-yyyy").parse(b.requestedDate!);
-                        return dateB.compareTo(dateA);
-                      });
-
-                      return [
-                        Container(
-                          decoration:
-                              AppStyles.listCardHeaderContainerDecoration(
-                                  context),
-                          margin: EdgeInsets.symmetric(
-                              vertical: Constant.CONTAINER_SIZE_10),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: Constant.CONTAINER_SIZE_10,
-                                horizontal: Constant.CONTAINER_SIZE_10),
-                            child: Text(
-                              monthYear,
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_400,
-                                Constant.CONTAINER_SIZE_18,
-                              ),
-                            ),
+                  return [
+                    Container(
+                      decoration:
+                          AppStyles.listCardHeaderContainerDecoration(context),
+                      margin: EdgeInsets.symmetric(
+                          vertical: Constant.CONTAINER_SIZE_10),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: Constant.CONTAINER_SIZE_10,
+                            horizontal: Constant.CONTAINER_SIZE_10),
+                        child: Text(
+                          monthYear,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_18,
                           ),
                         ),
-                        ...groupedData[monthYear]!.map((item) {
-                          return GestureDetector(
-                            onTap: () {
-                              ref.invalidate(fuelAndNonFuelProvider);
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(
-                                        Constant.CONTAINER_SIZE_20),
-                                  ),
-                                ),
-                                backgroundColor: Constant.WHITE_SECONDARY,
-                                builder: (context) {
-                                  return ViewPendingAdvanceSalaryBottomSheet(
-                                    data: item,
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(10),
-                              decoration: AppStyles.listCardContainerDecoration(
-                                  context),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.purpose!,
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            FontWeight.w500,
-                                            Constant.CONTAINER_SIZE_18,
-                                          ),
-                                        ),
-                                        if (item.requestedDate != null)
-                                          Text(
-                                            item.requestedDate!,
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              const Color(0xFF666666),
-                                              FontWeight.w500,
-                                              Constant.CONTAINER_SIZE_14,
-                                            ),
-                                          ),
-                                        if (item.status != null)
-                                          Text(
-                                            item.status!,
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              handleColors(item.status!),
-                                              FontWeight.w500,
-                                              Constant.CONTAINER_SIZE_14,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (item.requestedAmount != null)
-                                    Text(
-                                      item.requestedAmount.toString(),
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        const Color(0xFF666666),
-                                        FontWeight.w500,
-                                        Constant.CONTAINER_SIZE_14,
-                                      ),
-                                    ),
-                                  const SizedBox(width: 20),
-                                  const Icon(
-                                    Icons.arrow_forward_ios,
-                                    size: 16,
-                                    color: Color(0xFF666666),
-                                  ),
-                                ],
+                      ),
+                    ),
+                    ...groupedData[monthYear]!.map((item) {
+                      return GestureDetector(
+                        onTap: () {
+                          ref.invalidate(fuelAndNonFuelProvider);
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top:
+                                    Radius.circular(Constant.CONTAINER_SIZE_20),
                               ),
                             ),
+                            backgroundColor: Constant.WHITE_SECONDARY,
+                            builder: (context) {
+                              return ViewPendingAdvanceSalaryBottomSheet(
+                                data: item,
+                              );
+                            },
                           );
-                        }).toList(),
-                      ];
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(10),
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.purpose!,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_18,
+                                      ),
+                                    ),
+                                    if (item.requestedDate != null)
+                                      Text(
+                                        item.requestedDate!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          const Color(0xFF666666),
+                                          FontWeight.w500,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                    if (item.status != null)
+                                      Text(
+                                        item.status!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          handleColors(item.status!),
+                                          FontWeight.w500,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (item.requestedAmount != null)
+                                Text(
+                                  item.requestedAmount.toString(),
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    const Color(0xFF666666),
+                                    FontWeight.w500,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              const SizedBox(width: 20),
+                              const Icon(
+                                Icons.arrow_forward_ios,
+                                size: 16,
+                                color: Color(0xFF666666),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
                     }).toList(),
-                  );
-          },
-          loading: () => Center(
-            child: ColorLoader3(),
+                  ];
+                }).toList(),
+              );
+      },
+      loading: () => Center(
+        child: ColorLoader3(),
+      ),
+      error: (err, stack) => Center(
+        child: Text(
+          "$err",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
           ),
-          error: (err, stack) => Center(
-            child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-          ),
-        );
+        ),
+      ),
+    );
   }
 
   final searchQueryProvider = StateProvider<String>((ref) => '');
 
   Widget _buildSearchBar() {
     return TextField(
-      // onSubmitted: (value) {
-      //   Utils.printLog("selectedsearchData ::: $value ");
-      //   ref.read(selectedsearchData.notifier).state = value;
-      //   final String searchedWord = ref.watch(selectedsearchData);
-      //   Utils.printLog("SEARCHWORD  ::::::::: $searchedWord");
-      //   ref.invalidate(getCreditCustomerListProvider(searchedWord));
-      // },
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
@@ -1183,24 +1052,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
           onPressed: () {},
         ),
-        // suffixIcon: IconButton(
-        //   icon: SvgPicture.asset(
-        //     ImageAndSvgUtils.FILTER_SVG,
-        //     color: const Color(0xFF666666),
-        //   ),
-        //   onPressed: () {
-        //     showModalBottomSheet(
-        //       context: context,
-        //       isScrollControlled: true,
-        //       shape: const RoundedRectangleBorder(
-        //         borderRadius: BorderRadius.vertical(
-        //           top: Radius.circular(16),
-        //         ),
-        //       ),
-        //       builder: (context) => FilterBottomSheet(),
-        //     );
-        //   },
-        // ),
 
         suffixIcon: selectedTabIndex == 1
             ? IconButton(

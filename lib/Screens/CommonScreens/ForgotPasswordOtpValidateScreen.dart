@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
@@ -65,22 +66,18 @@ class _ForgetPasswordOtpValidationScreenState
     return Container(
       height: screenHeight * 0.5,
       width: double.infinity,
-      padding: EdgeInsets.only(bottom: screenHeight * 0.09),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.only(bottom: screenHeight * 0.20),
+      decoration: BoxDecoration(
         color: Constant.GREEN_PRIMARY,
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(Constant.CONTAINER_SIZE_15),
+          bottomRight: Radius.circular(Constant.CONTAINER_SIZE_15),
         ),
       ),
       child: Center(
-        child: SizedBox(
-          height: 100,
-          width: 200,
-          child: Image.asset(
-            ImageAndSvgUtils.LOGO_IMG,
-            fit: BoxFit.contain,
-          ),
+        child: SvgPicture.asset(
+          ImageAndSvgUtils.LOGO_IMG_SVG,
+          height: Constant.CONTAINER_SIZE_50,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -33,6 +34,18 @@ class _ViewPendingApprovalBottomSheetState
   void initState() {
     // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -215,8 +228,8 @@ class _ViewPendingApprovalBottomSheetState
                           style: AppStyles.errorOutlineButtonStyle(),
                           child: Text(
                             StringsUtil.REJECT,
-                            style: AppStyles.customTextStyle(
-                                context, Constant.RED_PRIMARY, FontWeight.w500, 16),
+                            style: AppStyles.customTextStyle(context,
+                                Constant.RED_PRIMARY, FontWeight.w500, 16),
                           ),
                         ),
                       ),
@@ -247,7 +260,7 @@ class _ViewPendingApprovalBottomSheetState
                               try {
                                 final params = {
                                   'selectedId': widget.leave.leaveId,
-                                  'userId': NetworkUrl.USER_ID,
+                                  'userId': loginUserId,
                                   'status': "true",
                                   'remarks': ""
                                 };

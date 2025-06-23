@@ -4,6 +4,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -46,8 +47,20 @@ class _LeaveRequestBottomSheetState
   void initState() {
     // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
 
     selectedLeaveType = widget.selectedLeaveType;
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -108,17 +121,16 @@ class _LeaveRequestBottomSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child:
-                            _buildDateField("From Date", _fromDateController),
+                        child: _buildDateField("From*", _fromDateController),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                          child: _buildDateField("To Date", _toDateController)),
+                          child: _buildDateField("To*", _toDateController)),
                     ],
                   ),
                   const SizedBox(height: 10),
                   _buildTextField(
-                    "Purpose of leave",
+                    "Purpose of leave*",
                     leaveRequestState.purposeError,
                     onChanged: (value) =>
                         ref.read(shiftLeaveRequestProvider).setPurpose(value),
@@ -145,10 +157,10 @@ class _LeaveRequestBottomSheetState
                     ],
                   ),
                   const SizedBox(height: 10),
-                  _buildDateField("Date", _fromDateController),
+                  _buildDateField("Date*", _fromDateController),
                   const SizedBox(height: 10),
                   _buildTextField(
-                    "Purpose of leave",
+                    "Purpose of leave*",
                     leaveRequestState.purposeError,
                     onChanged: (value) =>
                         ref.read(shiftLeaveRequestProvider).setPurpose(value),
@@ -242,7 +254,7 @@ class _LeaveRequestBottomSheetState
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
-            child: SizedBox(height: 330, child: Center(child: ColorLoader3())),
+            child: SizedBox(height: 300, child: Center(child: ColorLoader3())),
           ),
         Positioned(
           top: -50,
@@ -465,7 +477,7 @@ class _LeaveRequestBottomSheetState
 
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
 
-        if (label == "From Date") {
+        if (label == "From*") {
           if (_toDateController.text.isNotEmpty) {
             DateTime toDate =
                 DateFormat('dd-MM-yyyy').parse(_toDateController.text);
@@ -479,7 +491,7 @@ class _LeaveRequestBottomSheetState
           setState(() {
             _fromDateController.text = formattedDate;
           });
-        } else if (label == "To Date") {
+        } else if (label == "To*") {
           if (_fromDateController.text.isNotEmpty) {
             DateTime fromDate =
                 DateFormat('dd-MM-yyyy').parse(_fromDateController.text);
@@ -493,7 +505,7 @@ class _LeaveRequestBottomSheetState
           setState(() {
             _toDateController.text = formattedDate;
           });
-        } else if (label == "Date") {
+        } else if (label == "Date*") {
           setState(() {
             _fromDateController.text = formattedDate;
           });
@@ -584,7 +596,7 @@ class _LeaveRequestBottomSheetState
       "startTime": _fromDateController.text,
       if (isFullDay) "endTime": _toDateController.text,
       "purpose": _purposeController.text,
-      "userId": NetworkUrl.USER_ID
+      "userId": loginUserId
     };
 
     return data;

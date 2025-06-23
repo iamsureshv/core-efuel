@@ -594,27 +594,27 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     if (widget.onRemove != null) const SizedBox(height: 10),
                     Row(
                       children: [
-                        // Expanded(
-                        //   child: buildDropdownField(
-                        //     context,
-                        //     label: "Product Category*",
-                        //     selectedValue: productCategory ?? "",
-                        //     selecedType: "product_category",
-                        //     onSelected: (val) {
-                        //       setState(() {
-                        //         productCategory = val;
-                        //         productName = '';
-                        //         productType = '';
-                        //       });
-                        //       if (screenName == "Non-fuel") {
-                        //         ref
-                        //             .read(dropdownProvider.notifier)
-                        //             .updateDropdowns(val);
-                        //       }
-                        //       updateProduct();
-                        //     },
-                        //   ),
-                        // ),
+                        Expanded(
+                          child: buildDropdownField(
+                            context,
+                            label: "Product Category*",
+                            selectedValue: productCategory ?? "",
+                            selecedType: "product_category",
+                            onSelected: (val) {
+                              setState(() {
+                                productCategory = val;
+                                productName = '';
+                                productType = '';
+                              });
+                              if (screenName == "Non-fuel") {
+                                ref
+                                    .read(dropdownProvider.notifier)
+                                    .updateDropdowns(val);
+                              }
+                              updateProduct();
+                            },
+                          ),
+                        ),
 
                         
                         const SizedBox(width: 10),

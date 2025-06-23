@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/dispensing_unit_home.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -15,7 +13,6 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';

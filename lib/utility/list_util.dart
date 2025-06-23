@@ -72,10 +72,6 @@ class ListUtil {
     'Garbage Truck',
   ];
 
-  // static final List<String> vehicleTypeList = [
-
-  // ];
-
   static final List<String> bloodGroupList = [
     'A+',
     'A-',

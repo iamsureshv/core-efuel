@@ -1,7 +1,10 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SaleCalculationPreview extends ConsumerStatefulWidget {
-  const SaleCalculationPreview({super.key});
+  const SaleCalculationPreview({super.key, required this.isEdit, this.saleId});
+
+  final bool isEdit;
+  final String? saleId;
 
   @override
   SalesCalculationPageState createState() => SalesCalculationPageState();
@@ -201,10 +204,10 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                 onPressed: () => Utils.showAnimatedBottomDialog(
                   context: context,
                   header: "Summary Report",
-                  child: const SummaryReportBottomSheet(
-                    header: "Summary Report",
-                    isEdit: false,
-                  ),
+                  child: SummaryReportBottomSheet(
+                      header: "Summary Report",
+                      isEdit: widget.isEdit,
+                      saleId: widget.saleId),
                 ),
                 style: _buttonStyle(),
                 child: Text(

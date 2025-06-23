@@ -38,7 +38,7 @@ dependencies:
   freezed_annotation: ^2.4.1
   json_annotation: ^4.9.0
   transparent_image: ^2.0.1
-  dio: ^5.4.3+1
+  # dio: ^5.4.3+1
   flutter_riverpod: ^2.4.10
   riverpod_annotation: ^2.3.4
   envied: ^0.5.4+1
@@ -68,10 +68,10 @@ dependencies:
   scroll_screenshot: ^0.0.4
   flutter_local_notifications: ^17.2.2
   permission_handler: ^11.3.1
-  syncfusion_flutter_charts: ^26.2.8
+  # syncfusion_flutter_charts: ^26.2.8
   pdf: ^3.11.1
   fl_chart: ^0.69.0
-  downloads_path_provider_28: ^0.1.2
+  # downloads_path_provider_28: ^0.1.2
   geocoding: ^3.0.0
   geolocator: ^12.0.0
   location: ^6.0.2
@@ -83,11 +83,11 @@ dependencies:
   syncfusion_flutter_maps: ^26.2.9
   excel: ^4.0.6
   csv: ^6.0.0
-  syncfusion_flutter_xlsio: ^26.2.11
-  spreadsheet_decoder: ^2.2.0
+  # syncfusion_flutter_xlsio: ^26.2.11
+  # spreadsheet_decoder: ^2.2.0
   xml: ^6.5.0
-  gantt_chart: ^0.3.0
-  gantt_view: ^0.1.4
+  # gantt_chart: ^0.3.0
+  # gantt_view: ^0.1.4
   google_fonts: ^6.2.1
   scaled_size: ^0.5.0
   dropdown_button2: ^2.3.9
@@ -109,7 +109,7 @@ dependencies:
   provider: ^6.1.2
   image_cropper: ^5.0.1
   device_info_plus: ^10.1.2
-  flutter_widget_to_image: ^0.0.1
+  # flutter_widget_to_image: ^0.0.1
   carousel_slider: ^5.0.0
   video_player: ^2.9.2
   google_mlkit_text_recognition: ^0.14.0
@@ -123,16 +123,7 @@ flutter_native_splash:
   # image: assets/nikitha_logo_hd.png
   android: true
   ios: true
-  
-  # geocoding: ^2.0.4
-  # geolocator: ^9.0.2
-  # location: ^4.4.0
- 
-#  image_cropper: ^7.0.5
-#  fluttertoast: ^8.2.6
-#  firebase_messaging: ^15.0.1
-#  firebase_core: ^3.1.0
-
+   
 
 
 dev_dependencies:

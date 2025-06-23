@@ -1,9 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CommonTextFieldWidget extends ConsumerWidget {
   final String? placeholder;
@@ -18,6 +13,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final int? maxLines;
   final bool isLastField;
   final bool obscureText;
+  final VoidCallback? onToggleObscureText;
+  final bool isPasswordField;
 
   const CommonTextFieldWidget({
     super.key,
@@ -33,6 +30,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.maxLines = 1,
     this.isLastField = false,
     this.obscureText = false,
+    this.onToggleObscureText,
+    this.isPasswordField = false,
   });
 
   @override
@@ -60,7 +59,6 @@ class CommonTextFieldWidget extends ConsumerWidget {
           maxLines: maxLines,
           textInputAction:
               isLastField ? TextInputAction.done : TextInputAction.next,
-
           keyboardType:
               isNumberEnable ? TextInputType.number : TextInputType.text,
           textCapitalization: autoCapital
@@ -77,10 +75,9 @@ class CommonTextFieldWidget extends ConsumerWidget {
             Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
-          enableInteractiveSelection:
-              !isReadOnly, // disables copy/paste if needed
-          focusNode:
-              isReadOnly ? AlwaysDisabledFocusNode() : null, // 👈 prevent focus
+          enableInteractiveSelection: !isReadOnly,
+          focusNode: isReadOnly ? AlwaysDisabledFocusNode() : null,
+          obscureText: obscureText,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
               vertical: Constant.CONTAINER_SIZE_10,
@@ -93,6 +90,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
+
             filled: true,
             fillColor: isReadOnly
                 ? Colors.grey.shade200
@@ -116,7 +114,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
                     borderRadius:
                         BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                     borderSide: const BorderSide(
-                      color: Colors.transparent,
+                      color: Constant.transparent,
                       width: 0.0,
                     ),
                   )
@@ -129,11 +127,24 @@ class CommonTextFieldWidget extends ConsumerWidget {
                     ),
                   ),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                borderSide: const BorderSide(
-                  color: Constant.BLACK_SECONDARY,
-                  width: 0.2,
-                )),
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderSide: const BorderSide(
+                color: Constant.BLACK_SECONDARY,
+                width: 0.2,
+              ),
+            ),
+
+            suffixIcon: isPasswordField
+                ? IconButton(
+                    icon: SvgPicture.asset(
+                      obscureText
+                          ? ImageAndSvgUtils.EYE_CLOSE_SVG
+                          : ImageAndSvgUtils.EYE_OPEN_SVG,
+                      color: Constant.BLACK_SECONDARY,
+                    ),
+                    onPressed: onToggleObscureText,
+                  )
+                : null,
           ),
           onChanged: onChanged,
         ),

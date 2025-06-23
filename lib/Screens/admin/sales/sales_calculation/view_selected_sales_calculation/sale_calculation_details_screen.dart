@@ -1,22 +1,30 @@
+import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/reject_expanse_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/reject_sales_calculation_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
-class SalesCalculationPage extends StatefulWidget {
+class SalesCalculationPage extends ConsumerStatefulWidget {
   const SalesCalculationPage(
       {super.key,
+      required this.id,
       required this.saleDate,
       required this.status,
       required this.managerName,
-      required this.openingBalance});
+      required this.openingBalance,
+      this.isApproval});
+  final String id;
   final String saleDate;
   final String status;
   final String managerName;
   final String openingBalance;
+  final bool? isApproval;
 
   @override
-  State<SalesCalculationPage> createState() => _SalesCalculationPageState();
+  ConsumerState<SalesCalculationPage> createState() =>
+      _SalesCalculationPageState();
 }
 
-class _SalesCalculationPageState extends State<SalesCalculationPage>
+class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
     with TickerProviderStateMixin {
   late TabController _mainTabController;
   final ScrollController _scrollController = ScrollController();
@@ -38,6 +46,8 @@ class _SalesCalculationPageState extends State<SalesCalculationPage>
       setState(() {});
     });
   }
+
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -63,6 +73,21 @@ class _SalesCalculationPageState extends State<SalesCalculationPage>
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         backgroundColor: Constant.WHITE_SECONDARY,
+        actions: [
+          if (widget.status == "Pending" && widget.isApproval != true)
+            IconButton(
+                icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+                onPressed: () {
+                  return NavUtil.navigateToPushScreen(
+                    context,
+                    CreateSalesCalculationPage(
+                      isEdit: true,
+                      saleDate: widget.saleDate,
+                      saleId: widget.id,
+                    ),
+                  );
+                }),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,39 +156,153 @@ class _SalesCalculationPageState extends State<SalesCalculationPage>
           ),
         ],
       ),
-      bottomNavigationBar: SizedBox(
-        height: Constant.CONTAINER_SIZE_50,
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.all(5),
+        height: widget.isApproval == true
+            ? Constant.CONTAINER_SIZE_100
+            : Constant.CONTAINER_SIZE_50,
         child: Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
             children: [
-              Text(
-                "Closing Balance",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Closing Balance",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16),
+                  ),
+                  const Text(":"),
+                  SvgPicture.asset(
+                    "assets/svgs/rupee.svg",
+                    height: 18,
+                    width: 18,
+                    color: Constant.GREEN_PRIMARY,
+                  ),
+                  Text(
+                    " 34,500",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.GREEN_PRIMARY,
+                        Constant.FONT_WEIGHT_600,
+                        Constant.CONTAINER_SIZE_24),
+                  ),
+                ],
               ),
-              const Text(":"),
-              SvgPicture.asset(
-                "assets/svgs/rupee.svg",
-                height: 18,
-                width: 18,
-                color: Constant.GREEN_PRIMARY,
-              ),
-              Text(
-                " 34,500",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.GREEN_PRIMARY,
-                    Constant.FONT_WEIGHT_600,
-                    Constant.CONTAINER_SIZE_24),
-              ),
+              if (widget.isApproval == true)
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "",
+                            child: RejectSalesCalculationBottomSheet(
+                              header: "",
+                              data: widget.id,
+                              isEdit: false,
+                            ),
+                          );
+                        },
+                        // onPressed: _handleReject,
+                        style: AppStyles.errorOutlineButtonStyle(),
+                        child: Text(
+                          StringsUtil.REJECT,
+                          style: AppStyles.customTextStyle(context,
+                              Constant.RED_PRIMARY, FontWeight.w500, 16),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Constant.GREEN_PRIMARY,
+                          minimumSize:
+                              Size(double.infinity, Constant.CONTAINER_SIZE_50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                                Constant.CONTAINER_SIZE_10),
+                          ),
+                        ),
+                        onPressed: _isLoading ? null : _approvePayment,
+                        child: Text(
+                          StringsUtil.APPROVED_TEXT,
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _approvePayment() async {
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Approval?",
+      message:
+          "Are you sure you want to approve this? This action cannot be undone.",
+      onConfirm: () async {
+        setState(() => _isLoading = true);
+
+        final networkAvailable =
+            await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+        if (!networkAvailable) {
+          Utils.showToasts(
+              StringsUtil.NO_CONNECTION_TEXT,
+              // ignore: use_build_context_synchronously
+              context,
+              ToastGravity.CENTER);
+          setState(() => _isLoading = false);
+          return;
+        }
+
+        final id = widget.id;
+
+        final params = {
+          "partUrl":
+              "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$id&isApproved=true&petrolPumpId=2&approvedById=1",
+        };
+
+        try {
+          final response =
+              await ref.read(postApiThroughUrlProvider(params).future);
+
+          final message = response.message?.isNotEmpty == true
+              ? response.message
+              : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
+
+          // ignore: use_build_context_synchronously
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+          ref.invalidate(getSalesCalculationApprovalProvider);
+          // ignore: use_build_context_synchronously
+          NavUtil.onBackPressed(context);
+        } catch (e) {
+          Utils.printLog('Approval error: $e');
+          Utils.showToasts(
+            'Approval failed.',
+            // ignore: use_build_context_synchronously
+            context,
+            ToastGravity.CENTER,
+          );
+        } finally {
+          setState(() => _isLoading = false);
+        }
+      },
     );
   }
 

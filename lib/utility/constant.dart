@@ -87,6 +87,8 @@ class Constant {
   static late double CONTAINER_SIZE_75 = 75.0;
   static late double CONTAINER_SIZE_80 = 80.0;
   static late double CONTAINER_SIZE_85 = 85.0;
+  static late double CONTAINER_SIZE_88 = 88.0;
+
   static late double CONTAINER_SIZE_90 = 90.0;
   static late double CONTAINER_SIZE_95 = 95.0;
 
@@ -117,6 +119,8 @@ class Constant {
   static late double CONTAINER_SIZE_350 = 350.0;
 
   static late double CONATAINER_SIZE_400 = 400.0;
+  static late double CONTAINER_SIZE_430 = 430.0;
+  static late int CONTAINER_SIZE_500 = 500;
 
   //Status Code
   static const STATUS_CODE_200 = "200";
@@ -133,7 +137,7 @@ class Constant {
   static const Color blue = Color(0xFF509BE4);
 
   // Core Color working
-  static const Color GREEN_PRIMARY = Color(0xFF268F5D);
+  static const Color GREEN_PRIMARY = Color(0xFF009345);
   static const Color GREEN_SECONDARY = Color(0xFFEAF7F1);
   static const Color TINT_COLOR = Color(0xFF59C290);
   static const Color BLACK_PRIMARY = Color(0xFF333333);

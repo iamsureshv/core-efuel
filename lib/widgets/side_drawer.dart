@@ -1,35 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
-import 'package:efuelsoft/Screens/admin/advance_salary/advance_salary_list.dart';
-import 'package:efuelsoft/Screens/admin/announcements/new_announcements_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/audit_reports/all_audit_reports_list.dart';
-import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
-import 'package:efuelsoft/Screens/admin/compitator_analysis/compitator_analysis_screen.dart';
-import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
-import 'package:efuelsoft/Screens/admin/daily_compalince/daily_compalince_list.dart';
-import 'package:efuelsoft/Screens/admin/dealer_margin/dealer_margin_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/fuel_price/fuel_price_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/provider/DealersMarginProvider/dealers_margin_provider.dart';
-import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/Avtar_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class DrawerScreen extends ConsumerStatefulWidget {
   const DrawerScreen({
@@ -48,6 +18,8 @@ class DrawerScreen extends ConsumerStatefulWidget {
 class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   String userName = "";
   String userType = "";
+  String userEmail = "";
+  String userProfile = "";
 
   @override
   void initState() {
@@ -63,12 +35,16 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   Future<void> _getUserProfile() async {
     final roles =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE);
-    final name = await SharedPreferenceUtils.getStringValuesSF("USERNAME");
+    final name = await SharedPreferenceUtils.getStringValuesSF("NAME");
+    final email = await SharedPreferenceUtils.getStringValuesSF("EMAILID");
+    final profile = await SharedPreferenceUtils.getStringValuesSF("PROFILE");
 
     if (mounted) {
       setState(() {
         userType = roles ?? '';
         userName = name ?? "";
+        userEmail = email ?? "";
+        userProfile = profile ?? "";
       });
     }
   }
@@ -88,27 +64,27 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "Daily Compliances",
         svgPath: "assets/svgs/Complioance.svg",
-        screen: DailyCompalianceList()),
+        screen: const DailyCompalianceList()),
     DrawerOption(
         label: "Expense",
         svgPath: "assets/svgs/rupee.svg",
-        screen: ExpanseTabsScreen()),
+        screen: const ExpanseTabsScreen()),
     DrawerOption(
         label: "CSO Report",
         svgPath: "assets/svgs/Report.svg",
-        screen: CSOReoprtsList()),
+        screen: const CSOReoprtsList()),
     DrawerOption(
         label: "Audit Report",
         svgPath: "assets/svgs/Audit.svg",
-        screen: AllAuditReportsList()),
+        screen: const AllAuditReportsList()),
     DrawerOption(
         label: "Profit & Loss",
         svgPath: "assets/svgs/profit_loss.svg",
-        screen: ProfitAndLostList()),
+        screen: const ProfitAndLostList()),
     DrawerOption(
         label: "Competitor",
         svgPath: "assets/svgs/Competitor.svg",
-        screen: CompetitorAnalysisScreen()),
+        screen: const CompetitorAnalysisScreen()),
     DrawerOption(
         label: "Announcement",
         svgPath: "assets/svgs/announcement.svg",
@@ -116,11 +92,11 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "Adavance Salary",
         svgPath: "assets/svgs/Advance Loan.svg",
-        screen: AdvanceSalaryListScreen()),
+        screen: const AdvanceSalaryListScreen()),
     DrawerOption(
         label: "Certificate",
         svgPath: "assets/svgs/Certificate.svg",
-        screen: CertificateList()),
+        screen: const CertificateList()),
     DrawerOption(
         label: "GST Report",
         svgPath: "assets/svgs/GST_Report.svg",
@@ -132,7 +108,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     DrawerOption(
         label: "Dispensing Unit",
         svgPath: "assets/svgs/dispensing unit.svg",
-        screen: DispensingUnitListScreen(isFirstTime: false)),
+        screen: const DispensingUnitListScreen(isFirstTime: false)),
     DrawerOption(
         label: "Fuel Price",
         svgPath: "assets/svgs/FuelPrice.svg",
@@ -163,7 +139,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      const AvatarScreen(),
+                      // const AvatarScreen(),
                       SizedBox(width: Constant.CONTAINER_SIZE_10),
                       Expanded(
                         child: Column(
@@ -171,7 +147,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                userName.isNotEmpty ? userName : "Suresh Kumar",
+                                userName.isNotEmpty ? userName : "",
                                 style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
@@ -212,8 +188,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                   padding: const EdgeInsets.all(8.0),
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    shrinkWrap:
-                        true, // Makes ListView take only the necessary space
+                    shrinkWrap: true,
                     itemCount: options.length,
                     itemBuilder: (context, index) {
                       return ListTile(

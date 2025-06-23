@@ -17,21 +17,13 @@ class ApprovalNotifier extends StateNotifier<ApprovalTransactionModel> {
 
   void toggleApproval(String value) {
     final list = [...state.selectedApproval];
-    if (list.contains(value)) {
-      list.remove(value);
-    } else {
-      list.add(value);
-    }
+    list.contains(value) ? list.remove(value) : list.add(value);
     state = state.copyWith(selectedApproval: list);
   }
 
   void toggleTransaction(String value) {
     final list = [...state.selectedTransaction];
-    if (list.contains(value)) {
-      list.remove(value);
-    } else {
-      list.add(value);
-    }
+    list.contains(value) ? list.remove(value) : list.add(value);
     state = state.copyWith(selectedTransaction: list);
   }
 

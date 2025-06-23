@@ -1,14 +1,5 @@
-import 'package:efuelsoft/model/approvals_models/sales_calculation_approval_model.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/view_pending_credit_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/sale_calculation_details_screen.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesCalculationApprovalList extends ConsumerStatefulWidget {
   const SalesCalculationApprovalList({super.key});
@@ -50,8 +41,7 @@ class SalesCalculationApprovalListState
     );
   }
 
-  Widget _buildCreditPaymentTile(
-      BuildContext context, dynamic item) {
+  Widget _buildCreditPaymentTile(BuildContext context, dynamic item) {
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       child: ListTile(
@@ -82,48 +72,26 @@ class SalesCalculationApprovalListState
                   ),
                 ),
               ),
-            // if (item.date?.isNotEmpty ?? false)
-            //   Padding(
-            //     padding: const EdgeInsets.only(top: 2),
-            //     child: Text(
-            //       item.date!,
-            //       style: AppStyles.customTextStyle(
-            //         context,
-            //         Constant.BLACK_SECONDARY,
-            //         Constant.FONT_WEIGHT_400,
-            //         Constant.CONTAINER_SIZE_14,
-            //       ),
-            //     ),
-            //   ),
           ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // if (item.amount != null)
-            //   Text(
-            //     "₹ ${item.amount.toStringAsFixed(2)}",
-            //     style: AppStyles.customTextStyle(
-            //       context,
-            //       Constant.GREEN_PRIMARY,
-            //       Constant.FONT_WEIGHT_400,
-            //       Constant.CONTAINER_SIZE_14,
-            //     ),
-            //   ),
             const SizedBox(width: 15),
             SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
           ],
         ),
         onTap: () {
-          // Utils.showAnimatedBottomDialog(
-          //   context: context,
-          //   header: item.customerName ?? "Customer",
-          //   child: ViewPendingCreditBottomSheet(
-          //     header: item.customerName ?? "Customer",
-          //     data: item,
-          //     isEdit: false,
-          //   ),
-          // );
+          NavUtil.navigateToPushScreen(
+              context,
+              SalesCalculationPage(
+                id: item.salesCalculationId.toString() ?? "",
+                saleDate: item.createdDate ?? "",
+                status: item.status ?? "",
+                managerName: item.createdBy ?? "",
+                openingBalance: item.openingBalance.toString() ?? "0.0",
+                isApproval: true,
+              ));
         },
       ),
     );

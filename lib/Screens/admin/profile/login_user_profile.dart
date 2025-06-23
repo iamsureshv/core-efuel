@@ -1,36 +1,44 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
 import 'package:efuelsoft/Screens/admin/profile/settings_screen.dart';
 import 'package:efuelsoft/Screens/admin/profile/update_profile_details_bottom_sheet.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 
 class LoginUserProfileScreen extends ConsumerStatefulWidget {
+  const LoginUserProfileScreen({super.key});
+
   @override
-  _LoginUserProfileScreenState createState() => _LoginUserProfileScreenState();
+  LoginUserProfileScreenState createState() => LoginUserProfileScreenState();
 }
 
-class _LoginUserProfileScreenState
+class LoginUserProfileScreenState
     extends ConsumerState<LoginUserProfileScreen> {
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      'userId': 1,
-      'petrolPumpId': '2',
-      'partUrl': "${NetworkUrl.profileUrl}?userId=1&petrolPumpId=2",
+      'partUrl':
+          "${NetworkUrl.profileUrl}?userId=$loginUserId&petrolPumpId=$petrolPumpId",
     });
 
     final userProfileDetails = ref.watch(getProfileDetailsProvider(params));
@@ -179,6 +187,7 @@ class _LoginUserProfileScreenState
                 ),
                 GestureDetector(
                   onTap: () {
+                    ref.invalidate(addEmployeeProvider);
                     Utils.showAnimatedBottomDialog(
                       context: context,
                       header: "Edit Profile",

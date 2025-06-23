@@ -5,7 +5,9 @@ import 'package:efuelsoft/model/dispensingUnitDetails.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CreateFuelsaleData extends ConsumerStatefulWidget {
-  const CreateFuelsaleData({super.key});
+  const CreateFuelsaleData({super.key, required this.saleDate});
+
+  final String? saleDate;
 
   @override
   FuelSalescalculationDetailsState createState() =>
@@ -14,6 +16,7 @@ class CreateFuelsaleData extends ConsumerStatefulWidget {
 
 class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     with TickerProviderStateMixin {
+
   late TabController _subTabController;
   final List<String> subTabs = [];
   final Map<String, List<NozzleReadings>> readingsByUnit = {};
@@ -21,6 +24,25 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   final Map<String, TextEditingController> _dateControllers = {};
   final Map<String, TextEditingController> _timeControllers = {};
   final Map<String, List<File>> _receiptImages = {};
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   bool isDataLoaded = false;
   bool isNozzle = false;
@@ -673,7 +695,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   @override
   Widget build(BuildContext context) {
     final tabParams = jsonEncode({
-      'partUrl': "efuel/salesCalculation/dispensing-units?petrolPumpId=2",
+      'partUrl':
+          "efuel/salesCalculation/dispensing-units?petrolPumpId=$petrolPumpId",
     });
 
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
@@ -764,7 +787,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             Utils.printLog(formattedDate);
                             final params = jsonEncode({
                               'partUrl':
-                                  "efuel/salesCalculation/listOfNozzles?petrolpumpId=2&dispensingUnit=$selectedDispenseUnit&date=$formattedDate",
+                                  "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDispenseUnit&date=$formattedDate",
                             });
 
                             final dispensingUnitListDetails =

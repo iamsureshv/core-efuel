@@ -1,0 +1,295 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
+import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.dart';
+import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_textfield.dart';
+import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:geocoding/geocoding.dart' as geocoding;
+import 'package:location/location.dart';
+
+class PetrolpumpDetails extends ConsumerStatefulWidget {
+  final GlobalKey<FormState> formKey;
+  const PetrolpumpDetails({super.key, required this.formKey});
+
+  @override
+  PumpDetailsState createState() => PumpDetailsState();
+}
+
+class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
+  final TextEditingController _petrolpumpName = TextEditingController();
+  final TextEditingController _stateController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _pincodeController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+
+  static final Location _location = Location();
+  static LocationData? _locationData;
+  bool loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final pumpDetails = ref.read(pumpDetailsProvider);
+
+    _petrolpumpName.text = pumpDetails.pumpName;
+    _stateController.text = pumpDetails.state;
+    _cityController.text = pumpDetails.city;
+    _addressController.text = pumpDetails.address;
+    _pincodeController.text = pumpDetails.zipCode;
+    _emailController.text = pumpDetails.email;
+  }
+
+  Future<void> getLocationData() async {
+    setState(() => loading = true);
+    try {
+      _locationData = await _location.getLocation();
+      final latitude = _locationData!.latitude!;
+      final longitude = _locationData!.longitude!;
+      await getLocationDetails(latitude, longitude);
+
+      ref.read(latitudeProvider.notifier).state = latitude;
+      ref.read(longitudeProvider.notifier).state = longitude;
+    } catch (e) {
+      Utils.printLog("Error fetching location data: $e");
+    } finally {
+      setState(() => loading = false);
+    }
+  }
+
+  Future<void> getLocationDetails(double latitude, double longitude) async {
+    try {
+      final placemarks =
+          await geocoding.placemarkFromCoordinates(latitude, longitude);
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        ref.read(locationDataProvider.notifier).state = placemarks;
+
+        final notifier = ref.read(pumpDetailsProvider.notifier);
+        setState(() {
+          _stateController.text = place.administrativeArea ?? '';
+          _cityController.text = place.locality ?? '';
+          _addressController.text =
+              '${place.street ?? ''}, ${place.subLocality ?? ''}';
+          _pincodeController.text = place.postalCode ?? '';
+
+          notifier.updateState(_stateController.text);
+          notifier.updateCity(_cityController.text);
+          notifier.updateAddress(_addressController.text);
+          notifier.updateZipCode(_pincodeController.text);
+        });
+      }
+    } catch (e) {
+      Utils.printLog('Error getting placemark: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pumpDetails = ref.watch(pumpDetailsProvider);
+    final notifier = ref.read(pumpDetailsProvider.notifier);
+
+    return Form(
+      key: widget.formKey,
+      child: Padding(
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _label(context, "What is the name of your petrol pump?",
+                Constant.CONTAINER_SIZE_18),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
+            CommonTextFieldWidget(
+              header: "Retail Outlet Name*",
+              placeholder: "Enter Name",
+              errorText: notifier.pumpNameError,
+              controller: _petrolpumpName,
+              onChanged: notifier.updatePumpName,
+            ),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _label(context, "Who is your OMC?", Constant.CONTAINER_SIZE_18),
+            SizedBox(height: Constant.SIZE_05),
+            _buildSelectionField(
+              context: context,
+              title: "Please select your OMC",
+              items: ['IOCL', 'BPCL', 'HPCL'],
+              selectedValue: pumpDetails.omc,
+              selectedFilter: pumpDetails.omc != null,
+              onItemSelected: (value) => notifier.updateOMC(value),
+            ),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _label(context, "Fill your petrol pump address?",
+                Constant.CONTAINER_SIZE_18),
+            SizedBox(height: Constant.SIZE_08),
+            _buildLocationButton(),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            Row(
+              children: [
+                Expanded(
+                  child: _inputBlock(
+                    context,
+                    label: "State*",
+                    controller: _stateController,
+                    errorText: notifier.stateError,
+                    onChanged: notifier.updateState,
+                  ),
+                ),
+                SizedBox(width: Constant.SIZE_08),
+                Expanded(
+                  child: _inputBlock(
+                    context,
+                    label: "City*",
+                    controller: _cityController,
+                    errorText: notifier.cityError,
+                    onChanged: notifier.updateCity,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: Constant.SIZE_08),
+            _inputBlock(
+              context,
+              label: "Address*",
+              controller: _addressController,
+              errorText: notifier.addressError,
+              onChanged: notifier.updateAddress,
+            ),
+            SizedBox(height: Constant.SIZE_08),
+            _inputBlock(
+              context,
+              label: "Zip Code*",
+              controller: _pincodeController,
+              errorText: notifier.zipCodeError,
+              onChanged: notifier.updateZipCode,
+            ),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _label(
+                context,
+                "Company Email Id for forgot password OTP Verification?",
+                Constant.CONTAINER_SIZE_18),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
+            CommonTextFieldWidget(
+              header: "Email ID*",
+              placeholder: "Enter Email",
+              errorText: notifier.emailError,
+              controller: _emailController,
+              onChanged: notifier.updateEmail,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _label(BuildContext context, String text, double size,
+          {FontWeight weight = Constant.FONT_WEIGHT_500}) =>
+      Text(text,
+          style: AppStyles.customTextStyle(
+              context, Constant.BLACK_PRIMARY, weight, size));
+
+  Widget _inputBlock(
+    BuildContext context, {
+    required String label,
+    required TextEditingController controller,
+    required String? errorText,
+    required Function(String) onChanged,
+  }) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CommonTextFieldWidget(
+            header: label,
+            placeholder: "Enter Text",
+            errorText: errorText,
+            controller: controller,
+            onChanged: onChanged,
+            maxLength: (label == "Zip Code*") ? 6 : 50,
+          ),
+        ],
+      );
+
+  Widget _buildSelectionField({
+    required BuildContext context,
+    required String title,
+    required List<String> items,
+    required String? selectedValue,
+    required bool? selectedFilter,
+    required Function(String) onItemSelected,
+  }) =>
+      GestureDetector(
+        onTap: () => showSelectionBottomSheet(
+          context: context,
+          title: title,
+          items: items,
+          selectedFilter: selectedFilter,
+          selectedValue: selectedValue,
+          onItemSelected: onItemSelected,
+        ),
+        child: Container(
+          height: Constant.CONTAINER_SIZE_43,
+          padding: EdgeInsets.symmetric(
+            horizontal: Constant.CONTAINER_SIZE_12,
+            vertical: Constant.CONTAINER_SIZE_10,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Constant.SIZE_08),
+            border: Border.all(color: Constant.BLACK_SECONDARY, width: 0.3),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  selectedValue ?? title,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SvgPicture.asset(
+                ImageAndSvgUtils.ARROW_DOWN_SVG,
+                height: Constant.CONTAINER_SIZE_10,
+                width: Constant.CONTAINER_SIZE_10,
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _buildLocationButton() => SizedBox(
+        width: double.infinity,
+        child: loading
+            ? ColorLoader3()
+            : ElevatedButton.icon(
+                onPressed: getLocationData,
+                icon: const Icon(Icons.location_searching_outlined,
+                    color: Constant.BLACK_PRIMARY),
+                label: Text(
+                  "Current Location",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Constant.GREYISH_BLUE,
+                  foregroundColor: Constant.BLACK_PRIMARY,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                  ),
+                ),
+              ),
+      );
+}

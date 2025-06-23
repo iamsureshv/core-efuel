@@ -1,12 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/network/AppDataManager.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 
 /**
  * class ApiCallPresentor
@@ -16,24 +10,19 @@ import 'package:http/http.dart' as http;
  * */
 
 class ApiCallPresentor {
-  /**
-   * @param url and responseType
-   *       from service method we will pass url and responseType to this method it will send the url to apiRequest method where the real call with happen.
-   *       it is used for api's of get method
-   * @return dynamic
-   *         it will return the response of that api
-   * */
-
   Future<dynamic> getAPIData(String url) async {
     HttpClientResponse response =
         await appDataManager.apiHelper.apiRequest(url);
+
     Utils.printLog('Presentor Response status code: ${response.statusCode}');
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
-    if (responseBody != null) {
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return responseBody;
     } else {
-      throw Exception("Received null response body");
+      final message = Utils.handleStatusCode(response.statusCode);
+      throw Exception(message); // or return {'error': message} if you prefer
     }
   }
 
@@ -44,7 +33,6 @@ class ApiCallPresentor {
     Utils.printLog('Presentor Response status code: ${response}');
 
     try {
-      // ✅ Correct way to read binary response
       final bytes = await consolidateHttpClientResponseBytes(response);
       return bytes;
     } catch (e) {
@@ -53,19 +41,6 @@ class ApiCallPresentor {
     }
   }
 
-//   Future<Uint8List?> getDownloadAPIData(String url) async {
-//   HttpClientResponse response = await appDataManager.apiHelper.apiRequest(url);
-//   Utils.printLog('Presentor Response status code: ${response.statusCode}');
-
-//   try {
-//     final bytes = await consolidateHttpClientResponseBytes(response);
-//     return bytes;
-//   } catch (e) {
-//     Utils.printLog("Error reading response as bytes: $e");
-//     return null;
-//   }
-// }
-
   Future<dynamic> postAPIDataPresenter(String url, requestData) async {
     HttpClientResponse response = await appDataManager.apiHelper
         .apiPostRequestBodyRequest(url, requestData);
@@ -73,11 +48,7 @@ class ApiCallPresentor {
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
     if (responseBody != null) {
-      // if (responseType == 'json') {
-      //   return json.decode(responseBody) as Map<String, dynamic>;
-      // } else {
       return responseBody;
-      // }
     } else {
       throw Exception("Received null response body");
     }
@@ -137,58 +108,6 @@ class ApiCallPresentor {
       }
     } else {
       throw Exception("Received null response body");
-    }
-  }
-
-  //
-
-  /**
-   * @param url, jsonMap and requestType
-   *    it is used for post method
-   *      After getting params from service method it will send params to apiPostLoginRequest method where actual call will happen
-   * @return response(dynmaic)
-   *        the data from api...
-   * */
-
-  Future<http.Response?> postApiData(
-      String url, Map<String, dynamic> jsonMap, String requestType) async {
-    try {
-      final response =
-          await appDataManager.apiHelper.apiPostLoginRequest(url, jsonMap);
-      Utils.printLog(
-          "response code ==${response.statusCode}  response==${response.body}");
-
-      if (response != null) {
-        return response;
-      } else {
-        var statusCode = response.statusCode;
-        if (statusCode == Constant.STATUS_CODE_408)
-          throw Exception("Timed out");
-        else if (statusCode == Constant.STATUS_CODE_409)
-          throw Exception("Network call failed");
-      }
-    } catch (e) {
-      Utils.printLog('Error in postRequest: $e');
-      rethrow;
-    }
-    return null;
-  }
-
-  Future asyncPasswordPostFileUpload(
-      String url, String keyName, String responseType) async {
-    Utils.printLog('url :$url ,keyName :$keyName');
-    var response = await appDataManager.apiHelper
-        .asyncForgotPasswordPostFileUpload(url, keyName);
-    print("response in Api Call Presenter===${response.statusCode}");
-
-    if (response != null) {
-      Utils.printLog(
-          "response code in Api Call Presenter==${response.statusCode}");
-      var responseBody = response.body;
-      Utils.printLog('ResponseString in Api Call Presenter==$responseBody');
-      return responseBody;
-    } else {
-      Utils.printLog('ResponseString== Error');
     }
   }
 

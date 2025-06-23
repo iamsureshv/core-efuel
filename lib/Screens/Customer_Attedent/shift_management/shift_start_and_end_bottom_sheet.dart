@@ -7,6 +7,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
@@ -28,17 +29,29 @@ class ShiftStartBottomSheet extends ConsumerStatefulWidget {
   final String status;
   final String startDate;
   @override
-  _ShiftStartBottomSheetState createState() => _ShiftStartBottomSheetState();
+  ShiftStartBottomSheetState createState() => ShiftStartBottomSheetState();
 }
 
-class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
+class ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
   String currentMonth = '';
   String currentDate = '';
   bool _isLoading = false;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    getCurrerntDateAndMonth();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
@@ -64,6 +77,17 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 50,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Align(
                     alignment: Alignment.topLeft,
                     child: Text(
@@ -78,10 +102,10 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                   ),
                   SizedBox(height: Constant.CONTAINER_SIZE_20),
                   SizedBox(
-                    height: 300,
+                    height: 400,
                     width: double.infinity,
                     child: DottedBorder(
-                      color: const Color(0xFF59C290),
+                      color: Constant.GREEN_PRIMARY,
                       strokeWidth: 1,
                       dashPattern: [Constant.SIZE_10, Constant.SIZE_07],
                       borderType: BorderType.RRect,
@@ -231,72 +255,79 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                         child: ElevatedButton(
                           onPressed: () async {
                             if (selectedImage != null) {
-                              getCurrerntDateAndMonth();
+                              Utils.showCustomDialogueBox(
+                                context: context,
+                                title: widget.status == "Ongoing"
+                                    ? "Confirm Shift End?"
+                                    : "Confirm Shift Start?",
+                                message: widget.status == "Ongoing"
+                                    ? "Are you sure you want to End the shift?"
+                                    : "Are you sure you want to start the shift?",
+                                onConfirm: () async {
+                                  final selectedImage =
+                                      ref.watch(selectedImageProvider);
 
-                              await showCustomDialogueBox(
-                                  context, widget.status, () async {
-                                final selectedImage =
-                                    ref.watch(selectedImageProvider);
+                                  if (mounted) {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                  }
 
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = true;
-                                  });
-                                }
+                                  try {
+                                    final params = {
+                                      'jsonKeyName': "shift",
+                                      'jsonData': getShiftStartAndEndJsonData(),
+                                      'filekeyname': "shiftSelfie",
+                                      "selectedImage": selectedImage,
+                                      'url': NetworkUrl.shiftStartAndEndUrl,
+                                    };
+                                    Utils.printLog("Json Params $params");
 
-                                try {
-                                  final params = {
-                                    'jsonKeyName': "shift",
-                                    'jsonData': getShiftStartAndEndJsonData(),
-                                    'filekeyname': "shiftSelfie",
-                                    "selectedImage": selectedImage,
-                                    'url': NetworkUrl.shiftStartAndEndUrl,
-                                  };
-                                  Utils.printLog("Json Params $params");
+                                    final responseData = await ref.read(
+                                        addAndCloseShiftProvider(params)
+                                            .future);
 
-                                  final responseData = await ref.read(
-                                      addAndCloseShiftProvider(params).future);
+                                    if (responseData != null) {
+                                      String? message =
+                                          responseData.message?.isNotEmpty ==
+                                                  true
+                                              ? responseData.message
+                                              : responseData.error;
 
-                                  if (responseData != null) {
-                                    String? message =
-                                        responseData.message?.isNotEmpty == true
-                                            ? responseData.message
-                                            : responseData.error;
+                                      Utils.printLog("Final Message: $message");
 
-                                    Utils.printLog("Final Message: $message");
+                                      if (message != null &&
+                                          message.isNotEmpty) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          Utils.showToasts(message, context,
+                                              ToastGravity.CENTER);
+                                        });
+                                      }
 
-                                    if (message != null && message.isNotEmpty) {
-                                      WidgetsBinding.instance
-                                          .addPostFrameCallback((_) {
-                                        Utils.showToasts(message, context,
-                                            ToastGravity.CENTER);
+                                      ref.invalidate(getShiftLitProvider);
 
-                                        // Utils.showToast(message);
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+
+                                      // ignore: use_build_context_synchronously
+                                      NavUtil.onBackPressed(context);
                                     }
-
-                                    ref.invalidate(getShiftLitProvider);
-
+                                  } catch (e) {
                                     if (mounted) {
                                       setState(() {
                                         _isLoading = false;
                                       });
                                     }
 
-                                    // ignore: use_build_context_synchronously
-                                    NavUtil.onBackPressed(context);
+                                    Utils.printLog(
+                                        'Error in Deletion button onPressed: $e');
                                   }
-                                } catch (e) {
-                                  if (mounted) {
-                                    setState(() {
-                                      _isLoading = false;
-                                    });
-                                  }
-
-                                  Utils.printLog(
-                                      'Error in Deletion button onPressed: $e');
-                                }
-                              });
+                                },
+                              );
                             } else {
                               Utils.showToasts("Please take selfie first",
                                   context, ToastGravity.CENTER);
@@ -337,33 +368,6 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
                 child: ColorLoader3(),
               ),
             ),
-          Positioned(
-            top: -Constant.CONTAINER_SIZE_50,
-            right: Constant.CONTAINER_SIZE_12,
-            child: GestureDetector(
-              onTap: () {
-                NavUtil.onBackPressed(context);
-              },
-              child: Container(
-                padding: EdgeInsets.all(Constant.SIZE_08),
-                decoration: const BoxDecoration(
-                  color: Constant.WHITE_PRIMARY,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.close,
-                  size: Constant.CONTAINER_SIZE_24,
-                  color: Constant.BLACK_PRIMARY,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -392,124 +396,12 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
     });
   }
 
-  Future<void> showCustomDialogueBox(
-    BuildContext context,
-    String status,
-    VoidCallback onConfirm, // Accept callback function
-  ) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          surfaceTintColor: Constant.WHITE_PRIMARY,
-          insetPadding: EdgeInsets.all(Constant.SIZE_15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Stack(
-              children: [
-                Container(
-                  width: double.infinity,
-                  color: Constant.transparent,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 20.0),
-                        child: Text(
-                          status == "Ongoing"
-                              ? "Confirm Shift End?"
-                              : "Confirm Shift Start?",
-                          style: AppStyles.customTextStyle(context,
-                              Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                        ),
-                      ),
-                      const SizedBox(height: 10.0),
-                      Text(
-                        status == "Ongoing"
-                            ? "Are you sure you want to End the shift?"
-                            : "Are you sure you want to start the shift?",
-                        style: AppStyles.customTextStyle(context,
-                            const Color(0xFF666666), FontWeight.w400, 16),
-                        textAlign: TextAlign.left,
-                      ),
-                      const SizedBox(height: 20.0),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            child: Container(
-                              // width: 200,
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  NavUtil.onBackPressed(context);
-                                },
-                                style: AppStyles.outlineButtonStyle(),
-                                child: Text(
-                                  'No',
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      const Color(0xFF268F5D),
-                                      FontWeight.w500,
-                                      16),
-                                  // style: AppStyles.subHeadingBlueStyle()
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 20.0),
-                          Expanded(
-                            child: SizedBox(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pop(context); // Close the dialog
-                                  onConfirm(); // Execute callback function
-                                },
-                                style: AppStyles.alertBoxButtonStyle(),
-                                child: Text(
-                                  'Yes',
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.WHITE_PRIMARY,
-                                      FontWeight.w500,
-                                      16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  right: -3,
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                    },
-                    child: const Icon(Icons.close),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Map<String, dynamic> getShiftStartAndEndJsonData() {
     final lat = ref.watch(latitudeProvider);
     final lang = ref.watch(longitudeProvider);
 
     final data = {
-      "userId": NetworkUrl.USER_ID,
+      "userId": loginUserId,
       "shiftStart":
           widget.status == "Starting" ? currentDate : widget.startDate,
       "shiftEnd": widget.status == "Ongoing" ? currentDate : null,
@@ -517,6 +409,7 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
       "status": "PRESENT",
       "month": currentMonth,
       "location": {"latitude": lat.toString(), "longitude": lang.toString()},
+      "petrolPumpId": "2"
     };
     return data;
   }

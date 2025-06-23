@@ -1,15 +1,12 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ClosingVolumeBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
+  final String? saleId;
 
-  const ClosingVolumeBottomSheet({
-    super.key,
-    required this.header,
-    required this.isEdit,
-  });
+  const ClosingVolumeBottomSheet(
+      {super.key, required this.header, required this.isEdit, this.saleId});
 
   @override
   ConsumerState<ClosingVolumeBottomSheet> createState() =>
@@ -268,6 +265,11 @@ class _ClosingVolumeBottomSheetState
     );
 
     setState(() => _isLoading = false);
-    NavUtil.navigateToPushScreen(context, const SaleCalculationPreview());
+    NavUtil.navigateToPushScreen(
+        context,
+        SaleCalculationPreview(
+          isEdit: widget.isEdit,
+          saleId: widget.saleId,
+        ));
   }
 }

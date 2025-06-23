@@ -88,13 +88,6 @@ class ViewMonthAuditReportListState
                                 isEdit: true),
                           ),
                         );
-                        // NavUtil.navigateToPushScreen(
-                        //   context,
-                        //   AddEmployeeScreen(
-                        //       isEdit: true,
-                        //       employeeDetails: widget.employeeDetail,
-                        //       employeeDoc: data),
-                        // );
                       },
                     ),
                     PopupMenuEntryData(
@@ -112,8 +105,8 @@ class ViewMonthAuditReportListState
                             final auditID = data.auditData?.id;
                             Utils.printLog("Selected Audit ID $auditID");
                             final params = {
-                              'auditId': auditID,
-                              'partUrl': NetworkUrl.deleteAuditReportsUrl
+                              'partUrl':
+                                  "${NetworkUrl.deleteAuditReportsUrl}?customReportId=$auditID"
                             };
 
                             final responseData = await ref

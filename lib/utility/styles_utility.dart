@@ -10,15 +10,33 @@ import 'package:google_fonts/google_fonts.dart';
  * to store the common styles for all the screen
  * */
 class AppStyles {
-  static TextStyle customUnderLinedTextStyle(BuildContext context, Color color,
-      FontWeight fontWeight, double fontSize) {
+  static TextStyle customUnderLinedTextStyle(
+    BuildContext context,
+    Color color,
+    FontWeight fontWeight,
+    double fontSize,
+  ) {
     return GoogleFonts.outfit(
       color: color,
       fontWeight: fontWeight,
-      fontSize: (Platform.isIOS) ? fontSize : fontSize - 2,
+      fontSize: Platform.isIOS ? fontSize : fontSize - 2,
       decoration: TextDecoration.underline,
+      decorationColor: color,
+      decorationThickness: 1.2,
+      height: 1.5,
+      
     );
   }
+
+  // static TextStyle customUnderLinedTextStyle(BuildContext context, Color color,
+  //     FontWeight fontWeight, double fontSize) {
+  //   return GoogleFonts.outfit(
+  //     color: color,
+  //     fontWeight: fontWeight,
+  //     fontSize: (Platform.isIOS) ? fontSize : fontSize - 2,
+  //     decoration: TextDecoration.underline,
+  //   );
+  // }
 
   static TextStyle customTextStyle(BuildContext context, Color color,
       FontWeight fontWeight, double fontSize) {
@@ -57,8 +75,8 @@ class AppStyles {
       boxShadow: [
         BoxShadow(
           color: Constant.grey.withOpacity(Constant.SIZE_005),
-          spreadRadius: Constant.SIZE_02,
-          blurRadius: Constant.SIZE_05,
+          spreadRadius: Constant.SIZE_06,
+          blurRadius: Constant.SIZE_10,
           offset: Offset(Constant.SIZE_01, Constant.SIZE_04),
         ),
       ],

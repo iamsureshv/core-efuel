@@ -377,22 +377,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.2"
-  dio:
-    dependency: "direct main"
-    description:
-      name: dio
-      sha256: "253a18bbd4851fecba42f7343a1df3a9a4c1d31a2c1b37e221086b4fa8c8dbc9"
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.8.0+1"
-  dio_web_adapter:
-    dependency: transitive
-    description:
-      name: dio_web_adapter
-      sha256: "7586e476d70caecaf1686d21eee7247ea43ef5c345eab9e0cc3583ff13378d78"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.1"
   dotted_border:
     dependency: "direct main"
     description:
@@ -401,14 +385,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
-  downloads_path_provider_28:
-    dependency: "direct main"
-    description:
-      name: downloads_path_provider_28
-      sha256: fac9327c4eec7ac3cc52cb9bf2c1a18b5c74a1ab92a18c5c150f300a1225d5e8
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.2"
   dropdown_button2:
     dependency: "direct main"
     description:
@@ -696,14 +672,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_widget_to_image:
-    dependency: "direct main"
-    description:
-      name: flutter_widget_to_image
-      sha256: "83d1e654b1b9bbf6842395da11d18aea171b6829eb44b1d72508c27d9e495d6f"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1"
   flutter_windowmanager:
     dependency: "direct main"
     description:
@@ -736,22 +704,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.0.0"
-  gantt_chart:
-    dependency: "direct main"
-    description:
-      name: gantt_chart
-      sha256: "23a53b671688f1359ddd9700bd6652c776b795cd6c9fdd0eddefe6535b362c8d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.3.0"
-  gantt_view:
-    dependency: "direct main"
-    description:
-      name: gantt_view
-      sha256: "8110cf2de062ee34262cb863865b36f7d6bfd73f4ae3938312bb6c484f03333c"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.4"
   geocoding:
     dependency: "direct main"
     description:
@@ -1080,14 +1032,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
-  jiffy:
-    dependency: transitive
-    description:
-      name: jiffy
-      sha256: "1c1b86459969ff9f32dc5b0ffe392f1e08181e66396cf9dd8fa7c90552a691af"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.3.2"
   js:
     dependency: transitive
     description:
@@ -1725,14 +1669,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.0"
-  spreadsheet_decoder:
-    dependency: "direct main"
-    description:
-      name: spreadsheet_decoder
-      sha256: "1370af9802bf14c7bdd9f24609294bbba0dbe715413922ce8e927d6d37aeefc6"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.3.0"
   sprintf:
     dependency: transitive
     description:
@@ -1797,14 +1733,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.0"
-  syncfusion_flutter_charts:
-    dependency: "direct main"
-    description:
-      name: syncfusion_flutter_charts
-      sha256: a755274a8786b200b7a05f7414168cd5858871db74d0f1de2e57b20a8aaeb7a4
-      url: "https://pub.dev"
-    source: hosted
-    version: "26.2.14"
   syncfusion_flutter_core:
     dependency: transitive
     description:
@@ -1818,22 +1746,6 @@ packages:
     description:
       name: syncfusion_flutter_maps
       sha256: "9df53efeecef86fce73c13da9357ddc554dae31765f0c26ad439e4bd309ba97d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "26.2.14"
-  syncfusion_flutter_xlsio:
-    dependency: "direct main"
-    description:
-      name: syncfusion_flutter_xlsio
-      sha256: "6250427a781642e22d250b87689d9a09acfd864f0bfbd95642e3e0c52b4e3b46"
-      url: "https://pub.dev"
-    source: hosted
-    version: "26.2.14"
-  syncfusion_officecore:
-    dependency: transitive
-    description:
-      name: syncfusion_officecore
-      sha256: "9ec8c9d9f66bb20440ff7e31c83fed52fb9d55bc4ba32b6cbaea70fa82ca9b41"
       url: "https://pub.dev"
     source: hosted
     version: "26.2.14"
@@ -2073,10 +1985,10 @@ packages:
     dependency: transitive
     description:
       name: watcher
-      sha256: "69da27e49efa56a15f8afe8f4438c4ec02eff0a117df1b22ea4aad194fe1c104"
+      sha256: "0b7fd4a0bbc4b92641dbf20adfd7e3fd1398fe17102d94b674234563e110088a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.1"
+    version: "1.1.2"
   web:
     dependency: transitive
     description:
@@ -2101,14 +2013,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-  week_of_year:
-    dependency: transitive
-    description:
-      name: week_of_year
-      sha256: "578d2a9c7d93264b363ff3b1789e1acbae42295e803e70d362cfa07fcb73d3d1"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.0"
   win32:
     dependency: transitive
     description:

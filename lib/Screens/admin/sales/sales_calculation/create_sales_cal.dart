@@ -5,6 +5,7 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
+import 'package:efuelsoft/provider/SalesCalculationProvider/create_sales_calculation_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
@@ -16,6 +17,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class CreateSalesCalculationPage extends ConsumerStatefulWidget {
+  const CreateSalesCalculationPage(
+      {super.key,
+      required this.isEdit,
+      this.openingBalance,
+      this.saleDate,
+      this.saleId});
+
+  final bool isEdit;
+  final String? saleDate;
+  final String? saleId;
+  final String? openingBalance;
+
   @override
   _SalesCalculationPageState createState() => _SalesCalculationPageState();
 }
@@ -57,8 +70,7 @@ class _SalesCalculationPageState
   // This function will automatically scroll the tabs when a new one is selected.
   void _scrollToSelectedTab() {
     final selectedTabIndex = _mainTabController.index;
-    final double offset =
-        selectedTabIndex * 120.0; // Adjust 120.0 based on your tab width
+    final double offset = selectedTabIndex * 120.0;
     _scrollController.animateTo(offset,
         duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
@@ -130,7 +142,7 @@ class _SalesCalculationPageState
                             SvgPicture.asset("assets/svgs/rupee.svg",
                                 width: 18, height: 18),
                             SizedBox(width: Constant.CONTAINER_SIZE_10),
-                            Text("34000",
+                            Text(widget.openingBalance ?? "",
                                 style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
@@ -199,12 +211,14 @@ class _SalesCalculationPageState
                 child: TabBarView(
                   controller: _mainTabController,
                   physics: const NeverScrollableScrollPhysics(),
-                  children: const [
-                    CreateFuelsaleData(),
-                    CreateNonFuelDetails(),
-                    CreditDetailsTab(),
-                    FuelAndExpenseScreen(),
-                    SalesPaymentScreen(),
+                  children: [
+                    CreateFuelsaleData(
+                      saleDate: widget.saleDate,
+                    ),
+                    const CreateNonFuelDetails(),
+                    const CreditDetailsTab(),
+                    const FuelAndExpenseScreen(),
+                    const SalesPaymentScreen(),
                   ],
                 ),
               ),
@@ -216,8 +230,41 @@ class _SalesCalculationPageState
           child: SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
+              // onPressed: () {
+              //   final currentIndex = _mainTabController.index;
+              //   final nextIndex = currentIndex + 1;
+
+              //   if (nextIndex < _mainTabController.length) {
+              //     setState(() {
+              //       currentTabIndex = nextIndex;
+              //     });
+              //     _mainTabController.animateTo(nextIndex);
+              //     _scrollToSelectedTab();
+              //   } else {
+              //     Utils.showAnimatedBottomDialog(
+              //       context: context,
+              //       header: "Closing Volume",
+              //       child: ClosingVolumeBottomSheet(
+              //           header: "Closing Volume",
+              //           isEdit: widget.isEdit,
+              //           saleId: widget.saleId),
+              //     );
+              //   }
+              // },
+
+              onPressed: () async {
                 final currentIndex = _mainTabController.index;
+
+                if (currentIndex == 0) {
+                  final isValid = await _validateDispensingUnitData(context);
+
+                  if (!isValid) {
+                    Utils.showToast(
+                        "Please complete all required fields before continuing.");
+                    return;
+                  }
+                }
+
                 final nextIndex = currentIndex + 1;
 
                 if (nextIndex < _mainTabController.length) {
@@ -227,24 +274,15 @@ class _SalesCalculationPageState
                   _mainTabController.animateTo(nextIndex);
                   _scrollToSelectedTab();
                 } else {
-                  // Utils.showAnimatedBottomDialog(
-                  //   context: context,
-                  //   header: "Closing Volume",
-                  //   child: const ClossingVolumeBottomSheet(
-                  //     header: "Closing Volume",
-                  //     isEdit: false,
-                  //   ),
-                  // );
-
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Closing Volume",
-                    child: const ClosingVolumeBottomSheet(
+                    child: ClosingVolumeBottomSheet(
                       header: "Closing Volume",
-                      isEdit: false,
+                      isEdit: widget.isEdit,
+                      saleId: widget.saleId,
                     ),
                   );
-                  // const ClossingVolumeBottomSheet();
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -268,5 +306,36 @@ class _SalesCalculationPageState
         ),
       ),
     );
+  }
+
+  Future<bool> _validateDispensingUnitData(BuildContext context) async {
+    final provider = ref.read(salesCalculationProvider);
+    final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+
+    for (var request in fuelSaleRequests) {
+      final unit = request.dispensingUnit;
+
+      final hasImage =
+          request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
+      final hasDate = request.date != null && request.date!.isNotEmpty;
+      final hasTime = request.time != null && request.time!.isNotEmpty;
+
+      final readings = request.nozzleReadings;
+
+      if (!hasImage || !hasDate || !hasTime) {
+        return false;
+      }
+
+      // for (var reading in readings) {
+      //   if (reading.closingReading == null ||
+      //       reading.cumulativeVolume == null ||
+      //       reading.closingReading! <= 0 ||
+      //       reading.cumulativeVolume! <= 0) {
+      //     return false;
+      //   }
+      // }
+    }
+
+    return true;
   }
 }

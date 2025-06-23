@@ -1,18 +1,4 @@
-import 'package:efuelsoft/Screens/CommonScreens/LoginScreen.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ForgetPasswordResetScreen extends ConsumerStatefulWidget {
   final String emailID;
@@ -43,7 +29,7 @@ class ForgetPasswordResetScreenState
         height: screenHeight,
         child: Stack(
           children: [
-            buildHeader(context, screenHeight),
+            _buildHeader(context, screenHeight),
             Positioned.fill(
               child: Align(
                 alignment: Alignment.center,
@@ -60,26 +46,22 @@ class ForgetPasswordResetScreenState
     );
   }
 
-  Widget buildHeader(BuildContext context, double screenHeight) {
+  Widget _buildHeader(BuildContext context, double screenHeight) {
     return Container(
       height: screenHeight * 0.5,
       width: double.infinity,
-      padding: EdgeInsets.only(bottom: screenHeight * 0.09),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.only(bottom: screenHeight * 0.20),
+      decoration: BoxDecoration(
         color: Constant.GREEN_PRIMARY,
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(Constant.CONTAINER_SIZE_15),
+          bottomRight: Radius.circular(Constant.CONTAINER_SIZE_15),
         ),
       ),
       child: Center(
-        child: SizedBox(
-          height: 100,
-          width: 200,
-          child: Image.asset(
-            ImageAndSvgUtils.LOGO_IMG,
-            fit: BoxFit.contain,
-          ),
+        child: SvgPicture.asset(
+          ImageAndSvgUtils.LOGO_IMG_SVG,
+          height: Constant.CONTAINER_SIZE_50,
         ),
       ),
     );

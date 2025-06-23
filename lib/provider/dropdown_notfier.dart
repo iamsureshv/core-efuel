@@ -50,7 +50,8 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productName: stubData.productName,
         );
       } else {
-        String url = '${NetworkUrl.BASE_URL}efuel/products?category=$category';
+        String url =
+            '${NetworkUrl.BASE_URL}efuel/products?category=$category&petrolPumpId=2';
         Utils.printLog(" url ::::::::::::: $url");
         final data = await loginService.getAllDropdownServices(url);
         Utils.printLog(
@@ -69,6 +70,91 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
       }
     } catch (e) {
       Utils.printLog("Error fetching dropdown data: $e");
+    }
+  }
+
+  Future<void> updateNewDropdowns(String category) async {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      if (NetworkUrl.STUB_DATA) {
+        final stubData = await Utils.loadJsonDataobject<DropdownData>(
+            'dropdown_list.json',
+            'drop_down_list',
+            (json) => DropdownData.fromJson(json));
+        Utils.printLog(
+            "${stubData.productType} Original Stub  Data  ${stubData.toString()}");
+        state = DropdownData(
+          fillType: state?.fillType ?? [],
+          fuelType: state?.fuelType ?? [],
+          status: state?.status ?? [],
+          brand: state?.brand ?? [],
+          paymentType: state?.paymentType ?? [],
+          productCategory: state?.productCategory ?? [],
+          productType: stubData.productType,
+          productName: stubData.productName,
+        );
+      } else {
+        String url =
+            '${NetworkUrl.BASE_URL}efuel/dropdown?key=$category&petrolPumpId=2';
+        Utils.printLog(" url ::::::::::::: $url");
+        final data = await loginService.getAllDropdownServices(url);
+        Utils.printLog("${data.productType} Original Data ${data.toString()}");
+
+        state = DropdownData(
+          fillType: state?.fillType ?? [],
+          fuelType: state?.fuelType ?? [],
+          status: state?.status ?? [],
+          brand: state?.brand ?? [],
+          paymentType: state?.paymentType ?? [],
+          productCategory: state?.productCategory ?? [],
+          productType: data.productType,
+          productName: data.productName,
+        );
+      }
+    } catch (e) {
+      Utils.printLog("Error fetching dropdown data: $e");
+    }
+  }
+
+  void addItem(String type, String value) {
+    final current = state;
+
+    if (current == null || value.trim().isEmpty) return;
+
+    switch (type) {
+      case 'product_type':
+        final updatedList = [...current.productType];
+        if (!updatedList.contains(value)) updatedList.add(value);
+        state = current.copyWith(productType: updatedList);
+        break;
+      case 'product_name':
+        final updatedList = [...current.productName];
+        if (!updatedList.contains(value)) updatedList.add(value);
+        state = current.copyWith(productName: updatedList);
+        break;
+      // Add more cases if needed
+      default:
+        Utils.printLog("Unknown dropdown type: $type");
+    }
+  }
+
+  void updateItem(String type, String oldValue, String newValue) {
+    final current = state;
+    if (current == null) return;
+
+    List<String> updatedList(List<String> list) {
+      return list.map((e) => e == oldValue ? newValue : e).toList();
+    }
+
+    switch (type) {
+      case 'product_type':
+        state = current.copyWith(productType: updatedList(current.productType));
+        break;
+      case 'product_name':
+        state = current.copyWith(productName: updatedList(current.productName));
+        break;
+      default:
+        Utils.printLog("Unknown dropdown type: $type");
     }
   }
 }

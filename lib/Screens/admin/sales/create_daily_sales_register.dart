@@ -1,14 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_dsr_notifier.dart';
-import 'package:efuelsoft/Screens/admin/sales/create_dsr_provider.dart';
 import 'package:efuelsoft/Screens/admin/sales/preview_daily_sales_register.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
-import 'package:efuelsoft/provider/DailySalesRegisterProvider/daily_sales_register_notifier.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -23,15 +20,12 @@ import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 class CreateDailySalesRegister extends ConsumerStatefulWidget {

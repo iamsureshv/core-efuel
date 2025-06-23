@@ -8,13 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-// class SearchBarWidget extends ConsumerWidget {
-//   SearchBarWidget({super.key, required this.placeholder});
 class SearchBarWidget extends ConsumerWidget {
   final String placeholder;
   final TextEditingController controller;
 
-  SearchBarWidget({
+  const SearchBarWidget({
     super.key,
     required this.placeholder,
     required this.controller,
@@ -26,7 +24,6 @@ class SearchBarWidget extends ConsumerWidget {
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
       ],
-      // keyboardType: TextInputType.visiblePassword,
       controller: controller,
       onChanged: (value) {
         ref.watch(searchQueryProvider.notifier).state = value;

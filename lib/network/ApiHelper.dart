@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 /**
  * class ApiHelper
@@ -15,13 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
  * */
 
 class ApiHelper {
-  /**
-   * @param url
-   *       After getting url ,it will make actual call to api  by  GET mapping
-   * @return  future response
-   *        the respone body of the api it will return
-   * */
-
+  // Common Get Api
   Future apiRequest(String url) async {
     String? token = await Utils.getBearerToken();
 
@@ -43,12 +35,12 @@ class ApiHelper {
         request.headers.set('Authorization', "Bearer $token");
       }
       response = await request.close();
-      print("Network call success.");
+      Utils.printLog("Network call success.");
     } on TimeoutException catch (_) {
       Utils.printLog('Timed out');
       return http.Response('Error', 408);
     } catch (excetion) {
-      Utils.printLog("Network call failed, excetion==${excetion}");
+      Utils.printLog("Network call failed, excetion== $excetion");
       return http.Response('Error', 409);
     }
     return response;
@@ -229,55 +221,6 @@ class ApiHelper {
     }
   }
 
-//TODO
-  Future<http.Response> apiPostLoginRequest(String url, Map jsonMap) async {
-    Utils.printLog("call started==url==$url");
-    var response;
-    String? token = await Utils.getBearerToken();
-
-    try {
-      var body = json.encode(jsonMap);
-      Utils.printLog("body====$body");
-      response = await http
-          .post(Uri.parse(url),
-              headers: {"Content-Type": "application/json"}, body: body)
-          .timeout(Duration(seconds: 15));
-      Utils.printLog("Network call success. response==${response.statusCode}");
-    } on TimeoutException catch (_) {
-      Utils.printLog('Time out');
-      Utils.showToast("Time out");
-    } catch (excetion) {
-      Utils.printLog("Network call failed, excetion==${excetion}");
-      return http.Response('Error', 409);
-    }
-    return response;
-  }
-
-//TODO
-  Future asyncForgotPasswordPostFileUpload(
-    String url,
-    String keyName,
-  ) async {
-    var response;
-    String? token = await Utils.getBearerToken();
-
-    Utils.printLog("URL' S :::: $url");
-    try {
-      response = await http.post(Uri.parse(url), headers: {
-        "Content-Type": "application/json"
-      }).timeout(Duration(seconds: 15));
-      Utils.printLog("response in helper :   ${response.toString()}");
-      print("Network call success. response==${response.statusCode}");
-    } on TimeoutException catch (_) {
-      Utils.printLog('Time out');
-      Utils.showToast("Time out");
-    } catch (excetion) {
-      Utils.printLog("Network call failed, excetion==${excetion}");
-      return http.Response('Error', 409);
-    }
-    return response;
-  }
-
   Future asyncPostFileUploadHelper(
     String url,
     String keyName,
@@ -302,7 +245,7 @@ class ApiHelper {
       request.headers['Authorization'] = 'Bearer $token';
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
-       if (file != null && file.path.isNotEmpty) {
+      if (file != null && file.path.isNotEmpty) {
         Utils.printLog("File Key Name : ${fileKeyName}");
 
         // Create multipart using filepath, string or bytes
@@ -347,7 +290,8 @@ class ApiHelper {
       request.headers['Authorization'] = 'Bearer $token';
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
-      if (file != null) {
+      // if (file != null) {
+      if (file != null && file.path.isNotEmpty) {
         // Create multipart using filepath, string or bytes
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request

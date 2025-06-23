@@ -1,194 +1,243 @@
-import 'dart:io';
-
-import 'package:dotted_border/dotted_border.dart';
+import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register_provider.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_preview_screen.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CreateDensityRegisterPage extends ConsumerStatefulWidget {
+  const CreateDensityRegisterPage({super.key});
+
   @override
   CreateDensityRegisterState createState() => CreateDensityRegisterState();
 }
 
 class CreateDensityRegisterState
-    extends ConsumerState<CreateDensityRegisterPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  final int tankCount = 2;
+    extends ConsumerState<CreateDensityRegisterPage> {
+  String selectedTabName = "MS";
+  int selectedTabIndex = 0;
 
-  // Tank Morning Density
-  late List<TextEditingController> observedDensityControllers;
-  late List<TextEditingController> observedTempControllers;
-  late List<TextEditingController> correctedDensityControllers;
+  final Map<String, List<TextEditingController>> observedDensityMap = {};
+  final Map<String, List<TextEditingController>> observedTempMap = {};
+  final Map<String, List<TextEditingController>> correctedDensityMap = {};
 
-  // Receipt
-  final TextEditingController receiptQuantityController =
-      TextEditingController();
-  final List<TextEditingController> chamberControllers =
-      List.generate(4, (_) => TextEditingController());
-  final TextEditingController challanDensityController =
-      TextEditingController();
+  final Map<String, TextEditingController> receiptQuantityControllerMap = {};
+  final Map<String, List<TextEditingController>> chamberControllerMap = {};
+  final Map<String, TextEditingController> challanDensityControllerMap = {};
 
-  // Pre-Decantation
-  final TextEditingController preObservedDensityController =
-      TextEditingController();
-  final TextEditingController preObservedTempController =
-      TextEditingController();
-  final TextEditingController preDensityAt15Controller =
-      TextEditingController();
+// Pre-Decantation
+  final Map<String, TextEditingController> preObsDensityMap = {};
+  final Map<String, TextEditingController> preObsTempMap = {};
+  final Map<String, TextEditingController> preDensity15Map = {};
 
-  // Post-Decantation
-  final TextEditingController postObservedDensityController =
-      TextEditingController();
-  final TextEditingController postObservedTempController =
-      TextEditingController();
-  final TextEditingController postDensityAt15Controller =
-      TextEditingController();
+// Post-Decantation
+  final Map<String, TextEditingController> postObsDensityMap = {};
+  final Map<String, TextEditingController> postObsTempMap = {};
+  final Map<String, TextEditingController> postDensity15Map = {};
 
-  // Remarks
-  final TextEditingController remarksController = TextEditingController();
+// Remark
+  final Map<String, TextEditingController> remark = {};
 
-  final List<String> taboption = ['MS', 'XP 95', 'HSD', 'XG'];
+  final Map<String, File?> fuelTypeImages = {};
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: taboption.length, vsync: this);
-    observedDensityControllers =
-        List.generate(tankCount, (_) => TextEditingController());
-    observedTempControllers =
-        List.generate(tankCount, (_) => TextEditingController());
-    correctedDensityControllers =
-        List.generate(tankCount, (_) => TextEditingController());
+  void initializeTankControllers(String fuelType, int count) {
+    final alreadyInitialized = observedDensityMap.containsKey(fuelType);
+
+    observedDensityMap.putIfAbsent(
+      fuelType,
+      () => List.generate(count, (_) => TextEditingController()),
+    );
+    observedTempMap.putIfAbsent(
+      fuelType,
+      () => List.generate(count, (_) => TextEditingController()),
+    );
+    correctedDensityMap.putIfAbsent(
+      fuelType,
+      () => List.generate(count, (_) => TextEditingController()),
+    );
+
+    receiptQuantityControllerMap.putIfAbsent(
+        fuelType, () => TextEditingController());
+    challanDensityControllerMap.putIfAbsent(
+        fuelType, () => TextEditingController());
+    chamberControllerMap.putIfAbsent(
+      fuelType,
+      () => List.generate(4, (_) => TextEditingController()),
+    );
+
+    preObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
+    preObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
+    preDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
+
+    postObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
+    postObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
+    postDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
+
+    remark.putIfAbsent(fuelType, () => TextEditingController());
+    fuelTypeImages.putIfAbsent(fuelType, () => null);
+
+    if (!alreadyInitialized) {
+      populateControllersFromModel(fuelType);
+    }
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    for (var c in [
-      ...observedDensityControllers,
-      ...observedTempControllers,
-      ...correctedDensityControllers,
-      receiptQuantityController,
-      ...chamberControllers,
-      challanDensityController,
-      preObservedDensityController,
-      preObservedTempController,
-      preDensityAt15Controller,
-      postObservedDensityController,
-      postObservedTempController,
-      postDensityAt15Controller,
-      remarksController,
-    ]) {
-      c.dispose();
+  void populateControllersFromModel(String fuelType) {
+    final model = ref
+        .read(densityRegisterProvider)
+        .firstWhereOrNull((e) => e.fuelType == fuelType)
+        ?.model;
+
+    if (model == null) return;
+
+    final entries = model.tankerDetailsRequests ?? [];
+    for (int i = 0; i < entries.length; i++) {
+      observedDensityMap[fuelType]?[i].text = entries[i].observedDensity ?? '';
+      observedTempMap[fuelType]?[i].text = entries[i].observedTemp ?? '';
+      correctedDensityMap[fuelType]?[i].text =
+          entries[i].densityAt15degCel ?? '';
     }
-    super.dispose();
+
+    final receipt = model.reciptDetailsReq;
+    if (receipt != null) {
+      chamberControllerMap[fuelType]?[0].text = receipt.chamber1 ?? '';
+      chamberControllerMap[fuelType]?[1].text = receipt.chamber2 ?? '';
+      chamberControllerMap[fuelType]?[2].text = receipt.chamber3 ?? '';
+      chamberControllerMap[fuelType]?[3].text = receipt.chamber4 ?? '';
+      challanDensityControllerMap[fuelType]?.text =
+          receipt.density15DegCelPerChalan ?? '';
+    }
+
+    // At the end of populateControllersFromModel:
+    remark.putIfAbsent(fuelType, () => TextEditingController());
+    remark[fuelType]?.text = model.densityDetailsRequest?.remark ?? '';
   }
 
-  Map<String, dynamic> collectFormData() {
-    final selectedImage = ref.watch(selectedImageProvider);
+  void updateNotifierData(String fuelType) {
+    final notifier = ref.read(densityRegisterProvider.notifier);
+    final existing = ref
+        .read(densityRegisterProvider)
+        .firstWhereOrNull((e) => e.fuelType == fuelType);
 
-    return {
-      "file": selectedImage,
-      "selectedTabIndex": _tabController.index,
-      "selectedTab": taboption[_tabController.index],
-      "morningDensity": List.generate(
-          tankCount,
-          (i) => {
-                "tankName": "Tank ${i + 1}",
-                "observedDensity": observedDensityControllers[i].text,
-                "observedTemp": observedTempControllers[i].text,
-                "densityAt15degCel": correctedDensityControllers[i].text,
-              }),
-      // "receiptQuantity": receiptQuantityController.text,
-      "chambers": {
-        "receiptQuanitity": receiptQuantityController.text,
-        "chamber1": chamberControllers[0].text,
-        "chamber2": chamberControllers[1].text,
-        "chamber3": chamberControllers[2].text,
-        "chamber4": chamberControllers[3].text,
-        "density15DegCelPerChalan": challanDensityController.text,
-      },
+    final oldModel = existing?.model;
 
-      "preDecantation": {
-        "observedDensity": preObservedDensityController.text,
-        "observedTempreture": preObservedTempController.text,
-        "densityAt15DegCel": preDensityAt15Controller.text,
-      },
-      "postDecantation": {
-        "observedDensity": postObservedDensityController.text,
-        "observedTempreture": postObservedTempController.text,
-        "densityAt15DegCel": postDensityAt15Controller.text,
-      },
-      "remarks": remarksController.text,
-    };
-  }
+    final entries = List.generate(
+      observedDensityMap[fuelType]!.length,
+      (i) => TankerDetailsRequests(
+        tankName: "Tank ${i + 1}",
+        observedDensity: observedDensityMap[fuelType]![i].text,
+        observedTemp: observedTempMap[fuelType]![i].text,
+        densityAt15degCel: correctedDensityMap[fuelType]![i].text,
+      ),
+    );
 
-  bool validateForm() {
-    bool isValid = true;
+    final reciptData = ReciptDetailsReq(
+      chamber1: chamberControllerMap[fuelType]![0].text,
+      chamber2: chamberControllerMap[fuelType]![1].text,
+      chamber3: chamberControllerMap[fuelType]![2].text,
+      chamber4: chamberControllerMap[fuelType]![3].text,
+      density15DegCelPerChalan: challanDensityControllerMap[fuelType]!.text,
+    );
 
-    for (int i = 0; i < tankCount; i++) {
-      if (observedDensityControllers[i].text.isEmpty ||
-          observedTempControllers[i].text.isEmpty ||
-          correctedDensityControllers[i].text.isEmpty) {
-        Utils.showToast(
-            "Please fill all Morning Density fields for Tank ${i + 1}");
-        return false;
-      }
-    }
+    final preDecantation = PredecantationdensityReq(
+      observedDensity: preObsDensityMap[fuelType]?.text ?? '',
+      observedTempreture: preObsTempMap[fuelType]?.text ?? '',
+      densityAt15DegCel: preDensity15Map[fuelType]?.text ?? '',
+    );
 
-    if (receiptQuantityController.text.isEmpty ||
-        challanDensityController.text.isEmpty ||
-        chamberControllers.any((controller) => controller.text.isEmpty)) {
-      Utils.showToast("Please complete all Receipt Details");
-      return false;
-    }
+    final postDecantation = PredecantationdensityReq(
+      observedDensity: postObsDensityMap[fuelType]?.text ?? '',
+      observedTempreture: postObsTempMap[fuelType]?.text ?? '',
+      densityAt15DegCel: postDensity15Map[fuelType]?.text ?? '',
+    );
 
-    if (preObservedDensityController.text.isEmpty ||
-        preObservedTempController.text.isEmpty ||
-        preDensityAt15Controller.text.isEmpty) {
-      Utils.showToast("Please fill all Pre-Decantation fields");
-      return false;
-    }
+    final newModel = oldModel?.copyWith(
+          tankerDetailsRequests: entries,
+          reciptDetailsReq: reciptData,
+          predecantationdensityReq: preDecantation,
+          postDecantationDensityReq: postDecantation,
+        ) ??
+        CreateDensityRegisterModel(
+          densityDetailsRequest: DensityDetailsRequest(
+            fuelType: fuelType,
+            date: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+            remark: remark[fuelType]?.text ?? '',
+            petrolpumpId: 2,
+            userId: 1,
+          ),
+          tankerDetailsRequests: entries,
+          reciptDetailsReq: reciptData,
+          predecantationdensityReq: preDecantation,
+          postDecantationDensityReq: postDecantation,
+        );
 
-    if (postObservedDensityController.text.isEmpty ||
-        postObservedTempController.text.isEmpty ||
-        postDensityAt15Controller.text.isEmpty) {
-      Utils.showToast("Please fill all Post-Decantation fields");
-      return false;
-    }
-
-    final selectedImage = ref.read(selectedImageProvider);
-    if (selectedImage == null) {
-      Utils.showToast("Please upload the density register image");
-      return false;
-    }
-
-    return isValid;
+    notifier.addOrUpdateFullModel(fuelType, newModel);
   }
 
   void navigateToNextScreen() {
-    if (validateForm()) {
-      final data = collectFormData();
-      Utils.printLog("data ::: $data");
-      NavUtil.navigateToPushScreen(context, DensityPreviewPage(data: data));
+    updateNotifierData(selectedTabName);
+
+    final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
+    if (!isValid) {
+      Utils.showToast("Please fill all required fields.");
+      return;
     }
+
+    final entries = ref.read(densityRegisterProvider);
+    final dataList = entries.map((entry) {
+      final model = entry.model;
+
+      return {
+        'selectedTab': entry.fuelType,
+        'morningDensity': model.tankerDetailsRequests
+            ?.map((tank) => {
+                  'observedDensity': tank.observedDensity,
+                  'observedTemp': tank.observedTemp,
+                  'densityAt15degCel': tank.densityAt15degCel,
+                })
+            .toList(),
+        'receipt': {
+          'chamber1': model.reciptDetailsReq?.chamber1,
+          'chamber2': model.reciptDetailsReq?.chamber2,
+          'chamber3': model.reciptDetailsReq?.chamber3,
+          'chamber4': model.reciptDetailsReq?.chamber4,
+          'density15DegCelPerChalan':
+              model.reciptDetailsReq?.density15DegCelPerChalan,
+        },
+        'preDecantation': {
+          'observedDensity': model.predecantationdensityReq?.observedDensity,
+          'observedTemp': model.predecantationdensityReq?.observedTempreture,
+          'densityAt15degCel':
+              model.predecantationdensityReq?.densityAt15DegCel,
+        },
+        'postDecantation': {
+          'observedDensity': model.postDecantationDensityReq?.observedDensity,
+          'observedTemp': model.postDecantationDensityReq?.observedTempreture,
+          'densityAt15degCel':
+              model.postDecantationDensityReq?.densityAt15DegCel,
+        },
+        'remark': model.densityDetailsRequest?.remark,
+      };
+    }).toList();
+
+    NavUtil.navigateToPushScreen(
+      context,
+      DensityPreviewPage(
+          data: dataList, fuelTabs: entries.map((e) => e.fuelType).toList()),
+    );
+
+    // final entries = ref.read(densityRegisterProvider);
+    // final jsonData = entries.map((e) => e.model.toJson()).toList();
+    // Utils.printLog("Final JSON @@@@@@@@ $jsonData");
+
+    // NavUtil.navigateToPushScreen(context, DensityPreviewPage(data: dataList));
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedImage = ref.watch(selectedImageProvider);
+    final params = jsonEncode({
+      'partUrl':
+          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=2&fuelType=$selectedTabName",
+    });
+
+    final densityResponse = ref.watch(getTankAndFuleDensityDetails(params));
+
     return Scaffold(
       appBar: CustomAppBar(
         title: "Create Density Register",
@@ -199,73 +248,45 @@ class CreateDensityRegisterState
         ),
       ),
       backgroundColor: Constant.WHITE_SECONDARY,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildTabBar(),
-            _buildMorningDensitySection(),
-            _buildReceiptSection(),
-            _buildPreDecantationSection(),
-            _buildPostDecantationSection(),
-            _buildRemarksSection(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: AppStyles.listCardContainerDecoration(context),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    "Image",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
-                        Constant.CONTAINER_SIZE_20),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: _buildTabButtons(),
+          ),
+          Expanded(
+            child: densityResponse.when(
+              loading: () => Center(child: ColorLoader3()),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (tankData) {
+                final tankList = tankData.tankFuelList
+                        ?.where((tank) => tank.fuelType == selectedTabName)
+                        .toList() ??
+                    [];
+
+                if (tankList.isEmpty) {
+                  return const Center(child: Text("No tank data available"));
+                }
+
+                initializeTankControllers(selectedTabName, tankList.length);
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _buildMorningDensitySection(
+                          selectedTabName, tankList.length),
+                      _buildReceiptSection(selectedTabName),
+                      _buildPreDecantationSection(selectedTabName),
+                      _buildPostDecantationSection(selectedTabName),
+                      _buildRemarksSection(selectedTabName),
+                      _buildImageUploadSection(selectedTabName),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  DottedBoxCaptureButton(),
-                  const SizedBox(height: 10),
-                  if (selectedImage != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_SECONDARY,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.image, color: Colors.black54),
-                          const SizedBox(width: 10),
-                          // Show only the file name
-                          Expanded(
-                            child: Text(
-                              selectedImage.path
-                                  .split('/')
-                                  .last, // Only the file name
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_400,
-                                Constant.CONTAINER_SIZE_14,
-                              ),
-                            ),
-                          ),
-                          Utils.buildPopupMenu(
-                            context: context,
-                            onRemove: () {
-                              ref.invalidate(selectedImageProvider);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 14),
-                ],
-              ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16),
@@ -287,56 +308,148 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildTabBar() {
-    return Container(
-      color: Constant.WHITE_SECONDARY,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            TabBar(
-              controller: _tabController,
-              dividerHeight: 0,
-              tabAlignment: TabAlignment.start,
+  Widget _buildImageUploadSection(String fuelType) {
+    final selectedImage = fuelTypeImages[fuelType];
 
-              isScrollable: true,
-              indicator: BoxDecoration(
-                color: Constant.BLACK_PRIMARY,
-                borderRadius: BorderRadius.circular(8),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: AppStyles.cardContainerDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Image",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                FontWeight.w600, Constant.CONTAINER_SIZE_20),
+          ),
+          const SizedBox(height: 16),
+          DottedBoxCaptureButton(
+            onPressed: captureReceipt,
+            title: 'Capture and upload physical density register report',
+            buttonText: 'Capture',
+          ),
+          const SizedBox(height: 10),
+          if (selectedImage != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_SECONDARY,
+                borderRadius: BorderRadius.circular(12),
               ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorPadding: EdgeInsetsDirectional.symmetric(horizontal:  3),
-              labelPadding: EdgeInsets.symmetric(horizontal: 3),
-              unselectedLabelColor: Constant.BLACK_PRIMARY,
-              labelColor: Colors.white,
-              padding: EdgeInsets.zero,
-              labelStyle: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-              // unselectedLabelColor: Constant.BLACK_SECONDARY,
-              tabs: taboption.map((section) {
-                return SizedBox(
-                  height: Constant.CONTAINER_SIZE_40,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border:
-                          Border.all(width: 1, color: Constant.BLACK_PRIMARY),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Tab(text: section ,),
+              child: Row(
+                children: [
+                  const Icon(Icons.image, color: Colors.black54),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      selectedImage.path.split('/').last,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
                     ),
                   ),
-                );
-              }).toList(),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      setState(() {
+                        fuelTypeImages[fuelType] = null;
+                      });
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          const SizedBox(height: 14),
+        ],
       ),
     );
   }
 
-  Widget _buildMorningDensitySection() {
+  Future<void> captureReceipt() async {
+    final imagePicker = ImagePicker();
+    Utils.takePicture(context, imagePicker, (croppedImage) {
+      if (croppedImage != null) {
+        setState(() {
+          fuelTypeImages[selectedTabName] = croppedImage;
+        });
+      }
+    });
+  }
+
+  Widget _buildRemarksSection(String fuelType) {
+    return _buildCard("Remarks", children: [
+      CommonTextFieldWidget(
+        placeholder: StringsUtil.ENTER_TEXT,
+        controller: remark[fuelType] ?? TextEditingController(),
+        isLastField: true,
+        maxLength: Constant.CONTAINER_SIZE_500,
+        maxLines: Constant.MAX_LINE_5,
+      ),
+    ]);
+  }
+
+  Widget _buildReceiptSection(String fuelType) {
+    final receiptQtyCtrl = receiptQuantityControllerMap[fuelType]!;
+    final challanCtrl = challanDensityControllerMap[fuelType]!;
+    final chambers = chamberControllerMap[fuelType]!;
+
+    return _buildCard(
+      "Receipt Details",
+      children: [
+        _buildStandaloneTextField(receiptQtyCtrl, "Receipt Quantity"),
+        const SizedBox(height: 10),
+        Text("Tank truck receipt density at 15 °C",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+        Row(
+          children: [
+            Expanded(
+                child: _buildStandaloneTextField(chambers[0], "Chamber 1")),
+            SizedBox(width: Constant.SIZE_05),
+            Expanded(
+                child: _buildStandaloneTextField(chambers[1], "Chamber 2")),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+                child: _buildStandaloneTextField(chambers[2], "Chamber 3")),
+            SizedBox(width: Constant.SIZE_05),
+            Expanded(
+                child: _buildStandaloneTextField(chambers[3], "Chamber 4")),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+                child: _buildStandaloneTextField(
+                    challanCtrl, "15 °C Density (Per Challan)")),
+            Expanded(child: Container()),
+          ],
+        )
+      ],
+    );
+  }
+
+  Widget _buildStandaloneTextField(
+      TextEditingController controller, String label) {
+    return CommonTextFieldWidget(
+      controller: controller,
+      header: label,
+      placeholder: "Enter Number",
+      isNumberEnable: true,
+    );
+  }
+
+  Widget _buildMorningDensitySection(String fuelType, int tankCount) {
+    final observedList = observedDensityMap[fuelType]!;
+    final tempList = observedTempMap[fuelType]!;
+    final correctedList = correctedDensityMap[fuelType]!;
+
     return _buildCard(
       "Morning Density Check",
       children: List.generate(tankCount, (index) {
@@ -355,26 +468,21 @@ class CreateDensityRegisterState
               Row(
                 children: [
                   Expanded(
-                    child: _buildCustomTextField(context,
-                        observedDensityControllers[index], "Observed Density"),
-                  ),
+                      child: _buildCustomTextField(observedList[index],
+                          "Observed Density", fuelType, index)),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildCustomTextField(context,
-                        observedTempControllers[index], "Observed Temp"),
-                  ),
+                      child: _buildCustomTextField(
+                          tempList[index], "Observed Temp", fuelType, index)),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: _buildCustomTextField(
-                        context,
-                        correctedDensityControllers[index],
-                        "Corrected Density"),
-                  ),
-                  Expanded(child: Container()),
+                      child: _buildCustomTextField(correctedList[index],
+                          "Corrected Density", fuelType, index)),
+                  const Expanded(child: SizedBox()),
                 ],
               ),
             ],
@@ -384,153 +492,137 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildReceiptSection() {
-    return _buildCard(
-      "Receipt Details",
-      children: [
-        _buildCustomTextField(
-            context, receiptQuantityController, "Receipt Quantity"),
-        const SizedBox(height: 10),
-        Text("Tank truck receipt density at 15 °C",
-            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
-        Row(
-          children: [
-            Expanded(
-                child: _buildCustomTextField(
-                    context, chamberControllers[0], "Chamber 1")),
-            SizedBox(
-              width: Constant.SIZE_05,
-            ),
-            Expanded(
-                child: _buildCustomTextField(
-                    context, chamberControllers[1], "Chamber 2")),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(
-                child: _buildCustomTextField(
-                    context, chamberControllers[2], "Chamber 3")),
-            SizedBox(
-              width: Constant.SIZE_05,
-            ),
-            Expanded(
-                child: _buildCustomTextField(
-                    context, chamberControllers[3], "Chamber 4")),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(
-                child: _buildCustomTextField(context, challanDensityController,
-                    "15 °C Density (Per Challan)")),
-            Expanded(child: Container()),
-          ],
-        )
-      ],
-    );
-  }
+  Widget _buildPreDecantationSection(String fuelType) {
+    final preObsDensity = preObsDensityMap[fuelType]!;
+    final preObsTemp = preObsTempMap[fuelType]!;
+    final preDensity15 = preDensity15Map[fuelType]!;
 
-  Widget _buildPreDecantationSection() {
     return _buildCard("Pre-Decantation Density Check", children: [
       Row(
         children: [
           Expanded(
-              child: _buildCustomTextField(
-                  context, preObservedDensityController, "Observed Density")),
-          SizedBox(
-            width: Constant.SIZE_10,
-          ),
+              child:
+                  _buildStandaloneTextField(preObsDensity, "Observed Density")),
+          SizedBox(width: Constant.SIZE_10),
           Expanded(
-              child: _buildCustomTextField(
-                  context, preObservedTempController, "Observed Temperature")),
+              child: _buildStandaloneTextField(
+                  preObsTemp, "Observed Temperature")),
         ],
       ),
       Row(
         children: [
           Expanded(
-              child: _buildCustomTextField(
-                  context, preDensityAt15Controller, "Density at 15 °C")),
+              child:
+                  _buildStandaloneTextField(preDensity15, "Density at 15 °C")),
           Expanded(child: Container()),
         ],
       ),
     ]);
   }
 
-  Widget _buildPostDecantationSection() {
+  Widget _buildPostDecantationSection(String fuelType) {
+    final postObsDensity = postObsDensityMap[fuelType]!;
+    final postObsTemp = postObsTempMap[fuelType]!;
+    final postDensity15 = postDensity15Map[fuelType]!;
+
     return _buildCard("Post-Decantation Density Check", children: [
       Text(
         "Density at 150C after decantation and dispensing 50 Ltrs",
-        style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
-            Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_SECONDARY,
+          Constant.FONT_WEIGHT_500,
+          Constant.CONTAINER_SIZE_16,
+        ),
       ),
-      SizedBox(
-        height: Constant.SIZE_08,
-      ),
+      SizedBox(height: Constant.SIZE_08),
       Row(
         children: [
           Expanded(
-              child: _buildCustomTextField(
-                  context, postObservedDensityController, "Observed Density")),
-          SizedBox(
-            width: Constant.SIZE_10,
-          ),
+              child: _buildStandaloneTextField(
+                  postObsDensity, "Observed Density")),
+          SizedBox(width: Constant.SIZE_10),
           Expanded(
-              child: _buildCustomTextField(
-                  context, postObservedTempController, "Observed Temperature")),
+              child: _buildStandaloneTextField(
+                  postObsTemp, "Observed Temperature")),
         ],
       ),
       Row(
         children: [
           Expanded(
-              child: _buildCustomTextField(
-                  context, postDensityAt15Controller, "Density at 15 °C")),
+            child: _buildStandaloneTextField(
+              postDensity15,
+              "Density at 15 °C",
+            ),
+          ),
           Expanded(child: Container()),
         ],
       ),
     ]);
   }
 
-  Widget _buildRemarksSection() {
-    return _buildCard("Remarks", children: [
-      TextField(
-        controller: remarksController,
-        textInputAction: TextInputAction.done,
-        maxLines: Constant.MAX_LINE_3,
-        maxLength: 500,
-        decoration: InputDecoration(
-          hintText: StringsUtil.ENTER_TEXT,
-          hintStyle: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_SECONDARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      ),
-    ]);
+  Widget _buildCustomTextField(
+    TextEditingController controller,
+    String label,
+    String fuelType,
+    int index,
+  ) {
+    final tankerData = ref
+        .watch(densityRegisterProvider)
+        .firstWhereOrNull((e) => e.fuelType == fuelType);
+    final error = tankerData?.errors[index];
+
+    String? errorText;
+    String fieldName = "";
+
+    if (label == "Observed Density") {
+      errorText = error?.observedDensity;
+      fieldName = "observedDensity";
+    } else if (label == "Observed Temp") {
+      errorText = error?.observedTemp;
+      fieldName = "observedTemp";
+    } else if (label == "Corrected Density") {
+      errorText = error?.correctedDensity;
+      fieldName = "correctedDensity";
+    }
+
+    return CommonTextFieldWidget(
+      controller: controller,
+      header: label,
+      placeholder: "Enter Number",
+      isNumberEnable: true,
+      errorText: errorText,
+      onChanged: (value) {
+        ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
+              fuelType: fuelType,
+              index: index,
+              fieldName: fieldName,
+              newValue: value,
+            );
+      },
+    );
   }
 
   Widget _buildCard(String title, {required List<Widget> children}) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
-        margin:EdgeInsets.all(5),
-        // color: Constant.WHITE_PRIMARY,
+        margin: EdgeInsets.all(Constant.SIZE_05),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Padding(
-          padding: const EdgeInsets.all(12.0),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(title,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_20)),
+              child: Text(
+                title,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_600,
+                    Constant.CONTAINER_SIZE_20),
+              ),
             ),
             ...children,
           ]),
@@ -539,111 +631,96 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildCustomTextField(
-      BuildContext context, TextEditingController controller, String hintText) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: Constant.SIZE_05,
-        ),
-        Text(
-          hintText,
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-        ),
-        SizedBox(
-          height: Constant.SIZE_05,
-        ),
-        TextField(
-          controller: controller,
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-          ],
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "Enter Number",
-            hintStyle: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_SECONDARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-        ),
-      ],
+  Widget _buildTabButtons() {
+    final dropdownData = ref.watch(dropdownProvider);
+    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+        .where((item) => item != "CNG" && item != "Others")
+        .toList();
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(fuelTypes.length, (index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: _buildTabButton(fuelTypes[index], index),
+          );
+        }),
+      ),
     );
   }
-}
 
-class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key});
+  Widget _buildTabButton(String title, int index) {
+    final isSelected = selectedTabIndex == index;
 
-  @override
-  ConsumerState<DottedBoxCaptureButton> createState() =>
-      _DottedBoxCaptureButtonState();
-}
+    return GestureDetector(
+      onTap: () {
+        updateNotifierData(selectedTabName);
 
-class _DottedBoxCaptureButtonState
-    extends ConsumerState<DottedBoxCaptureButton> {
-  @override
-  Widget build(BuildContext context) {
-    return DottedBorder(
-      color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: [6, 3],
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
+        setState(() {
+          selectedTabIndex = index;
+          selectedTabName = title;
+        });
+      },
       child: Container(
-        padding: const EdgeInsets.all(16),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+        padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_13,
+          vertical: Constant.SIZE_08,
         ),
-        child: Column(
-          children: [
-            Text(
-              "Capture and upload physical density register report",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                takePicture(
-                  context,
-                );
-              },
-              icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-              label: Text(
-                "Capture",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.GREEN_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_14),
-              ),
-              style: AppStyles.outlineButtonStyle(),
-            )
-          ],
+        decoration: BoxDecoration(
+          color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          border: Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
+        ),
+        child: Text(
+          title,
+          style: AppStyles.customTextStyle(
+            context,
+            isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
         ),
       ),
     );
   }
 
-  void takePicture(
-    BuildContext context,
-  ) {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      // setState(() {
-      ref
-          .read(selectedImageProvider.notifier)
-          .setImage(File(croppedImage.path));
-      // });
-    });
+  @override
+  void dispose() {
+    // Dispose list-based maps
+    final listMaps = [
+      observedDensityMap,
+      observedTempMap,
+      correctedDensityMap,
+      chamberControllerMap,
+    ];
+
+    for (var map in listMaps) {
+      for (var controllers in map.values) {
+        for (var controller in controllers) {
+          controller.dispose();
+        }
+      }
+    }
+
+    // Dispose single controller maps
+    final singleControllerMaps = [
+      receiptQuantityControllerMap,
+      challanDensityControllerMap,
+      preObsDensityMap,
+      preObsTempMap,
+      preDensity15Map,
+      postObsDensityMap,
+      postObsTempMap,
+      postDensity15Map,
+      remark,
+    ];
+
+    for (var map in singleControllerMaps) {
+      for (var controller in map.values) {
+        controller.dispose();
+      }
+    }
+    super.dispose();
   }
 }

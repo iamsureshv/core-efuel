@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
@@ -20,22 +20,14 @@ import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:http/http.dart' as http;
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-// import 'package:permission_handler/permission_handler.dart';
 import 'package:intl/intl.dart';
 import 'package:location/location.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:permission_handler/permission_handler.dart' as ps;
-import 'package:device_info_plus/device_info_plus.dart';
-
-import 'package:scroll_screenshot/scroll_screenshot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /**
@@ -95,7 +87,7 @@ class Utils {
     }
     printLog("DEVICE TOKEN NOT FOUND");
 
-    return "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5ODQ1NTc4MTI1IiwiaWF0IjoxNzQ5NzkwNTY4LCJleHAiOjE3NDk4MjY1Njh9.EHsX3c9oDrju8KHJa_P6bgCbqnVXcUOBORx3f9GkOZM";
+    return "";
   }
 
   static Future<String> encodeFileToBase64(File file) async {
@@ -109,6 +101,28 @@ class Utils {
 
   static void printLog(String message) {
     print(message);
+  }
+
+  static String handleStatusCode(int statusCode) {
+    switch (statusCode) {
+      case 200:
+      case 201:
+        return "Success";
+      case 400:
+        return "Bad Request – Please check your input.";
+      case 401:
+        return "Unauthorized – Please log in again.";
+      case 403:
+        return "Forbidden – You don’t have permission.";
+      case 404:
+        return "Not Found – Resource doesn’t exist.";
+      case 500:
+        return "Server Error – Try again later.";
+      case 503:
+        return "Service Unavailable – Please try again later.";
+      default:
+        return "Unexpected error occurred (Status code: $statusCode)";
+    }
   }
 
   /**
@@ -671,182 +685,74 @@ class Utils {
   static Future<bool> showExitConfirmationDialog(BuildContext context) async {
     bool? exitApp = await showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-          ),
-          title: Text(
-            StringsUtil.WARNING,
-            style: TextStyle(
-              color: Color(0xFFFFC107),
-              fontWeight: FontWeight.bold,
-              fontSize: Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-          content: Text(
-            StringsUtil.CLOSEAPP_TEXT,
-            style: TextStyle(
-              fontSize: Constant.CONTAINER_SIZE_18,
-            ),
-          ),
-          actions: <Widget>[
-            Container(
-              height: Constant.CONTAINER_SIZE_35,
-              child: TextButton(
-                onPressed: () {
-                  NavUtil.onBackPressed(context);
-                },
-                style: ButtonStyle(
-                  foregroundColor:
-                      MaterialStateProperty.all<Color>(Constant.blue),
-                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_18),
-                      side: BorderSide(
-                        color: Constant.blue,
+        return Dialog(
+          surfaceTintColor: Constant.WHITE_PRIMARY,
+          insetPadding: EdgeInsets.all(Constant.SIZE_15),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  StringsUtil.WARNING,
+                  style: AppStyles.customTextStyle(
+                      context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                ),
+                const SizedBox(height: 10.0),
+
+                // Message
+                Text(
+                  StringsUtil.CLOSEAPP_TEXT,
+                  style: AppStyles.customTextStyle(
+                      context, const Color(0xFF666666), FontWeight.w400, 16),
+                  textAlign: TextAlign.left,
+                ),
+                const SizedBox(height: 20.0),
+
+                // Buttons Row (Aligned to Right)
+                Row(
+                  mainAxisAlignment:
+                      MainAxisAlignment.end, // Align buttons to right
+                  children: [
+                    OutlinedButton(
+                      onPressed: () {
+                        NavUtil.onBackPressed(context);
+                      },
+                      style: AppStyles.outlineButtonStyle(),
+                      child: Text(
+                        StringsUtil.NO,
+                        style: AppStyles.customTextStyle(context,
+                            const Color(0xFF268F5D), FontWeight.w500, 16),
                       ),
                     ),
-                  ),
-                  padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                      EdgeInsets.only(bottom: Constant.SIZE_01)),
-                ),
-                child: Text(
-                  StringsUtil.NO,
-                  style: TextStyle(
-                    fontSize: Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              height: Constant.CONTAINER_SIZE_35,
-              child: TextButton(
-                onPressed: () {
-                  NavUtil.onBackPressed(context);
-                  SystemNavigator.pop();
-                },
-                style: ButtonStyle(
-                  foregroundColor:
-                      MaterialStateProperty.all<Color>(Constant.RED_PRIMARY),
-                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_18),
-                      side: const BorderSide(color: Constant.RED_PRIMARY),
+                    const SizedBox(width: 12.0), // Spacing between buttons
+                    ElevatedButton(
+                      onPressed: () {
+                        NavUtil.onBackPressed(context);
+                        SystemNavigator.pop();
+                      },
+                      style: AppStyles.alertBoxButtonStyle(),
+                      child: Text(
+                        StringsUtil.YES,
+                        style: AppStyles.customTextStyle(context,
+                            Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                      ),
                     ),
-                  ),
-                  padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                      EdgeInsets.only(bottom: Constant.SIZE_01)),
-                ),
-                child: Text(
-                  StringsUtil.YES,
-                  style: TextStyle(
-                    fontSize: Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-    return exitApp ?? false;
-  }
-
-  static Future<bool?> showDeleteConfirmationDialog(BuildContext context,
-      String tittle, String warn_msg, String endMsg) async {
-    return await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Center(
-            child: Text(
-              tittle,
-              style: TextStyle(
-                color: Constant.containerColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          content: RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: warn_msg,
-                  style: TextStyle(
-                    fontSize: Constant.CONTAINER_SIZE_16,
-                    fontWeight: FontWeight.w500,
-                    color: Constant.BLACK_PRIMARY,
-                  ),
-                ),
-                TextSpan(
-                  text: ' ${endMsg}?',
-                  style: TextStyle(
-                    color: Constant.containerColor,
-                    fontSize: Constant.LABEL_TEXT_SIZE_16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  ],
                 ),
               ],
             ),
           ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                NavUtil.onBackPressed(context);
-              },
-              child: Text(
-                StringsUtil.CANCEL_TEXT,
-                style: TextStyle(
-                  color: Constant.containerColor,
-                ),
-              ),
-              style: ButtonStyle(
-                side: MaterialStateProperty.all<BorderSide>(
-                  BorderSide(
-                    color: Constant.containerColor,
-                    width: Constant.SIZE_02,
-                  ),
-                ),
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                  RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_15),
-                  ),
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-              style: ButtonStyle(
-                side: MaterialStateProperty.all<BorderSide>(
-                  BorderSide(
-                    color: Constant.RED_PRIMARY,
-                    width: Constant.SIZE_02,
-                  ),
-                ),
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                  RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_15),
-                  ),
-                ),
-              ),
-              child: Text(
-                StringsUtil.DELETE,
-                style: TextStyle(
-                  color: Constant.RED_PRIMARY,
-                ),
-              ),
-            ),
-          ],
         );
       },
     );
+    return exitApp ?? false;
   }
 
   static Future<List<T>> loadJsonData<T>(String fileName, String key,
@@ -917,33 +823,6 @@ class Utils {
     }
   }
 
-  static Future<void> showNotification(
-    String filePath,
-    String fileName,
-    FlutterLocalNotificationsPlugin localNotification,
-  ) async {
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      'your_channel_id',
-      'your_channel_name',
-      importance: Importance.max,
-      priority: Priority.high,
-      ticker: 'ticker',
-    );
-    Map<String, dynamic> listPayload = {
-      'action': filePath,
-    };
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-    await localNotification.show(
-      0,
-      'Download Complete',
-      '$fileName has been downloaded.',
-      platformChannelSpecifics,
-      payload: json.encode(listPayload),
-    );
-  }
-
   static Future<Uint8List?> downloadFile(String filePath) async {
     try {
       final bytes = await File(filePath).readAsBytes();
@@ -952,65 +831,6 @@ class Utils {
       Utils.printLog('Error downloading file: $e');
       return null;
     }
-  }
-
-  static Column efuelLogo(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(top: Constant.CONTAINER_SIZE_50),
-          child: Image.asset(
-            "assets/petrolpump.jpg",
-            width: Constant.CONTAINER_SIZE_220,
-            height: Constant.CONTAINER_SIZE_100,
-          ),
-        ),
-        // Text(
-        //   StringsUtil.EFUELSOFT,
-        //   style: AppStyles.customStyle(
-        //     Constant.CONTAINER_SIZE_28,
-        //     Constant.black_colors,
-        //     FontWeight.w600,
-        //   ),
-        // ),
-        SizedBox(
-          height: Constant.CONTAINER_SIZE_15,
-        ),
-      ],
-    );
-  }
-
-  static Stack stackNikithaLogo(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            "assets/petrolpump.jpg",
-            fit: BoxFit.cover, // Adjusts the image to cover the available space
-          ),
-        ),
-        // Overlay Text
-        Positioned(
-          bottom: 20, // Adjust the position as needed
-          left: 0,
-          right: 0,
-          child: Center(
-            // Centers the text horizontally
-            child: Text(
-              StringsUtil.EFUELSOFT,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w600,
-                Constant.CONTAINER_SIZE_28,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   static Future<void> showCustomDialogueBox({
@@ -1070,14 +890,18 @@ class Utils {
                     const SizedBox(width: 12.0), // Spacing between buttons
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.pop(context); // Close dialog
-                        onConfirm(); // Execute callback function
+                        NavUtil.onBackPressed(context);
+                        onConfirm();
                       },
-                      style: title == "Confirm Deletion?"
+                      style: title == "Confirm Deletion?" ||
+                              title == "Confirm Deletion"
                           ? AppStyles.alertDeleteBoxButtonStyle()
                           : AppStyles.alertBoxButtonStyle(),
                       child: Text(
-                        title == "Confirm Deletion?" ? 'Delete' : 'Yes',
+                        title == "Confirm Deletion?" ||
+                                title == "Confirm Deletion"
+                            ? 'Delete'
+                            : 'Yes',
                         style: AppStyles.customTextStyle(context,
                             Constant.WHITE_PRIMARY, FontWeight.w500, 16),
                       ),
@@ -1283,213 +1107,6 @@ class Utils {
       // ignore: use_build_context_synchronously
       NavUtil.onBackPressed(context);
     }
-    Utils.printLog("Im Third");
-    // ignore: use_build_context_synchronously
-
-    // Navigator.of(context, rootNavigator: true).pop();
-    if (context.mounted) {
-      Utils.printLog("Im Fourth $buttonLabel");
-
-      // if (buttonLabel == "Non_Fuel") {
-      //   NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
-      // } else {
-      //   NavUtil.navigateToWithReplacement(context, ApprovedRequestList());
-      // }
-    }
-  }
-
-  static Future<bool> logoutDialog(
-    BuildContext context,
-    int currentIndex,
-    WidgetRef ref,
-  ) async {
-    bool? exitApp = await showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-          ),
-          content: Text(
-            StringsUtil.LOG_OUT_TEXT,
-            style: TextStyle(
-              fontSize: Constant.CONTAINER_SIZE_18,
-            ),
-          ),
-          actions: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Container(
-                  height: Constant.CONTAINER_SIZE_35,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop(false);
-                    },
-                    style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all<Color>(Constant.blue),
-                      shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                        ),
-                      ),
-                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                          EdgeInsets.only(bottom: Constant.SIZE_01)),
-                    ),
-                    child: Text(
-                      StringsUtil.CANCEL_TEXT,
-                      style: TextStyle(
-                        color: Constant.WHITE_PRIMARY,
-                        fontSize: Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  height: Constant.CONTAINER_SIZE_35,
-                  child: TextButton(
-                    onPressed: () async {},
-                    style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(
-                        Color(0xFFFFC107),
-                      ),
-                      shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                        ),
-                      ),
-                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                          EdgeInsets.only(bottom: Constant.SIZE_01)),
-                    ),
-                    child: Text(
-                      StringsUtil.OK_BUTTON_TEXT,
-                      style: TextStyle(
-                        color: Constant.WHITE_PRIMARY,
-                        fontSize: Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-    return exitApp ?? false;
-  }
-
-  static double getHeightFromReference(
-      BuildContext context, double desiredHeight) {
-    return MediaQuery.of(context).size.height * (desiredHeight);
-  }
-
-  static double getWidthFromReference(
-      BuildContext context, double desiredWidth) {
-    return MediaQuery.of(context).size.width * (desiredWidth);
-  }
-
-  static Future<void> getPdf(
-      Uint8List? imageBytes,
-      FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
-      Function(bool) onLoadingChanged,
-      String Pdfname) async {
-    if (imageBytes == null) {
-      Utils.showToast("Captured image is null");
-      onLoadingChanged(false);
-      return;
-    }
-
-    onLoadingChanged(true);
-
-    try {
-      print("Starting PDF generation...");
-      final pdf = pw.Document();
-      pdf.addPage(
-        pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          build: (context) {
-            return pw.Center(
-              child:
-                  pw.Image(pw.MemoryImage(imageBytes), fit: pw.BoxFit.contain),
-            );
-          },
-        ),
-      );
-
-      // Map<Permission, PermissionStatus> statuses = await [Permission.storage].request();
-      // if (statuses[Permission.storage]?.isGranted ?? false) {
-      var now = DateTime.now();
-      var formatter = DateFormat('yyyy-MM-dd_hh-mm-ss');
-      String formattedDate = formatter.format(now);
-      Directory? dir = Directory('/storage/emulated/0/Download');
-      if (await dir.exists()) {
-        final file = File("${dir.path}/scorecard${formattedDate}.pdf");
-        await file.writeAsBytes(await pdf.save());
-        print("PDF saved at: ${file.path}");
-
-        Utils.showNotification(
-            file.path, Pdfname, flutterLocalNotificationsPlugin);
-        Utils.showToast("Pdf downloaded successfully");
-        onLoadingChanged(false);
-      } else {
-        Utils.showToast("Download directory does not exist");
-      }
-      // } else {
-      //   Utils.showToast("Storage permission denied");
-      // }
-    } catch (e) {
-      print("Error during PDF generation: $e");
-      Utils.showToast("Error: $e");
-    } finally {
-      onLoadingChanged(false);
-    }
-  }
-
-  static Future<void> captureAndSaveScreenshot(
-      GlobalKey globalKey,
-      FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
-      Function(bool) onLoadingChanged,
-      String Pdfname) async {
-    String? base64String_CapturedImage =
-        await ScrollScreenshot.captureAndSaveScreenshot(globalKey);
-    if (base64String_CapturedImage != null) {
-      Uint8List _decode_CapturedImage =
-          base64.decode(base64String_CapturedImage);
-      await getPdf(_decode_CapturedImage, flutterLocalNotificationsPlugin,
-          onLoadingChanged, Pdfname);
-    } else {
-      Utils.showToast("Failed to capture screenshot");
-    }
-  }
-
-  static Future<void> sendPushNotification(String token, String msg) async {
-    final response = await http.post(
-      Uri.parse(
-          'https://fcm.googleapis.com/v1/projects/school-app-3f10a/messages:send'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization':
-            'Bearer ya29.a0AcM612wz2L7vIERy4KAf3QcST8gOwqi1kWFZR1IWTP6lWufUAs87G8c1abFFrkgndpBpXyptbUlsO1FfWw0VLkg8Uj-Na-b46Z4vp4J6iyhfLx1oZrWlW2LU2oJ3HbpPHiP9v4ZmCJJYQLx1GjJoow0sQgv-pJh_8M8S_4p4aCgYKAUESARASFQHGX2MiHXd24HkbsQ2U7c3hzv26ng0175',
-      },
-      body: json.encode({
-        "message": {
-          "token": token,
-          "notification": {
-            "title": "School",
-            "body": msg.trim(),
-          },
-        },
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      print('Notification sent!');
-    } else {
-      print(
-          'Failed to send notification: ${response.statusCode} - ${response.body}');
-    }
   }
 
   static List<String> getDropdownItems(
@@ -1564,13 +1181,15 @@ class Utils {
             NavUtil.navigateToPushScreen(context, DashboardScreen());
             break;
           case 1:
-            NavUtil.navigateToPushScreen(context, DashboardReportsScreen());
+            NavUtil.navigateToPushScreen(
+                context, const DashboardReportsScreen());
             break;
           case 2:
-            NavUtil.navigateToPushScreen(context, EmployeesScreen());
+            NavUtil.navigateToPushScreen(context, const EmployeesScreen());
             break;
           case 3:
-            NavUtil.navigateToPushScreen(context, AdminCreditListScreen());
+            NavUtil.navigateToPushScreen(
+                context, const AdminCreditListScreen());
             break;
           case 4:
             NavUtil.navigateToPushScreen(context, PurchaseListScreen());

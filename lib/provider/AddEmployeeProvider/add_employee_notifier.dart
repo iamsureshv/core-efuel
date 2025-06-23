@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class AddEmployeeState extends ChangeNotifier {
   String _fullName = '';
   String _phoneNumber = '';
+  String _email = '';
   String _secondaryContact = '';
   String _bloodGroup = '';
   String _dateOfJoin = '';
@@ -10,6 +11,8 @@ class AddEmployeeState extends ChangeNotifier {
   String _price = '';
 
   String get fullName => _fullName;
+  String get email => _email;
+
   String get phoneNumber => _phoneNumber;
   String get secondaryContact => _secondaryContact;
   String get bloodGroup => _bloodGroup;
@@ -19,6 +22,8 @@ class AddEmployeeState extends ChangeNotifier {
 
   // Error messages
   String? _fullNameError;
+  String? _emailError;
+
   String? _phoneNumberError;
   String? _secondaryContactError;
 
@@ -28,6 +33,8 @@ class AddEmployeeState extends ChangeNotifier {
   String? _priceError;
 
   String? get fullNameError => _fullNameError;
+  String? get emailError => _emailError;
+
   String? get phoneNumberError => _phoneNumberError;
   String? get secondaryContactError => _secondaryContactError;
 
@@ -53,6 +60,22 @@ class AddEmployeeState extends ChangeNotifier {
     _validateFullName();
     notifyListeners();
   }
+
+  void setEmail(String value) {
+    _email = value;
+    _validateEmail();
+    notifyListeners();
+  }
+
+  void _validateEmail() {
+    if (_email.isEmpty) {
+      _emailError = "Email is required";
+    } else {
+      _emailError = null;
+    }
+  }
+
+  // String? get emailError => _emailError;
 
   void _validateFullName() {
     if (_fullName.isEmpty) {
@@ -193,6 +216,12 @@ class AddEmployeeState extends ChangeNotifier {
         _panNumberError == null;
   }
 
+  bool get isProfileValid {
+    return _fullNameError == null &&
+        _phoneNumberError == null &&
+        _emailError == null;
+  }
+
   bool validateEmployee(BuildContext context, String designation, String name,
       String phone, String secondaryContact, String blood, String date) {
     setDesignation(designation);
@@ -203,6 +232,19 @@ class AddEmployeeState extends ChangeNotifier {
     setdateOfJoin(date);
 
     if (isFuelStockValid) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  bool validateUserProfile(
+      BuildContext context, String name, String phone, String email) {
+    setFullName(name);
+    setPhoneNumber(phone);
+    setEmail(email);
+
+    if (isProfileValid) {
       return true;
     } else {
       return false;

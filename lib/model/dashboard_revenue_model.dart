@@ -1,15 +1,15 @@
 class DashboardRevenueModel {
   Revenue? revenue;
-  String? message;
   String? status;
+  String? message;
 
-  DashboardRevenueModel({this.revenue, this.message, this.status});
+  DashboardRevenueModel({this.revenue, this.status, this.message});
 
   DashboardRevenueModel.fromJson(Map<String, dynamic> json) {
     revenue =
         json['revenue'] != null ? new Revenue.fromJson(json['revenue']) : null;
-    message = json['message'];
     status = json['status'];
+    message = json['message'];
   }
 
   Map<String, dynamic> toJson() {
@@ -17,36 +17,77 @@ class DashboardRevenueModel {
     if (this.revenue != null) {
       data['revenue'] = this.revenue!.toJson();
     }
-    data['message'] = this.message;
     data['status'] = this.status;
+    data['message'] = this.message;
     return data;
   }
 }
 
 class Revenue {
+  Week? week;
+  Month? month;
   Today? today;
-  Today? week;
-  Today? month;
+  double? todayOpeningBalance;
 
-  Revenue({this.today, this.week, this.month});
+  Revenue({this.week, this.month, this.today, this.todayOpeningBalance});
 
   Revenue.fromJson(Map<String, dynamic> json) {
+    week = json['week'] != null ? new Week.fromJson(json['week']) : null;
+    month = json['month'] != null ? new Month.fromJson(json['month']) : null;
     today = json['today'] != null ? new Today.fromJson(json['today']) : null;
-    week = json['week'] != null ? new Today.fromJson(json['week']) : null;
-    month = json['month'] != null ? new Today.fromJson(json['month']) : null;
+    todayOpeningBalance = json['todayOpeningBalance'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.today != null) {
-      data['today'] = this.today!.toJson();
-    }
     if (this.week != null) {
       data['week'] = this.week!.toJson();
     }
     if (this.month != null) {
       data['month'] = this.month!.toJson();
     }
+    if (this.today != null) {
+      data['today'] = this.today!.toJson();
+    }
+    data['todayOpeningBalance'] = this.todayOpeningBalance;
+    return data;
+  }
+}
+
+class Week {
+  double? totalVolume;
+  double? totalRevenue;
+
+  Week({this.totalVolume, this.totalRevenue});
+
+  Week.fromJson(Map<String, dynamic> json) {
+    totalVolume = json['total_volume'];
+    totalRevenue = json['total_revenue'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['total_volume'] = this.totalVolume;
+    data['total_revenue'] = this.totalRevenue;
+    return data;
+  }
+}
+
+class Month {
+  double? totalVolume;
+  double? totalRevenue;
+
+  Month({this.totalVolume, this.totalRevenue});
+
+  Month.fromJson(Map<String, dynamic> json) {
+    totalVolume = json['total_volume'];
+    totalRevenue = json['total_revenue'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['total_volume'] = this.totalVolume;
+    data['total_revenue'] = this.totalRevenue;
     return data;
   }
 }

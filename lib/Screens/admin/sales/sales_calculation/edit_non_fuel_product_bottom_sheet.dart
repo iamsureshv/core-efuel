@@ -3,6 +3,7 @@ import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
@@ -30,13 +31,32 @@ class EditNonFuelProductBottomSheet extends ConsumerStatefulWidget {
 class _EditNonFuelProductBottomSheetState
     extends ConsumerState<EditNonFuelProductBottomSheet> {
   final TextEditingController descriptionController = TextEditingController();
-  int certificateId = 0;
+  // int certificateId = 0;
   bool _isLoading = false;
+  int loginUserId = 0;
+  int petrolPumpId = 0;
 
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
   }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  // }
 
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
@@ -161,7 +181,7 @@ class _EditNonFuelProductBottomSheetState
                         "productName": product.product.productName,
                         "productType": product.productType,
                         "quantity": qty,
-                        "petrolPumpId": 2,
+                        "petrolPumpId": petrolPumpId,
                         "soldDate": formattedDate,
                       });
                     }

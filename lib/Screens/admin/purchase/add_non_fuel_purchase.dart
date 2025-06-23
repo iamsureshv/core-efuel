@@ -1,51 +1,30 @@
-// import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'dart:io';
+
+import 'package:collection/collection.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_non_fuel_purchase_screen.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
-import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/sales_calculation_list.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
-import 'package:collection/collection.dart';
 
 class NonFuelPurchaseScreen extends ConsumerStatefulWidget {
   const NonFuelPurchaseScreen(
@@ -323,7 +302,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const DottedBoxCaptureButton(),
+                  // const DottedBoxCaptureButton(),
                   const SizedBox(height: 10),
                   if (selectedImage != null)
                     Container(
@@ -618,6 +597,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                                 errorText: formState.fuelTypeErrors.length > i
                                     ? formState.fuelTypeErrors[i]
                                     : null,
+                                isDisabled: nozzleInputs[i].productCategory ==
+                                        null ||
+                                    nozzleInputs[i].productCategory!.isEmpty,
                                 onSelected: (value) {
                                   setState(() {
                                     nozzleInputs[i].fuelType = value;
@@ -637,8 +619,6 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            //
-
                             Expanded(
                               child: buildDropdownField(
                                 context,
@@ -648,6 +628,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                                 errorText: formState.brandErrors.length > i
                                     ? formState.brandErrors[i]
                                     : null,
+                                isDisabled: nozzleInputs[i].productCategory ==
+                                        null ||
+                                    nozzleInputs[i].productCategory!.isEmpty,
                                 onSelected: (value) {
                                   setState(() {
                                     nozzleInputs[i].brand = value;
@@ -664,95 +647,25 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "UOM/Quantity*",
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        FontWeight.w400,
-                                        Constant.CONTAINER_SIZE_14),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  TextField(
-                                    controller: nozzleInputs[i].uomController,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.deny(
-                                          StringsUtil.EMOJI_DENY_REGEX),
-                                      FilteringTextInputFormatter.digitsOnly
-                                    ],
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                    onChanged: (value) {
-                                      ref
-                                          .read(addNonFuelPurchaseProvider
-                                              .notifier)
-                                          .updateProductFieldAt(
-                                              index: i,
-                                              field: 'productQuantity',
-                                              value: value);
-                                      updateProduct(i);
-                                    },
-                                    keyboardType: TextInputType.number,
-                                    decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 10, horizontal: 10),
-                                      hintText: "Enter Number",
-                                      hintStyle: AppStyles.customTextStyle(
-                                        context,
-                                        const Color(0xFFC6C6C6),
-                                        Constant.FONT_WEIGHT_400,
-                                        Constant.CONTAINER_SIZE_14,
-                                      ),
-                                      errorText:
-                                          formState.nozzleNumberErrors.length >
-                                                  i
-                                              ? formState.nozzleNumberErrors[i]
-                                              : null,
-                                      errorStyle: const TextStyle(
-                                        color: Colors.transparent,
-                                        fontSize: 0,
-                                      ),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF666666),
-                                          width: 0.3,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF007A4D),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF666666),
-                                          width: 0.2,
-                                        ),
-                                      ),
-                                      errorBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Colors.red,
-                                          width: 0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              child: CommonTextFieldWidget(
+                                header: "UOM/Quantity*",
+                                placeholder: "Enter Number",
+                                errorText:
+                                    formState.nozzleNumberErrors.length > i
+                                        ? formState.nozzleNumberErrors[i]
+                                        : null,
+                                controller: nozzleInputs[i].uomController,
+                                onChanged: (value) {
+                                  ref
+                                      .read(addNonFuelPurchaseProvider.notifier)
+                                      .updateProductFieldAt(
+                                          index: i,
+                                          field: 'productQuantity',
+                                          value: value);
+                                  updateProduct(i);
+                                },
+                                isNumberEnable: true,
+                                isLastField: false,
                               ),
                             ),
                           ],
@@ -761,95 +674,25 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Price*",
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        FontWeight.w400,
-                                        Constant.CONTAINER_SIZE_14),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  TextField(
-                                    controller: nozzleInputs[i].priceController,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.deny(
-                                          StringsUtil.EMOJI_DENY_REGEX),
-                                      FilteringTextInputFormatter.digitsOnly
-                                    ],
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                    onChanged: (value) {
-                                      ref
-                                          .read(addNonFuelPurchaseProvider
-                                              .notifier)
-                                          .updateProductFieldAt(
-                                              index: i,
-                                              field: 'productPrice',
-                                              value: value);
-                                      updateProduct(i);
-                                    },
-                                    keyboardType: TextInputType.number,
-                                    decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 10, horizontal: 10),
-                                      hintText: "Enter Number",
-                                      hintStyle: AppStyles.customTextStyle(
-                                        context,
-                                        const Color(0xFFC6C6C6),
-                                        Constant.FONT_WEIGHT_400,
-                                        Constant.CONTAINER_SIZE_14,
-                                      ),
-                                      errorText:
-                                          formState.nozzleNumberErrors.length >
-                                                  i
-                                              ? formState.nozzleNumberErrors[i]
-                                              : null,
-                                      errorStyle: const TextStyle(
-                                        color: Colors.transparent,
-                                        fontSize: 0,
-                                      ),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF666666),
-                                          width: 0.3,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF007A4D),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Color(0xFF666666),
-                                          width: 0.2,
-                                        ),
-                                      ),
-                                      errorBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                          color: Colors.red,
-                                          width: 0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              child: CommonTextFieldWidget(
+                                header: "Price*",
+                                placeholder: "Enter Number",
+                                errorText:
+                                    formState.nozzleNumberErrors.length > i
+                                        ? formState.nozzleNumberErrors[i]
+                                        : null,
+                                controller: nozzleInputs[i].priceController,
+                                onChanged: (value) {
+                                  ref
+                                      .read(addNonFuelPurchaseProvider.notifier)
+                                      .updateProductFieldAt(
+                                          index: i,
+                                          field: 'productPrice',
+                                          value: value);
+                                  updateProduct(i);
+                                },
+                                isNumberEnable: true,
+                                isLastField: true,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -863,8 +706,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             ),
             Container(
               decoration: AppStyles.listCardContainerDecoration(context),
-              padding: EdgeInsets.all(5),
-              margin: EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.all(5),
+              margin: const EdgeInsets.symmetric(vertical: 5),
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
@@ -901,8 +744,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            const SizedBox(height: 24),
+            const SizedBox(height: 50),
           ],
         ),
       ),
@@ -1079,6 +921,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
       required String selectedValue,
       required String selecedType,
       required String? errorText,
+      bool isDisabled = false,
       required Function(String) onSelected}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1094,29 +937,40 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
         ),
         const SizedBox(height: 5),
         GestureDetector(
-          onTap: () {
-            showModalBottomSheet(
-              backgroundColor: Constant.WHITE_PRIMARY,
-              context: context,
-              isScrollControlled: false,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-              builder: (context) => CommonDropdownBottomSheet(
-                selectedType: selecedType,
-                title: label,
-                onSelected: onSelected,
-              ),
-            );
-          },
+          onTap: isDisabled
+              ? () {
+                  Utils.showToasts("Please select Product Category first.",
+                      context, ToastGravity.CENTER);
+                }
+              : () {
+                  ref.invalidate(searchQueryProvider);
+                  showModalBottomSheet(
+                    backgroundColor: Constant.WHITE_PRIMARY,
+                    context: context,
+                    isScrollControlled: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                    builder: (context) => CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      onSelected: onSelected,
+                    ),
+                  );
+                },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: errorText != null ? Colors.red : const Color(0xFF666666),
+                color: isDisabled
+                    ? Colors.grey
+                    : errorText != null
+                        ? Colors.red
+                        : const Color(0xFF666666),
                 width: 0.3,
               ),
+              color: isDisabled ? Colors.grey[200] : Colors.white,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1263,7 +1117,6 @@ Widget buildTextField(
     ],
   );
 }
-// }
 
 class NozzleInput {
   TextEditingController uomController;
@@ -1356,3 +1209,5 @@ class AddedProductsNotifier extends StateNotifier<List<Product>> {
     }
   }
 }
+
+//1266

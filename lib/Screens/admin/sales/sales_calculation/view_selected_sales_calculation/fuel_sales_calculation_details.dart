@@ -56,14 +56,17 @@ class _FuelSalescalculationDetailsState
         _initializeTabController(data);
 
         return Scaffold(
-          body: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTabBar(context),
-              const SizedBox(height: 10),
-              Expanded(child: _buildTabBarViews()),
-            ],
+          body: Container(
+            color:Constant.WHITE_SECONDARY,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTabBar(context),
+                const SizedBox(height: 10),
+                Expanded(child: _buildTabBarViews()),
+              ],
+            ),
           ),
         );
       },

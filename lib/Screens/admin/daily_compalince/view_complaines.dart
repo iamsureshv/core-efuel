@@ -31,6 +31,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'date': widget.date,
+      'petrolPumpId':"2",
       'partUrl': NetworkUrl.viewComplainesUrl,
     });
 

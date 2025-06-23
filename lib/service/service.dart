@@ -21,6 +21,7 @@ import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_payment_approval_model.dart';
 import 'package:efuelsoft/model/cso_reports_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/model/dashboard_models/attendance_report_model.dart';
 import 'package:efuelsoft/model/dashboard_models/payment_and_credit_model.dart';
 import 'package:efuelsoft/model/dashboard_models/profit_and_loss_dashboard_model.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_fuel_model.dart';
@@ -44,6 +45,7 @@ import 'package:efuelsoft/model/getCredit_Details_Model.dart';
 import 'package:efuelsoft/model/get_all_audit_report.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
 import 'package:efuelsoft/model/get_all_month_profit_loss_model.dart';
+import 'package:efuelsoft/model/get_all_tank_and_fuel_type_model.dart';
 import 'package:efuelsoft/model/get_audit_report_by_date_model.dart';
 import 'package:efuelsoft/model/get_credit_list_model.dart';
 import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
@@ -65,7 +67,6 @@ import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dar
 import 'package:efuelsoft/model/sales_calculation_model/view_fuel_sales_calculation_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/stock_level_model.dart';
-import 'package:efuelsoft/model/successModel.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
 import 'package:efuelsoft/model/user_profile_model.dart';
 import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
@@ -525,39 +526,75 @@ class LoginService {
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     Utils.printLog('Parsed JSON: In Services');
+
     var response = await presenter.getAPIData(partUrl);
 
-    // if (response != null) {
-    //   var decodedData = json.decode(response);
-
-    //   // ✅ Correct handling for a JSON Map
-    //   if (decodedData is Map<String, dynamic>) {
-    //     // if (decodedData.containsKey("message")) {
-    //     PayMentDetailSaleCalculation parsedModel =
-    //         PayMentDetailSaleCalculation.fromJson(decodedData);
-    //     Utils.printLog('Parsed JSON: In Services $parsedModel');
-    //     return parsedModel;
-    //   } else {
-    //     throw "Unexpected JSON structure (expected Map)";
-    //   }
-    // } else {
-    //   throw 'Failed to load data';
-    // }
-
     if (response != null) {
-      List<dynamic> decodedData = json.decode(response);
+      var decoded = json.decode(response);
 
-      List<PayMentDetailSaleCalculation> responseData = decodedData
-          .map((item) => PayMentDetailSaleCalculation.fromJson(item))
-          .toList();
+      // ✅ Check for error response
+      if (decoded is Map<String, dynamic>) {
+        if (decoded.containsKey('error')) {
+          throw Exception(decoded['error']); // 🚨 Throw readable error
+        } else {
+          throw Exception('Unexpected response format (expected a list)');
+        }
+      }
 
-      Utils.printLog('Parsed JSON: In Services $responseData');
+      // ✅ Normal expected response as list
+      if (decoded is List) {
+        List<PayMentDetailSaleCalculation> responseData = decoded
+            .map((item) => PayMentDetailSaleCalculation.fromJson(
+                item as Map<String, dynamic>))
+            .toList();
 
-      return responseData;
+        Utils.printLog('Parsed JSON: In Services $responseData');
+        return responseData;
+      } else {
+        throw Exception('Unexpected JSON format');
+      }
     } else {
-      throw 'Failed to load data';
+      throw Exception('Failed to load data');
     }
   }
+
+  // Future<List<PayMentDetailSaleCalculation>> getSalePaymentDetail(
+  //     String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+  //   Utils.printLog('Parsed JSON: In Services');
+  //   var response = await presenter.getAPIData(partUrl);
+
+  //   // if (response != null) {
+  //   //   var decodedData = json.decode(response);
+
+  //   //   // ✅ Correct handling for a JSON Map
+  //   //   if (decodedData is Map<String, dynamic>) {
+  //   //     // if (decodedData.containsKey("message")) {
+  //   //     PayMentDetailSaleCalculation parsedModel =
+  //   //         PayMentDetailSaleCalculation.fromJson(decodedData);
+  //   //     Utils.printLog('Parsed JSON: In Services $parsedModel');
+  //   //     return parsedModel;
+  //   //   } else {
+  //   //     throw "Unexpected JSON structure (expected Map)";
+  //   //   }
+  //   // } else {
+  //   //   throw 'Failed to load data';
+  //   // }
+
+  //   if (response != null) {
+  //     List<dynamic> decodedData = json.decode(response);
+
+  //     List<PayMentDetailSaleCalculation> responseData = decodedData
+  //         .map((item) => PayMentDetailSaleCalculation.fromJson(item))
+  //         .toList();
+
+  //     Utils.printLog('Parsed JSON: In Services $responseData');
+
+  //     return responseData;
+  //   } else {
+  //     throw 'Failed to load data';
+  //   }
+  // }
 
   Future<CreditSaleCalculation> getCreditSaleCalculation(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -685,6 +722,35 @@ class LoginService {
         // if (decodedData.containsKey("message")) {
         DensityRegisterDetail parsedModel =
             DensityRegisterDetail.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
+  Future<GetAllTankAndFuelTypeModel> getAllTankAndFuelTypeServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        GetAllTankAndFuelTypeModel parsedModel =
+            GetAllTankAndFuelTypeModel.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
         // } else if (decodedData.containsKey("error")) {
@@ -2408,6 +2474,34 @@ class LoginService {
         // if (decodedData.containsKey("message")) {
         DashboardProfitAndLossModel parsedModel =
             DashboardProfitAndLossModel.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
+  Future<AttendanceReportModel> getDashboardAttendanceService(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+      Utils.printLog("Response Is Servces $decodedData");
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        AttendanceReportModel parsedModel =
+            AttendanceReportModel.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
         // } else if (decodedData.containsKey("error")) {

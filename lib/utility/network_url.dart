@@ -9,9 +9,11 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 
-  static const String BASE_URL = 'http://192.168.1.9:9091/';
-
+  static const String BASE_URL = 'http://192.168.1.18:9091/';
+//
   static const String USER_ID = "32";
+  static const String loginUrl = "efuel/auth/login";
+
   static const String profileUrl = "efuel/user/getadminprofiledetails";
   static const String updateProfileUrl = "efuel/user/updateadminprofile";
 
@@ -72,6 +74,8 @@ class NetworkUrl {
   static const String updatePurchaseUrl = "efuel/updatefuelpurchase";
   static const String addNonFuelPurchaseUrl = "efuel/nonfuelpurchase";
   static const String updateNonFuelPurchaseUrl = "efuel/updatenonfuelpurchase";
+  static const String updateDropDownUrl = "efuel/admin/dropdown/update";
+
   static const String viewDsrUrl = "efuel/stock/getdsr";
   static const String getTankUrl = "efuel/stock/getalltankandfuelstock";
   static const String getSalesCalculationUrl =
@@ -119,6 +123,8 @@ class NetworkUrl {
   static const String updateAuditReportsUrl = "efuel/audit/editcustomreport";
   static const String deleteAuditReportsUrl =
       "efuel/audit/deleteauditreporttype";
+
+  static const String deleteDropdownUrl = "efuel/admin/dropdown/delete";
 
   static const String getAllAuditDateUrl = "efuel/audit/getallauditdate";
   static const String addAuditReportUrl = "efuel/audit/createaudit";
@@ -186,6 +192,9 @@ class NetworkUrl {
   static const String approveOrRejectExpanseUrl =
       "efuel/expense/approveorrejectpendingexpense";
 
+  static const String approveOrRejectSalesCalculationUrl =
+      "efuel/salesCalculation/approvesalescalculation";
+
   static const String approveOrRejectCreditUrl =
       "efuel/payment/approveorrejectpayment";
   static const String approveOrRejectFuelUrl =
@@ -200,6 +209,8 @@ class NetworkUrl {
 
   static const String dboardNonFuelSaleUrl =
       "efuel/nonfuelsale/getAllMonthWiseNonFuelSale";
+
+  static const String dboardAttendanceUrl = "efuel/personalattendance";
   static const String dboardCreditAndPaymentUrl =
       "efuel/dashboard/creditandpayment";
 
@@ -210,6 +221,8 @@ class NetworkUrl {
 
   static const String createSalesCalculationUrl =
       "efuel/salesCalculation/addsalescalculation";
+  static const String editSalesCalculationUrl =
+      "efuel/salesCalculation/editsalescalculation";
 
   static const String totalFuelRevenueUrl = "efuel/sales/fuelrevenudetails";
   static const String allFuelTypesUrl = "efuel/user/getallfueltype";
@@ -220,5 +233,4 @@ class NetworkUrl {
   static const String logoutApiUrl = "efuel/auth/logout";
 }
 
-
-// 
+//

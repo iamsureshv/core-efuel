@@ -1,15 +1,7 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/credits_and_payments.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/profit_and_loss_reports.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/sales_and_purchase_report.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class DashboardReportsScreen extends ConsumerStatefulWidget {
   const DashboardReportsScreen({super.key});

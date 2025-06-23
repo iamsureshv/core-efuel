@@ -1,10 +1,4 @@
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import 'package:flutter_svg/flutter_svg.dart'; // Import for SVG
-import 'package:flutter/widgets.dart'; // For Image.network, Image.asset, etc.
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final dynamic title; // Allow dynamic type (String or Widget or Image)
@@ -17,7 +11,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Color? statusBarcolor;
   final Brightness? statusBarIconcolor;
 
-  CustomAppBar({
+  const CustomAppBar({
     required this.title,
     this.leading,
     this.actions,
@@ -34,7 +28,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize =>
-      Size.fromHeight(kToolbarHeight); // Default toolbar height
+      const Size.fromHeight(kToolbarHeight); // Default toolbar height
 }
 
 class _CustomAppBarState extends State<CustomAppBar> {
