@@ -198,6 +198,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		PetrolPump savedPump = petrolPumpRepository.save(pump);
 
+
 		List<String> fuelTypes = Optional.ofNullable(req.getFuelTypes())
 				.map(types -> Arrays.asList(types.split(",")))
 				.orElse(Collections.emptyList());
@@ -406,6 +407,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		if (userId != null) {
 			User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
 			user.setFirstTimeLogin(true);
+			user.setIsSubscribed(true);
 			userRepository.save(user);
 		}
 
