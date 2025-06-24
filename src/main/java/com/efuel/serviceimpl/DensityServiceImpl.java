@@ -1,6 +1,11 @@
 package com.efuel.serviceimpl;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.rmi.RemoteException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -8,6 +13,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.efuel.helper.RetrieveImageHelper;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -42,6 +52,7 @@ import com.efuel.service.DensityService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DensityServiceImpl implements DensityService {
@@ -709,6 +720,72 @@ public class DensityServiceImpl implements DensityService {
 	@Override
 	public Map<String, Object> getAllTankDetails(Integer petrolPumpId) {
 		return null;
+	}
+
+	@Override
+	public ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException {
+		List<DensityDetails> details;
+		try {
+			if (petrolPumpId == null || startDate == null || endDate == null) {
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+			details = densityDetailsRepository.findWithChecksByPetrolPumpIdAndDateRange(petrolPumpId, startDate, endDate);
+		} catch (Exception e) {
+			throw new RemoteException("Failed to fetch density details for report generation.", e);
+		}
+
+		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+			Sheet sheet = workbook.createSheet("Density Report");
+
+			String[] headers = {
+					"ID", "Store Date", "Fuel Type", "Remark", "Image", "Petrol Pump ID", "User ID",
+					"Pre Obs Density", "Pre Obs Temp", "Pre Density@15C",
+					"Post Obs Density", "Post Obs Temp", "Post Density@15C",
+					"Created Time", "Updated Time"
+			};
+
+			Row headerRow = sheet.createRow(0);
+			for (int i = 0; i < headers.length; i++) {
+				headerRow.createCell(i).setCellValue(headers[i]);
+			}
+
+			int rowIdx = 1;
+			for (DensityDetails d : details) {
+				try {
+					Row row = sheet.createRow(rowIdx++);
+					row.createCell(0).setCellValue(d.getId());
+					row.createCell(1).setCellValue(d.getStoreDate());
+					row.createCell(2).setCellValue(d.getFuelType());
+					row.createCell(3).setCellValue(d.getRemark());
+					row.createCell(4).setCellValue(d.getImage());
+					row.createCell(5).setCellValue(d.getPetrolPumpId());
+					row.createCell(6).setCellValue(d.getUserId());
+
+					PreDecantationDensityCheck pre = d.getPreDecantationDensityCheck();
+					PostDecantationCheck post = d.getPostDecantationCheck();
+
+					row.createCell(7).setCellValue(pre != null ? pre.getObservedDensity() : "");
+					row.createCell(8).setCellValue(pre != null ? pre.getObservedTempreture() : "");
+					row.createCell(9).setCellValue(pre != null ? pre.getDensityAt15DegCel() : "");
+
+					row.createCell(10).setCellValue(post != null ? post.getObservedDensity() : "");
+					row.createCell(11).setCellValue(post != null ? post.getObservedTempreture() : "");
+					row.createCell(12).setCellValue(post != null ? post.getDensityAt15DegCel() : "");
+
+					row.createCell(13).setCellValue(d.getCreatedTime() != null ? d.getCreatedTime().toString() : "");
+					row.createCell(14).setCellValue(d.getUpdatedTime() != null ? d.getUpdatedTime().toString() : "");
+				} catch (Exception rowEx) {
+					// Optionally log the error and continue with next row
+					// e.g., logger.warn("Failed to write row for DensityDetails ID: {}", d.getId(), rowEx);
+				}
+			}
+
+			workbook.write(out);
+			return new ByteArrayInputStream(out.toByteArray());
+		} catch (Exception e) {
+			log.error("Error generating Excel report: {}", e.getMessage(), e);
+			throw e;
+		}
 	}
 
 }

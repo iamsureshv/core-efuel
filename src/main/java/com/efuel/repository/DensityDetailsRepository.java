@@ -1,5 +1,6 @@
 package com.efuel.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,4 +24,13 @@ public interface DensityDetailsRepository extends JpaRepository<DensityDetails, 
 
 	@Query("select d from DensityDetails d where d.storeDate LIKE CONCAT(:date, '%')")
 	List<DensityDetails> findByStoreDate(String date);
+
+	@Query("SELECT d FROM DensityDetails d " +
+			"LEFT JOIN FETCH d.preDecantationDensityCheck " +
+			"LEFT JOIN FETCH d.postDecantationCheck " +
+			"WHERE d.petrolPumpId = :petrolPumpId AND d.createdTime BETWEEN :startDate AND :endDate")
+	List<DensityDetails> findWithChecksByPetrolPumpIdAndDateRange(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("startDate") LocalDateTime startDate,
+			@Param("endDate") LocalDateTime endDate);
 }
