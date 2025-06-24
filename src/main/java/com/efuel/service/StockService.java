@@ -60,5 +60,5 @@ public interface StockService {
 
     byte[] generateDSRExcel(List<Sale> sales) throws IOException;
 
-    byte[] generateSalesCalculationExcel(List<Sale> sales) throws IOException;
+    byte[] generateSalesCalculationExcel(List<LocalDate> dates, Integer petrolPumpId) throws IOException;
 }

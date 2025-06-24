@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Integer> {
@@ -98,4 +99,19 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
                                          @Param("sixMonthsAgo") LocalDate sixMonthsAgo);
 
 
+    @Query(value = """
+    SELECT 
+        TO_DATE(p.date, 'DD-MM-YYYY') AS payment_date,
+        COALESCE(SUM(p.amount), 0) AS total_amount
+    FROM 
+        payment p
+    WHERE 
+        p.petrol_pump_id = :petrolPumpId 
+        AND TO_DATE(p.date, 'DD-MM-YYYY') IN :dates
+        AND p.status = 'Approved'
+    GROUP BY 
+        TO_DATE(p.date, 'DD-MM-YYYY')
+    """, nativeQuery = true)
+    List<Object[]> findCreditPaymentsForDates(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("dates") List<LocalDate> dates);
 }

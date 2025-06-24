@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -322,12 +323,16 @@ public class StockController {
         LocalDate startDate = LocalDate.parse(startDateStr.trim(), formatter);
         LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
 
+        // ✅ Get sales for DSR
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
+        List<LocalDate> dateList = startDate.datesUntil(endDate.plusDays(1)).collect(Collectors.toList());
+
         byte[] dsrBytes = stockService.generateDSRExcel(sales);
-        byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(sales);
+        byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
+
+        // ✅ Create ZIP file with both Excels
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
-
             ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");
             zos.putNextEntry(dsrEntry);
             zos.write(dsrBytes);
@@ -346,6 +351,7 @@ public class StockController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(resource);
     }
+
 
 
     @GetMapping("/getstocklevels")

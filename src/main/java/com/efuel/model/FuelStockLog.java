@@ -56,7 +56,8 @@ public class FuelStockLog {
 
     @PreUpdate
     protected void onUpdate() {
+        System.out.println("🔥 PreUpdate triggered for FuelStockLog");
         this.updatedTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString();
-
     }
+
 }
