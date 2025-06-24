@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer> {
@@ -128,10 +130,19 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     List<Object[]> findExpensesGroupedByMonth(@Param("petrolPumpId") Integer petrolPumpId);
 
 
-
-
-
-
-
-
+    @Query(value = """
+    SELECT 
+        TO_DATE(e.expense_date, 'DD-MM-YYYY') AS expenseDate,
+        COALESCE(SUM(e.total_amount), 0) AS totalAmount
+    FROM 
+        expense_details e
+    WHERE 
+        e.petrol_pump_id = :petrolPumpId 
+        AND TO_DATE(e.expense_date, 'DD-MM-YYYY') IN :dates
+        AND e.status = 'Approved'
+    GROUP BY 
+        TO_DATE(e.expense_date, 'DD-MM-YYYY')
+    """, nativeQuery = true)
+    List<Object[]> findExpensesForDates(@Param("petrolPumpId") Integer petrolPumpId,
+                                        @Param("dates") List<LocalDate> dates);
 }

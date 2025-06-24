@@ -828,12 +828,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
 		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
 
-		// Removed previous closing balance calculation
-		// Now fetching closingVolume from SalesCalculation table
-		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date);
+		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date,EfuelConstants.APPROVED);
 		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
 
-		// You can optionally still set total (excluding closingBalance)
 		double totalFuelSales = fuelSaleResponses.stream()
 				.mapToDouble(res -> res.getSalesAmount() != null ? res.getSalesAmount() : 0.0)
 				.sum();
