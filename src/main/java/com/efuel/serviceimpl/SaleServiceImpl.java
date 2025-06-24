@@ -117,6 +117,76 @@ public class SaleServiceImpl implements SaleService {
     }
 
 
+//    @Override
+//    public Map<String, Object> getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            LocalDateTime now = LocalDateTime.now();
+//            LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+//            LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+//            LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+//
+////            System.err.println("Today:"+startOfToday);
+////            System.err.println("This week:"+startOfWeek);
+////            System.err.println("This month:"+startOfMonth);
+//
+//
+//            // Get fuel revenue and volume stats
+//            Map<String, Object> todayStats = formatStats(
+//                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now));
+//            Map<String, Object> weekStats = formatStats(
+//                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now));
+//            Map<String, Object> monthStats = formatStats(
+//                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now));
+//
+//            // Get today's date prefix
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//            String todayDatePrefix = now.format(formatter);
+//
+//            // Fetch opening balance
+////            Optional<SaleCalculation> saleCalcOpt = saleCalculationRepository
+////                    .findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
+//
+//            SaleCalculation saleCalcOpt = saleCalculationRepository.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
+//            System.err.println(saleCalcOpt);
+//            double closingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getClosingBalance() != null ?saleCalcOpt.getClosingBalance() : 0.0);
+//
+//            // If sales calculation found if storedDate is equal to today date then use its opening balance or else use closing balance
+//            double openingBalance = 0.0;
+//            if (saleCalcOpt != null && saleCalcOpt.getStoredDate() != null) {
+//                String storedDate = saleCalcOpt.getStoredDate();
+//                if (storedDate.contains(todayDatePrefix)) {
+//                    openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
+//                } else {
+//                    openingBalance = closingBalance;
+//                }
+//            } else {
+//                openingBalance = closingBalance;
+//            }
+//
+//
+//            // Prepare response
+//            Map<String, Object> revenueData = new HashMap<>();
+//            revenueData.put("todayOpeningBalance", openingBalance);
+//            revenueData.put("today", todayStats);
+//            revenueData.put("week", weekStats);
+//            revenueData.put("month", monthStats);
+//
+//            return Map.of(
+//                    EfuelConstants.MESSAGE, "Fuel revenue details",
+//                    "revenue", revenueData,
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            );
+//        } catch (Exception e) {
+//            log.error("Error on getting fuel revenue details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+
     @Override
     public Map<String, Object> getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
         try {
@@ -128,11 +198,6 @@ public class SaleServiceImpl implements SaleService {
             LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
             LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
             LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
-
-//            System.err.println("Today:"+startOfToday);
-//            System.err.println("This week:"+startOfWeek);
-//            System.err.println("This month:"+startOfMonth);
-
 
             // Get fuel revenue and volume stats
             Map<String, Object> todayStats = formatStats(
@@ -146,27 +211,25 @@ public class SaleServiceImpl implements SaleService {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             String todayDatePrefix = now.format(formatter);
 
-            // Fetch opening balance
-//            Optional<SaleCalculation> saleCalcOpt = saleCalculationRepository
-//                    .findLatestByPetrolPumpIdAndStoredDatePrefix(petrolPumpId, todayDatePrefix);
-
+            // Fetch latest sale calculation
             SaleCalculation saleCalcOpt = saleCalculationRepository.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
-            System.err.println(saleCalcOpt);
-            double closingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getClosingBalance() != null ?saleCalcOpt.getClosingBalance() : 0.0);
-
-            // If sales calculation found if storedDate is equal to today date then use its opening balance or else use closing balance
+            double closingBalance = 0.0;
             double openingBalance = 0.0;
-            if (saleCalcOpt != null && saleCalcOpt.getStoredDate() != null) {
-                String storedDate = saleCalcOpt.getStoredDate();
-                if (storedDate.contains(todayDatePrefix)) {
-                    openingBalance = truncateTo2DecimalPlaces(saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
+
+            if (saleCalcOpt != null) {
+                closingBalance = truncateTo2DecimalPlaces(
+                        saleCalcOpt.getClosingBalance() != null ? saleCalcOpt.getClosingBalance() : 0.0);
+
+                if (saleCalcOpt.getStoredDate() != null && saleCalcOpt.getStoredDate().contains(todayDatePrefix)) {
+                    openingBalance = truncateTo2DecimalPlaces(
+                            saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
                 } else {
                     openingBalance = closingBalance;
                 }
             } else {
-                openingBalance = closingBalance;
+                log.warn("No SaleCalculation found for petrolPumpId: {}", petrolPumpId);
+                // openingBalance and closingBalance will remain 0.0
             }
-
 
             // Prepare response
             Map<String, Object> revenueData = new HashMap<>();
@@ -181,10 +244,11 @@ public class SaleServiceImpl implements SaleService {
                     EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
             );
         } catch (Exception e) {
-            log.error("Error on getting fuel revenue details: {}", e.getMessage());
+            log.error("Error on getting fuel revenue details: {}", e.getMessage(), e);
             throw e;
         }
     }
+
 
 
 

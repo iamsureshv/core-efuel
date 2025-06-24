@@ -378,6 +378,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			TransactionType txn = new TransactionType();
 			txn.setPaymentType(method);
 			txn.setPetrolPumpId(savedPump.getId());
+			txn.setIsActive(true);
 			return txn;
 		}).toList();
 		if (!newTransactions.isEmpty()) {
@@ -396,6 +397,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			AdminApprovals approval = new AdminApprovals();
 			approval.setApproveMandatory(appr);
 			approval.setPetrolPumpId(savedPump.getId());
+			approval.setIsActive(true);
 			return approval;
 		}).toList();
 		if (!newApprovals.isEmpty()) {
