@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface SaleCalculationRepository extends JpaRepository<SaleCalculation , Integer> {
@@ -17,7 +18,6 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
             "WHERE to_date(stored_date, 'DD-MM-YYYY') >= CURRENT_DATE - INTERVAL '12 MONTH' " +
             "AND petrolpump_id = :petrolPumpId", nativeQuery = true)
     List<SaleCalculation> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
-
 
 
     @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND TRIM(s.storedDate) = :storedDate")
@@ -47,10 +47,41 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND s.storedDate LIKE CONCAT(:datePrefix, '%') AND LOWER(s.status) = 'approved' ORDER BY s.createdTime DESC LIMIT 1")
     Optional<SaleCalculation> findLatestByPetrolPumpIdAndStoredDatePrefix(@Param("petrolPumpId") Integer petrolPumpId, @Param("datePrefix") String datePrefix);
 
-    @Query("SELECT s.closingBalance FROM SaleCalculation s WHERE s.petrolPumpId = :pumpId AND s.storedDate LIKE CONCAT(:storedDate, '%')")
-    Double findClosingBalanceByPumpIdAndDate(@Param("pumpId") Integer pumpId, @Param("storedDate") String storedDate);
+    @Query("SELECT s.closingBalance FROM SaleCalculation s WHERE s.petrolPumpId = :pumpId AND s.status = :status AND s.storedDate LIKE CONCAT(:storedDate, '%')")
+    Double findClosingBalanceByPumpIdAndDate(
+            @Param("pumpId") Integer pumpId,
+            @Param("storedDate") String storedDate,
+            @Param("status") String status
+    );
 
     @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :petrolPumpId AND LOWER(s.status) = 'approved' ORDER BY s.id DESC LIMIT 1")
     SaleCalculation findLatestSaleCalculationByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
+    @Query("SELECT s FROM SaleCalculation s WHERE s.petrolPumpId = :pumpId AND s.storedDate LIKE CONCAT(:date, '%')")
+    Optional<SaleCalculation> findByPetrolPumpIdAndStoredDateLike(@Param("pumpId") Integer pumpId, @Param("date") String date);
+
+    @Query(value = """
+                SELECT 
+                    TO_DATE(s.stored_date, 'DD-MM-YYYY') AS storedDate,
+                    COALESCE(s.closing_balance, 0) AS closingBalance
+                FROM sales_calculations s
+                WHERE s.petrolpump_id = :petrolPumpId
+                  AND TO_DATE(s.stored_date, 'DD-MM-YYYY') IN :dates
+                  AND LOWER(s.status) = 'approved'
+            """, nativeQuery = true)
+    List<Object[]> findClosingBalanceForDates(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("dates") List<LocalDate> dates);
+
+
+    @Query(value = """
+                SELECT 
+                    TO_DATE(s.stored_date, 'DD-MM-YYYY') AS storedDate,
+                    COALESCE(s.opening_balance, 0) AS openingBalance
+                FROM sales_calculations s
+                WHERE s.petrolpump_id = :petrolPumpId
+                  AND TO_DATE(s.stored_date, 'DD-MM-YYYY') IN :dates
+                  AND LOWER(s.status) = 'approved'
+            """, nativeQuery = true)
+    List<Object[]> findOpeningBalanceForDates(@Param("petrolPumpId") Integer petrolPumpId,
+                                              @Param("dates") List<LocalDate> dates);
 }

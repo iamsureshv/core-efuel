@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelDetailsTable;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -8,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTable,Integer> {
 
@@ -39,4 +41,16 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     List<FuelDetailsTable> findAllByFuelTypeAndPetrolPumpId(@Param("fuelType") String fuelType,@Param("petrolPumpId") Integer petrolPumpId);
 
     Collection<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("""
+    SELECT f.fuelType, f.price
+    FROM FuelDetailsTable f
+    WHERE f.petrolPumpId = :petrolPumpId
+      AND f.createdTime = (
+          SELECT MAX(f2.createdTime)
+          FROM FuelDetailsTable f2
+          WHERE f2.fuelType = f.fuelType AND f2.petrolPumpId = f.petrolPumpId
+      )
+""")
+    List<Object[]> findLatestFuelPrices(@Param("petrolPumpId") Integer petrolPumpId);
 }

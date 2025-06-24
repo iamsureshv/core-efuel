@@ -196,5 +196,23 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("startDate") LocalDateTime startDate,
 			@Param("endDate") LocalDateTime endDate
 	);
-	
+
+
+
+	@Query(value = """
+    SELECT 
+        TO_DATE(nr.date, 'DD-MM-YYYY') AS sale_date,
+        nr.nozzle_id,
+        SUM(nr.sale_amount) AS total_sale_amount
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN dispensing_unit du ON n.dispensing_unit_id = du.id
+    WHERE du.petrol_pump_id = :petrolPumpId
+      AND TO_DATE(nr.date, 'DD-MM-YYYY') IN :dates
+    GROUP BY TO_DATE(nr.date, 'DD-MM-YYYY'), nr.nozzle_id
+""", nativeQuery = true)
+	List<Object[]> findFuelSalesForMultipleDates(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("dates") List<LocalDate> dates
+	);
 }

@@ -52,7 +52,15 @@ public class StockServiceImpl implements StockService {
     private final DipRepository dipRepository;
     private final RetrieveImageHelper retrieveImageHelper;
     private final TankRepository tankRepository;
-
+    private final SaleCalculationRepository saleCalculationRepository;
+    private final SalesCalculationServiceImpl salesCalculationService;
+    private final PaymentRepository paymentRepository;
+    private final CreditRepository creditRepository;
+    private final ExpenseRepository expenseRepository;
+    private final NonFuelSaleRepository nonFuelSaleRepository;
+    private final FuelSaleRepository fuelSaleRepository;
+    private final FuelDetailsTableRepository fuelDetailsTableRepository;
+    private final SalesPaymentRepository salesPaymentRepository;
     @Value("${shift.upload.path}")
     private String uploadPath;
 
@@ -795,43 +803,151 @@ public class StockServiceImpl implements StockService {
         return bos.toByteArray();
     }
 
-    @Override
-    public byte[] generateSalesCalculationExcel(List<Sale> sales) throws IOException {
+    public byte[] generateSalesCalculationExcel(List<LocalDate> dates, Integer petrolPumpId) throws IOException {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Sales Calculation");
 
-        Map<String, List<Sale>> fuelTypeGroups = sales.stream()
-                .collect(Collectors.groupingBy(Sale::getFuelType));
+        Row headerRow = sheet.createRow(0);
+        int colIndex = 0;
+        headerRow.createCell(colIndex++).setCellValue("Date");
+        headerRow.createCell(colIndex++).setCellValue("Opening Balance");
 
-        int rowIndex = 0;
+        int fuelTypeStartCol = colIndex;
+        headerRow.createCell(colIndex++).setCellValue("Expense");
+        headerRow.createCell(colIndex++).setCellValue("Credit Payment");
+        headerRow.createCell(colIndex++).setCellValue("Non-Fuel: Product Category");
+        headerRow.createCell(colIndex++).setCellValue("UOM Qty");
+        headerRow.createCell(colIndex++).setCellValue("Payment Type");
+        headerRow.createCell(colIndex++).setCellValue("Non-Fuel Total");
+        headerRow.createCell(colIndex++).setCellValue("Closing Balance");
 
-        for (Map.Entry<String, List<Sale>> entry : fuelTypeGroups.entrySet()) {
-            String fuelType = entry.getKey();
-            List<Sale> fuelSales = entry.getValue();
+        // Convert List<Object[]> to Map<LocalDate, List<Object[]>>
+        List<Object[]> rawFuelSales = nozzleReadingRepository.findFuelSalesForMultipleDates(petrolPumpId, dates);
+        Map<LocalDate, List<Object[]>> fuelSalesMap = rawFuelSales.stream()
+                .collect(Collectors.groupingBy(
+                        row -> ((java.sql.Date) row[0]).toLocalDate()
+                ));
 
-            sheet.createRow(rowIndex++).createCell(0).setCellValue("Sale - " + fuelType);
-            Row header = sheet.createRow(rowIndex++);
-            header.createCell(0).setCellValue("Sale Date");
-            header.createCell(1).setCellValue("Rate");
-            header.createCell(2).setCellValue("Nozzle Sale (Litres)");
-            header.createCell(3).setCellValue("Amount");
-            header.createCell(4).setCellValue("Cumulative Amount");
+        Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestFuelPrices(petrolPumpId)
+                .stream()
+                .collect(Collectors.toMap(
+                        row -> (String) row[0],   // fuelType
+                        row -> (Double) row[1]    // price
+                ));
 
-            double cumulative = 0;
-            for (Sale sale : fuelSales) {
-                double amount = 0.0;
-                cumulative += amount;
 
-                Row row = sheet.createRow(rowIndex++);
-                row.createCell(0).setCellValue(sale.getSaleDate().toString());
-                row.createCell(1).setCellValue(sale.getIsApproved());
-                row.createCell(2).setCellValue(sale.getCreatedTime());
-                row.createCell(3).setCellValue(amount);
-                row.createCell(4).setCellValue(cumulative);
-            }
-            rowIndex++;
+        List<NonFuelSale> rawNonFuelSales = nonFuelSaleRepository.findNonFuelSalesByPumpAndDates(petrolPumpId, dates);
+
+        Map<LocalDate, List<NonFuelSale>> nonFuelMap = rawNonFuelSales.stream()
+                .collect(Collectors.groupingBy(n -> {
+                    try {
+                        String dateOnly = n.getSoldDate().split(" ")[0];
+                        return LocalDate.parse(dateOnly, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+                    } catch (Exception e) {
+                        return LocalDate.now();
+                    }
+                }));
+
+        // Convert List<Object[]> to Map<LocalDate, Double>
+        Map<LocalDate, Double> openingMap = saleCalculationRepository.findOpeningBalanceForDates(petrolPumpId, dates).stream()
+                .collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
+
+        Map<LocalDate, Double> closingMap = saleCalculationRepository.findClosingBalanceForDates(petrolPumpId, dates).stream()
+                .collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
+
+        Map<LocalDate, Double> expensesMap = expenseRepository.findExpensesForDates(petrolPumpId, dates).stream()
+                .collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
+
+        Map<LocalDate, Double> creditPaymentsMap = paymentRepository.findCreditPaymentsForDates(petrolPumpId, dates).stream()
+                .collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
+
+        Map<String, Double> onlinePaymentsMap = new HashMap<>();
+        for (Object[] row : salesPaymentRepository.findOnlinePaymentsForDates(petrolPumpId, dates)) {
+            String date = ((Date) row[0]).toString();
+            Double amount = ((Number) row[1]).doubleValue();
+            onlinePaymentsMap.put(date, amount);
         }
 
+        Set<String> allFuelTypes = fuelSalesMap.values().stream()
+                .flatMap(List::stream)
+                .map(obj -> {
+                    Integer nozzleId = (Integer) obj[1];
+                    return nozzleRepository.findById(nozzleId).map(Nozzle::getFuelType).orElse(null);
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        int fuelColStart = 2;
+        Map<String, Integer> fuelColMap = new HashMap<>();
+        int dynamicColIndex = fuelColStart;
+        for (String fuelType : allFuelTypes) {
+            headerRow.createCell(dynamicColIndex).setCellValue(fuelType + " Qty");
+            headerRow.createCell(dynamicColIndex + 1).setCellValue(fuelType + " Amount");
+            fuelColMap.put(fuelType, dynamicColIndex);
+            dynamicColIndex += 2;
+        }
+
+        int rowIndex = 1;
+        for (LocalDate date : dates) {
+            String dateStr = date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+            Row row = sheet.createRow(rowIndex++);
+            int col = 0;
+
+            row.createCell(col++).setCellValue(dateStr);
+            row.createCell(col++).setCellValue(openingMap.getOrDefault(date, 0.0));
+
+            Map<String, Double> typeToAmount = new HashMap<>();
+            List<Object[]> dayFuelSales = fuelSalesMap.getOrDefault(date, List.of());
+            for (Object[] obj : dayFuelSales) {
+                Integer nozzleId = (Integer) obj[1];
+                Number amt = (Number) obj[2];
+                Double amount = amt != null ? amt.doubleValue() : 0.0;
+
+                nozzleRepository.findById(nozzleId).ifPresent(nozzle -> {
+                    typeToAmount.merge(nozzle.getFuelType(), amount, Double::sum);
+                });
+            }
+
+
+            for (String fuelType : allFuelTypes) {
+                Double amount = typeToAmount.getOrDefault(fuelType, 0.0);
+                Double price = fuelPriceMap.getOrDefault(fuelType, 1.0);
+                row.createCell(fuelColMap.get(fuelType)).setCellValue(amount / price);
+                row.createCell(fuelColMap.get(fuelType) + 1).setCellValue(amount);
+            }
+
+            col = fuelColMap.values().stream().max(Integer::compareTo).orElse(col) + 2;
+
+            row.createCell(col++).setCellValue(expensesMap.getOrDefault(date, 0.0));
+            row.createCell(col++).setCellValue(creditPaymentsMap.getOrDefault(date, 0.0));
+
+            List<NonFuelSale> nonFuelList = nonFuelMap.getOrDefault(date, List.of());
+            if (!nonFuelList.isEmpty()) {
+                NonFuelSale nfs = nonFuelList.get(0);
+                row.createCell(col++).setCellValue(nfs.getProductCategory());
+                row.createCell(col++).setCellValue(nfs.getUomQty());
+                row.createCell(col++).setCellValue(nfs.getPaymentType());
+                row.createCell(col++).setCellValue(nfs.getTotal());
+            } else {
+                col += 4; // leave empty cells
+            }
+
+            row.createCell(col).setCellValue(closingMap.getOrDefault(date, 0.0));
+        }
+
+        // Write to byte stream
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         workbook.write(bos);
         workbook.close();
