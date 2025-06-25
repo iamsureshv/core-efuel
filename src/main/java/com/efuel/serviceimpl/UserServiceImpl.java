@@ -1393,6 +1393,7 @@ public class UserServiceImpl implements UserService {
             if (subscriptionDetailsInput == null || subscriptionDetailsInput.getPetrolPumpId() == null || subscriptionDetailsInput.getSubscriptionEndDate() == null || subscriptionDetailsInput.getSubscriptionStartDate() == null || subscriptionDetailsInput.getSubscriptionType() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            String petrolPumpName = petrolPumpRepository.findPetrolPumpNameById(subscriptionDetailsInput.getPetrolPumpId());
             SuperAdminSubscriptionApproval existingApproval = superAdminSubscriptionApprovalRepository.findByPetrolPumpIdAndStatusPending(subscriptionDetailsInput.getPetrolPumpId());
             if (existingApproval != null) {
                 return Map.of(EfuelConstants.MESSAGE, "There is already a pending subscription renewal request for this petrol pump. Please contact the super admin for approval.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1403,6 +1404,7 @@ public class UserServiceImpl implements UserService {
                     .subscriptionEndDate(subscriptionDetailsInput.getSubscriptionEndDate())
                     .subscriptionType(subscriptionDetailsInput.getSubscriptionType())
                     .status(EfuelConstants.PENDING)
+                    .petrolPumpName(petrolPumpName)
                     .build();
             superAdminSubscriptionApprovalRepository.save(newApproval);
             return Map.of(EfuelConstants.MESSAGE, "Subscription renewal request has been sent to the super admin for approval.",

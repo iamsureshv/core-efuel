@@ -18,6 +18,8 @@ public class SuperAdminSubscriptionApproval {
     private Integer id;
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
+    @Column(name = "petrol_pump_name")
+    private String petrolPumpName;
     @Column(name = "status")
     private String status;
     @Column(name = "subscription_start_date")
