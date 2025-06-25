@@ -108,7 +108,7 @@ public class AuthController {
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			response.setIsSubscribed(user.getIsSubscribed());
 			response.setSubscriptionEndDate(subOpt);
-
+			response.setMobileNumber(user.getMobile());
 			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 
 			return ResponseEntity.ok(response);

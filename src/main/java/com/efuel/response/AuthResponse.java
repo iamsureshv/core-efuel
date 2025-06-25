@@ -24,4 +24,5 @@ public class AuthResponse {
 	private String role;
     private Boolean isSubscribed;
 	private Boolean isFirstTimeLogin;
+	private String mobileNumber;
 }
