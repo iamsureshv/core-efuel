@@ -810,4 +810,56 @@ public class UserController {
             }
         }
     }
+
+
+
+
+    @PostMapping("/renewSubscription")
+    public ResponseEntity<?> renewSubscription(@RequestBody SubscriptionDetailsInput subscriptionDetailsInput) {
+        try {
+            Map<String, Object> response = userService.reNewSubscription(subscriptionDetailsInput);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+    // Controller method for getting all pending subscription approvals
+    @GetMapping("/subscriptions/pendingApprovals")
+    public ResponseEntity<?> getAllPendingSubscriptionApproval() {
+        try {
+            Map<String, Object> response = userService.getAllPendingSubscriptionApproval();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error in getAllPendingSubscriptionApproval controller: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Failed to fetch pending subscription approvals", "status", "error"));
+        }
+    }
+
+    // Add this to your appropriate controller class
+
+    @PutMapping("/subscription/approve")
+    public ResponseEntity<?> approveSubscription(@RequestBody SubscriptionDetailsInput subscriptionDetailsInput) {
+        try {
+            Map<String, Object> response = userService.approveSubscription(subscriptionDetailsInput);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.SUBSCRIPTION_REQUEST_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.USER_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else if (e.getMessage().equalsIgnoreCase(EfuelConstants.SUBSCRIPTION_DETAILS_NOT_FOUND)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 }
