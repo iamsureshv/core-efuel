@@ -573,11 +573,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				ClosingVolumeResponse closingVolumeResponse = grouped.getOrDefault(fuelType, new ClosingVolumeResponse());
 				closingVolumeResponse.setFuelType(fuelType);
-				closingVolumeResponse.setClosingVolume(closingVolume);
 
-				if (closingVolumeResponse.getFuelStockIds() == null) closingVolumeResponse.setFuelStockIds(new ArrayList<>());
-				if (closingVolumeResponse.getTankNumbers() == null) closingVolumeResponse.setTankNumbers(new ArrayList<>());
+				if (closingVolumeResponse.getClosingVolume() == null)
+					closingVolumeResponse.setClosingVolume(new ArrayList<>());
+				if (closingVolumeResponse.getFuelStockIds() == null)
+					closingVolumeResponse.setFuelStockIds(new ArrayList<>());
+				if (closingVolumeResponse.getTankNumbers() == null)
+					closingVolumeResponse.setTankNumbers(new ArrayList<>());
 
+				closingVolumeResponse.getClosingVolume().add(closingVolume);
 				closingVolumeResponse.getFuelStockIds().add(fuelStockId);
 				closingVolumeResponse.getTankNumbers().add(tankNumber);
 

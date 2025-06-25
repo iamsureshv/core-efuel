@@ -2,7 +2,6 @@ package com.efuel.model;
 
 import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 

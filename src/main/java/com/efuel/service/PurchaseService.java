@@ -19,7 +19,7 @@ public interface PurchaseService {
 
     String saveNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf);
 
-    List<MonthlyPurchaseResponse> getMonthlyPurchases();
+    List<MonthlyPurchaseResponse> getMonthlyPurchases(Integer petrolPumpId);
 
     List<Map<String, Object>> getFuelPurchaseDetailsByPurchaseIdAndType(Integer purchaseId, String upperCase) throws Exception;
 

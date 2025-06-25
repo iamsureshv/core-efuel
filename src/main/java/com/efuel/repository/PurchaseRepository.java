@@ -124,4 +124,7 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     ORDER BY TO_CHAR(pp.created_time, 'YYYY-MM-DD')
     """, nativeQuery = true)
     List<Object[]> getDailyNonFuelPurchases(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :petrolPumpId")
+    List<PurchaseDetails> getPurchasesByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 }

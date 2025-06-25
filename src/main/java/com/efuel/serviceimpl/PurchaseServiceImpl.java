@@ -331,14 +331,14 @@ public class PurchaseServiceImpl implements PurchaseService {
 
 
     @Override
-    public List<MonthlyPurchaseResponse> getMonthlyPurchases() {
-        List<PurchaseDetails> allPurchases = purchaseRepository.findAll();
+    public List<MonthlyPurchaseResponse> getMonthlyPurchases(Integer petrolPumpId) {
+        List<PurchaseDetails> allPurchases = purchaseRepository.getPurchasesByPetrolPump(petrolPumpId);
         Map<String, List<PurchaseListResponse>> groupedPurchases = new HashMap<>();
 
         for (PurchaseDetails purchase : allPurchases) {
             String month = purchase.getCreatedTime()
                     .getMonth()
-                    .getDisplayName(TextStyle.FULL, Locale.ENGLISH); // Gives "April"
+                    .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
             String monthYear = month + "-" + purchase.getCreatedTime().getYear();
 
             PurchaseListResponse purchaseListInput = new PurchaseListResponse(
@@ -361,6 +361,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         return monthlyPurchases;
     }
+
 
     private void validateUniqueProducts(List<ProductInput> products) {
         Set<String> productNameSet = new HashSet<>();
