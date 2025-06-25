@@ -19,7 +19,7 @@ public interface SaleCalculationService {
 
 	public List<ProductCategoryDTO> getGroupedNonFuelSalesByDate(String date);
 
-    SalesExpensesResponse getExpenseSummary(Integer petrolPumpId);
+    SalesExpensesResponse getExpenseSummary(Integer petrolPumpId, String date);
 
 	String saveSalesCalculation(Integer petrolPumpId,Integer userId, SalesCalculationInput salesCalculationInput);
 
