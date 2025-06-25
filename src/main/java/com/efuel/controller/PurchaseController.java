@@ -120,10 +120,11 @@ public class PurchaseController {
 
 
     @GetMapping("/purchaselist")
-    public ResponseEntity<List<MonthlyPurchaseResponse>> getMonthlyPurchaseList() {
-        List<MonthlyPurchaseResponse> response = purchaseService.getMonthlyPurchases();
+    public ResponseEntity<List<MonthlyPurchaseResponse>> getMonthlyPurchaseList(@RequestParam Integer petrolPumpId) {
+        List<MonthlyPurchaseResponse> response = purchaseService.getMonthlyPurchases(petrolPumpId);
         return ResponseEntity.ok(response);
     }
+
 
     @GetMapping("/getpurchase")
     public ResponseEntity<?> getFuelPurchaseDetailsByIdAndType(
