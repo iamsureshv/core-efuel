@@ -15,6 +15,6 @@ import java.util.List;
 public class ClosingVolumeResponse {
     private String  fuelType;
     private List<Integer> fuelStockIds;
-    private Double closingVolume;
+    private List<Double> closingVolume;
     private List<Integer> tankNumbers;
 }
