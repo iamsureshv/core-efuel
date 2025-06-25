@@ -243,14 +243,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	public SalesExpensesResponse getExpenseSummary(Integer petrolPumpId, String date) {
 		SalesExpensesResponse response = new SalesExpensesResponse();
 
+		String formatedDate = date.replace('/', '-');
 		// Step 1: Parse input date string
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-		LocalDate parsedDate = LocalDate.parse(date, formatter);
+		LocalDate parsedDate = LocalDate.parse(formatedDate, formatter);
 		LocalDateTime startOfDay = parsedDate.atStartOfDay();
 		LocalDateTime endOfDay = parsedDate.plusDays(1).atStartOfDay();
 
 		// Step 2: Fetch expenses
-		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, formatedDate);
 
 		// Step 3: DG Fueling
 		List<DGFuelingResponse> dgFuelingList = expenses.stream()

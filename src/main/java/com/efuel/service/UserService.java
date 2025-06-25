@@ -1,6 +1,7 @@
 package com.efuel.service;
 
 import com.efuel.input.*;
+import com.efuel.model.SubscriptionDetails;
 import com.efuel.model.User;
 import com.efuel.response.NotificationResponse;
 import lombok.RequiredArgsConstructor;
@@ -90,4 +91,10 @@ public interface UserService {
     String markSelectedNotificationsAsRead(Integer userId, Integer petrolPumpId, List<Integer> notificationIds);
 
     Map<String, Object> updatePassword(PasswordInput passwordInput);
+
+    Map<String, Object> reNewSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
+
+    Map<String, Object> getAllPendingSubscriptionApproval();
+
+    Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
 }

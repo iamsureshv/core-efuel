@@ -67,6 +67,7 @@ public class UserServiceImpl implements UserService {
     private final SubscriptionDetailsRepository subscriptionDetailsRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final SuperAdminSubscriptionApprovalRepository superAdminSubscriptionApprovalRepository;
 //    private final SmsSenderHelper smsSenderHelper;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
@@ -1385,6 +1386,74 @@ public class UserServiceImpl implements UserService {
 //            );
 //        }
 //    }
+
+    @Override
+    public Map<String, Object> reNewSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception {
+        try {
+            if (subscriptionDetailsInput == null || subscriptionDetailsInput.getPetrolPumpId() == null || subscriptionDetailsInput.getSubscriptionEndDate() == null || subscriptionDetailsInput.getSubscriptionStartDate() == null || subscriptionDetailsInput.getSubscriptionType() == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            SuperAdminSubscriptionApproval existingApproval = superAdminSubscriptionApprovalRepository.findByPetrolPumpIdAndStatusPending(subscriptionDetailsInput.getPetrolPumpId());
+            if (existingApproval != null) {
+                return Map.of(EfuelConstants.MESSAGE, "There is already a pending subscription renewal request for this petrol pump. Please contact the super admin for approval.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            SuperAdminSubscriptionApproval newApproval = SuperAdminSubscriptionApproval.builder()
+                    .petrolPumpId(subscriptionDetailsInput.getPetrolPumpId())
+                    .subscriptionStartDate(subscriptionDetailsInput.getSubscriptionStartDate())
+                    .subscriptionEndDate(subscriptionDetailsInput.getSubscriptionEndDate())
+                    .subscriptionType(subscriptionDetailsInput.getSubscriptionType())
+                    .status(EfuelConstants.PENDING)
+                    .build();
+            superAdminSubscriptionApprovalRepository.save(newApproval);
+            return Map.of(EfuelConstants.MESSAGE, "Subscription renewal request has been sent to the super admin for approval.",
+                           EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on renewing subscription: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> getAllPendingSubscriptionApproval() {
+        try {
+            List<SuperAdminSubscriptionApproval> pendingApprovals = superAdminSubscriptionApprovalRepository.findAllByStatus(EfuelConstants.PENDING.toLowerCase());
+            if (CollectionUtils.isNotEmpty(pendingApprovals)) {
+                return Map.of(EfuelConstants.MESSAGE, "All pending subscription approvals", "pending_subscription_approvals", pendingApprovals, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No pending subscription approvals found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on getting all pending subscription approvals: {}", e.getMessage());
+            throw e;
+        }
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception {
+        try {
+            if (subscriptionDetailsInput == null || subscriptionDetailsInput.getSubscriptionReqId() == null || subscriptionDetailsInput.getSuperAdminId() == null){
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+            SuperAdminSubscriptionApproval approval = superAdminSubscriptionApprovalRepository.findById(subscriptionDetailsInput.getSubscriptionReqId())
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.SUBSCRIPTION_REQUEST_NOT_FOUND));
+            User superAdmin = userRepository.findById(subscriptionDetailsInput.getSuperAdminId())
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+            approval.setStatus(EfuelConstants.APPROVED);
+            approval.setApprovedBy(superAdmin.getFullName());
+            SuperAdminSubscriptionApproval saveApproval = superAdminSubscriptionApprovalRepository.save(approval);
+            SubscriptionDetails subscriptionDetails = subscriptionDetailsRepository.findByPetrolPumpId(approval.getPetrolPumpId()).orElseThrow(()-> new RuntimeException(EfuelConstants.SUBSCRIPTION_DETAILS_NOT_FOUND));
+            subscriptionDetails.setSubscriptionType(saveApproval.getSubscriptionType());
+            subscriptionDetails.setSubscriptionStartDate(saveApproval.getSubscriptionStartDate());
+            subscriptionDetails.setSubscriptionEndDate(saveApproval.getSubscriptionEndDate());
+            subscriptionDetails.setStatus(EfuelConstants.STATUS_ACTIVE);
+            subscriptionDetailsRepository.save(subscriptionDetails);
+            return Map.of(EfuelConstants.MESSAGE, "Subscription approved successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        } catch (Exception e) {
+            log.error("Error on approving subscription: {}", e.getMessage());
+            throw e;
+        }
+    }
 }
 
 

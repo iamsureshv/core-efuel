@@ -128,6 +128,8 @@ public class EfuelConstants {
 	public static final String SALES_DATA_NOT_FOUND_FOR_DISPENSING_UNIT = "Sales data not found for Dispensing Unit: ";
 	public static final String ON_DATE =" on date: " ;
 	public static final String FUEL_SALE_NOT_FOUND_FOR_DISPENSING_UNIT ="Fuel sale not found for this dispensing unit and date" ;
+	public static final String SUBSCRIPTION_REQUEST_NOT_FOUND = "Subscription request not found";
+	public static final String SUBSCRIPTION_DETAILS_NOT_FOUND = "Subscription details not found";
 	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
