@@ -85,8 +85,9 @@ public class SalesCalculationController {
 	}
 
    @GetMapping("/getsalesexpense")
-	public ResponseEntity<?> getExpenseDetails(@RequestParam Integer petrolPumpId) {
-		SalesExpensesResponse summary = salesCalculationService.getExpenseSummary(petrolPumpId);
+	public ResponseEntity<?> getExpenseDetails(@RequestParam Integer petrolPumpId,
+											   @RequestParam String date)  {
+		SalesExpensesResponse summary = salesCalculationService.getExpenseSummary(petrolPumpId, date);
 		return ResponseEntity.ok(summary);
 	}
 

@@ -68,7 +68,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     FROM User u
     JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id
     LEFT JOIN Shift s ON s.user.id = u.id AND s.shiftDate = :todayDate AND s.petrolPumpId = :petrolPumpId
-    WHERE pe.petrolPumpId = :petrolPumpId AND TRIM(UPPER(u.status)) = 'ACTIVE'
+    WHERE pe.petrolPumpId = :petrolPumpId AND TRIM(UPPER(u.status)) = 'ACTIVE' AND u.role.id IN (1, 2)
 """)
 	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 

@@ -184,13 +184,75 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.collect(Collectors.toList());
 	}
 
+//	@Override
+//	public SalesExpensesResponse getExpenseSummary(Integer petrolPumpId, String date) {
+//		SalesExpensesResponse response = new SalesExpensesResponse();
+//
+//
+//		List<ExpenseDetails> expenses =
+//				expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+//
+//		List<DGFuelingResponse> dgFuelingList = expenses.stream()
+//				.filter(e -> EfuelConstants.DG_FUEL.equalsIgnoreCase(e.getExpenseType()))
+//				.map(e -> {
+//					DGFuelingResponse dg = new DGFuelingResponse();
+//					dg.setExpenseId(e.getId());
+//					dg.setUserId(e.getUserId());
+//					dg.setAmount(e.getTotalAmount());
+//					dg.setVolume(e.getVolume());
+//					dg.setStatus(e.getStatus());
+//					return dg;
+//				}).collect(Collectors.toList());
+//		response.setDgFuelingResponses(dgFuelingList);
+//
+//		List<OtherExpenseResponse> otherExpenses = expenses.stream()
+//				.filter(e -> EfuelConstants.OTHERS.equalsIgnoreCase(e.getExpenseType()))
+//				.map(e -> {
+//					OtherExpenseResponse dto = new OtherExpenseResponse();
+//					dto.setTitle(e.getTitle());
+//					dto.setAmount(e.getTotalAmount());
+//					dto.setStatus(e.getStatus());
+//					dto.setExpenseId(e.getId());
+//					dto.setExpenseDate(e.getExpenseDate());
+//					return dto;
+//				}).collect(Collectors.toList());
+//		response.setOtherExpenses(otherExpenses);
+//		List<AdvanceSalary> advanceSalaries =
+//				advanceSalaryRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+//
+//		List<AdvanceSalaryResponse> advanceSalaryDtos = advanceSalaries.stream()
+//				.map(a -> {
+//					AdvanceSalaryResponse dto = new AdvanceSalaryResponse();
+//					dto.setId(a.getId());
+//					dto.setUserName(a.getUser().getFullName());
+//					dto.setUserId(a.getUser().getId());
+//					dto.setPetrolPumpId(a.getPetrolPumpId());
+//					dto.setRequestedAmount(a.getRequestedAmount());
+//					dto.setRequestedDate(a.getDate());
+//					dto.setPurpose(a.getPurpose());
+//					return dto;
+//				})
+//				.collect(Collectors.toList());
+//		response.setAdvanceSalary(advanceSalaryDtos);
+//
+//		return response;
+//	}
+
+
 	@Override
-	public SalesExpensesResponse getExpenseSummary(Integer petrolPumpId) {
+	public SalesExpensesResponse getExpenseSummary(Integer petrolPumpId, String date) {
 		SalesExpensesResponse response = new SalesExpensesResponse();
 
-		List<ExpenseDetails> expenses =
-				expenseRepository.findByPetrolPumpIdAndStatus(petrolPumpId, "Approved");
+		// Step 1: Parse input date string
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		LocalDate parsedDate = LocalDate.parse(date, formatter);
+		LocalDateTime startOfDay = parsedDate.atStartOfDay();
+		LocalDateTime endOfDay = parsedDate.plusDays(1).atStartOfDay();
 
+		// Step 2: Fetch expenses
+		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+
+		// Step 3: DG Fueling
 		List<DGFuelingResponse> dgFuelingList = expenses.stream()
 				.filter(e -> EfuelConstants.DG_FUEL.equalsIgnoreCase(e.getExpenseType()))
 				.map(e -> {
@@ -204,6 +266,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}).collect(Collectors.toList());
 		response.setDgFuelingResponses(dgFuelingList);
 
+		// Step 4: Other Expenses
 		List<OtherExpenseResponse> otherExpenses = expenses.stream()
 				.filter(e -> EfuelConstants.OTHERS.equalsIgnoreCase(e.getExpenseType()))
 				.map(e -> {
@@ -216,8 +279,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					return dto;
 				}).collect(Collectors.toList());
 		response.setOtherExpenses(otherExpenses);
-		List<AdvanceSalary> advanceSalaries =
-				advanceSalaryRepository.findByPetrolPumpIdAndStatus(petrolPumpId, "Approved");
+
+		// Step 5: Advance Salary
+		List<AdvanceSalary> advanceSalaries = advanceSalaryRepository.findByPetrolPumpIdAndDate(petrolPumpId, startOfDay, endOfDay);
 
 		List<AdvanceSalaryResponse> advanceSalaryDtos = advanceSalaries.stream()
 				.map(a -> {
@@ -230,12 +294,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					dto.setRequestedDate(a.getDate());
 					dto.setPurpose(a.getPurpose());
 					return dto;
-				})
-				.collect(Collectors.toList());
+				}).collect(Collectors.toList());
 		response.setAdvanceSalary(advanceSalaryDtos);
 
 		return response;
 	}
+
 
 	@Transactional(rollbackOn = Exception.class)
 	public String saveSalesCalculation(Integer petrolPumpId, Integer userId, SalesCalculationInput salesCalculationInput) {

@@ -29,7 +29,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
 
 
-    List<ExpenseDetails> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
+    @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.status = 'Approved' AND e.expenseDate LiKE CONCAT(:expenseDate, '%')")
+    List<ExpenseDetails> findByPetrolPumpIdAndExpenseDate(Integer petrolPumpId, String expenseDate);
 
     @Query("""
     SELECT new com.efuel.response.ExpenseDetailsResponse(

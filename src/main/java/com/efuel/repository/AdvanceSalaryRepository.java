@@ -28,7 +28,10 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
 //        "AND a.status = 'Approved'", nativeQuery = true)
 //    List<AdvanceSalary> findByCreatedDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 
-    List<AdvanceSalary> findByPetrolPumpIdAndStatus(Integer petrolPumpId, String approved);
+    //from ui date will be pass in dd-MM-yyyy format but in database it is stored in yyyy-MM-dd HH:MM format
+    @Query("SELECT a FROM AdvanceSalary a WHERE a.petrolPumpId = :petrolPumpId AND a.createdTime >= :start AND a.createdTime < :end AND a.status = 'Approved'")
+    List<AdvanceSalary> findByPetrolPumpIdAndDate(Integer petrolPumpId, LocalDateTime start, LocalDateTime end);
+
 
     @Query("SELECT new com.efuel.response.AdvanceSalaryResponse(a.id, u.fullName, u.id, a.petrolPumpId, a.requestedAmount, a.date, a.purpose, a.status, a.remarks) " +
             "FROM AdvanceSalary a JOIN a.user u " +
