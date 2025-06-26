@@ -31,4 +31,6 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 			+ "WHERE d.unitSerialNo = :dispensingUnitId AND d.petrolPumpId =:petrolPumpId and f.petrolPumpId =:petrolPumpId")
 	List<SalesCalculationNozzleResponse> getSalesCalculationNozzleDataByDispensingUnitId(
 			@Param("dispensingUnitId") String dispensingUnitId, @Param("petrolPumpId") Integer petrolPumpId);
+
+    DispensingUnit findByUnitSerialNoAndPetrolPumpId(String dispensingUnitSerialNo, Integer petrolPumpId);
 }
