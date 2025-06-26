@@ -338,6 +338,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 							input.getProductType(),
 							input.getProductName()
 					);
+
 			if (existingProduct == null) {
 				ProductsDetails product = new ProductsDetails();
 				product.setProductCategory(resolveDropdownValue("productCategory", input.getCategory(), savedPump.getId()));
@@ -346,11 +347,19 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				product.setQuantity(String.valueOf(input.getQuantity()));
 				product.setPetrolPumpId(savedPump.getId());
 				product.setPrice(String.valueOf(input.getPrice()));
+				additionalProducts.add(product);
 			} else {
+				if (existingProduct.getProductType() == null || existingProduct.getProductType().isBlank()) {
+					existingProduct.setProductType(resolveDropdownValue("productType", input.getProductType(), savedPump.getId()));
+				}
+				if (existingProduct.getProductName() == null || existingProduct.getProductName().isBlank()) {
+					existingProduct.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
+				}
 				existingProduct.setQuantity(String.valueOf(input.getQuantity()));
 				existingProduct.setPrice(String.valueOf(input.getPrice()));
 				productsDetailsRepository.save(existingProduct);
 			}
+
 		}
 
 		nonfuelStockRepository.saveAll(nonFuelStocks);
