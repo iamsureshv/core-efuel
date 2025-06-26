@@ -612,6 +612,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				DispensingUnitSaleResponse sale = new DispensingUnitSaleResponse();
 				sale.setNozzleId(nozzleId);
+				sale.setNozzleNo((Integer) obj[6]);
 				sale.setOpeningNozzleReading((Double) obj[1]);
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
@@ -855,8 +856,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 			FuelSaleResponse response = new FuelSaleResponse();
 			response.setFuelType(fuelType);
-			response.setSalesAmount(totalSaleAmount);
-			response.setQuantity(totalSaleAmount / fuelPrice);
+			response.setSalesAmount(roundToTwoDecimals(totalSaleAmount));
+			response.setQuantity(roundToTwoDecimals(totalSaleAmount / fuelPrice));
 			fuelSaleResponses.add(response);
 		}
 		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
@@ -874,7 +875,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				));
 
 				NonFuelSaleResponse existing = groupedMap.get(key);
-				existing.setUomQty(existing.getUomQty() + sale.getUomQty());
+				existing.setUomQty(roundToTwoDecimals(existing.getUomQty() + sale.getUomQty()));
 				existing.setTotal(existing.getTotal() + sale.getTotal());
 			}
 			nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
@@ -917,6 +918,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		summaryReportResponse.setOnlinePaymentWithoutTotal(finalTotal - summaryReportResponse.getOnlinePayment());
 
 		return summaryReportResponse;
+	}
+
+	private double roundToTwoDecimals(double value) {
+		return Math.round(value * 100.0) / 100.0;
 	}
 
 
