@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.User;
 import com.efuel.response.EmployeeResponse;
+import com.efuel.response.UserPetrolPumpIdResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -130,4 +131,12 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	@Query("SELECT u FROM User u WHERE u.id IN (SELECT p.employeeId FROM PetrolPumpEmployee p WHERE p.petrolPumpId = :petrolPumpId)")
 	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, ppe.petrolPumpId, s.subscriptionEndDate) " +
+			"FROM User u JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
+			"Join SubscriptionDetails s on s.petrolPumpId = ppe.petrolPumpId " +
+			"WHERE u.emailId = :input OR u.mobile = :input")
+	Optional<UserPetrolPumpIdResponse> findByEmailIdOrMobileWithPetrolPumpId(@Param("input") String input);
+
 }

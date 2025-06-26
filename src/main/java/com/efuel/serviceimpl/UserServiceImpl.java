@@ -139,7 +139,10 @@ public class UserServiceImpl implements UserService {
             if (input == null) {
                 throw new RuntimeException("parsing error");
             }
-
+            DispensingUnit oldDispensingUnit = dispensingUnitRepository.findByUnitSerialNoAndPetrolPumpId(input.getDispensingUnitSerialNo(), input.getPetrolPumpId());
+            if (oldDispensingUnit != null) {
+                throw new RuntimeException("Dispensing unit with this serial number already exists for this petrol pump.");
+            }
             DispensingUnit newDispensingUnit = new DispensingUnit();
             newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
             newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
