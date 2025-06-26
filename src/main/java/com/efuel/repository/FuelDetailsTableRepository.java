@@ -53,4 +53,12 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
       )
 """)
     List<Object[]> findLatestFuelPrices(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query(value = """
+    SELECT fuel_type, MAX(price)
+    FROM fuel_details_table
+    WHERE petrol_pump_id = :petrolPumpId
+    GROUP BY fuel_type
+""", nativeQuery = true)
+    List<Object[]> findAllLatestPricesGroupedByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
 }

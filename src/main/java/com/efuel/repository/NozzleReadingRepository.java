@@ -218,4 +218,14 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("petrolPumpId") Integer petrolPumpId,
 			@Param("dates") List<LocalDate> dates
 	);
+
+	@Query(value = """
+    SELECT nr.sale_amount, n.fuel_type
+    FROM nozzle_reading nr
+    JOIN nozzle n ON nr.nozzle_id = n.id
+    JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
+    WHERE fs.petrol_pump_id = :petrolPumpId
+      AND nr.date LIKE CONCAT(:date, '%')
+""", nativeQuery = true)
+	List<Object[]> findFuelSalesWithFuelType(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 }
