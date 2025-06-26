@@ -32,6 +32,7 @@ public class NonFuelStock {
     @Column(name = "quantity")
     private Double quantity;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     @Column(name = "expiry_day")
     private String expiryDay;
 

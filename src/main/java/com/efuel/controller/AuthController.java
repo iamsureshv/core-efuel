@@ -9,6 +9,7 @@ import com.efuel.helper.PushNotificationService;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
+import com.efuel.response.UserPetrolPumpIdResponse;
 import com.efuel.service.StockService;
 import com.efuel.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -72,30 +73,21 @@ public class AuthController {
 						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
 			}
 
-			User user = userRepository.findByEmailIdOrMobile(request.getEmailOrMobile()).orElse(null);
-			if (user == null) {
+			UserPetrolPumpIdResponse userPetrolPumpIdResponse = userRepository.findByEmailIdOrMobileWithPetrolPumpId(request.getEmailOrMobile()).orElse(null);
+			if (userPetrolPumpIdResponse == null) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
 						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
 			}
-
-			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
-				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
-				user.setDeviceId(request.getDeviceId());
-				userRepository.save(user);
-			}
+			User user = userPetrolPumpIdResponse.getUser();
 
 			log.info("Authenticating with emailOrMobile={}, password={}, deviceId={}",
 					request.getEmailOrMobile(), request.getPassword(), request.getDeviceId());
 
-			Integer petrolPumpId = petrolPumpEmployeeRepository.findByEmployeeId(user.getId())
-					.map(PetrolPumpEmployee::getPetrolPumpId).orElse(null);
 			Authentication authentication = authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(request.getEmailOrMobile(), request.getPassword()));
 
 			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
 			String token = jwtUtil.generateToken(userDetails);
-			String subOpt = subscriptionDetailsRepository
-						.findSubscriptionEndDateByPetrolPumpId(petrolPumpId);
 
 			AuthResponse response = new AuthResponse();
 			response.setToken(token);
@@ -103,13 +95,19 @@ public class AuthController {
 			response.setName(user.getFullName());
 			response.setUserId(user.getId());
 			response.setRole(user.getRole().getRoleName().name());
-			response.setPetrolpumpId(petrolPumpId);
+			response.setPetrolpumpId(userPetrolPumpIdResponse.getPetrolPumpId());
 			response.setProfilePicture(user.getProfilePicture());
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			response.setIsSubscribed(user.getIsSubscribed());
-			response.setSubscriptionEndDate(subOpt);
+			response.setSubscriptionEndDate(userPetrolPumpIdResponse.getSubscriptionEndDate());
 			response.setMobileNumber(user.getMobile());
 			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
+
+			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
+				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
+				user.setDeviceId(request.getDeviceId());
+				userRepository.save(user);
+			}
 
 			return ResponseEntity.ok(response);
 		} catch (BadCredentialsException ex) {
