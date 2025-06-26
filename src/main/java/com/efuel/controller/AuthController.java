@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
+import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -57,12 +58,17 @@ public class AuthController {
 	@Autowired
 	private JwtUtil jwtUtil;
 
+	private final RetrieveImageHelper retrieveImageHelper;
 	private final UserService userService;
 	private final NonFuelStockRepository nonFuelStockRepository;
 	private final StockService stockService;
 	private final PushNotificationService pushNotificationService;
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
+
+
+
+
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
@@ -96,7 +102,7 @@ public class AuthController {
 			response.setUserId(user.getId());
 			response.setRole(user.getRole().getRoleName().name());
 			response.setPetrolpumpId(userPetrolPumpIdResponse.getPetrolPumpId());
-			response.setProfilePicture(user.getProfilePicture());
+			response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			response.setIsSubscribed(user.getIsSubscribed());
 			response.setSubscriptionEndDate(userPetrolPumpIdResponse.getSubscriptionEndDate());

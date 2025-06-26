@@ -190,9 +190,9 @@ public class UserServiceImpl implements UserService {
                 DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> {
                     String base64Image = null;
                     try {
-                        String filePath = imagePath + "/" + unitImage;
-                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
-                        base64Image = Base64.getEncoder().encodeToString(imageBytes);
+//                        String filePath = imagePath + "/" + unitImage;
+//                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
+                        base64Image = retrieveImageHelper.getDecryptedImageAsBase64(unitImage);
                     } catch (Exception e) {
                         log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
                     }
