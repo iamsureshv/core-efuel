@@ -19,7 +19,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	Optional<User> findFirstByEmailId(String createdByEmailId);
 
-	Optional<User> findByEmailId(String createdByEmailId);
+	Optional<User> findByEmailId(String emailId);
 
 	@Query("SELECT u FROM User u WHERE u.emailId = :emailOrMobile OR u.mobile = :emailOrMobile")
 	Optional<User> findByEmailIdOrMobile(String emailOrMobile);
