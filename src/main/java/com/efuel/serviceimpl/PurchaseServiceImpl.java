@@ -54,6 +54,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final FuelStockRepository fuelStockRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
     private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
+    private final NonFuelProductsRepository nonFuelProductsRepository;
 
 
 
@@ -262,17 +263,40 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final Map<String, ProductsDetails> tempProductDetailsMap = new HashMap<>();
 
     private void appendToDropdownIfMissing(String key, String value, Integer petrolPumpId, ProductInput input) {
+        if (value == null || value.trim().isEmpty()) return;
+
+        value = value.trim();
+        boolean existsInCommon = false;
+
+        switch (key) {
+            case "product_category" -> existsInCommon = nonFuelProductsRepository.existsSanitizedProductCategory(value);
+            case "product_type"     -> existsInCommon = nonFuelProductsRepository.existsSanitizedProductType(value);
+            case "product_name"     -> existsInCommon = nonFuelProductsRepository.existsSanitizedProductName(value);
+            default -> throw new IllegalArgumentException("Invalid key: " + key);
+        }
+
+        if (existsInCommon) {
+            System.out.println("❌ Skipping appending '" + value + "' because it already exists (with or without #true).");
+            return;
+        }
+
         Optional<PetrolPumpDropDown> existing = petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId);
         String flaggedValue = value + "#true";
         boolean isNewValue = false;
 
         if (existing.isPresent()) {
             PetrolPumpDropDown dropDown = existing.get();
+
             List<String> existingRawValues = Arrays.stream(dropDown.getValue().split(","))
                     .map(s -> s.split("#")[0].trim().toLowerCase())
                     .toList();
 
-            if (!existingRawValues.contains(value.trim().toLowerCase())) {
+            String normalizedInput = value.toLowerCase();
+
+            boolean alreadyExists = existingRawValues.stream()
+                    .anyMatch(existingValue -> existingValue.equals(normalizedInput));
+
+            if (!alreadyExists) {
                 dropDown.setValue(dropDown.getValue() + "," + flaggedValue);
                 petrolPumpDropDownRepository.save(dropDown);
                 isNewValue = true;
@@ -291,13 +315,24 @@ public class PurchaseServiceImpl implements PurchaseService {
             insertProductDetailsWithTrueFlag(petrolPumpId, input);
         }
     }
-
-
     private void insertProductDetailsWithTrueFlag(Integer petrolPumpId, ProductInput input) {
-        String category = input.getProductCategory() + "#true";
-        String type = input.getProductType() + "#true";
-        String name = input.getProductName() + "#true";
+        String baseCategory = input.getProductCategory().trim();
+        String baseType = input.getProductType().trim();
+        String baseName = input.getProductName().trim();
+        boolean exists = productsDetailsRepository.existsByPetrolPumpIdAndProductCategoryIgnoreCaseAndProductTypeIgnoreCaseAndProductNameIgnoreCase(
+                petrolPumpId, baseCategory, baseType, baseName
+        );
 
+        if (exists) {
+            System.out.println("✔️ Skipping insert: entry already exists without #true: "
+                    + baseCategory + ", " + baseType + ", " + baseName);
+            return;
+        }
+
+        // Now add #true because base doesn't exist
+        String category = baseCategory + "#true";
+        String type = baseType + "#true";
+        String name = baseName + "#true";
         String compositeKey = category + "|" + type + "|" + name + "|" + petrolPumpId;
 
         if (!tempProductDetailsMap.containsKey(compositeKey)) {
@@ -311,6 +346,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             tempProductDetailsMap.put(compositeKey, product);
         }
     }
+
 
     private void saveFinalProductDetailsFromMap() {
         for (ProductsDetails product : tempProductDetailsMap.values()) {
