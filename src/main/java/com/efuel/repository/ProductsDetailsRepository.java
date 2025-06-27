@@ -45,4 +45,12 @@ public interface ProductsDetailsRepository extends JpaRepository<ProductsDetails
     @Query("DELETE FROM ProductsDetails p WHERE p.productName = :value AND p.petrolPumpId = :pumpId")
     void deleteByProductNameAndPetrolPumpId(@Param("value") String value, @Param("pumpId") Integer pumpId);
 
+    boolean existsByPetrolPumpIdAndProductCategoryIgnoreCaseAndProductTypeIgnoreCaseAndProductNameIgnoreCase(
+            Integer petrolPumpId, String category, String type, String name);
+
+    boolean existsByPetrolPumpIdAndProductCategoryIgnoreCase(Integer pumpId, String category);
+
+    boolean existsByPetrolPumpIdAndProductTypeIgnoreCase(Integer pumpId, String type);
+
+    boolean existsByPetrolPumpIdAndProductNameIgnoreCase(Integer pumpId, String name);
 }

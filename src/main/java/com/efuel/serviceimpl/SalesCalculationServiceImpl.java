@@ -42,7 +42,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final NonFuelSaleRepository nonFuelSaleRepository;
 	private final ExpenseRepository expenseRepository;
 	private final AdvanceSalaryRepository advanceSalaryRepository;
-	private final FuelDetailsRepository fuelDetailsRepository;
+//	private final FuelDetailsRepository fuelDetailsRepository;
 	private final FuelSaleRepository fuelSaleRepository;
 	private final SaleCalculationRepository saleCalculationRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
@@ -1036,7 +1036,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 		Optional<SaleCalculation> existingCalculationOpt = saleCalculationRepository.findById(salesCalculationId);
-
 		if (existingCalculationOpt.isEmpty()) {
 			throw new RuntimeException(EfuelConstants.SALES_CALCULATION_NOT_FOUND_FOR_ID + salesCalculationId);
 		}
