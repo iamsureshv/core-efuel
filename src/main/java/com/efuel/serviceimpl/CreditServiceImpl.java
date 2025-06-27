@@ -51,7 +51,7 @@ public class CreditServiceImpl implements CreditService {
     private final CustomerRepository customerRepository;
     private final VehicleRepository vehicleRepository;
     private final ProductsDetailsRepository productDetailsRepository;
-    private final FuelDetailsRepository fuelDetailsRepository;
+//    private final FuelDetailsRepository fuelDetailsRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final ProductsDetailsRepository productsDetailsRepository;
@@ -67,6 +67,8 @@ public class CreditServiceImpl implements CreditService {
     private final  NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final FuelStockRepository fuelStockRepository;
+    private final FuelDetailsTableRepository fuelDetailsTableRepository;
+    private final NonFuelProductsRepository nonFuelProductsRepository;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -2239,19 +2241,30 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     public List<Map<String, Object>> getAllFuelDetails() {
-        List<FuelDetails> fuelDetailsList = fuelDetailsRepository.findAll();
-        List<Map<String, Object>> response = new ArrayList<>();
+        List<FuelDetailsTable> fuelDetailsList = fuelDetailsTableRepository.findAll();
 
-        for (FuelDetails fuel : fuelDetailsList) {
+        Map<String, FuelDetailsTable> uniqueFuelDetails = new LinkedHashMap<>();
+
+        for (FuelDetailsTable fuel : fuelDetailsList) {
+            String fuelType = fuel.getFuelType();
+
+            if (!uniqueFuelDetails.containsKey(fuelType)) {
+                uniqueFuelDetails.put(fuelType, fuel);
+            }
+        }
+
+        List<Map<String, Object>> response = new ArrayList<>();
+        for (FuelDetailsTable fuel : uniqueFuelDetails.values()) {
             Map<String, Object> fuelMap = new HashMap<>();
             fuelMap.put(EfuelConstants.FUEL_TYPE, fuel.getFuelType());
-            fuelMap.put(EfuelConstants.QUANTITY, fuel.getQuantity());
+            fuelMap.put(EfuelConstants.QUANTITY, "1L");
             fuelMap.put(EfuelConstants.PRICE, fuel.getPrice());
             response.add(fuelMap);
         }
 
         return response;
     }
+
     public List<Map<String, Object>> getAllProductDetails() {
         List<ProductsDetails> productsDetailsList = productDetailsRepository.findAll();
         List<Map<String, Object>> response = new ArrayList<>();
@@ -2278,33 +2291,39 @@ public class CreditServiceImpl implements CreditService {
             throw new RuntimeException("Petrol Pump ID is required");
         }
 
-        List<ProductsDetails> products = productsDetailsRepository
+        List<NonFuelProducts> commonProducts = nonFuelProductsRepository.findByProductCategoryIgnoreCase(category);
+
+        List<ProductsDetails> pumpSpecificProducts = productsDetailsRepository
                 .findByProductCategoryAndPetrolPumpId(category, petrolPumpId);
 
-        if (products.isEmpty()) {
+        if (commonProducts.isEmpty() && pumpSpecificProducts.isEmpty()) {
             throw new RuntimeException(EfuelConstants.NO_PRODUCT_FOUND_FOR_THIS_CATEGORY + category);
         }
-
-        String productNames = products.stream()
+        Set<String> productNames = new LinkedHashSet<>();
+        commonProducts.stream()
+                .map(NonFuelProducts::getProductName)
+                .filter(Objects::nonNull)
+                .forEach(productNames::add);
+        pumpSpecificProducts.stream()
                 .map(ProductsDetails::getProductName)
                 .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.joining(", "));
+                .forEach(productNames::add);
 
-        String productTypes = products.stream()
+        Set<String> productTypes = new LinkedHashSet<>();
+        commonProducts.stream()
+                .map(NonFuelProducts::getProductType)
+                .filter(Objects::nonNull)
+                .forEach(productTypes::add);
+        pumpSpecificProducts.stream()
                 .map(ProductsDetails::getProductType)
                 .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.joining(", "));
+                .forEach(productTypes::add);
 
-        response.put(EfuelConstants.PRODUCT_NAME, productNames);
-        response.put(EfuelConstants.PRODUCT_TYPE, productTypes);
+        response.put(EfuelConstants.PRODUCT_NAME, String.join(", ", productNames));
+        response.put(EfuelConstants.PRODUCT_TYPE, String.join(", ", productTypes));
 
         return response;
     }
-
-
-
 
     @Override
     public List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId) {
