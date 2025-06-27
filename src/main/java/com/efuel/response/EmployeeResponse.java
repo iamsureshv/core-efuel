@@ -15,6 +15,8 @@ public class EmployeeResponse {
 
     private String fullName;
 
+    private String emailId;
+
     private String profilePicture;
 
     private String designation;

@@ -54,7 +54,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final SalesPaymentRepository salesPaymentRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
-  private final NotificationDetailsRepository notificationDetailsRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
 
 

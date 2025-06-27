@@ -19,6 +19,7 @@ public class CustomerProfileResponse {
     private String endDate;
     private String phoneNumber;
     private String address;
+    private Double dueAmount;
     private String companyName;
     private String identityProof;
     private String identityProofBase64;

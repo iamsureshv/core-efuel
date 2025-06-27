@@ -132,6 +132,9 @@ public class PaymentServiceImpl implements PaymentService {
                 if (status.equalsIgnoreCase(EfuelConstants.APPROVED)){
                     payment.setStatus(EfuelConstants.APPROVED);
                     paymentRepository.save(payment);
+                    Customer customer = customerRepository.findById(payment.getCreditCustomerId()).orElseThrow(()-> new RuntimeException("Customer not found"));
+                    customer.setDueAmount(customer.getDueAmount() - payment.getAmount());
+                    customerRepository.save(customer);
                     return Map.of(EfuelConstants.MESSAGE, "Approved successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
                 }
                 else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)){

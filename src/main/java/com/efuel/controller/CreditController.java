@@ -268,7 +268,7 @@ manager means it need to approve by admin, this method to create for non fuel cr
         }
     }
 
-    @PostMapping("/add")
+    @PostMapping("/addcreditcustomer")
     public ResponseEntity<?> addCustomerAndVehicles(
             @RequestParam("userId") Integer userId,
             @RequestPart(value = "customerDetail", required = true) String customerDetailInput,

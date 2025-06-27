@@ -478,6 +478,8 @@ public class CreditServiceImpl implements CreditService {
                     approvedAmount.setStatus(EfuelConstants.APPROVED);
                     approvedAmount.setUpdatedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
                     creditAmountRepository.save(approvedAmount);
+                    customer.setDueAmount(customer.getDueAmount() + approvedAmount.getTotalCreditGivenAmount());
+                    customerRepository.save(customer);
                     log.info("Approved CreditAmount ID={} for customer ID={}", approvedAmount.getId(), customer.getId());
                 } else {
                     log.warn("No pending CreditAmount found to approve for customer ID={}", customer.getId());
@@ -731,6 +733,7 @@ public class CreditServiceImpl implements CreditService {
         customer.setAddress(request.getAddress());
         customer.setStatus(request.getStatus());
         customer.setLimitAmount(request.getCreditLimitAmount());
+        customer.setDueAmount(request.getDueAmount());
         customer.setRepaymentTerm(request.getRepaymentTerms());
         customer.setInterestRate(request.getInterestRate());
         customer.setPetrolPumpId(request.getPetrolPumpId());
@@ -2396,6 +2399,7 @@ public class CreditServiceImpl implements CreditService {
             Optional.ofNullable(input.getPhoneNumber()).ifPresent(customer::setPhoneNumber);
             Optional.ofNullable(input.getAddress()).ifPresent(customer::setAddress);
             Optional.ofNullable(input.getCreditLimitAmount()).ifPresent(customer::setLimitAmount);
+            Optional.ofNullable(input.getDueAmount()).ifPresent(customer::setDueAmount);
             Optional.ofNullable(input.getCreditStartDate()).map(dateStr -> LocalDate.parse(dateStr, formatter)).ifPresent(customer::setStartDate);
             Optional.ofNullable(input.getCreditEndDate()).map(dateStr -> LocalDate.parse(dateStr, formatter)).ifPresent(customer::setEndDate);
             Optional.ofNullable(input.getRepaymentTerms()).ifPresent(customer::setRepaymentTerm);

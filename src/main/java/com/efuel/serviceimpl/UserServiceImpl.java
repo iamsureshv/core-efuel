@@ -1133,10 +1133,11 @@ public class UserServiceImpl implements UserService {
             CustomerProfileResponse profileResponse = new CustomerProfileResponse(
                     customer.getId(),
                     customer.getName(),
-                    customer.getLimitAmount(),
+                    customer.getLimitAmount() - customer.getDueAmount(),
                     customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/yy")) : null,
                     customer.getPhoneNumber(),
                     customer.getAddress(),
+                    customer.getDueAmount(),
                     customer.getCompanyName(),
                     customer.getIdentityProofFilename(),
                     retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),

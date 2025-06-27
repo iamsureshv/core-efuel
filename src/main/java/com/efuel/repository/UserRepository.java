@@ -49,6 +49,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     SELECT new com.efuel.response.EmployeeResponse(
         u.id,
         u.fullName,
+        u.emailId,
         u.profilePicture,
         u.designation,
         u.mobile,
