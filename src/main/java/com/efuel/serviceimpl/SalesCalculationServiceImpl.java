@@ -805,6 +805,126 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 
+//	@Override
+//	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
+//		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
+//
+//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//		LocalDate localDate = LocalDate.parse(date, formatter);
+//		LocalDateTime startOfDay = localDate.atStartOfDay();
+//		LocalDateTime endOfDay = localDate.atTime(LocalTime.MAX);
+//
+//		Double openingBalance = fuelStockLogRepository.findOpeningBalanceByPetrolPumpIdAndDate(petrolPumpId, startOfDay, endOfDay);
+//		summaryReportResponse.setOpeningBalance(openingBalance != null ? openingBalance : 0.0);
+//
+//		List<Object[]> fuelSales = nozzleReadingRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+//		Map<String, Double> fuelTypeToAmount = new HashMap<>();
+//
+//
+//		if (fuelSales != null) {
+//			for (Object[] row : fuelSales) {
+//				Double saleAmount = (Double) row[0];
+//				Integer nozzleId = (Integer) row[1];
+//
+//				Optional<Nozzle> nozzleOpt = nozzleRepository.findById(nozzleId);
+//				if (nozzleOpt.isEmpty()) {
+//					System.out.println(EfuelConstants.NOZZLE_NOT_FOUND_FOR_ID + nozzleId);
+//					continue;
+//				}
+//
+//				String fuelType = nozzleOpt.get().getFuelType();
+//				fuelTypeToAmount.merge(fuelType, saleAmount, Double::sum);
+//			}
+//		}
+//
+//		List<FuelSaleResponse> fuelSaleResponses = new ArrayList<>();
+//
+//		for (Map.Entry<String, Double> entry : fuelTypeToAmount.entrySet()) {
+//			String fuelType = entry.getKey();
+//			Double totalSaleAmount = entry.getValue();
+//
+//			List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
+//			if (priceList == null || priceList.isEmpty()) {
+//				System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + fuelType);
+//				continue;
+//			}
+//
+//			Double fuelPrice = Double.parseDouble(priceList.get(0));
+//			if (fuelPrice <= 0) {
+//				System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + fuelType);
+//				continue;
+//			}
+//
+//			FuelSaleResponse response = new FuelSaleResponse();
+//			response.setFuelType(fuelType);
+//			response.setSalesAmount(roundToTwoDecimals(totalSaleAmount));
+//			response.setQuantity(roundToTwoDecimals(totalSaleAmount / fuelPrice));
+//			fuelSaleResponses.add(response);
+//		}
+//		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
+//
+//		List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findByPetrolPumpIdAndSoldDate(petrolPumpId, date);
+//		List<NonFuelSaleResponse> nonFuelSaleResponses = new ArrayList<>();
+//
+//		if (nonFuelSales != null && !nonFuelSales.isEmpty()) {
+//			Map<String, NonFuelSaleResponse> groupedMap = new LinkedHashMap<>();
+//			for (NonFuelSale sale : nonFuelSales) {
+//				String key = sale.getProductCategory() + "-" + sale.getPaymentType();
+//				groupedMap.computeIfAbsent(key, k -> new NonFuelSaleResponse(
+//						sale.getId(), sale.getProductCategory(), sale.getUomQty(),
+//						sale.getPaymentType(), sale.getTotal()
+//				));
+//
+//				NonFuelSaleResponse existing = groupedMap.get(key);
+//				existing.setUomQty(roundToTwoDecimals(existing.getUomQty() + sale.getUomQty()));
+//				existing.setTotal(existing.getTotal() + sale.getTotal());
+//			}
+//			nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
+//		}
+//		summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
+//
+//		String paymentDate = date.replace("-", "/");
+//		Double onlinePayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
+//		summaryReportResponse.setOnlinePayment(onlinePayment != null ? onlinePayment : 0.0);
+//
+//		List<CreditGivenResponse> creditGivenResponses = creditRepository.findSaleCreditGivenByPumpAndDate(petrolPumpId, date);
+//		Double totalCreditGiven = creditGivenResponses.stream()
+//				.mapToDouble(res -> res.getAmount() != null ? -Math.abs(res.getAmount()) : 0.0)
+//				.sum();
+//		summaryReportResponse.setCreditGiven(totalCreditGiven);
+//
+//		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+//		summaryReportResponse.setExpenses(expenses != null ? -Math.abs(expenses) : 0.0);
+//
+//		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
+//		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
+//
+//		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date,EfuelConstants.APPROVED);
+//		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
+//
+//		double totalFuelSales = fuelSaleResponses.stream()
+//				.mapToDouble(res -> res.getSalesAmount() != null ? res.getSalesAmount() : 0.0)
+//				.sum();
+//
+//		double totalNonFuelSales = nonFuelSaleResponses.stream()
+//				.mapToDouble(res -> res.getTotal() != null ? res.getTotal() : 0.0)
+//				.sum();
+//
+//		double finalTotal = totalFuelSales + totalNonFuelSales
+//				+ summaryReportResponse.getOnlinePayment()
+//				+ summaryReportResponse.getCreditGiven()
+//				+ summaryReportResponse.getExpenses();
+//
+//		summaryReportResponse.setTotal(Math.max(finalTotal, 0.0));
+//		summaryReportResponse.setOnlinePaymentWithoutTotal(finalTotal - summaryReportResponse.getOnlinePayment());
+//
+//		return summaryReportResponse;
+//	}
+
+	private double roundToTwoDecimals(double value) {
+		return Math.round(value * 100.0) / 100.0;
+	}
+
 	@Override
 	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
 		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
@@ -817,39 +937,29 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double openingBalance = fuelStockLogRepository.findOpeningBalanceByPetrolPumpIdAndDate(petrolPumpId, startOfDay, endOfDay);
 		summaryReportResponse.setOpeningBalance(openingBalance != null ? openingBalance : 0.0);
 
-		List<Object[]> fuelSales = nozzleReadingRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+		List<Object[]> fuelSales = nozzleReadingRepository.findFuelSalesWithFuelType(petrolPumpId, date); 
 		Map<String, Double> fuelTypeToAmount = new HashMap<>();
 
 		if (fuelSales != null) {
 			for (Object[] row : fuelSales) {
 				Double saleAmount = (Double) row[0];
-				Integer nozzleId = (Integer) row[1];
-
-				Optional<Nozzle> nozzleOpt = nozzleRepository.findById(nozzleId);
-				if (nozzleOpt.isEmpty()) {
-					System.out.println(EfuelConstants.NOZZLE_NOT_FOUND_FOR_ID + nozzleId);
-					continue;
-				}
-
-				String fuelType = nozzleOpt.get().getFuelType();
+				String fuelType = (String) row[1];
 				fuelTypeToAmount.merge(fuelType, saleAmount, Double::sum);
 			}
 		}
+		Map<String, Double> priceMap = fuelDetailsTableRepository.findAllLatestPricesGroupedByFuelType(petrolPumpId).stream()
+				.collect(Collectors.toMap(
+						row -> (String) row[0],
+						row -> Double.parseDouble(row[1].toString())
+				));
 
 		List<FuelSaleResponse> fuelSaleResponses = new ArrayList<>();
-
 		for (Map.Entry<String, Double> entry : fuelTypeToAmount.entrySet()) {
 			String fuelType = entry.getKey();
 			Double totalSaleAmount = entry.getValue();
 
-			List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
-			if (priceList == null || priceList.isEmpty()) {
-				System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + fuelType);
-				continue;
-			}
-
-			Double fuelPrice = Double.parseDouble(priceList.get(0));
-			if (fuelPrice <= 0) {
+			Double fuelPrice = priceMap.get(fuelType);
+			if (fuelPrice == null || fuelPrice <= 0) {
 				System.out.println(EfuelConstants.INVALID_OR_MISSING_PRICE_FOR_FUEL_TYPE + fuelType);
 				continue;
 			}
@@ -861,7 +971,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			fuelSaleResponses.add(response);
 		}
 		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
-
 		List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findByPetrolPumpIdAndSoldDate(petrolPumpId, date);
 		List<NonFuelSaleResponse> nonFuelSaleResponses = new ArrayList<>();
 
@@ -881,11 +990,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
 		}
 		summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
-
 		String paymentDate = date.replace("-", "/");
 		Double onlinePayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, paymentDate);
 		summaryReportResponse.setOnlinePayment(onlinePayment != null ? onlinePayment : 0.0);
-
 		List<CreditGivenResponse> creditGivenResponses = creditRepository.findSaleCreditGivenByPumpAndDate(petrolPumpId, date);
 		Double totalCreditGiven = creditGivenResponses.stream()
 				.mapToDouble(res -> res.getAmount() != null ? -Math.abs(res.getAmount()) : 0.0)
@@ -898,7 +1005,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
 		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
 
-		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date,EfuelConstants.APPROVED);
+		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
 		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
 
 		double totalFuelSales = fuelSaleResponses.stream()
@@ -920,9 +1027,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return summaryReportResponse;
 	}
 
-	private double roundToTwoDecimals(double value) {
-		return Math.round(value * 100.0) / 100.0;
-	}
 
 
 
@@ -1022,6 +1126,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			List<Integer> fuelStockIds = input.getFuelStockIds();
 			List<Integer> tankNumbers = input.getTankNumbers();
 			List<Double> closingVolumes = input.getClosingVolume();
+
 
 			if (fuelStockIds == null || closingVolumes == null || fuelStockIds.size() != closingVolumes.size()) {
 				throw new IllegalArgumentException(EfuelConstants.MISSMATCH_BETWEEN_FUEL_STOCK_IDS_CLOSING_VOLUME_COUNT);
