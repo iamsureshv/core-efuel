@@ -10,6 +10,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -27,12 +28,10 @@ import 'package:intl/intl.dart';
 
 class ConfirmPaymentBottomSheet extends ConsumerStatefulWidget {
   final String header;
-  // final ViewOtherExpanseModel? data;
 
-  ConfirmPaymentBottomSheet({
+  const ConfirmPaymentBottomSheet({
     super.key,
     required this.header,
-    // this.data,
   });
 
   @override
@@ -54,6 +53,21 @@ class _ConfirmPaymentBottomSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -291,9 +305,9 @@ class _ConfirmPaymentBottomSheetState
       "transactionNumber": transactionController.text,
       "date": dateController.text,
       "remark": descriptionController.text,
-      "petrolPumpId": 2,
-      "userId": 1,
-      "creditCustomerId": 12
+      "petrolPumpId": petrolPumpId,
+      "userId": loginUserId,
+      "creditCustomerId": 2
     };
 
     return data;
@@ -624,8 +638,6 @@ class _ConfirmPaymentBottomSheetState
       ),
     );
   }
-
-  // void showImagePopup(BuildContext context, File? receiptImage) {}
 }
 
 class DottedContainer extends StatelessWidget {

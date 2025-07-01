@@ -1,20 +1,6 @@
-import 'dart:convert';
-// import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/view_cso_reports.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CSOReoprtsList extends ConsumerStatefulWidget {
   const CSOReoprtsList({super.key});
@@ -23,11 +9,30 @@ class CSOReoprtsList extends ConsumerStatefulWidget {
 }
 
 class CSOReoprtsListState extends ConsumerState<CSOReoprtsList> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'year': "2025",
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.csoReportsUrl,
     });
 

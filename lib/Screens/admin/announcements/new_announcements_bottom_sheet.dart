@@ -1,32 +1,15 @@
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_notifier.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
 
 class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
-  final CertificateData? data;
 
-  AnnounceMentBottomSheet({
+  const AnnounceMentBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
-    this.data,
   });
 
   @override
@@ -37,22 +20,22 @@ class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
 class _AnnounceMentBottomSheetState
     extends ConsumerState<AnnounceMentBottomSheet> {
   final TextEditingController descriptionController = TextEditingController();
-  int certificateId = 0;
-  List<File> receiptImages = [];
   bool _isLoading = false;
-  Future<void> captureReceipt() async {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      setState(() {
-        receiptImages.add(File(croppedImage.path));
-      });
-    });
-  }
+  int loginUserId = 0;
+  int petrolPumpId = 0;
 
   @override
   void initState() {
     super.initState();
-  
+    _fetchLoginUserDetails();
+  }
+
+  Future<void> _fetchLoginUserDetails() async {
+    loginUserId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() {});
   }
 
   @override
@@ -61,282 +44,182 @@ class _AnnounceMentBottomSheetState
 
     return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 10,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  widget.header,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
-                    Constant.CONTAINER_SIZE_20,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Description*",
-                          "Enter Text",
-                          descriptionController,
-                          validationState.totalAmountError, onChanged: (value) {
-                        ref
-                            .watch(addExpensesProvider.notifier)
-                            .setTotalAmount(value);
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Constant.GREEN_PRIMARY,
-                            foregroundColor: Constant.WHITE_PRIMARY,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.CONTAINER_SIZE_10),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: Constant.CONTAINER_SIZE_12,
-                            ),
-                          ),
-                          onPressed: () {
-                            FocusScope.of(context).unfocus();
-                            bool isValid = ref
-                                .watch(addExpensesProvider.notifier)
-                                .validateCertificates(
-                                    context, descriptionController.text);
-                            if (isValid) {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: "Confirm Approval?",
-                                  message:
-                                      "Are you sure you want to submit the announcement? This action cannot be undone?",
-                                  onConfirm: () async {
-                                    if (receiptImages != null) {
-                                      if (mounted) {
-                                        setState(() {
-                                          _isLoading = true;
-                                        });
-                                      }
-
-                                      try {
-                                        final params = {
-                                          'jsonData': getAnnounceMentJsonData(),
-                                          'url':
-                                              NetworkUrl.createAnnounceMentUrl,
-                                        };
-
-                                        final responseData = await ref.read(
-                                            createPostApiProvider(params)
-                                                .future);
-
-                                        if (responseData != null) {
-                                          String? message = responseData
-                                                      .message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
-
-                                          Utils.printLog(
-                                              "Final Message: $message");
-
-                                          if (message != null &&
-                                              message.isNotEmpty) {
-                                            WidgetsBinding.instance
-                                                .addPostFrameCallback((_) {
-                                              Utils.showToasts(message, context,
-                                                  ToastGravity.CENTER);
-
-                                              if (mounted) {
-                                                setState(() {
-                                                  _isLoading = false;
-                                                });
-                                              }
-
-                                              NavUtil.navigateToPushScreen(
-                                                  context, DashboardScreen());
-                                            });
-                                          }
-                                        }
-                                      } catch (e) {
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        }
-                                      }
-                                    } else {
-                                      Utils.showToasts("please take selfie",
-                                          context, ToastGravity.CENTER);
-                                    }
-                                  });
-                            } else {
-                              Utils.showToasts("Description cannot be empty",
-                                  context, ToastGravity.CENTER);
-                            }
-                          },
-                          child: Text(
-                            'Submit',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ),
+        _buildBottomSheetContent(context, validationState),
         if (_isLoading)
           SizedBox(
-            height: 320,
+            height:  Constant.CONTAINER_SIZE_320,
             child: Center(
-              child: ColorLoader3(),
+              child: ColorLoader3()
             ),
-          )
+          ),
       ],
     );
   }
 
-  Map<String, dynamic> getAnnounceMentJsonData() {
-    Utils.printLog("Adding Announcement unit");
-    final data = {"description": descriptionController.text, "petrolPumpId": 2};
-    return data;
+  Widget _buildBottomSheetContent(
+      BuildContext context, AddExpensesState validationState) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Constant.CONTAINER_SIZE_16,
+        Constant.CONTAINER_SIZE_10,
+        Constant.CONTAINER_SIZE_16,
+        Constant.SIZE_00,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildDragIndicator(),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _buildHeaderText(context),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _buildDescriptionField(context, validationState),
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
+            _buildSubmitButton(context),
+            SizedBox(height: Constant.CONTAINER_SIZE_20),
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
+  Widget _buildDragIndicator() {
+    return Center(
+      child: Container(
+        width: Constant.CONTAINER_SIZE_40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Colors.grey[400],
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderText(BuildContext context) {
+    return Text(
+      widget.header,
+      style: AppStyles.customTextStyle(
+        context,
+        Constant.BLACK_PRIMARY,
+        FontWeight.w600,
+        Constant.CONTAINER_SIZE_20,
+      ),
+    );
+  }
+
+  Widget _buildDescriptionField(
+      BuildContext context, AddExpensesState validationState) {
+    return CommonTextFieldWidget(
+      header: "Description",
+      placeholder: "Enter Text",
+      errorText: validationState.totalAmountError,
+      controller: descriptionController,
+      onChanged: (value) =>
+          ref.read(addExpensesProvider.notifier).setTotalAmount(value),
+      isLastField: true,
+      maxLines: 5,
+      maxLength: 500,
+    );
+  }
+
+  Widget _buildSubmitButton(BuildContext context) {
+    return SizedBox(
+      height: Constant.CONTAINER_SIZE_48,
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          foregroundColor: Constant.WHITE_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          ),
+          padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_12),
+        ),
+        onPressed: () => _onSubmitPressed(),
+        child: Text(
+          'Submit',
           style: AppStyles.customTextStyle(
             context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
           ),
         ),
-        const SizedBox(height: 5),
-        SizedBox(
-          // height: 200,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            maxLines: 7,
-            maxLength: 1000,
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType: TextInputType.name,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
+      ),
     );
   }
-}
+
+  void _onSubmitPressed() {
+    if (!mounted) return;
+
+    FocusScope.of(context).unfocus();
+
+    final isValid = ref
+        .read(addExpensesProvider.notifier)
+        .validateCertificates(context, descriptionController.text);
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Description cannot be empty", context, ToastGravity.CENTER);
+      return;
+    }
+
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Approval?",
+      message:
+          "Are you sure you want to submit the announcement? This action cannot be undone?",
+      onConfirm: _submitAnnouncementSafely,
+    );
+  }
+
+  Future<void> _submitAnnouncementSafely() async {
+    if (!mounted) return;
+    setState(() => _isLoading = true);
+
+    try {
+      final response = await ref.read(
+        createPostApiProvider({
+          'jsonData': _getAnnouncementJsonData(),
+          'url': NetworkUrl.createAnnounceMentUrl,
+        }).future,
+      );
+
+      if (!mounted) return;
+
+      final isSuccess = response.message?.isNotEmpty == true;
+      final message = isSuccess ? response.message : response.error;
+
+      Utils.showToasts(
+        message ?? 'Something went wrong',
+        context,
+        ToastGravity.CENTER,
+      );
+
+      setState(() => _isLoading = false);
+
+      if (isSuccess) {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => _isLoading = false);
+
+      Utils.showToasts(
+        "Failed to submit announcement. Please try again.",
+        context,
+        ToastGravity.CENTER,
+      );
+    }
+  }
+
+  Map<String, dynamic> _getAnnouncementJsonData() {
+    return {
+      "description": descriptionController.text,
+      "petrolPumpId": petrolPumpId,
+    };
+  }
+} 

@@ -6,6 +6,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -49,65 +50,46 @@ class _CreateNonFuelSaleBottomSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
     id = uuid.v4(); // Generate unique ID once on screen init
     uomController.addListener(updateProduct);
   }
 
-//   double getFuelPrice() {
-//   final priceState = ref.watch(getProductPriceListProvider("Non-Fuel"));
+  int loginUserId = 0;
+  int petrolPumpId = 0;
 
-//   return priceState.maybeWhen(
-//     data: (prices) {
-//       Utils.printLog("🔍 Looking for price with:");
-//       Utils.printLog("Product Category: $productCategory");
-//       Utils.printLog("Product Name: $productName");
-//       Utils.printLog("Product Type: $productType");
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-//       final matched = prices.firstWhere(
-//         (e) =>
-//             e.productCategory?.trim().toLowerCase() ==
-//                 productCategory?.trim().toLowerCase() &&
-//             e.productName?.trim().toLowerCase() ==
-//                 productName?.trim().toLowerCase() &&
-//             e.productType?.trim().toLowerCase() ==
-//                 productType?.trim().toLowerCase(),
-//         orElse: () {
-//           Utils.printLog("❌ No matching price found. Returning 0.0");
-//           return PriceDetailsModel(
-//               quantity: "", price: "0.0", productCategory: "");
-//         },
-//       );
-
-//       Utils.printLog("✅ Matched Price: ${matched.price} for Qty: ${matched.quantity}");
-
-//       return double.tryParse(matched.price ?? "0.0") ?? 0.0;
-//     },
-//     orElse: () {
-//       Utils.printLog("❌ Price state not ready. Returning 0.0");
-//       return 0.0;
-//     },
-//   );
-// }
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   double getFuelPrice() {
     final priceState = ref.watch(getProductPriceListProvider("Non-Fuel"));
 
     return priceState.maybeWhen(
       data: (prices) {
-        Utils.printLog("🔍 Looking for price with:");
-        Utils.printLog("Product Category: '$productCategory'");
-        Utils.printLog("Product Name: '$productName'");
-        Utils.printLog("Product Type: '$productType'");
+        // Utils.printLog("🔍 Looking for price with:");
+        // Utils.printLog("Product Category: '$productCategory'");
+        // Utils.printLog("Product Name: '$productName'");
+        // Utils.printLog("Product Type: '$productType'");
 
-        for (var e in prices) {
-          Utils.printLog("👉 Checking item:");
-          Utils.printLog(
-              "   Category: '${e.productCategory}' == '${productCategory}' → ${e.productCategory?.trim().toLowerCase() == productCategory?.trim().toLowerCase()}");
-          Utils.printLog(
-              "   Name:     '${e.productName}' == '${productName}' → ${e.productName?.trim().toLowerCase() == productName?.trim().toLowerCase()}");
-          Utils.printLog(
-              "   Type:     '${e.productType}' == '${productType}' → ${e.productType?.trim().toLowerCase() == productType?.trim().toLowerCase()}");
-        }
+        // for (var e in prices) {
+        //   Utils.printLog("👉 Checking item:");
+        //   Utils.printLog(
+        //       "   Category: '${e.productCategory}' == '${productCategory}' → ${e.productCategory?.trim().toLowerCase() == productCategory?.trim().toLowerCase()}");
+        //   Utils.printLog(
+        //       "   Name:     '${e.productName}' == '${productName}' → ${e.productName?.trim().toLowerCase() == productName?.trim().toLowerCase()}");
+        //   Utils.printLog(
+        //       "   Type:     '${e.productType}' == '${productType}' → ${e.productType?.trim().toLowerCase() == productType?.trim().toLowerCase()}");
+        // }
 
         final matched = prices.firstWhere(
           (e) =>
@@ -118,19 +100,19 @@ class _CreateNonFuelSaleBottomSheetState
               e.productType?.trim().toLowerCase() ==
                   productType?.trim().toLowerCase(),
           orElse: () {
-            Utils.printLog("❌ No matching price found. Returning 0.0");
+            // Utils.printLog("❌ No matching price found. Returning 0.0");
             return PriceDetailsModel(
-                quantity: "", price: "0.0", productCategory: "");
+                quantity: "", price: 0.0, productCategory: "");
           },
         );
 
         Utils.printLog(
             "✅ Matched Price: ${matched.price} for Qty: ${matched.quantity}");
 
-        return double.tryParse(matched.price ?? "0.0") ?? 0.0;
+        return matched.price ?? 0.0;
       },
       orElse: () {
-        Utils.printLog("❌ Price state not ready. Returning 0.0");
+        // Utils.printLog("❌ Price state not ready. Returning 0.0");
         return 0.0;
       },
     );
@@ -143,9 +125,9 @@ class _CreateNonFuelSaleBottomSheetState
     final price = getFuelPrice();
     final total = qty * price;
 
-    Utils.printLog("🧮 Qty Entered: $qtyText → Parsed: $qty");
-    Utils.printLog("🧮 Unit Price: $price");
-    Utils.printLog("💰 Total Calculated Amount: $total");
+    // Utils.printLog("🧮 Qty Entered: $qtyText → Parsed: $qty");
+    // Utils.printLog("🧮 Unit Price: $price");
+    // Utils.printLog("💰 Total Calculated Amount: $total");
 
     return total;
   }
@@ -256,7 +238,7 @@ class _CreateNonFuelSaleBottomSheetState
                         });
                         ref
                             .read(dropdownProvider.notifier)
-                            .updateDropdowns(val);
+                            .updateDropdowns(val, petrolPumpId);
                         updateProduct();
                       },
                     ),
@@ -442,6 +424,7 @@ class _CreateNonFuelSaleBottomSheetState
                     builder: (_) => CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
+                      initialSelectedValue: selectedValue,
                       onSelected: onSelected,
                     ),
                   );

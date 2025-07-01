@@ -4,13 +4,15 @@ class CreateSalesCalculationModel {
   List<SalePaymentInputs>? salePaymentInputs;
   List<UpiPaymentInputs>? upiPaymentInputs;
   List<ClosingVolumeInputs>? closingVolumeInputs;
+  double? totalAmount;
 
   CreateSalesCalculationModel(
       {this.openingBalance,
       this.fuelSaleRequests,
       this.salePaymentInputs,
       this.upiPaymentInputs,
-      this.closingVolumeInputs});
+      this.closingVolumeInputs,
+      this.totalAmount});
 
   CreateSalesCalculationModel.fromJson(Map<String, dynamic> json) {
     openingBalance = json['openingBalance'];
@@ -38,6 +40,7 @@ class CreateSalesCalculationModel {
         closingVolumeInputs!.add(new ClosingVolumeInputs.fromJson(v));
       });
     }
+    totalAmount = json['totalAmount'];
   }
 
   Map<String, dynamic> toJson() {
@@ -59,6 +62,8 @@ class CreateSalesCalculationModel {
       data['closingVolumeInputs'] =
           this.closingVolumeInputs!.map((v) => v.toJson()).toList();
     }
+    data['totalAmount'] = this.totalAmount;
+
     return data;
   }
 
@@ -80,6 +85,7 @@ class CreateSalesCalculationModel {
       data['closingVolumeInputs'] =
           this.closingVolumeInputs!.map((v) => v.toJson()).toList();
     }
+    data['totalAmount'] = this.totalAmount;
     return data;
   }
 }

@@ -15,60 +15,122 @@ class _PreviewSalesPaymentScreenState
     super.initState();
   }
 
+//   @override
+//   Widget build(BuildContext context) {
+//     final savedData = ref.read(salesCalculationProvider);
+//     final upiPaymentList = savedData.upiPaymentInputs ?? [];
+//     final salesPaymentList = savedData.salePaymentInputs ?? [];
+
+//     Utils.printLog(
+//       "📲 Sales Payment Inputs as JSON: ${jsonEncode(salesPaymentList.map((e) => e.toJson()).toList())}",
+//     );
+//     Utils.printLog(
+//       "📲 UPI Payment Inputs as JSON: ${jsonEncode(upiPaymentList.map((e) => e.toJson()).toList())}",
+//     );
+
+//     return Scaffold(
+//       backgroundColor: Constant.WHITE_SECONDARY,
+//       body: ListView(
+//         padding: const EdgeInsets.all(16),
+//         children: [
+//           // Render UPI Payments First
+//           if (upiPaymentList.isNotEmpty)
+//             Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: upiPaymentList.map((input) {
+//                 final title = input.paymentType;
+//                 final amount = input.upi;
+//                 final carryForward = input.carryForward;
+//                 final image = input.paymentImage;
+
+//                 return PaymentCard(
+//                   title: title ?? "",
+//                   showTwoFields: false,
+//                   imageFile: image,
+//                   amountController: amount,
+//                   carry: carryForward.toString(),
+//                 );
+//               }).toList(),
+//             ),
+
+//           // Render Sales Payments
+//           if (salesPaymentList.isNotEmpty)
+//             Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: salesPaymentList.map((input) {
+//                 final title = input.paymentType;
+//                 final amount = input.amount;
+//                 final utrl = input.utrNo;
+//                 final image = input.paymentImage;
+
+//                 return PaymentCard(
+//                   title: title ?? "",
+//                   showTwoFields: title == "Online Payment",
+//                   imageFile: image,
+//                   amountController: amount.toString(),
+//                   utrController: utrl,
+//                 );
+//               }).toList(),
+//             ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
   @override
   Widget build(BuildContext context) {
     final savedData = ref.read(salesCalculationProvider);
     final upiPaymentList = savedData.upiPaymentInputs ?? [];
     final salesPaymentList = savedData.salePaymentInputs ?? [];
 
-    Utils.printLog(
-      "📲 Sales Payment Inputs as JSON: ${jsonEncode(salesPaymentList.map((e) => e.toJson()).toList())}",
-    );
-    Utils.printLog(
-      "📲 UPI Payment Inputs as JSON: ${jsonEncode(upiPaymentList.map((e) => e.toJson()).toList())}",
-    );
-
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Render UPI Payments First
-          if (upiPaymentList.isNotEmpty)
+          // Render UPI Payments
+          if (upiPaymentList.any((input) =>
+              (input.upi?.isNotEmpty ?? false) ||
+              (input.carryForward != null && input.carryForward != 0) ||
+              (input.paymentImage?.isNotEmpty ?? false)))
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: upiPaymentList.map((input) {
-                final title = input.paymentType;
-                final amount = input.upi;
-                final carryForward = input.carryForward;
-                final image = input.paymentImage;
-
+              children: upiPaymentList
+                  .where((input) =>
+                      (input.upi?.isNotEmpty ?? false) ||
+                      (input.carryForward != null && input.carryForward != 0) ||
+                      (input.paymentImage?.isNotEmpty ?? false))
+                  .map((input) {
                 return PaymentCard(
-                  title: title ?? "",
+                  title: input.paymentType ?? "",
                   showTwoFields: false,
-                  imageFile: image,
-                  amountController: amount,
-                  carry: carryForward.toString(),
+                  imageFile: input.paymentImage,
+                  amountController: input.upi,
+                  carry: input.carryForward?.toString(),
                 );
               }).toList(),
             ),
 
           // Render Sales Payments
-          if (salesPaymentList.isNotEmpty)
+          if (salesPaymentList.any((input) =>
+              (input.amount != null && input.amount != 0) ||
+              (input.utrNo?.isNotEmpty ?? false) ||
+              (input.paymentImage?.isNotEmpty ?? false)))
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: salesPaymentList.map((input) {
-                final title = input.paymentType;
-                final amount = input.amount;
-                final utrl = input.utrNo;
-                final image = input.paymentImage;
-
+              children: salesPaymentList
+                  .where((input) =>
+                      (input.amount != null && input.amount != 0) ||
+                      (input.utrNo?.isNotEmpty ?? false) ||
+                      (input.paymentImage?.isNotEmpty ?? false))
+                  .map((input) {
                 return PaymentCard(
-                  title: title ?? "",
-                  showTwoFields: title == "Online Payment",
-                  imageFile: image,
-                  amountController: amount.toString(),
-                  utrController: utrl,
+                  title: input.paymentType ?? "",
+                  showTwoFields: input.paymentType == "Online Payment",
+                  imageFile: input.paymentImage,
+                  amountController: input.amount?.toString(),
+                  utrController: input.utrNo,
                 );
               }).toList(),
             ),

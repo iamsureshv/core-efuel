@@ -1,11 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/model/employee_attendance_model.dart';
 import 'package:efuelsoft/model/employee_list_model.dart';
-import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -62,7 +60,7 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         ref.watch(getEmployeeAttendanceProvider(param2));
 
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: AppBar(
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(
@@ -70,6 +68,10 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
             color: Constant.WHITE_PRIMARY,
           ),
         ),
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.GREEN_PRIMARY,
+        elevation: 0,
+        automaticallyImplyLeading: false,
         title: Text(
           "Employees Details",
           style: AppStyles.customTextStyle(
@@ -154,8 +156,19 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
             ),
           ),
         ],
-        backgroundColor: Constant.GREEN_PRIMARY,
+        centerTitle: true,
       ),
+      // appBar: CustomAppBar(
+      //   leading: IconButton(
+      //     onPressed: () => NavUtil.onBackPressed(context),
+      //     icon: SvgPicture.asset(
+      //       ImageAndSvgUtils.ARROW_BACKWORD_IOS,
+      //       color: Constant.WHITE_PRIMARY,
+      //     ),
+      //   ),
+
+      //   backgroundColor: Constant.GREEN_PRIMARY,
+      // ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Stack(

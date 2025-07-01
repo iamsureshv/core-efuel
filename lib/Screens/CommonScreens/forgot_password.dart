@@ -197,25 +197,28 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
           'url': "${NetworkUrl.emailOTPUrl}?emailId=$email",
         };
 
-        final responseData =
-            await ref.read(createPostApiProvider(params).future);
+        final response = await ref.read(createPostApiProvider(params).future);
 
-        final message = responseData.message?.isNotEmpty == true
-            ? responseData.message
-            : responseData.error;
+        if (!mounted) return;
 
-        if (message != null && message.isNotEmpty) {
+        final isSuccess = response.message?.isNotEmpty == true;
+        final message = isSuccess ? response.message : response.error;
+
+        Utils.showToasts(
+          message ?? 'Something went wrong',
           // ignore: use_build_context_synchronously
-          Utils.showToasts(message, context, ToastGravity.CENTER);
+          context,
+          ToastGravity.CENTER,
+        );
 
-          if (mounted) {
-            setState(() => _isLoading = false);
-            NavUtil.navigateToPushScreen(
-              // ignore: use_build_context_synchronously
-              context,
-              ForgetPasswordOtpValidationScreen(emailID: email),
-            );
-          }
+        setState(() => _isLoading = false);
+
+        if (isSuccess) {
+          NavUtil.navigateToPushScreen(
+            // ignore: use_build_context_synchronously
+            context,
+            ForgetPasswordOtpValidationScreen(emailID: email),
+          );
         }
       } catch (e) {
         Utils.printLog("OTP Send Error: $e");

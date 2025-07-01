@@ -1,32 +1,39 @@
-import 'package:efuelsoft/Screens/admin/advance_salary/view_selected_customer_salary_list.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
   const AdvanceSalaryListScreen({super.key});
 
   @override
-  _AdvanceSalaryListScreenState createState() =>
-      _AdvanceSalaryListScreenState();
+  AdvanceSalaryListScreenState createState() => AdvanceSalaryListScreenState();
 }
 
-class _AdvanceSalaryListScreenState
+class AdvanceSalaryListScreenState
     extends ConsumerState<AdvanceSalaryListScreen> {
   String searchQuery = '';
   String? selectedStatus;
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +53,7 @@ class _AdvanceSalaryListScreenState
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
-            NavUtil.navigateToWithReplacement(context, DashboardScreen());
+            NavUtil.navigateToWithReplacement(context, const DashboardScreen());
           },
         ),
         actions: [
@@ -164,7 +171,10 @@ class _AdvanceSalaryListScreenState
   }
 
   Widget _buildEmployeeCard() {
-    return ref.watch(getCreditCustomerListProvider("")).when(
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
             if (data.isEmpty) {
               return const Center(child: Text("No Data Available"));

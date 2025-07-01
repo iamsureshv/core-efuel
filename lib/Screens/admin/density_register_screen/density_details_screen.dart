@@ -1,16 +1,5 @@
-import 'dart:convert';
-
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/density_register_detail_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class DensityDetailsScreen extends ConsumerStatefulWidget {
   final String? date;
@@ -25,6 +14,24 @@ class DensityDetailsScreen extends ConsumerStatefulWidget {
 
 class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   String? selectedFuelType;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   Widget _buildSelectedTabBarPreview(List<String> tabOptions) {
     return Container(
@@ -86,7 +93,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'partUrl':
-          "efuel/densityDetails/density-details?date=18-06-2025&petrolPumpId=2",
+          "efuel/densityDetails/density-details?date=${widget.date}&petrolPumpId=$petrolPumpId",
     });
 
     final densityResponse = ref.watch(getDensityDetails(params));

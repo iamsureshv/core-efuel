@@ -1,4 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
+import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
 
 class FuelSalescalculationDetails extends ConsumerStatefulWidget {
   const FuelSalescalculationDetails({super.key, required this.saleDate});
@@ -14,184 +16,292 @@ class _FuelSalescalculationDetailsState
     with TickerProviderStateMixin {
   late TabController _tabController;
   List<String> subTabs = [];
-  bool isTabControllerInitialized = false;
+  bool _tabInit = false;
   int currentTabIndex = 0;
+  int loginUserId = 0, petrolPumpId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   void dispose() {
-    if (isTabControllerInitialized) _tabController.dispose();
+    if (_tabInit) _tabController.dispose();
     super.dispose();
   }
 
-  void _initializeTabController(List<String> tabs) {
-    if (!isTabControllerInitialized) {
-      subTabs = [...tabs, 'Closing Volume'];
+  void _initTabs(List<String> unitList) {
+    if (!_tabInit) {
+      subTabs = [...unitList, 'Closing Volume'];
       _tabController = TabController(length: subTabs.length, vsync: this);
       _tabController.addListener(() {
         if (!_tabController.indexIsChanging) {
           setState(() => currentTabIndex = _tabController.index);
         }
       });
-      isTabControllerInitialized = true;
+      _tabInit = true;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final tabParams = jsonEncode({
-      'partUrl': "efuel/salesCalculation/dispensing-units?petrolPumpId=2",
-    });
+    if (petrolPumpId == 0) {
+      return Scaffold(
+        body: Center(child: ColorLoader3()),
+      );
+    }
 
-    final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
+    final parsedDate = DateFormat('dd/MM/yyyy').parse(widget.saleDate);
+    final formattedDate = getFormattedDate(parsedDate);
+    final apiUrl =
+        "efuel/salesCalculation/fuelsale?petrolPumpId=$petrolPumpId&date=$formattedDate";
 
-    return dispensingUnitList.when(
-      data: (response) {
-        final data = response.data ?? [];
-        if (data.isEmpty) {
+    final provider =
+        ref.watch(getFuelSaleDetailsProvider(jsonEncode({'partUrl': apiUrl})));
+
+    return provider.when(
+        data: (model) {
+          final unitResponses =
+              model.data?.dispensingUnitSalesDetailResponses ?? [];
+          final closingResponses = model.data?.closingVolumeResponses ?? [];
+
+          final unitTabs = unitResponses
+              .map((e) => e.dispensingUnit)
+              .whereType<String>()
+              .toList();
+
+          Future.microtask(() {
+            ref.read(salesCalculationCacheProvider.notifier).setData(
+                  unitTabs: unitTabs,
+                  unitResponses: unitResponses,
+                  closingResponses: closingResponses,
+                );
+          });
+
+          _initTabs(unitTabs);
+
           return Scaffold(
-            body: _errorTextWidget("No dispensing units found."),
-          );
-        }
-
-        _initializeTabController(data);
-
-        return Scaffold(
-          body: Container(
-            color:Constant.WHITE_SECONDARY,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 _buildTabBar(context),
-                const SizedBox(height: 10),
-                Expanded(child: _buildTabBarViews()),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      ...unitTabs.map((unit) {
+                        final unitData = unitResponses.firstWhere(
+                          (e) => e.dispensingUnit == unit,
+                          orElse: () => DispensingUnitSalesDetailResponses(),
+                        );
+                        return _buildUnitTab(unitData);
+                      }),
+                      _buildClosingTab(closingResponses),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-        );
-      },
-      loading: () => Scaffold(body: Center(child: ColorLoader3())),
-      error: (err, _) => Scaffold(
-        body: _errorTextWidget(err.toString()),
+          );
+        },
+        loading: () => Scaffold(body: Center(child: ColorLoader3())),
+        error: (e, _) {
+          Utils.printLog("");
+          return Scaffold(
+            body: Center(
+              child: Text(e.toString(),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Colors.red,
+                    FontWeight.w500,
+                    16,
+                  )),
+            ),
+          );
+        });
+  }
+
+  Widget _buildTabBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 5),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        dragStartBehavior: DragStartBehavior.start,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TabBar(
+              controller: _tabController,
+              tabAlignment: TabAlignment.start,
+              isScrollable: true,
+              indicatorColor: Constant.GREEN_PRIMARY,
+              dividerHeight: 0,
+              indicatorWeight: 2.5,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+              tabs: List.generate(subTabs.length, (index) {
+                final isSelected = _tabController.index == index;
+                return Tab(
+                  child: Text(
+                    subTabs[index],
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isSelected
+                          ? Constant.GREEN_PRIMARY
+                          : Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_500,
+                      14,
+                    ),
+                  ),
+                );
+              }),
+              onTap: (index) {
+                setState(() {
+                  _tabController.index = index;
+                });
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTabBar(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      dragStartBehavior: DragStartBehavior.start,
+  Widget _buildUnitTab(DispensingUnitSalesDetailResponses resp) {
+    final unit = resp.dispensingUnit ?? 'Unknown';
+
+    Utils.printLog(
+        "Unit Tab Opened: $unit | Receipt: ${resp.receiptCopyFilePath}");
+
+    final salesList = resp.dispensingUnitSales ?? [];
+
+    if (salesList.isEmpty) {
+      return _errorTextWidget("No nozzle data for unit $unit.");
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(12),
+      itemCount: salesList.length,
+      itemBuilder: (_, index) {
+        final nozzle = salesList[index];
+        Utils.printLog(
+            "Unit: $unit | Nozzle: ${nozzle.nozzleId} | Cumulative: ${nozzle.cumulativeVolume}");
+
+        return Column(
+          children: [
+            _buildNozzleSection(
+              dispensingUnit: unit,
+              nozzleId: nozzle.nozzleId?.toString() ?? '',
+              openingReading: nozzle.openingNozzleReading?.toString() ?? '0.0',
+              closingReading: nozzle.closingNozzleReading?.toString() ?? '0.0',
+              salesVolume: nozzle.salesVolume ?? 0.0,
+              salesAmount: nozzle.salesAmount ?? 0.0,
+              cumulativeVolume: nozzle.cumulativeVolume ?? 0.0,
+            ),
+            const DividerWidget(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildClosingTab(List<ClosingVolumeResponses> closingVolumeData) {
+    final rows = <Widget>[];
+
+    for (final fuelItem in closingVolumeData) {
+      final fuelType = fuelItem.fuelType ?? 'Unknown';
+      final tanks = fuelItem.tankNumbers ?? [];
+      final volumes = fuelItem.closingVolume ?? [];
+
+      for (int i = 0; i < tanks.length; i++) {
+        final tankNumber = tanks[i];
+        final volume = (i < volumes.length) ? volumes[i] : null;
+
+        rows.add(
+          Column(
+            children: [
+              _buildRow(
+                context,
+                "$fuelType - Tank $tankNumber",
+                volume?.toString() ?? "N/A",
+              ),
+              if (!(fuelItem == closingVolumeData.last &&
+                  i == tanks.length - 1))
+                const DividerWidget(),
+            ],
+          ),
+        );
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: AppStyles.cardContainerDecoration(context),
+        child: Column(children: rows),
+      ),
+    );
+  }
+
+  Widget _buildRow(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TabBar(
-            controller: _tabController,
-            tabAlignment: TabAlignment.start,
-            isScrollable: true,
-            indicatorColor: Constant.GREEN_PRIMARY,
-            dividerHeight: 0,
-            indicatorWeight: 2.5,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 10),
-            tabs: subTabs.map((tab) {
-              final isSelected = subTabs.indexOf(tab) == currentTabIndex;
-              return Tab(
-                child: Text(
-                  tab,
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w400,
+                  Constant.CONTAINER_SIZE_14,
+                )),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(value,
                   style: AppStyles.customTextStyle(
                     context,
-                    isSelected
-                        ? Constant.GREEN_PRIMARY
-                        : Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_500,
-                    14,
-                  ),
-                ),
-              );
-            }).toList(),
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  )),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTabBarViews() {
-    return TabBarView(
-      controller: _tabController,
-      children: List.generate(subTabs.length, (index) {
-        if (index != currentTabIndex) {
-          // Just show a placeholder for unselected tabs
-          return const SizedBox();
-        }
-
-        final tab = subTabs[index];
-        final inputDate = DateFormat('dd/MM/yyyy').parse(widget.saleDate);
-
-        final baseUrl =
-            "efuel/salesCalculation/fuelsale?petrolPumpId=2&date=${getFormattedDate(inputDate)}";
-        final url = tab == 'Closing Volume'
-            ? "$baseUrl&filter=closing"
-            : "$baseUrl&dispensingUnit=$tab";
-
-        final params = jsonEncode({'partUrl': url});
-        final data = ref.watch(getFuelSaleDetailsProvider(params));
-
-        return tab == 'Closing Volume'
-            ? _buildClosingVolumeTab(data)
-            : _buildSalesVolume(data);
-      }),
-    );
-  }
-
-  String getFormattedDate(DateTime date) {
-    final DateFormat formatter = DateFormat('dd-MM-yyyy');
-    return formatter.format(date);
-  }
-
-  Widget _buildSalesVolume(AsyncValue<ViewFuelSalesCalcualtionModel> data) {
-    return data.when(
-      data: (model) {
-        final sales = model.data?.sales ?? [];
-
-        if (sales.isEmpty) {
-          return _errorTextWidget("No nozzle data available.");
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: sales.length,
-          itemBuilder: (context, index) {
-            final item = sales[index];
-            return Column(
-              children: [
-                _buildNozzleSection(
-                  nozzleId: item.nozzleId?.toString() ?? "",
-                  closingNozzleReading: item.closingNozzleReading.toString(),
-                  openingNozzleReading: item.openingNozzleReading.toString(),
-                  salesVolume: item.salesVolume ?? 0,
-                  salesAmount: item.salesAmount ?? 0,
-                  cumulativeVolume: item.cumulativeVolume ?? 0,
-                  dispensingUnit: model.data?.dispensingUnitNo ?? "",
-                ),
-                const Divider(height: 30),
-              ],
-            );
-          },
-        );
-      },
-      loading: () => Center(child: ColorLoader3()),
-      error: (err, _) => _errorTextWidget(err.toString()),
-    );
-  }
-
   Widget _buildNozzleSection({
+    required String dispensingUnit,
     required String nozzleId,
-    required String closingNozzleReading,
-    required String openingNozzleReading,
+    required String openingReading,
+    required String closingReading,
     required double salesVolume,
     required double salesAmount,
     required double cumulativeVolume,
-    required String dispensingUnit,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,91 +311,55 @@ class _FuelSalescalculationDetailsState
           children: [
             Expanded(child: _readOnlyField("Nozzle*", nozzleId)),
             const SizedBox(width: 12),
-            Expanded(
-                child: _readOnlyField(
-                    "Opening Nozzle Reading", openingNozzleReading)),
+            Expanded(child: _readOnlyField("Opening Reading", openingReading)),
           ],
         ),
+        const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(
-                child: _readOnlyField(
-                    "Closing Nozzle Reading*", closingNozzleReading)),
+            Expanded(child: _readOnlyField("Closing Reading", closingReading)),
             const SizedBox(width: 12),
-            Expanded(
-                child: _readOnlyField(
-                    "Calculated Sales Volume", salesVolume.toString())),
+            Expanded(child: _readOnlyField("Sales Volume", "$salesVolume")),
           ],
         ),
+        const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(
-                child: _readOnlyField("Sales Amount", salesAmount.toString())),
+            Expanded(child: _readOnlyField("Sales Amount", "$salesAmount")),
             const SizedBox(width: 12),
             Expanded(
-                child: _readOnlyField(
-                    "Cumulative Volume", cumulativeVolume.toString())),
+              child: Container(),
+            )
+            // Expanded(
+            //     child:
+            //         _readOnlyField("Cumulative Volume", "$cumulativeVolume")),
           ],
         ),
       ],
     );
   }
 
-  Widget _readOnlyField(String header, String value) {
+  Widget _readOnlyField(String label, String value) {
     return CommonTextFieldWidget(
-      header: header,
+      header: label,
       controller: TextEditingController(text: value),
       isReadOnly: true,
     );
   }
 
-  Widget _buildClosingVolumeTab(
-      AsyncValue<ViewFuelSalesCalcualtionModel> data) {
-    return data.when(
-      data: (model) {
-        final sales = model.data?.sales ?? [];
-        if (sales.isEmpty) {
-          return _errorTextWidget("No closing volume data.");
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: sales.length,
-          itemBuilder: (context, index) {
-            final item = sales[index];
-            return Column(
-              children: [
-                _buildNozzleSection(
-                  nozzleId: item.nozzleId?.toString() ?? "",
-                  closingNozzleReading: item.closingNozzleReading.toString(),
-                  openingNozzleReading: item.openingNozzleReading.toString(),
-                  salesVolume: item.salesVolume ?? 0,
-                  salesAmount: item.salesAmount ?? 0,
-                  cumulativeVolume: item.cumulativeVolume ?? 0,
-                  dispensingUnit: model.data?.dispensingUnitNo ?? "",
-                ),
-                const Divider(height: 30),
-              ],
-            );
-          },
-        );
-      },
-      loading: () => Center(child: ColorLoader3()),
-      error: (err, _) => _errorTextWidget("$err"),
-    );
-  }
-
-  Widget _errorTextWidget(String msg) {
+  Widget _errorTextWidget(String message) {
     return Center(
       child: Text(
-        msg,
+        message,
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
           FontWeight.w500,
-          Constant.CONTAINER_SIZE_20,
+          Constant.CONTAINER_SIZE_18,
         ),
       ),
     );
   }
+
+  String getFormattedDate(DateTime dt) => DateFormat('dd-MM-yyyy').format(dt);
 }

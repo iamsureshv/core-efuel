@@ -52,7 +52,7 @@ class _ViewLeavePendingBottomSheetState
   int loginUserId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -64,6 +64,7 @@ class _ViewLeavePendingBottomSheetState
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
+      'userId':loginUserId,
       'startDate': widget.startDate.toString(),
       'endDate': widget.endDate.toString(),
       'status': widget.status,

@@ -6,6 +6,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -91,43 +92,35 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  // _buildSectionCard(
-                  //   title: 'Invoice PDF',
-                  //   child: Row(
-                  //     children: [
-                  //       const Icon(Icons.insert_drive_file, color: Colors.grey),
-                  //       const SizedBox(width: 8),
-                  //       Expanded(
-                  //         child: Text(
-                  //           (fuelData.invoicePdf ?? 'N/A').split("\\").last,
-                  //           style: const TextStyle(fontSize: 16),
-                  //         ),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-
                   _buildSectionCard(
                     context: context,
                     title: 'Invoice PDF',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.insert_drive_file, color: Colors.grey),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            (fuelData.invoicePdfFileName ?? 'N/A')
-                                .split("\\")
-                                .last,
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w400,
-                              Constant.CONTAINER_SIZE_14,
+                    child: GestureDetector(
+                      onTap: () {
+                        //TODO
+                        NavUtil.navigateToPushScreen(context,
+                            ImagePreviewPage(imageUrls: [fuelData.invoicePdf]));
+                      },
+                      child: Row(
+                        children: [
+                          const Icon(Icons.insert_drive_file,
+                              color: Colors.grey),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              (fuelData.invoicePdfFileName ?? 'N/A')
+                                  .split("\\")
+                                  .last,
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                FontWeight.w400,
+                                Constant.CONTAINER_SIZE_14,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   _buildSectionCard(

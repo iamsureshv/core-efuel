@@ -41,9 +41,25 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+
     _mainTabController = TabController(length: mainTabs.length, vsync: this);
     _mainTabController.addListener(() {
       setState(() {});
+    });
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -74,17 +90,17 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
         ),
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
-          if (widget.status == "Pending" && widget.isApproval != true)
+          // if (widget.status == "Pending" && widget.isApproval != true)
             IconButton(
                 icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
                 onPressed: () {
                   return NavUtil.navigateToPushScreen(
                     context,
                     CreateSalesCalculationPage(
-                      isEdit: true,
-                      saleDate: widget.saleDate,
-                      saleId: widget.id,
-                    ),
+                        isEdit: true,
+                        saleDate: widget.saleDate,
+                        saleId: widget.id,
+                        openingBalance: widget.openingBalance),
                   );
                 }),
         ],
@@ -146,9 +162,9 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
               controller: _mainTabController,
               children: [
                 FuelSalescalculationDetails(saleDate: widget.saleDate),
-                const CreateNonFuelDetails(),
+                CreateNonFuelDetails(saleDate: widget.saleDate),
                 const CreditDetailsTab(),
-                const FuelAndExpenseScreen(),
+                FuelAndExpenseScreen(saleDate: widget.saleDate),
                 const PaymentDetailsScreen(),
                 const SalesSummaryReporttab(),
               ],
@@ -275,7 +291,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
 
         final params = {
           "partUrl":
-              "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$id&isApproved=true&petrolPumpId=2&approvedById=1",
+              "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$id&isApproved=true&petrolPumpId=$petrolPumpId&approvedById=$loginUserId",
         };
 
         try {

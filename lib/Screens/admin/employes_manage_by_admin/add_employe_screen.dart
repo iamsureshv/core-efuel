@@ -10,11 +10,11 @@ import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_notifier.dar
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -53,7 +53,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _secondaryContactController = TextEditingController();
-  String? _selectedDesignation = '';
+  final _emailIdController = TextEditingController();
+
+  String? _selectedDesignation;
   String? _selectedBloodGroup;
   String? productType;
   bool _isLoading = false;
@@ -66,6 +68,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
     if (widget.isEdit) {
       final employee = widget.employeeDetails;
       final empDoc = widget.employeeDoc?.employeeDocList;
@@ -76,6 +79,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         _nameController.text = employee.fullName ?? "";
         _phoneController.text = employee.primaryContact ?? "";
         _secondaryContactController.text = employee.secondaryContact ?? "";
+
+        // _emailIdController.text =
         _selectedBloodGroup = employee.bloodGroup ?? "";
         _selectedDesignation = employee.designation ?? "";
 
@@ -86,6 +91,19 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         _panController.text = empDoc.panResponse?.panNo ?? "";
       }
     }
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   void _initFiles(EmployeeList employee, EmployeeDocList empDoc) async {
@@ -110,7 +128,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
           "police.png");
     }
 
-    setState(() {}); // Refresh UI after async conversions
+    setState(() {});
   }
 
   Future<File> _base64ToFile(String base64Str, String fileName) async {
@@ -159,7 +177,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   Widget build(BuildContext context) {
     final formState = ref.watch(addEmployeeProvider);
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: AppBar(
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(
@@ -167,6 +185,10 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             color: Constant.WHITE_PRIMARY,
           ),
         ),
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.GREEN_PRIMARY,
+        elevation: 0,
+        automaticallyImplyLeading: false,
         title: Text(
           widget.isEdit ? "Update Employee" : "Add Employees",
           style: AppStyles.customTextStyle(
@@ -176,7 +198,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             Constant.CONTAINER_SIZE_20,
           ),
         ),
-        backgroundColor: Constant.GREEN_PRIMARY,
+        centerTitle: true,
       ),
       body: GestureDetector(
         onTap: () {
@@ -322,6 +344,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                                 .setPhoneNumber(value)
                                           },
                                           isNumberEnable: true,
+                                          maxLength: 10,
                                         ),
                                       ),
                                       SizedBox(
@@ -340,6 +363,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                                 .setsecondaryContact(value)
                                           },
                                           isNumberEnable: true,
+                                          maxLength: 10,
                                         ),
                                       ),
                                     ],
@@ -376,6 +400,24 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                             ref
                                                 .watch(addEmployeeProvider)
                                                 .setdateOfJoin(label);
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: CommonTextFieldWidget(
+                                          header: "Email ID *",
+                                          placeholder: "Enter Text",
+                                          errorText: formState.emailError,
+                                          controller: _emailIdController,
+                                          onChanged: (value) => {
+                                            ref
+                                                .watch(addEmployeeProvider)
+                                                .setEmail(value)
                                           },
                                         ),
                                       ),
@@ -473,7 +515,10 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   _phoneController.text,
                   _secondaryContactController.text,
                   _selectedBloodGroup ?? "",
-                  _dateController.text);
+                  _dateController.text,
+                  _panController.text,
+                  _aadharController.text,
+                  _emailIdController.text);
 
               if (validation) {
                 Utils.showCustomDialogueBox(
@@ -488,7 +533,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                       try {
                         final params = {
                           'employeeKey': "employeedetails",
-                          'jsonEmployeeData': addFuelTypeJsonData(),
+                          'jsonEmployeeData': addEmployeeJsonData(),
                           'url': widget.isEdit
                               ? NetworkUrl.updateEmployeeUrl
                               : NetworkUrl.addEmployeeUrl,
@@ -633,7 +678,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 }
               },
               isNumberEnable: !isPan,
-              maxLength: isPan ? 12 : 16,
+              maxLength: isPan ? 10 : 12,
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_10),
             SizedBox(
@@ -706,13 +751,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             padding:
                 EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
-              color: Constant.WHITE_PRIMARY,
-              borderRadius: BorderRadius.circular(Constant.SIZE_08),
-              border: Border.all(
-                  color: errorText != null
-                      ? Colors.grey.shade300
-                      : Constant.RED_PRIMARY),
-            ),
+                color: Constant.WHITE_PRIMARY,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color:
+                      errorText != null ? Colors.red : const Color(0xFF666666),
+                  width: errorText != null ? 1 : 0.3,
+                )),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -859,14 +904,15 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
-  Map<String, dynamic> addFuelTypeJsonData() {
+  Map<String, dynamic> addEmployeeJsonData() {
     return {
-      if (!widget.isEdit) "adminId": 1,
+      if (!widget.isEdit) "adminId": loginUserId,
       if (widget.isEdit) "employeeId": employeeId,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "fullName": _nameController.text,
       "phone": _phoneController.text,
       "secondaryPhone": _secondaryContactController.text,
+      "emailId": _emailIdController.text,
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,

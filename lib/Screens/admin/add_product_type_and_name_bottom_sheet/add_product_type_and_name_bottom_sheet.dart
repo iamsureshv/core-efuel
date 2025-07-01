@@ -29,7 +29,24 @@ class _AddProductTypeAndNameBottomSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+
     _passwordController.text = widget.selectedValue ?? "";
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -104,7 +121,7 @@ class _AddProductTypeAndNameBottomSheetState
     return Column(
       children: [
         CommonTextFieldWidget(
-          header: "Enter Product Type",
+          header: "Enter ${widget.header}",
           placeholder: "Enter Text",
           errorText: null,
           controller: _passwordController,
@@ -162,7 +179,7 @@ class _AddProductTypeAndNameBottomSheetState
     await Utils.showCustomDialogueBox(
       context: context,
       title: "Confirm Addition",
-      message: "Are you sure you want to add this product type?",
+      message: "Are you sure you want to add this ${widget.header}?",
       onConfirm: () async {
         setState(() => _isLoading = true);
 
@@ -171,14 +188,17 @@ class _AddProductTypeAndNameBottomSheetState
             Utils.printLog("Selected Type ${widget.selectedType}");
             final type = widget.selectedType?.trim();
             if (type != null && type.isNotEmpty) {
-              ref.read(dropdownProvider.notifier).addItem(type, password);
+              final newValue = "$password#true";
+              ref.read(dropdownProvider.notifier).addItem(type, newValue);
 
               if (mounted) {
                 Utils.showToasts(
-                  "Product type successfully added.",
+                  "${widget.header} successfully added.",
                   context,
                   ToastGravity.CENTER,
                 );
+                ref.read(newlyAddedDropdownValueProvider.notifier).state =
+                    newValue;
                 NavUtil.onBackPressed(context);
               }
             } else {
@@ -202,9 +222,17 @@ class _AddProductTypeAndNameBottomSheetState
                 ? response.message
                 : response.error;
 
-            if (mounted && message != null && message.isNotEmpty) {
-              Utils.showToasts(message, context, ToastGravity.CENTER);
-              NavUtil.onBackPressed(context);
+            final type = widget.selectedType?.trim();
+            if (type != null && type.isNotEmpty) {
+              final newValue = "$password#true";
+              ref.read(dropdownProvider.notifier).addItem(type, newValue);
+
+              if (mounted && message != null && message.isNotEmpty) {
+                Utils.showToasts(message, context, ToastGravity.CENTER);
+                ref.read(newlyAddedDropdownValueProvider.notifier).state =
+                    newValue;
+                NavUtil.onBackPressed(context);
+              }
             }
           }
         } catch (e) {
@@ -225,11 +253,17 @@ class _AddProductTypeAndNameBottomSheetState
   }
 
   Map<String, dynamic> _getJson() {
+    final type = widget.selectedType?.trim();
+    Utils.printLog("Selected Type $type");
+    final password = _passwordController.text.trim();
+
+    final newValue = "$password#true";
+
     return {
-      "key": "productCategory",
-      "oldValue": widget.selectedValue,
-      "newValue": _passwordController.text,
-      "pumpId": 2
+      "key": type,
+      "oldValue": "${widget.selectedValue}#true",
+      "newValue": newValue,
+      "pumpId": petrolPumpId
     };
   }
 }

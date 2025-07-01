@@ -1,19 +1,4 @@
-import 'dart:convert';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/sale_calculation_details_screen.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CurrentStockTab extends ConsumerStatefulWidget {
   const CurrentStockTab({super.key});
@@ -38,7 +23,7 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   }
 
   fetchpetrolPumpID() async {
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
       petrolPumpId = pumpId;
     });

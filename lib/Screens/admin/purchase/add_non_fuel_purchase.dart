@@ -1,30 +1,13 @@
-import 'dart:io';
-
-import 'package:collection/collection.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_non_fuel_purchase_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 
 class NonFuelPurchaseScreen extends ConsumerStatefulWidget {
   const NonFuelPurchaseScreen(
@@ -58,6 +41,22 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   String? invoiceDate;
   String? deliveryDate;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   final List<NozzleInput> nozzleInputs = [
     NozzleInput(),
   ];
@@ -82,9 +81,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(dropdownProvider.notifier).fetchDropdownData();
+      ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
 
       final invoiceNotifier = ref.read(invoiceFormProvider.notifier);
 
@@ -303,6 +302,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   ),
                   const SizedBox(height: 16),
                   // const DottedBoxCaptureButton(),
+                  DottedBoxCaptureButton(
+                    onPressed: captureReceipt,
+                    title:
+                        'Please upload the invoice for this purchase \Supported formats: PDF maximum size 5MB',
+                    buttonText: 'Upload Invoice',
+                  ),
                   const SizedBox(height: 10),
                   if (selectedImage != null)
                     Container(
@@ -550,7 +555,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                                 onSelected: (value) {
                                   ref
                                       .read(dropdownProvider.notifier)
-                                      .updateDropdowns(value);
+                                      .updateDropdowns(value, petrolPumpId);
 
                                   setState(() {
                                     nozzleInputs[i].productCategory = value;
@@ -749,6 +754,32 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> captureReceipt() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+
+    if (result != null && result.files.single.path != null) {
+      File pdfFile = File(result.files.single.path!);
+      int fileSizeInBytes = pdfFile.lengthSync();
+      double fileSizeInMB = fileSizeInBytes / (1024 * 1024);
+
+      if (fileSizeInMB <= 5) {
+        ref.read(selectedImageProvider.notifier).setImage(pdfFile);
+      } else {
+        Utils.showToasts(
+            "File size should not exceed 5MB.",
+            // ignore: use_build_context_synchronously
+            context,
+            ToastGravity.CENTER);
+      }
+    } else {
+      // ignore: use_build_context_synchronously
+      Utils.showToasts("No PDF file selected..", context, ToastGravity.CENTER);
+    }
   }
 
   void updateProduct(int index) {
@@ -954,6 +985,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     builder: (context) => CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
+                      initialSelectedValue: selectedValue,
                       onSelected: onSelected,
                     ),
                   );
@@ -1023,8 +1055,6 @@ Widget buildTextField(
   bool isNumKeyboard = true,
   bool autoCaptialTrue = true,
 }) {
-  // bool isNumericField = label == "Litres *";
-
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -1209,5 +1239,5 @@ class AddedProductsNotifier extends StateNotifier<List<Product>> {
     }
   }
 }
-
+//1206
 //1266

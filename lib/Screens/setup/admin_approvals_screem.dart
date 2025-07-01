@@ -22,16 +22,8 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
 
     // Define labels
     final List<String> labels = isApproval
-        ? ['Expense', 'Dg Fueling']
-        : [
-            'Expense',
-            'ITPS',
-            'CCMS',
-            'UPI',
-            'Paytm',
-            'Online Banking',
-            'Bank Deposit'
-          ];
+        ? ['Expense', 'DG Fueling']
+        : ['ITPS', 'CCMS', 'UPI', 'Paytm', 'Online Banking', 'Bank Deposit'];
 
     // Map label to selected state
     final Map<String, bool> selectedItems = {

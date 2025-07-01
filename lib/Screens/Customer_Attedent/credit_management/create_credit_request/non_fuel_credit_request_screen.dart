@@ -7,6 +7,7 @@ import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -32,10 +33,25 @@ class _NonFuelCreditRequestScreenState
   List<Product> productList = [];
   final Uuid uuid = const Uuid();
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     productList.add(Product(
         creditId: uuid.v4(),
         productCategory: "",
@@ -132,7 +148,7 @@ class _NonFuelCreditRequestScreenState
         createdBy: selectedCreditCustomer!.first.createdBy ?? "",
         createdByEmailId: selectedCreditCustomer.first.createdBy ?? "",
         customerId: selectedCreditCustomer.first.customerId,
-        petrolPumpId: 2,
+        petrolPumpId: petrolPumpId,
         products: productList,
       );
     } else {
@@ -144,7 +160,7 @@ class _NonFuelCreditRequestScreenState
         createdBy: selectedCreditCustomer!.createdBy ?? "",
         createdByEmailId: selectedCreditCustomer.createdByEmailId ?? "",
         customerId: selectedCreditCustomer.id,
-        petrolPumpId: 2,
+        petrolPumpId: petrolPumpId,
         products: productList,
       );
     }
@@ -484,9 +500,27 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? productType;
   final Uuid uuid = const Uuid();
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+
+    fetchLoginUserDetails();
     uomController = TextEditingController(
         text: widget.product.uomQuantity?.toString() ?? "");
     productCategory = widget.product.productCategory;
@@ -512,7 +546,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               element.productName == productName &&
               element.productType == productType,
           orElse: () => PriceDetailsModel(
-              quantity: "1L", productCategory: "", price: "0.0"),
+              quantity: "1L", productCategory: "", price: 0.0),
         );
 
         return double.tryParse(fuelData.price.toString()) ?? 0.0;
@@ -609,14 +643,12 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                               if (screenName == "Non-fuel") {
                                 ref
                                     .read(dropdownProvider.notifier)
-                                    .updateDropdowns(val);
+                                    .updateDropdowns(val, petrolPumpId);
                               }
                               updateProduct();
                             },
                           ),
                         ),
-
-                        
                         const SizedBox(width: 10),
                         Expanded(
                           child: buildDropdownField(
@@ -720,6 +752,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     builder: (context) => CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
+                      initialSelectedValue: selectedValue,
                       onSelected: onSelected,
                     ),
                   );

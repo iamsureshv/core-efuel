@@ -31,6 +31,7 @@ class ProfileData {
   String? endDate;
   String? phoneNumber;
   String? address;
+  double? dueAmount;
   String? companyName;
   String? identityProof;
   String? identityProofBase64;
@@ -46,6 +47,7 @@ class ProfileData {
       this.endDate,
       this.phoneNumber,
       this.address,
+      this.dueAmount,
       this.companyName,
       this.identityProof,
       this.identityProofBase64,
@@ -61,6 +63,7 @@ class ProfileData {
     endDate = json['endDate'];
     phoneNumber = json['phoneNumber'];
     address = json['address'];
+    dueAmount = json['dueAmount'];
     companyName = json['companyName'];
     identityProof = json['identityProof'];
     identityProofBase64 = json['identityProofBase64'];
@@ -85,6 +88,7 @@ class ProfileData {
     data['endDate'] = this.endDate;
     data['phoneNumber'] = this.phoneNumber;
     data['address'] = this.address;
+    data['dueAmount'] = this.dueAmount;
     data['companyName'] = this.companyName;
     data['identityProof'] = this.identityProof;
     data['identityProofBase64'] = this.identityProofBase64;

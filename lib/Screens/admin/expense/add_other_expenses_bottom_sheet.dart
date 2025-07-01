@@ -13,6 +13,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -79,6 +80,7 @@ class _AddOtherDGFuellingBottomSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
 
     if (widget.isEdit && widget.data != null) {
       final data = widget.data!;
@@ -112,6 +114,19 @@ class _AddOtherDGFuellingBottomSheetState
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$fileName');
     return await file.writeAsBytes(bytes);
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -446,8 +461,8 @@ class _AddOtherDGFuellingBottomSheetState
       "amount": amountController.text,
       "description": descriptionController.text,
       "expenseDate": dateController.text,
-      "petrolPumpId": 2,
-      "userId": 2
+      "petrolPumpId": petrolPumpId,
+      "userId": loginUserId
     };
     return data;
   }
@@ -657,9 +672,9 @@ class _AddOtherDGFuellingBottomSheetState
 
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
         // if (label == "From Date") {
-          setState(() {
-            dateController.text = formattedDate;
-          });
+        setState(() {
+          dateController.text = formattedDate;
+        });
         // }
       },
       currentTime: now,

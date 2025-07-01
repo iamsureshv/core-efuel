@@ -16,6 +16,7 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -140,7 +141,7 @@ class _CreateDailySalesRegisterState
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     if (widget.isEdit && widget.report != null) {
       final reports = widget.report!;
       for (final report in reports) {
@@ -165,6 +166,20 @@ class _CreateDailySalesRegisterState
         }
       }
     }
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   Future<void> _storeImageFromBase64(String base64Data, String fuelType) async {
@@ -670,7 +685,7 @@ class _CreateDailySalesRegisterState
   // Group
   Widget _buildDipDetails() {
     var params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getTankUrl,
       "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
       'fuelType': selectedTabName
@@ -830,7 +845,7 @@ class _CreateDailySalesRegisterState
 
   Widget _buildMeterReading() {
     var params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getMeterReadingUrl,
       "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
       'fuelType': selectedTabName
@@ -1037,7 +1052,7 @@ class _CreateDailySalesRegisterState
 
   Widget _buildSalesCalculationFields() {
     var params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getSalesCalculationUrl,
       "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
       'fuelType': selectedTabName
@@ -1166,7 +1181,7 @@ class _CreateDailySalesRegisterState
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
-         // ref.invalidate(fuelTypeImageProvider);
+        // ref.invalidate(fuelTypeImageProvider);
         ref.invalidate(getTankAndStockProvider);
         ref.invalidate(getMeterReadingProvider);
         ref.invalidate(getDailySalesProvider);
@@ -1197,7 +1212,6 @@ class _CreateDailySalesRegisterState
       ),
     );
   }
- 
 
   Widget buildTextField(
     BuildContext context,

@@ -64,7 +64,7 @@ import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/purchase_list_model.dart';
 import 'package:efuelsoft/model/sales_calculation_list.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
-import 'package:efuelsoft/model/sales_calculation_model/view_fuel_sales_calculation_model.dart';
+import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/stock_level_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
@@ -680,7 +680,7 @@ class LoginService {
     }
   }
 
-  Future<ViewFuelSalesCalcualtionModel> getFuleSalesDetailsServices(
+  Future<ViewSalesCalculationModel> getFuleSalesDetailsServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -692,8 +692,8 @@ class LoginService {
       // ✅ Correct handling for a JSON Map
       if (decodedData is Map<String, dynamic>) {
         // if (decodedData.containsKey("message")) {
-        ViewFuelSalesCalcualtionModel parsedModel =
-            ViewFuelSalesCalcualtionModel.fromJson(decodedData);
+        ViewSalesCalculationModel parsedModel =
+            ViewSalesCalculationModel.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
         // } else if (decodedData.containsKey("error")) {
@@ -865,18 +865,23 @@ class LoginService {
     }
   }
 
-  Future<List<AdvanceSalaryListModel>> getAdvanceSalaryListServices(
+  Future<AdvanceSalaryListModel> getAdvanceSalaryListServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
 
     if (response != null) {
-      List<dynamic> decodedData = json.decode(response);
+      // List<dynamic> decodedData = json.decode(response);
 
-      List<AdvanceSalaryListModel> responseData = decodedData
-          .map((item) => AdvanceSalaryListModel.fromJson(item))
-          .toList();
+      // List<AdvanceSalaryListModel> responseData = decodedData
+      //     .map((item) => AdvanceSalaryListModel.fromJson(item))
+      //     .toList();
+
+      var jsonResponse = json.decode(response);
+      AdvanceSalaryListModel responseData =
+          AdvanceSalaryListModel.fromJson(jsonResponse);
+      Utils.printLog("responseData in Service: $responseData");
 
       Utils.printLog('Parsed JSON: In Services $responseData');
 
@@ -2220,22 +2225,28 @@ class LoginService {
   Future<DespensingUnitListModel> getDespensingUnitListServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
-
     var response = await presenter.getAPIData(partUrl);
+    Utils.printLog("Response in Servid=ce 1111s  $response");
 
     if (response != null) {
       var jsonResponse = json.decode(response);
-      var responseData = DespensingUnitListModel.fromJson(jsonResponse);
-      Utils.printLog(
-          'Parsed JSON: In Services $responseData'); // Debugging print statement
-      // List<dynamic> decodedData = json.decode(response);
-      // List<DispensingUnit> responseData =
-      //     decodedData.map((item) => DispensingUnit.fromJson(item)).toList();
 
-      Utils.printLog('Parsed JSON: In Services $responseData');
+      Utils.printLog("Response in Servid=ces  $jsonResponse");
 
-      return responseData;
+      // ✅ Handle empty or message-only response
+      if (jsonResponse is Map<String, dynamic> &&
+          jsonResponse.containsKey("message") &&
+          !jsonResponse.containsKey("dispensing-unit")) {
+        return DespensingUnitListModel(
+          dispensingUnit: [],
+          message: jsonResponse["message"],
+          status: jsonResponse["status"] ?? "empty", // handle null safely
+        );
+      }
+
+      return DespensingUnitListModel.fromJson(jsonResponse);
     } else {
+      Utils.printLog("Re&&&&&&&&&ce 1111s  $response");
       throw Exception('Failed to load data');
     }
   }
@@ -2248,7 +2259,6 @@ class LoginService {
     File diverImage,
     File receiptImage,
   ) async {
-    print("requestData::::::: $requestData");
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.asyncPostMultipleFileUploadPresenter(

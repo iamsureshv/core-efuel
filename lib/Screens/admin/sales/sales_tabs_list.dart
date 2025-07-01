@@ -1,8 +1,7 @@
 import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/daily_sales_register_list.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/sale_calculationList_tab.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/sale_calculation_list_tab.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selectImageProvider.dart';
@@ -171,12 +170,13 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                 selectedTab == StockTab.currentStock
                     ? {
                         ref.read(editnonfuelsaleCal.notifier).state = true,
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          CreateSalesCalculationPage(
-                            isEdit: false,
-                          ),
-                        )
+                        // NavUtil.navigateToPushScreen(
+                        //   context,
+                        //   CreateSalesCalculationPage(
+                        //     isEdit: false,
+                        //     openingBalance:widget.
+                        //   ),
+                        // )
                       }
                     : NavUtil.navigateToPushScreen(
                         context,

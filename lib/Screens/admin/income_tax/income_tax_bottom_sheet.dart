@@ -1,39 +1,20 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class FuelPriceBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -60,9 +41,22 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   String selectedTabName = "MS";
   int selectedTabIndex = 0;
 
+ int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -171,8 +165,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                 message:
                                     "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
                                 onConfirm: () async {
-                                  // if (receiptImages != null) {
-                                  if (mounted) {
+                                   if (mounted) {
                                     setState(() {
                                       _isLoading = true;
                                     });
@@ -221,10 +214,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                       });
                                     }
                                   }
-                                  // } else {
-                                  //   Utils.showToasts("please take selfie",
-                                  //       context, ToastGravity.CENTER);
-                                  // }
+                                
                                 });
                             // } else {
                             //   Utils.showToasts(
@@ -266,7 +256,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   Map<String, dynamic> getAnnounceMentJsonData() {
     Utils.printLog("Adding Announcement unit");
 
-    final data = {"description": descriptionController.text, "petrolPumpId": 2};
+    final data = {"description": descriptionController.text, "petrolPumpId": petrolPumpId};
     return data;
   }
 

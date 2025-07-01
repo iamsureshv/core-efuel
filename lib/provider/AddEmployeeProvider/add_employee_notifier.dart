@@ -1,3 +1,4 @@
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:flutter/material.dart';
 
 class AddEmployeeState extends ChangeNotifier {
@@ -17,7 +18,7 @@ class AddEmployeeState extends ChangeNotifier {
   String get secondaryContact => _secondaryContact;
   String get bloodGroup => _bloodGroup;
   String get dateOfJoin => _dateOfJoin;
-  String get uomQuandity => _designation;
+  String get designation => _designation;
   String get price => _price;
 
   // Error messages
@@ -67,15 +68,21 @@ class AddEmployeeState extends ChangeNotifier {
     notifyListeners();
   }
 
+  final RegExp _emailRegExp = RegExp(
+    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+    caseSensitive: false,
+    multiLine: false,
+  );
+
   void _validateEmail() {
     if (_email.isEmpty) {
-      _emailError = "Email is required";
+      _emailError = StringsUtil.EMAIL_REQUIRED_TXT;
+    } else if (!_emailRegExp.hasMatch(_email)) {
+      _emailError = StringsUtil.INVALID_EMAIL;
     } else {
       _emailError = null;
     }
   }
-
-  // String? get emailError => _emailError;
 
   void _validateFullName() {
     if (_fullName.isEmpty) {
@@ -108,8 +115,9 @@ class AddEmployeeState extends ChangeNotifier {
   }
 
   void _validatesecondaryContact() {
-    if (_secondaryContact.isNotEmpty &&
-        !RegExp(r'^[6-9]\d{9}$').hasMatch(_secondaryContact)) {
+    if (_secondaryContact.isEmpty) {
+      _secondaryContactError = "Phone number is required";
+    } else if (!RegExp(r'^[6-9]\d{9}$').hasMatch(_secondaryContact)) {
       _secondaryContactError = "Enter valid 10-digit phone number";
     } else {
       _secondaryContactError = null;
@@ -151,7 +159,7 @@ class AddEmployeeState extends ChangeNotifier {
   }
 
   void _validateDesignation() {
-    if (_designation == null) {
+    if (_designation.isEmpty) {
       _designationError = "Designation required";
     } else {
       _designationError = null;
@@ -213,6 +221,7 @@ class AddEmployeeState extends ChangeNotifier {
         designationError == null &&
         _secondaryContactError == null &&
         _aadharNumberError == null &&
+        _emailError == null &&
         _panNumberError == null;
   }
 
@@ -222,14 +231,26 @@ class AddEmployeeState extends ChangeNotifier {
         _emailError == null;
   }
 
-  bool validateEmployee(BuildContext context, String designation, String name,
-      String phone, String secondaryContact, String blood, String date) {
+  bool validateEmployee(
+      BuildContext context,
+      String designation,
+      String name,
+      String phone,
+      String secondaryContact,
+      String blood,
+      String date,
+      String pan,
+      String aadhar,
+      String email) {
     setDesignation(designation);
     setFullName(name);
     setPhoneNumber(phone);
     setsecondaryContact(secondaryContact);
     setbloodGroup(blood);
     setdateOfJoin(date);
+    setPanNumber(pan);
+    setAadharNumber(aadhar);
+    setEmail(email);
 
     if (isFuelStockValid) {
       return true;

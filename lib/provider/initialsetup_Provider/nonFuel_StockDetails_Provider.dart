@@ -1,6 +1,5 @@
 import 'package:efuelsoft/model/nonfuel_stockDetails_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'non_fuel_stock_model.dart';
 
 class NonFuelStockNotifier extends StateNotifier<List<NonFuelStockItemModel>> {
   NonFuelStockNotifier() : super([NonFuelStockItemModel()]);
@@ -18,6 +17,10 @@ class NonFuelStockNotifier extends StateNotifier<List<NonFuelStockItemModel>> {
     final newState = [...state];
     newState[index] = updatedItem;
     state = newState;
+  }
+
+  void addItemFromData(NonFuelStockItemModel item) {
+    state = [...state, item];
   }
 
   void updateDate(int index, DateTime date) {

@@ -5,12 +5,14 @@ import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_scr
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view_employee_details.dart';
 import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/model/employee_list_model.dart';
+import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -34,13 +36,32 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
     var params = jsonEncode({
       'date': formattedDate,
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allEmployeeUrl,
     });
 
@@ -128,6 +149,20 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                   data: (data) {
                     final allEmployees = data.employeeList ?? [];
 
+                    if (allEmployees.isEmpty) {
+                      return Center(
+                        child: Text(
+                          "No Employees Data Available",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      );
+                    }
+
                     List<EmployeeList> filteredEmployees = allEmployees.where(
                       (employee) {
                         final name = employee.fullName ?? '';
@@ -180,6 +215,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
+          ref.invalidate(addEmployeeProvider);
           NavUtil.navigateToPushScreen(
               context, const AddEmployeeScreen(isEdit: false));
         },

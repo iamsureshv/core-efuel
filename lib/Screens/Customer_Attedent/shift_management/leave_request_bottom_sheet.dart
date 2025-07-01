@@ -27,11 +27,10 @@ class LeaveRequestBottomSheet extends ConsumerStatefulWidget {
   final String selectedLeaveType;
 
   @override
-  _LeaveRequestBottomSheetState createState() =>
-      _LeaveRequestBottomSheetState();
+  LeaveRequestBottomSheetState createState() => LeaveRequestBottomSheetState();
 }
 
-class _LeaveRequestBottomSheetState
+class LeaveRequestBottomSheetState
     extends ConsumerState<LeaveRequestBottomSheet> {
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
@@ -54,12 +53,15 @@ class _LeaveRequestBottomSheetState
 
   int loginUserId = 0;
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+  int petrolPumpId = 0;
 
-    Utils.printLog("Login User ID $userId");
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
     setState(() {
       loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -102,7 +104,7 @@ class _LeaveRequestBottomSheetState
                       Constant.CONTAINER_SIZE_20,
                     ),
                   ),
-                if (selectedLeaveType.isEmpty) const SizedBox(height: 10),
+                if (selectedLeaveType.isEmpty)  SizedBox(height:  Constant.CONTAINER_SIZE_10),
                 if (selectedLeaveType.isEmpty) _buildRadioOption("Full day"),
                 if (selectedLeaveType.isEmpty) _buildRadioOption("Half a Day"),
                 const SizedBox(height: 10),
@@ -379,7 +381,6 @@ class _LeaveRequestBottomSheetState
   Widget _buildTextField(
     String label,
     String? errorText, {
-    // bool isReadOnly = false,
     required Function(String) onChanged,
   }) {
     return Column(
@@ -432,15 +433,6 @@ class _LeaveRequestBottomSheetState
                 width: 1.5,
               ),
             ),
-
-            // // Focused Border (When clicked)
-            // focusedBorder: OutlineInputBorder(
-            //   borderRadius: BorderRadius.circular(10),
-            //   borderSide: const BorderSide(
-            //     color: Color(0xFF007A4D), // Green Border when focused
-            //     width: 1.5,
-            //   ),
-            // ),
 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -591,7 +583,7 @@ class _LeaveRequestBottomSheetState
     }
 
     final data = {
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "leaveType": modifiedLeaveType,
       "startTime": _fromDateController.text,
       if (isFullDay) "endTime": _toDateController.text,

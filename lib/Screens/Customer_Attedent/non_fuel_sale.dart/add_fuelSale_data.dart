@@ -7,6 +7,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -31,10 +32,27 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
   List<NonFuleSaleModel> productList = [];
   final Uuid uuid = const Uuid();
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
 
+    fetchLoginUserDetails();
     productList.add(NonFuleSaleModel(
       id: uuid.v4(),
       productCategory: "",
@@ -43,7 +61,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
       productType: "",
       uomQty: null,
       paymentType: "",
-      petrolPumpId: 2,
+      petrolPumpId: petrolPumpId,
       total: 0.0,
     ));
   }
@@ -58,7 +76,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
         productType: "",
         uomQty: null,
         paymentType: "",
-        petrolPumpId: 2,
+        petrolPumpId: petrolPumpId,
         total: 0.0,
       ));
     });
@@ -316,6 +334,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? productName;
   String? productType;
   String? paymentType;
+  int? petrolPumpId;
   final Uuid uuid = const Uuid();
 
   @override
@@ -327,6 +346,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     productName = widget.product.productName;
     productType = widget.product.productType;
     paymentType = widget.product.paymentType;
+    petrolPumpId = widget.product.petrolPumpId;
     uomController.addListener(() {
       updateProduct();
     });
@@ -347,7 +367,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               element.productName == productName &&
               element.productType == productType,
           orElse: () => PriceDetailsModel(
-              quantity: "1L", productCategory: "", price: "0.0"),
+              quantity: "1L", productCategory: "", price: 0.0),
         );
 
         return double.tryParse(fuelData.price.toString()) ?? 0.0;
@@ -371,7 +391,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
         productName: productName ?? "",
         productType: productType ?? "",
         paymentType: paymentType,
-        petrolPumpId: 2,
+        petrolPumpId: petrolPumpId,
         uomQty: double.tryParse(uomController.text) ?? 0.0,
         total: double.parse(
           calculateAmount().toStringAsFixed(2),
@@ -422,7 +442,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
 
                               ref
                                   .read(dropdownProvider.notifier)
-                                  .updateDropdowns(val);
+                                  .updateDropdowns(val, petrolPumpId ?? 0);
                             },
                           ),
                         ),
@@ -587,6 +607,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     builder: (context) => CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
+                      initialSelectedValue: selectedValue,
                       onSelected: onSelected,
                     ),
                   );

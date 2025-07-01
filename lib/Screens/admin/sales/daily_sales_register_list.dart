@@ -1,19 +1,6 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
-import 'package:efuelsoft/provider/provider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 class DailySalesRegisterScreen extends ConsumerStatefulWidget {
   const DailySalesRegisterScreen({super.key});
@@ -25,26 +12,28 @@ class DailySalesRegisterScreen extends ConsumerStatefulWidget {
 
 class _DailySalesRegisterScreenState
     extends ConsumerState<DailySalesRegisterScreen> {
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      // 'year': "2025",
-      'id': "2",
+      'id': petrolPumpId,
       'partUrl': "efuel/sales/getallsalesbydate",
     });
 
@@ -57,75 +46,78 @@ class _DailySalesRegisterScreenState
         color: Constant.WHITE_SECONDARY,
         child: Column(
           children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: Constant.CONTAINER_SIZE_50,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        itemCount: months.length + 1,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final selectedMonth =
-                              ref.watch(selectedMonthProvider);
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: Constant.CONTAINER_SIZE_50,
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: ListUtil.monthList.length + 1,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final selectedMonth = ref.watch(selectedMonthProvider);
 
-                          bool isAllSelected =
-                              index == 0 && selectedMonth == "All";
-                          bool isSelected =
-                              index > 0 && selectedMonth == months[index - 1];
+                        bool isAllSelected =
+                            index == 0 && selectedMonth == "All";
+                        bool isSelected = index > 0 &&
+                            selectedMonth == ListUtil.monthList[index - 1];
 
-                          return GestureDetector(
-                            onTap: () {
-                              ref.read(selectedMonthProvider.notifier).state =
-                                  index == 0 ? "All" : months[index - 1];
-                            },
-                            child: Container(
-                              height: Constant.CONTAINER_SIZE_40,
-                              margin: const EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 10),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: isAllSelected || isSelected
-                                        ? Constant.GREEN_PRIMARY
-                                        : Constant.transparent,
-                                    width: 1,
-                                  ),
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  index == 0 ? "All" : months[index - 1],
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    (isAllSelected || isSelected)
-                                        ? Constant.GREEN_PRIMARY
-                                        : Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_13,
-                                  ),
+                        return GestureDetector(
+                          onTap: () {
+                            ref.read(selectedMonthProvider.notifier).state =
+                                index == 0
+                                    ? "All"
+                                    : ListUtil.monthList[index - 1];
+                          },
+                          child: Container(
+                            height: Constant.CONTAINER_SIZE_40,
+                            margin: const EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 10),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: isAllSelected || isSelected
+                                      ? Constant.GREEN_PRIMARY
+                                      : Constant.transparent,
+                                  width: 1,
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
+                            child: Center(
+                              child: Text(
+                                index == 0
+                                    ? "All"
+                                    : ListUtil.monthList[index - 1],
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  (isAllSelected || isSelected)
+                                      ? Constant.GREEN_PRIMARY
+                                      : Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_13,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
             Expanded(
               child: sales.when(
                 data: (data) {
                   debugPrint("fuelCreditDetails data: $data");
-              
+
                   Map<String, List<Map<String, String>>> fullList = {};
-              
+
                   if (data.allDateWithMonth != null) {
                     var monthItem = data.allDateWithMonth!;
-              
+
                     if (monthItem.month != null && monthItem.dateList != null) {
                       List<Map<String, String>> dateList =
                           monthItem.dateList!.map((dateObj) {
@@ -134,18 +126,20 @@ class _DailySalesRegisterScreenState
                           "fullName": dateObj.fullName ?? "",
                         };
                       }).toList();
-              
+
                       // 🔥 Sort the list by date descending (recent first)
                       dateList.sort((a, b) {
-                        DateTime dateA = DateFormat('dd-MM-yyyy').parse(a['date']!);
-                        DateTime dateB = DateFormat('dd-MM-yyyy').parse(b['date']!);
+                        DateTime dateA =
+                            DateFormat('dd-MM-yyyy').parse(a['date']!);
+                        DateTime dateB =
+                            DateFormat('dd-MM-yyyy').parse(b['date']!);
                         return dateB.compareTo(dateA); // Recent first
                       });
-              
+
                       fullList[monthItem.month!] = dateList;
                     }
                   }
-              
+
                   // Apply month filter
                   Map<String, List<Map<String, String>>> filteredData = {};
                   if (selectedMonth == "All") {
@@ -156,7 +150,7 @@ class _DailySalesRegisterScreenState
                       filteredData[formattedMonth] = fullList[formattedMonth]!;
                     }
                   }
-              
+
                   if (filteredData.isEmpty) {
                     return Center(
                       child: Text(
@@ -169,22 +163,24 @@ class _DailySalesRegisterScreenState
                       ),
                     );
                   }
-              
+
                   return ListView.builder(
                     itemCount: filteredData.keys.length,
-                    padding:
-                        EdgeInsets.only(top: Constant.SIZE_08, left: 5, right: 5),
+                    padding: EdgeInsets.only(
+                        top: Constant.SIZE_08, left: 5, right: 5),
                     itemBuilder: (context, monthIndex) {
                       String month = filteredData.keys.elementAt(monthIndex);
-                      List<Map<String, String>> salesList = filteredData[month]!;
-              
+                      List<Map<String, String>> salesList =
+                          filteredData[month]!;
+
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             width: double.infinity,
                             decoration:
-                                AppStyles.listCardHeaderContainerDecoration(context),
+                                AppStyles.listCardHeaderContainerDecoration(
+                                    context),
                             padding: const EdgeInsets.all(12),
                             margin: EdgeInsets.symmetric(
                                 vertical: Constant.SIZE_05, horizontal: 8),
@@ -215,7 +211,8 @@ class _DailySalesRegisterScreenState
                                 },
                                 child: Container(
                                   decoration:
-                                      AppStyles.listCardContainerDecoration(context),
+                                      AppStyles.listCardContainerDecoration(
+                                          context),
                                   child: ListTile(
                                     title: Text(
                                       Utils.toSlashDateFormat(sale['date']!),

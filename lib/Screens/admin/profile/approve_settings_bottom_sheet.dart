@@ -4,6 +4,7 @@ import 'package:efuelsoft/model/certificate_list_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -34,10 +35,29 @@ class _ApproveSettingsBottomSheetState
   bool _isLoading = false;
   final Map<String, bool> toggleStates = {};
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allDgFuelAndExpenseUrl,
     });
 

@@ -1,46 +1,27 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/ceritficate/certificate_list.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
 import 'package:efuelsoft/model/get_editable_competator_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class UpdateCompitatorAnalysisBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -108,10 +89,24 @@ class _UpdateCompitatorAnalysisBottomSheetState
   }
 
   int? unitId = 0;
-
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   String? selectedMonth;
@@ -122,7 +117,7 @@ class _UpdateCompitatorAnalysisBottomSheetState
     final formState = ref.watch(dispensingUnitFormProvider);
 
     final primaryCompetitorParams = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getPrimaryCompitatorUrl,
     });
 
@@ -374,7 +369,7 @@ class _UpdateCompitatorAnalysisBottomSheetState
   Widget _buildNozzleInputs(
       BuildContext context, DispensingUnitFormState formState) {
     final primaryCompetitorParams = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getEditCompitatorUrl,
       'competitorName': selectedPrimary,
       'monthYear': '$selectedMonth-2025'
@@ -670,6 +665,7 @@ class _UpdateCompitatorAnalysisBottomSheetState
               builder: (context) => CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
+                initialSelectedValue: selectedValue,
                 onSelected: onSelected,
               ),
             );

@@ -14,6 +14,25 @@ class CreateDensityRegisterState
   String selectedTabName = "MS";
   int selectedTabIndex = 0;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   final Map<String, List<TextEditingController>> observedDensityMap = {};
   final Map<String, List<TextEditingController>> observedTempMap = {};
   final Map<String, List<TextEditingController>> correctedDensityMap = {};
@@ -158,8 +177,8 @@ class CreateDensityRegisterState
             fuelType: fuelType,
             date: DateFormat('dd-MM-yyyy').format(DateTime.now()),
             remark: remark[fuelType]?.text ?? '',
-            petrolpumpId: 2,
-            userId: 1,
+            petrolpumpId: petrolPumpId,
+            userId: loginUserId,
           ),
           tankerDetailsRequests: entries,
           reciptDetailsReq: reciptData,
@@ -233,7 +252,7 @@ class CreateDensityRegisterState
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=2&fuelType=$selectedTabName",
+          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId&fuelType=$selectedTabName",
     });
 
     final densityResponse = ref.watch(getTankAndFuleDensityDetails(params));

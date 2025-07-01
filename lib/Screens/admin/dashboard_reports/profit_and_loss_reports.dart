@@ -1,18 +1,5 @@
-import 'dart:convert';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class ProfitAndLossReportsScreen extends ConsumerStatefulWidget {
   const ProfitAndLossReportsScreen({super.key});
@@ -27,10 +14,28 @@ class _ProfitAndLossReportsScreenState
   int? _selectedMonthIndex;
   String? selectedMonth;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'year': selectedMonth ?? "2025",
       'partUrl': NetworkUrl.dboardProfitAndLossUrl,
     });

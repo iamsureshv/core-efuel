@@ -41,7 +41,7 @@ class _RejectedPendingApprovalBottomSheetState
   int loginUserId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {

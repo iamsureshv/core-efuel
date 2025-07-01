@@ -1,15 +1,4 @@
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class EditNonFuelProductBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -43,8 +32,8 @@ class _EditNonFuelProductBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {

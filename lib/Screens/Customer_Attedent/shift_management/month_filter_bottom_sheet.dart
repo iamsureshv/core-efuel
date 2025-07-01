@@ -1,8 +1,4 @@
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 Future<void> showSelectionBottomSheet({
   required BuildContext context,
@@ -24,7 +20,7 @@ Future<void> showSelectionBottomSheet({
     isScrollControlled: true,
     builder: (context) {
       int currentYear = DateTime.now().year;
-      int selectedYearIndex = 1; // Move outside StatefulBuilder
+      int selectedYearIndex = 1;
 
       return StatefulBuilder(
         builder: (context, setState) {
@@ -34,22 +30,25 @@ Future<void> showSelectionBottomSheet({
             currentYear + 1
           ];
 
-          double contentHeight = (items.length * 50) + 140;
-          double maxHeight = 400;
+          const double maxHeight = 400;
+
+          final double contentHeight = items.isEmpty
+              ? (items.length * 50).toDouble() + 150.0 + 60.0
+              : (items.length * 40).toDouble() + 150.0;
+
+          final double finalHeight =
+              contentHeight > maxHeight ? maxHeight : contentHeight;
 
           return Stack(
             clipBehavior: Clip.none,
             children: [
               Container(
-                height: contentHeight > maxHeight ? maxHeight : contentHeight,
+                height: finalHeight,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.vertical(
                       top: Radius.circular(Constant.CONTAINER_SIZE_16)),
                   color: Constant.WHITE_PRIMARY,
                 ),
-                // height: (title == "Status")
-                //     ? Constant.CONTAINER_SIZE_330
-                //     : Constant.CONATAINER_SIZE_400,
                 child: Padding(
                   padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                   child: Column(
@@ -106,8 +105,6 @@ Future<void> showSelectionBottomSheet({
                         ],
                       ),
                       SizedBox(height: Constant.CONTAINER_SIZE_12),
-
-                      // Scrollable content
                       Expanded(
                         child: Scrollbar(
                           thumbVisibility: true,
@@ -119,29 +116,54 @@ Future<void> showSelectionBottomSheet({
                                 ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
+                                  // padding: EdgeInsets.symmetric(vertical: 12),
                                   itemCount: items.length,
                                   itemBuilder: (context, index) {
                                     final item = items[index];
-                                    return RadioListTile<String>(
-                                      title: Text(
-                                        item,
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                      value: item,
-                                      visualDensity: VisualDensity.compact,
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      activeColor: Constant.GREEN_PRIMARY,
-                                      groupValue: tempSelectedValue,
-                                      onChanged: (value) {
-                                        setState(() {
-                                          tempSelectedValue = value;
-                                        });
+
+                                    return GestureDetector(
+                                      onTap: () {
+                                        setState(
+                                            () => tempSelectedValue = item);
                                       },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 8,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            CustomRadioButton(
+                                              value: item,
+                                              groupValue:
+                                                  tempSelectedValue ?? '',
+                                              onChanged: (value) {
+                                                setState(() =>
+                                                    tempSelectedValue = value);
+                                              },
+                                              borderWidth: 1.5,
+                                              size: Constant.CONTAINER_SIZE_24,
+                                              selectedColor:
+                                                  Constant.GREEN_PRIMARY,
+                                              unselectedColor:
+                                                  Constant.BLACK_PRIMARY,
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                item,
+                                                style:
+                                                    AppStyles.customTextStyle(
+                                                  context,
+                                                  Constant.BLACK_PRIMARY,
+                                                  Constant.FONT_WEIGHT_400,
+                                                  Constant.CONTAINER_SIZE_16,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     );
                                   },
                                 ),
@@ -150,7 +172,6 @@ Future<void> showSelectionBottomSheet({
                           ),
                         ),
                       ),
-
                       SizedBox(height: Constant.CONTAINER_SIZE_12),
                       SizedBox(
                         width: double.infinity,

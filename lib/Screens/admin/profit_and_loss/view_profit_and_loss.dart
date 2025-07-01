@@ -20,6 +20,7 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -58,15 +59,30 @@ class _ViewProfitAndLossScreenState
   final TextEditingController roundOffController = TextEditingController();
   String? invoiceDate;
   String? deliveryDate;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'monthYear': widget.selectedMonth,
       'partUrl': NetworkUrl.viewProfitLossUrl,
     });

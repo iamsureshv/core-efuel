@@ -9,6 +9,7 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -24,7 +25,7 @@ class PreviewDailySalesScreen extends ConsumerStatefulWidget {
   final bool isEdit;
   final String createdDate;
 
-  PreviewDailySalesScreen(
+  const PreviewDailySalesScreen(
       {Key? key,
       required this.isEdit,
       required this.salesDataList,
@@ -40,6 +41,25 @@ class _PreviewDailySalesScreenState
     extends ConsumerState<PreviewDailySalesScreen> {
   int selectedIndex = 0;
   bool _isLoading = false;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,11 +100,11 @@ class _PreviewDailySalesScreenState
                           });
                         },
                         child: AnimatedContainer(
-                          duration: Duration(milliseconds: 300),
+                          duration:const Duration(milliseconds: 300),
                           margin:
-                              EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                           const   EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                           padding:
-                              EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                           const   EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Constant.BLACK_PRIMARY
@@ -365,12 +385,12 @@ class _PreviewDailySalesScreenState
                     Utils.printLog("Final Data $salesDataJsonList");
                     try {
                       final params = {
-                        'petrolPumpID': 2,
-                        'userId': 45,
+                        'petrolPumpID': petrolPumpId,
+                        'userId': loginUserId,
                         'fuelDataKey': "dailySalesData",
                         'jsonInvoiceData': salesDataJsonList,
                         'url': widget.isEdit
-                            ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=2"
+                            ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=$petrolPumpId"
                             : NetworkUrl.addDsrUrl,
                       };
                       Utils.printLog("Json Params $params");

@@ -8,6 +8,7 @@ import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
@@ -44,16 +45,20 @@ class ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
   }
 
   int loginUserId = 0;
+  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
+  
   @override
   Widget build(BuildContext context) {
     final selectedImage = ref.watch(selectedImageProvider);
@@ -409,7 +414,7 @@ class ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
       "status": "PRESENT",
       "month": currentMonth,
       "location": {"latitude": lat.toString(), "longitude": lang.toString()},
-      "petrolPumpId": "2"
+      "petrolPumpId": petrolPumpId
     };
     return data;
   }

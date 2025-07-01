@@ -1,23 +1,6 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
-import 'package:efuelsoft/model/dashboard_models/payment_and_credit_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/payment_recived_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class CreditAndPaymentReportsScreen extends ConsumerStatefulWidget {
   const CreditAndPaymentReportsScreen({super.key});
@@ -38,10 +21,28 @@ class _CreditAndPaymentReportsScreenState
   String? selectedCustomerName;
   String? selectedCustomerId;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.dboardCreditAndPaymentUrl,
     });
 
@@ -73,7 +74,10 @@ class _CreditAndPaymentReportsScreenState
   }
 
   Widget buildCustomerListDropDown(BuildContext context) {
-    return ref.watch(getCreditCustomerListProvider("")).when(
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
             if (data.isEmpty) {
               return const Center(child: Text("No Data Available"));
@@ -220,7 +224,7 @@ class _CreditAndPaymentReportsScreenState
 
   Widget _buildTransactions() {
     final params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'customerId': int.tryParse(selectedCustomerId ?? "0"),
       'partUrl': selectedCreditTab == CreditTab.credit
           ? NetworkUrl.getGivenCreditUrl

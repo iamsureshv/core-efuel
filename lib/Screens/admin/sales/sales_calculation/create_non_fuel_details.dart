@@ -1,6 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
-// Helper class to include productType with each product
 class ProductWithType {
   final String productType;
   final Product product;
@@ -9,8 +8,8 @@ class ProductWithType {
 }
 
 class CreateNonFuelDetails extends ConsumerStatefulWidget {
-  const CreateNonFuelDetails({super.key});
-
+  const CreateNonFuelDetails({super.key, required this.saleDate});
+  final String? saleDate;
   @override
   NonFuelSalescalculationDetailsState createState() =>
       NonFuelSalescalculationDetailsState();
@@ -23,6 +22,25 @@ class NonFuelSalescalculationDetailsState
     return formatter.format(date);
   }
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(
     BuildContext context,
@@ -32,7 +50,7 @@ class NonFuelSalescalculationDetailsState
     Utils.printLog(formattedDate);
     var params = jsonEncode({
       'partUrl':
-          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=2&soldDate=$formattedDate",
+          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$formattedDate",
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));

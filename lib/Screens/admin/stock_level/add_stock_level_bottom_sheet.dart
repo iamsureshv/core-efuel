@@ -6,6 +6,8 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_datefield.dart';
@@ -79,7 +81,7 @@ class _AddStockLevelBottomSheetState
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     final fuelStock = widget.fuelStock;
     final nonFuelStock = widget.nonFuelStock;
 
@@ -117,6 +119,21 @@ class _AddStockLevelBottomSheetState
     }
 
     selectedLeaveType = widget.selectedLeaveType;
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -494,6 +511,7 @@ class _AddStockLevelBottomSheetState
               builder: (context) => CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
+                initialSelectedValue: selectedValue,
                 onSelected: onSelected,
               ),
             );
@@ -596,7 +614,7 @@ class _AddStockLevelBottomSheetState
       "productName": _productNameController.text,
       "quantity": _uomQuantityController.text,
       "expirationDate": _fromDateController.text,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "price": _priceController.text
     };
 
@@ -609,7 +627,7 @@ class _AddStockLevelBottomSheetState
       "fuelType": fuelType,
       "tankCapacity": double.tryParse(_tankCapacityController.text),
       "currentStock": double.tryParse(_currentLevelController.text),
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "tankNumber": int.tryParse(_tankNumberController.text)
     };
 

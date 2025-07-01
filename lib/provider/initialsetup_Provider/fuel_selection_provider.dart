@@ -1,7 +1,6 @@
 import 'package:efuelsoft/model/fuel_selection_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 final fuelSelectionProvider =
     StateNotifierProvider<FuelSelectionNotifier, FuelSelectionModel>((ref) {
   return FuelSelectionNotifier();
@@ -29,4 +28,7 @@ class FuelSelectionNotifier extends StateNotifier<FuelSelectionModel> {
       customNonFuelOthers: others,
     );
   }
+
+
+  
 }

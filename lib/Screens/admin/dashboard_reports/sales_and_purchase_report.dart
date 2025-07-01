@@ -1,21 +1,5 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_fuel_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class SalesAndPurchaseReportsScreen extends ConsumerStatefulWidget {
   const SalesAndPurchaseReportsScreen({super.key});
@@ -40,11 +24,29 @@ class _SalesAndPurchaseReportsScreenState
   String selectedFuelType = "MS";
   String selectedProductType = "lubricant";
 
-  String petrolPumpId = "2";
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   String getDashboardParams({
     required StockTab tab,
-    required String petrolPumpId,
+    required int petrolPumpId,
   }) {
     return jsonEncode({
       'year': selectedYear,
@@ -646,6 +648,7 @@ class _SalesAndPurchaseReportsScreenState
               builder: (context) => CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
+                initialSelectedValue: selectedValue,
                 onSelected: onSelected,
               ),
             );

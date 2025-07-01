@@ -1,24 +1,7 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/add_compitator_analysis_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/delete_compitator_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/update_compitator_bottom_sheet.dart';
-import 'package:efuelsoft/model/compitator_performance_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CompetitorAnalysisScreen extends ConsumerStatefulWidget {
   const CompetitorAnalysisScreen({super.key});
@@ -36,10 +19,28 @@ class _CompetitorAnalysisScreenState
   String? selectedPrimary;
   String? selectedSecondary;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final primaryCompetitorParams = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getPrimaryCompitatorUrl,
     });
 
@@ -342,7 +343,7 @@ class _CompetitorAnalysisScreenState
     }
 
     final params = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'primaryCompetitorName': selectedPrimary,
       'secondaryCompetitorName': selectedSecondary,
       'partUrl': NetworkUrl.getCompitatorPerformanceUrl,

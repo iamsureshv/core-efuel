@@ -23,9 +23,9 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       final savedData = ref.read(salesCalculationProvider);
       final fuelSaleRequestsList = savedData.fuelSaleRequests;
 
-      Utils.printLog(
-        "Saved fuelSaleRequests: ${jsonEncode(fuelSaleRequestsList?.map((e) => e.toJson()).toList())}",
-      );
+      // Utils.printLog(
+      //   "Saved fuelSaleRequests: ${jsonEncode(fuelSaleRequestsList?.map((e) => e.toJson()).toList())}",
+      // );
 
       if (fuelSaleRequestsList == null || fuelSaleRequestsList.isEmpty) return;
 
@@ -99,16 +99,49 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                       )),
                   const SizedBox(height: 10),
                   ..._receiptImages[selectedDU]!.map(
-                    (imageFile) => ListTile(
-                      leading: const Icon(Icons.image),
-                      title: Text(imageFile.path.split('/').last),
+                    (imageFile) => GestureDetector(
                       onTap: () {
                         NavUtil.navigateToPushScreen(
                           context,
                           ImagePreviewPage(imageUrls: [imageFile]),
                         );
                       },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_SECONDARY,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(left: 8.0),
+                              child: Icon(Icons.image, color: Colors.black54),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                imageFile.path.split('/').last,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
+                    // ListTile(
+                    //   leading: const Icon(Icons.image),
+                    //   title: Text(imageFile.path.split('/').last),
+                    //   onTap: () {
+
+                    //   },
+                    // ),
                   ),
                 ],
               ),
@@ -275,14 +308,8 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: CommonTextFieldWidget(
-                header: "Cumulative Volume",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: cumulativeVolume),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
+              child: Container(),
+            )
           ],
         ),
       ],
@@ -355,9 +382,10 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                 controller: _subTabController,
                 children: subTabs.map((du) {
                   if (du == "Closing Volume") {
-                    final savedData = ref.read(salesCalculationProvider);
+                    
+                    // final savedData = ref.read(salesCalculationProvider);
                     final closingVolumeInputs = savedData.closingVolumeInputs;
-
+Utils.printLog("Closing Volume Inptur $closingVolumeInputs");
                     return _buildClosingVolumeList(closingVolumeInputs!);
                   }
                   return _buildSalesVolume(du, fuelSaleRequestsList);

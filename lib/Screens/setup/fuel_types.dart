@@ -1,12 +1,4 @@
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelTypes extends ConsumerStatefulWidget {
   final GlobalKey<FormState>? formKey;
@@ -28,7 +20,7 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
 
   Map<String, bool> fuelTypes = {};
   final Map<String, bool> nonFuelProduct = {
-    'Lubricants': false,
+    'Lubricant': false,
     'Tyres': false,
     'Batteries': false,
     'Snackss': false,
@@ -44,11 +36,25 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
   Map<String, bool> get selectedItems =>
       widget.index == 1 ? fuelTypes : nonFuelProduct;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     Utils.printLog("widget index ::: ${widget.index}");
-
+    fetchLoginUserDetails();
     fetchDropdownList();
 
     // Fetch dropdown and initialize fuelTypes
@@ -57,7 +63,7 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
   fetchDropdownList() {
     final dropdownNotifier = ref.read(dropdownProvider.notifier);
 
-    dropdownNotifier.fetchDropdownData().then((_) {
+    dropdownNotifier.fetchDropdownData(petrolPumpId).then((_) {
       final dropdownState = ref.read(dropdownProvider);
       final List<String> fuelTypesList = dropdownState?.fuelType ?? [];
 
@@ -172,7 +178,7 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
               Text(
                 widget.index == 1
                     ? 'What types of fuel do you sell at this station?'
-                    : 'What non-fuel products do you sell at this station?',
+                    : 'Which additional products or services do you offer?',
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -185,7 +191,7 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
                 key: fuelTypeFieldKey,
                 validator: (_) {
                   if (!_validateSelection(selectedItems)) {
-                    return 'Please select at least one option and fill "Others" if selected.';
+                    return "Please select at least one option. If you choose 'Others', make sure to provide additional details.";
                   }
                   return null;
                 },
@@ -194,44 +200,74 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ...selectedItems.entries.map((entry) {
-                        return CheckboxListTile(
-                          title: Text(
-                            entry.key,
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                          activeColor: Constant.GREEN_PRIMARY,
-                          value: entry.value,
-                          onChanged: (val) {
+                        final isSelected = entry.value;
+                        return GestureDetector(
+                          onTap: () {
                             setState(() {
-                              selectedItems[entry.key] = val!;
+                              selectedItems[entry.key] = !isSelected;
                               if (entry.key == 'Others' &&
-                                  val == true &&
+                                  !isSelected &&
                                   currentOtherControllers.isEmpty) {
                                 _addNewOtherFuelField();
                               }
-                              if (entry.key == 'Others' && val == false) {
+                              if (entry.key == 'Others' && isSelected) {
                                 currentOtherControllers.clear();
                               }
                               _saveSelectionToProvider();
                             });
                             fuelTypeFieldKey.currentState?.validate();
                           },
-                          controlAffinity: ListTileControlAffinity.leading,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              children: [
+                                Container(
+                                  height: 24,
+                                  width: 24,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? Constant.GREEN_PRIMARY
+                                          : Colors.grey,
+                                      width: 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: isSelected
+                                        ? Constant.GREEN_PRIMARY
+                                        : Colors.transparent,
+                                  ),
+                                  child: isSelected
+                                      ? const Icon(Icons.check,
+                                          size: 16, color: Colors.white)
+                                      : null,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    entry.key,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         );
                       }).toList(),
                       if (field.hasError)
                         Padding(
-                          padding: const EdgeInsets.only(left: 16.0, bottom: 8),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             field.errorText!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 12,
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.RED_PRIMARY,
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
                             ),
                           ),
                         ),
@@ -327,7 +363,8 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
             ],
           ),
         ),
-        if (_isLoading) Center(child: ColorLoader3())
+        if (_isLoading)
+          SizedBox(height: 100, child: Center(child: ColorLoader3()))
       ],
     );
   }

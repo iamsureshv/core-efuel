@@ -1,23 +1,14 @@
-import 'dart:io';
-
 import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/model/create_sales_calculation_model.dart';
-import 'package:efuelsoft/provider/SalesCalculationProvider/create_sales_calculation_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+
+final totalPaymentAmountProvider = StateProvider<double>((ref) => 0.0);
 
 class SalesPaymentScreen extends ConsumerStatefulWidget {
-  const SalesPaymentScreen({super.key});
+  const SalesPaymentScreen(
+      {super.key, required this.isEdit, required this.saleDate});
+
+  final bool isEdit;
+  final String? saleDate;
 
   @override
   ConsumerState<SalesPaymentScreen> createState() => _SalesPaymentScreenState();
@@ -27,10 +18,35 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   final Map<String, File?> _images = {};
   final Map<String, TextEditingController> amountControllers = {};
   final Map<String, TextEditingController> utrControllers = {};
+  final Map<String, String?> amountErrors = {};
+  final Map<String, String?> utrErrors = {};
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   final paymentTypes =
+  //       Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
+  //   for (final type in paymentTypes) {
+  //     amountControllers[type] = TextEditingController();
+  //     if (type == "Online Payment") {
+  //       utrControllers[type] = TextEditingController();
+  //     }
+  //   }
+  // }
 
   @override
   void initState() {
     super.initState();
+
+    if (widget.isEdit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _initializeControllersFromApi();
+      });
+    } else {
+      _initializeControllersFromDropdown();
+    }
+  }
+
+  void _initializeControllersFromDropdown() {
     final paymentTypes =
         Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
     for (final type in paymentTypes) {
@@ -41,10 +57,100 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
     }
   }
 
+  Future<void> _initializeControllersFromApi() async {
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final tabParams = jsonEncode({
+      'partUrl':
+          "efuel/salesCalculation/payment?petrolPumpId=$pumpId&date=${widget.saleDate}"
+    });
+
+    final apiData =
+        await ref.read(getSaleCalculationPaymentDetail(tabParams).future);
+
+    for (final payment in apiData) {
+      final type = payment.paymentType ?? '';
+      if (type.isEmpty) continue;
+
+      amountControllers[type] =
+          TextEditingController(text: payment.amount?.toStringAsFixed(2) ?? '');
+
+      if (type == "Online Payment") {
+        // utrControllers[type] = TextEditingController(text: payment.utr ?? '');
+      }
+
+      // Handle image decoding
+      if (payment.paymentImage != null && payment.paymentImage!.isNotEmpty) {
+        final bytes = base64Decode(payment.paymentImage!);
+        final file = File('${Directory.systemTemp.path}/$type.jpg');
+        await file.writeAsBytes(bytes);
+        _images[type] = file;
+      }
+    }
+
+    setState(() {});
+  }
+
+  bool validateInputs() {
+    bool isValid = true;
+    amountErrors.clear();
+    utrErrors.clear();
+
+    final paymentTypes =
+        Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
+
+    for (final type in paymentTypes) {
+      final amountText = amountControllers[type]?.text ?? '';
+      final utrText = utrControllers[type]?.text ?? '';
+
+      // Validate amount
+      final amount = double.tryParse(amountText);
+      if (amount == null || amount <= 0) {
+        amountErrors[type] = "Enter valid amount";
+        isValid = false;
+      }
+
+      // UTR required only for Online Payment
+      if (type == "Online Payment" && (utrText.isEmpty || utrText.length < 5)) {
+        utrErrors[type] = "Enter valid UTR number";
+        isValid = false;
+      }
+    }
+
+    setState(() {}); // To trigger UI rebuild with errors
+    return isValid;
+  }
+
+  // Future<void> _storeSalesPaymentData() async {
+  //   final paymentTypes =
+  //       Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
+  //   final payments = <SalePaymentInputs>[];
+
+  //   for (final type in paymentTypes) {
+  //     final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
+  //     final utr = utrControllers[type]?.text;
+  //     final image = _images[type];
+  //     final base64Image =
+  //         image != null ? await Utils.encodeFileToBase64(image) : null;
+
+  //     payments.add(SalePaymentInputs(
+  //       paymentType: type,
+  //       amount: amount,
+  //       utrNo: utr,
+  //       paymentImage: base64Image,
+  //     ));
+  //   }
+
+  //   ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
+  //   debugPrint(
+  //       '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
+  // }
+
   Future<void> _storeSalesPaymentData() async {
     final paymentTypes =
         Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
     final payments = <SalePaymentInputs>[];
+    double totalAmount = 0.0;
 
     for (final type in paymentTypes) {
       final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
@@ -59,11 +165,21 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
         utrNo: utr,
         paymentImage: base64Image,
       ));
+
+      // ✅ Add to total
+      totalAmount += amount;
     }
 
+    // ✅ Update sale payments in existing provider
     ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
+
+    // ✅ Update total payment amount in separate provider
+    ref.read(totalPaymentAmountProvider.notifier).state =
+        double.parse(totalAmount.toStringAsFixed(2));
+
     debugPrint(
         '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
+    debugPrint("💰 Total Payment Amount: ₹${totalAmount.toStringAsFixed(2)}");
   }
 
   @override
@@ -99,6 +215,8 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
               setState(() => _images[title] = file);
               _storeSalesPaymentData();
             },
+            utrError: utrErrors[title],
+            amountError: amountErrors[title],
             onChanged: (_) async => await _storeSalesPaymentData(),
           );
         },
@@ -110,7 +228,11 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
 class PaymentCard extends StatelessWidget {
   final String title;
   final bool showTwoFields;
+
   final File? imageFile;
+  final String? amountError;
+  final String? utrError;
+
   final TextEditingController amountController;
   final TextEditingController? utrController;
   final Function(File?) onImageSelected;
@@ -119,6 +241,8 @@ class PaymentCard extends StatelessWidget {
   const PaymentCard({
     super.key,
     required this.title,
+    required this.amountError,
+    required this.utrError,
     required this.showTwoFields,
     required this.imageFile,
     required this.amountController,
@@ -147,7 +271,7 @@ class PaymentCard extends StatelessWidget {
                   child: CommonTextFieldWidget(
                     header: "UTR No",
                     placeholder: "Enter Number",
-                    errorText: null,
+                    errorText: utrError,
                     controller: utrController ?? TextEditingController(),
                     onChanged: onChanged,
                     isNumberEnable: true,
@@ -158,7 +282,7 @@ class PaymentCard extends StatelessWidget {
                   child: CommonTextFieldWidget(
                     header: "Amount",
                     placeholder: "Enter Number",
-                    errorText: null,
+                    errorText: amountError,
                     controller: amountController,
                     onChanged: onChanged,
                     isNumberEnable: true,
@@ -170,7 +294,9 @@ class PaymentCard extends StatelessWidget {
             CommonTextFieldWidget(
               header: "Amount",
               placeholder: "Enter Number",
-              errorText: null,
+              // errorText: ,
+              errorText: amountError,
+
               controller: amountController,
               onChanged: onChanged,
               isNumberEnable: true,

@@ -79,14 +79,13 @@ class Utils {
 
   static Future<String?> getBearerToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString("token");
+    final token = prefs.getString(StringsUtil.TOKEN);
 
     if (token != null && token.isNotEmpty) {
       printLog("BEARER TOKEN: $token");
       return token;
     }
-    printLog("DEVICE TOKEN NOT FOUND");
-
+    printLog("BEARER TOKEN NOT FOUND");
     return "";
   }
 

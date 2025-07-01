@@ -432,7 +432,7 @@ class ApprovedRequestFuelDetailsState
                 debugPrint("No Data Available condition met!");
                 return Center(
                   child: Text(
-                    "No Data Available",
+                    "No Approved Request Available",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -450,38 +450,16 @@ class ApprovedRequestFuelDetailsState
                 child: Column(
                   children: [
                     Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          data.first.customerName ?? "",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_24),
-                        )),
-                    // Align(
-                    //     alignment: Alignment.centerLeft,
-                    //     child: Text(
-                    //       data.first.approvedBy ?? "",
-                    //       style: AppStyles.customTextStyle(
-                    //           context,
-                    //           Constant.BLACK_SECONDARY,
-                    //           Constant.FONT_WEIGHT_500,
-                    //           Constant.CONTAINER_SIZE_18),
-                    //     )),
-                    // SizedBox(
-                    //   height: Constant.SIZE_02,
-                    // ),
-                    // Align(
-                    //     alignment: Alignment.centerLeft,
-                    //     child: Text(
-                    //       widget.date,
-                    //       style: AppStyles.customTextStyle(
-                    //           context,
-                    //           Constant.BLACK_SECONDARY,
-                    //           Constant.FONT_WEIGHT_400,
-                    //           Constant.CONTAINER_SIZE_16),
-                    //     )),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        data.first.customerName ?? "",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_24),
+                      ),
+                    ),
                     Row(
                       children: [
                         Expanded(
@@ -982,7 +960,7 @@ class ApprovedRequestFuelDetailsState
         final fuelData = prices.firstWhere(
           (element) => element.fuelType == fuelType,
           orElse: () =>
-              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: 0.0),
         );
 
         return double.tryParse(fuelData.price.toString()) ?? 0.0;
@@ -1146,7 +1124,7 @@ class ApprovedRequestFuelDetailsState
         setState(() {
           _isLoading = false;
         });
-        ref.invalidate(getApproved_request_list_Provider);
+        ref.invalidate(getApprovedRequestProvider);
         ref.invalidate(getCreditApprovalListProvider);
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously

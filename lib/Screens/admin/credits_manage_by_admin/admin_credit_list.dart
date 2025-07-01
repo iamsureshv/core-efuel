@@ -1,4 +1,3 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminCreditListScreen extends ConsumerStatefulWidget {
@@ -16,6 +15,26 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   // String? _searchWord;
   final TextEditingController _searchWord = TextEditingController();
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,10 +177,22 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   // Customer list widget
   Widget buildCustomerList() {
-    return ref.watch(getCreditCustomerListProvider("")).when(
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
             if (data.isEmpty) {
-              return const Center(child: Text("No Data Available"));
+              return Center(
+                  child: Text(
+                "No Credit Customer Available",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ));
             }
 
             final filteredData = data.where((item) {
@@ -178,12 +209,12 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             if (filteredData.isEmpty) {
               return Center(
                 child: Text(
-                  "No Data Found",
+                  "No Credit Customer Available for ${_searchWord.text}",
                   style: AppStyles.customTextStyle(
                     context,
-                    Constant.BLACK_PRIMARY,
+                    Constant.BLACK_SECONDARY,
                     FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
+                    Constant.CONTAINER_SIZE_20,
                   ),
                 ),
               );
@@ -239,7 +270,10 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   // Credit history widget (replace stub data with provider if needed)
   Widget buildCreditHistory() {
-    return ref.watch(getCreditListProvider("")).when(
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    return ref.watch(getCreditListProvider(params)).when(
           data: (data) {
             if (data.isEmpty) {
               return const Center(child: Text("No Credit History Available"));

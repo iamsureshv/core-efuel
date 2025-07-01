@@ -434,7 +434,7 @@ class ApiHelper {
       var request = http.MultipartRequest("POST", Uri.parse(url));
       // Add text fields
 
-      if (fuelDate.isNotEmpty) {
+      if (fuelDate.isNotEmpty && fuelDataKey.isNotEmpty) {
         Utils.printLog("Json 1 : ${fuelDate}");
         Utils.printLog("Json 1 Key : ${fuelDataKey}");
         request.fields[fuelDataKey] = fuelDate;

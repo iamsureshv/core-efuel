@@ -72,7 +72,8 @@ class _UpdateLeaveRequestBottomSheetState
   int loginUserId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -531,7 +532,6 @@ class _UpdateLeaveRequestBottomSheetState
           groupValue: selectedHalfDay,
           onChanged: (value) {
             setState(() {
-              // Updates only the bottom sheet state
               selectedHalfDay = value!;
               Utils.printLog("Selected Half Day: $selectedHalfDay");
             });
@@ -551,14 +551,6 @@ class _UpdateLeaveRequestBottomSheetState
     } else {
       modifiedLeaveType = 'FULL_DAY';
     }
-    // String modifiedLeaveType = '';
-    // if (selectedHalfDay == "First Half") {
-    //   modifiedLeaveType = 'HALF_DAY';
-    // } else if (selectedHalfDay == "Second Half") {
-    //   modifiedLeaveType = 'HALF_DAY';
-    // } else {
-    //   modifiedLeaveType = 'FULL_DAY';
-    // }
     final data = {
       "leaveType": modifiedLeaveType,
       "startTime": _fromDateController.text,

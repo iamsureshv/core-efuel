@@ -169,7 +169,6 @@ class ApprovedRequestDetailsState
                   if (data == null ||
                       data.isEmpty ||
                       (data.first.productDetails?.isEmpty ?? true)) {
-                    debugPrint("No Data Available condition met!");
                     return Center(
                         child: Text(
                       "No Data Available",
@@ -1783,7 +1782,7 @@ class ApprovedRequestDetailsState
         setState(() {
           _isLoading = false;
         });
-        ref.invalidate(getApproved_request_list_Provider);
+        ref.invalidate(getApprovedRequestProvider);
         ref.invalidate(getCreditApprovalListProvider);
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously

@@ -44,12 +44,16 @@ class _RejectSalesCalculationBottomSheetState
     fetchLoginUserDetails();
   }
 
+  int petrolPumpId = 0;
+
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -208,7 +212,7 @@ class _RejectSalesCalculationBottomSheetState
 
     final params = {
       "partUrl":
-          "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$salesId&isApproved=false&petrolPumpId=2&approvedById=$loginUserId&remarks=${_remarksController.text}",
+          "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$salesId&isApproved=false&petrolPumpId=$petrolPumpId&approvedById=$loginUserId&remarks=${_remarksController.text}",
     };
 
     try {

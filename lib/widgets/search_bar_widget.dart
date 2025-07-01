@@ -28,6 +28,12 @@ class SearchBarWidget extends ConsumerWidget {
       onChanged: (value) {
         ref.watch(searchQueryProvider.notifier).state = value;
       },
+      style: AppStyles.customTextStyle(
+        context,
+        Constant.BLACK_PRIMARY,
+        Constant.FONT_WEIGHT_400,
+        Constant.CONTAINER_SIZE_14,
+      ),
       decoration: InputDecoration(
         prefixIcon: IconButton(
           icon: SvgPicture.asset(

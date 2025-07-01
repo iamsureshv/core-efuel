@@ -1,18 +1,6 @@
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 enum StockTab { currentStock, stockVariation }
 
@@ -26,6 +14,27 @@ class StockLevelsScreen extends ConsumerStatefulWidget {
 class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
   StockTab selectedTab = StockTab.currentStock;
   bool _isLoading = false;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -153,7 +162,12 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
   }
 
   Widget _buildCurrentStockTab(WidgetRef ref) {
-    final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(""));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.allFuelStockUrl,
+    });
+
+    final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(params));
 
     return Column(
       children: [
@@ -481,9 +495,34 @@ class _NonFuelStockGroupedViewState
     extends ConsumerState<NonFuelStockGroupedView> {
   int selectedCategoryIndex = 0;
   bool _isLoading = false;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final nonFuelStocksAsync = ref.watch(getNonFuelStockLevelsProvider(""));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.allNonFuelStockUrl,
+    });
+    final nonFuelStocksAsync = ref.watch(getNonFuelStockLevelsProvider(params));
 
     return nonFuelStocksAsync.when(
       data: (response) {

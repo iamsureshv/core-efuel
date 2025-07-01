@@ -1,34 +1,20 @@
-// class ClosingVolumeFuelTypeModel {
-//   int? id;
-//   int? tankNumber;
-//   String? fuelType;
-
-//   ClosingVolumeFuelTypeModel({this.id, this.tankNumber, this.fuelType});
-
-//   ClosingVolumeFuelTypeModel.fromJson(Map<String, dynamic> json) {
-//     id = json['id'];
-//     tankNumber = json['tankNumber'];
-//     fuelType = json['fuelType'];
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['id'] = this.id;
-//     data['tankNumber'] = this.tankNumber;
-//     data['fuelType'] = this.fuelType;
-//     return data;
-//   }
-// }
 class ClosingVolumeFuelTypeModel {
   String? fuelType;
   List<int>? tankNumbers;
+  List<double?>? closingVolume;
   List<int>? stockIds;
 
-  ClosingVolumeFuelTypeModel({this.fuelType, this.tankNumbers, this.stockIds});
+  ClosingVolumeFuelTypeModel(
+      {this.fuelType, this.tankNumbers, this.closingVolume, this.stockIds});
 
   ClosingVolumeFuelTypeModel.fromJson(Map<String, dynamic> json) {
     fuelType = json['fuelType'];
     tankNumbers = json['tankNumbers'].cast<int>();
+
+    closingVolume = (json['closingVolume'] as List?)
+            ?.map((e) => e is num ? e.toDouble() : null)
+            .toList() ??
+        [];
     stockIds = json['stockIds'].cast<int>();
   }
 
@@ -36,6 +22,7 @@ class ClosingVolumeFuelTypeModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['fuelType'] = this.fuelType;
     data['tankNumbers'] = this.tankNumbers;
+    data['closingVolume'] = closingVolume;
     data['stockIds'] = this.stockIds;
     return data;
   }

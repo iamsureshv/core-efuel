@@ -10,6 +10,7 @@ import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -53,7 +54,22 @@ class _AddAuditReportBottomSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
     if (widget.isEdit && widget.data != null) _populateInitialData();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   void _populateInitialData() {
@@ -75,9 +91,6 @@ class _AddAuditReportBottomSheetState
       "description": descriptionController.text,
       "receiptImage": receiptImageFile ?? "",
     };
-
-    // _initialValues["description"] = descriptionController.text;
-    // _initialValues["receiptImage"] = receiptImageFile ?? "";
   }
 
   Future<File> _base64ToFile(String base64Str, String fileName) async {
@@ -86,18 +99,6 @@ class _AddAuditReportBottomSheetState
     final file = File('${dir.path}/$fileName');
     return await file.writeAsBytes(bytes);
   }
-
-  // Future<void> _captureReceipt() async {
-  //   final picker = ImagePicker();
-  //   Utils.takePicture(context, picker, (croppedImage) {
-  //     setState(() {
-  //       receiptImage = File(croppedImage.path);
-  //       receiptImageFile = base64String; // ✅ Update base64 string
-
-  //       ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
-  //     });
-  //   });
-  // }
 
   Future<void> _captureReceipt() async {
     final picker = ImagePicker();
@@ -187,7 +188,7 @@ class _AddAuditReportBottomSheetState
 
   Map<String, dynamic> _getCreateJson() => {
         "auditRemark": descriptionController.text,
-        "petrolPumpId": 2,
+        "petrolPumpId": petrolPumpId,
         "auditReportType": widget.header,
       };
 

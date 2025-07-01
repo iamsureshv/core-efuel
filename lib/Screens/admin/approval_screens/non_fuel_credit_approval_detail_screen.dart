@@ -626,8 +626,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                   ref.invalidate(getCreditApprovalListProvider);
                                   ref.invalidate(
                                       getCreditAndSalaryApprovalListProvider);
-                                  ref.invalidate(
-                                      getApproved_request_list_Provider);
+                                  ref.invalidate(getApprovedRequestProvider);
                                   // ref.invalidate(getCreditApprovalListProvider);
                                   // ref.invalidate(
                                   //     getApproved_request_list_Provider);

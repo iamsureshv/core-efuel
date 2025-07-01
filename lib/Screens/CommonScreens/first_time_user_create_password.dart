@@ -2,8 +2,10 @@ import 'package:efuelsoft/common/app_imports.dart';
 
 class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final String header;
+  final int userId;
 
-  const FirstTimeUserCreatePassword({super.key, required this.header});
+  const FirstTimeUserCreatePassword(
+      {super.key, required this.header, required this.userId});
 
   @override
   ConsumerState<FirstTimeUserCreatePassword> createState() =>
@@ -183,7 +185,7 @@ class _FirstTimeUserCreatePasswordState
       final response = await ref.read(
         updatePutApiProvider({
           'jsonData': _getResetPasswordJson(),
-          'url': NetworkUrl.resetPasswordUrl,
+          'url': NetworkUrl.setPasswordUrl,
         }).future,
       );
 
@@ -212,6 +214,7 @@ class _FirstTimeUserCreatePasswordState
 
   Map<String, dynamic> _getResetPasswordJson() {
     return {
+      "userId": widget.userId,
       "newPassword": _passwordController.text,
       "confirmNewPassword": _confirmPasswordController.text,
     };

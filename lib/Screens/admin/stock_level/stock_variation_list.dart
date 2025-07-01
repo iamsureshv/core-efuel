@@ -1,8 +1,10 @@
 import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/stock_level_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
@@ -17,9 +19,32 @@ class StockVariationScreen extends ConsumerStatefulWidget {
 }
 
 class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final stockLevel = ref.watch(getStockLevelsVariationProvider(""));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': "efuel/stock/getstocklevels",
+    });
+    final stockLevel = ref.watch(getStockLevelsVariationProvider(params));
 
     return Scaffold(
       body: Container(

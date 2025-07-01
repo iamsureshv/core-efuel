@@ -1,15 +1,4 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewShiftBottomSheet extends ConsumerStatefulWidget {
   const ViewShiftBottomSheet(
@@ -37,12 +26,25 @@ class ViewShiftBottomSheetSheetState
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
+      'userId': loginUserId,
       'startDate': widget.startDate.toString(),
       'endDate': widget.endDate.toString(),
     });

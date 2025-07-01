@@ -20,6 +20,8 @@ class _AddCreditCustomerScreenState
   final _companyNameController = TextEditingController();
   final _phoneNumberController = TextEditingController();
   final _addressController = TextEditingController();
+  final _dueAmountController = TextEditingController();
+
   final _creditLimitController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
@@ -33,10 +35,11 @@ class _AddCreditCustomerScreenState
   String? identityFile;
   String? chequeFile;
   int customerID = 0;
+
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     if (widget.isEdit) {
       final profileData = widget.customerDate;
       if (profileData != null) {
@@ -98,6 +101,22 @@ class _AddCreditCustomerScreenState
         });
       }
     }
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   Future<File> _base64ToFile(String base64Str, String fileName) async {
@@ -211,6 +230,20 @@ class _AddCreditCustomerScreenState
                           isNumberEnable: true,
                           isLastField: false,
                           maxLength: 10,
+                        ),
+                        const SizedBox(height: 8),
+                        CommonTextFieldWidget(
+                          header: "Due Amount*",
+                          placeholder: "Enter Amount",
+                          errorText: formState.dueAmountError,
+                          controller: _dueAmountController,
+                          onChanged: (value) => {
+                            ref
+                                .read(addCreditCustomerFormProvider.notifier)
+                                .updateDueAmount(value),
+                          },
+                          isNumberEnable: true,
+                          isLastField: true,
                         ),
                         const SizedBox(height: 8),
                         CommonTextFieldWidget(
@@ -542,6 +575,7 @@ class _AddCreditCustomerScreenState
                           companyName: _companyNameController.text,
                           phoneNumber: _phoneNumberController.text,
                           address: _addressController.text,
+                          dueAmount: _dueAmountController.text,
                           creditLimitAmount: _creditLimitController.text,
                           startDate: _startDateController.text,
                           endDate: _endDateController.text,
@@ -586,7 +620,7 @@ class _AddCreditCustomerScreenState
                                 'image2': bankPassbookImage,
                                 'url': widget.isEdit
                                     ? NetworkUrl.editCreditCustomerUrl
-                                    : "${NetworkUrl.addCreditCustomerUrl}?userId=1",
+                                    : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
                               };
 
                               final SuccessErrorMessageModel responseData;
@@ -785,6 +819,7 @@ class _AddCreditCustomerScreenState
                   builder: (context) => CommonDropdownBottomSheet(
                       title: title,
                       selectedType: selecedType ?? "Please Select",
+                      initialSelectedValue: selectedValue,
                       onSelected: onItemSelected),
                 ),
               }
@@ -856,7 +891,6 @@ class _AddCreditCustomerScreenState
                     ),
                   )
                 : SvgPicture.asset(icon, height: 60, width: 60),
-            // SvgPicture.asset(icon),
             const SizedBox(width: 12),
             Expanded(
                 child: Text(
@@ -903,7 +937,7 @@ class _AddCreditCustomerScreenState
 
     final data = {
       if (widget.isEdit) 'id': customerID,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "name": _customerNameController.text,
       "companyName": _companyNameController.text,
       "phoneNumber": _phoneNumberController.text,
@@ -913,6 +947,7 @@ class _AddCreditCustomerScreenState
       "interestRate": _interestRateController.text,
       "creditStartDate": _startDateController.text,
       "creditEndDate": _endDateController.text,
+      "dueAmount": double.tryParse(_dueAmountController.text),
       "vehicles": getVehicleJsonData(),
     };
     return data;
@@ -920,8 +955,10 @@ class _AddCreditCustomerScreenState
 
   List<Map<String, dynamic>> getVehicleJsonData() {
     Utils.printLog("Adding Vehicle Details");
-    List<Map<String, dynamic>> vehicleData =
-        vehicleList.map((input) => input.toMap(isEdit: widget.isEdit)).toList();
+    List<Map<String, dynamic>> vehicleData = vehicleList
+        .map(
+            (input) => input.toMap(isEdit: widget.isEdit, pumpId: petrolPumpId))
+        .toList();
 
     final data = vehicleData;
     return data;
@@ -935,21 +972,23 @@ class VehicleList {
   String? fuelType;
   String? vehicleType;
   int? vehicleId;
+  int? petrolPumpId;
 
-  VehicleList({
-    TextEditingController? vehicleNumber,
-    TextEditingController? tankCapacity,
-    this.fuelType,
-    this.vehicleType,
-    this.vehicleId,
-  })  : vehicleNumber = vehicleNumber ?? TextEditingController(),
+  VehicleList(
+      {TextEditingController? vehicleNumber,
+      TextEditingController? tankCapacity,
+      this.fuelType,
+      this.vehicleType,
+      this.vehicleId,
+      this.petrolPumpId})
+      : vehicleNumber = vehicleNumber ?? TextEditingController(),
         tankCapacity = tankCapacity ?? TextEditingController();
 
-  Map<String, dynamic> toMap({bool isEdit = false}) {
+  Map<String, dynamic> toMap({bool isEdit = false, required int pumpId}) {
     return {
       if (isEdit && vehicleId != null) 'id': vehicleId,
       'vehicleNumber': vehicleNumber.text,
-      if (!isEdit) "petrolPumpId": 2,
+      if (!isEdit) "petrolPumpId": pumpId,
       'vehicleType': vehicleType ?? '',
       'fuelType': fuelType ?? '',
       'tankCapacity': double.tryParse(tankCapacity.text),

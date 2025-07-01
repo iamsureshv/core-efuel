@@ -1,15 +1,16 @@
 import 'package:efuelsoft/model/create_sales_calculation_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// final salesCalculationProvider = StateNotifierProvider<SalesCalculationNotifier,
-//     CreateSalesCalculationModel>((ref) => SalesCalculationNotifier());
-
 class SalesCalculationNotifier
     extends StateNotifier<CreateSalesCalculationModel> {
   SalesCalculationNotifier() : super(CreateSalesCalculationModel());
 
   void setOpeningBalance(double balance) {
     state = state.copyWith(openingBalance: balance);
+  }
+
+  void setTotalAmount(double balance) {
+    state = state.copyWith(totalAmount: balance);
   }
 
   void updateFuelSaleRequests(List<FuelSaleRequests> updatedList) {
@@ -51,13 +52,14 @@ extension CopyWithExtension on CreateSalesCalculationModel {
     List<SalePaymentInputs>? salePaymentInputs,
     List<UpiPaymentInputs>? upiPaymentInputs,
     List<ClosingVolumeInputs>? closingVolumeInputs,
+    double? totalAmount,
   }) {
     return CreateSalesCalculationModel(
-      openingBalance: openingBalance ?? this.openingBalance,
-      fuelSaleRequests: fuelSaleRequests ?? this.fuelSaleRequests,
-      salePaymentInputs: salePaymentInputs ?? this.salePaymentInputs,
-      upiPaymentInputs: upiPaymentInputs ?? this.upiPaymentInputs,
-      closingVolumeInputs: closingVolumeInputs ?? this.closingVolumeInputs,
-    );
+        openingBalance: openingBalance ?? this.openingBalance,
+        fuelSaleRequests: fuelSaleRequests ?? this.fuelSaleRequests,
+        salePaymentInputs: salePaymentInputs ?? this.salePaymentInputs,
+        upiPaymentInputs: upiPaymentInputs ?? this.upiPaymentInputs,
+        closingVolumeInputs: closingVolumeInputs ?? this.closingVolumeInputs,
+        totalAmount: totalAmount ?? this.totalAmount);
   }
 }

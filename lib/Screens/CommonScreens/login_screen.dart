@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.dart';
+import 'package:efuelsoft/Screens/super_admin_dashboard.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:video_player/video_player.dart';
 
 /**
  * class LoginScreen
@@ -20,11 +24,24 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _isPasswordVisible = false;
   String token = '';
-
+  bool _showWatchDemo = true;
+  Timer? _demoTimer;
+  bool _showDemoVideo = false;
+  late VideoPlayerController _videoController;
+  bool _isVideoInitialized = false;
   @override
   void initState() {
     super.initState();
     getDevice();
+    _startDemoToggleTimer();
+  }
+
+  Future<void> _initVideo() async {
+    _videoController = VideoPlayerController.asset('assets/sample.mp4');
+    await _videoController.initialize();
+    setState(() {
+      _isVideoInitialized = true;
+    });
   }
 
   Future<void> getDevice() async {
@@ -36,12 +53,27 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
+  void _startDemoToggleTimer() {
+    _demoTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
+      setState(() {
+        _showWatchDemo = !_showWatchDemo;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _demoTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
+      resizeToAvoidBottomInset: false,
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -50,9 +82,186 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           children: [
             _buildHeader(context, screenHeight),
             _buildLoginForm(context),
+            if (_showDemoVideo) _buildDemoPopup(context),
+            _buildFooter(context, screenHeight),
             if (_isLoading) Center(child: ColorLoader3()),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildDemoPopup(BuildContext context) {
+    return Positioned.fill(
+      child: Align(
+        alignment: Alignment.center,
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF5B5B5B),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: Constant.CONTAINER_SIZE_10,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          width: double.infinity,
+          height: Constant.CONTAINER_SIZE_420,
+          child: Stack(
+            children: [
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  height: Constant.CONTAINER_SIZE_300,
+                  width: double.infinity,
+                  color: Constant.BLACK_PRIMARY,
+                  child: _isVideoInitialized
+                      ? AspectRatio(
+                          aspectRatio: _videoController.value.aspectRatio,
+                          child: VideoPlayer(_videoController),
+                        )
+                      : Center(child: ColorLoader3()),
+                ),
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: _isVideoInitialized
+                    ? IconButton(
+                        icon: Icon(
+                          _videoController.value.isPlaying
+                              ? Icons.pause_circle_outline
+                              : Icons.play_circle_outline,
+                          color: Constant.WHITE_PRIMARY,
+                          size: Constant.CONTAINER_SIZE_60,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _videoController.value.isPlaying
+                                ? _videoController.pause()
+                                : _videoController.play();
+                          });
+                        },
+                      )
+                    : const SizedBox(),
+              ),
+              Positioned(
+                top: Constant.SIZE_05,
+                right: Constant.SIZE_00,
+                child: IconButton(
+                  icon: SvgPicture.asset(
+                    ImageAndSvgUtils.CLOSE_SVG,
+                    color: Constant.WHITE_PRIMARY,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _showDemoVideo = false;
+                      _videoController.pause(); // Pause when closing
+                    });
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(BuildContext context, double screenHeight) {
+    return Positioned(
+      bottom: Constant.CONTAINER_SIZE_10,
+      left: Constant.SIZE_00,
+      right: Constant.SIZE_00,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Need Assistance? Contact Us!',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_14,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: Constant.SIZE_04),
+          Text(
+            '+91 98765 43210',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w700,
+              Constant.CONTAINER_SIZE_16,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: Constant.CONTAINER_SIZE_12),
+          Padding(
+            padding:
+                EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+            child: Text(
+              'New to eFuel? Watch our quick demo and get started with confidence.',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_13,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(height: Constant.CONTAINER_SIZE_12),
+
+          // This section will toggle visibility
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 1000),
+            child: _showWatchDemo
+                ? GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _initVideo();
+                        _showDemoVideo = true;
+                      });
+                    },
+                    child: Column(
+                      key: const ValueKey("watch_demo_visible"),
+                      children: [
+                        Text(
+                          "Product Journey",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.GREEN_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                        Container(
+                          width: Constant.CONTAINER_SIZE_110,
+                          height: 0.8,
+                          decoration: BoxDecoration(
+                            color: Constant.GREEN_PRIMARY,
+                            borderRadius:
+                                BorderRadius.circular(Constant.SIZE_04),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    key: const ValueKey("watch_demo_hidden"),
+                    children: [
+                      SizedBox(height: Constant.CONTAINER_SIZE_18),
+                      const SizedBox(
+                        height: 0.8,
+                      ),
+                    ],
+                  ),
+          ),
+
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
+        ],
       ),
     );
   }
@@ -228,21 +437,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       final responseData = await ref.read(loginDetailProvider(params).future);
 
       if (responseData.token?.isNotEmpty == true) {
-        // if (responseData.isFirstTimeLogin!) {
-        //   Utils.showAnimatedBottomDialog(
-        //     // ignore: use_build_context_synchronously
-        //     context: context,
-        //     header: "",
-        //     child: const FirstTimeUserCreatePassword(
-        //       header:
-        //           "You've successfully logged in. Now set a new password to secure your account",
-        //     ),
-        //   );
-        // } else {
-          await _saveUserData(responseData);
+        await _saveUserData(responseData);
 
-          _navigateBasedOnRole(responseData.role);
-        // }
+        _navigateBasedOnRole(
+            responseData.role, responseData.isSubscribed, responseData.userId!);
 
         setState(() => _isLoading = false);
         // ignore: use_build_context_synchronously
@@ -262,24 +460,44 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _saveUserData(Login response) async {
-    await SharedPreferenceUtils.saveDataInSF('token', response.token);
+    await SharedPreferenceUtils.saveDataInSF(StringsUtil.TOKEN, response.token);
     await SharedPreferenceUtils.saveDataInSF(
-        'PETROLPUMPID', response.petrolpumpId);
-    await SharedPreferenceUtils.saveDataInSF('USERID', response.userId);
-    await SharedPreferenceUtils.saveDataInSF('EMAILID', response.email);
-    await SharedPreferenceUtils.saveDataInSF('NAME', response.name);
-    await SharedPreferenceUtils.saveDataInSF('ROLE', response.role);
+        StringsUtil.PETROLPUMPID, response.petrolpumpId);
     await SharedPreferenceUtils.saveDataInSF(
-        'ISSUBCRIBED', response.isSubscribed);
+        StringsUtil.USERID, response.userId);
+    await SharedPreferenceUtils.saveDataInSF(StringsUtil.EMAILID, response.email);
+    await SharedPreferenceUtils.saveDataInSF(StringsUtil.USERNAME, response.name);
+    await SharedPreferenceUtils.saveDataInSF(StringsUtil.USERROLE, response.role);
     await SharedPreferenceUtils.saveDataInSF(
-        'ISFIRSTTIME', response.isFirstTimeLogin);
+        StringsUtil.ISSUBCRIBED, response.isSubscribed);
     await SharedPreferenceUtils.saveDataInSF(
-        'PROFILE', response.profilePicture);
+        StringsUtil.ISFIRSTTIME, response.isFirstTimeLogin);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.USERPROFILE, response.profilePicture);
   }
 
-  void _navigateBasedOnRole(String? role) {
+  void _navigateBasedOnRole(String? role, isSubscribed, int? userId) {
     if (role == "ADMIN" || role == "MANAGER") {
-      NavUtil.navigateToPushScreen(context, DashboardScreen());
+      if (!isSubscribed) {
+        NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
+
+        // Utils.showAnimatedBottomDialog(
+        //   // ignore: use_build_context_synchronously
+        //   context: context,
+        //   header: "",
+        //   child: FirstTimeUserCreatePassword(
+        //       header:
+        //           "You've successfully logged in. Now set a new password to secure your account",
+        //       userId: userId ?? 0),
+        // );
+      } else {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+      }
+    } else if (role == "SUPER_ADMIN") {
+      NavUtil.navigateToPushScreen(
+        context,
+        const SuperAdminDashboardScreen(),
+      );
     } else {
       //"CUSTOMER_ATTENDANT"
       NavUtil.navigateToPushScreen(

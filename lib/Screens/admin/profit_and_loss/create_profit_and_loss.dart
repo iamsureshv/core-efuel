@@ -1,30 +1,8 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/cso_reports/preview_cso_reports.dart';
 import 'package:efuelsoft/Screens/admin/profit_and_loss/preview_profit_and_loss.dart';
-// import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
-import 'package:efuelsoft/model/view_cso_report_model.dart';
-import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
-// import 'package:efuelsoft/model/view_profit_and_loss_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart' as monthly;
 import 'package:efuelsoft/model/view_profit_and_loss_model.dart' as view;
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
 
 class CreatetProfitAndLossScreen extends ConsumerStatefulWidget {
   const CreatetProfitAndLossScreen(
@@ -83,19 +61,6 @@ class _CreatetProfitAndLossScreenState
         "expenseType": entry.key,
       };
     }).toList();
-    // List<Map<String, dynamic>> profitLossExpenseInputs =
-    //     _expenseControllers.entries.map((entry) {
-    //   final matchedOriginal = originalExpenses.firstWhere(
-    //     (e) => e.expenseType?.toLowerCase() == entry.key.toLowerCase(),
-    //     orElse: () => view.ExpenseResponseForProfitLosses(id: null),
-    //   );
-
-    //   return {
-    //     if (widget.isEdit) "id": matchedOriginal.id,
-    //     "expenseAmount": double.tryParse(entry.value.text) ?? 0.0,
-    //     "expenseType": entry.key,
-    //   };
-    // }).toList();
 
     final isFormValid = formNotifier.validateForm(
       customerNameNumber: dealerMarginController.text,
@@ -119,7 +84,7 @@ class _CreatetProfitAndLossScreenState
 
     Map<String, dynamic> requestData = {
       "id": widget.isEdit ? widget.profitAndLossData?.data?.id : null,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "monthYear": "May-2025",
       "dealerMargin": double.tryParse(dealerMarginController.text) ?? 0.0,
       "miscellaneous":
@@ -151,12 +116,27 @@ class _CreatetProfitAndLossScreenState
   @override
   initState() {
     super.initState();
+    fetchLoginUserDetails();
 
     if (widget.isEdit && widget.profitAndLossData?.data != null) {
       selectedMonth = widget.selectedMonth ?? "";
 
       prefillData(widget.profitAndLossData!.data!);
     }
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -170,6 +150,7 @@ class _CreatetProfitAndLossScreenState
     var params = jsonEncode({
       'fromDate': widget.isEdit ? selectedMonth : "$selectedMonth-2025",
       'partUrl': NetworkUrl.getProfitLossByMonthUrl,
+      'petrolPumpId': petrolPumpId
     });
     final fuelTypes = (selectedMonth != null)
         ? ref.watch(getProfitAndLossByMonthProvider(params))

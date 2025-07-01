@@ -11,6 +11,7 @@ import 'package:efuelsoft/provider/CSOReportsProvider/dso_reports_provider.dart'
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
@@ -82,8 +83,21 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
   @override
   void initState() {
     super.initState();
-    // fromDateController.addListener(_onDateChanged);
-    // toDateController.addListener(_onDateChanged);
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -120,61 +134,8 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
     }
   }
 
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   fromDateController.addListener(_onDateChanged);
-  //   toDateController.addListener(_onDateChanged);
-
-  //   if (widget.isEdit) {
-  //     final reportData = widget.fuelData;
-  //     if (reportData != null) {
-  //       fromDateController.text = Utils.toSlashDateFormat(reportData.fromDate!);
-  //       toDateController.text = Utils.toSlashDateFormat(reportData.toDate!);
-  //       serialNumberController.text =
-  //           reportData.serialNumber!.toStringAsFixed(2);
-
-  //       if (reportData.csoDetailResponse != null) {
-  //         productList = reportData.csoDetailResponse!
-  //             .map((e) => GetCsoReportsViewModel(
-  //                   fuelType: e.fuelType,
-  //                   openingStock: e.openingStock,
-  //                   receipt: e.receipt,
-  //                   total: e.total,
-  //                   saleStock: e.sale,
-  //                   shortage: e.shortage.toString(),
-  //                   balance: e.balance,
-  //                 ))
-  //             .toList();
-  //       }
-
-  //       _isProductListInitialized = true;
-  //     }
-  //   }
-  // }
-
-  // void _onDateChanged() {
-  //   if (fromDateController.text.isNotEmpty &&
-  //       toDateController.text.isNotEmpty) {
-  //     final params = jsonEncode({
-  //       'fromDate': fromDateController.text,
-  //       'toDate': toDateController.text,
-  //       'partUrl': NetworkUrl.getCsoReportsUrl,
-  //     });
-
-  //     setState(() {
-  //       _isProductListInitialized = false;
-  //     });
-
-  //     ref.invalidate(getCSOReportsViewProvider(params));
-  //   }
-  // }
-
   @override
   void dispose() {
-    // fromDateController.removeListener(_onDateChanged);
-    // toDateController.removeListener(_onDateChanged);
     fromDateController.dispose();
     toDateController.dispose();
     serialNumberController.dispose();
@@ -198,7 +159,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
     }
 
     Map<String, dynamic> requestData = {
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "fromDate": fromDateController.text,
       "toDate": toDateController.text,
       "serialNumber": serialNumberController.text,

@@ -1,31 +1,8 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/non_fuel_credit_request_screen.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/add_credit_customer.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/confirm_payment_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_details.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
-import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
-import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
-import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 enum PaymentTab { givenCredit, paymentReceived }
 
@@ -45,13 +22,29 @@ class _TransactionDetailsScreenState
   String? selectedMonth;
   bool _isLoading = false;
   bool viewSelected = false;
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    // params =
-
     var params = jsonEncode({
       'customerId': widget.customerData.id,
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.viewCreditCustomerUrl,
     });
 
@@ -634,7 +627,7 @@ class _TransactionDetailsScreenState
 
   Widget _buildTransactions() {
     final params = jsonEncode({
-      'petrolPumpId': 2,
+      'petrolPumpId': petrolPumpId,
       'customerId': widget.customerData.id ?? "0",
       'partUrl': selectedTab == PaymentTab.givenCredit
           ? NetworkUrl.getGivenCreditUrl

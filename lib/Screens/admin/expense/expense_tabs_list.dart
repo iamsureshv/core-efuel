@@ -14,6 +14,8 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
@@ -57,10 +59,24 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
   final List<String> statusList = ["Approved/Pending", "Rejected"];
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -365,9 +381,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   Widget _buildexpanseTab(WidgetRef ref) {
     var params = jsonEncode({
       'year': "2025",
-      'id': "33",
-      'petrolPumpId': 2,
-      // efuel/expense/dgfuellist?petrolPumpId=2
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.expensesListUrl,
     });
 

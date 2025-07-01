@@ -13,6 +13,23 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
   @override
   initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   Widget _buildInfoRow(String label, String value, {bool isCurrency = false}) {
@@ -112,7 +129,7 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
 
     final tabParams = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/payment?petrolPumpId=2&date=$formattedDate",
+          "efuel/salesCalculation/payment?petrolPumpId=$petrolPumpId&date=$formattedDate",
     });
 
     final expensesSaleCalculation =
@@ -121,18 +138,6 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
     return expensesSaleCalculation.when(
       data: (data) {
         final payments = data;
-        // if (payments == null && payments.isEmpty) {
-        //   return Center(
-        //       child: Text(
-        //     "No Payment Data Availavble",
-        //     style: AppStyles.customTextStyle(
-        //       context,
-        //       Constant.BLACK_SECONDARY,
-        //       FontWeight.w500,
-        //       Constant.CONTAINER_SIZE_20,
-        //     ),
-        //   ));
-        // }
 
         if (payments.isEmpty) {
           return Center(

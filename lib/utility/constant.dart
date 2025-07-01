@@ -66,6 +66,8 @@ class Constant {
   static late double CONTAINER_SIZE_33 = 33.0;
   static late double CONTAINER_SIZE_35 = 35.0;
   static late double CONTAINER_SIZE_36 = 36.0;
+  static late double CONTAINER_SIZE_38 = 38.0;
+
   static late double CONTAINER_SIZE_40 = 40.0;
   static late double CONTAINER_SIZE_41 = 41.0;
   static late double CONTAINER_SIZE_42 = 42.0;
@@ -119,6 +121,7 @@ class Constant {
   static late double CONTAINER_SIZE_350 = 350.0;
 
   static late double CONATAINER_SIZE_400 = 400.0;
+  static late double CONTAINER_SIZE_420 = 420.0;
   static late double CONTAINER_SIZE_430 = 430.0;
   static late int CONTAINER_SIZE_500 = 500;
 

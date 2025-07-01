@@ -1,23 +1,7 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelSale_data.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/add_complains_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/view_complaines.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class DailyCompalianceList extends ConsumerStatefulWidget {
   const DailyCompalianceList({super.key});
@@ -28,26 +12,31 @@ class DailyCompalianceList extends ConsumerStatefulWidget {
 class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
   String selectedMonth = "All";
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'year': "2025",
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allComplainesUrl,
     });
 
@@ -76,19 +65,20 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
                     child: ListView.builder(
                       shrinkWrap: true,
                       scrollDirection: Axis.horizontal,
-                      itemCount: months.length + 1,
+                      itemCount: ListUtil.monthList.length + 1,
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         bool isAllSelected =
                             index == 0 && selectedMonth == "All";
-                        bool isSelected =
-                            index > 0 && selectedMonth == months[index - 1];
+                        bool isSelected = index > 0 &&
+                            selectedMonth == ListUtil.monthList[index - 1];
 
                         return GestureDetector(
                           onTap: () {
                             setState(() {
-                              selectedMonth =
-                                  index == 0 ? "All" : months[index - 1];
+                              selectedMonth = index == 0
+                                  ? "All"
+                                  : ListUtil.monthList[index - 1];
                             });
                           },
                           child: Container(
@@ -107,7 +97,9 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
                             ),
                             child: Center(
                               child: Text(
-                                index == 0 ? "All" : months[index - 1],
+                                index == 0
+                                    ? "All"
+                                    : ListUtil.monthList[index - 1],
                                 style: AppStyles.customTextStyle(
                                   context,
                                   (isAllSelected || isSelected)
@@ -262,8 +254,6 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
             context,
             "Toilet Maintenance Record",
           );
-          // NavUtil.navigateToPushScreen(
-          //     context, const NonFuelSaleScreen(isEdit: false));
         },
         child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
       ),

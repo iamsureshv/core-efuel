@@ -282,16 +282,22 @@ class _ForgetPasswordOtpValidationScreenState
 
     try {
       final response = await ref.read(createPostApiProvider(params).future);
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
 
-      if (message != null && message.isNotEmpty) {
+      if (!mounted) return;
+
+      final isSuccess = response.message?.isNotEmpty == true;
+      final message = isSuccess ? response.message : response.error;
+
+      Utils.showToasts(
+        message ?? 'Something went wrong',
         // ignore: use_build_context_synchronously
-        Utils.showToasts(message, context, ToastGravity.CENTER);
+        context,
+        ToastGravity.CENTER,
+      );
 
-        if (!mounted) return;
+      setState(() => _isLoading = false);
 
+      if (isSuccess) {
         NavUtil.navigateToPushScreen(
           // ignore: use_build_context_synchronously
           context,

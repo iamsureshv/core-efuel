@@ -1,10 +1,20 @@
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SaleCalculationPreview extends ConsumerStatefulWidget {
-  const SaleCalculationPreview({super.key, required this.isEdit, this.saleId});
+  const SaleCalculationPreview(
+      {super.key,
+      required this.isEdit,
+      required this.saleDate,
+      required this.openingBalance,
+      this.saleId});
 
   final bool isEdit;
   final String? saleId;
+  final String? saleDate;
+
+  final String openingBalance;
 
   @override
   SalesCalculationPageState createState() => SalesCalculationPageState();
@@ -14,6 +24,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   int currentTabIndex = 0;
+  String totalAmount = "";
 
   late TabController _mainTabController;
 
@@ -27,6 +38,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
   @override
   void initState() {
     super.initState();
+    _calculateTotalAmount();
     _mainTabController = TabController(length: mainTabs.length, vsync: this);
   }
 
@@ -35,6 +47,44 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     _mainTabController.dispose();
     super.dispose();
   }
+
+  void _calculateTotalAmount() {
+    final computedTotal = ref.read(totalSaleAmountProvider);
+    final totalPayment = ref.read(totalPaymentAmountProvider);
+
+    final balanceAmount = computedTotal - totalPayment;
+
+    // Set value in state
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() {
+        totalAmount = balanceAmount.toStringAsFixed(2);
+      });
+
+      ref
+          .read(salesCalculationProvider.notifier)
+          .setTotalAmount(double.parse(balanceAmount.toStringAsFixed(2)));
+    });
+  }
+
+//   _calculateTotalAmount() {
+//     final computedTotal = ref.watch(totalSaleAmountProvider);
+//     final totalPayment = ref.watch(totalPaymentAmountProvider);
+
+// // Subtract payment from sale amount
+//     final balanceAmount = computedTotal - totalPayment;
+
+// // Show UI
+//     Text("Total Fuel Sale: ₹${computedTotal.toStringAsFixed(2)}");
+//     Text("Total Payment: ₹${totalPayment.toStringAsFixed(2)}");
+//     Text("Balance Amount: ₹${balanceAmount.toStringAsFixed(2)}");
+//     setState(() {
+//       totalAmount = balanceAmount.toStringAsFixed(2);
+//     });
+
+//     ref
+//         .read(salesCalculationProvider.notifier)
+//         .setTotalAmount(double.parse(balanceAmount.toStringAsFixed(2)));
+//   }
 
   void _scrollToSelectedTab() {
     final selectedTabIndex = _mainTabController.index;
@@ -85,7 +135,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                           width: Constant.CONTAINER_SIZE_10,
                         ),
                         Text(
-                          "34000",
+                          widget.openingBalance,
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,
@@ -102,8 +152,6 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
           SizedBox(
             height: Constant.CONTAINER_SIZE_10,
           ),
-
-          // Scrollable Tabs
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: SingleChildScrollView(
@@ -155,12 +203,12 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
           Expanded(
             child: TabBarView(
               controller: _mainTabController,
-              children: const [
-                PreviewFuelsaleData(),
-                CreateNonFuelDetails(),
-                CreditDetailsTab(),
-                FuelAndExpenseScreen(),
-                PreviewSalesPaymentScreen(),
+              children: [
+                const PreviewFuelsaleData(),
+                CreateNonFuelDetails(saleDate: widget.saleDate),
+                const CreditDetailsTab(),
+                FuelAndExpenseScreen(saleDate: widget.saleDate),
+                const PreviewSalesPaymentScreen(),
               ],
             ),
           ),
@@ -191,7 +239,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                     color: Constant.GREEN_PRIMARY,
                   ),
                   Text(
-                    " 34,500",
+                    totalAmount,
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.GREEN_PRIMARY,
@@ -201,14 +249,16 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                 ],
               ),
               ElevatedButton(
-                onPressed: () => Utils.showAnimatedBottomDialog(
-                  context: context,
-                  header: "Summary Report",
-                  child: SummaryReportBottomSheet(
-                      header: "Summary Report",
-                      isEdit: widget.isEdit,
-                      saleId: widget.saleId),
-                ),
+                onPressed: () {
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "Summary Report",
+                    child: SummaryReportBottomSheet(
+                        header: "Summary Report",
+                        isEdit: widget.isEdit,
+                        saleId: widget.saleId),
+                  );
+                },
                 style: _buttonStyle(),
                 child: Text(
                   StringsUtil.SUBMIT_TEXT,

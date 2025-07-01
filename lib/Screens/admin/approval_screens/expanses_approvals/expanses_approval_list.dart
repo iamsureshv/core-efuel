@@ -1,15 +1,5 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/view_pending_credit_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/view_pending_expanse_bottom_sheet.dart';
-import 'package:efuelsoft/model/approvals_models/pending_expanses_approval_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ExpansesApprovalList extends ConsumerStatefulWidget {
   const ExpansesApprovalList({super.key});
@@ -21,9 +11,32 @@ class ExpansesApprovalList extends ConsumerStatefulWidget {
 
 class ExpansesApprovalListListState
     extends ConsumerState<ExpansesApprovalList> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final creditListAsync = ref.watch(getExpansesApprovalListProvider(''));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': "efuel/expense/getpendingexpense",
+    });
+    final creditListAsync = ref.watch(getExpansesApprovalListProvider(params));
 
     return Container(
       color: Constant.WHITE_SECONDARY,

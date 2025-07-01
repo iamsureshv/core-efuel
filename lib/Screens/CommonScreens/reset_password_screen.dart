@@ -141,22 +141,22 @@ class ForgetPasswordResetScreenState
           ),
         ),
         onPressed: _isLoading ? null : () => _handleSubmit(context),
-        child: _isLoading
-            ? const CircularProgressIndicator(color: Colors.white)
-            : Text(
-                "Submit",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.WHITE_PRIMARY,
-                  Constant.FONT_WEIGHT_600,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
+        child: Text(
+          "Submit",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
       ),
     );
   }
 
   Future<void> _handleSubmit(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
 
@@ -181,15 +181,20 @@ class ForgetPasswordResetScreenState
 
       final response = await ref.read(updatePutApiProvider(params).future);
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
+      final isSuccess = response.message?.isNotEmpty == true;
+      final message = isSuccess ? response.message : response.error;
+      Utils.showToasts(
+        message ?? 'Something went wrong',
+        // ignore: use_build_context_synchronously
+        context,
+        ToastGravity.CENTER,
+      );
 
-      if (message != null && message.isNotEmpty) {
-        Utils.showToasts(message, context, ToastGravity.CENTER);
-        if (mounted) {
-          NavUtil.navigateToPushScreen(context, LoginScreen());
-        }
+      setState(() => _isLoading = false);
+
+      if (isSuccess) {
+        // ignore: use_build_context_synchronously
+        NavUtil.clearAndNavigateTo(context, const LoginScreen());
       }
     } catch (e) {
       Utils.showToasts("Something went wrong", context, ToastGravity.CENTER);

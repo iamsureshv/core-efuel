@@ -14,6 +14,17 @@ class StringsUtil {
   //Login
   static const LOGIN_USER = "loginUser";
 
+  // shared Preferance keys
+  static const USERID = 'USERID';
+  static const PETROLPUMPID = 'PETROLPUMPID';
+  static const EMAILID = 'EMAILID';
+  static const TOKEN = 'TOKEN';
+  static const USERNAME = 'USERNAME';
+  static const USERROLE = 'USERROLE';
+  static const ISSUBCRIBED = 'ISSUBCRIBED';
+  static const ISFIRSTTIME = 'ISFIRSTTIME';
+  static const USERPROFILE = 'USERPROFILE';
+
   // static const String sharedDarkModeKey = 'isDarkModeEnabled';
   static const HOME_TEXT = "Home";
   static const NOTIFICATION_TEXT = "Notification";

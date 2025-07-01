@@ -7,14 +7,11 @@ import 'package:efuelsoft/Screens/setup/operation_time_screen.dart';
 import 'package:efuelsoft/Screens/setup/petrol_pump_details.dart';
 import 'package:efuelsoft/Screens/setup/preview_screen.dart';
 import 'package:efuelsoft/Screens/setup/price_details.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/approval_transaction_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/dealerMargin_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuelPrice_model.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/nonFuel_StockDetails_Provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/shift_time_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -22,7 +19,6 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 final expandedIndexProvider = StateProvider<int?>((ref) => null);
 
@@ -47,7 +43,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     'Non-fuel Stock',
     'Operational Hours',
     'Fuel Price',
-    'Dealer Margin',
+    'Sales Margin',
     'Admin Approvals',
     'Transaction',
   ];
@@ -67,15 +63,15 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
       case 2:
         return FuelTypes(formKey: _nonfuelTypesFormKey, index: 2);
       case 3:
-        return FuelStorageCapacitySection();
+        return const FuelStorageCapacitySection();
       case 4:
         return NonFuelStockForm();
       case 5:
-        return OperationalHoursPage();
+        return const OperationalHoursPage();
       case 6:
-        return FuelPriceScreen();
+        return const FuelPriceScreen();
       case 7:
-        return DealerMarginScreen();
+        return const DealerMarginScreen();
       case 8:
         return const AdminApprovalsScreen();
       case 9:
@@ -100,59 +96,58 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
     Utils.printLog("Is Petrol Pump $isPetrolPumpValid");
 
-    // if (!isPetrolPumpValid) {
-    //   invalidSteps.add(0);
-    //   isValid = false;
-    // }
+    if (!isPetrolPumpValid) {
+      invalidSteps.add(0);
+      isValid = false;
+    }
 
-    // final hasFuelData = fuelState.selectedFuelItems.isNotEmpty ||
-    //     fuelState.customFuelOthers.isNotEmpty;
-    // if (!hasFuelData) {
-    //   invalidSteps.add(1);
-    //   isValid = false;
-    // }
+    final hasFuelData = fuelState.selectedFuelItems.isNotEmpty ||
+        fuelState.customFuelOthers.isNotEmpty;
+    if (!hasFuelData) {
+      invalidSteps.add(1);
+      isValid = false;
+    }
 
-    // final hasNonFuelData = fuelState.selectedNonFuelItems.isNotEmpty ||
-    //     fuelState.customNonFuelOthers.isNotEmpty;
-    // if (!hasNonFuelData) {
-    //   invalidSteps.add(2);
-    //   isValid = false;
-    // }
+    final hasNonFuelData = fuelState.selectedNonFuelItems.isNotEmpty ||
+        fuelState.customNonFuelOthers.isNotEmpty;
+    if (!hasNonFuelData) {
+      invalidSteps.add(2);
+      isValid = false;
+    }
 
-    // final validFuelStorage = fuelStorageState.any((tank) =>
-    //     tank.fuelType != null &&
-    //     tank.tankNo.trim().isNotEmpty &&
-    //     tank.tankCapacity.trim().isNotEmpty &&
-    //     tank.availableFuel.trim().isNotEmpty);
-    // if (!validFuelStorage) {
-    //   invalidSteps.add(3);
-    //   isValid = false;
-    // }
+    final validFuelStorage = fuelStorageState.any((tank) =>
+        tank.fuelType != null &&
+        tank.tankNo.trim().isNotEmpty &&
+        tank.tankCapacity.trim().isNotEmpty &&
+        tank.availableFuel.trim().isNotEmpty);
+    if (!validFuelStorage) {
+      invalidSteps.add(3);
+      isValid = false;
+    }
 
-    // final validNonFuelStock = nonFuelStockItems.any((item) =>
-    //     item.selectedCategory != null &&
-    //     item.selectedBrand != null &&
-    //     item.productType.trim().isNotEmpty &&
-    //     item.stockQuantity.trim().isNotEmpty &&
-    //     item.price.trim().isNotEmpty &&
-    //     item.expirationDate != null);
-    // if (!validNonFuelStock) {
-    //   invalidSteps.add(4);
-    //   isValid = false;
-    // }
+    final validNonFuelStock = nonFuelStockItems.any((item) =>
+        item.selectedCategory != null &&
+        item.selectedBrand != null &&
+        item.productType.trim().isNotEmpty &&
+        item.stockQuantity.trim().isNotEmpty &&
+        item.price.trim().isNotEmpty &&
+        item.expirationDate != null);
+    if (!validNonFuelStock) {
+      invalidSteps.add(4);
+      isValid = false;
+    }
 
-    // final validFuelPrice = fuelPriceList.any((entry) =>
-    //     entry.fuelType != null &&
-    //     entry.fuelType!.trim().isNotEmpty &&
-    //     entry.price.trim().isNotEmpty);
-    // if (!validFuelPrice) {
-    //   invalidSteps.add(6);
-    //   isValid = false;
-    // }
+    final validFuelPrice = fuelPriceList.every((entry) =>
+        entry.fuelType.trim().isNotEmpty && entry.price.text.trim().isNotEmpty);
 
-    // if (!isValid) {
-    //   Utils.showToast("Please complete all required steps before submitting.");
-    // }
+    if (!validFuelPrice) {
+      invalidSteps.add(6);
+      isValid = false;
+    }
+
+    if (!isValid) {
+      Utils.showToast("Please complete all required steps before submitting.");
+    }
 
     setState(() {}); // Trigger UI update
     return isValid;
@@ -178,6 +173,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
         centerTitle: true,
         backgroundColor: Constant.WHITE_SECONDARY,
         elevation: 0,
+        automaticallyImplyLeading: false,
       ),
       backgroundColor: Constant.WHITE_SECONDARY,
       body: SafeArea(
@@ -188,7 +184,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
               children: [
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   child: Text(
                     "Complete your initial setup to start managing your fuel station.",
                     style: AppStyles.customTextStyle(
@@ -270,7 +266,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                             //   isValid = fuelPriceList.any((entry) =>
                             //       entry.fuelType != null &&
                             //       entry.fuelType!.trim().isNotEmpty &&
-                            //       entry.price.trim().isNotEmpty);
+                            //       entry.price.text.trim().isNotEmpty);
 
                             //   if (!isValid) invalidSteps.add(6);
                             //   // if(index>4)
@@ -307,7 +303,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                           child: ClipRect(
                             child: isExpanded
                                 ? Container(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
                                     decoration: BoxDecoration(
                                       color: Colors.grey[100],
                                       borderRadius: BorderRadius.circular(8),
@@ -339,29 +336,10 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
               ),
             ),
             onPressed: () async {
-              if (!validateAllSteps(context)) return;
-
-              final fuelState = ref.read(fuelSelectionProvider);
-
-              final body = {
-                "request": {
-                  "petrolPumpName": pumpDetails.pumpName ?? "",
-                  "OMC": pumpDetails.omc ?? "",
-                  "longitude": 77.5946 ?? "",
-                  "latitude": 12.9719 ?? "",
-                  "address": pumpDetails.address ?? "",
-                  "state": pumpDetails.state ?? "",
-                  "city": pumpDetails.city ?? "",
-                  "zipCode": pumpDetails.zipCode ?? "",
-                  "companyEmail": pumpDetails.email ?? "",
-                  "userId": 7,
-                },
-              };
-
-              Utils.printLog("Submitting JSON data: $body");
+              // if (!validateAllSteps(context)) return;
 
               NavUtil.navigateToPushScreen(
-                  context, InitialSetupPreviewScreen());
+                  context, const InitialSetupPreviewScreen());
             },
             child: Text(
               "Continue",

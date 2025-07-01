@@ -1,19 +1,6 @@
-import 'dart:convert';
 import 'package:efuelsoft/Screens/admin/profit_and_loss/create_profit_and_loss.dart';
 import 'package:efuelsoft/Screens/admin/profit_and_loss/view_profit_and_loss.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ProfitAndLostList extends ConsumerStatefulWidget {
   const ProfitAndLostList({super.key});
@@ -22,10 +9,28 @@ class ProfitAndLostList extends ConsumerStatefulWidget {
 }
 
 class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getProfitLossUrl,
     });
 
@@ -35,7 +40,7 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () {
-            NavUtil.navigateToWithReplacement(context, DashboardScreen());
+            NavUtil.navigateToWithReplacement(context, const DashboardScreen());
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),

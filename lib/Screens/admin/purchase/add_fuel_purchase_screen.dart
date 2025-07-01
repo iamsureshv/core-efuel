@@ -1,50 +1,32 @@
 // import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'dart:io';
+
+import 'package:collection/collection.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
+import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
+import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/sales_calculation_list.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
-import 'package:collection/collection.dart';
 
 class FuelPurchaseScreen extends ConsumerStatefulWidget {
   const FuelPurchaseScreen({super.key, required this.isEdit, this.fuelData});
@@ -74,12 +56,28 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
   Map<String, String> _initialValues = {};
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
 
+    fetchLoginUserDetails();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(dropdownProvider.notifier).fetchDropdownData();
+      ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
 
       final invoiceNotifier = ref.read(invoiceProvider.notifier);
 

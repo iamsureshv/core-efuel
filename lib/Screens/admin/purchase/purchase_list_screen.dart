@@ -1,12 +1,10 @@
 import 'dart:convert';
 
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/leave_request_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/shift_start_and_end_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_leave_pending_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
@@ -15,17 +13,17 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:efuelsoft/widgets/search_bar_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
-import 'package:location/location.dart';
 
 class PurchaseListScreen extends ConsumerStatefulWidget {
   @override
@@ -41,27 +39,23 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
   List<String> statusList = ["Fuel", "Non-fuel"];
 
   final TextEditingController searchController = TextEditingController();
-
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    fetchLoginUserDetails();
   }
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +63,11 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
     var width = MediaQuery.of(context).size.width;
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
 
-    final shiftListAsync = ref.watch(getPurchaseListProvider(""));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': "efuel/purchaselist",
+    });
+    final shiftListAsync = ref.watch(getPurchaseListProvider(params));
     final isLoading = ref.watch(loadingProvider);
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -132,7 +130,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                           child: _buildSelectionField(
                             context: context,
                             title: "Select Month",
-                            items: months,
+                            items: ListUtil.monthList,
                             selectedValue: selectedMonth,
                             selectedFilter:
                                 selectedMonth != null ? true : false,

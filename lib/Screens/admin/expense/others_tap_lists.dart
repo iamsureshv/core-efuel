@@ -1,23 +1,6 @@
-import 'dart:convert';
-
 import 'package:efuelsoft/Screens/admin/expense/view_other_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
-import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
-import 'package:efuelsoft/model/expenses_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 class OthersTabListsScreen extends ConsumerStatefulWidget {
   const OthersTabListsScreen({super.key});
@@ -28,11 +11,30 @@ class OthersTabListsScreen extends ConsumerStatefulWidget {
 }
 
 class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      'id': "33",
-      'petrolPumpId': 2,
+      'id': loginUserId,
+      'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.otherExpensesListUrl,
     });
 

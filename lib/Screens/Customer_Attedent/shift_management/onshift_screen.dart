@@ -12,6 +12,8 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
@@ -42,7 +44,22 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
     loadStatus();
+  }
+
+  int loginUserId = 0;
+
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   loadStatus() async {
@@ -78,7 +95,11 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final shiftListAsync = ref.watch(getShiftLitProvider(""));
+
+    var params = jsonEncode({
+      'id': loginUserId,
+    });
+    final shiftListAsync = ref.watch(getShiftLitProvider(params));
     final isLoading = ref.watch(loadingProvider);
     return Scaffold(
       appBar: AppBar(

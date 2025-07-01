@@ -13,18 +13,21 @@ class InitialSetupPreviewState
     extends ConsumerState<InitialSetupPreviewScreen> {
   bool _isLoading = false;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
-    getUserDetails();
+    fetchLoginUserDetails();
   }
 
-  int userID = 0;
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
 
-  getUserDetails() async {
-    final loginUserId = await SharedPreferenceUtils.getIntValuesSF("USERID");
     setState(() {
-      userID = loginUserId;
+      loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -204,9 +207,12 @@ class InitialSetupPreviewState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "What are the operating hours for the Shift ${index + 1}?",
-                          style: const TextStyle(fontSize: 14),
-                        ),
+                            "What are the operating hours for the Shift ${index + 1}?",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_14)),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -252,17 +258,39 @@ class InitialSetupPreviewState
 
                 SizedBox(
                   width: double.infinity,
-                  child: buildSectionCard("7. Fuel Prices", [
-                    ...fuelPriceList.map((price) => Column(
+                  child: buildSectionCard(
+                    "7. Fuel Prices",
+                    [
+                      ...fuelPriceList.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final price = entry.value;
+
+                        return Column(
                           children: [
                             infoTile(
                                 context, "Fuel Type", price.fuelType ?? ""),
-                            infoTile(context, "Price", "₹ ${price.price.text}")
+                            infoTile(context, "Price", "₹ ${price.price.text}"),
+                            if (index != fuelPriceList.length - 1)
+                              const DividerWidget(),
                           ],
-                        )),
-                    const DividerWidget()
-                  ]),
+                        );
+                      }),
+                    ],
+                  ),
                 ),
+
+                // SizedBox(
+                //   width: double.infinity,
+                //   child: buildSectionCard("7. Fuel Prices", [
+                //     ...fuelPriceList.map((price) => Column(
+                //           children: [
+                //             infoTile(
+                //                 context, "Fuel Type", price.fuelType ?? ""),
+                //             infoTile(context, "Price", "₹ ${price.price.text}")
+                //           ],
+                //         )),
+                //   ]),
+                // ),
                 SizedBox(
                   width: double.infinity,
                   child: buildSectionCard("8. Sales Margins", [
@@ -335,7 +363,7 @@ class InitialSetupPreviewState
 
                 SizedBox(
                   width: double.infinity,
-                  child: buildSectionCard("10. Admin Approvals", [
+                  child: buildSectionCard("10. Transactions", [
                     Text(
                       "Which payment methods do you want to enable for transactions?",
                       style: AppStyles.customTextStyle(
@@ -417,6 +445,7 @@ class InitialSetupPreviewState
                 final body = {
                   "request": {
                     "petrolPumpName": pumpDetails.pumpName,
+                    "petrolPumpId": petrolPumpId,
                     "OMC": pumpDetails.omc ?? "",
                     "longitude": longitude ?? "",
                     "latitude": latitude ?? "",
@@ -425,7 +454,7 @@ class InitialSetupPreviewState
                     "city": pumpDetails.city,
                     "zipCode": pumpDetails.zipCode,
                     "companyEmail": pumpDetails.email,
-                    "userId": userID,
+                    "userId": loginUserId,
                   },
                   "fuelTypes": fuelState.selectedFuelItems.join(','),
                   "nonFuelProducts": fuelState.selectedNonFuelItems.join(','),
@@ -593,7 +622,7 @@ class InitialSetupPreviewState
         children: [
           Expanded(
               child: Text(
-            "$title:",
+            title,
             style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
                 Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
           )),

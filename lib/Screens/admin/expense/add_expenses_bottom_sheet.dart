@@ -14,6 +14,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -53,9 +54,6 @@ class _AddDGFuellingBottomSheetState
 
   File? receiptImage;
   String? receiptImageFile;
-  String? fuelVideoFile;
-
-  File? fuelVideo;
   int expanceId = 0;
   bool isModift = true;
   final ImagePicker picker = ImagePicker();
@@ -73,21 +71,12 @@ class _AddDGFuellingBottomSheetState
     });
   }
 
-  Future<void> chooseVideo() async {
-    final pickedFile = await picker.pickVideo(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        fuelVideo = File(pickedFile.path);
-      });
-    }
-  }
-
   Map<String, String> _initialValues = {};
 
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     if (widget.isEdit && widget.data != null) {
       final data = widget.data!;
       amountController.text = data.totalAmount?.toString() ?? '';
@@ -106,21 +95,21 @@ class _AddDGFuellingBottomSheetState
         });
       }
 
-      fuelVideoFile = data.dgFuelVideo ?? "";
-      if (fuelVideoFile != null && fuelVideoFile!.isNotEmpty) {
-        _base64ToFile(fuelVideoFile!, data.dgFuelVideoFile ?? 'fuel_video.mp4')
-            .then((file) {
-          setState(() {
-            fuelVideo = file;
-          });
-        });
-      }
-      Utils.printLog("$receiptImageFile");
+      // fuelVideoFile = data.dgFuelVideo ?? "";
+      // if (fuelVideoFile != null && fuelVideoFile!.isNotEmpty) {
+      //   _base64ToFile(fuelVideoFile!, data.dgFuelVideoFile ?? 'fuel_video.mp4')
+      //       .then((file) {
+      //     setState(() {
+      //       fuelVideo = file;
+      //     });
+      //   });
+      // }
+      // Utils.printLog("$receiptImageFile");
 
       _initialValues = {
         "volume": volumeController.text,
         "receiptImage": receiptImageFile ?? "",
-        "fuelVideo": fuelVideoFile ?? "",
+        // "fuelVideo": fuelVideoFile ?? "",
       };
     }
   }
@@ -140,13 +129,26 @@ class _AddDGFuellingBottomSheetState
         final fuelData = prices.firstWhere(
           (element) => element.fuelType == "HSD",
           orElse: () =>
-              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: 0.0),
         );
 
         return double.tryParse(fuelData.price.toString()) ?? 0.0;
       },
       orElse: () => 0.0,
     );
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -295,61 +297,6 @@ class _AddDGFuellingBottomSheetState
                         title: 'Please capture and upload the DG fuel receipt',
                         buttonText: 'Capture Receipt',
                       ),
-                SizedBox(height: 24),
-                fuelVideo != null
-                    ? GestureDetector(
-                        onTap: () async {
-                          if (widget.isEdit) {
-                            showVideoPopup(context, fuelVideo!);
-                          } else {
-                            showVideoPopup(context, fuelVideo!);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              if (fuelVideo != null)
-                                Expanded(
-                                  child: Text(
-                                    fuelVideo!.path.split('/').last,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                  ),
-                                ),
-
-                              Utils.buildPopupMenu(
-                                context: context,
-                                onRemove: () {
-                                  setState(() {
-                                    fuelVideo = null;
-                                  });
-                                  ref.invalidate(selectedImageProvider);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : DottedBoxCaptureButton(
-                        onPressed: chooseVideo,
-                        title:
-                            'Please record and upload a video of the DG fuel filling.\nEnsure your video file does not exceed 10 MB.',
-                        buttonText: 'Choose',
-                      ),
                 SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -400,7 +347,7 @@ class _AddDGFuellingBottomSheetState
                                   !MapEquality().equals(_initialValues, {
                                 "volume": volumeController.text,
                                 "receiptImage": receiptImageFile ?? "",
-                                "fuelVideo": fuelVideoFile ?? "",
+                                // "fuelVideo": fuelVideoFile ?? "",
                               });
                               if (widget.isEdit && !hasChanges) {
                                 Utils.showToasts("No changes detected", context,
@@ -408,7 +355,7 @@ class _AddDGFuellingBottomSheetState
                                 return;
                               }
 
-                              if (fuelVideo == null && receiptImage == null) {
+                              if (receiptImage == null) {
                                 Utils.showToasts("Please upload documents",
                                     context, ToastGravity.CENTER);
                               } else {
@@ -433,8 +380,8 @@ class _AddDGFuellingBottomSheetState
                                                 : getDespensingUnitJsonData(),
                                             'filekeyname1': "receiptImage",
                                             "image1": receiptImage,
-                                            'filekeyname2': "fillingVideo",
-                                            "image2": fuelVideo,
+                                            // 'filekeyname2': "fillingVideo",
+                                            // "image2": fuelVideo,
                                             'url': widget.isEdit
                                                 ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
                                                 : NetworkUrl.addExpensesUrl,
@@ -534,25 +481,12 @@ class _AddDGFuellingBottomSheetState
     );
   }
 
-  Future<File?> writeBase64VideoToFile(String base64Video) async {
-    try {
-      final bytes = base64Decode(base64Video);
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/temp_video.mp4');
-      await file.writeAsBytes(bytes);
-      return file;
-    } catch (e) {
-      print('Error writing video to file: $e');
-      return null;
-    }
-  }
-
   Map<String, dynamic> getDespensingUnitJsonData() {
     Utils.printLog("Adding dispensing unit");
 
     final data = {
-      "userId": 2,
-      "petrolPumpId": 2,
+      "userId": loginUserId,
+      "petrolPumpId": petrolPumpId,
       "litre": volumeController.text,
       "totalAmount": amountController.text
     };
@@ -770,7 +704,6 @@ class _AddDGFuellingBottomSheetState
     return base64RegExp.hasMatch(str) &&
         str.length > 100; // add length to reduce false positives
   }
- 
 
   Widget _buildFallbackImage() {
     return Container(

@@ -1,34 +1,46 @@
-import 'package:efuelsoft/Screens/admin/add_product_type_and_name_bottom_sheet/add_product_type_and_name_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/custom_radio_button_widget.dart';
+
+final newlyAddedDropdownValueProvider = StateProvider<String?>((ref) => null);
 
 class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   final String selectedType;
   final String title;
   final Function(String) onSelected;
+  final String? initialSelectedValue;
 
   const CommonDropdownBottomSheet({
     Key? key,
     required this.selectedType,
     required this.title,
     required this.onSelected,
+    required this.initialSelectedValue,
   }) : super(key: key);
 
   @override
-  CommonDropdownBottomSheetState createState() =>
-      CommonDropdownBottomSheetState();
+  ConsumerState<CommonDropdownBottomSheet> createState() =>
+      _CommonDropdownBottomSheetState();
 }
 
-class CommonDropdownBottomSheetState
+class _CommonDropdownBottomSheetState
     extends ConsumerState<CommonDropdownBottomSheet> {
-  String? tempSelectedValue;
   late TextEditingController _searchWord;
+  String? tempSelectedValue;
   bool _isLoading = false;
+  bool showEdit = false;
+  int petrolPumpId = 0;
+
   @override
   void initState() {
     super.initState();
-    tempSelectedValue = widget.selectedType;
+    tempSelectedValue = widget.initialSelectedValue;
     _searchWord = TextEditingController();
+    _fetchPetrolPumpId();
+  }
+
+  Future<void> _fetchPetrolPumpId() async {
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() => petrolPumpId = pumpId);
   }
 
   @override
@@ -41,304 +53,251 @@ class CommonDropdownBottomSheetState
   Widget build(BuildContext context) {
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
     final dropdownData = ref.watch(dropdownProvider);
-    Utils.printLog("$dropdownData");
-    List<String> dropdownItems =
+    final dropdownItems =
         Utils.getDropdownItems(widget.selectedType, dropdownData);
-    Utils.printLog("$dropdownItems");
 
     final filteredData = dropdownItems
         .where((item) => item.toLowerCase().contains(searchQuery))
         .toList();
-    double contentHeight = (filteredData.length * 50) + 140;
-    double maxHeight = 400;
+
+    final double contentHeight = filteredData.isEmpty
+        ? ((filteredData.length * 50).toDouble() + 150.0 + 60.0)
+        : ((filteredData.length * 50).toDouble() + 150.0);
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
+        height: contentHeight,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.vertical(
-              top: Radius.circular(Constant.CONTAINER_SIZE_16)),
           color: Constant.WHITE_PRIMARY,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Constant.CONTAINER_SIZE_16),
+          ),
         ),
-        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-        height: widget.title == "Product Name*"
-            ? maxHeight
-            : contentHeight > maxHeight
-                ? maxHeight
-                : contentHeight,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w700,
-                      Constant.CONTAINER_SIZE_22,
-                    ),
-                  ),
-                ),
-                if (widget.selectedType == "product_type" ||
-                    widget.selectedType == "product_name")
-                  IconButton(
-                    icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
-                    onPressed: () {
-                      NavUtil.onBackPressed(context);
-                      Utils.printLog("Selected Typ ${widget.selectedType}");
-                      Utils.showAnimatedBottomDialog(
-                        context: context,
-                        header: "",
-                        child: AddProductTypeAndNameBottomSheet(
-                          header: "Add Custom Product Type",
-                          isEdit: false,
-                          selectedType: widget.selectedType,
-                        ),
-                      );
-                    },
-                  ),
+                _buildHeader(context),
+                if (widget.title == "Product Name*") ...[
+                  const SizedBox(height: 12),
+                  _buildSearchField(context),
+                  SizedBox(height: Constant.SIZE_08),
+                ],
+                _buildList(filteredData, context),
+                const SizedBox(height: 12),
+                _buildActionButton(context),
               ],
             ),
-            SizedBox(height: Constant.CONTAINER_SIZE_12),
-            if (widget.title == "Product Name*")
-              TextField(
-                inputFormatters: [
-                  FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-                ],
-                keyboardType: TextInputType.visiblePassword,
-                controller: _searchWord,
-                onChanged: (value) {
-                  ref.watch(searchQueryProvider.notifier).state = value;
-                },
-                decoration: InputDecoration(
-                  prefixIcon: IconButton(
-                    icon: SvgPicture.asset(
-                      ImageAndSvgUtils.SEARCH_SVG,
-                      color: Constant.BLACK_SECONDARY,
-                    ),
-                    onPressed: () {},
-                  ),
-                  suffixIcon: (_searchWord.text.isNotEmpty)
-                      ? IconButton(
-                          icon: SvgPicture.asset(
-                            ImageAndSvgUtils.CLOSE_SVG,
-                            color: Constant.BLACK_SECONDARY,
-                          ),
-                          onPressed: () {
-                            _searchWord.clear();
-                            ref.invalidate(searchQueryProvider);
-                          },
-                        )
-                      : const SizedBox(),
-
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                  ),
-                  hintText: "Search by Product Name",
-                  hintStyle: AppStyles.customTextStyle(
-                    context,
-                    const Color(0xFFC6C6C6),
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                  filled: true,
-                  fillColor: Constant.WHITE_PRIMARY,
-                  // Default Border
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Constant.BLACK_SECONDARY,
-                      width: 0.3,
-                    ),
-                  ),
-
-                  // Focused Border (When clicked)
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF007A4D),
-                      width: 1.5,
-                    ),
-                  ),
-
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Constant.BLACK_SECONDARY,
-                      width: 0.2,
-                    ),
-                  ),
-                ),
-              ),
-            if (widget.title == "Product Name*")
-              SizedBox(height: Constant.SIZE_08),
-            Expanded(
-              child: filteredData.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No data found with the search key ${_searchWord.text}',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w400,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: filteredData.length,
-                      itemBuilder: (context, index) {
-                        final item = filteredData[index];
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              tempSelectedValue = item;
-                            });
-                          },
-                          child: ListTile(
-                            title: Text(
-                              item,
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                FontWeight.w400,
-                                Constant.CONTAINER_SIZE_16,
-                              ),
-                            ),
-                            leading: CustomRadioButton(
-                              value: item,
-                              groupValue: tempSelectedValue!,
-                              onChanged: (value) {
-                                setState(() {
-                                  tempSelectedValue = value!;
-                                });
-                              },
-                              borderWidth: 1.5,
-                              size: Constant.CONTAINER_SIZE_24,
-                              selectedColor: Constant.GREEN_PRIMARY,
-                              unselectedColor: Constant.BLACK_PRIMARY,
-                            ),
-                            dense: true,
-                            trailing: (widget.selectedType == "product_type" ||
-                                    widget.selectedType == "product_name")
-                                ? Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        onPressed: () {
-                                          NavUtil.onBackPressed(context);
-
-                                          Utils.showAnimatedBottomDialog(
-                                            context: context,
-                                            header: "",
-                                            child:
-                                                AddProductTypeAndNameBottomSheet(
-                                              header:
-                                                  "Update Custom Product Type",
-                                              isEdit: true,
-                                              selectedValue: item,
-                                              selectedType: widget.selectedType,
-                                            ),
-                                          );
-                                        },
-                                        icon: SvgPicture.asset(
-                                            ImageAndSvgUtils.EDIT_SVG),
-                                        color: Constant.BLACK_PRIMARY,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      IconButton(
-                                        onPressed: () async {
-                                          await Utils.showCustomDialogueBox(
-                                              context: context,
-                                              title: "Confirm Deletion",
-                                              message:
-                                                  "Are you sure you want to delete this ${widget.selectedType}? This action cannot be undone.",
-                                              onConfirm: () async {
-                                                final params = {
-                                                  'partUrl':
-                                                      "${NetworkUrl.deleteDropdownUrl}?key=productCategory&value=$item&pumpId=2"
-                                                };
-
-                                                final responseData =
-                                                    await ref.read(
-                                                        deleteAuditReportProvider(
-                                                                params)
-                                                            .future);
-
-                                                final message = responseData
-                                                            .message
-                                                            ?.isNotEmpty ==
-                                                        true
-                                                    ? responseData.message
-                                                    : responseData.error;
-
-                                                if (message != null &&
-                                                    message.isNotEmpty) {
-                                                  if (mounted) {
-                                                    Utils.showToasts(
-                                                      message,
-                                                      // ignore: use_build_context_synchronously
-                                                      context,
-                                                      ToastGravity.CENTER,
-                                                    );
-                                                    // ref.invalidate(
-                                                    //     getAllAuditReportProvider);
-                                                    setState(() =>
-                                                        _isLoading = false);
-                                                    // ignore: use_build_context_synchronously
-                                                    NavUtil.onBackPressed(
-                                                        context);
-                                                  }
-                                                } else {
-                                                  if (mounted) {
-                                                    setState(() =>
-                                                        _isLoading = false);
-                                                  }
-                                                }
-                                              });
-                                        },
-                                        icon: SvgPicture.asset(
-                                            ImageAndSvgUtils.TRASH_BIN_SVG),
-                                        color: Constant.BLACK_PRIMARY,
-                                      ),
-                                    ],
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: tempSelectedValue != null
-                    ? () {
-                        widget.onSelected(tempSelectedValue!);
-                        NavUtil.onBackPressed(context);
-                      }
-                    : null,
-                style: AppStyles.alertBoxButtonStyle(),
-                child: Text(
-                  StringsUtil.CONTINUE_LABEL,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.WHITE_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              ),
-            ),
+            if (_isLoading) Center(child: ColorLoader3()),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.title,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w700,
+              Constant.CONTAINER_SIZE_22,
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
+                  color: Constant.BLACK_PRIMARY),
+              onPressed: () => setState(() => showEdit = true),
+            ),
+            if (["product_type", "product_category", "product_name"]
+                .contains(widget.selectedType))
+              IconButton(
+                icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                onPressed: _handleAddNewItem,
+              ),
+          ],
+        )
+      ],
+    );
+  }
+
+  Widget _buildSearchField(BuildContext context) {
+    return SearchBarWidget(
+      placeholder: "Search by ${widget.title}",
+      controller: _searchWord,
+    );
+  }
+
+  Widget _buildList(List<String> filteredData, BuildContext context) {
+    if (filteredData.isEmpty) {
+      return Expanded(
+        child: Center(
+          child: Text(
+            'No data found${_searchWord.text.isNotEmpty ? ' with "${_searchWord.text}"' : ''}',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Expanded(
+      child: ListView.builder(
+        itemCount: filteredData.length,
+        itemBuilder: (context, index) {
+          final rawItem = filteredData[index];
+          final parts = rawItem.split('#');
+          final item = parts[0];
+          final isEditable =
+              parts.length > 1 && parts[1].toLowerCase() == 'true';
+
+          return ListTile(
+            onTap: () => setState(() => tempSelectedValue = item),
+            title: Text(
+              item,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+            leading: CustomRadioButton(
+              value: item,
+              groupValue: tempSelectedValue ?? '',
+              onChanged: (value) => setState(() => tempSelectedValue = value),
+              borderWidth: 1.5,
+              size: Constant.CONTAINER_SIZE_24,
+              selectedColor: Constant.GREEN_PRIMARY,
+              unselectedColor: Constant.BLACK_PRIMARY,
+            ),
+            trailing: showEdit && isEditable
+                ? _buildEditDeleteIcons(context, item)
+                : const SizedBox.shrink(),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEditDeleteIcons(BuildContext context, String item) {
+    final type = widget.selectedType;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+          onPressed: () async {
+            Utils.showAnimatedBottomDialog(
+              context: context,
+              header: "",
+              child: AddProductTypeAndNameBottomSheet(
+                header: "Update Custom ${widget.title}",
+                isEdit: true,
+                selectedValue: item,
+                selectedType: widget.selectedType,
+              ),
+            );
+
+            await Future.delayed(const Duration(milliseconds: 300));
+            final newValue = ref.read(newlyAddedDropdownValueProvider);
+            if (newValue != null && newValue.isNotEmpty) {
+              widget.onSelected(newValue);
+              ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
+            }
+          },
+        ),
+        const SizedBox(width: 4),
+        IconButton(
+          icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+          onPressed: () async {
+            await Utils.showCustomDialogueBox(
+              context: context,
+              title: "Confirm Deletion",
+              message: "Are you sure you want to delete this $type?",
+              onConfirm: () async {
+                final params = {
+                  'partUrl':
+                      "${NetworkUrl.deleteDropdownUrl}?key=$type&value=$item&pumpId=$petrolPumpId"
+                };
+                final response =
+                    await ref.read(deleteAuditReportProvider(params).future);
+                final message = response.message?.isNotEmpty == true
+                    ? response.message
+                    : response.error;
+
+                if (mounted && message?.isNotEmpty == true) {
+                  Utils.showToasts(message!, context, ToastGravity.CENTER);
+                  setState(() => _isLoading = false);
+                  NavUtil.onBackPressed(context);
+                }
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: tempSelectedValue != null
+            ? () {
+                widget.onSelected(tempSelectedValue!);
+                NavUtil.onBackPressed(context);
+              }
+            : null,
+        style: AppStyles.alertBoxButtonStyle(),
+        child: Text(
+          StringsUtil.CONTINUE_LABEL,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleAddNewItem() async {
+    ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
+
+    Utils.showAnimatedBottomDialog(
+      context: context,
+      header: "",
+      child: AddProductTypeAndNameBottomSheet(
+        header: "Add Custom ${widget.title}",
+        isEdit: false,
+        selectedType: widget.selectedType,
+      ),
+    );
+
+    await Future.delayed(const Duration(milliseconds: 300));
+    final newValue = ref.read(newlyAddedDropdownValueProvider);
+    if (newValue != null && newValue.isNotEmpty) {
+      widget.onSelected(newValue);
+      ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
+    }
   }
 }

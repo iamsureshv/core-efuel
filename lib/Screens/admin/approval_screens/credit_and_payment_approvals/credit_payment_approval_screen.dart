@@ -1,3 +1,4 @@
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -19,9 +20,31 @@ class CreditPaymentApprovalList extends ConsumerStatefulWidget {
 
 class CreditPaymentApprovalListState
     extends ConsumerState<CreditPaymentApprovalList> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final creditListAsync = ref.watch(getCreditPaymentApprovalListProvider(''));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    final creditListAsync =
+        ref.watch(getCreditPaymentApprovalListProvider(params));
 
     return Container(
       color: Constant.WHITE_SECONDARY,

@@ -1,6 +1,6 @@
 class PriceDetailsModel {
   String? quantity;
-  String? price;
+  double? price;
   String? productType;
   String? fuelType;
   String? productName;
@@ -16,7 +16,7 @@ class PriceDetailsModel {
 
   PriceDetailsModel.fromJson(Map<String, dynamic> json) {
     quantity = json['quantity'] ?? "";
-    price = json['price'] ?? "";
+    price = json['price'] ?? 0.0;
     productType = json['productType'] ?? "";
     fuelType = json['fuelType'] ?? "";
     productName = json['productName'] ?? "";

@@ -2,7 +2,7 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/closing_volume_b
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_details.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_sale_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_payment_sale_calculation.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/create_sales_calculation_provider.dart';
@@ -20,14 +20,14 @@ class CreateSalesCalculationPage extends ConsumerStatefulWidget {
   const CreateSalesCalculationPage(
       {super.key,
       required this.isEdit,
-      this.openingBalance,
+      required this.openingBalance,
       this.saleDate,
       this.saleId});
 
   final bool isEdit;
   final String? saleDate;
   final String? saleId;
-  final String? openingBalance;
+  final String openingBalance;
 
   @override
   _SalesCalculationPageState createState() => _SalesCalculationPageState();
@@ -213,12 +213,16 @@ class _SalesCalculationPageState
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
                     CreateFuelsaleData(
+                        saleDate: widget.saleDate,
+                        isEdit: widget.isEdit,
+                        openingBalance: widget.openingBalance),
+                    CreateNonFuelDetails(saleDate: widget.saleDate),
+                    const CreditDetailsTab(),
+                    FuelAndExpenseScreen(
                       saleDate: widget.saleDate,
                     ),
-                    const CreateNonFuelDetails(),
-                    const CreditDetailsTab(),
-                    const FuelAndExpenseScreen(),
-                    const SalesPaymentScreen(),
+                    SalesPaymentScreen(
+                        isEdit: widget.isEdit, saleDate: widget.saleDate),
                   ],
                 ),
               ),
@@ -230,40 +234,18 @@ class _SalesCalculationPageState
           child: SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              // onPressed: () {
-              //   final currentIndex = _mainTabController.index;
-              //   final nextIndex = currentIndex + 1;
-
-              //   if (nextIndex < _mainTabController.length) {
-              //     setState(() {
-              //       currentTabIndex = nextIndex;
-              //     });
-              //     _mainTabController.animateTo(nextIndex);
-              //     _scrollToSelectedTab();
-              //   } else {
-              //     Utils.showAnimatedBottomDialog(
-              //       context: context,
-              //       header: "Closing Volume",
-              //       child: ClosingVolumeBottomSheet(
-              //           header: "Closing Volume",
-              //           isEdit: widget.isEdit,
-              //           saleId: widget.saleId),
-              //     );
-              //   }
-              // },
-
               onPressed: () async {
                 final currentIndex = _mainTabController.index;
 
-                if (currentIndex == 0) {
-                  final isValid = await _validateDispensingUnitData(context);
+                // if (currentIndex == 0) {
+                //   final isValid = await _validateDispensingUnitData(context);
 
-                  if (!isValid) {
-                    Utils.showToast(
-                        "Please complete all required fields before continuing.");
-                    return;
-                  }
-                }
+                //   if (!isValid) {
+                //     Utils.showToast(
+                //         "Please complete all required fields before continuing.");
+                //     return;
+                //   }
+                // }
 
                 final nextIndex = currentIndex + 1;
 
@@ -278,10 +260,11 @@ class _SalesCalculationPageState
                     context: context,
                     header: "Closing Volume",
                     child: ClosingVolumeBottomSheet(
-                      header: "Closing Volume",
-                      isEdit: widget.isEdit,
-                      saleId: widget.saleId,
-                    ),
+                        header: "Closing Volume",
+                        isEdit: widget.isEdit,
+                        saleId: widget.saleId,
+                        saleDate: widget.saleDate,
+                        openingBalance: widget.openingBalance),
                   );
                 }
               },
@@ -312,6 +295,11 @@ class _SalesCalculationPageState
     final provider = ref.read(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
 
+    if (fuelSaleRequests.isEmpty) {
+      Utils.showToast("Please enter fuel sale details first.");
+      return false;
+    }
+
     for (var request in fuelSaleRequests) {
       final unit = request.dispensingUnit;
 
@@ -319,23 +307,68 @@ class _SalesCalculationPageState
           request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
       final hasDate = request.date != null && request.date!.isNotEmpty;
       final hasTime = request.time != null && request.time!.isNotEmpty;
-
       final readings = request.nozzleReadings;
 
-      if (!hasImage || !hasDate || !hasTime) {
+      if (!hasImage) {
+        Utils.showToast("Please upload receipt image for unit $unit");
         return false;
       }
 
-      // for (var reading in readings) {
-      //   if (reading.closingReading == null ||
-      //       reading.cumulativeVolume == null ||
-      //       reading.closingReading! <= 0 ||
-      //       reading.cumulativeVolume! <= 0) {
-      //     return false;
-      //   }
-      // }
+      if (!hasDate) {
+        Utils.showToast("Please select a date for unit $unit");
+        return false;
+      }
+
+      if (!hasTime) {
+        Utils.showToast("Please select a time for unit $unit");
+        return false;
+      }
+
+      if (readings == null || readings.isEmpty) {
+        Utils.showToast("Please enter nozzle readings for unit $unit");
+        return false;
+      }
+
+      for (var reading in readings) {
+        if (reading.closingReading == null || reading.closingReading == 0.0) {
+          Utils.showToast(
+              "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+          return false;
+        }
+      }
     }
 
     return true;
   }
+
+  // Future<bool> _validateDispensingUnitData(BuildContext context) async {
+  //   final provider = ref.read(salesCalculationProvider);
+  //   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+
+  //   for (var request in fuelSaleRequests) {
+  //     final unit = request.dispensingUnit;
+
+  //     final hasImage =
+  //         request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
+  //     final hasDate = request.date != null && request.date!.isNotEmpty;
+  //     final hasTime = request.time != null && request.time!.isNotEmpty;
+
+  //     final readings = request.nozzleReadings;
+
+  //     if (!hasImage || !hasDate || !hasTime || readings!.isEmpty) {
+  //       return false;
+  //     }
+
+  //     for (var reading in readings) {
+  //       if (reading.closingReading == null ||
+  //           reading.cumulativeVolume == null ||
+  //           reading.closingReading! <= 0 ||
+  //           reading.cumulativeVolume! <= 0) {
+  //         return false;
+  //       }
+  //     }
+  //   }
+
+  //   return true;
+  // }
 }

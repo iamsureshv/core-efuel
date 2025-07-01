@@ -1,20 +1,4 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/model/notification_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminNotificationScreen extends ConsumerStatefulWidget {
   const AdminNotificationScreen({super.key});
@@ -28,12 +12,31 @@ class _AdminNotificationScreenState
     extends ConsumerState<AdminNotificationScreen> {
   bool _isLoading = false;
   final DateFormat _dateTimeFormat = DateFormat("dd-MM-yyyy HH:mm");
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
-      "petrolPumpId": 2,
-      "userId": 1,
+      "petrolPumpId": petrolPumpId,
+      "userId": loginUserId,
       "partUrl": NetworkUrl.notificaionUrl,
     });
     final notificationListAsync =
@@ -205,8 +208,8 @@ class _AdminNotificationScreenState
 
       final params = {
         "id": id,
-        "petrolPumpId": 2,
-        "userId": 1,
+        "petrolPumpId": petrolPumpId,
+        "userId": loginUserId,
         "partUrl": NetworkUrl.markAsReadUrl,
       };
       Utils.printLog("Params $params");
@@ -256,8 +259,8 @@ class _AdminNotificationScreenState
           final params = {
             "id": ids,
             "partUrl": NetworkUrl.markAsReadUrl,
-            "petrolPumpId": 2,
-            "userId": 1,
+            "petrolPumpId": petrolPumpId,
+            "userId": loginUserId,
           };
 
           final responseData =

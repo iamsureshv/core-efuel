@@ -11,9 +11,33 @@ class SalesCalculationApprovalList extends ConsumerStatefulWidget {
 
 class SalesCalculationApprovalListState
     extends ConsumerState<SalesCalculationApprovalList> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final creditListAsync = ref.watch(getSalesCalculationApprovalProvider(''));
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': "efuel/salesCalculation/listofsalescalculation",
+    });
+    final creditListAsync =
+        ref.watch(getSalesCalculationApprovalProvider(params));
 
     return Container(
       color: Constant.WHITE_SECONDARY,

@@ -1,18 +1,4 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_pending_advance_salary_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
-import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class ViewSelecteUserSalaryScreen extends ConsumerStatefulWidget {
   const ViewSelecteUserSalaryScreen({super.key});
@@ -109,7 +95,8 @@ class _ViewSelecteUserSalaryScreenState
   int loginUserId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -123,7 +110,9 @@ class _ViewSelecteUserSalaryScreenState
     });
     final salaryDataAsync = ref.watch(getAdvanceSalaryListProvider(params));
     return salaryDataAsync.when(
-      data: (data) {
+      data: (salarydata) {
+        final List<AdvanceSalaryList> data = salarydata.advanceSalaryList ?? [];
+
         if (data.isEmpty) {
           return Center(
               child: Text(
@@ -141,7 +130,7 @@ class _ViewSelecteUserSalaryScreenState
         int currentYear = DateTime.now().year;
 
         // Step 1: Filter the data
-        List<AdvanceSalaryListModel> filteredData = data.where((item) {
+        List<AdvanceSalaryList> filteredData = data.where((item) {
           if (item.requestedDate == null || item.requestedDate!.isEmpty) {
             return false;
           }
@@ -161,7 +150,7 @@ class _ViewSelecteUserSalaryScreenState
         }).toList();
 
         // Step 2: Group the filtered data by 'Month-Year'
-        Map<String, List<AdvanceSalaryListModel>> groupedData = {};
+        Map<String, List<AdvanceSalaryList>> groupedData = {};
         for (var item in filteredData) {
           try {
             DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);

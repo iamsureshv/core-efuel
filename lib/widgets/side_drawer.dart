@@ -20,16 +20,12 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   String userType = "";
   String userEmail = "";
   String userProfile = "";
+  List<DrawerOption> options = [];
 
   @override
   void initState() {
     super.initState();
     _getUserProfile();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   Future<void> _getUserProfile() async {
@@ -45,8 +41,76 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
         userName = name ?? "";
         userEmail = email ?? "";
         userProfile = profile ?? "";
+        options = _buildDrawerOptions();
       });
     }
+  }
+
+  List<DrawerOption> _buildDrawerOptions() {
+    return [
+      if (userType != "ADMIN")
+        DrawerOption(
+          label: "Shift",
+          svgPath: "assets/svgs/On shift.svg",
+          screen: const OnShiftScreen(),
+        ),
+      DrawerOption(
+          label: "Daily Compliances",
+          svgPath: "assets/svgs/Complioance.svg",
+          screen: const DailyCompalianceList()),
+      DrawerOption(
+          label: "Expense",
+          svgPath: "assets/svgs/rupee.svg",
+          screen: const ExpanseTabsScreen()),
+      DrawerOption(
+          label: "CSO Report",
+          svgPath: "assets/svgs/Report.svg",
+          screen: const CSOReoprtsList()),
+      DrawerOption(
+          label: "Audit Report",
+          svgPath: "assets/svgs/Audit.svg",
+          screen: const AllAuditReportsList()),
+      DrawerOption(
+          label: "Profit & Loss",
+          svgPath: "assets/svgs/profit_loss.svg",
+          screen: const ProfitAndLostList()),
+      DrawerOption(
+          label: "Competitor",
+          svgPath: "assets/svgs/Competitor.svg",
+          screen: const CompetitorAnalysisScreen()),
+      DrawerOption(
+          label: "Announcement",
+          svgPath: "assets/svgs/announcement.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Adavance Salary",
+          svgPath: "assets/svgs/Advance Loan.svg",
+          screen: const AdvanceSalaryListScreen()),
+      DrawerOption(
+          label: "Certificate",
+          svgPath: "assets/svgs/Certificate.svg",
+          screen: const CertificateList()),
+      DrawerOption(
+          label: "GST Report",
+          svgPath: "assets/svgs/GST_Report.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Income Tax",
+          svgPath: "assets/svgs/Income Tax.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Dispensing Unit",
+          svgPath: "assets/svgs/dispensing unit.svg",
+          screen: const DispensingUnitListScreen(isFirstTime: false)),
+      DrawerOption(
+          label: "Fuel Price",
+          svgPath: "assets/svgs/FuelPrice.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Sales Margin",
+          svgPath: "assets/svgs/Dealer Margin.svg",
+          screen: const DashboardScreen()),
+    ];
   }
 
   final List<String> creditRequestList = [
@@ -55,69 +119,6 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   ];
 
   String? selectedCreditRequest;
-
-  final List<DrawerOption> options = [
-    DrawerOption(
-        label: "Shift",
-        svgPath: "assets/svgs/On shift.svg",
-        screen: OnShiftScreen()),
-    DrawerOption(
-        label: "Daily Compliances",
-        svgPath: "assets/svgs/Complioance.svg",
-        screen: const DailyCompalianceList()),
-    DrawerOption(
-        label: "Expense",
-        svgPath: "assets/svgs/rupee.svg",
-        screen: const ExpanseTabsScreen()),
-    DrawerOption(
-        label: "CSO Report",
-        svgPath: "assets/svgs/Report.svg",
-        screen: const CSOReoprtsList()),
-    DrawerOption(
-        label: "Audit Report",
-        svgPath: "assets/svgs/Audit.svg",
-        screen: const AllAuditReportsList()),
-    DrawerOption(
-        label: "Profit & Loss",
-        svgPath: "assets/svgs/profit_loss.svg",
-        screen: const ProfitAndLostList()),
-    DrawerOption(
-        label: "Competitor",
-        svgPath: "assets/svgs/Competitor.svg",
-        screen: const CompetitorAnalysisScreen()),
-    DrawerOption(
-        label: "Announcement",
-        svgPath: "assets/svgs/announcement.svg",
-        screen: DashboardScreen()),
-    DrawerOption(
-        label: "Adavance Salary",
-        svgPath: "assets/svgs/Advance Loan.svg",
-        screen: const AdvanceSalaryListScreen()),
-    DrawerOption(
-        label: "Certificate",
-        svgPath: "assets/svgs/Certificate.svg",
-        screen: const CertificateList()),
-    DrawerOption(
-        label: "GST Report",
-        svgPath: "assets/svgs/GST_Report.svg",
-        screen: DashboardScreen()),
-    DrawerOption(
-        label: "Income Tax",
-        svgPath: "assets/svgs/Income Tax.svg",
-        screen: DashboardScreen()),
-    DrawerOption(
-        label: "Dispensing Unit",
-        svgPath: "assets/svgs/dispensing unit.svg",
-        screen: const DispensingUnitListScreen(isFirstTime: false)),
-    DrawerOption(
-        label: "Fuel Price",
-        svgPath: "assets/svgs/FuelPrice.svg",
-        screen: DashboardScreen()),
-    DrawerOption(
-        label: "Sales Margin",
-        svgPath: "assets/svgs/Dealer Margin.svg",
-        screen: DashboardScreen()),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -298,17 +299,17 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                             Utils.showAnimatedBottomDialog(
                               context: context,
                               header: "Fuel Price",
-                              child: FuelPriceBottomSheet(
+                              child: const FuelPriceBottomSheet(
                                 header: "Fuel Price",
                                 isEdit: false,
                               ),
                             );
                           } else if (options[index].label == "Sales Margin") {
-                            ref.invalidate(addExpensesProvider);
+                            ref.invalidate(sellerMarginProvider);
                             Utils.showAnimatedBottomDialog(
                               context: context,
                               header: "Sales Margin",
-                              child: DealerMarginBottomSheet(
+                              child: const DealerMarginBottomSheet(
                                 header: "Sales Margin",
                                 isEdit: false,
                               ),

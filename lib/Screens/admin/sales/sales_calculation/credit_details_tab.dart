@@ -1,16 +1,31 @@
-import 'dart:convert';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
-class CreditDetailsTab extends ConsumerWidget {
+class CreditDetailsTab extends ConsumerStatefulWidget {
   const CreditDetailsTab({super.key});
+
+  @override
+  CreditDetailsTabState createState() => CreditDetailsTabState();
+}
+
+class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   void _showBottomDetails(BuildContext context, Map<String, dynamic> entry) {
     Utils.printLog("$entry");
@@ -200,12 +215,12 @@ class CreditDetailsTab extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final now = DateTime.now();
     final formattedDate = getFormattedDate(now);
     final tabParams = jsonEncode({
       'partUrl':
-          "${NetworkUrl.creditsaleCalculationUrl}?date=$formattedDate&petrolPumpId=2",
+          "${NetworkUrl.creditsaleCalculationUrl}?date=$formattedDate&petrolPumpId=$petrolPumpId",
     });
 
     final expensesSaleCalculation =

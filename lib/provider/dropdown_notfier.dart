@@ -9,7 +9,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
 
   DropdownNotifier(this.ref) : super(null);
 
-  Future<void> fetchDropdownData() async {
+  Future<void> fetchDropdownData(int petrolPumpId) async {
     try {
       var loginService = ref.read(loginApiProvider);
 
@@ -19,7 +19,8 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
             'drop_down_list',
             (json) => DropdownData.fromJson(json));
       } else {
-        String url = '${NetworkUrl.BASE_URL}efuel/dropdown?petrolPumpId=2';
+        String url =
+            '${NetworkUrl.BASE_URL}efuel/dropdown?petrolPumpId=$petrolPumpId';
         Utils.printLog("URL ::::::::::::: $url");
         state = await loginService.getAllDropdownServices(url);
       }
@@ -29,7 +30,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     }
   }
 
-  Future<void> updateDropdowns(String category) async {
+  Future<void> updateDropdowns(String category, int petrolPumpId) async {
     try {
       var loginService = ref.read(loginApiProvider);
       if (NetworkUrl.STUB_DATA) {
@@ -51,7 +52,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
         );
       } else {
         String url =
-            '${NetworkUrl.BASE_URL}efuel/products?category=$category&petrolPumpId=2';
+            '${NetworkUrl.BASE_URL}efuel/products?category=$category&petrolPumpId=$petrolPumpId';
         Utils.printLog(" url ::::::::::::: $url");
         final data = await loginService.getAllDropdownServices(url);
         Utils.printLog(
@@ -73,7 +74,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     }
   }
 
-  Future<void> updateNewDropdowns(String category) async {
+  Future<void> updateNewDropdowns(String category, int petrolPumpId) async {
     try {
       var loginService = ref.read(loginApiProvider);
       if (NetworkUrl.STUB_DATA) {
@@ -95,7 +96,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
         );
       } else {
         String url =
-            '${NetworkUrl.BASE_URL}efuel/dropdown?key=$category&petrolPumpId=2';
+            '${NetworkUrl.BASE_URL}efuel/dropdown?key=$category&petrolPumpId=$petrolPumpId';
         Utils.printLog(" url ::::::::::::: $url");
         final data = await loginService.getAllDropdownServices(url);
         Utils.printLog("${data.productType} Original Data ${data.toString()}");
@@ -122,6 +123,11 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     if (current == null || value.trim().isEmpty) return;
 
     switch (type) {
+      case 'product_category':
+        final updatedList = [...current.productCategory];
+        if (!updatedList.contains(value)) updatedList.add(value);
+        state = current.copyWith(productCategory: updatedList);
+        break;
       case 'product_type':
         final updatedList = [...current.productType];
         if (!updatedList.contains(value)) updatedList.add(value);

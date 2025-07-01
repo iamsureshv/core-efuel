@@ -97,92 +97,89 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
 
     return Form(
       key: widget.formKey,
-      child: Padding(
-        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _label(context, "What is the name of your petrol pump?",
-                Constant.CONTAINER_SIZE_18),
-            SizedBox(height: Constant.CONTAINER_SIZE_10),
-            CommonTextFieldWidget(
-              header: "Retail Outlet Name*",
-              placeholder: "Enter Name",
-              errorText: notifier.pumpNameError,
-              controller: _petrolpumpName,
-              onChanged: notifier.updatePumpName,
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
-            _label(context, "Who is your OMC?", Constant.CONTAINER_SIZE_18),
-            SizedBox(height: Constant.SIZE_05),
-            _buildSelectionField(
-              context: context,
-              title: "Please select your OMC",
-              items: ['IOCL', 'BPCL', 'HPCL'],
-              selectedValue: pumpDetails.omc,
-              selectedFilter: pumpDetails.omc != null,
-              onItemSelected: (value) => notifier.updateOMC(value),
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
-            _label(context, "Fill your petrol pump address?",
-                Constant.CONTAINER_SIZE_18),
-            SizedBox(height: Constant.SIZE_08),
-            _buildLocationButton(),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
-            Row(
-              children: [
-                Expanded(
-                  child: _inputBlock(
-                    context,
-                    label: "State*",
-                    controller: _stateController,
-                    errorText: notifier.stateError,
-                    onChanged: notifier.updateState,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _label(context, "What is the name of your petrol pump?",
+              Constant.CONTAINER_SIZE_18),
+          SizedBox(height: Constant.CONTAINER_SIZE_10),
+          CommonTextFieldWidget(
+            header: "Retail Outlet Name*",
+            placeholder: "Enter Name",
+            errorText: notifier.pumpNameError,
+            controller: _petrolpumpName,
+            onChanged: notifier.updatePumpName,
+          ),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
+          _label(context, "Who is your OMC?", Constant.CONTAINER_SIZE_18),
+          SizedBox(height: Constant.SIZE_05),
+          _buildSelectionField(
+            context: context,
+            title: "Please select your OMC",
+            items: ['IOCL', 'BPCL', 'HPCL'],
+            selectedValue: pumpDetails.omc,
+            selectedFilter: pumpDetails.omc != null,
+            onItemSelected: (value) => notifier.updateOMC(value),
+          ),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
+          _label(context, "Fill your petrol pump address?",
+              Constant.CONTAINER_SIZE_18),
+          SizedBox(height: Constant.SIZE_08),
+          _buildLocationButton(),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
+          Row(
+            children: [
+              Expanded(
+                child: _inputBlock(
+                  context,
+                  label: "State*",
+                  controller: _stateController,
+                  errorText: notifier.stateError,
+                  onChanged: notifier.updateState,
                 ),
-                SizedBox(width: Constant.SIZE_08),
-                Expanded(
-                  child: _inputBlock(
-                    context,
-                    label: "City*",
-                    controller: _cityController,
-                    errorText: notifier.cityError,
-                    onChanged: notifier.updateCity,
-                  ),
+              ),
+              SizedBox(width: Constant.SIZE_08),
+              Expanded(
+                child: _inputBlock(
+                  context,
+                  label: "City*",
+                  controller: _cityController,
+                  errorText: notifier.cityError,
+                  onChanged: notifier.updateCity,
                 ),
-              ],
-            ),
-            SizedBox(height: Constant.SIZE_08),
-            _inputBlock(
+              ),
+            ],
+          ),
+          SizedBox(height: Constant.SIZE_08),
+          _inputBlock(
+            context,
+            label: "Address*",
+            controller: _addressController,
+            errorText: notifier.addressError,
+            onChanged: notifier.updateAddress,
+          ),
+          SizedBox(height: Constant.SIZE_08),
+          _inputBlock(
+            context,
+            label: "Zip Code*",
+            controller: _pincodeController,
+            errorText: notifier.zipCodeError,
+            onChanged: notifier.updateZipCode,
+          ),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
+          _label(
               context,
-              label: "Address*",
-              controller: _addressController,
-              errorText: notifier.addressError,
-              onChanged: notifier.updateAddress,
-            ),
-            SizedBox(height: Constant.SIZE_08),
-            _inputBlock(
-              context,
-              label: "Zip Code*",
-              controller: _pincodeController,
-              errorText: notifier.zipCodeError,
-              onChanged: notifier.updateZipCode,
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
-            _label(
-                context,
-                "Company Email Id for forgot password OTP Verification?",
-                Constant.CONTAINER_SIZE_18),
-            SizedBox(height: Constant.CONTAINER_SIZE_10),
-            CommonTextFieldWidget(
-              header: "Email ID*",
-              placeholder: "Enter Email",
-              errorText: notifier.emailError,
-              controller: _emailController,
-              onChanged: notifier.updateEmail,
-            ),
-          ],
-        ),
+              "Company Email Id for forgot password OTP Verification?",
+              Constant.CONTAINER_SIZE_18),
+          SizedBox(height: Constant.CONTAINER_SIZE_10),
+          CommonTextFieldWidget(
+            header: "Email ID*",
+            placeholder: "Enter Email",
+            errorText: notifier.emailError,
+            controller: _emailController,
+            onChanged: notifier.updateEmail,
+          ),
+        ],
       ),
     );
   }
@@ -258,8 +255,8 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
               ),
               SvgPicture.asset(
                 ImageAndSvgUtils.ARROW_DOWN_SVG,
-                height: Constant.CONTAINER_SIZE_10,
-                width: Constant.CONTAINER_SIZE_10,
+                height: Constant.SIZE_08,
+                width: Constant.SIZE_08,
               ),
             ],
           ),
@@ -285,7 +282,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Constant.GREYISH_BLUE,
-                  foregroundColor: Constant.BLACK_PRIMARY,
+                  foregroundColor: Constant.BLACK_SECONDARY_1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(Constant.SIZE_08),
                   ),

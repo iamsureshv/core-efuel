@@ -13,6 +13,7 @@ import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -59,10 +60,29 @@ class _DispensingUnitFormScreenState
   bool _isLoading = false;
 
   int? unitId = 0;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+
+    fetchLoginUserDetails();
 
     if (widget.isEdit && widget.despensingUnit != null) {
       serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
@@ -85,7 +105,7 @@ class _DispensingUnitFormScreenState
     }
 
     Future.microtask(() {
-      ref.read(dropdownProvider.notifier).fetchDropdownData();
+      ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
     });
     super.initState();
   }
@@ -576,7 +596,7 @@ class _DispensingUnitFormScreenState
                 }
               } else {
                 Utils.showToasts(
-                    "please take selfie", context, ToastGravity.CENTER);
+                    "please take recepit", context, ToastGravity.CENTER);
               }
             },
             style: ElevatedButton.styleFrom(
@@ -631,6 +651,7 @@ class _DispensingUnitFormScreenState
               builder: (context) => CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
+                initialSelectedValue: selectedValue,
                 onSelected: onSelected,
               ),
             );
@@ -673,7 +694,7 @@ class _DispensingUnitFormScreenState
 
     final data = {
       "id": unitId,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "dispensingUnitSerialNo": serialNumberController.text,
       "nozzleInputs": nozzleList
     };
@@ -688,7 +709,7 @@ class _DispensingUnitFormScreenState
         .toList();
 
     final data = {
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "dispensingUnitSerialNo": serialNumberController.text,
       "nozzleInputs": nozzleData
     };

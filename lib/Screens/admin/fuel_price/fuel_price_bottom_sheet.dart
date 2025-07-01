@@ -6,6 +6,8 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
@@ -36,6 +38,25 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   bool _isLoading = false;
   String selectedTabName = "MS";
   int selectedTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -256,8 +277,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   Map<String, dynamic> getFuelUpdateJsonData() => {
         "fuelType": selectedTabName,
         "price": double.tryParse(priceController.text),
-        "petrolPumpId": 2,
+        "petrolPumpId": petrolPumpId,
         "remark": descriptionController.text,
-        "userId": 1,
+        "userId": loginUserId,
       };
 }

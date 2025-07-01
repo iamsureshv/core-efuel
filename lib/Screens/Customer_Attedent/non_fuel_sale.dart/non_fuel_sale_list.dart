@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelSale_data.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -23,26 +24,28 @@ class NonFuelSaleList extends ConsumerStatefulWidget {
 class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
   String selectedMonth = "All";
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'year': "2025",
-      'id': "33",
+      'id': loginUserId,
       'partUrl': "efuel/nonfuelsale/dates",
     });
 
@@ -53,7 +56,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
         leading: IconButton(
           onPressed: () {
             NavUtil.navigateToWithReplacement(
-                context, CustomerAttendentDashboardScreen());
+                context, const CustomerAttendentDashboardScreen());
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -72,19 +75,20 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                     child: ListView.builder(
                       shrinkWrap: true,
                       scrollDirection: Axis.horizontal,
-                      itemCount: months.length + 1,
+                      itemCount: ListUtil.monthList.length + 1,
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         bool isAllSelected =
                             index == 0 && selectedMonth == "All";
-                        bool isSelected =
-                            index > 0 && selectedMonth == months[index - 1];
+                        bool isSelected = index > 0 &&
+                            selectedMonth == ListUtil.monthList[index - 1];
 
                         return GestureDetector(
                           onTap: () {
                             setState(() {
-                              selectedMonth =
-                                  index == 0 ? "All" : months[index - 1];
+                              selectedMonth = index == 0
+                                  ? "All"
+                                  : ListUtil.monthList[index - 1];
                             });
                           },
                           child: Container(
@@ -103,7 +107,9 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                             ),
                             child: Center(
                               child: Text(
-                                index == 0 ? "All" : months[index - 1],
+                                index == 0
+                                    ? "All"
+                                    : ListUtil.monthList[index - 1],
                                 style: AppStyles.customTextStyle(
                                   context,
                                   (isAllSelected || isSelected)

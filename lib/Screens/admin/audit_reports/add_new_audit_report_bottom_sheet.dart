@@ -7,6 +7,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -47,6 +48,8 @@ class _AddNewAuditReportBottomSheetState
   @override
   void initState() {
     super.initState();
+        fetchLoginUserDetails();
+
     if (widget.isEdit) {
       final auditData = widget.auditData;
       auditId = auditData?.id ?? 0;
@@ -56,6 +59,20 @@ class _AddNewAuditReportBottomSheetState
         "description": descriptionController.text,
       };
     }
+  }
+
+   int loginUserId = 0;
+  int petrolPumpId = 0;
+ 
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
@@ -273,7 +290,7 @@ class _AddNewAuditReportBottomSheetState
     final data = {
       "auditReportType": descriptionController.text,
       if (widget.isEdit) "id": auditId,
-      if (!widget.isEdit) "petrolPumpId": 2
+      if (!widget.isEdit) "petrolPumpId": petrolPumpId
     };
     return data;
   }

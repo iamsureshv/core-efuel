@@ -1,21 +1,37 @@
 import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/view_pending_fuel_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/view_pending_leave_bottom_sheet.dart';
-import 'package:efuelsoft/model/pending_approval_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
-class OtherApprovalScreen extends ConsumerWidget {
+class OtherApprovalScreen extends ConsumerStatefulWidget {
   const OtherApprovalScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final approvalAsync = ref.watch(getApprovalListProvider(""));
+  ConsumerState<OtherApprovalScreen> createState() =>
+      _OtherApprovalScreenState();
+}
+
+enum CreditTab { credit, payment }
+
+class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    final approvalAsync = ref.watch(getApprovalListProvider(params));
 
     return WillPopScope(
       onWillPop: () async {

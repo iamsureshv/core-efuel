@@ -13,6 +13,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -46,17 +47,29 @@ class ViewAuditReportBottomSheet extends ConsumerStatefulWidget {
 class _ViewAuditReportBottomSheetState
     extends ConsumerState<ViewAuditReportBottomSheet> {
   bool _showImage = true;
-
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'date': widget.date,
-      'petrolPumpId': "2",
+      'petrolPumpId': petrolPumpId,
       'auditReportType': widget.header,
       'partUrl': NetworkUrl.viewAuditReportUrl
     });

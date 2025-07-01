@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CreditCustomerFormState {
   final String? customerNameNumber;
@@ -10,6 +9,8 @@ class CreditCustomerFormState {
   final String? phoneNumberError;
   final String? address;
   final String? addressError;
+  final String? dueAmount;
+  final String? dueAmountError;
   final String? creditLimitAmount;
   final String? creditLimitAmountError;
   final String? startDate;
@@ -36,6 +37,8 @@ class CreditCustomerFormState {
     this.phoneNumberError,
     this.address,
     this.addressError,
+    this.dueAmount,
+    this.dueAmountError,
     this.creditLimitAmount,
     this.creditLimitAmountError,
     this.startDate,
@@ -65,6 +68,9 @@ class CreditCustomerFormState {
     String? address,
     String? addressError,
     bool overrideAddressError = false,
+    String? dueAmount,
+    String? dueAmountError,
+    bool overrideDueAmountError = false,
     String? creditLimitAmount,
     String? creditLimitAmountError,
     bool overrideCreditLimitAmountError = false,
@@ -102,6 +108,9 @@ class CreditCustomerFormState {
           overridePhoneNumberError ? phoneNumberError : this.phoneNumberError,
       address: address ?? this.address,
       addressError: overrideAddressError ? addressError : this.addressError,
+      dueAmount: dueAmount ?? this.dueAmount,
+      dueAmountError:
+          overrideDueAmountError ? dueAmountError : this.dueAmountError,
       creditLimitAmount: creditLimitAmount ?? this.creditLimitAmount,
       creditLimitAmountError: overrideCreditLimitAmountError
           ? creditLimitAmountError
@@ -143,6 +152,7 @@ class CreditCustomerFormNotifier
     required String companyName,
     required String phoneNumber,
     required String address,
+    required String dueAmount,
     required String creditLimitAmount,
     required String startDate,
     required String endDate,
@@ -163,6 +173,9 @@ class CreditCustomerFormNotifier
         phoneNumber.trim().isEmpty ? "Phone number is required" : null;
     String? addressError =
         address.trim().isEmpty ? "Address is required" : null;
+
+    String? dueAmountError =
+        dueAmount.trim().isEmpty ? "Due Amount is required" : null;
     String? creditLimitError =
         creditLimitAmount.trim().isEmpty ? "Credit limit is required" : null;
     String? startDateError =
@@ -208,6 +221,7 @@ class CreditCustomerFormNotifier
       companyNameError,
       phoneError,
       addressError,
+      dueAmountError,
       creditLimitError,
       startDateError,
       endDateError,
@@ -226,6 +240,8 @@ class CreditCustomerFormNotifier
       phoneNumberError: phoneError,
       address: address,
       addressError: addressError,
+      dueAmount: dueAmount,
+      dueAmountError: dueAmountError,
       creditLimitAmount: creditLimitAmount,
       creditLimitAmountError: creditLimitError,
       startDate: startDate,
@@ -246,6 +262,7 @@ class CreditCustomerFormNotifier
       overrideCompanyNameError: true,
       overridePhoneNumberError: true,
       overrideAddressError: true,
+      overrideDueAmountError: true,
       overrideCreditLimitAmountError: true,
       overrideStartDateError: true,
       overrideEndDateError: true,
@@ -301,6 +318,15 @@ class CreditCustomerFormNotifier
       address: value,
       addressError: error,
       overrideAddressError: true,
+    );
+  }
+
+  void updateDueAmount(String value) {
+    final error = value.trim().isEmpty ? "Due amount is required" : null;
+    state = state.copyWith(
+      dueAmount: value,
+      dueAmountError: error,
+      overrideDueAmountError: true,
     );
   }
 

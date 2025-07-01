@@ -53,13 +53,15 @@ class _UpdateProfileBottomSheetState
   }
 
   int loginUserId = 0;
+  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -297,12 +299,12 @@ class _UpdateProfileBottomSheetState
           _phoneController.text.trim() !=
               (widget.profile?.mobileNo ?? "").trim() ||
           _emailController.text.trim() !=
-              (widget.profile?.companyEmail ?? "").trim() ;
-          // imageFile?.path != null &&
-          //     imageFile?.path !=
-          //         (widget.profile?.base64Image?.isNotEmpty == true
-          //             ? "profile_image.jpg"
-          //             : null);
+              (widget.profile?.companyEmail ?? "").trim();
+      // imageFile?.path != null &&
+      //     imageFile?.path !=
+      //         (widget.profile?.base64Image?.isNotEmpty == true
+      //             ? "profile_image.jpg"
+      //             : null);
 
       if (!hasChanged) {
         Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
@@ -351,7 +353,7 @@ class _UpdateProfileBottomSheetState
   Map<String, dynamic> getUpdateCertificateJsonData() {
     return {
       "userId": loginUserId,
-      "petrolPumpId": 2,
+      "petrolPumpId": petrolPumpId,
       "fullName": _fullNameController.text.trim(),
       "mobile": _phoneController.text.trim(),
       "companyEmail": _emailController.text.trim()

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/divider_widget.dart';
@@ -9,18 +11,36 @@ import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// class FuelAndExpenseScreen extends ConsumerWidget {
-//   const FuelAndExpenseScreen({super.key});
-
 class FuelAndExpenseScreen extends ConsumerStatefulWidget {
-  const FuelAndExpenseScreen({super.key});
+  const FuelAndExpenseScreen({super.key, required this.saleDate});
+
+  final String? saleDate;
 
   @override
-  _FuelAndExpenseScreenState createState() => _FuelAndExpenseScreenState();
+  FuelAndExpenseScreenState createState() => FuelAndExpenseScreenState();
 }
 
-class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen>
+class FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen>
     with TickerProviderStateMixin {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    Utils.printLog("Login User ID $userId");
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
   Widget _buildInfoRow(String title, String value, {bool isCurrency = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -82,11 +102,18 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen>
       ),
     );
   }
+  
+  String getFormattedDate(DateTime date) {
+    final DateFormat formatter = DateFormat('dd/MM/yyyy');
+    return formatter.format(date);
+  }
+
 
   @override
   Widget build(BuildContext context) {
     final tabParams = jsonEncode({
-      'partUrl': "efuel/salesCalculation/getsalesexpense?petrolPumpId=2",
+      'partUrl':
+          "efuel/salesCalculation/getsalesexpense?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
     });
 
     final expensesSaleCalculation =

@@ -224,7 +224,7 @@ class _FuelStorageCapacitySectionState
           children: [
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Tank Capacity*",
+                header: "Tank Capacity(Ltrl)*",
                 placeholder: "Enter Number",
                 controller: tankCapacityControllers[index],
                 onChanged: (val) {
@@ -243,7 +243,7 @@ class _FuelStorageCapacitySectionState
             SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Available Fuel in Tank*",
+                header: "Available Fuel(Ltrl)*",
                 placeholder: "Enter Number",
                 controller: availableFuelControllers[index],
                 onChanged: (val) {

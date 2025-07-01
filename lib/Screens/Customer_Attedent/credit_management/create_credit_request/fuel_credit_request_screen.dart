@@ -7,6 +7,7 @@ import 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -34,10 +35,28 @@ class _FuelCreditRequestScreenState
   List<FuelCreditVehicleListModel> vehicleList = [];
   List<FuelCreditVehicleListModel> originalVehicleList = [];
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  int selectedCustomerId = 0;
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    final selectedCreditCustomer = ref.read(selectedCreditListProvider);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+      selectedCustomerId = selectedCreditCustomer?.customerId ?? 0;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
-
+    fetchLoginUserDetails();
     if (widget.isEdit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         getEditableVehicleList(); // Fetch data only once
@@ -47,13 +66,13 @@ class _FuelCreditRequestScreenState
         id: uuid.v4(),
         driverFullName: "",
         vehicleNumber: "",
-        petrolPumpId: 2,
+        petrolPumpId: petrolPumpId,
         fuelType: null,
         fillType: "Vehicle",
         createdBy: "",
         creditId: null,
         createdByEmailId: "",
-        customerId: "",
+        customerId: selectedCustomerId.toString(),
         requestedLiters: "",
         fullTank: false,
         price: null,
@@ -77,7 +96,7 @@ class _FuelCreditRequestScreenState
                 fuelType: item.fuelType,
                 fillType: item.fillType,
                 creditId: item.creditId,
-                petrolPumpId: 2,
+                petrolPumpId: petrolPumpId,
                 createdBy: selectedCreditCustomer?.createdBy ?? "",
                 createdByEmailId:
                     selectedCreditCustomer?.createdByEmailId ?? "",
@@ -106,8 +125,8 @@ class _FuelCreditRequestScreenState
         createdBy: "",
         creditId: null,
         createdByEmailId: "",
-        customerId: "",
-        petrolPumpId: 2,
+        customerId: selectedCustomerId.toString(),
+        petrolPumpId: petrolPumpId,
         requestedLiters: "",
         fullTank: false,
         price: null,
@@ -265,6 +284,7 @@ class _FuelCreditRequestScreenState
                         index: index,
                         vehicleData: vehicleList[index],
                         isEdit: widget.isEdit,
+                        petrolPumpId: petrolPumpId,
                         onRemove: index == 0
                             ? null
                             : () => removeVehicle(vehicleList[index].id),
@@ -331,12 +351,14 @@ class VehicleForm extends ConsumerStatefulWidget {
   final FuelCreditVehicleListModel vehicleData;
   final bool isEdit;
   final VoidCallback? onRemove;
+  final int petrolPumpId;
   final int index;
   final Function(FuelCreditVehicleListModel) onUpdate;
 
   const VehicleForm({
     super.key,
     required this.index,
+    required this.petrolPumpId,
     required this.vehicleData,
     required this.isEdit,
     required this.onRemove,
@@ -399,7 +421,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
           customerId: selectedCreditCustomer?.customerId.toString() ?? "",
           requestedLiters: litresController.text,
           fullTank: fullTank,
-          petrolPumpId: 2,
+          petrolPumpId: widget.petrolPumpId,
           price: double.parse(
             calculateAmount().toStringAsFixed(2),
           ),
@@ -416,7 +438,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
           vehicleNumber: vehicleController.text.toUpperCase(),
           fuelType: fuelType,
           fillType: fillType,
-          petrolPumpId: 2,
+          petrolPumpId: widget.petrolPumpId,
           creditId: widget.vehicleData.creditId,
           createdBy: selectedCreditCustomer?.createdBy ?? "",
           createdByEmailId: selectedCreditCustomer?.createdByEmailId ?? "",
@@ -443,7 +465,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         final fuelData = prices.firstWhere(
           (element) => element.fuelType == fuelType,
           orElse: () =>
-              PriceDetailsModel(quantity: "1L", fuelType: "", price: "0.0"),
+              PriceDetailsModel(quantity: "1L", fuelType: "", price: 0.0),
         );
 
         return double.tryParse(fuelData.price.toString()) ?? 0.0;
@@ -818,6 +840,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
               builder: (context) => CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
+                initialSelectedValue: selectedValue,
                 onSelected: onSelected,
               ),
             );
