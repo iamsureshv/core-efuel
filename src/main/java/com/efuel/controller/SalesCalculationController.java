@@ -198,6 +198,7 @@ public class SalesCalculationController {
 	@PutMapping("/editsalescalculation")
 	public ResponseEntity<?> editSalesCalculation(
 			@RequestParam Integer petrolPumpId,
+			@RequestParam Integer userId,
 			@RequestParam Integer salesCalculationId,
 			@RequestPart("SalesCalculationJson") String salesCalculationJson) {
 
@@ -210,7 +211,7 @@ public class SalesCalculationController {
 				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
 			}
 
-			String result = salesCalculationService.editSalesCalculation(petrolPumpId, salesCalculationId, salesCalculationInput);
+			String result = salesCalculationService.editSalesCalculation(petrolPumpId, userId, salesCalculationId, salesCalculationInput);
 
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
 				salesCalculationService.editStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs());

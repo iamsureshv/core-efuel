@@ -1875,7 +1875,7 @@ public class CreditServiceImpl implements CreditService {
     public List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId,Integer petrolPumpId, String statusGroup, YearMonth month) {
         List<CreditDetails> creditDetailsList = (customerId != null)
                 ? creditRepository.findByCustomerIdOrderByCreatedDateDesc(customerId)
-                : creditRepository.findAllOrderByCreatedDateDesc();
+                : creditRepository.findAllOrderByCreatedDateDesc(petrolPumpId);
 
         log.info("Fetched {} records for {}.", creditDetailsList.size(), customerId != null ? "customer ID " + customerId : "all customers");
 
@@ -2005,12 +2005,13 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     @Transactional
-    public List<Map<String, Object>> getCreditsAndAdvanceSalary() {
+    public List<Map<String, Object>> getCreditsAndAdvanceSalary(Integer petrolPumpId) {
         List<Map<String, Object>> responseList = new ArrayList<>();
-        List<CreditDetails> pendingCredits = creditRepository.findAllOrderByCreatedDateDesc()
-                .stream()
-                .filter(credit -> credit.getStatus() != null && EfuelConstants.PENDING.equalsIgnoreCase(credit.getStatus().trim()))
-                .collect(Collectors.toList());
+//        List<CreditDetails> pendingCredits = creditRepository.findAllOrderByCreatedDateDesc(petrolPumpId)
+//                .stream()
+//                .filter(credit -> credit.getStatus() != null && EfuelConstants.PENDING.equalsIgnoreCase(credit.getStatus().trim()))
+//                .toList();
+        List<CreditDetails> pendingCredits = creditRepository.findAllCreditDetailsOrderByCreatedDateDescANDStatusPending(petrolPumpId);
         List<Map<String, Object>> creditDetails = pendingCredits.stream()
                 .collect(Collectors.groupingBy(
                         credit -> Map.of(
@@ -2029,11 +2030,12 @@ public class CreditServiceImpl implements CreditService {
                     creditMap.put(EfuelConstants.CREDIT_IDS, entry.getValue());
                     return creditMap;
                 })
-                .collect(Collectors.toList());
-        List<AdvanceSalary> pendingSalaries = advanceSalaryRepository.findAll()
-                .stream()
-                .filter(salary -> salary.getStatus() != null && EfuelConstants.PENDING.equalsIgnoreCase(salary.getStatus().trim()))
-                .collect(Collectors.toList());
+                .toList();
+//        List<AdvanceSalary> pendingSalaries = advanceSalaryRepository.findAll()
+//                .stream()
+//                .filter(salary -> salary.getStatus() != null && EfuelConstants.PENDING.equalsIgnoreCase(salary.getStatus().trim()))
+//                .toList();
+        List<AdvanceSalary> pendingSalaries = advanceSalaryRepository.findByPetrolPumpIdAndStatusPending(petrolPumpId);
         List<Map<String, Object>> advanceSalaries = pendingSalaries.stream()
                 .map(salary -> {
                     Map<String, Object> salaryMap = new LinkedHashMap<>();
@@ -2046,7 +2048,7 @@ public class CreditServiceImpl implements CreditService {
                     salaryMap.put(EfuelConstants.CREATED_DATE, formatDate(salary.getDate()));
                     return salaryMap;
                 })
-                .collect(Collectors.toList());
+                .toList();
         responseList.addAll(creditDetails);
         responseList.addAll(advanceSalaries);
         responseList.sort((entry1, entry2) -> {
@@ -2243,8 +2245,8 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
-    public List<Map<String, Object>> getAllFuelDetails() {
-        List<FuelDetailsTable> fuelDetailsList = fuelDetailsTableRepository.findAll();
+    public List<Map<String, Object>> getAllFuelDetails(Integer petrolPumpId) {
+        List<FuelDetailsTable> fuelDetailsList = fuelDetailsTableRepository.findByPetrolPumpId(petrolPumpId);
 
         Map<String, FuelDetailsTable> uniqueFuelDetails = new LinkedHashMap<>();
 
@@ -2268,8 +2270,9 @@ public class CreditServiceImpl implements CreditService {
         return response;
     }
 
-    public List<Map<String, Object>> getAllProductDetails() {
-        List<ProductsDetails> productsDetailsList = productDetailsRepository.findAll();
+    @Override
+    public List<Map<String, Object>> getAllProductDetails(Integer petrolPumpId) {
+        List<ProductsDetails> productsDetailsList = productDetailsRepository.findByPetrolPumpId(petrolPumpId);
         List<Map<String, Object>> response = new ArrayList<>();
 
         for (ProductsDetails product : productsDetailsList) {
@@ -2296,8 +2299,13 @@ public class CreditServiceImpl implements CreditService {
 
         List<NonFuelProducts> commonProducts = nonFuelProductsRepository.findByProductCategoryIgnoreCase(category);
 
+        System.err.println(commonProducts);
+
         List<ProductsDetails> pumpSpecificProducts = productsDetailsRepository
-                .findByProductCategoryAndPetrolPumpId(category, petrolPumpId);
+                .findByProductCategoryAndPetrolPumpId(category.concat("#true"), petrolPumpId);
+
+        System.err.println(pumpSpecificProducts);
+
 
         if (commonProducts.isEmpty() && pumpSpecificProducts.isEmpty()) {
             throw new RuntimeException(EfuelConstants.NO_PRODUCT_FOUND_FOR_THIS_CATEGORY + category);
@@ -2329,14 +2337,27 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
-    public List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId) {
-        List<AdvanceSalary> salaries = advanceSalaryRepository.findByUserId(userId);
-        System.err.println(salaries);
+    public List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId, Integer petrolPumpId) {
+        if (userId != null && petrolPumpId == null) {
+            List<AdvanceSalary> salaries = advanceSalaryRepository.findByUserId(userId);
+            System.err.println(salaries);
 
-        return salaries.stream()
-                .map(this::mapToAdvanceSalaryResponse)
-                .filter(response -> response.getStatus() != null)
-                .collect(Collectors.toList());
+            return salaries.stream()
+                    .map(this::mapToAdvanceSalaryResponse)
+                    .filter(response -> response.getStatus() != null)
+                    .collect(Collectors.toList());
+        } else if (petrolPumpId != null) {
+            List<AdvanceSalary> salaries = advanceSalaryRepository.findByPetrolPumpId(petrolPumpId);
+            System.err.println(salaries);
+
+            return salaries.stream()
+                    .map(this::mapToAdvanceSalaryResponse)
+                    .filter(response -> response.getStatus() != null)
+                    .collect(Collectors.toList());
+        } else {
+            throw new IllegalArgumentException("Either userId or petrolPumpId must be provided.");
+        }
+
     }
 
 

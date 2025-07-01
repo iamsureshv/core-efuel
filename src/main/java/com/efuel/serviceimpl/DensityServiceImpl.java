@@ -467,7 +467,7 @@ public class DensityServiceImpl implements DensityService {
 	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId) {
 		List<DensityDetails> allDensity = densityDetailsRepository.findLastFiveMonthsDataByPetrolPump(petrolpumpId);
 
-		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
+		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName)); // or getFullName()
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");

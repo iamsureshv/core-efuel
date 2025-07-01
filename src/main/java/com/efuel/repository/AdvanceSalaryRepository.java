@@ -42,4 +42,9 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
 
     @Query("SELECT a FROM AdvanceSalary a WHERE a.user.id = :userId")
     List<AdvanceSalary> findByUserId(@Param("userId") Integer userId);
+
+    List<AdvanceSalary> findByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("SELECT a FROM AdvanceSalary a WHERE a.petrolPumpId = :petrolPumpId AND LOWER(a.status) = 'pending'")
+    List<AdvanceSalary> findByPetrolPumpIdAndStatusPending(Integer petrolPumpId);
 }

@@ -432,7 +432,7 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             String currentTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10);
-            Compliance oldCompliance = complianceRepository.findByComplianceDateAndPetrolPumpId(currentTime, 2);
+            Compliance oldCompliance = complianceRepository.findByComplianceDateAndPetrolPumpId(currentTime, dailyComplianceInput.getPetrolPumpId());
             if (oldCompliance != null){
                 return Map.of(EfuelConstants.MESSAGE, "You already added compliance for this date", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
             }

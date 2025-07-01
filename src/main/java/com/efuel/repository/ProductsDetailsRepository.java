@@ -53,4 +53,6 @@ public interface ProductsDetailsRepository extends JpaRepository<ProductsDetails
     boolean existsByPetrolPumpIdAndProductTypeIgnoreCase(Integer pumpId, String type);
 
     boolean existsByPetrolPumpIdAndProductNameIgnoreCase(Integer pumpId, String name);
+
+    List<ProductsDetails> findByPetrolPumpId(Integer petrolPumpId);
 }

@@ -24,19 +24,20 @@ public class ReportController {
     private  final ReportService reportService;
 
     @GetMapping("/reportmonths")
-    public ResponseEntity<List<Map<String, Object>>> getMonthList() {
-        List<Map<String, Object>> months = reportService.getMonthList();
+    public ResponseEntity<List<Map<String, Object>>> getMonthList(@RequestParam Integer petrolPumpId) {
+        List<Map<String, Object>> months = reportService.getMonthList(petrolPumpId);
         return ResponseEntity.ok(months);
     }
 
 
 
     @GetMapping("/getstockreport")
-    public ResponseEntity<List<StockReportResponse>> getStockReport(
+    public ResponseEntity<?> getStockReport(
             @RequestParam("fromDate") @DateTimeFormat(pattern = "dd/MM/yyyy") String fromDate,
-            @RequestParam("toDate") @DateTimeFormat(pattern = "dd/MM/yyyy") String toDate) {
+            @RequestParam("toDate") @DateTimeFormat(pattern = "dd/MM/yyyy") String toDate,
+            @RequestParam Integer petrolPumpId) {
 
-        List<StockReportResponse> report = reportService.getStockReport(fromDate, toDate);
+        Map<String, Object> report = reportService.getStockReport(fromDate, toDate,petrolPumpId);
         return ResponseEntity.ok(report);
     }
 

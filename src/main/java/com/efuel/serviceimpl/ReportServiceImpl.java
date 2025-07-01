@@ -1,5 +1,6 @@
 package com.efuel.serviceimpl;
 
+import com.efuel.constants.EfuelConstants;
 import com.efuel.input.CSOReportDetailsInput;
 import com.efuel.input.CSOReportInput;
 import com.efuel.model.*;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 public class ReportServiceImpl implements ReportService {
 
     private final FuelStockLogRepository fuelStockLogRepository;
+    private final FuelStockRepository fuelStockRepository;
     private  final SalesCalculationRepository salesCalculationRepository;
     private final ReportRepository reportRepository;
     private final ReportPetrolPumpRepository reportPetrolPumpRepository;
@@ -39,7 +41,7 @@ public class ReportServiceImpl implements ReportService {
     private final NozzleReadingRepository nozzleReadingRepository;
     private final NonFuelSaleRepository nonFuelSaleRepository;
 
-    public List<Map<String, Object>> getMonthList() {
+    public List<Map<String, Object>> getMonthList(Integer petrolPumpId) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // Fix: Correct date format
         Map<String, Set<String>> monthMap = new LinkedHashMap<>(); // Changed to Set for uniqueness
 
@@ -48,7 +50,7 @@ public class ReportServiceImpl implements ReportService {
             monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), new LinkedHashSet<>()); // Ensures unique serial numbers
         }
 
-        List<CSOReport> reports = reportRepository.findAll();
+        List<CSOReport> reports = reportRepository.findByPetrolPumpId(petrolPumpId);
         for (CSOReport report : reports) {
             try {
                 String reportDateStr = report.getFromDate();
@@ -80,55 +82,88 @@ public class ReportServiceImpl implements ReportService {
         return response;
     }
 
-    public List<StockReportResponse> getStockReport(String fromDate, String toDate) {
-        List<CSOReport> reports = reportRepository.findReportsByDateRange(fromDate, toDate);
-        List<FuelStockLog> allLogs = fuelStockLogRepository.findAll();
-        List<SalesCalculation> salesCalculations = salesCalculationRepository.findAll();
+//    @Override
+//    public List<StockReportResponse> getStockReport(String fromDate, String toDate, Integer petrolPumpId) {
+//        List<CSOReport> reports = reportRepository.findReportsByDateRange(fromDate, toDate, petrolPumpId);
+//        List<FuelStockLog> allLogs = fuelStockLogRepository.findAll();
+//        List<SalesCalculation> salesCalculations = salesCalculationRepository.findByPetrolPumpId(petrolPumpId);
+//
+//        Map<String, StockReportResponse> groupedByFuelType = new HashMap<>();
+//
+//        reports.forEach(report -> {
+//            String fuelType = Optional.ofNullable(report.getFuelType()).orElse("Unknown");
+//
+//            StockReportResponse response = groupedByFuelType.getOrDefault(fuelType, new StockReportResponse());
+//
+//            // Handle potential null values safely
+//            double openingStock = Optional.ofNullable(report.getOpeningStock()).orElse(0.0);
+//            double receipt = Optional.ofNullable(report.getReceipt()).orElse(0.0);
+//            double total = openingStock + receipt;
+//
+//            double saleStock = salesCalculations.stream()
+//                    .filter(s -> Objects.equals(s.getTankNumber(), report.getSerialNo()))
+//                    .map(s -> Optional.ofNullable(s.getCumulativeSales()).orElse(0.0))
+//                    .findFirst()
+//                    .orElse(0.0);
+//
+//            double balance = total - saleStock;
+//
+//            response.setFuelType(fuelType);
+//            response.setOpeningStock(response.getOpeningStock() != null ? response.getOpeningStock() + openingStock : openingStock);
+//            response.setReceipt(response.getReceipt() != null ? response.getReceipt() + receipt : receipt);
+//            response.setSaleStock(response.getSaleStock() != null ? response.getSaleStock() + saleStock : saleStock);
+//            response.setTotal(response.getTotal() != null ? response.getTotal() + total : total);
+//            response.setBalance(response.getBalance() != null ? response.getBalance() + balance : balance);
+//
+//            groupedByFuelType.put(fuelType, response);
+//        });
+//
+//        List<String> fuelTypesToMultiply = Arrays.asList("MS", "HSD", "XP 95", "XG");
+//        fuelTypesToMultiply.forEach(fuelType -> {
+//            if (groupedByFuelType.containsKey(fuelType)) {
+//                StockReportResponse response = groupedByFuelType.get(fuelType);
+//                response.setOpeningStock(response.getOpeningStock() * 15);
+//                response.setReceipt(response.getReceipt() * 15);
+//                response.setTotal(response.getTotal() * 15);
+//                response.setSaleStock(response.getSaleStock() * 15);
+//                response.setBalance(response.getBalance() * 15);
+//            }
+//        });
+//
+//        return new ArrayList<>(groupedByFuelType.values());
+//    }
 
-        Map<String, StockReportResponse> groupedByFuelType = new HashMap<>();
+    @Override
+    public Map<String, Object> getStockReport(String fromDate, String toDate, Integer petrolPumpId) {
+        List<Object[]> results = fuelStockRepository
+                .findStockReportByPetrolPumpIdAndDateRange(petrolPumpId, fromDate, toDate);
 
-        reports.forEach(report -> {
-            String fuelType = Optional.ofNullable(report.getFuelType()).orElse("Unknown");
+        List<StockReportResponse> reportList = new ArrayList<>();
+        for (Object[] row : results) {
+            String fuelType = row[0] != null ? row[0].toString() : "Unknown";
+            Double openingStock = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+            Double receipt = row[2] != null ? ((Number) row[2]).doubleValue() : 0.0;
+            Double saleStock = row[3] != null ? ((Number) row[3]).doubleValue() : 0.0;
 
-            StockReportResponse response = groupedByFuelType.getOrDefault(fuelType, new StockReportResponse());
-
-            // Handle potential null values safely
-            double openingStock = Optional.ofNullable(report.getOpeningStock()).orElse(0.0);
-            double receipt = Optional.ofNullable(report.getReceipt()).orElse(0.0);
             double total = openingStock + receipt;
+//            double balance = total - saleStock;
 
-            double saleStock = salesCalculations.stream()
-                    .filter(s -> Objects.equals(s.getTankNumber(), report.getSerialNo()))
-                    .map(s -> Optional.ofNullable(s.getCumulativeSales()).orElse(0.0))
-                    .findFirst()
-                    .orElse(0.0);
+            StockReportResponse r = new StockReportResponse(
+                    fuelType,
+                    openingStock,
+                    receipt,
+                    total,
+                    saleStock
+            );
+            reportList.add(r);
+        }
 
-            double balance = total - saleStock;
-
-            response.setFuelType(fuelType);
-            response.setOpeningStock(response.getOpeningStock() != null ? response.getOpeningStock() + openingStock : openingStock);
-            response.setReceipt(response.getReceipt() != null ? response.getReceipt() + receipt : receipt);
-            response.setSaleStock(response.getSaleStock() != null ? response.getSaleStock() + saleStock : saleStock);
-            response.setTotal(response.getTotal() != null ? response.getTotal() + total : total);
-            response.setBalance(response.getBalance() != null ? response.getBalance() + balance : balance);
-
-            groupedByFuelType.put(fuelType, response);
-        });
-
-        List<String> fuelTypesToMultiply = Arrays.asList("MS", "HSD", "XP 95", "XG");
-        fuelTypesToMultiply.forEach(fuelType -> {
-            if (groupedByFuelType.containsKey(fuelType)) {
-                StockReportResponse response = groupedByFuelType.get(fuelType);
-                response.setOpeningStock(response.getOpeningStock() * 15);
-                response.setReceipt(response.getReceipt() * 15);
-                response.setTotal(response.getTotal() * 15);
-                response.setSaleStock(response.getSaleStock() * 15);
-                response.setBalance(response.getBalance() * 15);
-            }
-        });
-
-        return new ArrayList<>(groupedByFuelType.values());
+        return Map.of(EfuelConstants.MESSAGE, "All required data fetched successfully",
+                "cso_report_required_data",reportList, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
     }
+
+
+
     @Override
     public String createReport(CSOReportInput requestInput) {
         if (requestInput == null
@@ -165,7 +200,6 @@ public class ReportServiceImpl implements ReportService {
             report.setShortage(details.getShortage());
             report.setBalance(details.getBalance());
             report.setTotal(details.getTotal());
-
             reports.add(report);
         }
 

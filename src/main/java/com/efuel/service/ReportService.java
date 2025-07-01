@@ -14,10 +14,10 @@ import java.util.Map;
 
 @Service
 public interface ReportService {
-    List<Map<String, Object>> getMonthList();
+    List<Map<String, Object>> getMonthList(Integer petrolPumpId);
 
 
-    List<StockReportResponse> getStockReport(String fromDate, String toDate);
+    Map<String, Object> getStockReport(String fromDate, String toDate, Integer petrolPumpId);
 
     String createReport(CSOReportInput requestInput);
 

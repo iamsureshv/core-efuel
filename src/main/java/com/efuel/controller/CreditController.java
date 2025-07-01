@@ -46,12 +46,12 @@ public class CreditController {
     This API i created to get the price of the each fuel types.
      */
     @GetMapping("/pricedetails")
-    public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType) {
+    public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType, @RequestParam Integer petrolPumpId) {
         if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails();
+            List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails(petrolPumpId);
             return new ResponseEntity<>(fuelDetails, HttpStatus.OK);
         } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> productDetails = creditService.getAllProductDetails();
+            List<Map<String, Object>> productDetails = creditService.getAllProductDetails(petrolPumpId);
             return new ResponseEntity<>(productDetails, HttpStatus.OK);
         } else {
             return new ResponseEntity<>(EfuelConstants.INVALID_REQUEST_TYPE, HttpStatus.BAD_REQUEST);
@@ -484,8 +484,8 @@ manager means it need to approve by admin, this method to create for non fuel cr
 
 
     @GetMapping("/creditsalary")
-    public ResponseEntity<List<Map<String, Object>>> getCreditsAndAdvanceSalary() {
-        List<Map<String, Object>> response = creditService.getCreditsAndAdvanceSalary();
+    public ResponseEntity<List<Map<String, Object>>> getCreditsAndAdvanceSalary(@RequestParam Integer petrolPumpId) {
+        List<Map<String, Object>> response = creditService.getCreditsAndAdvanceSalary(petrolPumpId);
         return ResponseEntity.ok(response);
     }
 
@@ -553,15 +553,16 @@ manager means it need to approve by admin, this method to create for non fuel cr
      */
 
     @GetMapping("/listofadvancesalary")
-    public ResponseEntity<?> getAdvanceSalaries(@RequestParam Integer userId) {
+    public ResponseEntity<?> getAdvanceSalaries(@RequestParam(required = false) Integer userId,
+                                                @RequestParam(required = false) Integer petrolPumpId)  {
         try {
-            List<AdvanceSalaryResponse> response = creditService.getAdvanceSalaryList(userId);
+            List<AdvanceSalaryResponse> response = creditService.getAdvanceSalaryList(userId, petrolPumpId);
             Map<String, Object> result = new HashMap<>();
 
             if (CollectionUtils.isNotEmpty(response)) {
                 result.put("status", EfuelConstants.STATUS_SUCCESS);
                 result.put("message", "Advance salary records fetched successfully.");
-                result.put("data", response);
+                result.put("advance_salary_list", response);
                 return ResponseEntity.ok(result);
             }
 
