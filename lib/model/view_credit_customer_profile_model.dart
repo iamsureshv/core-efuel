@@ -28,6 +28,7 @@ class ProfileData {
   int? customerId;
   String? name;
   double? currentBalance;
+  double? creditLimit;
   String? endDate;
   String? phoneNumber;
   String? address;
@@ -44,6 +45,7 @@ class ProfileData {
       {this.customerId,
       this.name,
       this.currentBalance,
+      this.creditLimit,
       this.endDate,
       this.phoneNumber,
       this.address,
@@ -60,6 +62,7 @@ class ProfileData {
     customerId = json['customerId'];
     name = json['name'];
     currentBalance = json['currentBalance'];
+    creditLimit = json['creditLimit'];
     endDate = json['endDate'];
     phoneNumber = json['phoneNumber'];
     address = json['address'];
@@ -85,6 +88,7 @@ class ProfileData {
     data['customerId'] = this.customerId;
     data['name'] = this.name;
     data['currentBalance'] = this.currentBalance;
+    data['creditLimit'] = this.creditLimit;
     data['endDate'] = this.endDate;
     data['phoneNumber'] = this.phoneNumber;
     data['address'] = this.address;

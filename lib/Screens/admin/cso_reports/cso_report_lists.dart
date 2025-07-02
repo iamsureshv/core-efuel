@@ -72,8 +72,7 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
   }
 
   Widget _buildMonthCard(BuildContext context, CSOReportsListModel month) {
-    final serialNo =
-        (month.serialNos?.isEmpty ?? true) ? "0" : month.serialNos!.first;
+    final serialNo = month.serialNos;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: GestureDetector(
@@ -97,9 +96,11 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
     );
   }
 
-  void _handleMonthTap(BuildContext context, String month, String serialNo) {
-    Utils.printLog("Selected Serial No: $serialNo");
-    if (serialNo == "0") {
+  void _handleMonthTap(
+      BuildContext context, String month, SerialNos? serialNos) {
+    if (serialNos == null ||
+        (serialNos.firstHalf == null && serialNos.secondHalf == null)) {
+      // No report exists for this month, navigate to add screen
       NavUtil.navigateToPushScreen(
         context,
         CSOReportTabScreen(
@@ -108,17 +109,55 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
         ),
       );
     } else {
+      // Determine which tab to use
+      late ViewReportPeriod selectedTab;
+      late String serialNo;
+
+      if (serialNos.firstHalf != null) {
+        selectedTab = ViewReportPeriod.firstHalf;
+        serialNo = serialNos.firstHalf!;
+      } else if (serialNos.secondHalf != null) {
+        selectedTab = ViewReportPeriod.secondHalf;
+        serialNo = serialNos.secondHalf!;
+      } else {
+        return;
+      }
+
       ref.invalidate(viewCSOReportsProvider);
       NavUtil.navigateToPushScreen(
         context,
         ViewCsoReportScreen(
-          isEdit: false,
+          isEdit: true,
           serialNo: serialNo,
           selectedMonth: month,
+          selectedTab: selectedTab,
         ),
       );
     }
   }
+
+  // void _handleMonthTap(BuildContext context, String month, String serialNo) {
+  //   Utils.printLog("Selected Serial No: $serialNo");
+  //   if (serialNo == "0") {
+  //     NavUtil.navigateToPushScreen(
+  //       context,
+  //       CSOReportTabScreen(
+  //         isEdit: false,
+  //         selectedMonth: month,
+  //       ),
+  //     );
+  //   } else {
+  //     ref.invalidate(viewCSOReportsProvider);
+  //     NavUtil.navigateToPushScreen(
+  //       context,
+  //       ViewCsoReportScreen(
+  //         isEdit: false,
+  //         serialNo: serialNo,
+  //         selectedMonth: month,
+  //       ),
+  //     );
+  //   }
+  // }
 
   Widget _buildMessageText(BuildContext context, String message) {
     return Center(

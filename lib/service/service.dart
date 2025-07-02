@@ -1565,23 +1565,34 @@ class LoginService {
     }
   }
 
-  Future<List<GetCsoReportsViewModel>> getCsoReportViewService(
-      String partUrl) async {
+  Future<GetCsoReportsViewModel> getCsoReportViewService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.getAPIData(partUrl);
 
     if (response != null) {
       var decodedData = json.decode(response);
-      Utils.printLog("Response Is Servces $decodedData");
-      if (decodedData is List) {
-        List<GetCsoReportsViewModel> parsedList = decodedData
-            .map((item) =>
-                GetCsoReportsViewModel.fromJson(item as Map<String, dynamic>))
-            .toList();
 
-        Utils.printLog('Parsed JSON: In Services $parsedList');
-        return parsedList;
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        GetCsoReportsViewModel parsedModel =
+            GetCsoReportsViewModel.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+        // Utils.printLog("Response Is Servces $decodedData");
+        // if (decodedData is List) {
+        //   List<GetCsoReportsViewModel> parsedList = decodedData
+        //       .map((item) =>
+        //           GetCsoReportsViewModel.fromJson(item as Map<String, dynamic>))
+        //       .toList();
+
+        //   Utils.printLog('Parsed JSON: In Services $parsedList');
+        //   return parsedList;
       } else {
         throw "Unexpected JSON structure (expected Map)";
       }

@@ -1,27 +1,12 @@
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class FuelPriceBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
   final CertificateData? data;
 
-  FuelPriceBottomSheet({
+  const FuelPriceBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
@@ -41,7 +26,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   String selectedTabName = "MS";
   int selectedTabIndex = 0;
 
- int loginUserId = 0;
+  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -50,8 +35,10 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -165,7 +152,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                 message:
                                     "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
                                 onConfirm: () async {
-                                   if (mounted) {
+                                  if (mounted) {
                                     setState(() {
                                       _isLoading = true;
                                     });
@@ -203,7 +190,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                           }
 
                                           NavUtil.navigateToPushScreen(
-                                              context, DashboardScreen());
+                                              context, const DashboardScreen());
                                         });
                                       }
                                     }
@@ -214,7 +201,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                                       });
                                     }
                                   }
-                                
                                 });
                             // } else {
                             //   Utils.showToasts(
@@ -256,7 +242,10 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   Map<String, dynamic> getAnnounceMentJsonData() {
     Utils.printLog("Adding Announcement unit");
 
-    final data = {"description": descriptionController.text, "petrolPumpId": petrolPumpId};
+    final data = {
+      "description": descriptionController.text,
+      "petrolPumpId": petrolPumpId
+    };
     return data;
   }
 

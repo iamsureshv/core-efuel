@@ -1,34 +1,9 @@
-import 'dart:io';
-
-import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/Screens/admin/dispensing_unit/despensing_unit_list.dart';
-import 'package:efuelsoft/model/despensing_unit_list_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
 
 class DispensingUnitFormScreen extends ConsumerStatefulWidget {
-  DispensingUnitFormScreen(
+  const DispensingUnitFormScreen(
       {super.key, required this.isEdit, this.despensingUnit});
 
   final bool isEdit;
@@ -79,7 +54,6 @@ class _DispensingUnitFormScreenState
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     fetchLoginUserDetails();
@@ -234,7 +208,12 @@ class _DispensingUnitFormScreenState
                                 Constant.CONTAINER_SIZE_20),
                           ),
                           const SizedBox(height: 16),
-                          const DottedBoxCaptureButton(),
+                          DottedBoxCaptureButton(
+                            onPressed: _captureReceipt,
+                            title:
+                                'Kindly upload a clear image of the dispensing unit.\nMake sure the photo size is below 1MB before uploading.',
+                            buttonText: 'Choose',
+                          ),
                           const SizedBox(height: 10),
                           if (selectedImage != null)
                             Container(
@@ -686,6 +665,15 @@ class _DispensingUnitFormScreenState
     );
   }
 
+  Future<void> _captureReceipt() async {
+    final imagePicker = ImagePicker();
+    Utils.takePicture(context, imagePicker, (croppedImage) {
+      ref
+          .read(selectedImageProvider.notifier)
+          .setImage(File(croppedImage.path));
+    });
+  }
+
   Map<String, dynamic> getUpdateDespensingUnitJsonData() {
     Utils.printLog("Updating dispensing unit");
 
@@ -737,76 +725,5 @@ class NozzleInput {
       'nozzleNumber': parsedNozzleNumber ?? 0,
       'fuelType': fuelType ?? '',
     };
-  }
-}
-
-class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key});
-
-  @override
-  ConsumerState<DottedBoxCaptureButton> createState() =>
-      _DottedBoxCaptureButtonState();
-}
-
-class _DottedBoxCaptureButtonState
-    extends ConsumerState<DottedBoxCaptureButton> {
-  @override
-  Widget build(BuildContext context) {
-    return DottedBorder(
-      color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: [6, 3],
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text(
-              "Kindly upload a clear image of the dispensing unit.\nMake sure the photo size is below 1MB before uploading.",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  takePicture(
-                    context,
-                  );
-                },
-                icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-                label: Text(
-                  "Capture",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                style: AppStyles.outlineButtonStyle(),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  void takePicture(
-    BuildContext context,
-  ) {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      ref
-          .read(selectedImageProvider.notifier)
-          .setImage(File(croppedImage.path));
-    });
   }
 }

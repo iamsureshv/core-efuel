@@ -31,8 +31,10 @@ class _TransactionDetailsScreenState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -67,6 +69,7 @@ class _TransactionDetailsScreenState
             ),
           ),
         ),
+        centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
@@ -75,73 +78,79 @@ class _TransactionDetailsScreenState
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 6.0),
-            child: Utils.buildPopupMenus(
-              context: context,
-              color: Constant.BLACK_PRIMARY,
-              menuItems: [
-                PopupMenuEntryData(
-                  label: 'Edit',
-                  iconAsset: ImageAndSvgUtils.EDIT_SVG,
-                  value: 'edit',
-                  onTap: () {
-                    creditCustomerData.whenOrNull(
-                      data: (data) {
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          AddCreditCustomerScreen(
-                            isEdit: true,
-                            customerDate: data.profileData,
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-                PopupMenuEntryData(
-                  label: 'Remove',
-                  iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
-                  value: 'remove',
-                  onTap: () {
-                    Utils.showCustomDialogueBox(
-                      context: context,
-                      title: "Remove User",
-                      message: "Are you sure want to remove",
-                      onConfirm: () async {
-                        if (mounted) setState(() => _isLoading = true);
-                        final params = {
-                          'selectedId': widget.customerData.id,
-                          'partUrl': NetworkUrl.deleteCreditCustomerUrl
-                        };
+            child: viewSelected
+                ? Utils.buildPopupMenus(
+                    context: context,
+                    color: Constant.BLACK_PRIMARY,
+                    menuItems: [
+                      PopupMenuEntryData(
+                        label: 'Edit',
+                        iconAsset: ImageAndSvgUtils.EDIT_SVG,
+                        value: 'edit',
+                        onTap: () {
+                          creditCustomerData.whenOrNull(
+                            data: (data) {
+                              NavUtil.navigateToPushScreen(
+                                context,
+                                AddCreditCustomerScreen(
+                                  isEdit: true,
+                                  customerDate: data.profileData,
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                      PopupMenuEntryData(
+                        label: 'Remove',
+                        iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
+                        value: 'remove',
+                        onTap: () {
+                          Utils.showCustomDialogueBox(
+                            context: context,
+                            title: "Remove User",
+                            message: "Are you sure want to remove",
+                            onConfirm: () async {
+                              if (mounted) setState(() => _isLoading = true);
+                              final params = {
+                                'selectedId': widget.customerData.id,
+                                'partUrl': NetworkUrl.deleteCreditCustomerUrl
+                              };
 
-                        final responseData = await ref
-                            .read(deleteCreditCustomerProvider(params).future);
+                              final responseData = await ref.read(
+                                  deleteCreditCustomerProvider(params).future);
 
-                        final message = responseData.message?.isNotEmpty == true
-                            ? responseData.message
-                            : responseData.error;
+                              final message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
 
-                        if (message != null && message.isNotEmpty) {
-                          if (mounted) {
-                            Utils.showToasts(
-                              message,
-                              // ignore: use_build_context_synchronously
-                              context,
-                              ToastGravity.CENTER,
-                            );
-                            ref.invalidate(getCreditCustomerListProvider);
-                            setState(() => _isLoading = false);
-                            // ignore: use_build_context_synchronously
-                            NavUtil.onBackPressed(context);
-                          }
-                        } else {
-                          if (mounted) setState(() => _isLoading = false);
-                        }
-                      },
-                    );
-                  },
-                ),
-              ],
-            ),
+                              if (message != null && message.isNotEmpty) {
+                                if (mounted) {
+                                  Utils.showToasts(
+                                    message,
+                                    // ignore: use_build_context_synchronously
+                                    context,
+                                    ToastGravity.CENTER,
+                                  );
+                                  ref.invalidate(getCreditCustomerListProvider);
+                                  setState(() => _isLoading = false);
+                                  // ignore: use_build_context_synchronously
+                                  NavUtil.onBackPressed(context);
+                                }
+                              } else {
+                                if (mounted) setState(() => _isLoading = false);
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                  )
+                : const IconButton(
+                    icon: SizedBox.shrink(),
+                    onPressed: null,
+                  ),
           ),
         ],
       ),

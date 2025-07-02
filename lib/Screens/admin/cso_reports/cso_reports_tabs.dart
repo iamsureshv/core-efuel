@@ -132,11 +132,13 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
                         isEdit: widget.isEdit,
                         selectedMonth: widget.selectedMonth,
                         fuelData: widget.fuelData,
+                        selectedTab: selectedTab,
                       )
                     : CreateCSOReportScreen(
                         isEdit: widget.isEdit,
                         selectedMonth: widget.selectedMonth,
                         fuelData: widget.fuelData,
+                        selectedTab: selectedTab,
                       ),
               ),
             ],

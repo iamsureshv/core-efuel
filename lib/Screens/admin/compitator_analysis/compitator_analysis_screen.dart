@@ -21,24 +21,33 @@ class _CompetitorAnalysisScreenState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
   }
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+  Future<void> fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final primaryCompetitorParams = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getPrimaryCompitatorUrl,
@@ -122,7 +131,7 @@ class _CompetitorAnalysisScreenState
                 final list = data.competitorList ?? [];
                 return Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   child: Column(
                     children: [
                       _buildDropdownCard(
@@ -327,7 +336,9 @@ class _CompetitorAnalysisScreenState
   List<CompetitorPerformanceList> _filteredList = [];
 
   Widget _buildPerformanceCards(BuildContext context) {
-    if (selectedPrimary == null || selectedSecondary == null) {
+    if (selectedPrimary == null ||
+        selectedSecondary == null ||
+        !_isInitialized) {
       return Center(
         child: Text(
           "Please select primary and secondary competitor first",

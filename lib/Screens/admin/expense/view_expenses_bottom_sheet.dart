@@ -1,33 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:efuelsoft/Screens/admin/expense/add_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:video_player/video_player.dart';
-import 'package:path_provider/path_provider.dart';
 
 class ViewDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -67,15 +41,6 @@ class _ViewDGFuellingBottomSheetState
     });
   }
 
-  Future<void> chooseVideo() async {
-    final pickedFile = await picker.pickVideo(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        fuelVideo = File(pickedFile.path);
-      });
-    }
-  }
-
   bool _isLoading = false;
 
   int loginUserId = 0;
@@ -87,8 +52,10 @@ class _ViewDGFuellingBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -117,23 +84,6 @@ class _ViewDGFuellingBottomSheetState
             litresController.text = data.volume.toString();
             baseValueController.text = data.totalAmount.toString();
 
-            // if (data != null) {
-            //   return SizedBox(
-            //     height: 200,
-            //     child: Center(
-            //       child: Text(
-            //         "No Data Found",
-            //         style: AppStyles.customTextStyle(
-            //           context,
-            //           Constant.BLACK_PRIMARY,
-            //           FontWeight.w500,
-            //           Constant.CONTAINER_SIZE_16,
-            //         ),
-            //       ),
-            //     ),
-            //   );
-            // }
-
             return Padding(
               padding: const EdgeInsets.only(
                 left: 16,
@@ -145,16 +95,7 @@ class _ViewDGFuellingBottomSheetState
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
+                    const DragIndicatorWidget(),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -309,55 +250,6 @@ class _ViewDGFuellingBottomSheetState
                         ),
                       ),
                     SizedBox(height: 24),
-                    if (data.dgFuelVideoFile != null)
-                      GestureDetector(
-                        // onTap: () {
-                        //   showImagePopup(context, data.dgFuelVideo);
-                        // },
-
-                        onTap: () async {
-                          Utils.printLog("Video File ${data.dgFuelVideo}");
-
-                          if (data.dgFuelVideo != null &&
-                              data.dgFuelVideo!.isNotEmpty) {
-                            final file =
-                                await writeBase64VideoToFile(data.dgFuelVideo!);
-                            if (file != null) {
-                              Utils.printLog("Video File $file");
-                              // ignore: use_build_context_synchronously
-                              showVideoPopup(context, file);
-                            }
-                          }
-                        },
-
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              Expanded(
-                                child: Text(
-                                  data.dgFuelVideoFile ?? "",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    SizedBox(height: 32),
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -428,29 +320,7 @@ class _ViewDGFuellingBottomSheetState
               child: ColorLoader3(),
             ),
           )
-        // false
       ],
-    );
-  }
-
-  Future<File?> writeBase64VideoToFile(String base64Video) async {
-    try {
-      final bytes = base64Decode(base64Video);
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/temp_video.mp4');
-      await file.writeAsBytes(bytes);
-      return file;
-    } catch (e) {
-      print('Error writing video to file: $e');
-      return null;
-    }
-  }
-
-  void showVideoPopup(BuildContext context, File videoFile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _VideoDialog(file: videoFile),
     );
   }
 
@@ -632,113 +502,6 @@ class _ViewDGFuellingBottomSheetState
           ),
         ),
       ],
-    );
-  }
-}
-
-class DottedContainer extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String title;
-  final String buttonText;
-
-  const DottedContainer({
-    required this.onPressed,
-    required this.title,
-    required this.buttonText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.grey,
-          style: BorderStyle
-              .solid, // For solid dotted style you can replace with dashed
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.upload_file, size: 40, color: Colors.grey),
-          SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
-          ),
-          SizedBox(height: 16),
-          TextButton(
-            onPressed: onPressed,
-            child: Text(
-              buttonText,
-              style:
-                  TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VideoDialog extends StatefulWidget {
-  final File file;
-
-  const _VideoDialog({required this.file});
-
-  @override
-  State<_VideoDialog> createState() => _VideoDialogState();
-}
-
-class _VideoDialogState extends State<_VideoDialog> {
-  late VideoPlayerController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = VideoPlayerController.file(widget.file)
-      ..initialize().then((_) {
-        setState(() {});
-        _controller.play();
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            // width: 300,
-            height: 300,
-            padding: const EdgeInsets.all(16),
-            child: _controller.value.isInitialized
-                ? AspectRatio(
-                    aspectRatio: _controller.value.aspectRatio,
-                    child: VideoPlayer(_controller),
-                  )
-                : const Center(child: CircularProgressIndicator()),
-          ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.close, size: 24),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

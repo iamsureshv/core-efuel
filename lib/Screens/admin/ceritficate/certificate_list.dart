@@ -1,5 +1,4 @@
-import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/ceritficate/view_certificate.dart';
+
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CertificateList extends ConsumerStatefulWidget {
@@ -11,6 +10,7 @@ class CertificateList extends ConsumerStatefulWidget {
 
 class _CertificateListState extends ConsumerState<CertificateList> {
   int pumpId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -23,11 +23,15 @@ class _CertificateListState extends ConsumerState<CertificateList> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
       pumpId = id;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final requestParams = jsonEncode({
       'petrolPumpId': pumpId,
       'partUrl': NetworkUrl.getAllCertificateUrl,

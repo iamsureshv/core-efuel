@@ -65,7 +65,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
       case 3:
         return const FuelStorageCapacitySection();
       case 4:
-        return NonFuelStockForm();
+        return const NonFuelStockForm();
       case 5:
         return const OperationalHoursPage();
       case 6:
@@ -209,75 +209,75 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                       children: [
                         ListTile(
                           onTap: () async {
-                            // bool isValid = true;
-                            // invalidSteps.clear();
+                            bool isValid = true;
+                            invalidSteps.clear();
 
-                            // if (index > 0) {
-                            //   isValid = pumpDetails.pumpName.isNotEmpty;
-                            //   if (!isValid) invalidSteps.add(0);
-                            // }
+                            if (index > 0) {
+                              isValid = pumpDetails.pumpName.isNotEmpty;
+                              if (!isValid) invalidSteps.add(0);
+                            }
 
-                            // if (index > 1 && isValid) {
-                            //   final fuelState = ref.read(fuelSelectionProvider);
-                            //   final hasFuelData =
-                            //       fuelState.selectedFuelItems.isNotEmpty ||
-                            //           fuelState.customFuelOthers.isNotEmpty;
-                            //   isValid = hasFuelData;
-                            //   if (!isValid) invalidSteps.add(1);
-                            // }
+                            if (index > 1 && isValid) {
+                              final fuelState = ref.read(fuelSelectionProvider);
+                              final hasFuelData =
+                                  fuelState.selectedFuelItems.isNotEmpty ||
+                                      fuelState.customFuelOthers.isNotEmpty;
+                              isValid = hasFuelData;
+                              if (!isValid) invalidSteps.add(1);
+                            }
 
-                            // if (index > 2 && isValid) {
-                            //   final fuelState = ref.read(fuelSelectionProvider);
-                            //   final hasFuelData =
-                            //       fuelState.selectedNonFuelItems.isNotEmpty ||
-                            //           fuelState.customNonFuelOthers.isNotEmpty;
-                            //   isValid = hasFuelData;
-                            //   if (!isValid) invalidSteps.add(2);
-                            // }
+                            if (index > 2 && isValid) {
+                              final fuelState = ref.read(fuelSelectionProvider);
+                              final hasFuelData =
+                                  fuelState.selectedNonFuelItems.isNotEmpty ||
+                                      fuelState.customNonFuelOthers.isNotEmpty;
+                              isValid = hasFuelData;
+                              if (!isValid) invalidSteps.add(2);
+                            }
 
-                            // if (index > 3 && isValid) {
-                            //   final fuelStorageState =
-                            //       ref.read(fuelTankProvider);
-                            //   isValid = fuelStorageState.any((tank) =>
-                            //       tank.fuelType != null &&
-                            //       tank.tankNo.trim().isNotEmpty &&
-                            //       tank.tankCapacity.trim().isNotEmpty &&
-                            //       tank.availableFuel.trim().isNotEmpty);
-                            //   if (!isValid) invalidSteps.add(3);
-                            //   // if(index>4)
-                            // }
-                            // if (index > 4 && isValid) {
-                            //   final nonFuelStockItems =
-                            //       ref.read(nonFuelStockProvider);
-                            //   isValid = nonFuelStockItems.any((item) =>
-                            //       item.selectedCategory != null &&
-                            //       item.selectedBrand != null &&
-                            //       item.productType.trim().isNotEmpty &&
-                            //       item.stockQuantity.trim().isNotEmpty &&
-                            //       item.price.trim().isNotEmpty &&
-                            //       item.expirationDate != null);
-                            //   if (!isValid) invalidSteps.add(4);
-                            //   // if(index>4)
-                            // }
+                            if (index > 3 && isValid) {
+                              final fuelStorageState =
+                                  ref.read(fuelTankProvider);
+                              isValid = fuelStorageState.any((tank) =>
+                                  tank.fuelType != null &&
+                                  tank.tankNo.trim().isNotEmpty &&
+                                  tank.tankCapacity.trim().isNotEmpty &&
+                                  tank.availableFuel.trim().isNotEmpty);
+                              if (!isValid) invalidSteps.add(3);
+                              // if(index>4)
+                            }
+                            if (index > 4 && isValid) {
+                              final nonFuelStockItems =
+                                  ref.read(nonFuelStockProvider);
+                              isValid = nonFuelStockItems.any((item) =>
+                                  item.selectedCategory != null &&
+                                  item.selectedBrand != null &&
+                                  item.productType.trim().isNotEmpty &&
+                                  item.stockQuantity.trim().isNotEmpty &&
+                                  item.price.trim().isNotEmpty &&
+                                  item.expirationDate != null);
+                              if (!isValid) invalidSteps.add(4);
+                              // if(index>4)
+                            }
 
-                            // if (index > 6 && isValid) {
-                            //   final fuelPriceList = ref.read(fuelPriceProvider);
+                            if (index > 6 && isValid) {
+                              final fuelPriceList = ref.read(fuelPriceProvider);
 
-                            //   isValid = fuelPriceList.any((entry) =>
-                            //       entry.fuelType != null &&
-                            //       entry.fuelType!.trim().isNotEmpty &&
-                            //       entry.price.text.trim().isNotEmpty);
+                              isValid = fuelPriceList.any((entry) =>
+                                  entry.fuelType != null &&
+                                  entry.fuelType!.trim().isNotEmpty &&
+                                  entry.price.text.trim().isNotEmpty);
 
-                            //   if (!isValid) invalidSteps.add(6);
-                            //   // if(index>4)
-                            // }
+                              if (!isValid) invalidSteps.add(6);
+                              // if(index>4)
+                            }
 
-                            // if (!isValid) {
-                            //   setState(() {});
-                            //   Utils.showToast(
-                            //       "Please complete previous steps before proceeding");
-                            //   return;
-                            // }
+                            if (!isValid) {
+                              setState(() {});
+                              Utils.showToast(
+                                  "Please complete previous steps before proceeding");
+                              return;
+                            }
 
                             setState(() {
                               ref.read(expandedIndexProvider.notifier).state =
@@ -336,7 +336,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
               ),
             ),
             onPressed: () async {
-              // if (!validateAllSteps(context)) return;
+              if (!validateAllSteps(context)) return;
 
               NavUtil.navigateToPushScreen(
                   context, const InitialSetupPreviewScreen());

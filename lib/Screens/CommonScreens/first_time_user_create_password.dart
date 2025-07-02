@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final String header;

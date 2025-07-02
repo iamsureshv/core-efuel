@@ -60,8 +60,10 @@ class _ConfirmPaymentBottomSheetState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -525,117 +527,6 @@ class _ConfirmPaymentBottomSheetState
       },
       currentTime: now,
       locale: picker.LocaleType.en,
-    );
-  }
-
-/**
-   * This method is used to show  profile image , 
-   * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_10),
-                                child: _buildImageWidget(profile),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildImageWidget(dynamic profile) {
-    if (profile is File) {
-      return Image.file(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
-    } else if (profile is String && profile.contains(',')) {
-      try {
-        return Image.memory(
-          base64Decode(
-              profile.split(',').last), // support for data:image/png;base64,...
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return _buildFallbackImage();
-          },
-        );
-      } catch (_) {
-        return _buildFallbackImage();
-      }
-    } else if (profile is String) {
-      return Image.asset(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
-    } else {
-      return _buildFallbackImage();
-    }
-  }
-
-  Widget _buildFallbackImage() {
-    return Container(
-      color: Colors.grey[200],
-      child: const Center(
-        child: Icon(
-          Icons.broken_image,
-          color: Colors.grey,
-          size: 50,
-        ),
-      ),
     );
   }
 }

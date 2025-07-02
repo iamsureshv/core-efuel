@@ -1,6 +1,4 @@
-import 'package:efuelsoft/Screens/admin/ceritficate/add_certificate_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 
 class CertificateDetailsScreen extends ConsumerStatefulWidget {
   final int id;

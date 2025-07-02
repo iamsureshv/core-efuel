@@ -3,27 +3,27 @@ import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
 
-enum ReportPeriod { firstHalf, secondHalf }
+enum ViewReportPeriod { firstHalf, secondHalf }
 
 class ViewCsoReportScreen extends ConsumerStatefulWidget {
-  const ViewCsoReportScreen({
-    super.key,
-    required this.isEdit,
-    required this.serialNo,
-    required this.selectedMonth,
-  });
+  const ViewCsoReportScreen(
+      {super.key,
+      required this.isEdit,
+      required this.serialNo,
+      required this.selectedMonth,
+      required this.selectedTab});
 
   final bool isEdit;
   final String serialNo;
   final String selectedMonth;
+  final ViewReportPeriod selectedTab;
   @override
   ConsumerState<ViewCsoReportScreen> createState() =>
       _ViewCsoReportScreenState();
 }
 
 class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
-  ReportPeriod selectedTab = ReportPeriod.firstHalf;
-  bool _isLoading = false;
+  ViewReportPeriod selectedTab = ViewReportPeriod.firstHalf;
 
   bool isFuelSelected = true;
   List<Map<String, dynamic>> selectedFuelTypes = [];
@@ -36,12 +36,15 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
   @override
   void initState() {
     super.initState();
+    selectedTab = widget.selectedTab;
     fetchLoginUserDetails();
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -88,95 +91,89 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
       body: SafeArea(
         child: Container(
           color: Constant.WHITE_SECONDARY,
-          child: Stack(
+          child: Column(
             children: [
-              Column(
-                children: [
-                  if (!widget.isEdit)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 10),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_PRIMARY,
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                ref.invalidate(selectedImageProvider);
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  color: Constant.WHITE_PRIMARY,
+                  borderRadius: BorderRadius.circular(50),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () {
+                          ref.invalidate(selectedImageProvider);
 
-                                setState(
-                                    () => selectedTab = ReportPeriod.firstHalf);
-                              },
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == ReportPeriod.firstHalf
-                                        ? Constant.GREEN_PRIMARY
-                                        : Colors.transparent,
-                                // padding: EdgeInsets.symmetric(horizontal: 5),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                              ),
-                              child: Text(
-                                'First Half',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  selectedTab == ReportPeriod.firstHalf
-                                      ? Constant.WHITE_PRIMARY
-                                      : Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
+                          setState(
+                              () => selectedTab = ViewReportPeriod.firstHalf);
+                        },
+                        style: TextButton.styleFrom(
+                          backgroundColor:
+                              selectedTab == ViewReportPeriod.firstHalf
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
+                          // padding: EdgeInsets.symmetric(horizontal: 5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
                           ),
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                ref.invalidate(selectedImageProvider);
-                                ref.invalidate(fuelListProvider);
-
-                                setState(
-                                    () => selectedTab = ReportPeriod.secondHalf);
-                              },
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == ReportPeriod.secondHalf
-                                        ? Constant.GREEN_PRIMARY
-                                        : Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                              ),
-                              child: Text(
-                                'Second Half',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  selectedTab == ReportPeriod.secondHalf
-                                      ? Constant.WHITE_PRIMARY
-                                      : Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
+                        ),
+                        child: Text(
+                          'First Half',
+                          style: AppStyles.customTextStyle(
+                            context,
+                            selectedTab == ViewReportPeriod.firstHalf
+                                ? Constant.WHITE_PRIMARY
+                                : Constant.BLACK_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_16,
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  Expanded(
-                    child: selectedTab == ReportPeriod.firstHalf
-                        ? ViewCSOReportScreen(
-                            isEdit: widget.isEdit, fuelData: fuelTypes)
-                        : ViewCSOReportScreen(
-                            isEdit: widget.isEdit, fuelData: fuelTypes),
-                  ),
-                ],
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () {
+                          ref.invalidate(selectedImageProvider);
+                          ref.invalidate(fuelListProvider);
+
+                          setState(
+                              () => selectedTab = ViewReportPeriod.secondHalf);
+                        },
+                        style: TextButton.styleFrom(
+                          backgroundColor:
+                              selectedTab == ViewReportPeriod.secondHalf
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                        child: Text(
+                          'Second Half',
+                          style: AppStyles.customTextStyle(
+                            context,
+                            selectedTab == ViewReportPeriod.secondHalf
+                                ? Constant.WHITE_PRIMARY
+                                : Constant.BLACK_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              if (_isLoading) Center(child: ColorLoader3()),
+              Expanded(
+                child: selectedTab == ViewReportPeriod.firstHalf
+                    ? ViewCSOReportScreen(
+                        isEdit: widget.isEdit, fuelData: fuelTypes)
+                    : ViewCSOReportScreen(
+                        isEdit: widget.isEdit, fuelData: fuelTypes),
+              ),
             ],
           ),
         ),
@@ -197,8 +194,6 @@ class ViewCSOReportScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewCSOReportScreenState extends ConsumerState<ViewCSOReportScreen> {
-  bool _isLoading = false;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

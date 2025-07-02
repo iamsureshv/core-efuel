@@ -86,7 +86,7 @@ final getAllTransactionListProvider =
       Map<String, dynamic> decodedParams = jsonDecode(params);
       String partUrl = decodedParams['partUrl'] ?? '';
       String date = decodedParams['date'] ?? '';
-      int petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+      int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
       String url =
           '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&date=$date';
 
@@ -119,7 +119,7 @@ final getAllDgFuelAndExpenseProvider =
       Map<String, dynamic> decodedParams = jsonDecode(params);
       String partUrl = decodedParams['partUrl'] ?? '';
       String date = decodedParams['date'] ?? '';
-      int petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+      int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
       String url =
           '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&date=$date';
 
@@ -286,22 +286,10 @@ final downloadPurchaseListProvider =
   if (!networkConnected) {
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
-
   try {
     final loginService = ref.read(loginApiProvider);
-
-    // String startDate = params['startDate'];
-    // String endDate = params['endDate'];
-    String partUrl = params['url'];
-    // String petrolPumpId = params['petrolPumpId'];
-
-    String url = '';
-    // if (petrolPumpId != null && petrolPumpId.isNotEmpty) {
-    //   url =
-    //       '${NetworkUrl.BASE_URL}$partUrl?startDate=$startDate&endDate=$endDate&petrolPumpId=$petrolPumpId';
-    // } else {
-    url = '${NetworkUrl.BASE_URL}$partUrl';
-    // }
+    String partUrl = params['url'] ?? "";
+    String url = '${NetworkUrl.BASE_URL}$partUrl';
 
     final bytes = await loginService.downloadPurchaseDataServices(url);
     return bytes!;
@@ -943,7 +931,7 @@ final getAllCertificateProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
 
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
 
@@ -1096,15 +1084,17 @@ final updateAdminProfileProvider =
 });
 
 final getCSOReportsViewProvider =
-    FutureProvider.family<List<GetCsoReportsViewModel>, String>(
+    FutureProvider.family<GetCsoReportsViewModel, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
   String fromDate = decodedParams['fromDate'] ?? '';
   String toDate = decodedParams['toDate'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+
   String url =
-      '${NetworkUrl.BASE_URL}$partUrl?fromDate=$fromDate&toDate=$toDate';
+      '${NetworkUrl.BASE_URL}$partUrl?fromDate=$fromDate&toDate=$toDate&petrolPumpId=$petrolPumpId';
 
   if (networkConnected) {
     try {
@@ -1209,7 +1199,7 @@ final getAllAuditReportProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
 
   if (networkConnected) {
@@ -1321,7 +1311,7 @@ final getAuditByDateReportProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String auditReportType = decodedParams['auditReportType'] ?? '';
 
   String url =
@@ -1344,7 +1334,7 @@ final viewAuditReportDetailsProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String date = decodedParams['date'] ?? '';
   String auditReportType = decodedParams['auditReportType'] ?? '';
 
@@ -4066,7 +4056,7 @@ final getProfitAndLossProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
 
   if (networkConnected) {
@@ -4180,7 +4170,7 @@ final getCompitatorPerformaceProvider =
   String partUrl = decodedParams['partUrl'] ?? '';
   String primary = decodedParams['primaryCompetitorName'] ?? '';
   String secondry = decodedParams['secondaryCompetitorName'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url =
       '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&primaryCompetitorName=$primary&secondaryCompetitorName=$secondry';
 
@@ -4751,7 +4741,7 @@ final dashboardNonFuelSaleProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String petrolPumpId = decodedParams['petrolPumpId'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
 
   if (networkConnected) {
@@ -4897,5 +4887,5 @@ class ApiException implements Exception {
   ApiException(this.statusCode, this.message);
 
   @override
-  String toString() => message; // <== KEY POINT
+  String toString() => message;
 }

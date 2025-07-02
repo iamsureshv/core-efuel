@@ -47,8 +47,8 @@ class _AddCreditCustomerScreenState
         _customerNameController.text = profileData.name ?? "";
         _companyNameController.text = profileData.companyName ?? "";
         _phoneNumberController.text = profileData.phoneNumber ?? "";
-        _creditLimitController.text =
-            profileData.currentBalance?.toString() ?? "";
+        _dueAmountController.text = profileData.dueAmount?.toString() ?? "";
+        _creditLimitController.text = profileData.creditLimit?.toString() ?? "";
         _startDateController.text = profileData.creditTerms?.startDate ?? "";
         _endDateController.text = profileData.creditTerms?.endDate ?? "";
         selectedRepaymentType = profileData.creditTerms?.repaymentTerms ?? "";
@@ -428,7 +428,7 @@ class _AddCreditCustomerScreenState
                                         const DividerWidget(),
                                       ],
                                     ),
-                                    if (vehicleList.length > 2 &&
+                                    if (vehicleList.length > 1 &&
                                         i != 0 &&
                                         i != 1)
                                       Positioned(

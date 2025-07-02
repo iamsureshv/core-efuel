@@ -11,7 +11,7 @@ class NetworkUrl {
 //AWS
   // static const String BASE_URL = 'http://34.205.228.234:9091/';
 //Local
-  static const String BASE_URL = 'http://192.168.1.4:9091/';
+  static const String BASE_URL = 'http://192.168.1.16:9091/';
   static const String loginUrl = "efuel/auth/login";
 
   static const String profileUrl = "efuel/user/getadminprofiledetails";

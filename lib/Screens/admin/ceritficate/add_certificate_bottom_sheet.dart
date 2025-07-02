@@ -1,6 +1,3 @@
-import 'dart:io';
-import 'dart:convert';
-
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
@@ -190,12 +187,12 @@ class _AddCertificateBottomSheetState
   Widget build(BuildContext context) {
     final validation = ref.watch(addExpensesProvider);
 
-    return Stack(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
-          child: SingleChildScrollView(
-            child: Column(
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+      child: SingleChildScrollView(
+        child: Stack(
+          children: [
+            Column(
               children: [
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
                 _buildHeader(context),
@@ -208,7 +205,7 @@ class _AddCertificateBottomSheetState
                   onChanged: (val) => ref
                       .read(addExpensesProvider.notifier)
                       .setTotalAmount(val),
-                  isNumberEnable: true,
+                  isLastField: true,
                 ),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 CommonDateFieldWidget(
@@ -230,29 +227,23 @@ class _AddCertificateBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
-          ),
+            if (_isLoading)
+              Center(
+                child: SizedBox(
+                    height: Constant.CONTAINER_SIZE_320, child: ColorLoader3()),
+              ),
+          ],
         ),
-        if (_isLoading)
-          Center(
-            child: SizedBox(
-                height: Constant.CONTAINER_SIZE_320, child: ColorLoader3()),
-          ),
-      ],
+      ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     return Center(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[400],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+          const DragIndicatorWidget(),
           SizedBox(height: Constant.CONTAINER_SIZE_12),
           Text(
             widget.header,

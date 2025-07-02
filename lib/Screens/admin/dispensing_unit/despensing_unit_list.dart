@@ -111,7 +111,7 @@ class _DispensingUnitListScreenState
               foregroundColor: Constant.WHITE_PRIMARY,
               onPressed: () {
                 NavUtil.navigateToPushScreen(
-                    context, DispensingUnitFormScreen(isEdit: false));
+                    context, const DispensingUnitFormScreen(isEdit: false));
               },
               shape: const CircleBorder(),
               child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
@@ -357,48 +357,5 @@ class _DispensingUnitListScreenState
         ],
       ),
     );
-  }
-
-  void showImagePopup(BuildContext context, Uint8List base64Image) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Constant.WHITE_PRIMARY,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          child: Stack(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                height: 300,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.memory(
-                    base64Image,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: Colors.grey[200],
-                      child: const Center(
-                          child: Icon(Icons.broken_image, size: 50)),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 10,
-                right: 10,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.close, size: 30),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  } 
 }

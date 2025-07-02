@@ -17,7 +17,6 @@ class _ViewStockVariationDetailsState
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     fetchLoginUserDetails();
   }
@@ -26,8 +25,10 @@ class _ViewStockVariationDetailsState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -80,7 +81,7 @@ class _ViewStockVariationDetailsState
     );
   }
 
-  Widget _buildCustomTabContent(BuildContext context,  data) {
+  Widget _buildCustomTabContent(BuildContext context, data) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
