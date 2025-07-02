@@ -27,7 +27,7 @@ public class PostDecantationCheck {
 	@Column(name = "density_at_15_deg_cel")
 	private String densityAt15DegCel;
 
-	@Column(name = "density_details_id", insertable = false, updatable = false)
+	@Column(name = "density_details_id")
 	private Integer densityDetailsId;
 
 	@Column(name = "created_time")
@@ -37,7 +37,7 @@ public class PostDecantationCheck {
 	private LocalDateTime updatedTime;
 
 	@OneToOne
-	@JoinColumn(name = "density_details_id", referencedColumnName = "id")
+	@JoinColumn(name = "density_details_id", referencedColumnName = "id" , insertable = false, updatable = false)
 	private DensityDetails densityDetails;
 
 	@PrePersist

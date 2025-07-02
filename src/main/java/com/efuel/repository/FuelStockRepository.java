@@ -93,8 +93,7 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
             FROM nozzle_reading nr
             LEFT Join nozzle n on nr.nozzle_id = n.id
             LEFT JOIN dispensing_unit d on d.id = n.dispensing_unit_id
-            WHERE nr.sales_calculation_id IS NOT NULL
-              AND nr.date IS NOT NULL
+            WHERE nr.date IS NOT NULL
               AND d.petrol_pump_id = fs.petrol_pump_id
               AND TO_DATE(nr.date, 'DD/MM/YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
               AND n.fuel_type = fs.fuel_type

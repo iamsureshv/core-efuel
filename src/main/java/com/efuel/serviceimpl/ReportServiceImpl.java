@@ -59,7 +59,7 @@ public class ReportServiceImpl implements ReportService {
                     String monthName = fromDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
                     // Debugging
-                    System.out.println("Parsed Date: " + reportDateStr + ", Month: " + monthName);
+                    System.err.println("Parsed Date: " + reportDateStr + ", Month: " + monthName);
 
                     monthMap.get(monthName).add(report.getSerialNo()); // Ensures unique values
                 } else {
@@ -147,14 +147,7 @@ public class ReportServiceImpl implements ReportService {
 
             double total = openingStock + receipt;
 //            double balance = total - saleStock;
-
-            StockReportResponse r = new StockReportResponse(
-                    fuelType,
-                    openingStock,
-                    receipt,
-                    total,
-                    saleStock
-            );
+            StockReportResponse r = new StockReportResponse(fuelType, openingStock, receipt, total, saleStock);
             reportList.add(r);
         }
 
@@ -175,8 +168,8 @@ public class ReportServiceImpl implements ReportService {
             return "Invalid input data";
         }
 
-        List<CSOReport> existingReports = reportRepository.findByFromDateAndToDate(
-                requestInput.getFromDate(), requestInput.getToDate());
+        List<CSOReport> existingReports = reportRepository.findByPetrolPumpIdAndFromDateBetween(
+                requestInput.getPetrolPumpId(), requestInput.getFromDate(), requestInput.getToDate());
 
         if (existingReports != null && !existingReports.isEmpty()) {
             return "CSO report already submitted for this date range";
@@ -200,6 +193,7 @@ public class ReportServiceImpl implements ReportService {
             report.setShortage(details.getShortage());
             report.setBalance(details.getBalance());
             report.setTotal(details.getTotal());
+            report.setPetrolPumpId(requestInput.getPetrolPumpId());
             reports.add(report);
         }
 

@@ -66,7 +66,7 @@ public class DensityExcelExporter {
 
 			// Receipt Details
 			ReceiptDetailsResponse receipt = d.getReceiptDetails();
-			row.createCell(10).setCellValue(receipt != null ? receipt.getReceiptQuantity() : "");
+			row.createCell(10).setCellValue(receipt != null ? receipt.getReceiptQuantity() : 0.0);
 			row.createCell(11).setCellValue(receipt != null ? receipt.getChamber1() : "");
 			row.createCell(12).setCellValue(receipt != null ? receipt.getChamber2() : "");
 			row.createCell(13).setCellValue(receipt != null ? receipt.getChamber3() : "");

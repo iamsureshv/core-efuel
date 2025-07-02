@@ -37,7 +37,7 @@ public class DensityDetailsController {
 	private final DensityExcelExporter densityExcelExporter;
 	private final TankService tankService;
 
-	@PostMapping("/register")
+	@PostMapping("/registerDensityDetails")
 	public ResponseEntity<?> registerDensityDetails(@RequestPart("data") String data,
 			@RequestPart("multipartFile") List<MultipartFile>multipartFiles) {
 		try {
@@ -55,7 +55,7 @@ public class DensityDetailsController {
 		}
 	}
 
-	@PutMapping("/update")
+	@PutMapping("/updateDensityDetails")
 	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
 																	@RequestPart("multipartFile") List<MultipartFile> files) {
 

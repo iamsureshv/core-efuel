@@ -9,7 +9,14 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface ReportRepository extends JpaRepository<CSOReport,Integer> {
-    List<CSOReport> findByFromDateAndToDate(String fromDate, String toDate);
+
+    @Query("SELECT c FROM CSOReport c WHERE c.petrolPumpId = :petrolPumpId AND c.fromDate BETWEEN :startDate AND :endDate")
+    List<CSOReport> findByPetrolPumpIdAndFromDateBetween(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startDate") String startDate,
+            @Param("endDate") String endDate
+    );
+
 
     List<CSOReport> findBySerialNo(String serialNo);
 
