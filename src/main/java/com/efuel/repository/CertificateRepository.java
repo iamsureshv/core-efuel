@@ -11,4 +11,6 @@ import java.util.List;
 public interface CertificateRepository extends JpaRepository<Certificate, Integer> {
 
     List<Certificate> findByPetrolPumpId(Integer petrolPumpId);
+
+    Certificate findByCertificateNameAndPetrolPumpId(String certificateName, Integer petrolPumpId);
 }

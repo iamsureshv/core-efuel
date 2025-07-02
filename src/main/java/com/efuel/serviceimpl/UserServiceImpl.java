@@ -305,6 +305,10 @@ public class UserServiceImpl implements UserService {
                     file.append(",");
                 }
             }
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
+            if (oldCertificate != null){
+                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+               }
             System.err.println(file);
             Certificate certificate = Certificate.builder()
                     .certificateName(certificateInput.getCertificateName())
@@ -328,6 +332,10 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Certificate certificate = certificateRepository.findById(certificateInput.getId()).orElseThrow(() -> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
+            if (oldCertificate != null && oldCertificate.getCertificateName().equals(certificateInput.getCertificateName()) && oldCertificate.getExpireDate().equals(certificateInput.getExpireDate()) && files.isEmpty()){
+                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump. Please try with another name", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
             Optional.ofNullable(certificateInput.getCertificateName()).ifPresent(certificate::setCertificateName);
             Optional.ofNullable(certificateInput.getExpireDate()).ifPresent(certificate::setExpireDate);
             if (files != null && !files.isEmpty() && files.stream().anyMatch(file -> !file.isEmpty())) {

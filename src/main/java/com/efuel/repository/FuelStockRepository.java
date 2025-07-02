@@ -75,12 +75,13 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     SELECT 
         fs.fuel_type AS fuelType,
         COALESCE(SUM((
-            SELECT fsl.current_stock 
-            FROM fuel_stock_log fsl
-            WHERE fsl.fuel_stock_id = fs.id
-              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') = TO_DATE(:startDate, 'DD/MM/YYYY')
-            ORDER BY TO_DATE(fsl.created_time, 'DD-MM-YYYY') ASC
-            LIMIT 1
+            SELECT fsl.current_stock
+                FROM fuel_stock_log fsl
+                WHERE fsl.fuel_stock_id = fs.id
+                  AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+                  AND fsl.current_stock IS NOT NULL
+                ORDER BY TO_DATE(fsl.created_time, 'DD-MM-YYYY') ASC
+                LIMIT 1
         )), 0) AS openingStock,
         COALESCE(SUM((
             SELECT SUM(fsl.receipt)
@@ -96,8 +97,7 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
             WHERE nr.date IS NOT NULL
               AND d.petrol_pump_id = fs.petrol_pump_id
               AND TO_DATE(nr.date, 'DD/MM/YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
-              AND n.fuel_type = fs.fuel_type
-              
+              AND n.fuel_type = fs.fuel_type  
         )), 0) AS saleStock
     FROM fuel_stock fs
     WHERE fs.petrol_pump_id = :petrolPumpId
