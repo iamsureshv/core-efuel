@@ -8,6 +8,7 @@ import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,8 +48,10 @@ class _RejectSalesCalculationBottomSheetState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -70,7 +73,7 @@ class _RejectSalesCalculationBottomSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDragIndicator(),
+                const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 _buildHeader(context),
                 const SizedBox(height: 8),
@@ -90,19 +93,6 @@ class _RejectSalesCalculationBottomSheetState
             child: Center(child: ColorLoader3()),
           )
       ],
-    );
-  }
-
-  Widget _buildDragIndicator() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
     );
   }
 

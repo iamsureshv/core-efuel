@@ -12,6 +12,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -211,7 +212,7 @@ class _CreateNonFuelSaleBottomSheetState
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTopIndicator(),
+              const DragIndicatorWidget(),
               const SizedBox(height: 12),
               Text(
                 widget.header,
@@ -372,19 +373,6 @@ class _CreateNonFuelSaleBottomSheetState
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildTopIndicator() {
-    return Center(
-      child: Container(
-        width: Constant.CONTAINER_SIZE_40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
     );
   }
 

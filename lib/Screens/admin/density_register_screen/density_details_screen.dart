@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/density_register_detail_model.dart';
 
@@ -24,8 +25,10 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -110,7 +113,19 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
           if (densityResponse.hasValue &&
               (densityResponse.value?.data ?? []).isNotEmpty)
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                densityResponse.whenOrNull(
+                  data: (data) {
+                    NavUtil.navigateToPushScreen(
+                      context,
+                      CreateDensityRegisterPage(
+                          isEdit: true,
+                          densityDetails: data,
+                          selectedDate: widget.date),
+                    );
+                  },
+                );
+              },
               icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             ),
         ],
@@ -270,7 +285,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: ColorLoader3()),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
     );

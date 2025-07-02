@@ -1,5 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class AddComplainsBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -22,10 +23,7 @@ class _AddComplainsBottomSheetState
     extends ConsumerState<AddComplainsBottomSheet> {
   File? receiptImage;
   String? originalImagePath;
-  String? receiptImageFile;
   late final ImagePicker picker = ImagePicker();
-
-  int loginUserId = 0;
   int petrolPumpId = 0;
   int complainesId = 0;
 
@@ -39,8 +37,6 @@ class _AddComplainsBottomSheetState
   }
 
   Future<void> _initUserData() async {
-    loginUserId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {});
@@ -124,13 +120,17 @@ class _AddComplainsBottomSheetState
               : response.error;
 
           if (message != null && message.isNotEmpty) {
+            // ignore: use_build_context_synchronously
             Utils.showToasts(message, context, ToastGravity.CENTER);
             ref.invalidate(getAllComplainesProvider);
 
             if (widget.isEdit) {
               NavUtil.navigateToPushScreen(
-                  context, const DailyCompalianceList());
+                  // ignore: use_build_context_synchronously
+                  context,
+                  const DailyCompalianceList());
             } else {
+              // ignore: use_build_context_synchronously
               NavUtil.onBackPressed(context);
             }
           }
@@ -153,15 +153,16 @@ class _AddComplainsBottomSheetState
               );
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding:
+                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
                 color: Constant.WHITE_SECONDARY,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.image, color: Colors.black54),
-                  const SizedBox(width: 10),
+                  const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+                  SizedBox(width: Constant.CONTAINER_SIZE_10),
                   Expanded(
                     child: Text(
                       receiptImage!.path.split('/').last,
@@ -196,7 +197,7 @@ class _AddComplainsBottomSheetState
       children: [
         Expanded(
           child: SizedBox(
-            height: 48,
+            height: Constant.CONTAINER_SIZE_48,
             child: OutlinedButton(
               style: AppStyles.outlineButtonStyle(),
               onPressed: () => NavUtil.onBackPressed(context),
@@ -205,20 +206,20 @@ class _AddComplainsBottomSheetState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.GREEN_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: Constant.CONTAINER_SIZE_10),
         Expanded(
           child: SizedBox(
-            height: 48,
+            height: Constant.CONTAINER_SIZE_48,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xff06883E),
+                backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
                   borderRadius:
@@ -246,53 +247,45 @@ class _AddComplainsBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: SingleChildScrollView(
-            child: Column(
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16,
+          vertical: Constant.CONTAINER_SIZE_10),
+      child: SingleChildScrollView(
+        child: Stack(
+          children: [
+            Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                const DragIndicatorWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 Text(
                   widget.header,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
+                    Constant.FONT_WEIGHT_600,
                     Constant.CONTAINER_SIZE_20,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildImagePreview(),
-                const SizedBox(height: 24),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildActionButtons(),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
               ],
             ),
-          ),
+            if (_isLoading)
+              Center(
+                child: SizedBox(
+                  height: Constant.CONTAINER_SIZE_200,
+                  child: ColorLoader3(),
+                ),
+              ),
+          ],
         ),
-        if (_isLoading)
-          Center(
-            child: SizedBox(
-              height: 220,
-              child: ColorLoader3(),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }
- 

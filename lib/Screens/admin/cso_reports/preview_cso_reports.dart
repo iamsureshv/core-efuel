@@ -1,71 +1,4 @@
-// import 'package:flutter/material.dart';
-
-// class PreviewScreen extends StatelessWidget {
-//   final Map<String, dynamic> reportData;
-
-//   const PreviewScreen({super.key, required this.reportData});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final details = reportData['csoReportDetails'] as List<dynamic>;
-
-//     return Scaffold(
-//       appBar: AppBar(title: const Text("Preview Report")),
-//       body: Padding(
-//         padding: const EdgeInsets.all(16.0),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text("Serial No: ${reportData['serialNumber']}"),
-//             Text("From Date: ${reportData['fromDate']}"),
-//             Text("To Date: ${reportData['toDate']}"),
-//             const SizedBox(height: 16),
-//             const Text("Fuel Details:",
-//                 style: TextStyle(fontWeight: FontWeight.bold)),
-//             const SizedBox(height: 8),
-//             Expanded(
-//               child: ListView.builder(
-//                 itemCount: details.length,
-//                 itemBuilder: (context, index) {
-//                   final fuel = details[index];
-//                   return Card(
-//                     child: ListTile(
-//                       title: Text("Fuel Type: ${fuel['fuelType']}"),
-//                       subtitle: Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         children: [
-//                           Text("Shortage: ${fuel['shortage']}"),
-//                           Text("Total: ${fuel['total']}"),
-//                           Text("Balance: ${fuel['balance']}"),
-//                         ],
-//                       ),
-//                     ),
-//                   );
-//                 },
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
-import 'package:efuelsoft/Screens/admin/cso_reports/cso_report_lists.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class PreviewScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> data;
@@ -286,7 +219,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                           NavUtil.navigateToWithReplacement(
                               // ignore: use_build_context_synchronously
                               context,
-                              const CSOReoprtsList());
+                              const CSOReportsList());
                         } else {
                           if (mounted) {
                             setState(() {

@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class DealerMarginBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -35,8 +36,10 @@ class _DealerMarginBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -113,7 +116,7 @@ class _DealerMarginBottomSheetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTopIndicator(),
+          const DragIndicatorWidget(),
           const SizedBox(height: 16),
           Text(widget.header,
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
@@ -152,19 +155,6 @@ class _DealerMarginBottomSheetState
           _buildSubmitButton(fuelTypes),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTopIndicator() {
-    return Center(
-      child: Container(
-        width: Constant.CONTAINER_SIZE_40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
       ),
     );
   }

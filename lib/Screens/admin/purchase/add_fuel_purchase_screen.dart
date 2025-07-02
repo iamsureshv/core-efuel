@@ -1,4 +1,3 @@
-// import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -60,8 +59,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {

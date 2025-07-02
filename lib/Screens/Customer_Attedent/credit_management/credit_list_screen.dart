@@ -61,7 +61,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   @override
   Widget build(BuildContext context) {
     final searchWord = ref.watch(selectedsearchData);
-    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
+    SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE).then((value) {
       role = value;
       // Utils.printLog('role ${role}');
       setState(() {

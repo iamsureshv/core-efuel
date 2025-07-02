@@ -369,8 +369,7 @@ final getCreditListProvider =
 });
 
 final getAdvanceSalaryListProvider =
-    FutureProvider.family<AdvanceSalaryListModel, String>(
-        (ref, params) async {
+    FutureProvider.family<AdvanceSalaryListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
 
@@ -923,7 +922,9 @@ final getCSOReportsProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
-  String url = '${NetworkUrl.BASE_URL}$partUrl';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
 
   if (networkConnected) {
     try {
@@ -957,27 +958,6 @@ final getAllCertificateProvider =
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-
-// final viewCertificateProvider =
-//     FutureProvider.family<ViewCertificateModel, String>((ref, params) async {
-//   final networkConnected = ref.watch(networkProvider);
-//   Map<String, dynamic> decodedParams = jsonDecode(params);
-//   String partUrl = decodedParams['partUrl'] ?? '';
-//   String certificateId = decodedParams['certificateId'] ?? '';
-
-//   String url = '${NetworkUrl.BASE_URL}$partUrl?certificateId=$certificateId';
-
-//   if (networkConnected) {
-//     try {
-//       var loginService = ref.watch(loginApiProvider);
-//       return await loginService.viewCertificateService(url);
-//     } catch (e) {
-//       throw e.toString();
-//     }
-//   } else {
-//     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
-//   }
-// });
 
 final addCertificateAPiProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -3995,7 +3975,7 @@ final getTankAndFuleDensityDetails =
 });
 
 final createDensityRegister =
-    FutureProvider.family<DensityResponse, Map<String, dynamic>>(
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -4003,14 +3983,72 @@ final createDensityRegister =
       var loginService = ref.read(loginApiProvider);
       String partUrl = params['url'];
       String jsonKeyName = params['jsonKeyName'];
-      String fileKeyName = params['filekeyname'];
       var body = params['jsonData'] as List<Map<String, dynamic>>;
-      File capturedImage = params['selectedImage'];
+
+      List<File> image3 = params['image3'] as List<File>? ?? [];
+      String imageKey3 = params['filekeyname3'] as String? ?? "";
 
       String url = '${NetworkUrl.BASE_URL}$partUrl';
       Utils.printLog("url ::::::::::::: $url");
-      var responseData = await loginService.createDensity(
-          url, jsonKeyName, json.encode(body), fileKeyName, capturedImage, "");
+
+      var responseData =
+          await loginService.postMultiplePurchaseFormDataServices(
+        url,
+        jsonKeyName,
+        json.encode(body),
+        0,
+        "",
+        File(''),
+        "",
+        "",
+        '',
+        File(''),
+        imageKey3,
+        image3,
+      );
+
+      Utils.printLog("Responce in Provider $responseData");
+      return responseData;
+    } catch (e) {
+      Utils.printLog('Error in registrationUserProvider: $e');
+      throw ('Failed to register user');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final updateDensityRegister =
+    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+      String partUrl = params['url'];
+      String jsonKeyName = params['jsonKeyName'];
+      var body = params['jsonData'] as List<Map<String, dynamic>>;
+
+      List<File> image3 = params['image3'] as List<File>? ?? [];
+      String imageKey3 = params['filekeyname3'] as String? ?? "";
+
+      String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("url ::::::::::::: $url");
+
+      var responseData = await loginService.putMultiplePurchaseFormDataServices(
+        url,
+        jsonKeyName,
+        json.encode(body),
+        0,
+        "",
+        File(''),
+        "",
+        "",
+        '',
+        File(''),
+        imageKey3,
+        image3,
+      );
 
       Utils.printLog("Responce in Provider $responseData");
       return responseData;

@@ -34,7 +34,7 @@ class StringsUtil {
   static const DRAWER_HEADER_TITLE = "Ravi";
   static const DRAWER_ROLE_TITLE = "Admin";
   static const ADMIN = 'Admin';
-  static const ROLE = 'ROLE';
+  // static const ROLE = 'ROLE';
   static const ATTENDEDANCE = 'Attendance';
   static const WARNING = 'Warning !!!';
   static const CLOSEAPP_TEXT = 'Do you want to close the app?';

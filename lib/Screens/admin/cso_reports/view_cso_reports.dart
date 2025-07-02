@@ -1,41 +1,9 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/admin/cso_reports/create_cso_reports.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
-import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
-import 'package:efuelsoft/model/get_cso_reports_view_model.dart';
-import 'package:efuelsoft/model/view_cso_report_model.dart';
-import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
-import 'package:efuelsoft/provider/CSOReportsProvider/dso_reports_provider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
-enum StockTab { firstHalf, secondHalf }
+enum ReportPeriod { firstHalf, secondHalf }
 
 class ViewCsoReportScreen extends ConsumerStatefulWidget {
   const ViewCsoReportScreen({
@@ -54,7 +22,7 @@ class ViewCsoReportScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
-  StockTab selectedTab = StockTab.firstHalf;
+  ReportPeriod selectedTab = ReportPeriod.firstHalf;
   bool _isLoading = false;
 
   bool isFuelSelected = true;
@@ -140,11 +108,11 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                                 ref.invalidate(selectedImageProvider);
 
                                 setState(
-                                    () => selectedTab = StockTab.firstHalf);
+                                    () => selectedTab = ReportPeriod.firstHalf);
                               },
                               style: TextButton.styleFrom(
                                 backgroundColor:
-                                    selectedTab == StockTab.firstHalf
+                                    selectedTab == ReportPeriod.firstHalf
                                         ? Constant.GREEN_PRIMARY
                                         : Colors.transparent,
                                 // padding: EdgeInsets.symmetric(horizontal: 5),
@@ -156,7 +124,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                                 'First Half',
                                 style: AppStyles.customTextStyle(
                                   context,
-                                  selectedTab == StockTab.firstHalf
+                                  selectedTab == ReportPeriod.firstHalf
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
                                   FontWeight.w500,
@@ -172,11 +140,11 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                                 ref.invalidate(fuelListProvider);
 
                                 setState(
-                                    () => selectedTab = StockTab.secondHalf);
+                                    () => selectedTab = ReportPeriod.secondHalf);
                               },
                               style: TextButton.styleFrom(
                                 backgroundColor:
-                                    selectedTab == StockTab.secondHalf
+                                    selectedTab == ReportPeriod.secondHalf
                                         ? Constant.GREEN_PRIMARY
                                         : Colors.transparent,
                                 shape: RoundedRectangleBorder(
@@ -187,7 +155,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                                 'Second Half',
                                 style: AppStyles.customTextStyle(
                                   context,
-                                  selectedTab == StockTab.secondHalf
+                                  selectedTab == ReportPeriod.secondHalf
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
                                   FontWeight.w500,
@@ -200,7 +168,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                       ),
                     ),
                   Expanded(
-                    child: selectedTab == StockTab.firstHalf
+                    child: selectedTab == ReportPeriod.firstHalf
                         ? ViewCSOReportScreen(
                             isEdit: widget.isEdit, fuelData: fuelTypes)
                         : ViewCSOReportScreen(

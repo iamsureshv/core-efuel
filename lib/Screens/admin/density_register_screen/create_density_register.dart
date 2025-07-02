@@ -1,9 +1,19 @@
 import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register_provider.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_preview_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/density_register_detail_model.dart';
+import 'package:efuelsoft/model/get_all_tank_and_fuel_type_model.dart';
 
 class CreateDensityRegisterPage extends ConsumerStatefulWidget {
-  const CreateDensityRegisterPage({super.key});
+  const CreateDensityRegisterPage({
+    super.key,
+    required this.isEdit,
+    this.densityDetails,
+    required this.selectedDate,
+  });
+  final bool isEdit;
+  final DensityRegisterDetail? densityDetails;
+  final String? selectedDate;
 
   @override
   CreateDensityRegisterState createState() => CreateDensityRegisterState();
@@ -16,15 +26,108 @@ class CreateDensityRegisterState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  int densityId = 0;
+  String registerDate = "";
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+
+    registerDate = widget.selectedDate ?? "";
+
+    if (widget.isEdit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final densityList = widget.densityDetails?.data ?? [];
+
+        for (final fuel in densityList) {
+          final fuelType = fuel.fuelTypeTab;
+          final fuelData = fuel.fuelData;
+          final int? densityId = fuelData?.id;
+
+          if (fuelType == null || fuelData == null) continue;
+
+          final model = CreateDensityRegisterModel(
+            densityDetailsRequest: DensityDetailsRequest(
+              id: densityId,
+              date: fuelData.storeDate,
+              fuelType: fuelData.fuelType,
+              remark: fuelData.remark,
+              petrolpumpId: fuelData.petrolPumpId,
+              userId: fuelData.userId,
+            ),
+            tankerDetailsRequests: (fuelData.tankerDetails ?? []).map((tank) {
+              return TankerDetailsRequests(
+                tankName: tank.tankName,
+                observedDensity: tank.observedDensity,
+                observedTemp: tank.observedTemp,
+                densityAt15degCel: tank.densityAt15degCel,
+              );
+            }).toList(),
+            reciptDetailsReq: fuelData.receiptDetails != null
+                ? ReciptDetailsReq(
+                    receiptQuantity: fuelData.receiptDetails?.receiptQuantity,
+                    chamber1: fuelData.receiptDetails?.chamber1,
+                    chamber2: fuelData.receiptDetails?.chamber2,
+                    chamber3: fuelData.receiptDetails?.chamber3,
+                    chamber4: fuelData.receiptDetails?.chamber4,
+                    density15DegCelPerChalan:
+                        fuelData.receiptDetails?.density15DegCelPerChalan,
+                  )
+                : null,
+            predecantationdensityReq: fuelData.preDecantation != null
+                ? PredecantationdensityReq(
+                    observedDensity: fuelData.preDecantation?.observedDensity,
+                    observedTempreture:
+                        fuelData.preDecantation?.observedTempreture,
+                    densityAt15DegCel:
+                        fuelData.preDecantation?.densityAt15DegCel,
+                  )
+                : null,
+            postDecantationDensityReq: fuelData.postDecantation != null
+                ? PredecantationdensityReq(
+                    observedDensity: fuelData.postDecantation?.observedDensity,
+                    observedTempreture:
+                        fuelData.postDecantation?.observedTempreture,
+                    densityAt15DegCel:
+                        fuelData.postDecantation?.densityAt15DegCel,
+                  )
+                : null,
+          );
+
+          // ✅ Safe provider update
+          ref
+              .read(densityRegisterProvider.notifier)
+              .addOrUpdateFullModel(fuelType, model);
+
+          // ✅ Safe controller initialization
+          initializeTankControllers(
+              fuelType, model.tankerDetailsRequests?.length ?? 0);
+
+          // ✅ Safe async image conversion
+          if ((fuelData.base64Image ?? "").isNotEmpty) {
+            final file = await convertBase64ToFile(
+                fuelData.base64Image!, fuelData.image!);
+            setState(() {
+              fuelTypeImages[fuelType] = file;
+            });
+          }
+        }
+      });
+    }
+  }
+
+  Future<File> convertBase64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final tempDir = await getTemporaryDirectory();
+    final file = File('${tempDir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -115,6 +218,8 @@ class CreateDensityRegisterState
 
     final receipt = model.reciptDetailsReq;
     if (receipt != null) {
+      receiptQuantityControllerMap[fuelType]?.text =
+          receipt.receiptQuantity?.toString() ?? "0.0";
       chamberControllerMap[fuelType]?[0].text = receipt.chamber1 ?? '';
       chamberControllerMap[fuelType]?[1].text = receipt.chamber2 ?? '';
       chamberControllerMap[fuelType]?[2].text = receipt.chamber3 ?? '';
@@ -147,6 +252,9 @@ class CreateDensityRegisterState
     );
 
     final reciptData = ReciptDetailsReq(
+      receiptQuantity:
+          double.tryParse(receiptQuantityControllerMap[fuelType]?.text ?? '') ??
+              0.0,
       chamber1: chamberControllerMap[fuelType]![0].text,
       chamber2: chamberControllerMap[fuelType]![1].text,
       chamber3: chamberControllerMap[fuelType]![2].text,
@@ -175,7 +283,9 @@ class CreateDensityRegisterState
         CreateDensityRegisterModel(
           densityDetailsRequest: DensityDetailsRequest(
             fuelType: fuelType,
-            date: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+            date: widget.isEdit
+                ? registerDate
+                : DateFormat('dd/MM/yyyy').format(DateTime.now()),
             remark: remark[fuelType]?.text ?? '',
             petrolpumpId: petrolPumpId,
             userId: loginUserId,
@@ -212,6 +322,7 @@ class CreateDensityRegisterState
                 })
             .toList(),
         'receipt': {
+          'receiptQuantity': model.reciptDetailsReq?.receiptQuantity,
           'chamber1': model.reciptDetailsReq?.chamber1,
           'chamber2': model.reciptDetailsReq?.chamber2,
           'chamber3': model.reciptDetailsReq?.chamber3,
@@ -238,14 +349,12 @@ class CreateDensityRegisterState
     NavUtil.navigateToPushScreen(
       context,
       DensityPreviewPage(
-          data: dataList, fuelTabs: entries.map((e) => e.fuelType).toList()),
+          isEdit: widget.isEdit,
+          fuelTypeImages: fuelTypeImages,
+          data: dataList,
+          apiJson: entries,
+          fuelTabs: entries.map((e) => e.fuelType).toList()),
     );
-
-    // final entries = ref.read(densityRegisterProvider);
-    // final jsonData = entries.map((e) => e.model.toJson()).toList();
-    // Utils.printLog("Final JSON @@@@@@@@ $jsonData");
-
-    // NavUtil.navigateToPushScreen(context, DensityPreviewPage(data: dataList));
   }
 
   @override
@@ -292,8 +401,7 @@ class CreateDensityRegisterState
                 return SingleChildScrollView(
                   child: Column(
                     children: [
-                      _buildMorningDensitySection(
-                          selectedTabName, tankList.length),
+                      _buildMorningDensitySection(selectedTabName, tankList),
                       _buildReceiptSection(selectedTabName),
                       _buildPreDecantationSection(selectedTabName),
                       _buildPostDecantationSection(selectedTabName),
@@ -350,36 +458,46 @@ class CreateDensityRegisterState
           ),
           const SizedBox(height: 10),
           if (selectedImage != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Constant.WHITE_SECONDARY,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.image, color: Colors.black54),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      selectedImage.path.split('/').last,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14,
+            GestureDetector(
+              onTap: () {
+                NavUtil.navigateToPushScreen(
+                    context,
+                    ImagePreviewPage(
+                      imageUrls: [selectedImage],
+                    ));
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Constant.WHITE_SECONDARY,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.image, color: Colors.black54),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        selectedImage.path.split('/').last,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
                       ),
                     ),
-                  ),
-                  Utils.buildPopupMenu(
-                    context: context,
-                    onRemove: () {
-                      setState(() {
-                        fuelTypeImages[fuelType] = null;
-                      });
-                    },
-                  ),
-                ],
+                    Utils.buildPopupMenu(
+                      context: context,
+                      onRemove: () {
+                        setState(() {
+                          fuelTypeImages[fuelType] = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           const SizedBox(height: 14),
@@ -464,20 +582,23 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildMorningDensitySection(String fuelType, int tankCount) {
+  Widget _buildMorningDensitySection(
+      String fuelType, List<TankFuelList> tankList) {
     final observedList = observedDensityMap[fuelType]!;
     final tempList = observedTempMap[fuelType]!;
     final correctedList = correctedDensityMap[fuelType]!;
 
     return _buildCard(
       "Morning Density Check",
-      children: List.generate(tankCount, (index) {
+      children: List.generate(tankList.length, (index) {
+        final tank = tankList[index];
+        final tankNo = tank.tankNumber ?? index + 1; // fallback
         return Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 12.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tank ${index + 1}',
+              Text('Tank $tankNo',
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,

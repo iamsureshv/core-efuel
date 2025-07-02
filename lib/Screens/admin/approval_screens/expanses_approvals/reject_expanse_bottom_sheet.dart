@@ -1,4 +1,5 @@
 import 'package:efuelsoft/model/approvals_models/pending_expanses_approval_model.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -57,7 +58,7 @@ class _RejectExpanseBottomSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDragIndicator(),
+                const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 _buildHeader(context),
                 const SizedBox(height: 8),
@@ -77,19 +78,6 @@ class _RejectExpanseBottomSheetState
             child: Center(child: ColorLoader3()),
           )
       ],
-    );
-  }
-
-  Widget _buildDragIndicator() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
     );
   }
 

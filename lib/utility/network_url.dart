@@ -87,8 +87,11 @@ class NetworkUrl {
   static const String downloadDensityUrl =
       "efuel/densityDetails/export-density-details";
   static const String downloadPurchaseUrl = "efuel/download";
-  static const String createdensityRegister = "efuel/densityDetails/register";
-  static const String editDensiity = "efuel/densityDetails/update";
+  static const String createdensityRegister =
+      "efuel/densityDetails/registerDensityDetails";
+  static const String updateDensityRegister =
+      "efuel/densityDetails/updateDensityDetails";
+
   static const String allComplainesUrl = "efuel/user/getallcompiancedate";
   static const String createComplainesUrl = "efuel/user/createcompliance";
   static const String editComplainesUrl = "efuel/user/editcompliance";

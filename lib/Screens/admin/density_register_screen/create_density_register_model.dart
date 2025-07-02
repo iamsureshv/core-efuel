@@ -36,25 +36,24 @@ class CreateDensityRegisterModel {
   }
 
   CreateDensityRegisterModel copyWith({
-  DensityDetailsRequest? densityDetailsRequest,
-  List<TankerDetailsRequests>? tankerDetailsRequests,
-  ReciptDetailsReq? reciptDetailsReq,
-  PredecantationdensityReq? predecantationdensityReq,
-  PredecantationdensityReq? postDecantationDensityReq,
-}) {
-  return CreateDensityRegisterModel(
-    densityDetailsRequest:
-        densityDetailsRequest ?? this.densityDetailsRequest,
-    tankerDetailsRequests:
-        tankerDetailsRequests ?? this.tankerDetailsRequests,
-    reciptDetailsReq: reciptDetailsReq ?? this.reciptDetailsReq,
-    predecantationdensityReq:
-        predecantationdensityReq ?? this.predecantationdensityReq,
-    postDecantationDensityReq:
-        postDecantationDensityReq ?? this.postDecantationDensityReq,
-  );
-}
-
+    DensityDetailsRequest? densityDetailsRequest,
+    List<TankerDetailsRequests>? tankerDetailsRequests,
+    ReciptDetailsReq? reciptDetailsReq,
+    PredecantationdensityReq? predecantationdensityReq,
+    PredecantationdensityReq? postDecantationDensityReq,
+  }) {
+    return CreateDensityRegisterModel(
+      densityDetailsRequest:
+          densityDetailsRequest ?? this.densityDetailsRequest,
+      tankerDetailsRequests:
+          tankerDetailsRequests ?? this.tankerDetailsRequests,
+      reciptDetailsReq: reciptDetailsReq ?? this.reciptDetailsReq,
+      predecantationdensityReq:
+          predecantationdensityReq ?? this.predecantationdensityReq,
+      postDecantationDensityReq:
+          postDecantationDensityReq ?? this.postDecantationDensityReq,
+    );
+  }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -81,6 +80,7 @@ class CreateDensityRegisterModel {
 }
 
 class DensityDetailsRequest {
+  int? id;
   String? date;
   String? fuelType;
   String? remark;
@@ -88,9 +88,15 @@ class DensityDetailsRequest {
   int? userId;
 
   DensityDetailsRequest(
-      {this.date, this.fuelType, this.remark, this.petrolpumpId, this.userId});
+      {this.id,
+      this.date,
+      this.fuelType,
+      this.remark,
+      this.petrolpumpId,
+      this.userId});
 
   DensityDetailsRequest.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
     date = json['date'];
     fuelType = json['fuelType'];
     remark = json['remark'];
@@ -100,6 +106,7 @@ class DensityDetailsRequest {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
     data['date'] = this.date;
     data['fuelType'] = this.fuelType;
     data['remark'] = this.remark;
@@ -139,20 +146,24 @@ class TankerDetailsRequests {
 }
 
 class ReciptDetailsReq {
+  double? receiptQuantity;
   String? chamber1;
   String? chamber2;
   String? chamber3;
   String? chamber4;
   String? density15DegCelPerChalan;
 
-  ReciptDetailsReq(
-      {this.chamber1,
-      this.chamber2,
-      this.chamber3,
-      this.chamber4,
-      this.density15DegCelPerChalan});
+  ReciptDetailsReq({
+    this.receiptQuantity,
+    this.chamber1,
+    this.chamber2,
+    this.chamber3,
+    this.chamber4,
+    this.density15DegCelPerChalan,
+  });
 
   ReciptDetailsReq.fromJson(Map<String, dynamic> json) {
+    receiptQuantity = json['receiptQuantity'];
     chamber1 = json['chamber1'];
     chamber2 = json['chamber2'];
     chamber3 = json['chamber3'];
@@ -162,6 +173,7 @@ class ReciptDetailsReq {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['receiptQuantity'] = this.receiptQuantity;
     data['chamber1'] = this.chamber1;
     data['chamber2'] = this.chamber2;
     data['chamber3'] = this.chamber3;

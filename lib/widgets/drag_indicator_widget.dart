@@ -1,5 +1,3 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class DragIndicatorWidget extends ConsumerWidget {
@@ -8,11 +6,11 @@ class DragIndicatorWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Container(
-        width: 40,
-        height: 4,
+        width: Constant.CONTAINER_SIZE_40,
+        height: Constant.SIZE_04,
         decoration: BoxDecoration(
           color: Constant.GREYISH_BLUE,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(Constant.SIZE_02),
         ),
       ),
     );

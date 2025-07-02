@@ -1137,12 +1137,6 @@ class Utils {
 
   static BottomNavigationBar buildBottomNavigationBar(
       int currentIndex, WidgetRef ref, BuildContext context) {
-    String role = '';
-
-    SharedPreferenceUtils.getStringValuesSF(StringsUtil.ROLE).then((value) {
-      role = value;
-    });
-
     Color selectedColor = Constant.GREEN_PRIMARY;
     Color unselectedColor = Constant.BLACK_SECONDARY;
 
@@ -1176,8 +1170,7 @@ class Utils {
 
         switch (index) {
           case 0:
-            Utils.printLog("Util role: $role");
-            NavUtil.navigateToPushScreen(context, DashboardScreen());
+            NavUtil.navigateToPushScreen(context, const DashboardScreen());
             break;
           case 1:
             NavUtil.navigateToPushScreen(

@@ -766,23 +766,23 @@ class LoginService {
     }
   }
 
-  Future<DensityResponse> createDensity(String partUrl, keyName, requestData,
-      String fileKeyName, File selfemage, String requestType) async {
-    print("requestData::::::: $requestData");
-    ApiCallPresentor presenter = ApiCallPresentor();
+  // Future<DensityResponse> createDensity(String partUrl, keyName, requestData,
+  //     String fileKeyName, File selfemage, String requestType) async {
+  //   print("requestData::::::: $requestData");
+  //   ApiCallPresentor presenter = ApiCallPresentor();
 
-    var response = await presenter.asyncPostFileUploadPresenter(
-        partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
+  //   var response = await presenter.asyncPostFileUploadPresenter(
+  //       partUrl, keyName, requestData, fileKeyName, selfemage, "selfemage");
 
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      DensityResponse responseData = DensityResponse.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-  }
+  //   if (response != null) {
+  //     var jsonResponse = json.decode(response);
+  //     DensityResponse responseData = DensityResponse.fromJson(jsonResponse);
+  //     Utils.printLog("responseData in Service: $responseData");
+  //     return responseData;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
 
   Future<List<PurchaseListModel>> getPurchaseDataServices(
       String partUrl) async {

@@ -1,9 +1,10 @@
 import 'package:efuelsoft/model/pending_approval_list_model.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
- import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
+import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -55,7 +56,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDragIndicator(),
+                const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 _buildHeader(context),
                 const SizedBox(height: 8),
@@ -75,19 +76,6 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
             child: Center(child: ColorLoader3()),
           )
       ],
-    );
-  }
-
-  Widget _buildDragIndicator() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
     );
   }
 

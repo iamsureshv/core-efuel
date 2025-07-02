@@ -17,7 +17,7 @@ class RevenueCard extends ConsumerWidget {
       'partUrl': NetworkUrl.totalFuelRevenueUrl,
     });
 
-    Utils.printLog("LOG : $params");
+    // Utils.printLog("LOG : $params");
 
     final revenueAsync = ref.watch(getTotalRevenueProvider(params));
 

@@ -1,6 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_notifier.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -70,7 +71,7 @@ class _AnnounceMentBottomSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildDragIndicator(),
+            const DragIndicatorWidget(),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             _buildHeaderText(context),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
@@ -84,18 +85,7 @@ class _AnnounceMentBottomSheetState
     );
   }
 
-  Widget _buildDragIndicator() {
-    return Center(
-      child: Container(
-        width: Constant.CONTAINER_SIZE_40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildHeaderText(BuildContext context) {
     return Text(

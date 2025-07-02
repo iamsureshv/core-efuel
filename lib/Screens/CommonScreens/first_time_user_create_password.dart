@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final String header;
@@ -44,7 +45,7 @@ class _FirstTimeUserCreatePasswordState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildTopIndicator(),
+                const DragIndicatorWidget(),
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(),
                 SizedBox(height: Constant.CONTAINER_SIZE_30),
@@ -62,19 +63,6 @@ class _FirstTimeUserCreatePasswordState
             child: Center(child: ColorLoader3()),
           )
       ],
-    );
-  }
-
-  Widget _buildTopIndicator() {
-    return Center(
-      child: Container(
-        width: Constant.CONTAINER_SIZE_40,
-        height: Constant.SIZE_04,
-        decoration: BoxDecoration(
-          color: Constant.GREYISH_BLUE,
-          borderRadius: BorderRadius.circular(Constant.SIZE_02),
-        ),
-      ),
     );
   }
 

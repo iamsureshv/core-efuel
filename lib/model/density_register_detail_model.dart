@@ -155,7 +155,7 @@ class PreDecantation {
 }
 
 class ReceiptDetails {
-  Null? receiptQuantity;
+  double? receiptQuantity;
   String? chamber1;
   String? chamber2;
   String? chamber3;
@@ -171,7 +171,7 @@ class ReceiptDetails {
       this.density15DegCelPerChalan});
 
   ReceiptDetails.fromJson(Map<String, dynamic> json) {
-    receiptQuantity = json['receiptQuantity'];
+    receiptQuantity = json['receiptQuantity'] ?? 0.0;
     chamber1 = json['chamber1'];
     chamber2 = json['chamber2'];
     chamber3 = json['chamber3'];

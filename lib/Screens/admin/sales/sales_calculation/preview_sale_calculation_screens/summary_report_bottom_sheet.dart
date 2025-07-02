@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class SummaryReportBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -31,8 +32,10 @@ class _SummaryReportBottomSheetState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -157,7 +160,7 @@ class _SummaryReportBottomSheetState
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTopIndicator(),
+              const DragIndicatorWidget(),
               const SizedBox(height: 12),
               Text(
                 widget.header,
@@ -168,7 +171,6 @@ class _SummaryReportBottomSheetState
                     Constant.CONTAINER_SIZE_20),
               ),
               const SizedBox(height: 16),
-
               closingData.when(
                 loading: () => Center(child: ColorLoader3()),
                 error: (err, stack) => Center(child: Text('Error: $err')),
@@ -242,61 +244,6 @@ class _SummaryReportBottomSheetState
                   );
                 },
               ),
-
-              // Column(
-              //   crossAxisAlignment: CrossAxisAlignment.start,
-              //   children: [
-              //     _buildKeyValueRow('Opening Balance', '30,000',
-              //         isHighlighted: true),
-              //     const SizedBox(height: 10),
-
-              //     // Fuel Sales Section
-              //     Text(
-              //       "Fuel Sales",
-              //       style: AppStyles.customTextStyle(
-              //         context,
-              //         Constant.BLACK_PRIMARY,
-              //         Constant.FONT_WEIGHT_500,
-              //         Constant.CONTAINER_SIZE_16,
-              //       ),
-              //     ),
-              //     _buildKeyValueRow('MS (50 ltr)', '5,000'),
-              //     const DividerWidget(),
-              //     _buildKeyValueRow('XP 95 (20 ltr)', '2,500'),
-              //     const DividerWidget(),
-
-              //     _buildKeyValueRow('HSD (50 ltr)', '4,500'),
-              //     const DividerWidget(),
-
-              //     _buildKeyValueRow('XG (20 ltr)', '2,000'),
-              //     const SizedBox(height: 10),
-
-              //     // Non-fuel Sales Section
-              //     Text(
-              //       "Non-fuel Sales",
-              //       style: AppStyles.customTextStyle(
-              //         context,
-              //         Constant.BLACK_PRIMARY,
-              //         Constant.FONT_WEIGHT_500,
-              //         Constant.CONTAINER_SIZE_16,
-              //       ),
-              //     ),
-              //     _buildKeyValueRow('Lubricant (2)', '2,000'),
-              //     const DividerWidget(),
-
-              //     _buildKeyValueRow('Snack (30)', '500'),
-              //     const SizedBox(height: 10),
-
-              //     // Other transactions
-              //     _buildKeyValueRow('Credit Payment Received', '3,000'),
-              //     const DividerWidget(),
-
-              //     _buildKeyValueRow('Credit Given & Expenses', '-4,000'),
-              //     const DividerWidget(),
-
-              //     _buildKeyValueRow('Expenses', '-1,000'),
-              //   ],
-              // ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -386,19 +333,6 @@ class _SummaryReportBottomSheetState
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTopIndicator() {
-    return Center(
-      child: Container(
-        width: Constant.CONTAINER_SIZE_40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
       ),
     );
   }

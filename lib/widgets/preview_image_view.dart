@@ -130,119 +130,126 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     );
   }
 
-Widget buildSmartPhotoView(dynamic source) {
-  const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
-
-  try {
-    if (source == null) {
-      return _buildPlaceholderPhotoView(placeholder);
-    }
-
-    String path = source.toString();
-
-    // Check if it's a raw base64 PDF
-    if (path.startsWith('JVBER')) {
-      // Decode base64
-      final pdfBytes = base64Decode(path);
-      final tempDir = Directory.systemTemp;
-      final file = File('${tempDir.path}/temp_invoice.pdf');
-      file.writeAsBytesSync(pdfBytes);
-      return PDFViewWidget(filePath: file.path);
-    }
-
-    // Check if it's a base64 image
-    if (path.startsWith('data:image') || (path.length > 100 && !path.startsWith('http'))) {
-      final base64Str = path.contains(',') ? path.split(',').last : path;
-      return PhotoView(
-        imageProvider: MemoryImage(base64Decode(base64Str)),
-        backgroundDecoration:const BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
-
-    // Local file
-    if (File(path).existsSync()) {
-      return PhotoView(
-        imageProvider: FileImage(File(path)),
-        backgroundDecoration:const BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
-
-    // Network image
-    if (path.startsWith('http')) {
-      return PhotoView(
-        imageProvider: NetworkImage(path),
-        backgroundDecoration:const BoxDecoration(color: Constant.BLACK_PRIMARY),
-      );
-    }
-  } catch (_) {}
-
-  return _buildPlaceholderPhotoView(placeholder);
-}
-
-Widget _buildPlaceholderPhotoView(String assetPath) {
-  return PhotoView(
-    imageProvider: AssetImage(assetPath),
-    backgroundDecoration:const BoxDecoration(color: Constant.BLACK_PRIMARY),
-  );
-}
-
   // Widget buildSmartPhotoView(dynamic source) {
   //   const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
 
   //   try {
   //     if (source == null) {
-  //       return PhotoView(
-  //         imageProvider: AssetImage(placeholder),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-  //       );
-  //     }
-
-  //     if (source is File) {
-  //       return PhotoView(
-  //         imageProvider: FileImage(source),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-  //       );
+  //       return _buildPlaceholderPhotoView(placeholder);
   //     }
 
   //     String path = source.toString();
 
-  //     if (path.startsWith('data:image')) {
-  //       final base64Str = path.split(',').last;
+  //     // Check if it's a raw base64 PDF
+  //     if (path.startsWith('JVBER')) {
+  //       // Decode base64
+  //       final pdfBytes = base64Decode(path);
+  //       final tempDir = Directory.systemTemp;
+  //       final file = File('${tempDir.path}/temp_invoice.pdf');
+  //       file.writeAsBytesSync(pdfBytes);
+  //       return PDFViewWidget(filePath: file.path);
+  //     }
+
+  //     // Check if it's a base64 image
+  //     if (path.startsWith('data:image') ||
+  //         (path.length > 100 && !path.startsWith('http'))) {
+  //       final base64Str = path.contains(',') ? path.split(',').last : path;
   //       return PhotoView(
   //         imageProvider: MemoryImage(base64Decode(base64Str)),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
   //       );
   //     }
 
-  //     if (path.length > 100 &&
-  //         !path.startsWith('http') &&
-  //         !File(path).existsSync()) {
-  //       return PhotoView(
-  //         imageProvider: MemoryImage(base64Decode(path)),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-  //       );
-  //     }
-
+  //     // Local file
   //     if (File(path).existsSync()) {
   //       return PhotoView(
   //         imageProvider: FileImage(File(path)),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
   //       );
   //     }
 
+  //     // Network image
   //     if (path.startsWith('http')) {
   //       return PhotoView(
   //         imageProvider: NetworkImage(path),
-  //         backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
   //       );
   //     }
   //   } catch (_) {}
 
-  //   return PhotoView(
-  //     imageProvider: AssetImage(placeholder),
-  //     backgroundDecoration: BoxDecoration(color: Constant.BLACK_PRIMARY),
-  //   );
+  //   return _buildPlaceholderPhotoView(placeholder);
   // }
+
+  Widget buildSmartPhotoView(dynamic source) {
+    const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
+
+    try {
+      if (source == null) {
+        return _buildPlaceholderPhotoView(placeholder);
+      }
+
+      // Handle File object properly
+      if (source is File) {
+        return PhotoView(
+          imageProvider: FileImage(source),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+
+      String path = source.toString();
+
+      // Raw base64 PDF
+      if (path.startsWith('JVBER')) {
+        final pdfBytes = base64Decode(path);
+        final tempDir = Directory.systemTemp;
+        final file = File('${tempDir.path}/temp_invoice.pdf');
+        file.writeAsBytesSync(pdfBytes);
+        return PDFViewWidget(filePath: file.path);
+      }
+
+      // base64 image
+      if (path.startsWith('data:image') ||
+          (path.length > 100 && !path.startsWith('http'))) {
+        final base64Str = path.contains(',') ? path.split(',').last : path;
+        return PhotoView(
+          imageProvider: MemoryImage(base64Decode(base64Str)),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+
+      // Local file path as string
+      if (File(path).existsSync()) {
+        return PhotoView(
+          imageProvider: FileImage(File(path)),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+
+      // Network image
+      if (path.startsWith('http')) {
+        return PhotoView(
+          imageProvider: NetworkImage(path),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+    } catch (_) {}
+
+    return _buildPlaceholderPhotoView(placeholder);
+  }
+
+  Widget _buildPlaceholderPhotoView(String assetPath) {
+    return PhotoView(
+      imageProvider: AssetImage(assetPath),
+      backgroundDecoration: const BoxDecoration(color: Constant.BLACK_PRIMARY),
+    );
+  }
 
   Widget buildSmartImage(dynamic source) {
     const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG; // Your asset path
