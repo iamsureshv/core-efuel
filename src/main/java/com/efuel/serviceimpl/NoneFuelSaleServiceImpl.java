@@ -79,7 +79,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                         .total(nonFuelSaleInput.getTotal())
                         .paymentType(nonFuelSaleInput.getPaymentType())
                         .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
-                        .status(EfuelConstants.PENDING)
+                        .status(EfuelConstants.APPROVED)
                         .userId(nonFuelSaleInput.getUserId())
                         .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
                         .build();
