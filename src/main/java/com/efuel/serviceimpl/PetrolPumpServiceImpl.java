@@ -444,10 +444,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		};
 
 		if (existsInProductDetails) {
-			return trimmedValue; // Already exists, return without #true
+			return trimmedValue;
 		}
 
-		// STEP 2: Else check if already exists in dropdown
 		Optional<PetrolPumpDropDown> dropdownOpt = petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
 		if (dropdownOpt.isPresent() && dropdownOpt.get().getValue() != null) {
 			List<String> existingValues = Arrays.stream(dropdownOpt.get().getValue().split("[,|]"))
@@ -455,12 +454,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.toList();
 
 			if (existingValues.contains(baseValue)) {
-				// If dropdown has the raw value (even without checking #true), return it
 				return trimmedValue;
 			}
 		}
-
-		// STEP 3: Not found anywhere, treat as new entry with #true
 		return trimmedValue + "#true";
 	}
 
@@ -745,15 +741,15 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		switch (key) {
 			case "product_category" -> {
 				nonFuelStockRepository.updateProductCategory(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
-				productsDetailsRepository.updateProductCategory(pumpId, oldValue, newValue);
+				productsDetailsRepository.updateProductCategory(pumpId, oldValue, newValue.concat("#true"));
 			}
 			case "product_type" -> {
 				nonFuelStockRepository.updateProductType(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
-				productsDetailsRepository.updateProductType(pumpId, oldValue, newValue);
+				productsDetailsRepository.updateProductType(pumpId, oldValue, newValue.concat("#true"));
 			}
 			case "product_name" -> {
 				nonFuelStockRepository.updateProductName(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
-				productsDetailsRepository.updateProductName(pumpId, oldValue, newValue);
+				productsDetailsRepository.updateProductName(pumpId, oldValue, newValue.concat("#true"));
 			}
 			default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 		}
@@ -774,7 +770,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			boolean found = false;
 			for (String val : values) {
 				if (val.trim().equalsIgnoreCase(oldValue.trim())) {
-					updatedValues.add(newValue.trim());
+					updatedValues.add(newValue.trim().concat("#true"));
 					found = true;
 				} else {
 					updatedValues.add(val.trim());
