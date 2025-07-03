@@ -54,7 +54,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final SalesPaymentRepository salesPaymentRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
-  private final NotificationDetailsRepository notificationDetailsRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
 
 
@@ -65,8 +65,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	public Map<String, List<Map<String, Object>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
 		List<SaleCalculation> allSales = saleCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
 
-		// Map managerId to full name
-		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
+//		// Map managerId to full name
+//		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
+//				.collect(Collectors.toMap(User::getId, User::getFullName));
+
+		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName));
 
 		DateTimeFormatter dateOnlyFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -104,8 +107,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				if (match.isPresent()) {
 					SaleCalculation sc = match.get();
 					Double opening = sc.getOpeningBalance();
+					Double closing = sc.getClosingBalance();
 					dailyMap.put("salesCalculationId", sc.getId());
 					dailyMap.put("openingBalance", opening != null ? opening : 0.0);
+					dailyMap.put("closingBalance", closing != null ? closing : 0.0);
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
 				} else {
@@ -359,7 +364,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.closingReading(reading.getClosingReading())
 						.saleVolume(reading.getSaleVolume())
 						.saleAmount(reading.getSaleAmount())
-						.cumulativeVolume(reading.getCumulativeVolume())
+//						.cumulativeVolume(reading.getCumulativeVolume())
 						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.fuelSaleId(fuelSaleId)
 						.salesCalculationId(saleCalculationId)
@@ -617,7 +622,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
 				sale.setSalesAmount(formatDouble((Double) obj[4]));
-				sale.setCumulativeVolume(formatDouble((Double) obj[5]));
+//				sale.setCumulativeVolume(formatDouble((Double) obj[5]));
 				saleResponses.add(sale);
 			}
 
@@ -1031,8 +1036,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 
+	@Transactional(rollbackOn = Exception.class)
 	@Override
-	public String editSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput) {
+	public String editSalesCalculation(Integer petrolPumpId, Integer userId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput) {
 
 
 		Optional<SaleCalculation> existingCalculationOpt = saleCalculationRepository.findById(salesCalculationId);
@@ -1040,82 +1046,169 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			throw new RuntimeException(EfuelConstants.SALES_CALCULATION_NOT_FOUND_FOR_ID + salesCalculationId);
 		}
 
-
-		SaleCalculation saleCalculation = existingCalculationOpt.get();
-		saleCalculation.setStatus(EfuelConstants.PENDING);
-		saleCalculationRepository.save(saleCalculation);
-
-		for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
-			String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
-			List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
-					.orElse(Collections.emptyList());
-
-			if (nozzles.isEmpty()) {
-				throw new IllegalArgumentException(EfuelConstants.NO_NOZZLE_FOUND_FOR_DISPENSING + dispensingUnitNo);
-			}
-
-			Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
-
-			for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
-				if (!validNozzleIds.contains(reading.getNozzleId())) {
-					throw new IllegalArgumentException(EfuelConstants.INVALID_NOZZLE_ID + reading.getNozzleId() +
-							EfuelConstants.FOR_DISPENSING_UNIT + dispensingUnitNo);
-				}
-
-				Optional<NozzleReading> existingReadingOpt = nozzleReadingRepository.findBySalesCalculationIdAndNozzleId(salesCalculationId, reading.getNozzleId());
-
-				if (existingReadingOpt.isPresent()) {
-					NozzleReading existingReading = existingReadingOpt.get();
-					existingReading.setOpeningReading(reading.getOpeningReading());
-					existingReading.setClosingReading(reading.getClosingReading());
-					existingReading.setSaleVolume(reading.getSaleVolume());
-					existingReading.setSaleAmount(reading.getSaleAmount());
-
-					nozzleReadingRepository.save(existingReading);
-				} else {
-					throw new RuntimeException(EfuelConstants.NO_NOZZLE_READING_FOUND_FOR_ID + reading.getNozzleId());
-				}
-			}
+		if (userId == null || userId <= 0) {
+			throw new IllegalArgumentException(EfuelConstants.INVALID_USER_ID);
 		}
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new IllegalArgumentException(EfuelConstants.USER_NOT_FOUND + userId));
 
+		if (user.getRole().getRoleName().toString().equalsIgnoreCase("Admin")){
 
-		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-			Optional<SalesPayment> existingPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
+			for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
+				String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+				List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
+						.orElse(Collections.emptyList());
 
-			if (existingPaymentOpt.isPresent()) {
-				SalesPayment existingPayment = existingPaymentOpt.get();
-				existingPayment.setAmount(payment.getAmount());
-
-				if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
-					String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
-					existingPayment.setPaymentImage(storedImage);
+				if (nozzles.isEmpty()) {
+					throw new IllegalArgumentException(EfuelConstants.NO_NOZZLE_FOUND_FOR_DISPENSING + dispensingUnitNo);
 				}
 
-				salesPaymentRepository.save(existingPayment);
-			} else {
-				throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
+				Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
+
+				for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
+					if (!validNozzleIds.contains(reading.getNozzleId())) {
+						throw new IllegalArgumentException(EfuelConstants.INVALID_NOZZLE_ID + reading.getNozzleId() +
+								EfuelConstants.FOR_DISPENSING_UNIT + dispensingUnitNo);
+					}
+
+					Optional<NozzleReading> existingReadingOpt = nozzleReadingRepository.findBySalesCalculationIdAndNozzleId(salesCalculationId, reading.getNozzleId());
+
+					if (existingReadingOpt.isPresent()) {
+						NozzleReading existingReading = existingReadingOpt.get();
+						existingReading.setOpeningReading(reading.getOpeningReading());
+						existingReading.setClosingReading(reading.getClosingReading());
+						existingReading.setSaleVolume(reading.getSaleVolume());
+						existingReading.setSaleAmount(reading.getSaleAmount());
+
+						nozzleReadingRepository.save(existingReading);
+					} else {
+						throw new RuntimeException(EfuelConstants.NO_NOZZLE_READING_FOUND_FOR_ID + reading.getNozzleId());
+					}
+				}
 			}
-		});
 
-		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-			Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
 
-			if (existingUpiPaymentOpt.isPresent()) {
-				SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
-				existingUpiPayment.setAmount(upiPayment.getAmount());
-				existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
+			salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
+				Optional<SalesPayment> existingPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
 
-				if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-					String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
-					existingUpiPayment.setPaymentImage(storedImage);
+				if (existingPaymentOpt.isPresent()) {
+					SalesPayment existingPayment = existingPaymentOpt.get();
+					existingPayment.setAmount(payment.getAmount());
+
+					if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
+						existingPayment.setPaymentImage(storedImage);
+					}
+
+					salesPaymentRepository.save(existingPayment);
+				} else {
+					throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
+				}
+			});
+
+			salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
+				Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+
+				if (existingUpiPaymentOpt.isPresent()) {
+					SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
+					existingUpiPayment.setAmount(upiPayment.getAmount());
+					existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
+
+					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+						existingUpiPayment.setPaymentImage(storedImage);
+					}
+
+					salesPaymentRepository.save(existingUpiPayment);
+				} else {
+					throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
+				}
+			});
+
+			SaleCalculation saleCalculation = existingCalculationOpt.get();
+			saleCalculation.setStatus(EfuelConstants.APPROVED);
+			saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
+			saleCalculationRepository.save(saleCalculation);
+			return EfuelConstants.SALES_CALCULATION_UPDATED_SUCCESSFULLY;
+		}
+		else if (user.getRole().getRoleName().toString().equalsIgnoreCase("Manager")){
+
+			for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
+				String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+				List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
+						.orElse(Collections.emptyList());
+
+				if (nozzles.isEmpty()) {
+					throw new IllegalArgumentException(EfuelConstants.NO_NOZZLE_FOUND_FOR_DISPENSING + dispensingUnitNo);
 				}
 
-				salesPaymentRepository.save(existingUpiPayment);
-			} else {
-				throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
+				Set<Integer> validNozzleIds = nozzles.stream().map(Nozzle::getId).collect(Collectors.toSet());
+
+				for (NozzleReadingRequest reading : fuelSaleRequest.getNozzleReadings()) {
+					if (!validNozzleIds.contains(reading.getNozzleId())) {
+						throw new IllegalArgumentException(EfuelConstants.INVALID_NOZZLE_ID + reading.getNozzleId() +
+								EfuelConstants.FOR_DISPENSING_UNIT + dispensingUnitNo);
+					}
+
+					Optional<NozzleReading> existingReadingOpt = nozzleReadingRepository.findBySalesCalculationIdAndNozzleId(salesCalculationId, reading.getNozzleId());
+
+					if (existingReadingOpt.isPresent()) {
+						NozzleReading existingReading = existingReadingOpt.get();
+						existingReading.setOpeningReading(reading.getOpeningReading());
+						existingReading.setClosingReading(reading.getClosingReading());
+						existingReading.setSaleVolume(reading.getSaleVolume());
+						existingReading.setSaleAmount(reading.getSaleAmount());
+
+						nozzleReadingRepository.save(existingReading);
+					} else {
+						throw new RuntimeException(EfuelConstants.NO_NOZZLE_READING_FOUND_FOR_ID + reading.getNozzleId());
+					}
+				}
 			}
-		});
-		return EfuelConstants.SALES_CALCULATION_UPDATED_SUCCESSFULLY;
+
+			salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
+				Optional<SalesPayment> existingPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
+
+				if (existingPaymentOpt.isPresent()) {
+					SalesPayment existingPayment = existingPaymentOpt.get();
+					existingPayment.setAmount(payment.getAmount());
+
+					if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
+						existingPayment.setPaymentImage(storedImage);
+					}
+
+					salesPaymentRepository.save(existingPayment);
+				} else {
+					throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
+				}
+			});
+
+			salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
+				Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+
+				if (existingUpiPaymentOpt.isPresent()) {
+					SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
+					existingUpiPayment.setAmount(upiPayment.getAmount());
+					existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
+
+					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+						existingUpiPayment.setPaymentImage(storedImage);
+					}
+
+					salesPaymentRepository.save(existingUpiPayment);
+				} else {
+					throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
+				}
+			});
+			SaleCalculation saleCalculation = existingCalculationOpt.get();
+			saleCalculation.setStatus(EfuelConstants.PENDING);
+			saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
+			saleCalculationRepository.save(saleCalculation);
+			return EfuelConstants.SALES_CALCULATION_UPDATED_SUCCESSFULLY;
+		}
+		throw new RuntimeException("User have no access to edit sales calculation");
 	}
 
 	@Override

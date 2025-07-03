@@ -13,4 +13,5 @@ public interface SalesCalculationRepository extends JpaRepository<SalesCalculati
 
     List<SalesCalculation> findAllBySaleId(Integer saleId);
 
+    List<SalesCalculation> findByPetrolPumpId(Integer petrolPumpId);
 }

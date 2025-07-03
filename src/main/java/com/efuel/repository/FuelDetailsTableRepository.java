@@ -40,7 +40,7 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     @Query("Select f from FuelDetailsTable f where f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
     List<FuelDetailsTable> findAllByFuelTypeAndPetrolPumpId(@Param("fuelType") String fuelType,@Param("petrolPumpId") Integer petrolPumpId);
 
-    Collection<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
+    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 
     @Query("""
     SELECT f.fuelType, f.price
@@ -61,4 +61,6 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     GROUP BY fuel_type
 """, nativeQuery = true)
     List<Object[]> findAllLatestPricesGroupedByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+//    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 }

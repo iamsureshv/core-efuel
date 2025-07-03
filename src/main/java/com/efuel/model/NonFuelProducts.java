@@ -1,10 +1,7 @@
 package com.efuel.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "non_fuel_products")
@@ -12,6 +9,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class NonFuelProducts {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

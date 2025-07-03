@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -49,6 +50,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     SELECT new com.efuel.response.EmployeeResponse(
         u.id,
         u.fullName,
+        u.emailId,
         u.profilePicture,
         u.designation,
         u.mobile,
@@ -139,4 +141,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"WHERE u.emailId = :input OR u.mobile = :input")
 	Optional<UserPetrolPumpIdResponse> findByEmailIdOrMobileWithPetrolPumpId(@Param("input") String input);
 
+	@Query("Select u from User u " +
+			"LEFT JOIN PetrolPumpEmployee pe on pe.employeeId = u.id " +
+			"WHERE pe.petrolPumpId = :petrolPumpId AND u.role.id IN (1, 3) ")
+    List<User> findByPetrolPumpId(Integer petrolPumpId);
 }

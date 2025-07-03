@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class ReceiptDetailsResponse {
-	private String receiptQuantity;
+	private Double receiptQuantity;
 	private String chamber1;
 	private String chamber2;
 	private String chamber3;

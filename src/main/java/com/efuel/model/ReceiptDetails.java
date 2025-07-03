@@ -26,7 +26,7 @@ public class ReceiptDetails {
 	private Integer id;
 
 	@Column(name = "receipt_quantity")
-	private String receiptQuantity;
+	private Double receiptQuantity;
 
 	@Column(name = "chamber_1")
 	private String chamber1;

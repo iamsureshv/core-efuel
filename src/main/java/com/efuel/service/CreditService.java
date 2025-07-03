@@ -51,7 +51,7 @@ public interface CreditService {
 
     List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId ,Integer petrolPumpId, String status, YearMonth month);
 
-    List<Map<String, Object>> getCreditsAndAdvanceSalary();
+    List<Map<String, Object>> getCreditsAndAdvanceSalary(Integer petrolPumpId);
 
     List<Map<String, Object>> getAdvanceSalary(Integer requestId);
 
@@ -63,13 +63,13 @@ public interface CreditService {
 
     String getRejectedRemarkByCreditIds(List<Integer> creditIds, Integer customerId);
 
-    List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId);
+    List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId, Integer petrolPumpId);
 
     String getRejectedRemarksByAdvanceSalaryId(Integer advanceSalaryId);
 
-    List<Map<String, Object>> getAllFuelDetails();
+    List<Map<String, Object>> getAllFuelDetails(Integer petrolPumpId);
 
-    List<Map<String, Object>> getAllProductDetails();
+    List<Map<String, Object>> getAllProductDetails(Integer petrolPumpId);
 
     Map<String, String> getProductsByCategory(String category,Integer petrolPumpId);
 

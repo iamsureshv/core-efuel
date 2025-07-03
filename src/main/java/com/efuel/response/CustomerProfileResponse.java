@@ -16,9 +16,11 @@ public class CustomerProfileResponse {
     private Integer customerId;
     private String name;
     private Double currentBalance;
+    private Double creditLimit;
     private String endDate;
     private String phoneNumber;
     private String address;
+    private Double dueAmount;
     private String companyName;
     private String identityProof;
     private String identityProofBase64;

@@ -739,20 +739,20 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	}
 
 	@Override
-	@Transactional
+	@Transactional(rollbackOn = Exception.class)
 	public boolean updateDropdownValue(String key, String oldValue, String newValue, Integer pumpId) {
 		// 1. Update NonFuelStock table
 		switch (key) {
-			case "productCategory" -> {
-				nonFuelStockRepository.updateProductCategory(pumpId, oldValue, newValue);
+			case "product_category" -> {
+				nonFuelStockRepository.updateProductCategory(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
 				productsDetailsRepository.updateProductCategory(pumpId, oldValue, newValue);
 			}
-			case "productType" -> {
-				nonFuelStockRepository.updateProductType(pumpId, oldValue, newValue);
+			case "product_type" -> {
+				nonFuelStockRepository.updateProductType(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
 				productsDetailsRepository.updateProductType(pumpId, oldValue, newValue);
 			}
-			case "productName" -> {
-				nonFuelStockRepository.updateProductName(pumpId, oldValue, newValue);
+			case "product_name" -> {
+				nonFuelStockRepository.updateProductName(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
 				productsDetailsRepository.updateProductName(pumpId, oldValue, newValue);
 			}
 			default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
@@ -762,9 +762,13 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		Optional<PetrolPumpDropDown> dropDownOpt =
 				petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
 
+		System.err.println("Updating dropdown value: key=" + key + ", oldValue=" + oldValue + ", newValue=" + newValue + ", pumpId=" + pumpId);
+		System.err.println(dropDownOpt.get());
+
 		if (dropDownOpt.isPresent()) {
 			PetrolPumpDropDown dropdown = dropDownOpt.get();
 			String[] values = dropdown.getValue().split(",");
+            System.err.println(Arrays.stream(values).toList());
 			List<String> updatedValues = new ArrayList<>();
 
 			boolean found = false;
@@ -787,11 +791,13 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	}
 
 	@Override
-	@Transactional
+	@Transactional(rollbackOn = Exception.class)
 	public boolean deleteDropdownValue(String key, String value, Integer pumpId) {
 		try {
 			Optional<PetrolPumpDropDown> dropDownOpt =
 					petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
+
+			System.err.println(dropDownOpt.get());
 
 			if (dropDownOpt.isPresent()) {
 				PetrolPumpDropDown dropdown = dropDownOpt.get();
@@ -811,6 +817,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					}
 				}
 
+                System.err.println("Values after deletion: " + updatedValues.stream().collect(Collectors.toList()));
+
 				if (!found) return false;
 
 				dropdown.setValue(String.join(",", updatedValues));
@@ -818,14 +826,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 				// Delete from ProductsDetails only
 				switch (key.toLowerCase()) {
-					case "productcategory" -> {
-						productsDetailsRepository.deleteByProductCategoryAndPetrolPumpId(value + "#true", pumpId);
+					case "product_category" -> {
+						productsDetailsRepository.deleteByProductCategoryAndPetrolPumpId(value.concat("#true"), pumpId);
 					}
-					case "producttype" -> {
-						productsDetailsRepository.deleteByProductTypeAndPetrolPumpId(value + "#true", pumpId);
+					case "product_type" -> {
+						productsDetailsRepository.deleteByProductTypeAndPetrolPumpId(value.concat("#true"), pumpId);
 					}
-					case "productname" -> {
-						productsDetailsRepository.deleteByProductNameAndPetrolPumpId(value + "#true", pumpId);
+					case "product_name" -> {
+						productsDetailsRepository.deleteByProductNameAndPetrolPumpId(value.concat("#true"), pumpId);
 					}
 					default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 				}

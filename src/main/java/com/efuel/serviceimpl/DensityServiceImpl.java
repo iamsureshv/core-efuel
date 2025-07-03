@@ -189,6 +189,7 @@ public class DensityServiceImpl implements DensityService {
 
 			Integer densityId = savedDensity.getId();
 
+
 			// Save Tanker Details
 			List<TankerDetails> tankerList = request.getTankerDetailsRequests().stream().map(tankerReq -> {
 				TankerDetails tanker = new TankerDetails();
@@ -219,7 +220,7 @@ public class DensityServiceImpl implements DensityService {
 			preCheck.setObservedDensity(preReq.getObservedDensity());
 			preCheck.setObservedTempreture(preReq.getObservedTempreture());
 			preCheck.setDensityAt15DegCel(preReq.getDensityAt15DegCel());
-			preCheck.setDensityDetailsId(densityId);
+			preCheck.setDensityDetailsId(savedDensity.getId());
 			preDecantationDensityCheckRepository.save(preCheck);
 
 			// Post-Decantation Check
@@ -228,7 +229,7 @@ public class DensityServiceImpl implements DensityService {
 			postCheck.setObservedDensity(postReq.getObservedDensity());
 			postCheck.setObservedTempreture(postReq.getObservedTempreture());
 			postCheck.setDensityAt15DegCel(postReq.getDensityAt15DegCel());
-			postCheck.setDensityDetailsId(densityId);
+			postCheck.setDensityDetailsId(savedDensity.getId());
 			postDecantationDensityCheckRepository.save(postCheck);
 		}
 
@@ -467,7 +468,7 @@ public class DensityServiceImpl implements DensityService {
 	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId) {
 		List<DensityDetails> allDensity = densityDetailsRepository.findLastFiveMonthsDataByPetrolPump(petrolpumpId);
 
-		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
+		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName)); // or getFullName()
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");

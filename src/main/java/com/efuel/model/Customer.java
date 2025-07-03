@@ -45,6 +45,12 @@ public class Customer {
 	@Column(name = "credit_limit_amount")
 	private Double limitAmount;
 
+	@Column(name = "current_credit_amount")
+	private Double currentAmount;
+
+	@Column(name = "due_amount")
+	private Double dueAmount;
+
 	@Column(name = "repayment_term")
 	private String repaymentTerm;
 

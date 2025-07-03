@@ -305,6 +305,10 @@ public class UserServiceImpl implements UserService {
                     file.append(",");
                 }
             }
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
+            if (oldCertificate != null){
+                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+               }
             System.err.println(file);
             Certificate certificate = Certificate.builder()
                     .certificateName(certificateInput.getCertificateName())
@@ -328,6 +332,10 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Certificate certificate = certificateRepository.findById(certificateInput.getId()).orElseThrow(() -> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
+            if (oldCertificate != null && oldCertificate.getCertificateName().equals(certificateInput.getCertificateName()) && oldCertificate.getExpireDate().equals(certificateInput.getExpireDate()) && files.isEmpty()){
+                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump. Please try with another name", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
             Optional.ofNullable(certificateInput.getCertificateName()).ifPresent(certificate::setCertificateName);
             Optional.ofNullable(certificateInput.getExpireDate()).ifPresent(certificate::setExpireDate);
             if (files != null && !files.isEmpty() && files.stream().anyMatch(file -> !file.isEmpty())) {
@@ -432,7 +440,7 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             String currentTime = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10);
-            Compliance oldCompliance = complianceRepository.findByComplianceDateAndPetrolPumpId(currentTime, 2);
+            Compliance oldCompliance = complianceRepository.findByComplianceDateAndPetrolPumpId(currentTime, dailyComplianceInput.getPetrolPumpId());
             if (oldCompliance != null){
                 return Map.of(EfuelConstants.MESSAGE, "You already added compliance for this date", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
             }
@@ -1133,10 +1141,12 @@ public class UserServiceImpl implements UserService {
             CustomerProfileResponse profileResponse = new CustomerProfileResponse(
                     customer.getId(),
                     customer.getName(),
+                    customer.getLimitAmount() - customer.getDueAmount(),
                     customer.getLimitAmount(),
                     customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/yy")) : null,
                     customer.getPhoneNumber(),
                     customer.getAddress(),
+                    customer.getDueAmount(),
                     customer.getCompanyName(),
                     customer.getIdentityProofFilename(),
                     retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),

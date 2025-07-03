@@ -69,8 +69,12 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             @Param("createdDateTimeStart") LocalDateTime createdDateTimeStart,
             @Param("createdDateTimeEnd") LocalDateTime createdDateTimeEnd);
 
-    @Query("SELECT c FROM CreditDetails c ORDER BY c.createdDate DESC")
-    List<CreditDetails> findAllOrderByCreatedDateDesc();
+    @Query("SELECT c FROM CreditDetails c WHERE c.petrolPumpId = :petrolPumpId ORDER BY c.createdDate DESC")
+    List<CreditDetails> findAllOrderByCreatedDateDesc(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query("SELECT c FROM CreditDetails c WHERE c.petrolPumpId = :petrolPumpId AND LOWER(c.status) = 'pending' ORDER BY c.createdDate DESC")
+    List<CreditDetails> findAllCreditDetailsOrderByCreatedDateDescANDStatusPending(@Param("petrolPumpId") Integer petrolPumpId);
 
 
     @Query("SELECT c FROM CreditDetails c WHERE c.createdDate = :createdDate AND (c.customer.id = :customerId OR :customerId IS NULL) AND c.status = 'Rejected'")

@@ -29,6 +29,7 @@ public class CustomerVehicleInput {
     private String status;
     private List<VehicleInput> vehicles;
     private Double creditLimitAmount;
+    private Double dueAmount;
     private String repaymentTerms;
     private Double interestRate;
     private String creditStartDate;

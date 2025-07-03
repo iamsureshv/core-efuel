@@ -71,4 +71,41 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     List<Integer> findTankNumberById(@Param("fuelStockId") Integer fuelStockId);
 
 
+    @Query(value = """
+    SELECT 
+        fs.fuel_type AS fuelType,
+        COALESCE(SUM((
+            SELECT fsl.current_stock
+                FROM fuel_stock_log fsl
+                WHERE fsl.fuel_stock_id = fs.id
+                  AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+                  AND fsl.current_stock IS NOT NULL
+                ORDER BY TO_DATE(fsl.created_time, 'DD-MM-YYYY') ASC
+                LIMIT 1
+        )), 0) AS openingStock,
+        COALESCE(SUM((
+            SELECT SUM(fsl.receipt)
+            FROM fuel_stock_log fsl
+            WHERE fsl.fuel_stock_id = fs.id
+              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+        )), 0) AS receipt,
+        COALESCE(SUM((
+            SELECT SUM(nr.sale_volume)
+            FROM nozzle_reading nr
+            LEFT Join nozzle n on nr.nozzle_id = n.id
+            LEFT JOIN dispensing_unit d on d.id = n.dispensing_unit_id
+            WHERE nr.date IS NOT NULL
+              AND d.petrol_pump_id = fs.petrol_pump_id
+              AND TO_DATE(nr.date, 'DD/MM/YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+              AND n.fuel_type = fs.fuel_type  
+        )), 0) AS saleStock
+    FROM fuel_stock fs
+    WHERE fs.petrol_pump_id = :petrolPumpId
+    GROUP BY fs.fuel_type
+""", nativeQuery = true)
+    List<Object[]> findStockReportByPetrolPumpIdAndDateRange(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startDate") String startDate,
+            @Param("endDate") String endDate);
+
 }

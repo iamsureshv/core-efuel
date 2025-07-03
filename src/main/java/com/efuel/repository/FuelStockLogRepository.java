@@ -3,6 +3,7 @@ package com.efuel.repository;
 import com.efuel.model.FuelStockLog;
 import com.efuel.response.FuelStockLogResponse;
 import com.efuel.response.FuelTypeAndTankNumberResponse;
+import com.efuel.response.StockReportResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -94,6 +95,43 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query("SELECT f.id, f.tankNumber, f.fuelType FROM FuelStock f  WHERE f.petrolPumpId = :petrolPumpId")
     List<Object[]> findTankNumberAndFuelTypeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+//    @Query(value = """
+//    SELECT
+//        fs.fuel_type AS fuelType,
+//        COALESCE((
+//            SELECT fsl.current_stock
+//            FROM fuel_stock_log fsl
+//            WHERE fsl.fuel_stock_id = fs.id
+//              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') = TO_DATE(:startDate, 'DD/MM/YYYY')
+//            ORDER BY TO_DATE(fsl.created_time, 'DD-MM-YYYY') ASC
+//            LIMIT 1
+//        ), 0) AS openingStock,
+//        COALESCE((
+//            SELECT SUM(fsl.receipt)
+//            FROM fuel_stock_log fsl
+//            WHERE fsl.fuel_stock_id = fs.id
+//              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+//        ), 0) AS receipt,
+//        COALESCE((
+//            SELECT SUM(nr.sale_volume)
+//            FROM nozzle_reading nr
+//            WHERE nr.sales_calculation_id IS NOT NULL
+//              AND nr.date IS NOT NULL
+//              AND TO_DATE(nr.date, 'DD/MM/YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
+//        ), 0) AS saleStock
+//    FROM fuel_stock fs
+//    WHERE fs.petrol_pump_id = :petrolPumpId
+//""", nativeQuery = true)
+//    List<Object[]> findStockReportByPetrolPumpIdAndDateRange(
+//            @Param("petrolPumpId") Integer petrolPumpId,
+//            @Param("startDate") String startDate,
+//            @Param("endDate") String endDate);
+
+
+
+
 
 
 }

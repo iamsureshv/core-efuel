@@ -49,6 +49,9 @@ public class CSOReport {
     @Column(name = "balance")
     private Double balance;
 
+    @Column(name = "petrol_pump_id")
+    private Integer petrolPumpId;
+
     @Column(name = "created_time", updatable = false)
     private String createdTime;
 

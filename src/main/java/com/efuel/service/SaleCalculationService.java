@@ -31,7 +31,7 @@ public interface SaleCalculationService {
 
     SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date);
 
-	String editSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput);
+	String editSalesCalculation(Integer petrolPumpId, Integer userId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput);
 
 	String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs);
 
