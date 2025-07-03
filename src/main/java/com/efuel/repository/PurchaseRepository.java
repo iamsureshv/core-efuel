@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.amazonaws.services.ec2.model.Purchase;
 import com.efuel.model.PurchaseDetails;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -106,11 +107,17 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> findAllByPetrolPumpIdAndType(@Param("petrolPumpId") Integer petrolPumpId, @Param("type") String type);
 
 
-    @Query("SELECT SUM(pft.litres) FROM PurchaseFuelType pft " +
-            "WHERE pft.purchaseDetails.petrolPump.id = :petrolPumpId " +
-            "AND pft.createdTime >= :startDate")
-    Double getTotalFuelPurchaseLitresInLastSixMonths(@Param("petrolPumpId") Integer petrolPumpId,
-                                                     @Param("startDate") LocalDateTime startDate);
+    @Query("""
+    SELECT SUM(pft.litres) FROM PurchaseFuelType pft
+    WHERE pft.purchaseDetails.petrolPump.id = :petrolPumpId
+      AND pft.purchaseDetails.purchaseRequestType = 'Fuel'
+      AND pft.purchaseDetails.createdTime >= :startDate
+""")
+    Double getTotalFuelPurchaseLitresInLastSixMonths(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startDate") LocalDateTime startDate
+    );
+
 
     @Query(value = """
     SELECT 
@@ -127,4 +134,11 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
 
     @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :petrolPumpId")
     List<PurchaseDetails> getPurchasesByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @EntityGraph(attributePaths = "fuelDetails")
+    @Query("SELECT p FROM PurchaseDetails p WHERE p.petrolPump.id = :petrolPumpId AND p.purchaseRequestType = :type")
+    List<PurchaseDetails> findAllByPetrolPumpIdAndTypeWithFuel(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("type") String type
+    );
 }
