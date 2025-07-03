@@ -1142,6 +1142,7 @@ public class UserServiceImpl implements UserService {
                     customer.getId(),
                     customer.getName(),
                     customer.getLimitAmount() - customer.getDueAmount(),
+                    customer.getLimitAmount(),
                     customer.getEndDate() != null ? customer.getEndDate().format(DateTimeFormatter.ofPattern("MM/yy")) : null,
                     customer.getPhoneNumber(),
                     customer.getAddress(),

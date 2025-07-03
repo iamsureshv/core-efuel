@@ -41,27 +41,74 @@ public class ReportServiceImpl implements ReportService {
     private final NozzleReadingRepository nozzleReadingRepository;
     private final NonFuelSaleRepository nonFuelSaleRepository;
 
-    public List<Map<String, Object>> getMonthList(Integer petrolPumpId) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // Fix: Correct date format
-        Map<String, Set<String>> monthMap = new LinkedHashMap<>(); // Changed to Set for uniqueness
+//    public List<Map<String, Object>> getMonthList(Integer petrolPumpId) {
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // Fix: Correct date format
+//        Map<String, Set<String>> monthMap = new LinkedHashMap<>(); // Changed to Set for uniqueness
+//
+//        // Initialize month map
+//        for (Month month : Month.values()) {
+//            monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), new LinkedHashSet<>()); // Ensures unique serial numbers
+//        }
+//
+//        List<CSOReport> reports = reportRepository.findByPetrolPumpId(petrolPumpId);
+//        for (CSOReport report : reports) {
+//            try {
+//                String reportDateStr = report.getFromDate();
+//                if (reportDateStr != null && !reportDateStr.trim().isEmpty()) { // Added null check
+//                    LocalDate fromDate = LocalDate.parse(reportDateStr, formatter);
+//                    String monthName = fromDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+//
+//                    // Debugging
+//                    System.err.println("Parsed Date: " + reportDateStr + ", Month: " + monthName);
+//
+//                    monthMap.get(monthName).add(report.getSerialNo()); // Ensures unique values
+//                } else {
+//                    System.err.println("Invalid or empty date: " + reportDateStr);
+//                }
+//            } catch (Exception e) {
+//                System.err.println("Error parsing date: " + report.getFromDate() + " - " + e.getMessage());
+//            }
+//        }
+//
+//        // Convert to response format
+//        List<Map<String, Object>> response = new ArrayList<>();
+//        for (Map.Entry<String, Set<String>> entry : monthMap.entrySet()) {
+//            Map<String, Object> item = new HashMap<>();
+//            item.put("month", entry.getKey());
+//            item.put("serialNos", entry.getValue().isEmpty() ? null : new ArrayList<>(entry.getValue())); // Convert Set back to List for response
+//            response.add(item);
+//        }
+//
+//        return response;
+//    }
 
-        // Initialize month map
+
+    public List<Map<String, Object>> getMonthList(Integer petrolPumpId) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        Map<String, Map<String, String>> monthMap = new LinkedHashMap<>();
+
+        // Initialize month map with null FirstHalf and SecondHalf
         for (Month month : Month.values()) {
-            monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), new LinkedHashSet<>()); // Ensures unique serial numbers
+            Map<String, String> halves = new HashMap<>();
+            halves.put("firstHalf", null);
+            halves.put("secondHalf", null);
+            monthMap.put(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), halves);
         }
 
         List<CSOReport> reports = reportRepository.findByPetrolPumpId(petrolPumpId);
         for (CSOReport report : reports) {
             try {
                 String reportDateStr = report.getFromDate();
-                if (reportDateStr != null && !reportDateStr.trim().isEmpty()) { // Added null check
+                if (reportDateStr != null && !reportDateStr.trim().isEmpty()) {
                     LocalDate fromDate = LocalDate.parse(reportDateStr, formatter);
                     String monthName = fromDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
-                    // Debugging
-                    System.err.println("Parsed Date: " + reportDateStr + ", Month: " + monthName);
+                    int dayOfMonth = fromDate.getDayOfMonth();
+                    String half = (dayOfMonth <= 15) ? "firstHalf" : "secondHalf";
 
-                    monthMap.get(monthName).add(report.getSerialNo()); // Ensures unique values
+                    // Put serialNo into respective half
+                    monthMap.get(monthName).put(half, report.getSerialNo());
+
                 } else {
                     System.err.println("Invalid or empty date: " + reportDateStr);
                 }
@@ -72,15 +119,22 @@ public class ReportServiceImpl implements ReportService {
 
         // Convert to response format
         List<Map<String, Object>> response = new ArrayList<>();
-        for (Map.Entry<String, Set<String>> entry : monthMap.entrySet()) {
+        for (Map.Entry<String, Map<String, String>> entry : monthMap.entrySet()) {
             Map<String, Object> item = new HashMap<>();
             item.put("month", entry.getKey());
-            item.put("serialNos", entry.getValue().isEmpty() ? null : new ArrayList<>(entry.getValue())); // Convert Set back to List for response
+
+            Map<String, String> halves = entry.getValue();
+            if (halves.get("firstHalf") == null && halves.get("secondHalf") == null) {
+                item.put("serialNos", null);
+            } else {
+                item.put("serialNos", halves);
+            }
             response.add(item);
         }
 
         return response;
     }
+
 
 //    @Override
 //    public List<StockReportResponse> getStockReport(String fromDate, String toDate, Integer petrolPumpId) {
