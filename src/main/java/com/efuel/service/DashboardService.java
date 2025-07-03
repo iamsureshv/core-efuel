@@ -15,7 +15,7 @@ public interface DashboardService  {
 
     public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId, String year);
   
-    FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(Integer petrolPumpId, String fuelType, String month);
+    FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(Integer petrolPumpId, String fuelType, String month,String year);
 
-    NonFuelSalesAndPurchaseResponse getNonFuelSalesAndPurchase(Integer petrolPumpId, String productType, String month);
+    NonFuelSalesAndPurchaseResponse getNonFuelSalesAndPurchase(Integer petrolPumpId, String productType, String month,String year );
 }

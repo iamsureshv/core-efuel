@@ -30,20 +30,25 @@ public class DashboardController {
     public ResponseEntity<?> getFuelSalesAndPurchaseDashboard(
             @RequestParam Integer petrolPumpId,
             @RequestParam(required = false) String fuelType,
-            @RequestParam(required = false) String month
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) String year
     ) {
-        FuelSalesAndPurchaseResponse response = dashboardService.getFuelSalesAndPurchase(petrolPumpId, fuelType, month);
+        FuelSalesAndPurchaseResponse response = dashboardService.getFuelSalesAndPurchase(
+                petrolPumpId, fuelType, month, year);
         return ResponseEntity.ok(response);
     }
+
 
 
     @GetMapping("/salesandpurchasenonfuel")
     public ResponseEntity<?> getNonFuelSalesAndPurchaseDashboard(
             @RequestParam Integer petrolPumpId,
             @RequestParam(required = false) String productType,
-            @RequestParam(required = false) String month
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) String year
     ) {
-        NonFuelSalesAndPurchaseResponse response = dashboardService.getNonFuelSalesAndPurchase(petrolPumpId, productType, month);
+        NonFuelSalesAndPurchaseResponse response =
+                dashboardService.getNonFuelSalesAndPurchase(petrolPumpId, productType, month, year);
         return ResponseEntity.ok(response);
     }
 
