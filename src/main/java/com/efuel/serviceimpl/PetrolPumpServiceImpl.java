@@ -623,7 +623,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				if (fuelDetailsTable != null){
 					fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
 					fuelDetailsTableRepository.save(fuelDetailsTable);
-					return Map.of(EfuelConstants.MESSAGE,"fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+					return Map.of(EfuelConstants.MESSAGE,"Fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 				} else {
 					throw new RuntimeException("Fuel details not found for this petrol pump");
 				}
