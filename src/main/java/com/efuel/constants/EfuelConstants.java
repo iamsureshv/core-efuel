@@ -213,8 +213,8 @@ public class EfuelConstants {
 	public static String USER_NOT_FOUND ="User not found" ;
 	public static String PRODUCT_DETAILS = "productDetails";
 	public static String REQUESTED_QUANTITY ="requestedQuantity" ;
-	public static String PRODUCT_NAME ="productName" ;
-	public static String PRODUCT_TYPE ="productType" ;
+	public static String PRODUCT_NAME ="product_name" ;
+	public static String PRODUCT_TYPE ="product_type" ;
 	public static String PRODUCT_ID ="productId" ;
 	public static String PRODUCT_CATEGORY ="productCategory" ;
 	public static String VEHICLE_DETAILS ="vehicleDetails" ;

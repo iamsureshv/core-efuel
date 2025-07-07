@@ -602,11 +602,17 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<PurchaseDetails> getPurchasesBetweenDates(LocalDate startDate, LocalDate endDate) {
+    public List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Long petrolPumpId) {
         LocalDateTime startDateTime = startDate.atStartOfDay();
         LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
-        return purchaseRepository.getRecordsByCreatedDate(startDateTime, endDateTime);
+
+        if (petrolPumpId != null) {
+            return purchaseRepository.getRecordsByCreatedDateAndPetrolPumpId(startDateTime, endDateTime, petrolPumpId);
+        } else {
+            return purchaseRepository.getRecordsByCreatedDate(startDateTime, endDateTime);
+        }
     }
+
 
     public byte[] generateExcel(List<PurchaseDetails> purchases) throws IOException {
         Workbook workbook = new XSSFWorkbook();

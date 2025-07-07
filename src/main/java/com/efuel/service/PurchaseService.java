@@ -27,7 +27,7 @@ public interface PurchaseService {
 
     String updateNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) throws Exception;
 
-    List<PurchaseDetails> getPurchasesBetweenDates(LocalDate startDate, LocalDate endDate);
-
     byte[] generateExcel(List<PurchaseDetails> purchases) throws IOException;
+
+    List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Long petrolPumpId);
 }
