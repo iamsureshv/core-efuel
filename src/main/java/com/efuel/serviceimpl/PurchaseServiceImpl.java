@@ -342,7 +342,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             product.setProductType(type);
             product.setProductName(name);
             product.setQuantity("0");
-            product.setPrice("0");
+            product.setPrice(0.0);
             tempProductDetailsMap.put(compositeKey, product);
         }
     }

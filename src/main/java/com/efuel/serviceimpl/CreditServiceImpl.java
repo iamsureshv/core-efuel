@@ -2201,20 +2201,20 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     public List<Map<String, Object>> getAllProductDetails(Integer petrolPumpId) {
-        List<ProductsDetails> productsDetailsList = productDetailsRepository.findByPetrolPumpId(petrolPumpId);
-        List<Map<String, Object>> response = new ArrayList<>();
-
-        for (ProductsDetails product : productsDetailsList) {
-            Map<String, Object> productMap = new HashMap<>();
-            productMap.put(EfuelConstants.PRODUCT_CATEGORY, product.getProductCategory());
-            productMap.put(EfuelConstants.PRODUCT_TYPE, product.getProductType());
-            productMap.put(EfuelConstants.PRODUCT_NAME, product.getProductName());
-            productMap.put(EfuelConstants.QUANTITY, product.getQuantity());
-            productMap.put(EfuelConstants.PRICE, product.getPrice());
-            response.add(productMap);
-        }
-        return response;
+        return productDetailsRepository.findByPetrolPumpId(petrolPumpId).stream()
+                .filter(product -> product.getPrice() != null && product.getPrice() != 0.0)
+                .map(product -> {
+                    Map<String, Object> productMap = new HashMap<>();
+                    productMap.put(EfuelConstants.PRODUCT_CATEGORY, product.getProductCategory());
+                    productMap.put(EfuelConstants.PRODUCT_TYPE, product.getProductType());
+                    productMap.put(EfuelConstants.PRODUCT_NAME, product.getProductName());
+                    productMap.put(EfuelConstants.QUANTITY, product.getQuantity());
+                    productMap.put(EfuelConstants.PRICE, product.getPrice());
+                    return productMap;
+                })
+                .collect(Collectors.toList());
     }
+
 
     public Map<String, String> getProductsByCategory(String category, Integer petrolPumpId) {
         Map<String, String> response = new HashMap<>();

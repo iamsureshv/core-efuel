@@ -346,7 +346,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				product.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
 				product.setQuantity(String.valueOf(input.getQuantity()));
 				product.setPetrolPumpId(savedPump.getId());
-				product.setPrice(String.valueOf(input.getPrice()));
+				product.setPrice(input.getPrice());
 				additionalProducts.add(product);
 			} else {
 				if (existingProduct.getProductType() == null || existingProduct.getProductType().isBlank()) {
@@ -356,7 +356,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					existingProduct.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
 				}
 				existingProduct.setQuantity(String.valueOf(input.getQuantity()));
-				existingProduct.setPrice(String.valueOf(input.getPrice()));
+				existingProduct.setPrice(input.getPrice());
 				productsDetailsRepository.save(existingProduct);
 			}
 
@@ -524,7 +524,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			}
 		}
 
-		// Only append if there are new values
 		if (!newDropdownValues.isEmpty()) {
 			String existingValue = dropdown.getValue() != null ? dropdown.getValue().trim() : "";
 			String combinedValue = Stream.concat(

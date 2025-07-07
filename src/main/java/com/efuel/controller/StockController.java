@@ -313,7 +313,7 @@ public class StockController {
         return stockService.getDailySalesRegiterDeails(saleDate, petrolPumpId);
     }
 
-    @GetMapping("/download-dsr-sales")
+    @GetMapping("/downloaddsr")
     public ResponseEntity<ByteArrayResource> downloadDSRAndSalesCalculation(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,

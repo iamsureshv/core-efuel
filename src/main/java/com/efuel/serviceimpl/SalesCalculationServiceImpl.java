@@ -619,6 +619,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return payments.stream().map(payment -> {
 			SalesPaymentResponse response = new SalesPaymentResponse();
 			response.setPaymentType(payment.getPaymentType());
+			response.setUtrNo(payment.getUtrNo());
+			response.setCarryForward(payment.getCarryForward());
 			response.setAmount(payment.getAmount());
 			response.setPaymentImageFile(payment.getPaymentImage());
 
