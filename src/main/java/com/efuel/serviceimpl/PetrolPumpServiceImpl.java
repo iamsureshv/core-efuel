@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.usermodel.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,6 +26,8 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static org.apache.poi.ss.formula.DataValidationEvaluator.ValidationEnum.FORMULA;
 
 @Slf4j
 @Service
@@ -858,16 +857,17 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					continue;
 
 				PetrolPumpExcelDto dto = new PetrolPumpExcelDto();
-				dto.setFullName(row.getCell(0).getStringCellValue().trim());
-				dto.setEmailId(row.getCell(1).getStringCellValue().trim());
-				dto.setMobile(row.getCell(2).getStringCellValue().trim());
-				dto.setPetrolPumpMobile(row.getCell(3).getStringCellValue().trim());
-				dto.setCompanyName(row.getCell(4).getStringCellValue().trim());
-				dto.setAddress(row.getCell(5).getStringCellValue().trim());
-				dto.setPassword(row.getCell(5).getStringCellValue().trim());
-                dto.setSubscriptionStartDate(row.getCell(6).getStringCellValue().trim());
-				dto.setSubscriptionEndDate(row.getCell(7).getStringCellValue().trim());
-				dto.setSubscriptionType(row.getCell(8).getStringCellValue().trim());
+				dto.setFullName(getCellValueAsString(row.getCell(0)));
+				dto.setEmailId(getCellValueAsString(row.getCell(1)));
+				dto.setMobile(getCellValueAsString(row.getCell(2)));
+				dto.setPetrolPumpMobile(getCellValueAsString(row.getCell(3)));
+				dto.setCompanyName(getCellValueAsString(row.getCell(4)));
+				dto.setAddress(getCellValueAsString(row.getCell(5)));
+				dto.setPassword(getCellValueAsString(row.getCell(5)));
+				dto.setSubscriptionStartDate(getCellValueAsString(row.getCell(6)));
+				dto.setSubscriptionEndDate(getCellValueAsString(row.getCell(7)));
+				dto.setSubscriptionType(getCellValueAsString(row.getCell(8)));
+
 				list.add(dto);
 			}
 		} catch (IOException e) {
@@ -876,5 +876,30 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 		return list;
 	}
+
+	private String getCellValueAsString(Cell cell) {
+		if (cell == null) return "";
+		switch (cell.getCellType()) {
+			case STRING:
+				return cell.getStringCellValue().trim();
+			case NUMERIC:
+				if (DateUtil.isCellDateFormatted(cell)) {
+					return cell.getDateCellValue().toString();
+				}
+				double numValue = cell.getNumericCellValue();
+				if (numValue == (long) numValue) {
+					return String.valueOf((long) numValue);
+				} else {
+					return String.valueOf(numValue);
+				}
+			case BOOLEAN:
+				return String.valueOf(cell.getBooleanCellValue());
+			case FORMULA:
+				return cell.getCellFormula();
+			default:
+				return "";
+		}
+	}
+
 
 }

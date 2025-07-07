@@ -210,18 +210,18 @@ public class PurchaseController {
     @GetMapping("/download")
     public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
             @RequestParam("startDate") String startDateStr,
-            @RequestParam("endDate") String endDateStr
+            @RequestParam("endDate") String endDateStr,
+            @RequestParam(value = "petrolPumpId", required = false) Long petrolPumpId
     ) throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        // Trim both date strings to avoid parsing issues
         startDateStr = startDateStr.trim();
         endDateStr = endDateStr.trim();
 
         LocalDate startDate = LocalDate.parse(startDateStr, formatter);
         LocalDate endDate = LocalDate.parse(endDateStr, formatter);
 
-        List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDates(startDate, endDate);
+        List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDatesAndPump(startDate, endDate, petrolPumpId);
         byte[] excelFile = purchaseService.generateExcel(purchases);
 
         ByteArrayResource resource = new ByteArrayResource(excelFile);
@@ -231,6 +231,7 @@ public class PurchaseController {
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .body(resource);
     }
+
 
 
 
