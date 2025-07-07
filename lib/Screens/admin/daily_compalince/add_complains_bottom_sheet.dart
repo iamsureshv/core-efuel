@@ -1,6 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class AddComplainsBottomSheet extends ConsumerStatefulWidget {
   final String header;

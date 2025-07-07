@@ -5,7 +5,7 @@ import 'package:efuelsoft/Screens/admin/admin_dashboard/revenue_card_section.dar
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dart';
 import 'package:efuelsoft/Screens/admin/profile/login_user_profile.dart';
-import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_level_tabs_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
 
@@ -20,6 +20,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
+
   late ImageProvider profileImage =
       const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
 
@@ -43,6 +45,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
+
       if (profile != null && profile.isNotEmpty) {
         profileImage = MemoryImage(base64Decode(profile));
       }
@@ -55,35 +59,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      key: _scaffoldKey,
-      appBar: _buildAppBar(),
-      drawer: DrawerScreen(buildRef: ref),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            _buildTopSection(screenHeight, ref),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 10),
-                    _buildFeatureButtons(),
-                    const SizedBox(height: 16),
-                    FuelStockSection(petrolPumpId: petrolPumpId),
-                    NonFuelStockSection(petrolPumpId: petrolPumpId),
-                  ],
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+     return WillPopScope(
+      onWillPop: () async {
+        Utils.showExitConfirmationDialog(context);
+        return false;
+      }, child: Scaffold(
+        key: _scaffoldKey,
+        appBar: _buildAppBar(),
+        drawer: DrawerScreen(buildRef: ref),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              _buildTopSection(screenHeight, ref),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 10),
+                      _buildFeatureButtons(),
+                      const SizedBox(height: 16),
+                      FuelStockSection(petrolPumpId: petrolPumpId),
+                      NonFuelStockSection(petrolPumpId: petrolPumpId),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
       ),
-      bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
     );
   }
 

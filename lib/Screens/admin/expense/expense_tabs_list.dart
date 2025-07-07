@@ -1,29 +1,7 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/expense/add_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/expense/add_other_expenses_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/expense/others_tap_lists.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin_dashboard.dart';
-import 'package:efuelsoft/model/expenses_list_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 enum StockTab { expanse, others }
 
@@ -36,26 +14,9 @@ class ExpanseTabsScreen extends ConsumerStatefulWidget {
 
 class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   StockTab selectedTab = StockTab.expanse;
-  bool _isLoading = false;
 
   String? selectedMonth;
   String? selectedStatus;
-  // List<String> statusList = [];
-
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
 
   final List<String> statusList = ["Approved/Pending", "Rejected"];
 
@@ -70,7 +31,8 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -190,7 +152,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                         child: _buildSelectionField(
                           context: context,
                           title: "Select Month",
-                          items: months,
+                          items: ListUtil.monthList,
                           selectedValue: selectedMonth,
                           selectedFilter: selectedMonth != null ? true : false,
                           onItemSelected: (value) {
@@ -256,7 +218,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
               context: context,
               barrierDismissible: false,
               barrierColor: Colors.black54,
-              builder: (context) => FuelInputDialog(
+              builder: (context) => const FuelInputDialog(
                 fuelType: 'Ravi',
                 child: AddOtherDGFuellingBottomSheet(
                     header: "Add Expense", isEdit: false),
@@ -380,7 +342,6 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
   Widget _buildexpanseTab(WidgetRef ref) {
     var params = jsonEncode({
-      'year': "2025",
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.expensesListUrl,
     });
@@ -406,9 +367,6 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
               ),
             );
           }
-
-          Utils.printLog("Selected Month $selectedMonth");
-          Utils.printLog("Selected Status $selectedStatus");
 
           purchaseList = purchaseList
               .map((monthData) {

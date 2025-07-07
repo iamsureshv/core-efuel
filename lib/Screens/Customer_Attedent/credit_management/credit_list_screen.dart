@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
 import 'package:efuelsoft/widgets/filter_bottom_sheet.dart';
@@ -201,23 +202,28 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   }
 
   void _showLeaveRequestBottomSheet() {
-    showModalBottomSheet(
+    Utils.showAnimatedBottomDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      builder: (BuildContext context) {
-        return Padding(
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: CreateAdvanceSalaryBottomSheet(isEdit: false),
-        );
-      },
+      header: "",
+      child: const CreateAdvanceSalaryBottomSheet(isEdit: false),
     );
+    // showModalBottomSheet(
+    //   context: context,
+    //   backgroundColor: Colors.transparent,
+    //   isScrollControlled: true,
+    //   useSafeArea: true,
+    //   shape: RoundedRectangleBorder(
+    //     borderRadius: BorderRadius.vertical(
+    //         top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+    //   ),
+    //   builder: (BuildContext context) {
+    //     return Padding(
+    //       padding:
+    //           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+    //       child: CreateAdvanceSalaryBottomSheet(isEdit: false),
+    //     );
+    //   },
+    // );
   }
 
   Widget _buildTabButtons() {
@@ -327,7 +333,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       //   Utils.showToasts("No credits created for this users",
                       //       context, ToastGravity.CENTER);
                       // } else {
-                      showCreditStatusAndRequestBottomSheet(
+                      showSelectionBottomSheet(
                         context: context,
                         title: "Credit Request",
                         items: creditRequestList,
@@ -998,19 +1004,24 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   Widget _buildAdvanceSalaryItem(AdvanceSalaryList item) {
     return GestureDetector(
       onTap: () {
-        showModalBottomSheet(
+        Utils.showAnimatedBottomDialog(
           context: context,
-          isScrollControlled: true,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(Constant.CONTAINER_SIZE_20),
-            ),
-          ),
-          backgroundColor: Constant.WHITE_SECONDARY,
-          builder: (context) {
-            return ViewPendingAdvanceSalaryBottomSheet(data: item);
-          },
+          header: "",
+          child: ViewPendingAdvanceSalaryBottomSheet(data: item),
         );
+        // showModalBottomSheet(
+        //   context: context,
+        //   isScrollControlled: true,
+        //   shape: RoundedRectangleBorder(
+        //     borderRadius: BorderRadius.vertical(
+        //       top: Radius.circular(Constant.CONTAINER_SIZE_20),
+        //     ),
+        //   ),
+        //   backgroundColor: Constant.WHITE_SECONDARY,
+        //   builder: (context) {
+        //     return ViewPendingAdvanceSalaryBottomSheet(data: item);
+        //   },
+        // );
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),

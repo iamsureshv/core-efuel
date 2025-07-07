@@ -34,13 +34,10 @@ class ApiCallPresentor {
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
 
-    // ✅ Always return body if it's a valid JSON, even on error
     try {
       final jsonBody = responseBody;
-      // Return body to allow service layer to handle it
       return jsonBody;
     } catch (_) {
-      // Not a JSON response, then throw
       final message = Utils.handleStatusCode(response.statusCode);
       throw Exception(message);
     }

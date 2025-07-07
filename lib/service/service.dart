@@ -1297,28 +1297,46 @@ class LoginService {
     }
   }
 
+  // Future<GetProfitListModel> getProfitAndLossService(String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+  //   var response = await presenter.getAPIData(partUrl);
+
+  //   if (response != null) {
+  //     var decodedData = json.decode(response);
+  //     Utils.printLog("Response Is Servces $decodedData");
+  //     if (decodedData is Map<String, dynamic>) {
+  //       GetProfitListModel parsedModel =
+  //           GetProfitListModel.fromJson(decodedData);
+  //       Utils.printLog('Parsed JSON: In Services $parsedModel');
+  //       return parsedModel;
+  //     } else {
+  //       throw "Unexpected JSON structure (expected Map)";
+  //     }
+  //   } else {
+  //     throw 'Failed to load data';
+  //   }
+  // }
+
   Future<GetProfitListModel> getProfitAndLossService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     var response = await presenter.getAPIData(partUrl);
 
     if (response != null) {
-      // var decodedData = json.decode(response);
-      // Utils.printLog("Service $decodedData");
-
       var decodedData = json.decode(response);
-      Utils.printLog("Response Is Servces $decodedData");
-      // ✅ Correct handling for a JSON Map
+      Utils.printLog("Response Is Services $decodedData");
+
       if (decodedData is Map<String, dynamic>) {
-        // if (decodedData.containsKey("message")) {
-        GetProfitListModel parsedModel =
-            GetProfitListModel.fromJson(decodedData);
+        final parsedModel = GetProfitListModel.fromJson(decodedData);
+
+        final months = parsedModel.availableMonths;
+
+        // ✅ Check for null or empty data
+        if (months == null || months.isEmpty) {
+          throw decodedData['message'] ?? 'No months available';
+        }
+
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
-        // } else if (decodedData.containsKey("error")) {
-        //   throw decodedData["error"];
-        // } else {
-        //   throw "Unexpected response format";
-        // }
       } else {
         throw "Unexpected JSON structure (expected Map)";
       }

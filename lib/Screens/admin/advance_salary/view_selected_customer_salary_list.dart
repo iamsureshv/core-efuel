@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewSelecteUserSalaryScreen extends ConsumerStatefulWidget {
@@ -223,22 +224,28 @@ class _ViewSelecteUserSalaryScreenState
                       return GestureDetector(
                         onTap: () {
                           ref.invalidate(fuelAndNonFuelProvider);
-                          showModalBottomSheet(
+                          Utils.showAnimatedBottomDialog(
                             context: context,
-                            isScrollControlled: true,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(
-                                top:
-                                    Radius.circular(Constant.CONTAINER_SIZE_20),
-                              ),
-                            ),
-                            backgroundColor: Constant.WHITE_SECONDARY,
-                            builder: (context) {
-                              return ViewPendingAdvanceSalaryBottomSheet(
-                                data: item,
-                              );
-                            },
+                            header: "",
+                            child:
+                                ViewPendingAdvanceSalaryBottomSheet(data: item),
                           );
+                          // showModalBottomSheet(
+                          //   context: context,
+                          //   isScrollControlled: true,
+                          //   shape: RoundedRectangleBorder(
+                          //     borderRadius: BorderRadius.vertical(
+                          //       top:
+                          //           Radius.circular(Constant.CONTAINER_SIZE_20),
+                          //     ),
+                          //   ),
+                          //   backgroundColor: Constant.WHITE_SECONDARY,
+                          //   builder: (context) {
+                          //     return ViewPendingAdvanceSalaryBottomSheet(
+                          //       data: item,
+                          //     );
+                          //   },
+                          // );
                         },
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 10),
@@ -324,6 +331,4 @@ class _ViewSelecteUserSalaryScreenState
       ),
     );
   }
-
-  final searchQueryProvider = StateProvider<String>((ref) => '');
 }

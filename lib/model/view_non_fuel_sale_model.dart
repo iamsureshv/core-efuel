@@ -26,16 +26,16 @@ class ViewNonFuleSaleModel {
 
 class ProductType {
   String? productType;
-  List<Product>? product;
+  List<NonFuelProduct>? product;
 
   ProductType({this.productType, this.product});
 
   ProductType.fromJson(Map<String, dynamic> json) {
     productType = json['productType'];
     if (json['product'] != null) {
-      product = <Product>[];
+      product = <NonFuelProduct>[];
       json['product'].forEach((v) {
-        product!.add(new Product.fromJson(v));
+        product!.add(new NonFuelProduct.fromJson(v));
       });
     }
   }
@@ -50,15 +50,15 @@ class ProductType {
   }
 }
 
-class Product {
+class NonFuelProduct {
   String? productName;
   double? uomQty;
   String? paymentType;
   double? total;
 
-  Product({this.productName, this.uomQty, this.paymentType, this.total});
+  NonFuelProduct({this.productName, this.uomQty, this.paymentType, this.total});
 
-  Product.fromJson(Map<String, dynamic> json) {
+  NonFuelProduct.fromJson(Map<String, dynamic> json) {
     productName = json['productName'] ?? "";
     uomQty = json['uomQty'] ?? 0.0;
     paymentType = json['paymentType'] ?? "";

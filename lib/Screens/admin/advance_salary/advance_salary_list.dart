@@ -14,18 +14,14 @@ class AdvanceSalaryListScreenState
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
 
-  int loginUserId = 0;
-  int petrolPumpId = 0;
+   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
+       petrolPumpId = pumpId;
     });
   }
 
@@ -94,81 +90,10 @@ class AdvanceSalaryListScreenState
     );
   }
 
-  Widget _buildSearchBar() {
-    return TextField(
-      inputFormatters: [
-        FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-      ],
-      style: AppStyles.customTextStyle(
-        context,
-        Constant.BLACK_PRIMARY,
-        FontWeight.w500,
-        Constant.CONTAINER_SIZE_18,
-      ),
-      keyboardType: TextInputType.visiblePassword,
-      controller: _searchWord,
-      onChanged: (value) => setState(() => searchQuery = value),
-      decoration: InputDecoration(
-        prefixIcon: IconButton(
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.SEARCH_SVG,
-            color: const Color(0xFF666666),
-          ),
-          onPressed: () {},
-        ),
-
-        suffixIcon: (_searchWord.text.isNotEmpty)
-            ? IconButton(
-                icon: SvgPicture.asset(
-                  ImageAndSvgUtils.CLOSE_SVG,
-                  color: const Color(0xFF666666),
-                ),
-                onPressed: () {
-                  _searchWord.clear();
-                },
-              )
-            : const SizedBox(),
-
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 10,
-        ),
-        hintText: "Search by Customer Name",
-        hintStyle: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_SECONDARY,
-          Constant.FONT_WEIGHT_400,
-          Constant.CONTAINER_SIZE_14,
-        ),
-        filled: true,
-        fillColor: Constant.WHITE_PRIMARY,
-        // Default Border
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Color(0xFF666666),
-            width: 0.3,
-          ),
-        ),
-
-        // Focused Border (When clicked)
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Color(0xFF007A4D), // Green Border when focused
-            width: 1.5,
-          ),
-        ),
-
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Color(0xFF666666),
-            width: 0.2,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSearchBar() => SearchBarWidget(
+        placeholder: "Search by Customer Name",
+        controller: _searchWord,
+      );
 
   Widget _buildEmployeeCard() {
     var params = jsonEncode({
@@ -280,67 +205,6 @@ class AdvanceSalaryListScreenState
             ),
           ),
         );
-    // Container(
-    //   decoration: AppStyles.listCardContainerDecoration(context),
-    //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-    //   child: ListTile(
-    //     leading: CircleAvatar(backgroundImage: NetworkImage(employee.imageUrl)),
-    //     title: Text(
-    //       employee.name,
-    //       style: AppStyles.customTextStyle(
-    //         context,
-    //         Constant.BLACK_PRIMARY,
-    //         FontWeight.w500,
-    //         Constant.CONTAINER_SIZE_18,
-    //       ),
-    //     ),
-    //     subtitle: Text(
-    //       employee.designation,
-    //       style: AppStyles.customTextStyle(
-    //         context,
-    //         Constant.BLACK_SECONDARY,
-    //         FontWeight.w500,
-    //         Constant.CONTAINER_SIZE_14,
-    //       ),
-    //     ),
-    //     trailing: Row(
-    //       mainAxisSize: MainAxisSize.min,
-    //       children: [
-    //         // Container(
-    //         //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    //         //   decoration: BoxDecoration(
-    //         //     color: employee.status == 'In Shift'
-    //         //         ? Constant.TINT_COLOR
-    //         //         : Constant.WHITE_SECONDARY_2,
-    //         //     borderRadius: BorderRadius.circular(8),
-    //         //   ),
-    //         //   child: Text(
-    //         //     employee.status,
-    //         //     style: AppStyles.customTextStyle(
-    //         //       context,
-    //         //       employee.status == 'In Shift'
-    //         //           ? Constant.WHITE_PRIMARY
-    //         //           : Constant.BLACK_PRIMARY,
-    //         //       FontWeight.w500,
-    //         //       Constant.CONTAINER_SIZE_14,
-    //         //     ),
-    //         //     // style: TextStyle(
-    //         //     //   color: employee.status == 'In Shift'
-    //         //     //       ? Colors.green
-    //         //     //       : Colors.grey,
-    //         //     //   fontWeight: FontWeight.w600,
-    //         //     // ),
-    //         //   ),
-    //         // ),
-    //         const SizedBox(width: 8),
-    //         Icon(
-    //           Icons.arrow_forward_ios,
-    //           size: 16,
-    //           color: Constant.BLACK_SECONDARY,
-    //         )
-    //       ],
-    //     ),
-    //   ),
-    // );
   }
 }
+//347

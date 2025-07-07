@@ -71,7 +71,6 @@ class NonFuelApprovedRequestFuelDetailsState
     final creditDetailsAsync =
         ref.watch(getNonFuelCreditDetailsProvider(params));
     final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -627,9 +626,6 @@ class NonFuelApprovedRequestFuelDetailsState
                                   ref.invalidate(
                                       getCreditAndSalaryApprovalListProvider);
                                   ref.invalidate(getApprovedRequestProvider);
-                                  // ref.invalidate(getCreditApprovalListProvider);
-                                  // ref.invalidate(
-                                  //     getApproved_request_list_Provider);
 
                                   Utils.showToasts(
                                       message, context, ToastGravity.CENTER);
@@ -693,7 +689,7 @@ class NonFuelApprovedRequestFuelDetailsState
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_14)),
           ),
-          Text(":"),
+          const Text(":"),
           Expanded(
             child: Align(
               alignment: Alignment.topRight,

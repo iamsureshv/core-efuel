@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_level_tabs_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class NonFuelStockSection extends ConsumerWidget {

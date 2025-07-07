@@ -58,7 +58,7 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                     PurchaseTabScreen(
                         nonFuelData: fuelData,
                         isEdit: true,
-                        isSelected: StockTab.nonFuel),
+                        isSelected: PurchaseStockTab.nonFuel),
                   );
                 },
                 loading: () => Container(),
@@ -98,7 +98,9 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            (fuelData.invoicePdfFileName ?? 'N/A').split("\\").last,
+                            (fuelData.invoicePdfFileName ?? 'N/A')
+                                .split("\\")
+                                .last,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,

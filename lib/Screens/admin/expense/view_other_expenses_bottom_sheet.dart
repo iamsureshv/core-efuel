@@ -1,31 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/admin/expense/add_other_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewOtherExpensesBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -44,547 +17,244 @@ class ViewOtherExpensesBottomSheet extends ConsumerStatefulWidget {
 
 class _ViewOtherExpensesBottomSheetState
     extends ConsumerState<ViewOtherExpensesBottomSheet> {
-  final TextEditingController litresController = TextEditingController();
-  final TextEditingController baseValueController = TextEditingController();
-  final TextEditingController amountController = TextEditingController();
-  final TextEditingController volumeController = TextEditingController();
-  File? receiptImage;
-  File? fuelVideo;
-
-  final ImagePicker picker = ImagePicker();
-
-  Future<void> captureReceipt() async {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      setState(() {
-        receiptImage = File(croppedImage.path);
-        ref
-            .read(selectedImageProvider.notifier)
-            .setImage(File(croppedImage.path));
-      });
-    });
-  }
-
-  Future<void> chooseVideo() async {
-    final pickedFile = await picker.pickVideo(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        fuelVideo = File(pickedFile.path);
-      });
-    }
-  }
-
   bool _isLoading = false;
-
-  int loginUserId = 0;
   int petrolPumpId = 0;
+
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
+    _fetchLoginUserDetails();
   }
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+  Future<void> _fetchLoginUserDetails() async {
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    var params = jsonEncode({
+    final params = jsonEncode({
       'id': widget.id.toString(),
       'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.viewOtherExpensesUrl
+      'partUrl': NetworkUrl.viewOtherExpensesUrl,
     });
 
-    Utils.printLog("Params : $params");
-    final expensData = ref.watch(viewOtherExpansesListProvider(params));
+    final expenseAsync = ref.watch(viewOtherExpansesListProvider(params));
 
-    return Stack(
+    return expenseAsync.when(
+      data: (data) => _buildMainContent(context, data),
+      loading: () =>
+          SizedBox(height: 220, child: Center(child: ColorLoader3())),
+      error: (e, _) => _buildErrorText(context, e.toString()),
+    );
+  }
+
+  Widget _buildMainContent(BuildContext context, dynamic data) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: SingleChildScrollView(
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DragIndicatorWidget(),
+                const SizedBox(height: 16),
+                _buildHeader(context, data),
+                const SizedBox(height: 16),
+                _buildInfoRow(context,
+                    label: "Money", value: data.amount.toString()),
+                const DividerWidget(),
+                _buildInfoRow(context,
+                    label: "Date", value: data.expenseDate ?? ""),
+                const DividerWidget(),
+                const SizedBox(height: 8),
+                _buildDescriptionSection(context, data.description ?? ""),
+                const DividerWidget(),
+                const SizedBox(height: 24),
+                _buildImagePreview(context, data),
+                const SizedBox(height: 32),
+                _buildEditButton(context, data),
+                const SizedBox(height: 20),
+              ],
+            ),
+            if (_isLoading)
+              SizedBox(height: 320, child: Center(child: ColorLoader3())),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, dynamic data) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        expensData.when(
-          data: (data) {
-            // litresController.text = data.volume.toString();
-            baseValueController.text = data.amount.toString();
-
-            return Padding(
-              padding: const EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 10,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data.title ?? "",
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w600,
-                              Constant.CONTAINER_SIZE_20,
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: IconButton(
-                            onPressed: () {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: "Confirm Deletion?",
-                                  message:
-                                      "Are you sure you want to delete this? This action cannot be undone.",
-                                  onConfirm: () async {
-                                    Utils.printLog("Delete button clicked");
-
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                    }
-                                    final params = {
-                                      'selectedId': data.id,
-                                      'partUrl': NetworkUrl.deleteExpensesUrl
-                                    };
-                                    Utils.printLog("Json Params $params");
-
-                                    final responseData = await ref.read(
-                                        deleteExpansesProvider(params).future);
-
-                                    if (responseData != null) {
-                                      String? message =
-                                          responseData.message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
-
-                                      Utils.printLog("Final Message: $message");
-
-                                      if (message != null &&
-                                          message.isNotEmpty) {
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                          Utils.showToasts(message, context,
-                                              ToastGravity.CENTER);
-                                          ref.invalidate(
-                                              getExpansesListProvider);
-                                        });
-                                      }
-
-                                      if (mounted) {
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                      }
-                                      // ignore: use_build_context_synchronously
-                                      NavUtil.onBackPressed(context);
-                                    } else {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }
-                                  });
-                            },
-                            icon: SvgPicture.asset(
-                              ImageAndSvgUtils.TRASH_BIN_SVG,
-                              color: Constant.RED_PRIMARY,
-                              width: 20,
-                              height: 20,
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text("Money",
-                            style: AppStyles.customTextStyle(context,
-                                const Color(0xFF666666), FontWeight.w400, 14)),
-                        Text(data.amount.toString() ?? "",
-                            style: AppStyles.customTextStyle(context,
-                                const Color(0xFF000000), FontWeight.w500, 16)),
-                      ],
-                    ),
-                    const Divider(
-                      color: Color(0xFFC6C6C6),
-                      thickness: 0.5,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text("Date",
-                            style: AppStyles.customTextStyle(context,
-                                const Color(0xFF666666), FontWeight.w400, 14)),
-                        Text(data.expenseDate ?? "",
-                            style: AppStyles.customTextStyle(context,
-                                const Color(0xFF000000), FontWeight.w500, 16)),
-                      ],
-                    ),
-                    const Divider(
-                      color: Color(0xFFC6C6C6),
-                      thickness: 0.5,
-                    ),
-                    const SizedBox(height: 8),
-                    Text("Description",
-                        style: AppStyles.customTextStyle(context,
-                            const Color(0xFF666666), FontWeight.w400, 14)),
-                    const SizedBox(height: 10),
-                    Text(data.description ?? "",
-                        style: AppStyles.customTextStyle(context,
-                            const Color(0xFF000000), FontWeight.w500, 16)),
-                    const Divider(
-                      color: Color(0xFFC6C6C6),
-                      thickness: 0.5,
-                    ),
-                    SizedBox(height: 24),
-                    if (data.billImageFile != null)
-                      // if (data.billImageFile != null)
-                      GestureDetector(
-                        onTap: () {
-                          showImagePopup(context, data.billImage);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              Expanded(
-                                child: Text(
-                                  data.billImageFile ?? "",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    // SizedBox(height: 24),
-                    SizedBox(height: 32),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 48,
-                              child: OutlinedButton(
-                                style: AppStyles.outlineButtonStyle(),
-                                onPressed: () {
-                                  NavUtil.onBackPressed(context);
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    barrierColor: Colors.black54,
-                                    builder: (context) => FuelInputDialog(
-                                      fuelType: 'Ravi',
-                                      child: AddOtherDGFuellingBottomSheet(
-                                          data: data,
-                                          header: "Update Expense",
-                                          isEdit: true),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  'Edit',
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.GREEN_PRIMARY,
-                                    FontWeight.w500,
-                                    Constant.CONTAINER_SIZE_16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ]),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            );
-          },
-          loading: () => SizedBox(
-            height: 220,
-            child: Center(
-              child: ColorLoader3(),
+        Expanded(
+          child: Text(
+            data.title ?? "",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
             ),
           ),
-          error: (error, stack) => Center(
-            child: Text(
-              "$error",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
+        ),
+        IconButton(
+          onPressed: () => _handleDelete(context, data.id),
+          icon: SvgPicture.asset(
+            ImageAndSvgUtils.TRASH_BIN_SVG,
+            color: Constant.RED_PRIMARY,
+            width: 20,
+            height: 20,
           ),
-        )
+        ),
       ],
     );
   }
 
-/**
-   * This method is used to show  profile image , 
-   * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(Constant.SIZE_10),
-                                  child: (profile != null && profile.isNotEmpty)
-                                      ? Image.memory(
-                                          base64Decode(profile),
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) {
-                                            return Container(
-                                              color: Colors.grey[200],
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  color: Colors.grey,
-                                                  size: 50,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        )
-                                      : Image.asset(
-                                          ImageAndSvgUtils.NO_IMAGE_JPG,
-                                          fit: BoxFit.cover,
-                                        )),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+  Widget _buildInfoRow(BuildContext context,
+      {required String label, required String value}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: AppStyles.customTextStyle(
+                context, const Color(0xFF666666), FontWeight.w400, 14)),
+        Text(value,
+            style: AppStyles.customTextStyle(
+                context, const Color(0xFF000000), FontWeight.w500, 16)),
+      ],
+    );
+  }
+
+  Widget _buildDescriptionSection(BuildContext context, String description) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Description",
+            style: AppStyles.customTextStyle(
+                context, const Color(0xFF666666), FontWeight.w400, 14)),
+        const SizedBox(height: 10),
+        Text(description,
+            style: AppStyles.customTextStyle(
+                context, const Color(0xFF000000), FontWeight.w500, 16)),
+      ],
+    );
+  }
+
+  Widget _buildImagePreview(BuildContext context, dynamic data) {
+    return GestureDetector(
+      onTap: () => NavUtil.navigateToPushScreen(
+        context,
+        ImagePreviewPage(imageUrls: [data.billImage]),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Constant.WHITE_SECONDARY,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.image, color: Colors.black54),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                data.billImageBase64 ?? "",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w400,
+                  Constant.CONTAINER_SIZE_14,
                 ),
               ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditButton(BuildContext context, dynamic data) {
+    return SizedBox(
+      height: 48,
+      width: double.infinity,
+      child: OutlinedButton(
+        style: AppStyles.outlineButtonStyle(),
+        onPressed: () {
+          NavUtil.onBackPressed(context);
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            barrierColor: Colors.black54,
+            builder: (_) => FuelInputDialog(
+              fuelType: 'Ravi',
+              child: AddOtherDGFuellingBottomSheet(
+                data: data,
+                header: "Update Expense",
+                isEdit: true,
               ),
-            ],
+            ),
+          );
+        },
+        child: Text(
+          'Edit',
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.GREEN_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
           ),
-        );
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleDelete(BuildContext context, int expenseId) async {
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Deletion?",
+      message:
+          "Are you sure you want to delete this? This action cannot be undone.",
+      onConfirm: () async {
+        setState(() => _isLoading = true);
+
+        final params = {
+          'selectedId': expenseId,
+          'partUrl': NetworkUrl.deleteExpensesUrl,
+        };
+
+        final response = await ref.read(deleteExpansesProvider(params).future);
+
+        final message = response.message?.isNotEmpty == true
+            ? response.message
+            : response.error ?? "Deleted successfully";
+
+        if (mounted) {
+          // ignore: use_build_context_synchronously
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+          ref.invalidate(getExpansesListProvider);
+          setState(() => _isLoading = false);
+          // ignore: use_build_context_synchronously
+          NavUtil.onBackPressed(context);
+        }
       },
     );
   }
 
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
+  Widget _buildErrorText(BuildContext context, String error) {
+    return Center(
+      child: Text(
+        error,
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_16,
         ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class DottedContainer extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String title;
-  final String buttonText;
-
-  const DottedContainer({
-    required this.onPressed,
-    required this.title,
-    required this.buttonText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.grey,
-          style: BorderStyle
-              .solid, // For solid dotted style you can replace with dashed
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.upload_file, size: 40, color: Colors.grey),
-          SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
-          ),
-          SizedBox(height: 16),
-          TextButton(
-            onPressed: onPressed,
-            child: Text(
-              buttonText,
-              style:
-                  TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
       ),
     );
   }

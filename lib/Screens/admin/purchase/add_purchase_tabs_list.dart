@@ -21,7 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-enum StockTab { fuel, nonFuel }
+enum PurchaseStockTab { fuel, nonFuel }
 
 class PurchaseTabScreen extends ConsumerStatefulWidget {
   const PurchaseTabScreen(
@@ -32,7 +32,7 @@ class PurchaseTabScreen extends ConsumerStatefulWidget {
       this.nonFuelData});
 
   final bool isEdit;
-  final StockTab isSelected;
+  final PurchaseStockTab isSelected;
   final ViewNonFuelPurchaseModel? nonFuelData;
   final ViewNonFuelPurchase? fuelData;
 
@@ -41,7 +41,7 @@ class PurchaseTabScreen extends ConsumerStatefulWidget {
 }
 
 class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
-  StockTab selectedTab = StockTab.fuel;
+  PurchaseStockTab selectedTab = PurchaseStockTab.fuel;
   bool _isLoading = false;
 
   bool isFuelSelected = true;
@@ -55,7 +55,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
     super.initState();
     if (widget.isEdit) {
       selectedTab = widget.isSelected;
-      if (widget.isSelected == StockTab.fuel) {
+      if (widget.isSelected == PurchaseStockTab.fuel) {
       } else {
         nonFuelEditData = widget.nonFuelData;
       }
@@ -96,10 +96,10 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                               onPressed: () {
                                 ref.invalidate(selectedImageProvider);
 
-                                setState(() => selectedTab = StockTab.fuel);
+                                setState(() => selectedTab = PurchaseStockTab.fuel);
                               },
                               style: TextButton.styleFrom(
-                                backgroundColor: selectedTab == StockTab.fuel
+                                backgroundColor: selectedTab == PurchaseStockTab.fuel
                                     ? Constant.GREEN_PRIMARY
                                     : Colors.transparent,
                                 shape: RoundedRectangleBorder(
@@ -110,7 +110,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                                 'Fuel',
                                 style: AppStyles.customTextStyle(
                                   context,
-                                  selectedTab == StockTab.fuel
+                                  selectedTab == PurchaseStockTab.fuel
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
                                   FontWeight.w500,
@@ -125,10 +125,10 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                                 ref.invalidate(selectedImageProvider);
                                 ref.invalidate(fuelListProvider);
 
-                                setState(() => selectedTab = StockTab.nonFuel);
+                                setState(() => selectedTab = PurchaseStockTab.nonFuel);
                               },
                               style: TextButton.styleFrom(
-                                backgroundColor: selectedTab == StockTab.nonFuel
+                                backgroundColor: selectedTab == PurchaseStockTab.nonFuel
                                     ? Constant.GREEN_PRIMARY
                                     : Colors.transparent,
                                 shape: RoundedRectangleBorder(
@@ -139,7 +139,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                                 'Non-fuel',
                                 style: AppStyles.customTextStyle(
                                   context,
-                                  selectedTab == StockTab.nonFuel
+                                  selectedTab == PurchaseStockTab.nonFuel
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
                                   FontWeight.w500,
@@ -154,7 +154,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
                   // Tab content
                   Expanded(
-                    child: selectedTab == StockTab.fuel
+                    child: selectedTab == PurchaseStockTab.fuel
                         ? FuelPurchaseScreen(
                             isEdit: widget.isEdit, fuelData: widget.fuelData)
                         : NonFuelPurchaseScreen(

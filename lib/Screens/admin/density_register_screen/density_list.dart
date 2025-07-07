@@ -54,14 +54,6 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
         ],
       ),
       backgroundColor: Constant.WHITE_SECONDARY,
-      // floatingActionButton: FloatingActionButton(
-      //   backgroundColor: Constant.GREEN_PRIMARY,
-      //   shape: const CircleBorder(),
-      //   foregroundColor: Constant.WHITE_PRIMARY,
-      //   onPressed: () => NavUtil.navigateToPushScreen(
-      //       context, const CreateDensityRegisterPage(isEdit: false,selectedDate:)),
-      //   child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_28),
-      // ),
       body: Column(
         children: [
           _buildMonthSelector(),

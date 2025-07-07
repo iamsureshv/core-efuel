@@ -80,13 +80,13 @@ class DropdownData {
 
   factory DropdownData.fromJson(Map<String, dynamic> json) {
     return DropdownData(
-      fillType: json['fillType']
+      fillType: json['fill_type']
               ?.toString()
               .split(',')
               .map((e) => e.trim())
               .toList() ??
           [],
-      fuelType: json['fuelType']
+      fuelType: json['fuel_type']
               ?.toString()
               .split(',')
               .map((e) => e.trim())
@@ -95,25 +95,25 @@ class DropdownData {
       status:
           json['status']?.toString().split(',').map((e) => e.trim()).toList() ??
               [],
-      productType: json['productType']
+      productType: json['product_type']
               ?.toString()
               .split(',')
               .map((e) => e.trim())
               .toList() ??
           [],
-      productName: json['productName']
+      productName: json['product_name']
               ?.toString()
               .split(',')
               .map((e) => e.trim())
               .toList() ??
           [],
-      productCategory: json['productCategory']
+      productCategory: json['product_category']
               ?.toString()
               .split(',')
               .map((e) => e.trim())
               .toList() ??
           [],
-      paymentType: json['paymentType']
+      paymentType: json['payment_type']
               ?.toString()
               .split(',')
               .map((e) => e.trim())

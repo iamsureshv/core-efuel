@@ -8,7 +8,8 @@ class GetProfitListModel {
   GetProfitListModel.fromJson(Map<String, dynamic> json) {
     status = json['status'];
     message = json['message'];
-    availableMonths = json['availableMonths'].cast<String>();
+    availableMonths =
+        (json['availableMonths'] as List?)?.map((e) => e.toString()).toList();
   }
 
   Map<String, dynamic> toJson() {

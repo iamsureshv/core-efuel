@@ -919,6 +919,7 @@ class Utils {
     required BuildContext context,
     required List<PopupMenuEntryData> menuItems,
     required Color color,
+    bool isShowIconVeritcal = false,
   }) {
     return Theme(
       data: Theme.of(context).copyWith(
@@ -990,7 +991,7 @@ class Utils {
           return items;
         },
         icon: Icon(
-          Icons.more_vert,
+          isShowIconVeritcal ? Icons.more_horiz : Icons.more_vert,
           color: color,
         ),
       ),

@@ -157,7 +157,7 @@ class CreditCustomerFormNotifier
     required String startDate,
     required String endDate,
     required String repaymentType,
-    required String interestRate,
+    // required String interestRate,
     required List<String?> vehicleType,
     required List<TextEditingController> vehicleControllers,
     required List<String?> fuelTypes,
@@ -184,8 +184,8 @@ class CreditCustomerFormNotifier
         endDate.trim().isEmpty ? "End date is required" : null;
     String? repaymentError =
         repaymentType.trim().isEmpty ? "Repayment type is required" : null;
-    String? interestRateError =
-        interestRate.trim().isEmpty ? "Interest rate is required" : null;
+    // String? interestRateError =
+    //     interestRate.trim().isEmpty ? "Interest rate is required" : null;
 
     final vehicleErrors = <String?>[];
     final vehicleTypeErrors = <String?>[];
@@ -226,7 +226,7 @@ class CreditCustomerFormNotifier
       startDateError,
       endDateError,
       repaymentError,
-      interestRateError
+      // interestRateError
     ].any((e) => e != null)) {
       isValid = false;
     }
@@ -250,8 +250,8 @@ class CreditCustomerFormNotifier
       endDateError: endDateError,
       repaymentType: repaymentType,
       repaymentTypeError: repaymentError,
-      interestRate: interestRate,
-      interestRateError: interestRateError,
+      // interestRate: interestRate,
+      // interestRateError: interestRateError,
       vehicleNumberErrors: vehicleErrors,
       tankCapacityErrors: tankCapacityErrors,
       fuelTypeErrors: fuelTypeErrors,

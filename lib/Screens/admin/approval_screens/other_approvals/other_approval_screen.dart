@@ -10,15 +10,15 @@ class OtherApprovalScreen extends ConsumerStatefulWidget {
       _OtherApprovalScreenState();
 }
 
-enum CreditTab { credit, payment }
-
 class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;

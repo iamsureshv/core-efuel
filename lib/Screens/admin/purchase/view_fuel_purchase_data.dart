@@ -61,7 +61,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                     PurchaseTabScreen(
                         fuelData: fuelData,
                         isEdit: true,
-                        isSelected: StockTab.fuel),
+                        isSelected: PurchaseStockTab.fuel),
                   );
                 },
                 loading: () => Container(),

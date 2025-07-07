@@ -1,17 +1,4 @@
-import 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:collection/collection.dart'; // for firstWhereOrNull
+import 'package:efuelsoft/common/app_imports.dart';
 
 class PreviewProfitAndLossScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> data;
@@ -139,10 +126,7 @@ class _PreviewProfitAndLossScreenState
                 ],
               ),
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              ),
+            if (_isLoading) Center(child: ColorLoader3()),
           ],
         ),
       ),
@@ -293,7 +277,8 @@ class _PreviewProfitAndLossScreenState
             "id": raw["id"],
             "dealerMargin": raw["dealerMargin"],
             "miscellaneous": raw["miscellaneous"],
-            "totalProfitAndLoss": raw["profitAndLoss"] ?? raw["totalProfitAndLoss"],
+            "totalProfitAndLoss":
+                raw["profitAndLoss"] ?? raw["totalProfitAndLoss"],
             "totalFuelRevenue": raw["totalFuelRevenue"],
             "totalExpense": raw["totalExpense"],
             "profitLossExpenseInputs": profitLossExpenseInputs,

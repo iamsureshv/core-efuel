@@ -20,8 +20,10 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -198,21 +200,6 @@ class _MonthSelectorState extends State<_MonthSelector> {
   Widget build(BuildContext context) {
     String selectedMonth = "All";
 
-    final List<String> months = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ];
-
     return Row(
       children: [
         Expanded(
@@ -221,17 +208,18 @@ class _MonthSelectorState extends State<_MonthSelector> {
             child: ListView.builder(
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
-              itemCount: months.length + 1,
+              itemCount: ListUtil.monthList.length + 1,
               physics: const AlwaysScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 bool isAllSelected = index == 0 && selectedMonth == "All";
                 bool isSelected =
-                    index > 0 && selectedMonth == months[index - 1];
+                    index > 0 && selectedMonth == ListUtil.monthList[index - 1];
 
                 return GestureDetector(
                   onTap: () {
                     setState(() {
-                      selectedMonth = index == 0 ? "All" : months[index - 1];
+                      selectedMonth =
+                          index == 0 ? "All" : ListUtil.monthList[index - 1];
                     });
                   },
                   child: Container(
@@ -250,7 +238,7 @@ class _MonthSelectorState extends State<_MonthSelector> {
                     ),
                     child: Center(
                       child: Text(
-                        index == 0 ? "All" : months[index - 1],
+                        index == 0 ? "All" : ListUtil.monthList[index - 1],
                         style: AppStyles.customTextStyle(
                           context,
                           (isAllSelected || isSelected)

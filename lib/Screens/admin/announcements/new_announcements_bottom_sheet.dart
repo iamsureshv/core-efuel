@@ -1,7 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_notifier.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -41,24 +38,22 @@ class _AnnounceMentBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final validationState = ref.watch(addExpensesProvider);
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       children: [
         _buildBottomSheetContent(context, validationState),
         if (_isLoading)
           SizedBox(
-            height:  Constant.CONTAINER_SIZE_320,
-            child: Center(
-              child: ColorLoader3()
-            ),
+            height: Constant.CONTAINER_SIZE_320,
+            child: Center(child: ColorLoader3()),
           ),
       ],
     );
   }
 
   Widget _buildBottomSheetContent(
-      BuildContext context, AddExpensesState validationState) {
+      BuildContext context, CommonFieldsValidationNotifier validationState) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Constant.CONTAINER_SIZE_16,
@@ -85,8 +80,6 @@ class _AnnounceMentBottomSheetState
     );
   }
 
-
-
   Widget _buildHeaderText(BuildContext context) {
     return Text(
       widget.header,
@@ -100,14 +93,15 @@ class _AnnounceMentBottomSheetState
   }
 
   Widget _buildDescriptionField(
-      BuildContext context, AddExpensesState validationState) {
+      BuildContext context, CommonFieldsValidationNotifier validationState) {
     return CommonTextFieldWidget(
       header: "Description",
       placeholder: "Enter Text",
-      errorText: validationState.totalAmountError,
+      errorText: validationState.firstFieldError,
       controller: descriptionController,
-      onChanged: (value) =>
-          ref.read(addExpensesProvider.notifier).setTotalAmount(value),
+      onChanged: (value) => ref
+          .read(commonFormFieldsValidationProvider.notifier)
+          .setfirstField(value),
       isLastField: true,
       maxLines: 5,
       maxLength: 500,
@@ -147,8 +141,8 @@ class _AnnounceMentBottomSheetState
     FocusScope.of(context).unfocus();
 
     final isValid = ref
-        .read(addExpensesProvider.notifier)
-        .validateCertificates(context, descriptionController.text);
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateSingleFiels(context, descriptionController.text);
 
     if (!isValid) {
       Utils.showToasts(
@@ -212,4 +206,4 @@ class _AnnounceMentBottomSheetState
       "petrolPumpId": petrolPumpId,
     };
   }
-} 
+}

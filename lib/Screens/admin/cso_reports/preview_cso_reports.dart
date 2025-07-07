@@ -107,28 +107,22 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                             children: [
                               _buildDetailRow(
                                   'Fuel Type', item['fuelType'] ?? 'N/A'),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow('Opening Stock',
                                   item['openingStock'].toString()),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow(
                                   'Receipt', item['receipt'].toString()),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow(
                                   'Total', item['total'].toString()),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow(
                                   'Sale Stock', item['saleStock'].toString()),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow(
                                   'Balance', item['balance'].toString()),
-                              const Divider(
-                                  color: Color(0xFFC6C6C6), thickness: 0.5),
+                              const DividerWidget(),
                               _buildDetailRow(
                                   'Shortage', item['shortage'].toString()),
                             ],

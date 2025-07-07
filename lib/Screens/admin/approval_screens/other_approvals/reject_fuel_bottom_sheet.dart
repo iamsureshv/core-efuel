@@ -1,19 +1,5 @@
-import 'package:efuelsoft/model/pending_approval_list_model.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 
 class RejectFuelBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -50,22 +36,24 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_16,
+              vertical: Constant.CONTAINER_SIZE_10),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(context),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 _buildDescription(context),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildRemarksField(validationState),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildActionButtons(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
               ],
             ),
           ),
@@ -85,7 +73,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -97,7 +85,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_SECONDARY,
-        FontWeight.w400,
+        Constant.FONT_WEIGHT_400,
         Constant.CONTAINER_SIZE_16,
       ),
     );
@@ -130,13 +118,13 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: Constant.CONTAINER_SIZE_10),
         Expanded(
           child: ElevatedButton(
             onPressed: _handleReject,
@@ -152,7 +140,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),

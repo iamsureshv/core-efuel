@@ -1,28 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 
 class ApprovedRequestFuelDetails extends ConsumerStatefulWidget {
   final int creditId;
@@ -42,6 +20,7 @@ class ApprovedRequestFuelDetails extends ConsumerStatefulWidget {
     super.key,
   });
 
+  @override
   ApprovedRequestFuelDetailsState createState() =>
       ApprovedRequestFuelDetailsState();
 }
@@ -538,7 +517,7 @@ class ApprovedRequestFuelDetailsState
                                           context),
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 5),
-                                  padding: EdgeInsets.only(top: 10),
+                                  padding: const EdgeInsets.only(top: 10),
                                   child: Theme(
                                     data: Theme.of(context).copyWith(
                                         dividerColor: Colors.transparent),
@@ -560,8 +539,6 @@ class ApprovedRequestFuelDetailsState
                                           Expanded(
                                             child: Text(
                                               "${index + 1}. ${request.vehicleNumber!.isNotEmpty ? request.vehicleNumber : request.recipientName}",
-
-                                              // "${index + 1}. ${request.vehicleNumber?.trim().isNotEmpty == true ? request.vehicleNumber : request.fillType}",
                                               style: AppStyles.customTextStyle(
                                                 context,
                                                 Constant.BLACK_PRIMARY,
@@ -590,7 +567,6 @@ class ApprovedRequestFuelDetailsState
                                             children: [
                                               Row(
                                                 children: [
-                                                  // if (request.fillType == "JAR")
                                                   Expanded(
                                                     child: _buildTextField(
                                                         context,
@@ -1107,7 +1083,6 @@ class ApprovedRequestFuelDetailsState
     };
 
     String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
-    writeLogToFile(formattedParams);
     Utils.printLog("Json Params: $formattedParams");
 
     final responseData =
@@ -1154,29 +1129,7 @@ class ApprovedRequestFuelDetailsState
     Uint8List imageBytes = await file.readAsBytes();
     String base64String = base64Encode(imageBytes);
 
-    Utils.printLog("Original Image Size: ${getFileSizeInKB(file)} KB");
-    Utils.printLog(
-        "Base64 Encoded Size: ${(base64String.length * 3 / 4 / 1024).round()} KB");
-
     return base64String;
   }
-
-  int getFileSizeInKB(File file) {
-    return file.existsSync() ? (file.lengthSync() ~/ 1024) : 0;
-  }
-
-  Future<void> writeLogToFile(String data) async {
-    final directory = await getDownloadsDirectory();
-    final file = File('${directory?.path}/debug_log.txt');
-
-    await file.writeAsString(data, mode: FileMode.write);
-    print("Log written to: ${file.path}");
-  }
-
-  void printLargeLog(String tag, String message, {int chunkSize = 1000}) {
-    final pattern = RegExp('.{1,$chunkSize}'); // Splits message into chunks
-    for (var match in pattern.allMatches(message)) {
-      debugPrint("$tag: ${match.group(0)}");
-    }
-  }
 }
+//1184

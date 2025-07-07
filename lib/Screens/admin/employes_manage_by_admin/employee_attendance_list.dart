@@ -1,28 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
-import 'package:efuelsoft/model/employee_attendance_model.dart';
-import 'package:efuelsoft/model/employee_list_model.dart';
-import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class EmployeeAttendanceListScreen extends ConsumerStatefulWidget {
   const EmployeeAttendanceListScreen({super.key, required this.employeeDetail});

@@ -52,8 +52,7 @@ class NozzleInput {
     final parsedNozzleNumber = int.tryParse(nozzleNumberController.text.trim());
 
     return {
-      // if (isEdit && nozzleId != null) 'nozzleId': nozzleId,
-      'totalPurchaseVolume': parsedNozzleNumber ?? 0,
+       'totalPurchaseVolume': parsedNozzleNumber ?? 0,
       'fuel': fuelType ?? '',
     };
   }

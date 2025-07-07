@@ -395,8 +395,11 @@ final getProductPriceListProvider =
   } else if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
+      int petrolPumpId =
+          await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-      String url = '${NetworkUrl.BASE_URL}efuel/pricedetails?reqType=$params';
+      String url =
+          '${NetworkUrl.BASE_URL}efuel/pricedetails?reqType=$params&petrolPumpId=$petrolPumpId';
       Utils.printLog(" url ::::::::::::: $url");
 
       return await loginService.getProductPriceListServices(url);
@@ -840,7 +843,6 @@ final getNonFuelSaleListProvider =
   Utils.printLog("Api Starting Calling :::::");
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
-  String year = decodedParams['year'] ?? '';
   String partUrl = decodedParams['partUrl'] ?? '';
   int id = decodedParams['id'] ?? 0;
 
@@ -1084,8 +1086,7 @@ final updateAdminProfileProvider =
 });
 
 final getCSOReportsViewProvider =
-    FutureProvider.family<GetCsoReportsViewModel, String>(
-        (ref, params) async {
+    FutureProvider.family<GetCsoReportsViewModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1584,15 +1585,11 @@ final getDailySalesProvider =
 final getExpansesListProvider =
     FutureProvider.family<List<ExpansesList>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
-  Utils.printLog("Api Starting Calling :::::");
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
-  int partUrl = decodedParams['partUrl'] ?? 0;
+  String partUrl = decodedParams['partUrl'] ?? "";
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
-
   String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
-
-  Utils.printLog("URL getcreditdetails :::::  $url");
 
   if (networkConnected) {
     try {
@@ -2081,7 +2078,7 @@ final getNonFuelSaleProvider =
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String soldDate = decodedParams['soldDate'] ?? '';
   String partUrl = decodedParams['partUrl'] ?? '';
-  String userId = decodedParams['userId'] ?? '';
+  int userId = decodedParams['userId'] ?? 0;
 
   String url =
       '${NetworkUrl.BASE_URL}$partUrl?userId=$userId&soldDate=$soldDate';
@@ -2150,7 +2147,6 @@ final getNonFuelCreditDetailsProvider =
       List<int>.from(decodedParams['creditIds'] ?? []); // Extract list
 
   Utils.printLog("Selected Credit $creditIds");
-  Utils.printLog("Selected Name $name");
 
   // Convert list into a query parameter
   String creditIdsQuery = creditIds.map((id) => '$id').join(',');

@@ -88,7 +88,7 @@ class _CustomerAttendentDashboardScreenState
     final attendanceDetailsAsync =
         ref.watch(dashboardAttendanceProvider(params2));
 
-    return WillPopScope(
+      return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
         return false;

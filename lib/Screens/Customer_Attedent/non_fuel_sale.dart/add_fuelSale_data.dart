@@ -1,22 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_sale_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:uuid/uuid.dart';
 
 class NonFuelSaleScreen extends ConsumerStatefulWidget {
@@ -56,7 +39,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     productList.add(NonFuleSaleModel(
       id: uuid.v4(),
       productCategory: "",
-      userId: 33,
+      userId: loginUserId,
       productName: "",
       productType: "",
       uomQty: null,
@@ -70,7 +53,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     setState(() {
       productList.add(NonFuleSaleModel(
         id: uuid.v4(),
-        userId: 33,
+        userId: loginUserId,
         productCategory: "",
         productName: "",
         productType: "",
@@ -174,7 +157,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
                 NavUtil.navigateToWithReplacement(
                     // ignore: use_build_context_synchronously
                     context,
-                    NonFuelSaleList());
+                    const NonFuelSaleList());
               }
 
               if (mounted) {
@@ -336,7 +319,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? paymentType;
   int? petrolPumpId;
   final Uuid uuid = const Uuid();
-
+  int? loginUserId;
   @override
   void initState() {
     super.initState();
@@ -347,6 +330,8 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     productType = widget.product.productType;
     paymentType = widget.product.paymentType;
     petrolPumpId = widget.product.petrolPumpId;
+    loginUserId = widget.product.userId;
+
     uomController.addListener(() {
       updateProduct();
     });
@@ -386,7 +371,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     widget.onUpdate(
       NonFuleSaleModel(
         id: uuid.v4(),
-        userId: 33,
+        userId: loginUserId,
         productCategory: productCategory ?? "",
         productName: productName ?? "",
         productType: productType ?? "",
@@ -411,7 +396,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Stack(
         children: [
@@ -437,7 +422,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                                 productName = '';
                                 productType = '';
                               });
-                              // setState(() => productCategory = val);
                               updateProduct();
 
                               ref
@@ -471,7 +455,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                         Expanded(
                           child: buildDropdownField(
                             context,
-                            label: "Product name*",
+                            label: "Product Name*",
                             selectedValue: productName ?? "",
                             selecedType: "product_name",
                             onSelected: (val) {
@@ -484,10 +468,15 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: buildTextField(
-                              controller: uomController,
-                              label: "UOM/Qty*",
-                              hintText: "Enter Number"),
+                          child: CommonTextFieldWidget(
+                            header: "UOM/QTY*",
+                            placeholder: "Enter Number",
+                            errorText: null,
+                            controller: uomController,
+                            onChanged: (_) {},
+                            isLastField: true,
+                            isNumberEnable: true,
+                          ),
                         ),
                       ],
                     ),
@@ -641,99 +630,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 Icon(Icons.arrow_drop_down,
                     color: isDisabled ? Colors.grey : Colors.black),
               ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildTextField(
-      {required String label,
-      required String hintText,
-      required TextEditingController controller}) {
-    bool isNumericField = label == "UOM/Qty*";
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-
-            inputFormatters: isNumericField
-                ? [FilteringTextInputFormatter.digitsOnly]
-                : [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-            keyboardType: isNumericField
-                ? TextInputType.number // Number keyboard for numeric input
-                : TextInputType.text, // Default keyboard for other inputs
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3,
-                ),
-              ),
-
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D),
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2,
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red,
-                  width: 1.5,
-                ),
-              ),
             ),
           ),
         ),

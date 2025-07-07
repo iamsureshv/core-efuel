@@ -1,6 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 
 class DispensingUnitFormScreen extends ConsumerStatefulWidget {
   const DispensingUnitFormScreen(

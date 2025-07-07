@@ -15,6 +15,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool obscureText;
   final VoidCallback? onToggleObscureText;
   final bool isPasswordField;
+  final bool isTransparent;
 
   const CommonTextFieldWidget({
     super.key,
@@ -32,6 +33,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.obscureText = false,
     this.onToggleObscureText,
     this.isPasswordField = false,
+    this.isTransparent = false,
   });
 
   @override
@@ -90,11 +92,12 @@ class CommonTextFieldWidget extends ConsumerWidget {
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
-
             filled: true,
             fillColor: isReadOnly
                 ? Colors.grey.shade200
-                : Constant.WHITE_PRIMARY, // 👈 grey background
+                : isTransparent
+                    ? Constant.transparent
+                    : Constant.WHITE_PRIMARY,
             errorText:
                 (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
             errorStyle: TextStyle(
@@ -133,7 +136,6 @@ class CommonTextFieldWidget extends ConsumerWidget {
                 width: 0.2,
               ),
             ),
-
             suffixIcon: isPasswordField
                 ? IconButton(
                     icon: SvgPicture.asset(

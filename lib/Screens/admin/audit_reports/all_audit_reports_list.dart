@@ -1,17 +1,15 @@
-// import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/audit_reports/add_new_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/audit_reports/view_month_audit_reports.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 
 class AllAuditReportsList extends ConsumerStatefulWidget {
   const AllAuditReportsList({super.key});
 
+  @override
   AllAuditReportsListState createState() => AllAuditReportsListState();
 }
 
 class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -20,11 +18,9 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -42,7 +38,7 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () {
-            NavUtil.navigateToWithReplacement(context, DashboardScreen());
+            NavUtil.navigateToWithReplacement(context, const DashboardScreen());
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -59,8 +55,8 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
             showDialog(
               context: context,
               barrierDismissible: false,
-              barrierColor: Colors.black54,
-              builder: (context) => FuelInputDialog(
+              barrierColor: Constant.BLACK_PRIMARY,
+              builder: (context) => const FuelInputDialog(
                 fuelType: '',
                 child: AddNewAuditReportBottomSheet(
                     header: "Add Custom Report Name", isEdit: false),
@@ -96,7 +92,9 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
                   return ListView.builder(
                     itemCount: data.auditReportTypeList!.length,
                     padding: EdgeInsets.only(
-                        top: Constant.SIZE_08, left: 5, right: 5),
+                        top: Constant.SIZE_08,
+                        left: Constant.SIZE_05,
+                        right: Constant.SIZE_05),
                     itemBuilder: (context, monthIndex) {
                       final month = data.auditReportTypeList![monthIndex];
                       return Column(
@@ -104,7 +102,8 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
                         children: [
                           Padding(
                             padding: EdgeInsets.symmetric(
-                                vertical: 4.0, horizontal: Constant.SIZE_08),
+                                vertical: Constant.SIZE_04,
+                                horizontal: Constant.SIZE_08),
                             child: GestureDetector(
                               onTap: () {
                                 ref.invalidate(viewComplainesProvider);
@@ -143,7 +142,7 @@ class AllAuditReportsListState extends ConsumerState<AllAuditReportsList> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),

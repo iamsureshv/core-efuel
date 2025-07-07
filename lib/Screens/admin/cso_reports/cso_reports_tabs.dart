@@ -1,8 +1,7 @@
 import 'package:efuelsoft/Screens/admin/cso_reports/create_cso_reports.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-
+ 
 enum ReportPeriod { firstHalf, secondHalf }
 
 class CSOReportTabScreen extends ConsumerStatefulWidget {

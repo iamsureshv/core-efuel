@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_level_tabs_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelStockSection extends ConsumerStatefulWidget {
@@ -20,7 +20,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'petrolPumpId': widget.petrolPumpId,
-      'partUrl': NetworkUrl.totalFuelRevenueUrl,
+      'partUrl': NetworkUrl.allFuelStockUrl,
     });
 
     final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(params));
@@ -40,7 +40,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
 
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+              padding: EdgeInsets.symmetric(
+                vertical: Constant.SIZE_08,
+                horizontal: Constant.SIZE_02,
+              ),
               child: Row(
                 children: [
                   ...fuelList.map((item) => _buildStockCard(context, item)),
@@ -76,46 +79,49 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
   Widget _buildStockCard(BuildContext context, dynamic item) {
     return Container(
       width: Constant.CONTAINER_SIZE_150,
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.only(right: Constant.SIZE_08),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("${item.fuelType ?? 'N/A'} / Tank ${item.tank ?? 'N/A'}",
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500, 16)),
-          const SizedBox(height: 6),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+          SizedBox(height: Constant.SIZE_06),
           Text("${item.tankCapacity ?? 0} ${item.uom ?? ''}",
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_600, 20)),
+                  Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
         ],
       ),
     );
   }
 
   Widget _noDataMessage(BuildContext context, String message) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_16),
         child: Center(
           child: Text(message,
               style: AppStyles.customTextStyle(
-                  context, Constant.BLACK_SECONDARY, FontWeight.w500, 20)),
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20)),
         ),
       );
 
   Widget _errorWidget(BuildContext context, Object err) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: Text("$err",
-              style: AppStyles.customTextStyle(
-                  context, Constant.RED_PRIMARY, FontWeight.w500, 16)),
+              style: AppStyles.customTextStyle(context, Constant.RED_PRIMARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_16)),
         ),
       );
 
   Widget _buildAddButton(context) => Container(
         width: Constant.CONTAINER_SIZE_150,
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.all(16),
+        margin: EdgeInsets.only(right: Constant.CONTAINER_SIZE_12),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         decoration: AppStyles.cardContainerDecoration(context),
         child: const Icon(Icons.add, color: Constant.GREEN_PRIMARY),
       );

@@ -11,7 +11,7 @@ class NetworkUrl {
 //AWS
   // static const String BASE_URL = 'http://34.205.228.234:9091/';
 //Local
-  static const String BASE_URL = 'http://192.168.1.16:9091/';
+  static const String BASE_URL = 'http://192.168.15.240:9091/';
   static const String loginUrl = "efuel/auth/login";
 
   static const String profileUrl = "efuel/user/getadminprofiledetails";
@@ -96,14 +96,14 @@ class NetworkUrl {
   static const String createComplainesUrl = "efuel/user/createcompliance";
   static const String editComplainesUrl = "efuel/user/editcompliance";
   static const String viewComplainesUrl = "efuel/user/getallcompliancedetails";
-  static const String addExpensesUrl = "efuel/adddgfuel";
-  static const String updateExpensesUrl = "efuel/updatedgfuel";
+  static const String addExpensesUrl = "efuel/expense/adddgfuel";
+  static const String updateExpensesUrl = "efuel/expense/updatedgfuel";
   static const String expensesListUrl = "efuel/expense/dgfuellist";
-  static const String deleteExpensesUrl = "efuel/expensedelete";
-  static const String viewExpensesUrl = "efuel/pendingapproveldgfuel";
-  static const String viewOtherExpensesUrl = "efuel/getotherexpenses";
-  static const String addOtherExpensesUrl = "efuel/addotherexpenses";
-  static const String updateOtherExpensesUrl = "efuel/updateotherexpenses";
+  static const String deleteExpensesUrl = "efuel/expense/expensedelete";
+  static const String viewExpensesUrl = "efuel/expense/pendingapproveldgfuel";
+  static const String viewOtherExpensesUrl = "efuel/expense/getotherexpenses";
+  static const String addOtherExpensesUrl = "efuel/expense/addotherexpenses";
+  static const String updateOtherExpensesUrl = "efuel/expense/updateotherexpenses";
   static const String otherExpensesListUrl = "efuel/expense/otherexpenselist";
 
   static const String createInitialSetup = "efuel/admin/initialsetup";

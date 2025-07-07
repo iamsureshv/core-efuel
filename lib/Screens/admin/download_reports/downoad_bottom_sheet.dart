@@ -17,7 +17,23 @@ class DateRangeBottomSheet extends ConsumerStatefulWidget {
 class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
   final TextEditingController invoiceDateController = TextEditingController();
   final TextEditingController delivaryDateController = TextEditingController();
+
   bool _isLoading = false;
+
+  int petrolPumpId = 0;
+
+  fetchLoginUserDetails() async {
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -37,8 +53,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               children: [
                 Text(
                   'Select date range for report download',
-                  style: AppStyles.customTextStyle(
-                      context, Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                  style: AppStyles.customTextStyle(context,
+                      Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, 20),
                 ),
                 const SizedBox(height: 15),
                 Row(
@@ -66,8 +82,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                         style: AppStyles.outlineButtonStyle(),
                         child: Text(
                           'Cancel',
-                          style: AppStyles.customTextStyle(context,
-                              const Color(0xFF268F5D), FontWeight.w500, 16),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              const Color(0xFF268F5D),
+                              Constant.FONT_WEIGHT_500,
+                              16),
                         ),
                       ),
                     ),
@@ -77,7 +96,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                         onPressed: () async {
                           final startDate = invoiceDateController.text;
                           final endDate = delivaryDateController.text;
-                          const petrolPumpId = '2';
                           final userId = widget.userId;
 
                           if (startDate.isEmpty || endDate.isEmpty) {
@@ -180,8 +198,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                         style: AppStyles.alertBoxButtonStyle(),
                         child: Text(
                           "Download",
-                          style: AppStyles.customTextStyle(context,
-                              Constant.WHITE_PRIMARY, FontWeight.w500, 16),
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.WHITE_PRIMARY,
+                              Constant.FONT_WEIGHT_500,
+                              16),
                         ),
                       ),
                     ),
@@ -191,7 +212,10 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             ),
           ),
           if (_isLoading)
-            SizedBox(height: 200, child: Center(child: ColorLoader3())),
+            SizedBox(
+              height: Constant.CONTAINER_SIZE_200,
+              child: Center(child: ColorLoader3()),
+            ),
         ],
       ),
     );
@@ -268,7 +292,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           context,
           ToastGravity.CENTER,
         );
-        
+
         await OpenFile.open(filePath);
 
         // ignore: use_build_context_synchronously
@@ -293,7 +317,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
         ),
@@ -305,7 +329,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
           decoration: InputDecoration(

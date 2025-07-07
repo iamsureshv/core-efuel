@@ -1,6 +1,7 @@
 // import 'package:flutter/material.dart';
 
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/non_fuel_vehicle_list_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
@@ -9,6 +10,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -38,6 +40,22 @@ class _PreviewNonFuelCreditState
     extends ConsumerState<PreviewNonFuelCreditScreen> {
   String? selectedVehicle;
   bool _isLoading = false;
+  String userType = "";
+  @override
+  void initState() {
+    super.initState();
+    _getUserProfile();
+  }
+
+  Future<void> _getUserProfile() async {
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
+    setState(() {
+      userType = roles ?? '';
+    });
+  }
+
   @override
   @override
   Widget build(BuildContext context) {
@@ -242,16 +260,22 @@ class _PreviewNonFuelCreditState
                                 setState(() {
                                   _isLoading = false;
                                 });
-                                ref.invalidate(getCreditListProvider);
-                                ref.invalidate(getNonFuelCreditDetailsProvider);
 
-                                NavUtil.navigateToWithReplacement(
-                                    // ignore: use_build_context_synchronously
-                                    context,
-                                    const CreditScreen());
+                                if (userType == "ADMIN") {
+                                  NavUtil.navigateToWithReplacement(
+                                      // ignore: use_build_context_synchronously
+                                      context,
+                                      const AdminCreditListScreen());
+                                } else {
+                                  ref.invalidate(getCreditListProvider);
+                                  ref.invalidate(
+                                      getNonFuelCreditDetailsProvider);
+                                  NavUtil.navigateToWithReplacement(
+                                      // ignore: use_build_context_synchronously
+                                      context,
+                                      const CreditScreen());
+                                }
                               }
-
-                              // ref.invalidate(getShiftLitProvider);
 
                               if (mounted) {
                                 setState(() {

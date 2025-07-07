@@ -7,14 +7,16 @@ class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   final String title;
   final Function(String) onSelected;
   final String? initialSelectedValue;
+  final bool isAddShow;
 
-  const CommonDropdownBottomSheet({
-    Key? key,
-    required this.selectedType,
-    required this.title,
-    required this.onSelected,
-    required this.initialSelectedValue,
-  }) : super(key: key);
+  const CommonDropdownBottomSheet(
+      {Key? key,
+      required this.selectedType,
+      required this.title,
+      required this.onSelected,
+      required this.initialSelectedValue,
+      this.isAddShow = false})
+      : super(key: key);
 
   @override
   ConsumerState<CommonDropdownBottomSheet> createState() =>
@@ -83,7 +85,7 @@ class _CommonDropdownBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(context),
-                if (widget.title == "Product Name*") ...[
+                if (widget.selectedType == "product_name") ...[
                   const SizedBox(height: 12),
                   _buildSearchField(context),
                   SizedBox(height: Constant.SIZE_08),
@@ -114,21 +116,22 @@ class _CommonDropdownBottomSheetState
             ),
           ),
         ),
-        Row(
-          children: [
-            IconButton(
-              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
-                  color: Constant.BLACK_PRIMARY),
-              onPressed: () => setState(() => showEdit = true),
-            ),
-            if (["product_type", "product_category", "product_name"]
-                .contains(widget.selectedType))
+        if (widget.isAddShow)
+          Row(
+            children: [
               IconButton(
-                icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
-                onPressed: _handleAddNewItem,
+                icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
+                    color: Constant.BLACK_PRIMARY),
+                onPressed: () => setState(() => showEdit = true),
               ),
-          ],
-        )
+              if (["product_type", "product_category", "product_name"]
+                  .contains(widget.selectedType))
+                IconButton(
+                  icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                  onPressed: _handleAddNewItem,
+                ),
+            ],
+          )
       ],
     );
   }
@@ -244,8 +247,15 @@ class _CommonDropdownBottomSheetState
                     : response.error;
 
                 if (mounted && message?.isNotEmpty == true) {
-                  Utils.showToasts(message!, context, ToastGravity.CENTER);
+                  ref.read(dropdownProvider.notifier).removeItem(type, item);
+
+                  Utils.showToasts(
+                      "Dropdown value deleted successfully",
+                      // ignore: use_build_context_synchronously
+                      context,
+                      ToastGravity.CENTER);
                   setState(() => _isLoading = false);
+                  // ignore: use_build_context_synchronously
                   NavUtil.onBackPressed(context);
                 }
               },

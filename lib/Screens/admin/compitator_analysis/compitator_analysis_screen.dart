@@ -67,7 +67,7 @@ class _CompetitorAnalysisScreenState
         actions: [
           IconButton(
             onPressed: () {
-              showCreditStatusAndRequestBottomSheet(
+              showSelectionBottomSheet(
                 context: context,
                 title: "Competitor Analysis",
                 items: ListUtil.competitorRequestList,
@@ -106,7 +106,7 @@ class _CompetitorAnalysisScreenState
                       Utils.showAnimatedBottomDialog(
                         context: context,
                         header: "Edit Competitor",
-                        child: UpdateCompitatorAnalysisBottomSheet(
+                        child:const UpdateCompitatorAnalysisBottomSheet(
                           header: "Edit Competitor",
                           isEdit: true,
                         ),

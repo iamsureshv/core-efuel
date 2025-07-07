@@ -23,7 +23,7 @@ class NavUtil {
     Navigator.of(context).pushReplacement(createRoute(statefulWidget));
   }
 
-  /// Pops the current screen
+  /// Clear the current screen
   static void onBackPressed(context) {
     Navigator.of(context).pop();
   }

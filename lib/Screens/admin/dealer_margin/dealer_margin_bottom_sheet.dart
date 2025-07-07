@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class DealerMarginBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -57,7 +56,10 @@ class _DealerMarginBottomSheetState
     final fuelTypes = ref.watch(getFuelTypeListProvider(params));
 
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 10),
+      padding: EdgeInsets.only(
+          left: Constant.CONTAINER_SIZE_16,
+          right: Constant.CONTAINER_SIZE_16,
+          top: Constant.CONTAINER_SIZE_10),
       child: Stack(
         children: [
           fuelTypes.when(
@@ -71,7 +73,7 @@ class _DealerMarginBottomSheetState
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_SECONDARY,
-                        FontWeight.w500,
+                        Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_16,
                       ),
                     ),
@@ -84,14 +86,15 @@ class _DealerMarginBottomSheetState
 
                 return _buildForm(context, fuelType);
               },
-              loading: () =>
-                  SizedBox(height: 250, child: Center(child: ColorLoader3())),
+              loading: () => SizedBox(
+                  height: Constant.CONTAINER_SIZE_250,
+                  child: Center(child: ColorLoader3())),
               error: (err, stack) {
                 Utils.printLog("$err");
                 return SizedBox(
-                  height: 250,
+                  height: Constant.CONTAINER_SIZE_250,
                   child: Padding(
-                    padding: const EdgeInsets.all(20.0),
+                    padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
                     child: Text(
                       "Error: $err",
                       style: AppStyles.customTextStyle(
@@ -105,7 +108,9 @@ class _DealerMarginBottomSheetState
                 );
               }),
           if (_isLoading)
-            SizedBox(height: 250, child: Center(child: ColorLoader3())),
+            SizedBox(
+                height: Constant.CONTAINER_SIZE_250,
+                child: Center(child: ColorLoader3())),
         ],
       ),
     );
@@ -117,14 +122,14 @@ class _DealerMarginBottomSheetState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const DragIndicatorWidget(),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           Text(widget.header,
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   FontWeight.w600, Constant.CONTAINER_SIZE_20)),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: Constant.CONTAINER_SIZE_12,
+            runSpacing: Constant.CONTAINER_SIZE_12,
             children: fuelTypes.asMap().entries.map((entry) {
               final index = entry.key;
               final fuelType = entry.value;
@@ -229,7 +234,7 @@ class _DealerMarginBottomSheetState
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Utils.showToasts(message, context, ToastGravity.CENTER);
           if (mounted) setState(() => _isLoading = false);
-          NavUtil.navigateToPushScreen(context, DashboardScreen());
+          NavUtil.navigateToPushScreen(context, const DashboardScreen());
         });
       }
     } catch (_) {

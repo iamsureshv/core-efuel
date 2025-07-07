@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
 import 'package:efuelsoft/Screens/setup/admin_approvals_screem.dart';
 import 'package:efuelsoft/Screens/setup/dealer_margin_screen.dart';
 import 'package:efuelsoft/Screens/setup/fuel_storage_capacity.dart';
@@ -15,6 +16,7 @@ import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.da
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
@@ -149,7 +151,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
       Utils.showToast("Please complete all required steps before submitting.");
     }
 
-    setState(() {}); // Trigger UI update
+    setState(() {});
     return isValid;
   }
 
@@ -158,196 +160,211 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     final expandedIndex = ref.watch(expandedIndexProvider);
     final pumpDetails = ref.watch(pumpDetailsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          'Initial Setup',
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_600,
-            Constant.CONTAINER_SIZE_20,
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () => NavUtil.onBackPressed(context),
+        );
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            'Initial Setup',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_600,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
+          centerTitle: true,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          elevation: 0,
+          automaticallyImplyLeading: false,
         ),
-        centerTitle: true,
         backgroundColor: Constant.WHITE_SECONDARY,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Column(
-              children: [
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Text(
-                    "Complete your initial setup to start managing your fuel station.",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_18,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                children: [
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Text(
+                      "Complete your initial setup to start managing your fuel station.",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_18,
+                      ),
                     ),
                   ),
-                ),
 
-                /// Setup Steps
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: titles.length,
-                  itemBuilder: (context, index) {
-                    final isExpanded = expandedIndex == index;
-                    final isInvalid = invalidSteps.contains(index);
+                  /// Setup Steps
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: titles.length,
+                    itemBuilder: (context, index) {
+                      final isExpanded = expandedIndex == index;
+                      final isInvalid = invalidSteps.contains(index);
 
-                    return Column(
-                      children: [
-                        ListTile(
-                          onTap: () async {
-                            bool isValid = true;
-                            invalidSteps.clear();
+                      return Column(
+                        children: [
+                          ListTile(
+                            onTap: () async {
+                              bool isValid = true;
+                              invalidSteps.clear();
 
-                            if (index > 0) {
-                              isValid = pumpDetails.pumpName.isNotEmpty;
-                              if (!isValid) invalidSteps.add(0);
-                            }
+                              if (index > 0) {
+                                isValid = pumpDetails.pumpName.isNotEmpty;
+                                if (!isValid) invalidSteps.add(0);
+                              }
 
-                            if (index > 1 && isValid) {
-                              final fuelState = ref.read(fuelSelectionProvider);
-                              final hasFuelData =
-                                  fuelState.selectedFuelItems.isNotEmpty ||
-                                      fuelState.customFuelOthers.isNotEmpty;
-                              isValid = hasFuelData;
-                              if (!isValid) invalidSteps.add(1);
-                            }
+                              if (index > 1 && isValid) {
+                                final fuelState =
+                                    ref.read(fuelSelectionProvider);
+                                final hasFuelData =
+                                    fuelState.selectedFuelItems.isNotEmpty ||
+                                        fuelState.customFuelOthers.isNotEmpty;
+                                isValid = hasFuelData;
+                                if (!isValid) invalidSteps.add(1);
+                              }
 
-                            if (index > 2 && isValid) {
-                              final fuelState = ref.read(fuelSelectionProvider);
-                              final hasFuelData =
-                                  fuelState.selectedNonFuelItems.isNotEmpty ||
-                                      fuelState.customNonFuelOthers.isNotEmpty;
-                              isValid = hasFuelData;
-                              if (!isValid) invalidSteps.add(2);
-                            }
+                              if (index > 2 && isValid) {
+                                final fuelState =
+                                    ref.read(fuelSelectionProvider);
+                                final hasFuelData = fuelState
+                                        .selectedNonFuelItems.isNotEmpty ||
+                                    fuelState.customNonFuelOthers.isNotEmpty;
+                                isValid = hasFuelData;
+                                if (!isValid) invalidSteps.add(2);
+                              }
 
-                            if (index > 3 && isValid) {
-                              final fuelStorageState =
-                                  ref.read(fuelTankProvider);
-                              isValid = fuelStorageState.any((tank) =>
-                                  tank.fuelType != null &&
-                                  tank.tankNo.trim().isNotEmpty &&
-                                  tank.tankCapacity.trim().isNotEmpty &&
-                                  tank.availableFuel.trim().isNotEmpty);
-                              if (!isValid) invalidSteps.add(3);
-                              // if(index>4)
-                            }
-                            if (index > 4 && isValid) {
-                              final nonFuelStockItems =
-                                  ref.read(nonFuelStockProvider);
-                              isValid = nonFuelStockItems.any((item) =>
-                                  item.selectedCategory != null &&
-                                  item.selectedBrand != null &&
-                                  item.productType.trim().isNotEmpty &&
-                                  item.stockQuantity.trim().isNotEmpty &&
-                                  item.price.trim().isNotEmpty &&
-                                  item.expirationDate != null);
-                              if (!isValid) invalidSteps.add(4);
-                              // if(index>4)
-                            }
+                              if (index > 3 && isValid) {
+                                final fuelStorageState =
+                                    ref.read(fuelTankProvider);
+                                isValid = fuelStorageState.any((tank) =>
+                                    tank.fuelType != null &&
+                                    tank.tankNo.trim().isNotEmpty &&
+                                    tank.tankCapacity.trim().isNotEmpty &&
+                                    tank.availableFuel.trim().isNotEmpty);
+                                if (!isValid) invalidSteps.add(3);
+                                // if(index>4)
+                              }
+                              if (index > 4 && isValid) {
+                                final nonFuelStockItems =
+                                    ref.read(nonFuelStockProvider);
+                                isValid = nonFuelStockItems.any((item) =>
+                                    item.selectedCategory != null &&
+                                    item.selectedBrand != null &&
+                                    item.productType.trim().isNotEmpty &&
+                                    item.stockQuantity.trim().isNotEmpty &&
+                                    item.price.trim().isNotEmpty &&
+                                    item.expirationDate != null);
+                                if (!isValid) invalidSteps.add(4);
+                                // if(index>4)
+                              }
 
-                            if (index > 6 && isValid) {
-                              final fuelPriceList = ref.read(fuelPriceProvider);
+                              if (index > 6 && isValid) {
+                                final fuelPriceList =
+                                    ref.read(fuelPriceProvider);
 
-                              isValid = fuelPriceList.any((entry) =>
-                                  entry.fuelType != null &&
-                                  entry.fuelType!.trim().isNotEmpty &&
-                                  entry.price.text.trim().isNotEmpty);
+                                isValid = fuelPriceList.any((entry) =>
+                                    entry.fuelType != null &&
+                                    entry.fuelType!.trim().isNotEmpty &&
+                                    entry.price.text.trim().isNotEmpty);
 
-                              if (!isValid) invalidSteps.add(6);
-                              // if(index>4)
-                            }
+                                if (!isValid) invalidSteps.add(6);
+                                // if(index>4)
+                              }
 
-                            if (!isValid) {
-                              setState(() {});
-                              Utils.showToast(
-                                  "Please complete previous steps before proceeding");
-                              return;
-                            }
+                              if (!isValid) {
+                                setState(() {});
+                                Utils.showToast(
+                                    "Please complete previous steps before proceeding");
+                                return;
+                              }
 
-                            setState(() {
-                              ref.read(expandedIndexProvider.notifier).state =
-                                  isExpanded ? null : index;
-                            });
-                          },
-                          title: Text(
-                            '${index + 1}. ${titles[index]}',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              invalidSteps.contains(index)
-                                  ? Colors.red
-                                  : Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_20,
+                              setState(() {
+                                ref.read(expandedIndexProvider.notifier).state =
+                                    isExpanded ? null : index;
+                              });
+                            },
+                            title: Text(
+                              '${index + 1}. ${titles[index]}',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                invalidSteps.contains(index)
+                                    ? Colors.red
+                                    : Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_20,
+                              ),
+                            ),
+                            trailing:
+                                Icon(isExpanded ? Icons.remove : Icons.add),
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            child: ClipRect(
+                              child: isExpanded
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[100],
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: getExpandedContent(index),
+                                    )
+                                  : const SizedBox.shrink(),
                             ),
                           ),
-                          trailing: Icon(isExpanded ? Icons.remove : Icons.add),
-                        ),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          child: ClipRect(
-                            child: isExpanded
-                                ? Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey[100],
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: getExpandedContent(index),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5.0),
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5.0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-            ),
-            onPressed: () async {
-              if (!validateAllSteps(context)) return;
+              onPressed: () async {
+                if (!validateAllSteps(context)) return;
 
-              NavUtil.navigateToPushScreen(
-                  context, const InitialSetupPreviewScreen());
-            },
-            child: Text(
-              "Continue",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
+                NavUtil.navigateToPushScreen(
+                    context, const InitialSetupPreviewScreen());
+              },
+              child: Text(
+                "Continue",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.WHITE_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
               ),
             ),
           ),

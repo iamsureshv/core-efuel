@@ -45,8 +45,11 @@ class _SuperAdminDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvoked: (_) => Utils.showExitConfirmationDialog(context),
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showExitConfirmationDialog(context);
+        return false;
+      },
       child: Scaffold(
         appBar: _buildAppBar(),
         body: SafeArea(

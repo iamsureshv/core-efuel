@@ -1,14 +1,5 @@
-import 'package:efuelsoft/common/app_imports.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/view_pending_credit_bottom_sheet.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CreditPaymentApprovalList extends ConsumerStatefulWidget {
   const CreditPaymentApprovalList({super.key});
@@ -20,7 +11,6 @@ class CreditPaymentApprovalList extends ConsumerStatefulWidget {
 
 class CreditPaymentApprovalListState
     extends ConsumerState<CreditPaymentApprovalList> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -29,11 +19,10 @@ class CreditPaymentApprovalListState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -59,9 +48,9 @@ class CreditPaymentApprovalListState
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(Constant.SIZE_06),
             itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
             itemBuilder: (context, index) {
               final item = items[index];
               return _buildCreditPaymentTile(context, item);
@@ -76,7 +65,8 @@ class CreditPaymentApprovalListState
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        contentPadding: EdgeInsets.symmetric(
+            horizontal: Constant.CONTAINER_SIZE_14, vertical: Constant.SIZE_05),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -92,7 +82,7 @@ class CreditPaymentApprovalListState
               ),
             if (item.managerName?.isNotEmpty ?? false)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: EdgeInsets.only(top: Constant.SIZE_04),
                 child: Text(
                   item.managerName!,
                   style: AppStyles.customTextStyle(
@@ -105,7 +95,7 @@ class CreditPaymentApprovalListState
               ),
             if (item.date?.isNotEmpty ?? false)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: EdgeInsets.only(top: Constant.SIZE_02),
                 child: Text(
                   item.date!,
                   style: AppStyles.customTextStyle(
@@ -131,7 +121,7 @@ class CreditPaymentApprovalListState
                   Constant.CONTAINER_SIZE_14,
                 ),
               ),
-            const SizedBox(width: 15),
+            SizedBox(width: Constant.CONTAINER_SIZE_15),
             SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
           ],
         ),
@@ -157,7 +147,7 @@ class CreditPaymentApprovalListState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          FontWeight.w500,
+          Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
         ),
       ),
@@ -167,13 +157,13 @@ class CreditPaymentApprovalListState
   Widget _buildErrorMessage(BuildContext context, String message) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Text(
           message,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
           textAlign: TextAlign.center,

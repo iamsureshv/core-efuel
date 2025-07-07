@@ -987,6 +987,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                       title: label,
                       initialSelectedValue: selectedValue,
                       onSelected: onSelected,
+                      isAddShow: true,
                     ),
                   );
                 },

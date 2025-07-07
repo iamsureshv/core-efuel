@@ -1,23 +1,6 @@
-import 'dart:convert';
-
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
-import 'package:efuelsoft/model/employee_attendance_model.dart';
-import 'package:efuelsoft/model/employee_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewEmployeeScreen extends ConsumerStatefulWidget {
   const ViewEmployeeScreen({super.key, required this.employeeDetail});
@@ -158,17 +141,6 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         ],
         centerTitle: true,
       ),
-      // appBar: CustomAppBar(
-      //   leading: IconButton(
-      //     onPressed: () => NavUtil.onBackPressed(context),
-      //     icon: SvgPicture.asset(
-      //       ImageAndSvgUtils.ARROW_BACKWORD_IOS,
-      //       color: Constant.WHITE_PRIMARY,
-      //     ),
-      //   ),
-
-      //   backgroundColor: Constant.GREEN_PRIMARY,
-      // ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Stack(

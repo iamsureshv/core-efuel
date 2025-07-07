@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sh
 import 'package:efuelsoft/Screens/admin/audit_reports/add_new_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/audit_reports/view_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 
 class ViewMonthAuditReportList extends ConsumerStatefulWidget {
   const ViewMonthAuditReportList({super.key, required this.auditType});
@@ -17,7 +16,6 @@ class ViewMonthAuditReportListState
     extends ConsumerState<ViewMonthAuditReportList> {
   bool _isLoading = false;
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -26,11 +24,10 @@ class ViewMonthAuditReportListState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -57,7 +54,7 @@ class ViewMonthAuditReportListState
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 6.0),
+            padding: EdgeInsets.only(right: Constant.SIZE_06),
             child: auditReportData.whenOrNull(
               data: (data) {
                 if (data.auditData == null) {
@@ -173,7 +170,7 @@ class ViewMonthAuditReportListState
                                 color: isSelected
                                     ? Constant.GREEN_PRIMARY
                                     : Colors.transparent,
-                                width: 2,
+                                width: Constant.SIZE_02,
                               ),
                             ),
                           ),
@@ -194,7 +191,7 @@ class ViewMonthAuditReportListState
                     },
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
 
                 // Data Display
                 Expanded(
@@ -241,7 +238,7 @@ class ViewMonthAuditReportListState
                       }
 
                       return ListView.builder(
-                        padding: const EdgeInsets.all(8),
+                        padding: EdgeInsets.all(Constant.SIZE_08),
                         itemCount: filteredList.length,
                         itemBuilder: (context, index) {
                           String monthKey = filteredList.keys.elementAt(index);
@@ -253,8 +250,10 @@ class ViewMonthAuditReportListState
                             children: [
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.all(12),
-                                margin: const EdgeInsets.symmetric(vertical: 6),
+                                padding:
+                                    EdgeInsets.all(Constant.CONTAINER_SIZE_12),
+                                margin: EdgeInsets.symmetric(
+                                    vertical: Constant.SIZE_06),
                                 decoration:
                                     AppStyles.listCardHeaderContainerDecoration(
                                         context),
@@ -286,8 +285,8 @@ class ViewMonthAuditReportListState
                                     );
                                   },
                                   child: Container(
-                                    margin:
-                                        const EdgeInsets.symmetric(vertical: 4),
+                                    margin: EdgeInsets.symmetric(
+                                        vertical: Constant.SIZE_04),
                                     decoration:
                                         AppStyles.listCardContainerDecoration(
                                             context),
@@ -320,9 +319,7 @@ class ViewMonthAuditReportListState
             ),
             if (_isLoading)
               SizedBox(
-                child: Center(
-                  child: ColorLoader3(),
-                ),
+                child: Center(child: ColorLoader3()),
               )
           ],
         ),

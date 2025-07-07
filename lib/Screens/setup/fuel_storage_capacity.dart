@@ -1,6 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
 
 class FuelStorageCapacitySection extends ConsumerStatefulWidget {
   const FuelStorageCapacitySection({super.key});
@@ -131,7 +129,7 @@ class _FuelStorageCapacitySectionState
               children: [
                 Expanded(
                   child: Text(
-                    selectedValue ?? title,
+                    selectedValue ?? "Please Select",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -143,8 +141,8 @@ class _FuelStorageCapacitySectionState
                 ),
                 SvgPicture.asset(
                   ImageAndSvgUtils.ARROW_DOWN_SVG,
-                  height: Constant.CONTAINER_SIZE_10,
-                  width: Constant.CONTAINER_SIZE_10,
+                  height: Constant.SIZE_08,
+                  width: Constant.SIZE_08,
                 ),
               ],
             ),
@@ -215,6 +213,7 @@ class _FuelStorageCapacitySectionState
                     ),
                   );
                 },
+                isTransparent: true,
               ),
             ),
           ],
@@ -238,6 +237,8 @@ class _FuelStorageCapacitySectionState
                     ),
                   );
                 },
+                isNumberEnable: true,
+                isTransparent: true,
               ),
             ),
             SizedBox(width: Constant.CONTAINER_SIZE_12),
@@ -247,6 +248,20 @@ class _FuelStorageCapacitySectionState
                 placeholder: "Enter Number",
                 controller: availableFuelControllers[index],
                 onChanged: (val) {
+                  final availableFuel = double.tryParse(val) ?? 0;
+                  final tankCapacity =
+                      double.tryParse(tankCapacityControllers[index].text) ?? 0;
+
+                  if (availableFuel > tankCapacity) {
+                    availableFuelControllers[index].clear();
+                    Utils.showToasts(
+                      "Available fuel must be less than tank capacity",
+                      context,
+                      ToastGravity.CENTER,
+                    );
+                    return;
+                  }
+
                   notifier.updateTank(
                     index,
                     FuelTank(
@@ -257,6 +272,9 @@ class _FuelStorageCapacitySectionState
                     ),
                   );
                 },
+                isNumberEnable: true,
+                isLastField: true,
+                isTransparent: true,
               ),
             ),
           ],

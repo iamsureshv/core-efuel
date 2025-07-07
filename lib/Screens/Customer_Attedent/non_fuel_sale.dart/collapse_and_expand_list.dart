@@ -32,7 +32,7 @@ class _ExpandableProductTileState extends State<ExpandableProductTile>
     _arrowAnimation = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
-      upperBound: 0.5, // 0.5 * 360 = 180 degrees
+      upperBound: 0.5,
     );
     if (widget.isExpanded) {
       _arrowAnimation.value = 0.5;
@@ -82,11 +82,8 @@ class _ExpandableProductTileState extends State<ExpandableProductTile>
                   ),
                 ),
                 RotationTransition(
-                  turns: _arrowAnimation,
-                  child:
-                  SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG)
-                      // const Icon(Icons.keyboard_arrow_down_rounded, size: 28),
-                ),
+                    turns: _arrowAnimation,
+                    child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG)),
               ],
             ),
           ),

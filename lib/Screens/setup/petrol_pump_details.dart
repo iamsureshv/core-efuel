@@ -109,6 +109,8 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             errorText: notifier.pumpNameError,
             controller: _petrolpumpName,
             onChanged: notifier.updatePumpName,
+            isLastField: true,
+            isTransparent: true,
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _label(context, "Who is your OMC?", Constant.CONTAINER_SIZE_18),
@@ -159,13 +161,12 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             onChanged: notifier.updateAddress,
           ),
           SizedBox(height: Constant.SIZE_08),
-          _inputBlock(
-            context,
-            label: "Zip Code*",
-            controller: _pincodeController,
-            errorText: notifier.zipCodeError,
-            onChanged: notifier.updateZipCode,
-          ),
+          _inputBlock(context,
+              label: "Zip Code*",
+              controller: _pincodeController,
+              errorText: notifier.zipCodeError,
+              onChanged: notifier.updateZipCode,
+              isNumberEnabled: true),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _label(
               context,
@@ -178,6 +179,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             errorText: notifier.emailError,
             controller: _emailController,
             onChanged: notifier.updateEmail,
+            isTransparent: true,
           ),
         ],
       ),
@@ -190,13 +192,12 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
           style: AppStyles.customTextStyle(
               context, Constant.BLACK_PRIMARY, weight, size));
 
-  Widget _inputBlock(
-    BuildContext context, {
-    required String label,
-    required TextEditingController controller,
-    required String? errorText,
-    required Function(String) onChanged,
-  }) =>
+  Widget _inputBlock(BuildContext context,
+          {required String label,
+          required TextEditingController controller,
+          required String? errorText,
+          required Function(String) onChanged,
+          isNumberEnabled = false}) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -207,6 +208,8 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             controller: controller,
             onChanged: onChanged,
             maxLength: (label == "Zip Code*") ? 6 : 50,
+            isNumberEnable: isNumberEnabled,
+            isTransparent: true,
           ),
         ],
       );

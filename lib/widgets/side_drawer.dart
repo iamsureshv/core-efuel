@@ -282,7 +282,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                         screenFrom: "gstReport"),
                               );
                             } else if (options[index].label == "Income Tax") {
-                              showCreditStatusAndRequestBottomSheet(
+                              showSelectionBottomSheet(
                                 context: context,
                                 title: "Income Tax",
                                 items: creditRequestList,

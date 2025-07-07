@@ -144,6 +144,32 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     }
   }
 
+  void removeItem(String type, String value) {
+    final current = state;
+    if (current == null) return;
+
+    switch (type) {
+      case 'product_category':
+        final updatedList =
+            current.productCategory.where((item) => item != value).toList();
+        state = current.copyWith(productCategory: updatedList);
+        break;
+      case 'product_type':
+        final updatedList =
+            current.productType.where((item) => item != value).toList();
+        state = current.copyWith(productType: updatedList);
+        break;
+      case 'product_name':
+        final updatedList =
+            current.productName.where((item) => item != value).toList();
+        state = current.copyWith(productName: updatedList);
+        break;
+      // Add more cases as needed
+      default:
+        Utils.printLog("Unknown dropdown type: $type");
+    }
+  }
+
   void updateItem(String type, String oldValue, String newValue) {
     final current = state;
     if (current == null) return;

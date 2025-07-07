@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 
 class AddProductTypeAndNameBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -35,17 +34,13 @@ class _AddProductTypeAndNameBottomSheetState
     _passwordController.text = widget.selectedValue ?? "";
   }
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -177,7 +172,9 @@ class _AddProductTypeAndNameBottomSheetState
             final type = widget.selectedType?.trim();
             if (type != null && type.isNotEmpty) {
               final newValue = "$password#true";
-              ref.read(dropdownProvider.notifier).addItem(type, newValue);
+              ref
+                  .read(dropdownProvider.notifier)
+                  .updateItem(type, widget.selectedValue!, newValue);
 
               if (mounted) {
                 Utils.showToasts(

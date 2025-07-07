@@ -1,6 +1,5 @@
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 
 class DispensingUnitListScreen extends ConsumerStatefulWidget {
   const DispensingUnitListScreen({Key? key, required this.isFirstTime})
@@ -91,7 +90,7 @@ class _DispensingUnitListScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
@@ -140,7 +139,7 @@ class _DispensingUnitListScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
-                  FontWeight.w400,
+                  Constant.FONT_WEIGHT_400,
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
@@ -153,7 +152,7 @@ class _DispensingUnitListScreenState
                 child: ElevatedButton.icon(
                   onPressed: () {
                     NavUtil.navigateToPushScreen(
-                        context, DispensingUnitFormScreen(isEdit: false));
+                        context, const DispensingUnitFormScreen(isEdit: false));
                   },
                   style: AppStyles.alertBoxButtonStyle(),
                   icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
@@ -162,7 +161,7 @@ class _DispensingUnitListScreenState
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
@@ -215,7 +214,7 @@ class _DispensingUnitListScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_18,
                   ),
                 ),
@@ -305,7 +304,7 @@ class _DispensingUnitListScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
@@ -328,7 +327,7 @@ class _DispensingUnitListScreenState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
             ),
@@ -349,7 +348,7 @@ class _DispensingUnitListScreenState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -357,5 +356,5 @@ class _DispensingUnitListScreenState
         ],
       ),
     );
-  } 
+  }
 }

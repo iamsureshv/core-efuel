@@ -1,324 +1,143 @@
-import 'dart:convert';
+// A polished, maintainable, and performance-refactored version of PurchaseListScreen in one file
 
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_leave_pending_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/download_reports/downoad_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
-import 'package:efuelsoft/model/attendance_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/search_bar_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 class PurchaseListScreen extends ConsumerStatefulWidget {
+  const PurchaseListScreen({super.key});
+
   @override
-  _PurchaseListScreenState createState() => _PurchaseListScreenState();
+  ConsumerState<PurchaseListScreen> createState() => _PurchaseListScreenState();
 }
 
 class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
+  final TextEditingController searchController = TextEditingController();
+
   String? selectedMonth;
   String? selectedStatus;
-  String? selectedLeaveType;
-  String? selectedHalfDay;
-  DateTime? selectedDate;
-  List<String> statusList = ["Fuel", "Non-fuel"];
 
-  final TextEditingController searchController = TextEditingController();
   int loginUserId = 0;
   int petrolPumpId = 0;
+
+  final List<String> statusList = ["Fuel", "Non-fuel"];
+
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
+    _fetchLoginUserDetails();
   }
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+  Future<void> _fetchLoginUserDetails() async {
+    loginUserId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    petrolPumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+    final isLoading = ref.watch(loadingProvider);
 
-    var params = jsonEncode({
+    final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/purchaselist",
     });
-    final shiftListAsync = ref.watch(getPurchaseListProvider(params));
-    final isLoading = ref.watch(loadingProvider);
+
+    final purchaseListAsync = ref.watch(getPurchaseListProvider(params));
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: const Color(0xFFF9F9F9),
-        centerTitle: true,
-        leading: Opacity(opacity: 0, child: Container()),
-        title: Center(
-          child: Text(
-            "Purchase",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-        ),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      appBar: _buildAppBar(context),
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SearchBarWidget(
+                  placeholder: "Search by Vendor Name and Invoice No",
+                  controller: searchController,
                 ),
-                isScrollControlled: true,
-                builder: (context) =>
-                    const DateRangeBottomSheet(screenFrom: "purchase"),
-              );
-            },
-          ),
-        ],
-      ),
-      body: Container(
-        color: const Color(0xFFF9F9F9),
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SearchBarWidget(
-                    placeholder: "Search by Vendor Name and Invoice No",
-                    controller: searchController,
-                  ),
-
-                  SizedBox(height: height * 0.02),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: Constant.CONTAINER_SIZE_40,
-                          margin: EdgeInsets.only(
-                              bottom: Constant.CONTAINER_SIZE_10),
-                          child: _buildSelectionField(
-                            context: context,
-                            title: "Select Month",
-                            items: ListUtil.monthList,
-                            selectedValue: selectedMonth,
-                            selectedFilter:
-                                selectedMonth != null ? true : false,
-                            onItemSelected: (value) {
-                              Utils.printLog("Selected Month $value");
-                              ref.read(selectedFilterProvider.notifier).state =
-                                  value;
-                              setState(() {
-                                selectedMonth = value;
-                              });
-                            },
-                          ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: Constant.CONTAINER_SIZE_40,
+                        margin:
+                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                        child: _buildSelectionField(
+                          context: context,
+                          title: "Select Month",
+                          items: ListUtil.monthList,
+                          selectedValue: selectedMonth,
+                          selectedFilter: selectedMonth != null ? true : false,
+                          onItemSelected: (value) {
+                            Utils.printLog("Selected Month $value");
+                            ref.read(selectedFilterProvider.notifier).state =
+                                value;
+                            setState(() {
+                              selectedMonth = value;
+                            });
+                          },
                         ),
                       ),
-                      SizedBox(width: Constant.CONTAINER_SIZE_10),
-                      Expanded(
-                        child: Container(
-                          height: Constant.CONTAINER_SIZE_40,
-                          margin: EdgeInsets.only(
-                              bottom: Constant.CONTAINER_SIZE_10),
-                          child: _buildSelectionField(
-                            context: context,
-                            title: "Stock Type",
-                            items: statusList,
-                            selectedValue: selectedStatus,
-                            selectedFilter:
-                                selectedStatus != null ? true : false,
-                            onItemSelected: (value) {
-                              Utils.printLog("Selected Status $value");
-                              ref.read(selectedStatusProvider.notifier).state =
-                                  value;
-                              setState(
-                                () {
-                                  selectedStatus = value;
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.010),
-                  // Shift List
-                  Expanded(
-                    child: shiftListAsync.when(
-                      data: (purchaseList) {
-                        if (purchaseList.isEmpty) {
-                          return Center(
-                            child: Text(
-                              "No purchase available",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_SECONDARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_20,
-                              ),
-                            ),
-                          );
-                        }
-
-                        purchaseList = purchaseList
-                            .map((monthData) {
-                              final filteredPurchases =
-                                  monthData.purchaseList?.where((purchase) {
-                                final matchesMonth = selectedMonth == null ||
-                                    (monthData.month
-                                            ?.split("-")
-                                            .first
-                                            .toLowerCase() ==
-                                        selectedMonth?.toLowerCase());
-
-                                final matchesStatus = selectedStatus == null ||
-                                    purchase.purchaseReqType?.toLowerCase() ==
-                                        (selectedStatus == "Fuel"
-                                            ? "fuel"
-                                            : "non-fuel");
-
-                                final matchesSearch = searchQuery == null ||
-                                    searchQuery.isEmpty ||
-                                    purchase.vendorName?.toLowerCase().contains(
-                                            searchQuery.toLowerCase()) ==
-                                        true ||
-                                    purchase.invoiceNo?.toLowerCase().contains(
-                                            searchQuery.toLowerCase()) ==
-                                        true;
-
-                                return matchesMonth &&
-                                    matchesStatus &&
-                                    matchesSearch;
-                              }).toList();
-
-                              filteredPurchases?.sort((a, b) {
-                                DateTime dateA = DateFormat("dd-MM-yyyy")
-                                    .parse(a.createdDate ?? "01-01-1970");
-                                DateTime dateB = DateFormat("dd-MM-yyyy")
-                                    .parse(b.createdDate ?? "01-01-1970");
-                                return dateB.compareTo(dateA);
-                              });
-
-                              return monthData.copyWith(
-                                  purchaseList: filteredPurchases);
-                            })
-                            .where((monthData) =>
-                                monthData.purchaseList?.isNotEmpty == true)
-                            .toList();
-
-                        if (purchaseList.isEmpty) {
-                          return Center(
-                            child: Text(
-                              "No purchase available",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_SECONDARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_20,
-                              ),
-                            ),
-                          );
-                        }
-
-                        return ListView.builder(
-                          itemCount: purchaseList.length,
-                          itemBuilder: (context, monthIndex) {
-                            final monthData = purchaseList[monthIndex];
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Month Header
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(12),
-                                  color: Constant.GREEN_SECONDARY,
-                                  child: Text(
-                                    monthData.month ?? "Unknown Month",
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_400,
-                                        Constant.CONTAINER_SIZE_18),
-                                  ),
-                                ),
-                                // Display Requests for the Month
-                                ...monthData.purchaseList
-                                        ?.map<Widget>((request) {
-                                      return RequestCard(
-                                          creditId: request.purchaseId ?? 0,
-                                          name: request.vendorName ??
-                                              "Unknown Customer",
-                                          date: request.createdDate ??
-                                              "Unknown Date",
-                                          category: request.purchaseReqType ==
-                                                  "Non-fuel"
-                                              ? "Non-fuel"
-                                              : "Fuel",
-                                          phone: request.invoiceNo ?? "");
-                                    }).toList() ??
-                                    [],
-
-                                SizedBox(height: Constant.SIZE_08),
-                              ],
+                    ),
+                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    Expanded(
+                      child: Container(
+                        height: Constant.CONTAINER_SIZE_40,
+                        margin:
+                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                        child: _buildSelectionField(
+                          context: context,
+                          title: "Stock Type",
+                          items: statusList,
+                          selectedValue: selectedStatus,
+                          selectedFilter: selectedStatus != null ? true : false,
+                          onItemSelected: (value) {
+                            Utils.printLog("Selected Status $value");
+                            ref.read(selectedStatusProvider.notifier).state =
+                                value;
+                            setState(
+                              () {
+                                selectedStatus = value;
+                              },
                             );
                           },
-                        );
-                      },
-                      loading: () => Center(child: ColorLoader3()),
-                      error: (error, stack) => Center(
-                        child: Text(
-                          "$error",
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: purchaseListAsync.when(
+                    data: (purchaseList) =>
+                        _buildPurchaseList(context, purchaseList, searchQuery),
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (err, _) => Center(
+                      child: Text("$err",
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
                             FontWeight.w500,
                             Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                      ),
+                          )),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            if (isLoading) Center(child: ColorLoader3()),
-          ],
-        ),
+          ),
+          if (isLoading) Center(child: ColorLoader3()),
+        ],
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_70),
         child: FloatingActionButton(
@@ -331,15 +150,124 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
               context,
               const PurchaseTabScreen(
                 isEdit: false,
-                isSelected: StockTab.fuel,
+                isSelected: PurchaseStockTab.fuel,
               ),
             );
           },
-          shape: const CircleBorder(),
           child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
         ),
       ),
       bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) => AppBar(
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
+        centerTitle: true,
+        leading: const Opacity(opacity: 0, child: SizedBox()),
+        title: Text(
+          "Purchase",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              isScrollControlled: true,
+              builder: (context) =>
+                  const DateRangeBottomSheet(screenFrom: "purchase"),
+            ),
+          )
+        ],
+      );
+
+  Widget _buildPurchaseList(
+    BuildContext context,
+    List<PurchaseListModel> list,
+    String searchQuery,
+  ) {
+    final filteredList = list
+        .map((monthData) {
+          final filteredPurchases = monthData.purchaseList?.where((purchase) {
+            final matchesMonth = selectedMonth == null ||
+                (monthData.month?.split("-").first.toLowerCase() ==
+                    selectedMonth?.toLowerCase());
+            final matchesStatus = selectedStatus == null ||
+                purchase.purchaseReqType?.toLowerCase() ==
+                    (selectedStatus == "Fuel" ? "fuel" : "non-fuel");
+            final matchesSearch = searchQuery.isEmpty ||
+                purchase.vendorName?.toLowerCase().contains(searchQuery) ==
+                    true ||
+                purchase.invoiceNo?.toLowerCase().contains(searchQuery) == true;
+            return matchesMonth && matchesStatus && matchesSearch;
+          }).toList()
+            ?..sort((a, b) => DateFormat("dd-MM-yyyy")
+                .parse(b.createdDate ?? "01-01-1970")
+                .compareTo(DateFormat("dd-MM-yyyy")
+                    .parse(a.createdDate ?? "01-01-1970")));
+
+          return monthData.copyWith(purchaseList: filteredPurchases);
+        })
+        .where((e) => e.purchaseList?.isNotEmpty == true)
+        .toList();
+
+    if (filteredList.isEmpty) {
+      return Center(
+        child: Text(
+          "No purchase available",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: filteredList.length,
+      itemBuilder: (context, index) {
+        final monthData = filteredList[index];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              color: Constant.GREEN_SECONDARY,
+              child: Text(
+                monthData.month ?? "Unknown Month",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_18,
+                ),
+              ),
+            ),
+            ...(monthData.purchaseList ?? []).map((request) => RequestCard(
+                  creditId: request.purchaseId ?? 0,
+                  name: request.vendorName ?? "Unknown Customer",
+                  date: request.createdDate ?? "Unknown Date",
+                  category: request.purchaseReqType == "Non-fuel"
+                      ? "Non-fuel"
+                      : "Fuel",
+                  phone: request.invoiceNo ?? "",
+                ))
+          ],
+        );
+      },
     );
   }
 
@@ -433,89 +361,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
       ),
     );
   }
-
-  void leaveBottomSheet(
-      BuildContext context,
-      WidgetRef ref,
-      AttendancesModel shiftList,
-      int id,
-      String? startDate,
-      String? endDate,
-      status) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      builder: (context) {
-        return ViewLeavePendingBottomSheet(
-            shiftList: shiftList,
-            id: id,
-            startDate: startDate!,
-            endDate: endDate!,
-            status: status);
-      },
-    );
-  }
-
-  void showPersentBottomSheet(BuildContext context, WidgetRef ref, int id,
-      String? startDate, String? endDate) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: ViewShiftBottomSheet(
-              id: id, startDate: startDate, endDate: endDate),
-        );
-      },
-    );
-  }
-
-  String formatterDate(String date) {
-    try {
-      DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd/MM/yyyy").format(parsedDate);
-    } catch (e) {
-      Utils.printLog("Invalid date format: $date, Error: $e");
-      return "Invalid Date";
-    }
-  }
-
-  handleShift(String status) {
-    switch (status) {
-      case "Ongoing":
-        return Constant.BLACK_PRIMARY;
-      case "Present":
-        return const Color(0xFF268F5D);
-      case "Pending":
-        return const Color(0xFFFFC107);
-      case "Approve":
-        return const Color(0xFF268F5D);
-      case "Leave":
-        return const Color(0xFFF44336);
-      case "Rejected":
-        return const Color(0xFFF44336);
-      case "Requested For Leave":
-        return const Color(0xFFFFC107);
-      default:
-        return Constant.BLACK_PRIMARY;
-    }
-  }
 }
 
-// Widget for Each Request Card
 class RequestCard extends ConsumerWidget {
   final int creditId;
   final String name;
@@ -598,7 +445,7 @@ class RequestCard extends ConsumerWidget {
                     purchaseId: creditId,
                   ));
             } else {
-              // ref.invalidate(getNonFuelPurchaseListProvider);
+              ref.invalidate(getNonFuelPurchaseListProvider);
 
               NavUtil.navigateToPushScreen(
                   context,

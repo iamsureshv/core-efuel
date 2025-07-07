@@ -1,19 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
-import 'package:efuelsoft/model/get_credit_list_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class PreviewScreen extends ConsumerStatefulWidget {
   final List<FuelCreditVehicleListModel> vehicleDetails;
@@ -29,6 +15,22 @@ class PreviewScreen extends ConsumerStatefulWidget {
 class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   String? selectedVehicle;
   bool _isLoading = false;
+  String userType = "";
+  @override
+  void initState() {
+    super.initState();
+    _getUserProfile();
+  }
+
+  Future<void> _getUserProfile() async {
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
+    setState(() {
+      userType = roles ?? '';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.isEdit;
@@ -190,8 +192,8 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                         //       : NetworkUrl.addCreditRequestUrl,
                         // };
 
-                        final isJar = widget.vehicleDetails
-                            .any((e) => e.fillType?.toLowerCase() == 'jar');
+                        // final isJar = widget.vehicleDetails
+                        //     .any((e) => e.fillType?.toLowerCase() == 'jar');
 
                         final params = {
                           'jsonData': widget.isEdit
@@ -241,10 +243,17 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                             });
                             ref.invalidate(getCreditListProvider);
                             ref.invalidate(getFuelCreditDetailsProvider);
-                            NavUtil.navigateToWithReplacement(
-                                // ignore: use_build_context_synchronously
-                                context,
-                                const CreditScreen());
+                            if (userType == "ADMIN") {
+                              NavUtil.navigateToWithReplacement(
+                                  // ignore: use_build_context_synchronously
+                                  context,
+                                  const AdminCreditListScreen());
+                            } else {
+                              NavUtil.navigateToWithReplacement(
+                                  // ignore: use_build_context_synchronously
+                                  context,
+                                  const CreditScreen());
+                            }
                           } else {
                             if (mounted) {
                               setState(() {
@@ -260,8 +269,6 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                         Utils.printLog(
                             'Error in Deletion button onPressed: $e');
                       }
-                      // Utils.showToasts("Credit request has been sent successfully", context, ToastGravity.CENTER);
-                      // NavUtil.navigateToWithReplacement(context, CreditScreen());
                     }
                   },
                 );

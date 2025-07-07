@@ -1,41 +1,11 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/model/view_expanse_model.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:collection/collection.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AddDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
   final ViewExpensesModel? data;
 
-  AddDGFuellingBottomSheet({
+  const AddDGFuellingBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
@@ -49,68 +19,55 @@ class AddDGFuellingBottomSheet extends ConsumerStatefulWidget {
 
 class _AddDGFuellingBottomSheetState
     extends ConsumerState<AddDGFuellingBottomSheet> {
-  final TextEditingController volumeController = TextEditingController();
-  final TextEditingController amountController = TextEditingController();
+  final volumeController = TextEditingController();
+  final amountController = TextEditingController();
 
+  final ImagePicker picker = ImagePicker();
   File? receiptImage;
   String? receiptImageFile;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   int expanceId = 0;
-  bool isModift = true;
-  final ImagePicker picker = ImagePicker();
-  bool _isLoading = false;
-  Future<void> captureReceipt() async {
-    final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      setState(() {
-        isModift = false;
-        receiptImage = File(croppedImage.path);
-        ref
-            .read(selectedImageProvider.notifier)
-            .setImage(File(croppedImage.path));
-      });
-    });
-  }
+  bool isLoading = false;
+  bool isModified = true;
 
   Map<String, String> _initialValues = {};
 
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
-    if (widget.isEdit && widget.data != null) {
-      final data = widget.data!;
-      amountController.text = data.totalAmount?.toString() ?? '';
-      volumeController.text = data.volume?.toString() ?? '';
-      expanceId = data.expenseId ?? 0;
+    _fetchUserData();
+    if (widget.isEdit && widget.data != null) _initializeEditData(widget.data!);
+  }
 
-      receiptImageFile = data.dgFuelReceipt ?? "";
-      if (receiptImageFile != null && receiptImageFile!.isNotEmpty) {
-        _base64ToFile(
-                receiptImageFile!, data.dgFuelReceiptFile ?? "Receipt.png")
-            .then((file) {
-          setState(() {
-            receiptImage = file;
-          });
-          ref.read(selectedImageProvider.notifier).setImage(file);
+  Future<void> _fetchUserData() async {
+    loginUserId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() {});
+  }
+
+  void _initializeEditData(ViewExpensesModel data) {
+    volumeController.text = data.volume?.toString() ?? '';
+    amountController.text = data.totalAmount?.toString() ?? '';
+    expanceId = data.expenseId ?? 0;
+    receiptImageFile = data.dgFuelReceipt ?? "";
+
+    _initialValues = {
+      "volume": volumeController.text,
+      "receiptImage": receiptImageFile ?? "",
+    };
+
+    if (receiptImageFile?.isNotEmpty ?? false) {
+      _base64ToFile(receiptImageFile!, data.dgFuelReceiptFile ?? "Receipt.png")
+          .then((file) {
+        setState(() {
+          receiptImage = file;
         });
-      }
-
-      // fuelVideoFile = data.dgFuelVideo ?? "";
-      // if (fuelVideoFile != null && fuelVideoFile!.isNotEmpty) {
-      //   _base64ToFile(fuelVideoFile!, data.dgFuelVideoFile ?? 'fuel_video.mp4')
-      //       .then((file) {
-      //     setState(() {
-      //       fuelVideo = file;
-      //     });
-      //   });
-      // }
-      // Utils.printLog("$receiptImageFile");
-
-      _initialValues = {
-        "volume": volumeController.text,
-        "receiptImage": receiptImageFile ?? "",
-        // "fuelVideo": fuelVideoFile ?? "",
-      };
+        ref.read(selectedImageProvider.notifier).setImage(file);
+      });
     }
   }
 
@@ -121,715 +78,304 @@ class _AddDGFuellingBottomSheetState
     return await file.writeAsBytes(bytes);
   }
 
-  double getFuelPrice(AsyncValue<List<PriceDetailsModel>> productPrices) {
-    return productPrices.maybeWhen(
-      data: (prices) {
-        if (prices.isEmpty) return 0.0;
+  Future<void> _captureReceipt() async {
+    Utils.takePicture(context, picker, (croppedImage) {
+      setState(() {
+        isModified = true;
+        receiptImage = File(croppedImage.path);
+        ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+      });
+    });
+  }
 
-        final fuelData = prices.firstWhere(
-          (element) => element.fuelType == "HSD",
-          orElse: () =>
-              PriceDetailsModel(quantity: "1L", fuelType: "", price: 0.0),
-        );
-
-        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+  double _getFuelPrice(AsyncValue<List<PriceDetailsModel>> prices) {
+    return prices.maybeWhen(
+      data: (list) {
+        return list.firstWhereOrNull((e) => e.fuelType == "HSD")?.price ?? 0.0;
       },
       orElse: () => 0.0,
     );
   }
 
-  int loginUserId = 0;
-  int petrolPumpId = 0;
+  Map<String, dynamic> _getJsonPayload() => {
+        "userId": loginUserId,
+        "petrolPumpId": petrolPumpId,
+        "litre": double.tryParse(volumeController.text),
+        "totalAmount": double.tryParse(amountController.text),
+      };
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+  void _handleSubmit() async {
+    FocusScope.of(context).unfocus();
 
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
+    final isValid = ref
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateTwoFiels(
+            context, volumeController.text, amountController.text);
+
+    final hasChanges = !const MapEquality().equals(_initialValues, {
+      "volume": volumeController.text,
+      "receiptImage": receiptImageFile ?? "",
     });
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final validationState = ref.watch(addExpensesProvider);
+    if (widget.isEdit && !hasChanges) {
+      Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+      return;
+    }
 
-    final productPrices = ref.watch(getProductPriceListProvider("Fuel"));
-    final pricePerLitre = getFuelPrice(productPrices);
+    if (receiptImage == null) {
+      Utils.showToasts("Please upload documents", context, ToastGravity.CENTER);
+      return;
+    }
 
-    final volume = double.tryParse(volumeController.text) ?? 0.0;
-    final totalAmount = (volume * pricePerLitre).toStringAsFixed(2);
-    amountController.text = totalAmount;
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 10,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  widget.header,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
-                    Constant.CONTAINER_SIZE_20,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: buildTextField(
-                        context,
-                        "Volume*",
-                        "Enter Number",
-                        volumeController,
-                        validationState.volumeError,
-                        onChanged: (value) {
-                          final volume = double.tryParse(value) ?? 0.0;
+    if (!isValid) {
+      Utils.showToasts(
+          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+      return;
+    }
 
-                          if (volume > 500) {
-                            volumeController.clear();
-
-                            ref
-                                .read(addExpensesProvider.notifier)
-                                .setVolume("");
-                            Utils.showToasts(
-                                "Volume must be less than or equal to 500 litres",
-                                context,
-                                ToastGravity.CENTER);
-                          } else {
-                            ref
-                                .read(addExpensesProvider.notifier)
-                                .setVolume(value);
-                          }
-                        },
-                        // onChanged: (value) => ref
-                        //     .watch(addExpensesProvider.notifier)
-                        //     .setVolume(value),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: buildTextField(
-                          context,
-                          "Total Amount*",
-                          "Enter Number",
-                          amountController,
-                          enabled: false,
-                          validationState.totalAmountError, onChanged: (value) {
-                        ref
-                            .watch(addExpensesProvider.notifier)
-                            .setTotalAmount(value);
-                      }),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 24),
-                receiptImage != null
-                    ? GestureDetector(
-                        onTap: () async {
-                          if (widget.isEdit) {
-                            showImagePopup(context, receiptImage);
-                          } else {
-                            showImagePopup(context, receiptImage);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.image, color: Colors.black54),
-                              const SizedBox(width: 10),
-                              // Show only the file name
-                              if (receiptImage != null)
-                                Expanded(
-                                  child: Text(
-                                    receiptImage!.path.split('/').last,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                  ),
-                                ),
-                              Utils.buildPopupMenu(
-                                context: context,
-                                onRemove: () {
-                                  setState(() {
-                                    receiptImage = null;
-                                  });
-                                  ref.invalidate(selectedImageProvider);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : DottedBoxCaptureButton(
-                        onPressed: captureReceipt,
-                        title: 'Please capture and upload the DG fuel receipt',
-                        buttonText: 'Capture Receipt',
-                      ),
-                SizedBox(height: 32),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: OutlinedButton(
-                          style: AppStyles.outlineButtonStyle(),
-                          onPressed: () {},
-                          child: Text(
-                            'Cancel',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.GREEN_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff06883E),
-                            foregroundColor: Constant.WHITE_PRIMARY,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.CONTAINER_SIZE_10),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: Constant.CONTAINER_SIZE_12,
-                            ),
-                          ),
-                          onPressed: () {
-                            bool isValid = ref
-                                .watch(addExpensesProvider.notifier)
-                                .login(context, volumeController.text,
-                                    amountController.text);
-                            if (isValid) {
-                              bool hasChanges =
-                                  !MapEquality().equals(_initialValues, {
-                                "volume": volumeController.text,
-                                "receiptImage": receiptImageFile ?? "",
-                                // "fuelVideo": fuelVideoFile ?? "",
-                              });
-                              if (widget.isEdit && !hasChanges) {
-                                Utils.showToasts("No changes detected", context,
-                                    ToastGravity.CENTER);
-                                return;
-                              }
-
-                              if (receiptImage == null) {
-                                Utils.showToasts("Please upload documents",
-                                    context, ToastGravity.CENTER);
-                              } else {
-                                Utils.showCustomDialogueBox(
-                                    context: context,
-                                    title: "Confirm Submission?",
-                                    message:
-                                        "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                                    onConfirm: () async {
-                                      if (receiptImage != null) {
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = true;
-                                          });
-                                        }
-
-                                        try {
-                                          final params = {
-                                            'jsonKey1': "dgFuellingInput",
-                                            'jsonData': widget.isEdit
-                                                ? getDespensingUnitJsonData()
-                                                : getDespensingUnitJsonData(),
-                                            'filekeyname1': "receiptImage",
-                                            "image1": receiptImage,
-                                            // 'filekeyname2': "fillingVideo",
-                                            // "image2": fuelVideo,
-                                            'url': widget.isEdit
-                                                ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
-                                                : NetworkUrl.addExpensesUrl,
-                                          };
-                                          Utils.printLog("Json Params $params");
-
-                                          final SuccessErrorMessageModel
-                                              responseData;
-                                          if (widget.isEdit) {
-                                            responseData = await ref.read(
-                                                updateDgFuelProvider(params)
-                                                    .future);
-                                          } else {
-                                            responseData = await ref.read(
-                                                addExpensesToAPiProvider(params)
-                                                    .future);
-                                          }
-                                          if (responseData != null) {
-                                            String? message = responseData
-                                                        .message?.isNotEmpty ==
-                                                    true
-                                                ? responseData.message
-                                                : responseData.error;
-
-                                            Utils.printLog(
-                                                "Final Message: $message");
-
-                                            if (message != null &&
-                                                message.isNotEmpty) {
-                                              WidgetsBinding.instance
-                                                  .addPostFrameCallback((_) {
-                                                Utils.showToasts(
-                                                    message,
-                                                    context,
-                                                    ToastGravity.CENTER);
-                                                ref.invalidate(
-                                                    getExpansesListProvider);
-
-                                                NavUtil.onBackPressed(context);
-                                                if (mounted) {
-                                                  setState(() {
-                                                    _isLoading = false;
-                                                  });
-                                                }
-                                              });
-                                            }
-                                          }
-                                        } catch (e) {
-                                          if (mounted) {
-                                            setState(() {
-                                              _isLoading = false;
-                                            });
-                                          }
-                                        }
-                                      } else {
-                                        Utils.showToasts("please take selfie",
-                                            context, ToastGravity.CENTER);
-                                      }
-
-                                      // efuel/adddgfuel
-                                    });
-                              }
-                            } else {
-                              Utils.showToasts(
-                                  "Please fill all mandatory fields",
-                                  context,
-                                  ToastGravity.CENTER);
-                            }
-                          },
-                          child: Text(
-                            widget.isEdit ? 'Update' : 'Submit',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ),
-        if (_isLoading)
-          SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
-            ),
-          )
-      ],
-    );
-  }
-
-  Map<String, dynamic> getDespensingUnitJsonData() {
-    Utils.printLog("Adding dispensing unit");
-
-    final data = {
-      "userId": loginUserId,
-      "petrolPumpId": petrolPumpId,
-      "litre": volumeController.text,
-      "totalAmount": amountController.text
-    };
-    return data;
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-
-/**
-   * This method is used to show  profile image , 
-   * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
+    Utils.showCustomDialogueBox(
       context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONATAINER_SIZE_400,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_10),
-                                child: _buildImageWidget(profile),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
+      title: "Confirm Submission?",
+      message:
+          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+      onConfirm: () async {
+        if (mounted) setState(() => isLoading = true);
+
+        final params = {
+          'jsonKey1': "dgFuellingInput",
+          'jsonData': _getJsonPayload(),
+          'filekeyname1': "receiptImage",
+          "image1": receiptImage,
+          'url': widget.isEdit
+              ? "${NetworkUrl.updateExpensesUrl}?expenseId=$expanceId"
+              : NetworkUrl.addExpensesUrl,
+        };
+
+        try {
+          final provider = widget.isEdit
+              ? updateDgFuelProvider(params)
+              : addExpensesToAPiProvider(params);
+
+          final response = await ref.read(provider.future);
+
+          if (response.message?.isNotEmpty == true ||
+              response.error?.isNotEmpty == true) {
+            final message = response.message ?? response.error ?? "Success";
+            // ignore: use_build_context_synchronously
+            Utils.showToasts(message, context, ToastGravity.CENTER);
+            ref.invalidate(getExpansesListProvider);
+            // ignore: use_build_context_synchronously
+            NavUtil.onBackPressed(context);
+          }
+        } catch (_) {
+          // ignore: use_build_context_synchronously
+          Utils.showToasts("Submission failed", context, ToastGravity.CENTER);
+        } finally {
+          if (mounted) setState(() => isLoading = false);
+        }
       },
     );
   }
 
-  Widget _buildImageWidget(dynamic profile) {
-    if (profile is File) {
-      Utils.printLog("Image Is File $profile");
-      return Image.file(
-        profile,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-      );
-    } else if (profile is String) {
-      try {
-        if (profile.contains(',') && profile.contains('base64')) {
-          // Handle prefixed base64 string (e.g., data:image/png;base64,...)
-          Utils.printLog("Image Is Prefixed Base64 $profile");
-          final base64Str = profile.split(',').last;
-          return Image.memory(
-            base64Decode(base64Str),
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        } else if (_isBase64(profile)) {
-          // Handle raw base64 string
-          Utils.printLog("Image Is Raw Base64 $profile");
-          return Image.memory(
-            base64Decode(profile),
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        } else {
-          // Treat as asset path
-          Utils.printLog("Image Is Asset $profile");
-          return Image.asset(
-            profile,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-          );
-        }
-      } catch (_) {
-        return _buildFallbackImage();
-      }
-    } else {
-      return _buildFallbackImage();
-    }
-  }
+  @override
+  Widget build(BuildContext context) {
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
+    final productPrices = ref.watch(getProductPriceListProvider("Fuel"));
+    final pricePerLitre = _getFuelPrice(productPrices);
 
-  /// Optional: A helper to loosely validate base64 strings
-  bool _isBase64(String str) {
-    final base64RegExp = RegExp(r'^[A-Za-z0-9+/=]+\s*$');
-    return base64RegExp.hasMatch(str) &&
-        str.length > 100; // add length to reduce false positives
-  }
+    final volume = double.tryParse(volumeController.text) ?? 0.0;
+    final totalAmount = (volume * pricePerLitre).toStringAsFixed(2);
+    amountController.text = totalAmount;
 
-  Widget _buildFallbackImage() {
-    return Container(
-      color: Colors.grey[200],
-      child: const Center(
-        child: Icon(
-          Icons.broken_image,
-          color: Colors.grey,
-          size: 50,
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16,
+          vertical: Constant.CONTAINER_SIZE_10),
+      child: SingleChildScrollView(
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DragIndicatorWidget(),
+                _buildHeader(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
+                _buildFormFields(validationState),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
+                _buildReceiptField(),
+                SizedBox(height: Constant.CONTAINER_SIZE_30),
+                _buildActionButtons(context),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
+              ],
+            ),
+            if (isLoading)
+              SizedBox(
+                  height: Constant.CONTAINER_SIZE_320,
+                  child: Center(child: ColorLoader3())),
+          ],
         ),
       ),
     );
   }
 
-  void showVideoPopup(BuildContext context, File videoFile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _VideoDialog(file: videoFile),
-    );
-  }
-}
-
-class _VideoDialog extends StatefulWidget {
-  final File file;
-
-  const _VideoDialog({required this.file});
-
-  @override
-  State<_VideoDialog> createState() => _VideoDialogState();
-}
-
-class _VideoDialogState extends State<_VideoDialog> {
-  late VideoPlayerController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = VideoPlayerController.file(widget.file)
-      ..initialize().then((_) {
-        setState(() {});
-        _controller.play();
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            // width: 300,
-            height: 300,
-            padding: const EdgeInsets.all(16),
-            child: _controller.value.isInitialized
-                ? AspectRatio(
-                    aspectRatio: _controller.value.aspectRatio,
-                    child: VideoPlayer(_controller),
-                  )
-                : const Center(child: CircularProgressIndicator()),
-          ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.close, size: 24),
-            ),
-          ),
-        ],
+  Widget _buildHeader() {
+    return Text(
+      widget.header,
+      style: AppStyles.customTextStyle(
+        context,
+        Constant.BLACK_PRIMARY,
+        FontWeight.w600,
+        Constant.CONTAINER_SIZE_20,
       ),
     );
   }
-}
 
-class DottedContainer extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String title;
-  final String buttonText;
-
-  const DottedContainer({
-    required this.onPressed,
-    required this.title,
-    required this.buttonText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.grey,
-          style: BorderStyle
-              .solid, // For solid dotted style you can replace with dashed
+  Widget _buildFormFields(CommonFieldsValidationNotifier validationState) {
+    return Row(
+      children: [
+        Expanded(
+          child: CommonTextFieldWidget(
+            header: "Volume*",
+            placeholder: "Enter Number",
+            errorText: validationState.firstFieldError,
+            controller: volumeController,
+            onChanged: (value) {
+              final volume = double.tryParse(value) ?? 0.0;
+              if (volume > 500) {
+                volumeController.clear();
+                ref
+                    .read(commonFormFieldsValidationProvider.notifier)
+                    .setfirstField(value);
+                Utils.showToasts("Volume must be ≤ 500 litres", context,
+                    ToastGravity.CENTER);
+              } else {
+                ref
+                    .read(commonFormFieldsValidationProvider.notifier)
+                    .setfirstField(value);
+              }
+            },
+            isNumberEnable: true,
+            isLastField: true,
+          ),
         ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.upload_file, size: 40, color: Colors.grey),
-          SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
+        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        Expanded(
+          child: CommonTextFieldWidget(
+            header: "Total Amount*",
+            placeholder: "Auto Calculated",
+            errorText: validationState.secondFieldError,
+            controller: amountController,
+            onChanged: (value) {
+              ref
+                  .read(commonFormFieldsValidationProvider.notifier)
+                  .setsecondField(value);
+            },
+            isReadOnly: true,
+            isLastField: true,
           ),
-          SizedBox(height: 16),
-          TextButton(
-            onPressed: onPressed,
-            child: Text(
-              buttonText,
-              style:
-                  TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReceiptField() {
+    return receiptImage != null
+        ? GestureDetector(
+            onTap: () {
+              NavUtil.navigateToPushScreen(
+                context,
+                ImagePreviewPage(imageUrls: [receiptImage]),
+              );
+            },
+            child: Container(
+              padding:
+                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_SECONDARY,
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+                  SizedBox(width: Constant.CONTAINER_SIZE_10),
+                  Expanded(
+                    child: Text(
+                      receiptImage!.path.split('/').last,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      setState(() => receiptImage = null);
+                      ref.invalidate(selectedImageProvider);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          )
+        : DottedBoxCaptureButton(
+            onPressed: _captureReceipt,
+            title: 'Please capture and upload the DG fuel receipt',
+            buttonText: 'Capture Receipt',
+          );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: Constant.CONTAINER_SIZE_48,
+            child: OutlinedButton(
+              onPressed: () => NavUtil.onBackPressed(context),
+              style: AppStyles.outlineButtonStyle(),
+              child: Text(
+                'Cancel',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        Expanded(
+          child: SizedBox(
+            height: Constant.CONTAINER_SIZE_48,
+            child: ElevatedButton(
+              onPressed: _handleSubmit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                ),
+              ),
+              child: Text(
+                widget.isEdit ? 'Update' : 'Submit',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.WHITE_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

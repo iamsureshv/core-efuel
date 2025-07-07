@@ -12,7 +12,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
   final TextEditingController controller;
   final Function(String) onTaped;
   final String? header;
-  // final String? placeholder;
+  final bool isTransparent;
 
   const CommonDateFieldWidget({
     super.key,
@@ -20,7 +20,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
     required this.controller,
     required this.onTaped,
     this.header,
-    // this.placeholder,
+    this.isTransparent = false,
   });
 
   @override
@@ -75,7 +75,8 @@ class CommonDateFieldWidget extends ConsumerWidget {
               Constant.CONTAINER_SIZE_14,
             ),
             filled: true,
-            fillColor: Constant.WHITE_PRIMARY,
+            fillColor:
+                isTransparent ? Constant.transparent : Constant.WHITE_PRIMARY,
             errorText:
                 (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
             errorStyle: TextStyle(

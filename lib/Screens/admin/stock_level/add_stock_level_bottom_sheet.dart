@@ -290,13 +290,16 @@ class _AddStockLevelBottomSheetState
             ],
           ),
           const SizedBox(height: 10),
-          CommonTextFieldWidget(
-            header: "Product Name",
-            placeholder: "Enter Name*",
-            errorText: nonFuelProvider.productNameError,
-            controller: _productNameController,
-            onChanged: (value) => nonFuelProvider.setProductName(value),
-            isNumberEnable: false,
+          Expanded(
+            child: buildDropdownField(
+              context,
+              label: "Product Name*",
+              selectedValue: productName ?? "",
+              selecedType: "product_name",
+              onSelected: (val) => setState(
+                () => nonFuelProvider.setProductName(val),
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           Row(

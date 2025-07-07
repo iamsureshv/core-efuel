@@ -1,23 +1,11 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendent_dashboard.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/add_fuelSale_data.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 class NonFuelSaleList extends ConsumerStatefulWidget {
   const NonFuelSaleList({super.key});
 
+  @override
   NonFuelSaleListState createState() => NonFuelSaleListState();
 }
 
@@ -31,18 +19,24 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
   }
 
   int loginUserId = 0;
+  bool _isInitialized = false;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'year': "2025",
       'id': loginUserId,
@@ -140,15 +134,6 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                       return {"date": dateObj.date ?? ""};
                     }).toList();
                   }
-                  // if (data.dateList != null) {
-                  //   var monthItem = data.dateList!;
-                  //   if (monthItem != null && monthItem != null) {
-                  //     fullList[monthItem] =
-                  //         monthItem!.map((dateObj) {
-                  //       return {"date": dateObj.date ?? ""};
-                  //     }).toList();
-                  //   }
-                  // }
 
                   Map<String, List<Map<String, String>>> filteredData = {};
                   if (selectedMonth == "All") {
@@ -242,7 +227,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
                 loading: () => Center(child: ColorLoader3()),
                 error: (error, stackTrace) => Center(
                   child: Text(
-                    "Error loading data",
+                    error.toString(),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -266,7 +251,10 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
           NavUtil.navigateToPushScreen(
               context, const NonFuelSaleScreen(isEdit: false));
         },
-        child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
+        child: Icon(Icons.add,
+            size: Constant.CONTAINER_SIZE_24,
+            weight: Constant.CONTAINER_SIZE_16,
+            opticalSize: Constant.CONTAINER_SIZE_30),
       ),
     );
   }

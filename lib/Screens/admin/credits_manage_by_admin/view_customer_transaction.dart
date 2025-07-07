@@ -419,7 +419,7 @@ class _TransactionDetailsScreenState
           Expanded(
             child: OutlinedButton(
               onPressed: () {
-                showCreditStatusAndRequestBottomSheet(
+                showSelectionBottomSheet(
                   context: context,
                   title: "Credit Request",
                   items: creditRequestList,
