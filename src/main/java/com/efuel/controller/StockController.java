@@ -323,14 +323,12 @@ public class StockController {
         LocalDate startDate = LocalDate.parse(startDateStr.trim(), formatter);
         LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
 
-        // ✅ Get sales for DSR
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
         List<LocalDate> dateList = startDate.datesUntil(endDate.plusDays(1)).collect(Collectors.toList());
 
         byte[] dsrBytes = stockService.generateDSRExcel(sales);
         byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
 
-        // ✅ Create ZIP file with both Excels
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
             ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");

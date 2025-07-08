@@ -821,7 +821,10 @@ public class StockServiceImpl implements StockService {
         headerRow.createCell(colIndex++).setCellValue("Non-Fuel Total");
         headerRow.createCell(colIndex++).setCellValue("Closing Balance");
 
-        // Convert List<Object[]> to Map<LocalDate, List<Object[]>>
+        Map<Integer, String> nozzleIdToFuelType = nozzleRepository.findAll()
+                .stream()
+                .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
+
         List<Object[]> rawFuelSales = nozzleReadingRepository.findFuelSalesForMultipleDates(petrolPumpId, dates);
         Map<LocalDate, List<Object[]>> fuelSalesMap = rawFuelSales.stream()
                 .collect(Collectors.groupingBy(
@@ -831,13 +834,11 @@ public class StockServiceImpl implements StockService {
         Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestFuelPrices(petrolPumpId)
                 .stream()
                 .collect(Collectors.toMap(
-                        row -> (String) row[0],   // fuelType
-                        row -> (Double) row[1]    // price
+                        row -> (String) row[0],
+                        row -> (Double) row[1]
                 ));
 
-
         List<NonFuelSale> rawNonFuelSales = nonFuelSaleRepository.findNonFuelSalesByPumpAndDates(petrolPumpId, dates);
-
         Map<LocalDate, List<NonFuelSale>> nonFuelMap = rawNonFuelSales.stream()
                 .collect(Collectors.groupingBy(n -> {
                     try {
@@ -848,7 +849,6 @@ public class StockServiceImpl implements StockService {
                     }
                 }));
 
-        // Convert List<Object[]> to Map<LocalDate, Double>
         Map<LocalDate, Double> openingMap = saleCalculationRepository.findOpeningBalanceForDates(petrolPumpId, dates).stream()
                 .collect(Collectors.toMap(
                         row -> ((java.sql.Date) row[0]).toLocalDate(),
@@ -873,22 +873,14 @@ public class StockServiceImpl implements StockService {
                         row -> ((Number) row[1]).doubleValue()
                 ));
 
-        Map<String, Double> onlinePaymentsMap = new HashMap<>();
-        for (Object[] row : salesPaymentRepository.findOnlinePaymentsForDates(petrolPumpId, dates)) {
-            String date = ((Date) row[0]).toString();
-            Double amount = ((Number) row[1]).doubleValue();
-            onlinePaymentsMap.put(date, amount);
-        }
-
+        // Prepare distinct fuel types
         Set<String> allFuelTypes = fuelSalesMap.values().stream()
                 .flatMap(List::stream)
-                .map(obj -> {
-                    Integer nozzleId = (Integer) obj[1];
-                    return nozzleRepository.findById(nozzleId).map(Nozzle::getFuelType).orElse(null);
-                })
+                .map(obj -> nozzleIdToFuelType.get((Integer) obj[1]))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
+        // Create dynamic fuel columns
         int fuelColStart = 2;
         Map<String, Integer> fuelColMap = new HashMap<>();
         int dynamicColIndex = fuelColStart;
@@ -899,6 +891,7 @@ public class StockServiceImpl implements StockService {
             dynamicColIndex += 2;
         }
 
+        // Fill data rows
         int rowIndex = 1;
         for (LocalDate date : dates) {
             String dateStr = date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -915,11 +908,11 @@ public class StockServiceImpl implements StockService {
                 Number amt = (Number) obj[2];
                 Double amount = amt != null ? amt.doubleValue() : 0.0;
 
-                nozzleRepository.findById(nozzleId).ifPresent(nozzle -> {
-                    typeToAmount.merge(nozzle.getFuelType(), amount, Double::sum);
-                });
+                String fuelType = nozzleIdToFuelType.get(nozzleId);
+                if (fuelType != null) {
+                    typeToAmount.merge(fuelType, amount, Double::sum);
+                }
             }
-
 
             for (String fuelType : allFuelTypes) {
                 Double amount = typeToAmount.getOrDefault(fuelType, 0.0);
@@ -941,13 +934,13 @@ public class StockServiceImpl implements StockService {
                 row.createCell(col++).setCellValue(nfs.getPaymentType());
                 row.createCell(col++).setCellValue(nfs.getTotal());
             } else {
-                col += 4; // leave empty cells
+                col += 4;
             }
 
             row.createCell(col).setCellValue(closingMap.getOrDefault(date, 0.0));
         }
 
-        // Write to byte stream
+        // Write to output
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         workbook.write(bos);
         workbook.close();

@@ -205,7 +205,7 @@ public class DensityServiceImpl implements DensityService {
 			// Save Receipt Details
 			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
 			ReceiptDetails receipt = new ReceiptDetails();
-			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+			receipt.setReceiptQuantity(receiptReq.getReceiptQuantity());
 			receipt.setChamber1(receiptReq.getChamber1());
 			receipt.setChamber2(receiptReq.getChamber2());
 			receipt.setChamber3(receiptReq.getChamber3());
@@ -296,7 +296,7 @@ public class DensityServiceImpl implements DensityService {
 			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
 			ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(densityId)
 					.orElse(new ReceiptDetails());
-			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+			receipt.setReceiptQuantity(receiptReq.getReceiptQuantity());
 			receipt.setChamber1(receiptReq.getChamber1());
 			receipt.setChamber2(receiptReq.getChamber2());
 			receipt.setChamber3(receiptReq.getChamber3());
