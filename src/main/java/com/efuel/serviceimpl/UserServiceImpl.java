@@ -846,27 +846,38 @@ public class UserServiceImpl implements UserService {
                     String profileFileName = uploadImageHelper.saveBase64Image(base64);
                     employee.setProfilePicture(profileFileName);
                 });
-                Optional.ofNullable(input.getPanCardInput().getPanNo()).ifPresent(employee::setPanCardNo);
-                Optional.ofNullable(input.getPanCardInput().getPanBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
-                    String panDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setPanCardDoc(panDocName);
+                Optional.ofNullable(input.getPanCardInput()).ifPresent(panCardInput -> {
+                    Optional.ofNullable(panCardInput.getPanNo()).ifPresent(employee::setPanCardNo);
+                    Optional.ofNullable(panCardInput.getPanBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
+                        String panDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setPanCardDoc(panDocName);
+                    });
                 });
-                Optional.ofNullable(input.getAadharInput().getAddharNo()).ifPresent(employee::setAadharCardNo);
-                Optional.ofNullable(input.getAadharInput().getAddharBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
-                    String aadharDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setAadharCardDoc(aadharDocName);
+
+                Optional.ofNullable(input.getAadharInput()).ifPresent(aadharInput -> {
+                    Optional.ofNullable(aadharInput.getAddharNo()).ifPresent(employee::setAadharCardNo);
+                    Optional.ofNullable(aadharInput.getAddharBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
+                        String aadharDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setAadharCardDoc(aadharDocName);
+                    });
                 });
-                Optional.ofNullable(input.getBankPassbookInput().getBankPassbookBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
-                    String bankDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setBankPassbook(bankDocName);
+
+                Optional.ofNullable(input.getBankPassbookInput()).ifPresent(bankPassbookInput -> {
+                    Optional.ofNullable(bankPassbookInput.getBankPassbookBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
+                        String bankDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setBankPassbook(bankDocName);
+                    });
                 });
-                Optional.ofNullable(input.getPoliceVerificationInput().getPoliceVerificationBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
-                    String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
-                    employee.setPoliceVerificationDoc(policeVerificationDoc);
+
+                Optional.ofNullable(input.getPoliceVerificationInput()).ifPresent(policeVerificationInput -> {
+                    Optional.ofNullable(policeVerificationInput.getPoliceVerificationBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
+                        String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
+                        employee.setPoliceVerificationDoc(policeVerificationDoc);
+                    });
                 });
 
                 userRepository.save(employee);
