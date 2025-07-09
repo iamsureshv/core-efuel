@@ -17,6 +17,7 @@ class _SuperAdminDashboardScreenState
   String userName = "";
   String userRole = "";
   bool _isLoading = false;
+  File? selectedImage;
 
   @override
   void initState() {
@@ -51,6 +52,7 @@ class _SuperAdminDashboardScreenState
         return false;
       },
       child: Scaffold(
+        backgroundColor: Constant.WHITE_SECONDARY,
         appBar: _buildAppBar(),
         body: SafeArea(
           child: Container(
@@ -184,12 +186,101 @@ class _SuperAdminDashboardScreenState
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black54,
-      builder: (_) => FuelInputDialog(
+      builder: (_) => const FuelInputDialog(
         fuelType: '',
         child: ExcelUploadBottomSheet(header: "Upload Excel", isEdit: false),
       ),
     );
   }
+
+  // Future<void> _showProfileDialog() async {
+  //   await showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (_) => Dialog(
+  //       surfaceTintColor: Constant.WHITE_PRIMARY,
+  //       insetPadding: EdgeInsets.all(Constant.SIZE_15),
+  //       shape: RoundedRectangleBorder(
+  //         borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+  //       ),
+  //       child: Stack(
+  //         children: [
+  //           Padding(
+  //             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 Stack(
+  //                   alignment: Alignment.center,
+  //                   children: [
+  //                     CircleAvatar(
+  //                       radius: Constant.CONTAINER_SIZE_50,
+  //                       backgroundImage: const NetworkImage(
+  //                         "https://randomuser.me/api/portraits/men/45.jpg",
+  //                       ),
+  //                     ),
+  //                     Positioned(
+  //                       top: -5,
+  //                       right: -5,
+  //                       child: Container(
+  //                         padding: EdgeInsets.all(Constant.SIZE_06),
+  //                         decoration: BoxDecoration(
+  //                           color: Constant.WHITE_PRIMARY,
+  //                           shape: BoxShape.circle,
+  //                           boxShadow: [
+  //                             BoxShadow(
+  //                               color: Colors.black.withOpacity(0.1),
+  //                               blurRadius: 4,
+  //                               offset: Offset(0, 2),
+  //                             )
+  //                           ],
+  //                         ),
+  //                         child: SvgPicture.asset(
+  //                           ImageAndSvgUtils.EDIT_SVG,
+  //                           height: Constant.CONTAINER_SIZE_18,
+  //                           width: Constant.CONTAINER_SIZE_18,
+  //                           color: Constant.GREEN_PRIMARY,
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+
+  //                 SizedBox(height: Constant.CONTAINER_SIZE_20),
+  //                 _buildLogoutButton(),
+  //               ],
+  //             ),
+  //           ),
+  //           Positioned(
+  //             top: Constant.SIZE_08,
+  //             right: Constant.SIZE_08,
+  //             child: GestureDetector(
+  //               onTap: () => NavUtil.onBackPressed(context),
+  //               child: Container(
+  //                 padding: EdgeInsets.all(Constant.SIZE_05),
+  //                 decoration: BoxDecoration(
+  //                   color: Constant.WHITE_PRIMARY,
+  //                   shape: BoxShape.circle,
+  //                   boxShadow: [
+  //                     BoxShadow(
+  //                       color: Constant.BLACK_PRIMARY,
+  //                       blurRadius: Constant.SIZE_05,
+  //                     ),
+  //                   ],
+  //                 ),
+  //                 child: Icon(
+  //                   Icons.close,
+  //                   size: Constant.CONTAINER_SIZE_24,
+  //                   color: Constant.BLACK_PRIMARY,
+  //                 ),
+  //               ),
+  //             ),
+  //           )
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Future<void> _showProfileDialog() async {
     await showDialog(
@@ -201,82 +292,211 @@ class _SuperAdminDashboardScreenState
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
         ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    // onTap: () => showCustomDialogueBox(context, () {}),
-                    child: CircleAvatar(
-                      radius: Constant.CONTAINER_SIZE_50,
-                      backgroundImage: const NetworkImage(
-                          "https://randomuser.me/api/portraits/men/45.jpg"),
-                    ),
-                  ),
-                  SizedBox(height: Constant.SIZE_08),
-                  Text(
-                    userName,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_20,
-                    ),
-                  ),
-                  Text(
-                    userRole,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                  Text(
-                    "7892741730",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                  SizedBox(height: Constant.CONTAINER_SIZE_20),
-                  _buildLogoutButton(),
-                ],
-              ),
-            ),
-            Positioned(
-              top: Constant.SIZE_08,
-              right: Constant.SIZE_08,
-              child: GestureDetector(
-                onTap: () => NavUtil.onBackPressed(context),
-                child: Container(
-                  padding: EdgeInsets.all(Constant.SIZE_05),
-                  decoration: BoxDecoration(
-                    color: Constant.WHITE_PRIMARY,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Constant.BLACK_PRIMARY,
-                        blurRadius: Constant.SIZE_05,
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            Future<void> pickImage() async {
+              final pickedFile = await ImagePicker().pickImage(
+                source: ImageSource.gallery,
+                imageQuality: 70,
+              );
+              if (pickedFile != null) {
+                setState(() {
+                  selectedImage = File(pickedFile.path);
+                });
+              }
+            }
+
+            return Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                                Constant.CONTAINER_SIZE_12),
+                            child: selectedImage != null
+                                ? Stack(
+                                    children: [
+                                      Image.file(
+                                        selectedImage!,
+                                        height: 400,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                      Positioned(
+                                        bottom: 10,
+                                        left: 0,
+                                        right: 0,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 18.0),
+                                          child: GestureDetector(
+                                            onTap: pickImage,
+                                            child: Container(
+                                              height: 35,
+                                              width:
+                                                  Constant.CONTAINER_SIZE_100,
+                                              decoration: const BoxDecoration(
+                                                color: Color(0xFFF3F3F3),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(10)),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "Retake",
+                                                    textAlign: TextAlign.center,
+                                                    style: AppStyles
+                                                        .customTextStyle(
+                                                      context,
+                                                      Constant.RED_PRIMARY,
+                                                      FontWeight.w500,
+                                                      Constant
+                                                          .CONTAINER_SIZE_16,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : CircleAvatar(
+                                    radius: Constant.CONTAINER_SIZE_50,
+                                    backgroundImage: const NetworkImage(
+                                      "https://randomuser.me/api/portraits/men/45.jpg",
+                                    ),
+                                  ),
+                          ),
+                          Positioned(
+                            top: -5,
+                            right: -5,
+                            child: GestureDetector(
+                              onTap: pickImage,
+                              child: Container(
+                                padding: EdgeInsets.all(Constant.SIZE_06),
+                                decoration: BoxDecoration(
+                                  color: Constant.WHITE_PRIMARY,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    )
+                                  ],
+                                ),
+                                child: SvgPicture.asset(
+                                  ImageAndSvgUtils.EDIT_SVG,
+                                  height: Constant.CONTAINER_SIZE_18,
+                                  width: Constant.CONTAINER_SIZE_18,
+                                  color: Constant.GREEN_PRIMARY,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      if (selectedImage == null) ...[
+                        SizedBox(height: Constant.CONTAINER_SIZE_20),
+                        SizedBox(height: Constant.SIZE_08),
+                        Text(
+                          userName,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_20,
+                          ),
+                        ),
+                        Text(
+                          userRole,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                        Text(
+                          "7892741730",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: Constant.CONTAINER_SIZE_20),
+                      selectedImage != null
+                          ? _buildUploadButton()
+                          : _buildLogoutButton(),
                     ],
                   ),
-                  child: Icon(
-                    Icons.close,
-                    size: Constant.CONTAINER_SIZE_24,
-                    color: Constant.BLACK_PRIMARY,
+                ),
+                Positioned(
+                  top: Constant.SIZE_08,
+                  right: Constant.SIZE_08,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      padding: EdgeInsets.all(Constant.SIZE_05),
+                      decoration: BoxDecoration(
+                        color: Constant.WHITE_PRIMARY,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Constant.BLACK_PRIMARY,
+                            blurRadius: Constant.SIZE_05,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: Constant.CONTAINER_SIZE_24,
+                        color: Constant.BLACK_PRIMARY,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            )
-          ],
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+
+  Widget _buildUploadButton() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _handleUploadImage,
+            label: Text(
+              'Upload Image',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+            style: AppStyles.alertBoxButtonStyle(),
+          ),
+        ),
+      ],
     );
   }
 
@@ -302,6 +522,42 @@ class _SuperAdminDashboardScreenState
         ),
       ],
     );
+  }
+
+  Future<void> _handleUploadImage() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'jsonKey1': "",
+        'jsonData': <String, dynamic>{},
+        'filekeyname1': "file",
+        "image1": selectedImage,
+        'url': NetworkUrl.updateProfileUrl
+      };
+
+      final response =
+          await ref.read(updateAdminProfileProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+
+      if (message?.isNotEmpty == true) {
+        // ignore: use_build_context_synchronously
+        Utils.showToasts(message!, context, ToastGravity.CENTER);
+        ref.invalidate(getProfileDetailsProvider);
+
+        if (mounted) {
+          setState(() => _isLoading = false);
+          NavUtil.onBackPressed(context);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Future<void> _handleLogout() async {

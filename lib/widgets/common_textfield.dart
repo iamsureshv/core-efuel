@@ -16,6 +16,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final VoidCallback? onToggleObscureText;
   final bool isPasswordField;
   final bool isTransparent;
+  final bool isDecimalEnable;
 
   const CommonTextFieldWidget({
     super.key,
@@ -34,6 +35,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.onToggleObscureText,
     this.isPasswordField = false,
     this.isTransparent = false,
+    this.isDecimalEnable = false,
   });
 
   @override
@@ -61,13 +63,16 @@ class CommonTextFieldWidget extends ConsumerWidget {
           maxLines: maxLines,
           textInputAction:
               isLastField ? TextInputAction.done : TextInputAction.next,
-          keyboardType:
-              isNumberEnable ? TextInputType.number : TextInputType.text,
+              keyboardType: isNumberEnable ? TextInputType.numberWithOptions(decimal: isDecimalEnable) : TextInputType.text,
+
+ 
           textCapitalization: autoCapital
               ? TextCapitalization.sentences
               : TextCapitalization.none,
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
+            if(isDecimalEnable) FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,}$')),
+
             if (isNumberEnable) FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(maxLength),
           ],

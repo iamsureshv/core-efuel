@@ -1,6 +1,4 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/reject_expanse_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/reject_sales_calculation_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesCalculationPage extends ConsumerStatefulWidget {
@@ -53,8 +51,10 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -91,18 +91,18 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
           // if (widget.status == "Pending" && widget.isApproval != true)
-            IconButton(
-                icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-                onPressed: () {
-                  return NavUtil.navigateToPushScreen(
-                    context,
-                    CreateSalesCalculationPage(
-                        isEdit: true,
-                        saleDate: widget.saleDate,
-                        saleId: widget.id,
-                        openingBalance: widget.openingBalance),
-                  );
-                }),
+          IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+              onPressed: () {
+                return NavUtil.navigateToPushScreen(
+                  context,
+                  CreateSalesCalculationPage(
+                      isEdit: true,
+                      saleDate: widget.saleDate,
+                      saleId: widget.id,
+                      openingBalance: widget.openingBalance),
+                );
+              }),
         ],
       ),
       body: Column(
@@ -163,10 +163,10 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
               children: [
                 FuelSalescalculationDetails(saleDate: widget.saleDate),
                 CreateNonFuelDetails(saleDate: widget.saleDate),
-                const CreditDetailsTab(),
+                CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
-                const PaymentDetailsScreen(),
-                const SalesSummaryReporttab(),
+                PaymentDetailsScreen(saleDate: widget.saleDate),
+                SalesSummaryReporttab(saleDate: widget.saleDate),
               ],
             ),
           ),

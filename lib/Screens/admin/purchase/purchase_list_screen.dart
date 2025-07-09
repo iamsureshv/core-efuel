@@ -138,24 +138,21 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
           if (isLoading) Center(child: ColorLoader3()),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_70),
-        child: FloatingActionButton(
-          backgroundColor: Constant.GREEN_PRIMARY,
-          foregroundColor: Constant.WHITE_PRIMARY,
-          onPressed: () {
-            ref.invalidate(selectedImageProvider);
-            ref.invalidate(fuelListProvider);
-            NavUtil.navigateToPushScreen(
-              context,
-              const PurchaseTabScreen(
-                isEdit: false,
-                isSelected: PurchaseStockTab.fuel,
-              ),
-            );
-          },
-          child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-        ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Constant.GREEN_PRIMARY,
+        foregroundColor: Constant.WHITE_PRIMARY,
+        onPressed: () {
+          ref.invalidate(selectedImageProvider);
+          ref.invalidate(fuelListProvider);
+          NavUtil.navigateToPushScreen(
+            context,
+            const PurchaseTabScreen(
+              isEdit: false,
+              isSelected: PurchaseStockTab.fuel,
+            ),
+          );
+        },
+        child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
       ),
       bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
     );

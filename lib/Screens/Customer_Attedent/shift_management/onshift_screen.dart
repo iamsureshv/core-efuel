@@ -34,58 +34,49 @@ class OnShiftScreen extends ConsumerStatefulWidget {
 class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   String? selectedMonth;
   String? selectedStatus;
-  String? selectedLeaveType;
-  String? selectedHalfDay;
   DateTime? selectedDate;
   List<String> statusList = [];
   static final Location _location = Location();
   static LocationData? _locationData;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
-    loadStatus();
+    _init();
   }
 
-  int loginUserId = 0;
-
-  int petrolPumpId = 0;
-
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+  Future<void> _init() async {
+    await fetchLoginUserDetails();
+    await loadStatus();
   }
 
-  loadStatus() async {
+  Future<void> fetchLoginUserDetails() async {
+    loginUserId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> loadStatus() async {
     final jsonString =
         await rootBundle.loadString('assets/stub_data/shift_status.json');
-    Utils.printLog("Status List $jsonString");
     final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
-    final jsonList = List<String>.from(jsonData["shift_status"]);
-    setState(() {
-      statusList = jsonList;
-    });
+    statusList = List<String>.from(jsonData["shift_status"]);
+    if (mounted) setState(() {});
   }
 
   Future<void> getLocationData() async {
     try {
       await Utils.checkLocationService(context);
       _locationData = await _location.getLocation();
-      double latitude = _locationData!.latitude!;
-      double longitude = _locationData!.longitude!;
-      Utils.printLog("locationData  :::::::::: $_locationData");
-      Utils.printLog(
-          "Location fetched: ${_locationData!.latitude!}  ${_locationData!.longitude!}");
-      setState(() {
-        ref.read(latitudeProvider.notifier).state = latitude;
-        ref.read(longitudeProvider.notifier).state = longitude;
-      });
+      if (_locationData != null) {
+        ref.read(latitudeProvider.notifier).state = _locationData!.latitude!;
+        ref.read(longitudeProvider.notifier).state = _locationData!.longitude!;
+      }
     } catch (e) {
       Utils.printLog("Error fetching location data: $e");
     }
@@ -93,321 +84,227 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    var params = jsonEncode({
-      'id': loginUserId,
-    });
-    final shiftListAsync = ref.watch(getShiftLitProvider(params));
+    final shiftListAsync =
+        ref.watch(getShiftLitProvider(jsonEncode({'id': loginUserId})));
     final isLoading = ref.watch(loadingProvider);
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
     return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Shift",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            NavUtil.onBackPressed(context);
-          },
-        ),
+      appBar: _buildAppBar(context),
+      body: Stack(
+        children: [
+          _buildMainContent(context, height, shiftListAsync),
+          if (isLoading) Center(child: ColorLoader3()),
+        ],
       ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          "Shift Date & Time",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w700,
-                            Constant.CONTAINER_SIZE_24,
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: GestureDetector(
-                          onTap: _showLeaveRequestBottomSheet,
-                          child: Text("Leave Request",
-                              style: AppStyles.customUnderLinedTextStyle(
-                                context,
-                                Constant.GREEN_PRIMARY,
-                                Constant.FONT_WEIGHT_500,
-                                Constant.CONTAINER_SIZE_14,
-                              ),
-                              textAlign: TextAlign.end),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.02),
-                  // bottom sheet for Month and Status filter
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: Constant.CONTAINER_SIZE_40,
-                          margin: EdgeInsets.only(
-                              bottom: Constant.CONTAINER_SIZE_10),
-                          child: _buildSelectionField(
-                            context: context,
-                            title: "Select Month",
-                            items: ListUtil.monthList,
-                            selectedValue: selectedMonth,
-                            selectedFilter:
-                                selectedMonth != null ? true : false,
-                            onItemSelected: (value) {
-                              Utils.printLog("Selected Month $value");
-                              ref.read(selectedFilterProvider.notifier).state =
-                                  value;
-                              setState(() {
-                                selectedMonth = value;
-                              });
-                            },
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: Constant.CONTAINER_SIZE_10),
-                      Expanded(
-                        child: Container(
-                          height: Constant.CONTAINER_SIZE_40,
-                          margin: EdgeInsets.only(
-                              bottom: Constant.CONTAINER_SIZE_10),
-                          child: _buildSelectionField(
-                            context: context,
-                            title: "Status",
-                            items: statusList,
-                            selectedValue: selectedStatus,
-                            selectedFilter:
-                                selectedStatus != null ? true : false,
-                            onItemSelected: (value) {
-                              Utils.printLog("Selected Status $value");
-                              ref.read(selectedStatusProvider.notifier).state =
-                                  value;
-                              setState(
-                                () {
-                                  selectedStatus = value;
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.010),
-                  // Shift List
-                  Expanded(
-                    child: shiftListAsync.when(
-                      data: (shiftList) {
-                        if (shiftList.isEmpty) {
-                          return Center(
-                            child: Text(
-                              "No shifts available",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_SECONDARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_20,
-                              ),
-                            ),
-                          );
-                        }
-
-                        // Group shifts by month-year
-                        final groupedShifts =
-                            <String, List<AttendancesModel>>{};
-
-                        for (var shift in shiftList) {
-                          final dateTime = DateFormat("dd-MM-yyyy HH:mm")
-                              .parse(shift.startDate!);
-
-                          // final dateTime = DateTime.parse(shift.startDate!);
-                          final monthYear = DateFormat("MMMM-yyyy")
-                              .format(dateTime); // Example: October-2025
-
-                          if (!groupedShifts.containsKey(monthYear)) {
-                            groupedShifts[monthYear] = [];
-                          }
-                          groupedShifts[monthYear]!.add(shift);
-                        }
-
-                        final sortedKeys = groupedShifts.keys.toList()
-                          ..sort((a, b) => DateFormat("MMMM-yyyy")
-                              .parse(b)
-                              .compareTo(DateFormat("MMMM-yyyy").parse(a)));
-
-                        return ListView.builder(
-                          padding: EdgeInsets.only(bottom: height * 0.05),
-                          itemCount: sortedKeys.length,
-                          itemBuilder: (context, index) {
-                            final monthYear = sortedKeys[index];
-                            final shifts = groupedShifts[monthYear]!;
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: double.infinity,
-                                  decoration: AppStyles
-                                      .listCardHeaderContainerDecoration(
-                                          context),
-                                  margin: const EdgeInsets.only(
-                                    bottom: 10,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    child: Text(
-                                      monthYear,
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_400,
-                                        18,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                ...shifts.map((shift) => _buildShiftCard(
-                                    shift,
-                                    shift.id!,
-                                    shift.startDate!,
-                                    shift.status!,
-                                    height)),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                      loading: () => Center(child: ColorLoader3()),
-                      error: (error, stack) => Center(
-                        child: Text(
-                          "$error",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isLoading) Center(child: ColorLoader3()),
-          ],
-        ),
-      ),
-      floatingActionButton: shiftListAsync.when(
-        data: (shiftList) {
-          // Check if any shift has status "Ongoing"
-          bool hasOngoingShift =
-              shiftList.any((shift) => shift.status == "Ongoing");
-
-          Utils.printLog("Shift Status $hasOngoingShift");
-
-          // Hide button if there's an ongoing shift
-          if (hasOngoingShift) {
-            return null;
-          }
-
-          return SizedBox(
-            width: width / 3.5,
-            height: Constant.CONTAINER_SIZE_45,
-            child: FloatingActionButton(
-              onPressed: () {
-                ref.invalidate(selectedImageProvider);
-                getLocationData();
-
-                showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Constant.transparent,
-                  isScrollControlled: true,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_20),
-                    ),
-                  ),
-                  builder: (BuildContext context) {
-                    return const ShiftStartBottomSheet(
-                      status: "Starting",
-                      startDate: '',
-                    );
-                  },
-                );
-              },
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_08),
-              ),
-              child: Text(
-                "Shift Start",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.WHITE_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14),
-              ),
-            ),
-          );
-        },
-        loading: () => null,
-        error: (error, stack) => null,
-      ),
+      floatingActionButton: _buildFAB(shiftListAsync, width),
     );
   }
 
-  Widget _buildSelectionField({
-    required BuildContext context,
-    required String title,
-    required List<String> items,
-    required String? selectedValue,
-    required bool? selectedFilter,
-    required Function(String) onItemSelected,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        showSelectionBottomSheet(
-          context: context,
-          title: title,
-          items: items,
-          selectedFilter: selectedFilter,
-          selectedValue: selectedValue,
-          onItemSelected: onItemSelected,
+  AppBar _buildAppBar(BuildContext context) => AppBar(
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
+        title: Text("Shift",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                FontWeight.w600, Constant.CONTAINER_SIZE_20)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => NavUtil.onBackPressed(context),
+        ),
+      );
+
+  Widget _buildMainContent(BuildContext context, double height,
+          AsyncValue<List<AttendancesModel>> shiftListAsync) =>
+      Padding(
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(context),
+            SizedBox(height: height * 0.02),
+            _buildFilters(context),
+            SizedBox(height: height * 0.01),
+            _buildShiftList(context, shiftListAsync),
+          ],
+        ),
+      );
+
+  Widget _buildHeader(BuildContext context) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text("Shift Date & Time",
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w700,
+                    Constant.CONTAINER_SIZE_24)),
+          ),
+          GestureDetector(
+            onTap: _showLeaveRequestBottomSheet,
+            child: Text("Leave Request",
+                style: AppStyles.customUnderLinedTextStyle(
+                    context,
+                    Constant.GREEN_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_14)),
+          ),
+        ],
+      );
+
+  Widget _buildFilters(BuildContext context) => Row(
+        children: [
+          Expanded(
+              child: _buildSelectionField(
+                  context,
+                  "Select Month",
+                  ListUtil.monthList,
+                  selectedMonth,
+                  (val) => setState(() => selectedMonth = val))),
+          SizedBox(width: Constant.CONTAINER_SIZE_10),
+          Expanded(
+              child: _buildSelectionField(
+                  context,
+                  "Status",
+                  statusList,
+                  selectedStatus,
+                  (val) => setState(() => selectedStatus = val))),
+        ],
+      );
+
+  Widget _buildShiftList(BuildContext context,
+          AsyncValue<List<AttendancesModel>> shiftListAsync) =>
+      Expanded(
+        child: shiftListAsync.when(
+          data: (shiftList) {
+            if (shiftList.isEmpty) return _noData(context);
+            final groupedShifts = _groupShiftsByMonth(shiftList);
+            final sortedKeys = groupedShifts.keys.toList()
+              ..sort((a, b) => DateFormat("MMMM-yyyy")
+                  .parse(b)
+                  .compareTo(DateFormat("MMMM-yyyy").parse(a)));
+            return ListView.builder(
+              itemCount: sortedKeys.length,
+              itemBuilder: (context, index) {
+                final monthYear = sortedKeys[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildMonthHeader(context, monthYear),
+                    ...groupedShifts[monthYear]!
+                        .map((shift) => _buildShiftCard(context, shift))
+                        .toList(),
+                  ],
+                );
+              },
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (e, _) => Center(
+              child: Text("$e",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16))),
+        ),
+      );
+
+  Map<String, List<AttendancesModel>> _groupShiftsByMonth(
+      List<AttendancesModel> shiftList) {
+    final grouped = <String, List<AttendancesModel>>{};
+    for (final shift in shiftList) {
+      final dateTime = DateFormat("dd-MM-yyyy HH:mm").parse(shift.startDate!);
+      final monthYear = DateFormat("MMMM-yyyy").format(dateTime);
+      grouped.putIfAbsent(monthYear, () => []).add(shift);
+    }
+    return grouped;
+  }
+
+  Widget _buildMonthHeader(BuildContext context, String monthYear) => Container(
+        width: double.infinity,
+        decoration: AppStyles.listCardHeaderContainerDecoration(context),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(10),
+        child: Text(monthYear,
+            style: AppStyles.customTextStyle(
+                context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, 18)),
+      );
+
+  Widget _noData(BuildContext context) => Center(
+        child: Text("No shifts available",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+                FontWeight.w500, Constant.CONTAINER_SIZE_20)),
+      );
+
+  Widget _buildFAB(
+      AsyncValue<List<AttendancesModel>> shiftListAsync, double width) {
+    return shiftListAsync.when(
+      data: (shiftList) {
+        final hasOngoingShift = shiftList.any((s) => s.status == "Ongoing");
+        if (hasOngoingShift) return const SizedBox.shrink();
+        return FloatingActionButton.extended(
+          onPressed: () {
+            ref.invalidate(selectedImageProvider);
+            getLocationData();
+            showModalBottomSheet(
+              context: context,
+              backgroundColor: Constant.transparent,
+              isScrollControlled: true,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(Constant.CONTAINER_SIZE_20),
+                ),
+              ),
+              builder: (context) => const ShiftStartBottomSheet(
+                status: "Starting",
+                startDate: '',
+              ),
+            );
+          },
+          label: Text(
+            "Shift Start",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+          ),
+          backgroundColor: Constant.GREEN_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.SIZE_08),
+          ),
         );
       },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildSelectionField(
+      BuildContext context,
+      String title,
+      List<String> items,
+      String? selectedValue,
+      Function(String) onItemSelected) {
+    final hasValue = selectedValue != null;
+    return GestureDetector(
+      onTap: () => showSelectionBottomSheet(
+        context: context,
+        title: title,
+        items: items,
+        selectedFilter: hasValue,
+        selectedValue: selectedValue,
+        onItemSelected: onItemSelected,
+      ),
       child: Container(
-        height: 30,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
             vertical: Constant.CONTAINER_SIZE_10),
         decoration: BoxDecoration(
-          color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
-              : Constant.WHITE_PRIMARY,
+          color: hasValue ? const Color(0xFFEAF7F1) : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
         ),
@@ -415,243 +312,117 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(selectedValue ?? title,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_14),
-                  textAlign: TextAlign.left,
-                  overflow: TextOverflow.ellipsis),
-            ),
-            selectedFilter!
-                ? GestureDetector(
-                    onTap: () {
-                      if (title == "Status") {
-                        setState(() {
-                          ref.read(selectedStatusProvider.notifier).state = '';
-                          selectedStatus = null;
-                        });
-                      } else {
-                        setState(
-                          () {
-                            selectedMonth = null;
-
-                            ref.read(selectedFilterProvider.notifier).state =
-                                '';
-                          },
-                        );
-                      }
-                    },
-                    child: SizedBox(
-                      height: 10,
-                      width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
-                    ),
-                  )
-                : GestureDetector(
-                    onTap: () {
-                      showSelectionBottomSheet(
-                        context: context,
-                        title: title,
-                        items: items,
-                        selectedFilter: selectedFilter,
-                        selectedValue: selectedValue,
-                        onItemSelected: onItemSelected,
-                      );
-                    },
-                    child: SizedBox(
-                      height: 10,
-                      width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
-                    ),
-                  )
+                child: Text(selectedValue ?? title,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14))),
+            SvgPicture.asset(
+                hasValue
+                    ? ImageAndSvgUtils.CLOSE_SVG
+                    : ImageAndSvgUtils.ARROW_DOWN_SVG,
+                height: 10,
+                width: 10),
           ],
         ),
       ),
     );
   }
 
-//Leave Requst
-  void _showLeaveRequestBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
+  void _showLeaveRequestBottomSheet() => showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        useSafeArea: true,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+                top: Radius.circular(Constant.CONTAINER_SIZE_20))),
+        builder: (context) =>
+            const LeaveRequestBottomSheet(selectedLeaveType: ''),
+      );
 
-      isScrollControlled: true,
-      // isDismissible: false,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      builder: (BuildContext context) {
-        return Padding(
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: const LeaveRequestBottomSheet(
-            selectedLeaveType: '',
-          ),
-        );
-      },
-    );
-  }
-
-  /// Build Shift List Item
-  Widget _buildShiftCard(
-      AttendancesModel shiftList, int id, String date, String status, height) {
+  Widget _buildShiftCard(BuildContext context, AttendancesModel shift) {
+    final statusColor = _handleShiftColor(shift.status!);
     return GestureDetector(
-      onTap: () {
-        if (status == "Ongoing") {
-          ref.invalidate(selectedImageProvider);
-          Utils.printLog("Ongoing Selected");
-          showModalBottomSheet(
-            context: context,
-            backgroundColor: Constant.transparent,
-            isScrollControlled: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(Constant.CONTAINER_SIZE_20),
-              ),
-            ),
-            builder: (BuildContext context) {
-              return ShiftStartBottomSheet(status: "Ongoing", startDate: date);
-            },
-          );
-        } else if (status == "Present") {
-          Utils.printLog("Present Selected");
-          showPersentBottomSheet(
-              context, ref, id, shiftList.startDate, shiftList.endDate);
-        } else {
-          Utils.printLog("Else Selected");
-          ref.invalidate(viewLeaveAndPendingListProvider);
-
-          leaveBottomSheet(context, ref, shiftList, id, shiftList.startDate,
-              shiftList.endDate, status);
-        }
-      },
+      onTap: () => _handleShiftTap(shift),
       child: Container(
-        margin: EdgeInsets.only(bottom: height * 0.02),
-        // padding: EdgeInsets.all(height * 0.02),
+        margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(16),
-
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Text(
-                  Utils.toSlashDateFormat(shiftList.startDate!),
-                  style: AppStyles.customTextStyle(
+            Text(Utils.toSlashDateFormat(shift.startDate!),
+                style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
                     FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-                if (shiftList.endDate != null && shiftList.status == "Leave")
-                  Text(
-                    " - ${formatterDate(shiftList.endDate!)}",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-              ],
-            ),
-            Text(
-              status,
-              style: AppStyles.customTextStyle(
-                context,
-                handleShift(status),
-                FontWeight.w400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
+                    Constant.CONTAINER_SIZE_16)),
+            Text(shift.status!,
+                style: AppStyles.customTextStyle(context, statusColor,
+                    FontWeight.w400, Constant.CONTAINER_SIZE_14)),
           ],
         ),
       ),
     );
   }
 
-  void leaveBottomSheet(
-      BuildContext context,
-      WidgetRef ref,
-      AttendancesModel shiftList,
-      int id,
-      String? startDate,
-      String? endDate,
-      status) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      builder: (context) {
-        return ViewLeavePendingBottomSheet(
-            shiftList: shiftList,
-            id: id,
-            startDate: startDate!,
-            endDate: endDate!,
-            status: status);
-      },
-    );
-  }
-
-  void showPersentBottomSheet(BuildContext context, WidgetRef ref, int id,
-      String? startDate, String? endDate) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: ViewShiftBottomSheet(
-              id: id, startDate: startDate, endDate: endDate),
+  void _handleShiftTap(AttendancesModel shift) {
+    switch (shift.status) {
+      case "Ongoing":
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Constant.transparent,
+          isScrollControlled: true,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(Constant.CONTAINER_SIZE_20))),
+          builder: (context) => ShiftStartBottomSheet(
+              status: "Ongoing", startDate: shift.startDate!),
         );
-      },
-    );
-  }
-
-  String formatterDate(String date) {
-    try {
-      DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd/MM/yyyy").format(parsedDate);
-    } catch (e) {
-      Utils.printLog("Invalid date format: $date, Error: $e");
-      return "Invalid Date";
+        break;
+      case "Present":
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          isScrollControlled: true,
+          builder: (context) => ViewShiftBottomSheet(
+              id: shift.id!,
+              startDate: shift.startDate,
+              endDate: shift.endDate),
+        );
+        break;
+      default:
+        ref.invalidate(viewLeaveAndPendingListProvider);
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          isScrollControlled: true,
+          builder: (context) => ViewLeavePendingBottomSheet(
+            shiftList: shift,
+            id: shift.id!,
+            startDate: shift.startDate!,
+            endDate: shift.endDate!,
+            status: shift.status!,
+          ),
+        );
     }
   }
 
-  handleShift(String status) {
+  Color _handleShiftColor(String status) {
     switch (status) {
       case "Ongoing":
         return Constant.BLACK_PRIMARY;
       case "Present":
-        return const Color(0xFF268F5D);
-      case "Pending":
-        return const Color(0xFFFFC107);
       case "Approve":
         return const Color(0xFF268F5D);
-      case "Leave":
-        return const Color(0xFFF44336);
-      case "Rejected":
-        return const Color(0xFFF44336);
+      case "Pending":
       case "Requested For Leave":
         return const Color(0xFFFFC107);
+      case "Leave":
+      case "Rejected":
+        return const Color(0xFFF44336);
       default:
         return Constant.BLACK_PRIMARY;
     }

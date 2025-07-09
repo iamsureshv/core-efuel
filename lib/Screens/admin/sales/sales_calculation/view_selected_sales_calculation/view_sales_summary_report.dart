@@ -1,14 +1,14 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesSummaryReporttab extends ConsumerStatefulWidget {
-  const SalesSummaryReporttab({super.key});
+  const SalesSummaryReporttab({super.key, required this.saleDate});
+  final String saleDate;
 
   @override
   SalesSummaryReporttabState createState() => SalesSummaryReporttabState();
 }
 
 class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -17,12 +17,10 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -94,12 +92,12 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
   @override
   Widget build(BuildContext context) {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final formattedDate = getFormattedDate(yesterday);
+    // final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    // final formattedDate = getFormattedDate(yesterday);
 
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=$formattedDate",
+          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
     });
 
     final closingData = ref.watch(getSummaryReportProvider(params));

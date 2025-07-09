@@ -5,6 +5,7 @@ import 'package:efuelsoft/common/app_imports.dart';
 class DailyCompalianceList extends ConsumerStatefulWidget {
   const DailyCompalianceList({super.key});
 
+  @override
   DailyCompalianceListState createState() => DailyCompalianceListState();
 }
 

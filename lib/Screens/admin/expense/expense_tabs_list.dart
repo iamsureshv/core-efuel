@@ -390,8 +390,9 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
                   final expenseStatus = expense.status?.toLowerCase() ?? '';
                   final status = selectedStatus.toLowerCase();
-
-                  if (status == "approved" || status == "pending") {
+                  if (status == "approved" ||
+                      status == "pending" ||
+                      status == "approved/pending") {
                     return expenseStatus == "approved/pending" ||
                         expenseStatus == "approved" ||
                         expenseStatus == "pending";

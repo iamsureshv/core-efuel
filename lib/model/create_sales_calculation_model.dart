@@ -176,15 +176,21 @@ class SalePaymentInputs {
   double? amount;
   String? paymentImage;
   String? utrNo;
+  double? carryForward;
 
   SalePaymentInputs(
-      {this.paymentType, this.amount, this.paymentImage, this.utrNo});
+      {this.paymentType,
+      this.amount,
+      this.paymentImage,
+      this.carryForward,
+      this.utrNo});
 
   SalePaymentInputs.fromJson(Map<String, dynamic> json) {
     paymentType = json['paymentType'];
     amount = json['amount'];
     paymentImage = json['paymentImage'];
     utrNo = json['utrNo'];
+    carryForward = json['carryForward'];
   }
 
   Map<String, dynamic> toJson() {
@@ -193,6 +199,8 @@ class SalePaymentInputs {
     data['amount'] = this.amount;
     data['paymentImage'] = this.paymentImage;
     data['utrNo'] = this.utrNo;
+    data['carryForward'] = this.carryForward;
+
     return data;
   }
 }

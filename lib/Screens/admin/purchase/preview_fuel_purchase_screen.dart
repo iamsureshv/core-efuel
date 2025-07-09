@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 
 class PreviewFuelPurchaseScreen extends ConsumerStatefulWidget {
   const PreviewFuelPurchaseScreen({
@@ -53,6 +52,7 @@ class _PreviewFuelPurchaseScreenState
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      backgroundColor: Constant.WHITE_SECONDARY,
       appBar: _buildHeader(),
       body: Stack(
         children: [
@@ -157,7 +157,7 @@ class _PreviewFuelPurchaseScreenState
 
   Widget _buildCard({String? title, required Widget child}) {
     return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,30 +222,33 @@ class _PreviewFuelPurchaseScreenState
   }
 
   Widget _buildSubmitButton(File? selectedImage) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: Constant.CONTAINER_SIZE_15,
-        vertical: Constant.SIZE_08,
-      ),
-      child: ElevatedButton(
-        onPressed: () => _handleSubmit(selectedImage),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xff06883E),
-          foregroundColor: Constant.WHITE_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-          ),
-          padding: EdgeInsets.symmetric(
-            vertical: Constant.CONTAINER_SIZE_10,
-          ),
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_15,
+          vertical: Constant.SIZE_08,
         ),
-        child: Text(
-          widget.isEdit ? 'Update' : 'Submit',
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.WHITE_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
+        child: ElevatedButton(
+          onPressed: () => _handleSubmit(selectedImage),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xff06883E),
+            foregroundColor: Constant.WHITE_PRIMARY,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            ),
+            padding: EdgeInsets.symmetric(
+              vertical: Constant.CONTAINER_SIZE_10,
+            ),
+          ),
+          child: Text(
+            widget.isEdit ? 'Update' : 'Submit',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
+            ),
           ),
         ),
       ),

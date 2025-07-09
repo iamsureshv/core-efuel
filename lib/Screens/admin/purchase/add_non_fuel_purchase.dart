@@ -4,7 +4,6 @@ import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
@@ -22,8 +21,6 @@ class NonFuelPurchaseScreen extends ConsumerStatefulWidget {
 }
 
 class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
-  bool _isLoading = false;
-
   bool isFuelSelected = true;
   final TextEditingController vendorNameController = TextEditingController();
   final TextEditingController invoiceNoController = TextEditingController();
@@ -41,18 +38,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   String? invoiceDate;
   String? deliveryDate;
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
+     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -284,7 +275,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +341,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             ),
             const SizedBox(height: 24),
             Container(
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,184 +524,233 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             Column(
               children: [
                 for (int i = 0; i < nozzleInputs.length; i++)
-                  Container(
-                    decoration: AppStyles.listCardContainerDecoration(context),
-                    padding: const EdgeInsets.all(14),
-                    margin: const EdgeInsets.symmetric(vertical: 5),
-                    child: Column(
-                      children: [
-                        Row(
+                  Column(
+                    children: [
+                      Container(
+                        decoration: AppStyles.cardContainerDecoration(context),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        child: Stack(
                           children: [
-                            Expanded(
-                              child: buildDropdownField(
-                                context,
-                                label: "Product Category*",
-                                selectedValue:
-                                    nozzleInputs[i].productCategory ?? "",
-                                selecedType: "product_category",
-                                errorText:
-                                    formState.categoryTypeErrors.length > i
-                                        ? formState.categoryTypeErrors[i]
-                                        : null,
-                                onSelected: (value) {
-                                  ref
-                                      .read(dropdownProvider.notifier)
-                                      .updateDropdowns(value, petrolPumpId);
-
-                                  setState(() {
-                                    nozzleInputs[i].productCategory = value;
-
-                                    nozzleInputs[i].fuelType = '';
-                                    nozzleInputs[i].brand = '';
-                                  });
-
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                        index: i,
-                                        field: 'productCategory',
-                                        value: value,
-                                      );
-
-                                  // Also update cleared fields
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                        index: i,
-                                        field: 'productType',
-                                        value: '',
-                                      );
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                        index: i,
-                                        field: 'productName',
-                                        value: '',
-                                      );
-
-                                  updateProduct(i);
-                                },
+                            if (nozzleInputs.length > 1 && i >= 1)
+                              Positioned(
+                                top: -10,
+                                right: -10,
+                                child: IconButton(
+                                  icon: const Icon(Icons.close,
+                                      color: Constant.RED_PRIMARY),
+                                  onPressed: () => _removeNozzleInput(i),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: buildDropdownField(
-                                context,
-                                label: "Product Type*",
-                                selectedValue: nozzleInputs[i].fuelType ?? "",
-                                selecedType: "product_type",
-                                errorText: formState.fuelTypeErrors.length > i
-                                    ? formState.fuelTypeErrors[i]
-                                    : null,
-                                isDisabled: nozzleInputs[i].productCategory ==
-                                        null ||
-                                    nozzleInputs[i].productCategory!.isEmpty,
-                                onSelected: (value) {
-                                  setState(() {
-                                    nozzleInputs[i].fuelType = value;
-                                  });
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                          index: i,
-                                          field: 'productType',
-                                          value: value);
-                                  updateProduct(i);
-                                },
+                            Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: buildDropdownField(
+                                          context,
+                                          label: "Product Category*",
+                                          selectedValue:
+                                              nozzleInputs[i].productCategory ??
+                                                  "",
+                                          selecedType: "product_category",
+                                          errorText: formState
+                                                      .categoryTypeErrors
+                                                      .length >
+                                                  i
+                                              ? formState.categoryTypeErrors[i]
+                                              : null,
+                                          onSelected: (value) {
+                                            ref
+                                                .read(dropdownProvider.notifier)
+                                                .updateDropdowns(
+                                                    value, petrolPumpId);
+
+                                            setState(() {
+                                              nozzleInputs[i].productCategory =
+                                                  value;
+
+                                              nozzleInputs[i].fuelType = '';
+                                              nozzleInputs[i].brand = '';
+                                            });
+
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                  index: i,
+                                                  field: 'productCategory',
+                                                  value: value,
+                                                );
+
+                                            // Also update cleared fields
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                  index: i,
+                                                  field: 'productType',
+                                                  value: '',
+                                                );
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                  index: i,
+                                                  field: 'productName',
+                                                  value: '',
+                                                );
+
+                                            updateProduct(i);
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: buildDropdownField(
+                                          context,
+                                          label: "Product Type*",
+                                          selectedValue:
+                                              nozzleInputs[i].fuelType ?? "",
+                                          selecedType: "product_type",
+                                          errorText:
+                                              formState.fuelTypeErrors.length >
+                                                      i
+                                                  ? formState.fuelTypeErrors[i]
+                                                  : null,
+                                          isDisabled:
+                                              nozzleInputs[i].productCategory ==
+                                                      null ||
+                                                  nozzleInputs[i]
+                                                      .productCategory!
+                                                      .isEmpty,
+                                          onSelected: (value) {
+                                            setState(() {
+                                              nozzleInputs[i].fuelType = value;
+                                            });
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                    index: i,
+                                                    field: 'productType',
+                                                    value: value);
+                                            updateProduct(i);
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: buildDropdownField(
+                                          context,
+                                          label: "Product Name*",
+                                          selectedValue:
+                                              nozzleInputs[i].brand ?? "",
+                                          selecedType: "product_name",
+                                          errorText:
+                                              formState.brandErrors.length > i
+                                                  ? formState.brandErrors[i]
+                                                  : null,
+                                          isDisabled:
+                                              nozzleInputs[i].productCategory ==
+                                                      null ||
+                                                  nozzleInputs[i]
+                                                      .productCategory!
+                                                      .isEmpty,
+                                          onSelected: (value) {
+                                            setState(() {
+                                              nozzleInputs[i].brand = value;
+                                            });
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                    index: i,
+                                                    field: 'productName',
+                                                    value: value);
+                                            updateProduct(i);
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: CommonTextFieldWidget(
+                                          header: "UOM/Quantity*",
+                                          placeholder: "Enter Number",
+                                          errorText: formState
+                                                      .nozzleNumberErrors
+                                                      .length >
+                                                  i
+                                              ? formState.nozzleNumberErrors[i]
+                                              : null,
+                                          controller:
+                                              nozzleInputs[i].uomController,
+                                          onChanged: (value) {
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                    index: i,
+                                                    field: 'productQuantity',
+                                                    value: value);
+                                            updateProduct(i);
+                                          },
+                                          isNumberEnable: true,
+                                          isLastField: false,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: CommonTextFieldWidget(
+                                          header: "Price*",
+                                          placeholder: "Enter Number",
+                                          errorText: formState
+                                                      .nozzleNumberErrors
+                                                      .length >
+                                                  i
+                                              ? formState.nozzleNumberErrors[i]
+                                              : null,
+                                          controller:
+                                              nozzleInputs[i].priceController,
+                                          onChanged: (value) {
+                                            ref
+                                                .read(addNonFuelPurchaseProvider
+                                                    .notifier)
+                                                .updateProductFieldAt(
+                                                    index: i,
+                                                    field: 'productPrice',
+                                                    value: value);
+                                            updateProduct(i);
+                                          },
+                                          isNumberEnable: true,
+                                          isLastField: true,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(child: Container()),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: buildDropdownField(
-                                context,
-                                label: "Product Name*",
-                                selectedValue: nozzleInputs[i].brand ?? "",
-                                selecedType: "product_name",
-                                errorText: formState.brandErrors.length > i
-                                    ? formState.brandErrors[i]
-                                    : null,
-                                isDisabled: nozzleInputs[i].productCategory ==
-                                        null ||
-                                    nozzleInputs[i].productCategory!.isEmpty,
-                                onSelected: (value) {
-                                  setState(() {
-                                    nozzleInputs[i].brand = value;
-                                  });
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                          index: i,
-                                          field: 'productName',
-                                          value: value);
-                                  updateProduct(i);
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: CommonTextFieldWidget(
-                                header: "UOM/Quantity*",
-                                placeholder: "Enter Number",
-                                errorText:
-                                    formState.nozzleNumberErrors.length > i
-                                        ? formState.nozzleNumberErrors[i]
-                                        : null,
-                                controller: nozzleInputs[i].uomController,
-                                onChanged: (value) {
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                          index: i,
-                                          field: 'productQuantity',
-                                          value: value);
-                                  updateProduct(i);
-                                },
-                                isNumberEnable: true,
-                                isLastField: false,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CommonTextFieldWidget(
-                                header: "Price*",
-                                placeholder: "Enter Number",
-                                errorText:
-                                    formState.nozzleNumberErrors.length > i
-                                        ? formState.nozzleNumberErrors[i]
-                                        : null,
-                                controller: nozzleInputs[i].priceController,
-                                onChanged: (value) {
-                                  ref
-                                      .read(addNonFuelPurchaseProvider.notifier)
-                                      .updateProductFieldAt(
-                                          index: i,
-                                          field: 'productPrice',
-                                          value: value);
-                                  updateProduct(i);
-                                },
-                                isNumberEnable: true,
-                                isLastField: true,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(child: Container()),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
               ],
             ),
             Container(
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               padding: const EdgeInsets.all(5),
               margin: const EdgeInsets.symmetric(vertical: 5),
               child: SizedBox(
@@ -755,6 +795,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
       ),
     );
   }
+
+  void _removeNozzleInput(int index) =>
+      setState(() => nozzleInputs.removeAt(index));
 
   Future<void> captureReceipt() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -1240,5 +1283,4 @@ class AddedProductsNotifier extends StateNotifier<List<Product>> {
     }
   }
 }
-//1206
-//1266
+//1296

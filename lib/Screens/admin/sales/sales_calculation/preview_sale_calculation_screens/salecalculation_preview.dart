@@ -66,26 +66,6 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     });
   }
 
-//   _calculateTotalAmount() {
-//     final computedTotal = ref.watch(totalSaleAmountProvider);
-//     final totalPayment = ref.watch(totalPaymentAmountProvider);
-
-// // Subtract payment from sale amount
-//     final balanceAmount = computedTotal - totalPayment;
-
-// // Show UI
-//     Text("Total Fuel Sale: ₹${computedTotal.toStringAsFixed(2)}");
-//     Text("Total Payment: ₹${totalPayment.toStringAsFixed(2)}");
-//     Text("Balance Amount: ₹${balanceAmount.toStringAsFixed(2)}");
-//     setState(() {
-//       totalAmount = balanceAmount.toStringAsFixed(2);
-//     });
-
-//     ref
-//         .read(salesCalculationProvider.notifier)
-//         .setTotalAmount(double.parse(balanceAmount.toStringAsFixed(2)));
-//   }
-
   void _scrollToSelectedTab() {
     final selectedTabIndex = _mainTabController.index;
     final double offset = selectedTabIndex * 120.0;
@@ -206,7 +186,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               children: [
                 const PreviewFuelsaleData(),
                 CreateNonFuelDetails(saleDate: widget.saleDate),
-                const CreditDetailsTab(),
+                CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
                 const PreviewSalesPaymentScreen(),
               ],

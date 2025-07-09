@@ -135,7 +135,7 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
       );
     }
   }
- 
+
   Widget _buildMessageText(BuildContext context, String message) {
     return Center(
       child: Text(
@@ -151,10 +151,6 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
   }
 
   Widget _buildErrorText(BuildContext context, Object error) {
-    Utils.printLog("CSO Report Error: $error");
     return _buildMessageText(context, "Error loading data");
   }
 }
-
-
- 

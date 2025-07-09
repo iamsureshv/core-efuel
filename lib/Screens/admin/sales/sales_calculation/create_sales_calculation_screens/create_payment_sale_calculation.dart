@@ -17,21 +17,11 @@ class SalesPaymentScreen extends ConsumerStatefulWidget {
 class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   final Map<String, File?> _images = {};
   final Map<String, TextEditingController> amountControllers = {};
+  final Map<String, TextEditingController> carryForwardControllers = {};
+
   final Map<String, TextEditingController> utrControllers = {};
   final Map<String, String?> amountErrors = {};
   final Map<String, String?> utrErrors = {};
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   final paymentTypes =
-  //       Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
-  //   for (final type in paymentTypes) {
-  //     amountControllers[type] = TextEditingController();
-  //     if (type == "Online Payment") {
-  //       utrControllers[type] = TextEditingController();
-  //     }
-  //   }
-  // }
 
   @override
   void initState() {
@@ -53,6 +43,8 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       amountControllers[type] = TextEditingController();
       if (type == "Online Payment") {
         utrControllers[type] = TextEditingController();
+      } else if (type == "ITPS") {
+        carryForwardControllers[type] = TextEditingController();
       }
     }
   }
@@ -76,7 +68,12 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
           TextEditingController(text: payment.amount?.toStringAsFixed(2) ?? '');
 
       if (type == "Online Payment") {
-        // utrControllers[type] = TextEditingController(text: payment.utr ?? '');
+        utrControllers[type] = TextEditingController(text: payment.utrNo ?? '');
+      }
+
+      if (type == "ITPS") {
+        carryForwardControllers[type] = TextEditingController(
+            text: payment.carryForward?.toStringAsFixed(2) ?? '');
       }
 
       // Handle image decoding
@@ -117,34 +114,9 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       }
     }
 
-    setState(() {}); // To trigger UI rebuild with errors
+    setState(() {});
     return isValid;
   }
-
-  // Future<void> _storeSalesPaymentData() async {
-  //   final paymentTypes =
-  //       Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
-  //   final payments = <SalePaymentInputs>[];
-
-  //   for (final type in paymentTypes) {
-  //     final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
-  //     final utr = utrControllers[type]?.text;
-  //     final image = _images[type];
-  //     final base64Image =
-  //         image != null ? await Utils.encodeFileToBase64(image) : null;
-
-  //     payments.add(SalePaymentInputs(
-  //       paymentType: type,
-  //       amount: amount,
-  //       utrNo: utr,
-  //       paymentImage: base64Image,
-  //     ));
-  //   }
-
-  //   ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
-  //   debugPrint(
-  //       '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
-  // }
 
   Future<void> _storeSalesPaymentData() async {
     final paymentTypes =
@@ -154,17 +126,31 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
 
     for (final type in paymentTypes) {
       final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
+      final carryForward =
+          double.tryParse(carryForwardControllers[type]?.text ?? '') ?? 0;
+
       final utr = utrControllers[type]?.text;
       final image = _images[type];
       final base64Image =
           image != null ? await Utils.encodeFileToBase64(image) : null;
 
-      payments.add(SalePaymentInputs(
-        paymentType: type,
-        amount: amount,
-        utrNo: utr,
-        paymentImage: base64Image,
-      ));
+      // payments.add(SalePaymentInputs(
+      //   paymentType: type,
+      //   amount: amount,
+      //   utrNo: utr,
+      //   paymentImage: base64Image,
+      //   carryForward: (type == "ITPS") ? carryForward : null,
+      // ));
+
+      if (amount > 0) {
+        payments.add(SalePaymentInputs(
+          paymentType: type,
+          amount: amount,
+          utrNo: (type == "Online Payment") ? utr : null,
+          paymentImage: base64Image,
+          carryForward: (type == "ITPS") ? carryForward : null,
+        ));
+      }
 
       // ✅ Add to total
       totalAmount += amount;
@@ -211,6 +197,8 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
             imageFile: image,
             amountController: amountControllers[title]!,
             utrController: utrControllers[title],
+            carryForwardController:
+                (title == "ITPS") ? carryForwardControllers[title] : null,
             onImageSelected: (file) {
               setState(() => _images[title] = file);
               _storeSalesPaymentData();
@@ -228,13 +216,15 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
 class PaymentCard extends StatelessWidget {
   final String title;
   final bool showTwoFields;
-
   final File? imageFile;
   final String? amountError;
   final String? utrError;
 
   final TextEditingController amountController;
   final TextEditingController? utrController;
+
+  final TextEditingController? carryForwardController;
+
   final Function(File?) onImageSelected;
   final Function(String) onChanged;
 
@@ -247,12 +237,15 @@ class PaymentCard extends StatelessWidget {
     required this.imageFile,
     required this.amountController,
     this.utrController,
+    this.carryForwardController,
     required this.onImageSelected,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final showCarryForward = title == "ITPS";
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: AppStyles.cardContainerDecoration(context),
@@ -291,19 +284,39 @@ class PaymentCard extends StatelessWidget {
               ],
             )
           else
-            CommonTextFieldWidget(
-              header: "Amount",
-              placeholder: "Enter Number",
-              // errorText: ,
-              errorText: amountError,
-
-              controller: amountController,
-              onChanged: onChanged,
-              isNumberEnable: true,
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Amount",
+                    placeholder: "Enter Number",
+                    errorText: amountError,
+                    controller: amountController,
+                    onChanged: onChanged,
+                    isNumberEnable: true,
+                  ),
+                ),
+                if (showCarryForward) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: CommonTextFieldWidget(
+                      header: "Carry Forward",
+                      placeholder: "Enter Number",
+                      errorText: null,
+                      controller:
+                          carryForwardController ?? TextEditingController(),
+                      onChanged: onChanged,
+                      isNumberEnable: true,
+                    ),
+                  ),
+                ],
+              ],
             ),
           const SizedBox(height: 8),
           DottedBoxCaptureButton(
-              initialFile: imageFile, onImageSelected: onImageSelected),
+            initialFile: imageFile,
+            onImageSelected: onImageSelected,
+          ),
         ],
       ),
     );
@@ -374,8 +387,12 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("UPI Payments",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text("UPI Payments",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20)),
               IconButton(
                   icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
                   onPressed: _addEntry)

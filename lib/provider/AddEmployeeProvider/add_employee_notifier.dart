@@ -76,7 +76,7 @@ class AddEmployeeState extends ChangeNotifier {
 
   void _validateEmail() {
     if (_email.isEmpty) {
-      _emailError = StringsUtil.EMAIL_REQUIRED_TXT;
+      _emailError = null;
     } else if (!_emailRegExp.hasMatch(_email)) {
       _emailError = StringsUtil.INVALID_EMAIL;
     } else {
@@ -116,7 +116,7 @@ class AddEmployeeState extends ChangeNotifier {
 
   void _validatesecondaryContact() {
     if (_secondaryContact.isEmpty) {
-      _secondaryContactError = "Phone number is required";
+      _secondaryContactError = null;
     } else if (!RegExp(r'^[6-9]\d{9}$').hasMatch(_secondaryContact)) {
       _secondaryContactError = "Enter valid 10-digit phone number";
     } else {

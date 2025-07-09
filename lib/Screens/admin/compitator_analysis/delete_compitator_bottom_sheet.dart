@@ -1,25 +1,11 @@
-import 'dart:convert';
+import 'package:efuelsoft/common/app_imports.dart';
 
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-
-class DeleteCompitatorBottomSheet extends ConsumerStatefulWidget {
+class DeleteCompetitorBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
   final CertificateData? data;
 
-  DeleteCompitatorBottomSheet({
+  const DeleteCompetitorBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
@@ -27,35 +13,40 @@ class DeleteCompitatorBottomSheet extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<DeleteCompitatorBottomSheet> createState() =>
-      _DeleteCompitatorBottomSheetState();
+  ConsumerState<DeleteCompetitorBottomSheet> createState() =>
+      _DeleteCompetitorBottomSheetState();
 }
 
-class _DeleteCompitatorBottomSheetState
-    extends ConsumerState<DeleteCompitatorBottomSheet> {
+class _DeleteCompetitorBottomSheetState
+    extends ConsumerState<DeleteCompetitorBottomSheet> {
   bool _isLoading = false;
-  String? selectedMonth;
   List<String> selectedPrimary = [];
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
+    _fetchLoginUserDetails();
   }
 
-  fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+  Future<void> _fetchLoginUserDetails() async {
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+    if (mounted) {
+      setState(() {
+        petrolPumpId = pumpId;
+        _isInitialized = true;
+      });
+    }
   }
+
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final primaryCompetitorParams = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getPrimaryCompitatorUrl,
@@ -63,266 +54,206 @@ class _DeleteCompitatorBottomSheetState
 
     final competitorList =
         ref.watch(getprimaryCompitatorProvider(primaryCompetitorParams));
+
     return Stack(
       children: [
         competitorList.when(
-          data: (data) {
-            final list = data.competitorList ?? [];
-            return Padding(
-              padding: const EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 10,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            widget.header,
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w600,
-                              Constant.CONTAINER_SIZE_20,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildDropdownCard(
-                            context,
-                            title: "Competitor Name*",
-                            items: list,
-                            selectedValues: selectedPrimary,
-                            onItemsSelected: (selected) {
-                              setState(() {
-                                selectedPrimary = selected;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 48,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xff06883E),
-                                foregroundColor: Constant.WHITE_PRIMARY,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                      Constant.CONTAINER_SIZE_10),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  vertical: Constant.CONTAINER_SIZE_12,
-                                ),
-                              ),
-                              onPressed: () {
-                                Utils.showCustomDialogueBox(
-                                    context: context,
-                                    title: "Confirm Deletion?",
-                                    message:
-                                        "Are you sure you want to remove this competitor from the system? This action cannot be undone.",
-                                    onConfirm: () async {
-                                      if (mounted) {
-                                        setState(() {
-                                          _isLoading = true;
-                                        });
-                                      }
-
-                                      try {
-                                        final params = {
-                                          'requestData': selectedPrimary,
-                                          'url': NetworkUrl.deleteCompitatorUrl,
-                                        };
-
-                                        final responseData = await ref.read(
-                                            deleteCompitatorProvider(params)
-                                                .future);
-
-                                        if (responseData != null) {
-                                          String? message = responseData
-                                                      .message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
-
-                                          Utils.printLog(
-                                              "Final Message: $message");
-
-                                          if (message != null &&
-                                              message.isNotEmpty) {
-                                            WidgetsBinding.instance
-                                                .addPostFrameCallback((_) {
-                                              Utils.showToasts(message, context,
-                                                  ToastGravity.CENTER);
-
-                                              if (mounted) {
-                                                setState(() {
-                                                  _isLoading = false;
-                                                });
-                                              }
-                                              ref.invalidate(
-                                                  getprimaryCompitatorProvider);
-                                              NavUtil.onBackPressed(context);
-                                            });
-                                          }
-                                        }
-                                      } catch (e) {
-                                        if (mounted) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        }
-                                      }
-                                    });
-                              },
-                              child: Text(
-                                'Submit',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.WHITE_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            );
-          },
+          data: (data) => _buildContent(data.competitorList ?? []),
           loading: () => Center(child: ColorLoader3()),
-          error: (e, s) =>
+          error: (e, _) =>
               const Center(child: Text("Failed to load competitors")),
         ),
-        if (_isLoading)
-          SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
-            ),
-          ),
+        if (_isLoading) Positioned.fill(child: Center(child: ColorLoader3())),
       ],
     );
   }
 
-  Widget _buildDropdownCard(
-    BuildContext context, {
+  Widget _buildContent(List<String> competitors) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16,
+          vertical: Constant.CONTAINER_SIZE_10),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const DragIndicatorWidget(),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
+            _buildHeader(),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
+            _buildDropdownCard(
+              title: "Competitor Name*",
+              items: competitors,
+              selectedValues: selectedPrimary,
+              onItemsSelected: (selected) {
+                setState(() {
+                  selectedPrimary = selected;
+                });
+              },
+            ),
+            SizedBox(height: Constant.CONTAINER_SIZE_20),
+            _buildSubmitButton(),
+            SizedBox(height: Constant.CONTAINER_SIZE_20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.header,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return SizedBox(
+      height: Constant.CONTAINER_SIZE_48,
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          foregroundColor: Constant.WHITE_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          ),
+          padding: EdgeInsets.symmetric(
+            vertical: Constant.CONTAINER_SIZE_12,
+          ),
+        ),
+        onPressed: _confirmAndSubmit,
+        child: Text(
+          'Submit',
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmAndSubmit() async {
+    if (selectedPrimary.isEmpty) {
+      Utils.showToasts("Please select at least one competitor", context,
+          ToastGravity.CENTER);
+      return;
+    }
+
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Deletion?",
+      message:
+          "Are you sure you want to remove this competitor from the system? This action cannot be undone.",
+      onConfirm: _handleDelete,
+    );
+  }
+
+  Future<void> _handleDelete() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'requestData': selectedPrimary,
+        'url': NetworkUrl.deleteCompitatorUrl,
+      };
+
+      final responseData =
+          await ref.read(deleteCompitatorProvider(params).future);
+
+      final message = responseData.message?.isNotEmpty == true
+          ? responseData.message
+          : responseData.error;
+
+      if (message?.isNotEmpty == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+          ref.invalidate(getprimaryCompitatorProvider);
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+          NavUtil.onBackPressed(context);
+        });
+      }
+    } catch (e) {
+      Utils.printLog('Delete error: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Widget _buildDropdownCard({
     required String title,
     required List<String> items,
     required List<String> selectedValues,
     required Function(List<String>) onItemsSelected,
   }) {
-    return StatefulBuilder(
-      builder: (context, setState) {
-        final scrollController = ScrollController();
+    final scrollController = ScrollController();
+    double contentHeight = (items.length * 50) + 50;
+    double maxHeight = 400;
 
-        double contentHeight = (items.length * 50) + 50;
-        double maxHeight = 400;
-
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              height: contentHeight > maxHeight ? maxHeight : contentHeight,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(Constant.CONTAINER_SIZE_16),
+    return Container(
+      height: contentHeight > maxHeight ? maxHeight : contentHeight,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+        color: Constant.WHITE_PRIMARY,
+      ),
+      child: Scrollbar(
+        controller: scrollController,
+        thumbVisibility: true,
+        thickness: Constant.SIZE_04,
+        radius: Radius.circular(Constant.SIZE_08),
+        child: ListView.builder(
+          controller: scrollController,
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final item = items[index];
+            final isSelected = selectedValues.contains(item);
+            return ListTile(
+              title: Text(
+                item,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_16,
                 ),
-                color: Constant.WHITE_PRIMARY,
               ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Scrollbar(
-                      controller: scrollController, // ✅ attach controller
-                      thumbVisibility: true,
-                      thickness: Constant.SIZE_04,
-                      radius: Radius.circular(Constant.SIZE_08),
-                      child: SingleChildScrollView(
-                        controller:
-                            scrollController, // ✅ attach controller here too
-                        child: Column(
-                          children: [
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: items.length,
-                              itemBuilder: (context, index) {
-                                final item = items[index];
-                                final isSelected =
-                                    selectedValues.contains(item);
-                                return ListTile(
-                                  title: Text(
-                                    item,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_16,
-                                    ),
-                                  ),
-                                  trailing: Checkbox(
-                                    value: isSelected,
-                                    activeColor: Constant.GREEN_PRIMARY,
-                                    onChanged: (checked) {
-                                      setState(() {
-                                        if (checked == true) {
-                                          selectedValues.add(item);
-                                        } else {
-                                          selectedValues.remove(item);
-                                        }
-                                      });
-                                      onItemsSelected(selectedValues);
-                                    },
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 0),
-                                  visualDensity: VisualDensity.compact,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              trailing: Checkbox(
+                value: isSelected,
+                activeColor: Constant.GREEN_PRIMARY,
+                onChanged: (checked) {
+                  setState(() {
+                    if (checked == true) {
+                      selectedValues.add(item);
+                    } else {
+                      selectedValues.remove(item);
+                    }
+                  });
+                  onItemsSelected(selectedValues);
+                },
               ),
-            )
-          ],
-        );
-      },
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+              visualDensity: VisualDensity.compact,
+            );
+          },
+        ),
+      ),
     );
   }
 }
+ 

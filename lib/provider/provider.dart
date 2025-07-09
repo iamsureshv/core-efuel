@@ -1051,8 +1051,8 @@ final updateAdminProfileProvider =
     String partUrl = params['url'] as String? ?? "";
     String jsonKey1 = params['jsonKey1'] as String? ?? "";
 
-    Map<String, dynamic> json1 = params['jsonData'] as Map<String, dynamic>;
-
+    Map<String, dynamic> json1 =
+        Map<String, dynamic>.from(params['jsonData'] ?? {});
     File? image1 = params['image1'] as File? ?? File("");
     String imageKey1 = params['filekeyname1'] as String? ?? "";
 

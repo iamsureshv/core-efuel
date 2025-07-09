@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'dart:async';
 
@@ -198,7 +199,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
             padding:
                 EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
             child: Text(
-              'New to eFuel? Watch our quick demo and get started with confidence.',
+              'New to PetroPeek? Watch our quick demo and get started with confidence.',
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -435,8 +436,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       if (responseData.token?.isNotEmpty == true) {
         await _saveUserData(responseData);
 
-        _navigateBasedOnRole(
-            responseData.role, responseData.isSubscribed, responseData.userId!);
+        _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
+            responseData.isFirstTimeLogin, responseData.userId!);
 
         setState(() => _isLoading = false);
         // ignore: use_build_context_synchronously
@@ -475,20 +476,23 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.USERPROFILE, response.profilePicture);
   }
 
-  void _navigateBasedOnRole(String? role, isSubscribed, int? userId) {
+  void _navigateBasedOnRole(
+      String? role, isSubscribed, isFirstTime, int? userId) {
     if (role == "ADMIN" || role == "MANAGER") {
-      if (!isSubscribed) {
-        NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
-
-        // Utils.showAnimatedBottomDialog(
-        //   // ignore: use_build_context_synchronously
-        //   context: context,
-        //   header: "",
-        //   child: FirstTimeUserCreatePassword(
-        //       header:
-        //           "You've successfully logged in. Now set a new password to secure your account",
-        //       userId: userId ?? 0),
-        // );
+      if (!isFirstTime) {
+        Utils.showAnimatedBottomDialog(
+          // ignore: use_build_context_synchronously
+          context: context,
+          header: "",
+          child: FirstTimeUserCreatePassword(
+            header:
+                "You've successfully logged in. Now set a new password to secure your account",
+            userId: userId ?? 0,
+            isSubscribed: isSubscribed,
+            isFirstTime: isFirstTime,
+            role: role,
+          ),
+        );
       } else {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
       }
@@ -504,109 +508,6 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         const CustomerAttendentDashboardScreen(),
       );
     }
-  }
-}
-
-class PasswordResetSheet extends StatefulWidget {
-  const PasswordResetSheet({super.key});
-
-  @override
-  State<PasswordResetSheet> createState() => _PasswordResetSheetState();
-}
-
-class _PasswordResetSheetState extends State<PasswordResetSheet> {
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
-  bool _obscurePassword = true;
-  bool _isPasswordVisible = true;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        top: Constant.CONTAINER_SIZE_24,
-        left: Constant.CONTAINER_SIZE_24,
-        right: Constant.CONTAINER_SIZE_24,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "You've successfully logged in. Now set a new password to secure your account",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w600,
-                Constant.CONTAINER_SIZE_20,
-              ),
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_20),
-            CommonTextFieldWidget(
-              header: "Enter Password",
-              placeholder: "Enter Password",
-              errorText: null,
-              controller: _passwordController,
-              obscureText: !_obscurePassword,
-              onChanged: (_) {},
-              onToggleObscureText: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
-              },
-              isPasswordField: true,
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
-            CommonTextFieldWidget(
-              header: "Confirm Password",
-              placeholder: "Repeat Password Again",
-              errorText: null,
-              controller: _confirmPasswordController,
-              obscureText: !_isPasswordVisible,
-              onChanged: (_) {},
-              onToggleObscureText: () {
-                setState(() {
-                  _isPasswordVisible = !_isPasswordVisible;
-                });
-              },
-              isPasswordField: true,
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_24),
-            SizedBox(
-              width: double.infinity,
-              height: Constant.CONTAINER_SIZE_50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Constant.GREEN_PRIMARY,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      Constant.CONTAINER_SIZE_10,
-                    ),
-                  ),
-                ),
-                onPressed: () {
-                  NavUtil.navigateToPushScreen(
-                      context, const InitialSetupScreen());
-                },
-                child: Text(
-                  StringsUtil.SUBMIT_TEXT,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.WHITE_PRIMARY,
-                    Constant.FONT_WEIGHT_600,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: Constant.CONTAINER_SIZE_24),
-          ],
-        ),
-      ),
-    );
   }
 }
 //359

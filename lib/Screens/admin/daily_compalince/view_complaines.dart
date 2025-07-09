@@ -11,7 +11,6 @@ class ViewComplianceScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -20,11 +19,10 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -42,7 +40,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
     final complainesData = ref.watch(viewComplainesProvider(params));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: Constant.WHITE_SECONDARY,
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -51,7 +49,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w600,
+            Constant.FONT_WEIGHT_600,
             Constant.CONTAINER_SIZE_20,
           ),
         ),
@@ -66,7 +64,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
             icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             onPressed: () {
               complainesData.whenOrNull(data: (data) {
-                if (data?.complianceList != null) {
+                if (data.complianceList != null) {
                   showDialog(
                     context: context,
                     barrierDismissible: false,
@@ -135,7 +133,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -157,7 +155,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w600,
+              Constant.FONT_WEIGHT_600,
               Constant.CONTAINER_SIZE_20,
             ),
           ),
@@ -187,7 +185,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w400,
+                        Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14,
                       ),
                     ),

@@ -4,52 +4,335 @@ class CurrentStockTab extends ConsumerStatefulWidget {
   const CurrentStockTab({super.key});
 
   @override
-  CurrentStockTabState createState() => CurrentStockTabState();
+  ConsumerState<CurrentStockTab> createState() => _CurrentStockTabState();
 }
 
-class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
+class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   String? selectedStatus;
   int? petrolPumpId;
-
-  final List<String> credit = [
-    "Pending/Approved",
-    "Rejected",
-  ];
+  bool _isInitialized = false;
+  final List<String> creditStatusList = ["Pending/Approved", "Rejected"];
 
   @override
   void initState() {
     super.initState();
-    fetchpetrolPumpID();
+    _loadPumpId();
   }
 
-  fetchpetrolPumpID() async {
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    setState(() {
-      petrolPumpId = pumpId;
+  Future<void> _loadPumpId() async {
+    final id =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    if (mounted) {
+      setState(() {
+        petrolPumpId = id;
+        _isInitialized = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedMonth = ref.watch(selectedMonthProvider);
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+    final apiParams = jsonEncode({
+      'partUrl':
+          'efuel/salesCalculation/last-six-months?petrolPumpId=$petrolPumpId',
     });
+
+    final nonFuelSaleData = ref.watch(getDensityListProvider(apiParams));
+
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+          child: Row(
+            children: [
+              Expanded(child: _buildMonthSelector(context, selectedMonth)),
+              SizedBox(width: Constant.CONTAINER_SIZE_10),
+              Expanded(child: _buildStatusSelector(context)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: nonFuelSaleData.when(
+            data: (data) => _buildSaleList(context, data, selectedMonth),
+            loading: () => Center(child: ColorLoader3()),
+            error: (_, __) => _buildErrorWidget(context),
+          ),
+        ),
+      ],
+    );
   }
 
-  Widget _buildSelectionField({
-    required BuildContext context,
-    required String title,
-    required List<String> items,
-    required String? selectedValue,
-    required bool? selectedFilter,
-    required Function(String) onItemSelected,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        showSelectionBottomSheet(
-          context: context,
-          title: title,
-          items: items,
-          selectedFilter: selectedFilter,
-          selectedValue: selectedValue,
-          onItemSelected: onItemSelected,
-        );
+  Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
+    return _SelectionField(
+      title: selectedMonth ?? "Select Month",
+      items: ListUtil.monthList,
+      selectedValue: selectedMonth,
+      selectedFilter: selectedMonth != 'All',
+      onItemSelected: (val) =>
+          ref.read(selectedMonthProvider.notifier).state = val,
+    );
+  }
+
+  Widget _buildStatusSelector(BuildContext context) {
+    return _SelectionField(
+      title: "Select Status",
+      items: creditStatusList,
+      selectedValue: selectedStatus,
+      selectedFilter: selectedStatus != null,
+      onItemSelected: (val) {
+        ref.read(selectedStatusProvider.notifier).state = val;
+        setState(() => selectedStatus = val);
       },
+    );
+  }
+
+  Widget _buildSaleList(
+    BuildContext context,
+    DensityList data,
+    String? selectedMonth,
+  ) {
+    final fullList = <String, List<Map<String, dynamic>>>{};
+
+    data.dataByMonth.forEach((month, entries) {
+      fullList[month] = entries.map((entry) {
+        return {
+          "id": entry.salesCalculationId?.toString() ?? "",
+          "date": entry.date ?? "",
+          "user": entry.user ?? "N/A",
+          "openingBalance": entry.openingBalance?.toString() ?? "0.0",
+          "status": entry.status ?? "Not Submitted",
+        };
+      }).toList();
+    });
+
+    final filteredData =
+        _filterSalesData(fullList, selectedMonth, selectedStatus);
+
+    if (filteredData.isEmpty) {
+      return Center(
+        child: Text(
+          "No Data Found",
+          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_18),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: EdgeInsets.symmetric(
+        horizontal: Constant.SIZE_05,
+        vertical: Constant.SIZE_08,
+      ),
+      itemCount: filteredData.length,
+      itemBuilder: (context, index) {
+        final month = filteredData.keys.elementAt(index);
+        final sales = filteredData[month]!;
+        return _buildMonthlySection(context, month, sales);
+      },
+    );
+  }
+
+  Map<String, List<Map<String, dynamic>>> _filterSalesData(
+    Map<String, List<Map<String, dynamic>>> fullList,
+    String? selectedMonth,
+    String? selectedStatus,
+  ) {
+    final result = <String, List<Map<String, dynamic>>>{};
+
+    fullList.forEach((month, salesList) {
+      final isMonthMatch = selectedMonth == "All" ||
+          month.toLowerCase() == "${selectedMonth?.toLowerCase()} 2025";
+      if (!isMonthMatch) return;
+
+      final filtered = salesList.where((sale) {
+        return selectedStatus == null ||
+            selectedStatus.isEmpty ||
+            sale["status"] == selectedStatus;
+      }).toList();
+
+      if (filtered.isNotEmpty) {
+        result[month] = filtered;
+      }
+    });
+
+    return result;
+  }
+
+  Widget _buildMonthlySection(
+    BuildContext context,
+    String month,
+    List<Map<String, dynamic>> sales,
+  ) {
+    final formattedMonth = month
+        .split(" ")
+        .map((part) => part[0].toUpperCase() + part.substring(1).toLowerCase())
+        .join(" ");
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(
+            horizontal: Constant.SIZE_08,
+            vertical: Constant.SIZE_05,
+          ),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
+          decoration: AppStyles.listCardHeaderContainerDecoration(context),
+          child: Text(
+            formattedMonth,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_600,
+              Constant.CONTAINER_SIZE_18,
+            ),
+          ),
+        ),
+        ...sales.map((sale) => _buildSaleItem(context, sale)).toList(),
+      ],
+    );
+  }
+
+  Widget _buildSaleItem(BuildContext context, Map<String, dynamic> sale) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          vertical: Constant.SIZE_04, horizontal: Constant.SIZE_08),
+      child: GestureDetector(
+        onTap: () => _navigateToSaleScreen(context, sale),
+        child: Container(
+          decoration: AppStyles.listCardContainerDecoration(context),
+          child: ListTile(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  sale["date"] ?? "",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+                Text(
+                  sale["user"] ?? "N/A",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+              ],
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (sale["status"] != null &&
+                    (sale["status"] as String).isNotEmpty)
+                  Text(
+                    sale["status"] ?? "",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      _getStatusColor(sale["status"]),
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                SizedBox(width: Constant.SIZE_05),
+                SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _navigateToSaleScreen(BuildContext context, Map<String, dynamic> sale) {
+    ref.invalidate(getNonFuelSaleProvider);
+    ref.invalidate(salesCalculationProvider);
+    ref.read(editnonfuelsaleCal.notifier).state = false;
+
+    final isNotSubmitted = sale['status'] == "Not Submitted";
+    final screen = isNotSubmitted
+        ? CreateSalesCalculationPage(
+            isEdit: false,
+            openingBalance: sale['openingBalance'] ?? "0.0",
+            saleDate: sale['date'] ?? "",
+          )
+        : SalesCalculationPage(
+            id: sale['id'] ?? "",
+            saleDate: sale['date'] ?? "",
+            status: sale['status'] ?? "",
+            managerName: sale['user'] ?? "",
+            openingBalance: sale['openingBalance'] ?? "0.0",
+          );
+
+    NavUtil.navigateToPushScreen(context, screen);
+  }
+
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "Pending":
+        return Colors.orange;
+      case "Approved":
+        return Colors.green;
+      case "Not Submitted":
+        return Constant.RED_PRIMARY;
+      default:
+        return Colors.black;
+    }
+  }
+
+  Widget _buildErrorWidget(BuildContext context) {
+    return Center(
+      child: Text(
+        "Error loading data",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_16,
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectionField extends StatelessWidget {
+  final String title;
+  final List<String> items;
+  final String? selectedValue;
+  final bool selectedFilter;
+  final Function(String) onItemSelected;
+
+  const _SelectionField({
+    required this.title,
+    required this.items,
+    required this.selectedValue,
+    required this.selectedFilter,
+    required this.onItemSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => showSelectionBottomSheet(
+        context: context,
+        title: title,
+        items: items,
+        selectedFilter: selectedFilter,
+        selectedValue: selectedValue,
+        onItemSelected: onItemSelected,
+      ),
       child: Container(
-        height: 30,
+        height: Constant.CONTAINER_SIZE_38,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
             vertical: Constant.CONTAINER_SIZE_10),
@@ -57,332 +340,48 @@ class CurrentStockTabState extends ConsumerState<CurrentStockTab> {
           color: selectedValue != null
               ? const Color(0xFFEAF7F1)
               : Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(selectedValue ?? title,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_14),
-                  overflow: TextOverflow.ellipsis),
+              child: Text(
+                selectedValue ?? title,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            selectedFilter!
-                ? GestureDetector(
-                    onTap: () {
-                      if (title == "Select Status") {
-                        setState(() {
-                          ref.read(selectedStatusProvider.notifier).state = '';
-                          selectedStatus = null;
-                        });
-                      } else {
-                        setState(() {
-                          ref.read(selectedMonthProvider.notifier).state =
-                              'All';
-                        });
-                      }
-                    },
-                    child: SizedBox(
-                      height: 10,
-                      width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
-                    ),
-                  )
-                : GestureDetector(
-                    onTap: () {
-                      showSelectionBottomSheet(
+            GestureDetector(
+              onTap: selectedFilter
+                  ? () => onItemSelected(title == "Select Status" ? '' : 'All')
+                  : () => showSelectionBottomSheet(
                         context: context,
                         title: title,
                         items: items,
                         selectedFilter: selectedFilter,
                         selectedValue: selectedValue,
                         onItemSelected: onItemSelected,
-                      );
-                    },
-                    child: SizedBox(
-                      height: 10,
-                      width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
-                    ),
-                  )
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedMonth = ref.watch(selectedMonthProvider);
-    var params = jsonEncode({
-      'partUrl':
-          "efuel/salesCalculation/last-six-months?petrolPumpId=$petrolPumpId",
-    });
-
-    final nonFuelSaleDetails = ref.watch(getDensityListProvider(params));
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: Constant.CONTAINER_SIZE_40,
-                  margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
-                  child: _buildSelectionField(
-                    context: context,
-                    title: selectedMonth ?? "Select Month",
-                    items: ListUtil.monthList,
-                    selectedValue: selectedMonth,
-                    selectedFilter: selectedMonth != 'All',
-                    onItemSelected: (value) {
-                      ref.read(selectedMonthProvider.notifier).state = value;
-                    },
-                  ),
-                ),
-              ),
-              SizedBox(width: Constant.CONTAINER_SIZE_10),
-              Expanded(
-                child: Container(
-                  height: Constant.CONTAINER_SIZE_40,
-                  margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
-                  child: _buildSelectionField(
-                    context: context,
-                    title: "Select Status",
-                    items: credit,
-                    selectedValue: selectedStatus,
-                    selectedFilter: selectedStatus != null,
-                    onItemSelected: (value) {
-                      ref.read(selectedStatusProvider.notifier).state = value;
-                      setState(() {
-                        selectedStatus = value;
-                      });
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: nonFuelSaleDetails.when(
-            data: (data) {
-              final Map<String, List<Map<String, dynamic>>> fullList = {};
-
-              data.dataByMonth.forEach((month, entries) {
-                fullList[month] = entries.map((entry) {
-                  return {
-                    "id": entry.salesCalculationId.toString() ?? "",
-                    "date": entry.date ?? "",
-                    "user": entry.user ?? "",
-                    "openingBalance": entry.openingBalance.toString() ?? "",
-                    "status": entry.status ?? "Not Submitted"
-                  };
-                }).toList();
-              });
-
-              // Filtering
-              final Map<String, List<Map<String, dynamic>>> filteredData = {};
-              fullList.forEach((month, dates) {
-                bool isMonthMatched = selectedMonth == "All" ||
-                    month.toLowerCase() == "$selectedMonth 2025".toLowerCase();
-                if (isMonthMatched) {
-                  final filteredDates = dates.where((dateObj) {
-                    if (selectedStatus == null || selectedStatus!.isEmpty) {
-                      return true;
-                    }
-                    return dateObj["status"] == selectedStatus;
-                  }).toList();
-                  if (filteredDates.isNotEmpty) {
-                    filteredData[month] = filteredDates;
-                  }
-                }
-              });
-
-              if (filteredData.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No Data Found",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_18),
-                  ),
-                );
-              }
-
-              // Build UI
-              return ListView.builder(
-                itemCount: filteredData.keys.length,
-                padding:
-                    EdgeInsets.only(top: Constant.SIZE_08, left: 5, right: 5),
-                itemBuilder: (context, monthIndex) {
-                  String month = filteredData.keys.elementAt(monthIndex);
-
-                  // Capitalize the month name
-                  String formattedMonth = month
-                      .split(" ")
-                      .map((e) =>
-                          e[0].toUpperCase() + e.substring(1).toLowerCase())
-                      .join(" ");
-
-                  List<Map<String, dynamic>> salesList = filteredData[month]!;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        decoration: AppStyles.listCardHeaderContainerDecoration(
-                            context),
-                        padding: const EdgeInsets.all(12),
-                        margin: EdgeInsets.symmetric(
-                            vertical: Constant.SIZE_05, horizontal: 8),
-                        child: Text(
-                          formattedMonth,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_18,
-                          ),
-                        ),
                       ),
-                      ...salesList.map((sale) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: Constant.SIZE_08),
-                          child: GestureDetector(
-                            onTap: () {
-                              ref.invalidate(getNonFuelSaleProvider);
-
-                              ref.read(editnonfuelsaleCal.notifier).state =
-                                  false;
-                              if (sale['status'] == "Not Submitted") {
-                                NavUtil.navigateToPushScreen(
-                                  context,
-                                  CreateSalesCalculationPage(
-                                    isEdit: false,
-                                    openingBalance:
-                                        sale['openingBalance'] ?? "0.0",
-                                    saleDate: sale['date'] ?? "",
-                                  ),
-                                );
-                              } else {
-                                Utils.printLog(
-                                    "Sales Calculation Id ${sale['id']}");
-                                NavUtil.navigateToPushScreen(
-                                  context,
-                                  SalesCalculationPage(
-                                    id: sale['id'] ?? "",
-                                    saleDate: sale['date'] ?? "",
-                                    status: sale['status'] ?? "",
-                                    managerName: sale['user'] ?? "",
-                                    openingBalance:
-                                        sale['openingBalance'] ?? "0.0",
-                                  ),
-                                );
-                              }
-                            },
-                            child: Container(
-                              decoration: AppStyles.listCardContainerDecoration(
-                                  context),
-                              child: ListTile(
-                                title: Column(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8.0),
-                                      child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          sale['date'] ?? "",
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_500,
-                                            Constant.CONTAINER_SIZE_16,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8.0),
-                                      child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          sale['user'] ?? "N/A",
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_400,
-                                            Constant.CONTAINER_SIZE_14,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (sale["status"] != null &&
-                                        sale["status"].toString().isNotEmpty)
-                                      Text(
-                                        sale["status"] ?? "",
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          sale["status"] == "Pending"
-                                              ? Colors.orange
-                                              : sale["status"] == "Approved"
-                                                  ? Colors.green
-                                                  : sale["status"] ==
-                                                          "Not Submitted"
-                                                      ? Constant.RED_PRIMARY
-                                                      : Colors.black,
-                                          Constant.FONT_WEIGHT_400,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                    SizedBox(width: Constant.SIZE_05),
-                                    SvgPicture.asset(
-                                        ImageAndSvgUtils.ARROW_FORWARD_IOS),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ],
-                  );
-                },
-              );
-            },
-            loading: () => Center(child: ColorLoader3()),
-            error: (error, stackTrace) => Center(
-              child: Text(
-                "Error loading data",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
+              child: SizedBox(
+                height: Constant.CONTAINER_SIZE_10,
+                width: Constant.CONTAINER_SIZE_10,
+                child: SvgPicture.asset(
+                  selectedFilter
+                      ? ImageAndSvgUtils.CLOSE_SVG
+                      : ImageAndSvgUtils.ARROW_DOWN_SVG,
                 ),
               ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

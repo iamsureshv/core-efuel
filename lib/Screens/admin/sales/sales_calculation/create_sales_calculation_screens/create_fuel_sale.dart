@@ -72,7 +72,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -255,15 +254,31 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             RegExp(r'no\W*\d').hasMatch(line));
   }
 
+
   bool _looksLikeCumVolume(String text) {
-    const target = 'cumvolume';
+  const targets = ['cumvolume', 'vtot'];
+  for (final target in targets) {
     int mismatches = 0;
-    if (text.length < 6 || text.length > 12) return false;
-    for (int i = 0; i < target.length && i < text.length; i++) {
-      if (text[i] != target[i]) mismatches++;
+    final compareLength = target.length;
+    final subText = text.length >= compareLength ? text.substring(0, compareLength) : text;
+    for (int i = 0; i < subText.length; i++) {
+      if (subText[i] != target[i]) mismatches++;
     }
-    return mismatches <= 3;
+    if (mismatches <= 2) return true;
   }
+  return false;
+}
+
+
+  // bool _looksLikeCumVolume(String text) {
+  //   const target = 'cumvolume'||'vtot';
+  //   int mismatches = 0;
+  //   if (text.length < 6 || text.length > 12) return false;
+  //   for (int i = 0; i < target.length && i < text.length; i++) {
+  //     if (text[i] != target[i]) mismatches++;
+  //   }
+  //   return mismatches <= 3;
+  // }
 
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
@@ -300,20 +315,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           tempFile.writeAsBytesSync(bytes);
           _receiptImages[selectedDU] = [tempFile];
         }
-
-        // 3. Prefill nozzle readings
-        // if (matchedRequest.dispensingUnitSales != null) {
-        //   for (final r in matchedRequest.dispensingUnitSales!) {
-        //     readingsByUnit.putIfAbsent(selectedDU, () => []);
-        //     final existingIndex = readingsByUnit[selectedDU]!
-        //         .indexWhere((e) => e.nozzleId == r.nozzleId);
-        //     if (existingIndex == -1) {
-        //       readingsByUnit[selectedDU]!.add(r as NozzleReadings);
-        //     } else {
-        //       readingsByUnit[selectedDU]![existingIndex] = r as NozzleReadings;
-        //     }
-        //   }
-        // }
 
         if (matchedRequest.dispensingUnitSales != null) {
           for (final r in matchedRequest.dispensingUnitSales!) {
@@ -352,7 +353,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   margin: const EdgeInsets.all(12.0),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   child: Column(
                     children: [
                       Align(
@@ -441,7 +442,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 ),
 
                 Container(
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
                   child: Padding(
                     padding: const EdgeInsets.all(10.0),
@@ -475,7 +476,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                 // Sales Volume Section
                 Container(
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
                   child: Padding(
                     padding: const EdgeInsets.all(10.0),
@@ -752,6 +753,13 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       }
     }
 
+    // Now you can use it safely
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (cumulativeVolume.isNotEmpty) {
+        calculateVolumeAndAmount();
+      }
+    });
+
     return StatefulBuilder(
       builder: (context, setState) {
         return Column(
@@ -809,6 +817,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                       }),
                     },
                     isNumberEnable: true,
+                    // isDecimalEnable: true,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -879,26 +888,29 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
 
-    return dispensingUnitList.when(
-      data: (response) {
-        if (!isDataLoaded && response.data != null) {
-          subTabs.addAll(response.data!);
-          _subTabController =
-              TabController(length: subTabs.length, vsync: this);
-          isDataLoaded = true;
-        }
+    return Container(
+      color: Constant.WHITE_SECONDARY,
+      child: dispensingUnitList.when(
+        data: (response) {
+          if (!isDataLoaded && response.data != null) {
+            subTabs.addAll(response.data!);
+            _subTabController =
+                TabController(length: subTabs.length, vsync: this);
+            isDataLoaded = true;
+          }
 
-        return _buildAPIBasedUI(context);
-      },
-      loading: () => Center(child: ColorLoader3()),
-      error: (err, _) => Center(
-        child: Text(
-          "$err",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_SECONDARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_20,
+          return _buildAPIBasedUI(context);
+        },
+        loading: () => Center(child: ColorLoader3()),
+        error: (err, _) => Center(
+          child: Text(
+            "$err",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
         ),
       ),
@@ -907,6 +919,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
   Widget _buildAPIBasedUI(BuildContext context) {
     return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1019,6 +1032,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   Widget _buildUIFromProvider(BuildContext context, List<String> tabs,
       List<sales.DispensingUnitSalesDetailResponses> unitResponses) {
     return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: Column(

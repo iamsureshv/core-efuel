@@ -120,7 +120,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                               case "sales":
                                 baseUrl = "${NetworkUrl.downloadDsrUrl}"
                                     "?startDate=$startDate"
-                                    "&endDate=$endDate";
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
                                 break;
 
                               case "employee":
@@ -178,7 +179,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                               default:
                                 baseUrl = "${NetworkUrl.downloadPurchaseUrl}"
                                     "?startDate=$startDate"
-                                    "&endDate=$endDate";
+                                    "&endDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
                                 break;
                             }
                             final params = {"url": baseUrl};

@@ -87,7 +87,7 @@ class _CompetitorAnalysisScreenState
                       Utils.showAnimatedBottomDialog(
                         context: context,
                         header: "Add Competitor",
-                        child: AddCompitatorAnalysisBottomSheet(
+                        child: const AddCompitatorAnalysisBottomSheet(
                           header: "Add Competitor",
                           isEdit: false,
                         ),
@@ -97,7 +97,7 @@ class _CompetitorAnalysisScreenState
                       Utils.showAnimatedBottomDialog(
                         context: context,
                         header: "Remove Competitor",
-                        child: DeleteCompitatorBottomSheet(
+                        child: const DeleteCompetitorBottomSheet(
                           header: "Remove Competitor",
                           isEdit: false,
                         ),
@@ -106,7 +106,7 @@ class _CompetitorAnalysisScreenState
                       Utils.showAnimatedBottomDialog(
                         context: context,
                         header: "Edit Competitor",
-                        child:const UpdateCompitatorAnalysisBottomSheet(
+                        child: const UpdateCompetitorAnalysisBottomSheet(
                           header: "Edit Competitor",
                           isEdit: true,
                         ),

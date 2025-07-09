@@ -11,7 +11,7 @@ class NetworkUrl {
 //AWS
   // static const String BASE_URL = 'http://34.205.228.234:9091/';
 //Local
-  static const String BASE_URL = 'http://192.168.15.240:9091/';
+  static const String BASE_URL = 'http://192.168.1.5:9091/';
   static const String loginUrl = "efuel/auth/login";
 
   static const String profileUrl = "efuel/user/getadminprofiledetails";
@@ -44,7 +44,6 @@ class NetworkUrl {
   static const String addReceivedPaymentUrl =
       "efuel/payment/getallrecivedpayment";
   static const String getGivenCreditUrl = "efuel/getgivencredit";
-  // GetAllGivenCreditModel
 
   // ACTIVE
   static const String shiftStartAndEndUrl = "efuel/shift";
@@ -103,7 +102,8 @@ class NetworkUrl {
   static const String viewExpensesUrl = "efuel/expense/pendingapproveldgfuel";
   static const String viewOtherExpensesUrl = "efuel/expense/getotherexpenses";
   static const String addOtherExpensesUrl = "efuel/expense/addotherexpenses";
-  static const String updateOtherExpensesUrl = "efuel/expense/updateotherexpenses";
+  static const String updateOtherExpensesUrl =
+      "efuel/expense/updateotherexpenses";
   static const String otherExpensesListUrl = "efuel/expense/otherexpenselist";
 
   static const String createInitialSetup = "efuel/admin/initialsetup";
@@ -229,15 +229,11 @@ class NetworkUrl {
 
   static const String allFuelStockUrl = "efuel/stock/getallstock";
   static const String allNonFuelStockUrl = "efuel/stock/getallnonfuelstock";
-
   static const String totalFuelRevenueUrl = "efuel/sales/fuelrevenudetails";
   static const String allFuelTypesUrl = "efuel/user/getallfueltype";
   static const String emailOTPUrl = "efuel/auth/sendOtp";
   static const String validateOTPUrl = "efuel/auth/validateOtp";
   static const String setPasswordUrl = "efuel/user/updatePassword";
-
   static const String resetPasswordUrl = "efuel/auth/resetPassword";
   static const String logoutApiUrl = "efuel/auth/logout";
 }
-
-//

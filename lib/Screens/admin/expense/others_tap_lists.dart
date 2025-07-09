@@ -102,10 +102,15 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
       final eStatus = expense.status?.toLowerCase() ?? '';
       final sStatus = status.toLowerCase();
 
-      if (sStatus == "approved" || sStatus == "pending") {
-        return eStatus.contains("approved") || eStatus.contains("pending");
+      if (sStatus == "approved" ||
+          sStatus == "pending" ||
+          sStatus == "approved/pending") {
+        return eStatus.contains("approved") ||
+            eStatus.contains("pending") ||
+            eStatus.contains("approved/pending");
+      } else {
+        return eStatus == sStatus;
       }
-      return eStatus == sStatus;
     }).toList()
       ..sort((a, b) {
         final dateA =

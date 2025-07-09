@@ -427,6 +427,3 @@ class _FuelFormCardState extends ConsumerState<FuelFormCard> {
     );
   }
 }
-
-
- 

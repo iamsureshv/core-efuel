@@ -13,7 +13,6 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
@@ -448,7 +447,7 @@ class Utils {
                           ),
                         ),
                         // SizedBox(height: 20.0),
-                        SizedBox(height: 20.0),
+                        const SizedBox(height: 20.0),
                         Text(
                             "To start your shift, please enable location service on your device. This helps us to verify your location for accurate shift tracking.",
                             textAlign: TextAlign.center,
@@ -457,7 +456,7 @@ class Utils {
                                 Constant.BLACK_SECONDARY,
                                 FontWeight.w400,
                                 Constant.CONTAINER_SIZE_16)),
-                        SizedBox(height: 20.0),
+                        const SizedBox(height: 20.0),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -1130,7 +1129,6 @@ class Utils {
         return dropdownData.paymentType;
       case 'brand':
         return dropdownData.brand;
-      //TODO More Dropdown types will come
       default:
         return [];
     }
@@ -1185,7 +1183,7 @@ class Utils {
                 context, const AdminCreditListScreen());
             break;
           case 4:
-            NavUtil.navigateToPushScreen(context, PurchaseListScreen());
+            NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
             break;
         }
       },

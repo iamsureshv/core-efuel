@@ -1,14 +1,14 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CreditDetailsTab extends ConsumerStatefulWidget {
-  const CreditDetailsTab({super.key});
+  const CreditDetailsTab({super.key, required this.saleDate});
+  final String? saleDate;
 
   @override
   CreditDetailsTabState createState() => CreditDetailsTabState();
 }
 
 class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -17,12 +17,10 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -220,7 +218,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
     final formattedDate = getFormattedDate(now);
     final tabParams = jsonEncode({
       'partUrl':
-          "${NetworkUrl.creditsaleCalculationUrl}?date=$formattedDate&petrolPumpId=$petrolPumpId",
+          "${NetworkUrl.creditsaleCalculationUrl}?date=${widget.saleDate}&petrolPumpId=$petrolPumpId",
     });
 
     final expensesSaleCalculation =

@@ -5,14 +5,13 @@ class EmployeeAttendanceListScreen extends ConsumerStatefulWidget {
   const EmployeeAttendanceListScreen({super.key, required this.employeeDetail});
   final EmployeeList employeeDetail;
   @override
-  _EmployeeAttendanceListState createState() => _EmployeeAttendanceListState();
+  EmployeeAttendanceListState createState() => EmployeeAttendanceListState();
 }
 
-class _EmployeeAttendanceListState
+class EmployeeAttendanceListState
     extends ConsumerState<EmployeeAttendanceListScreen> {
   final _dateController = TextEditingController();
-  bool _isLoading = false;
-  int employeeId = 0;
+   int employeeId = 0;
   String? selectedMonth;
   String? selectedStatus;
   String fullName = "";
@@ -215,10 +214,7 @@ class _EmployeeAttendanceListState
                 ],
               ),
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              ),
+            
           ],
         ),
       ),

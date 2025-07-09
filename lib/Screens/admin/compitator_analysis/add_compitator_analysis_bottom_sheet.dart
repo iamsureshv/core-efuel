@@ -1,34 +1,15 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/model/certificate_list_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class AddCompitatorAnalysisBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
-  final CertificateData? data;
 
-  AddCompitatorAnalysisBottomSheet({
+  const AddCompitatorAnalysisBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
-    this.data,
   });
 
   @override
@@ -41,73 +22,100 @@ class NozzleInput {
   String? fuelType;
   int? nozzleId;
 
-  NozzleInput({
-    TextEditingController? nozzleNumberController,
-    this.fuelType,
-    this.nozzleId,
-  }) : nozzleNumberController =
+  NozzleInput(
+      {TextEditingController? nozzleNumberController,
+      this.fuelType,
+      this.nozzleId})
+      : nozzleNumberController =
             nozzleNumberController ?? TextEditingController();
 
-  Map<String, dynamic> toMap({bool isEdit = false}) {
-    final parsedNozzleNumber = int.tryParse(nozzleNumberController.text.trim());
-
-    return {
-       'totalPurchaseVolume': parsedNozzleNumber ?? 0,
-      'fuel': fuelType ?? '',
-    };
-  }
+  Map<String, dynamic> toMap({bool isEdit = false}) => {
+        'totalPurchaseVolume':
+            int.tryParse(nozzleNumberController.text.trim()) ?? 0,
+        'fuel': fuelType ?? '',
+      };
 }
 
 class _AddCompitatorAnalysisBottomSheetState
     extends ConsumerState<AddCompitatorAnalysisBottomSheet> {
-  int certificateId = 0;
-  bool _isLoading = false;
-
-  String selectedTabName = "MS";
-  int selectedTabIndex = 0;
-
   final TextEditingController compitatorNameController =
       TextEditingController();
   final List<NozzleInput> nozzleInputs = [NozzleInput()];
 
-  String? fuelType;
-  void addNozzleInput() {
-    setState(() {
-      nozzleInputs.add(NozzleInput());
-    });
-  }
-
-  void removeNozzleInput(int index) {
-    setState(() {
-      nozzleInputs.removeAt(index);
-    });
-  }
-
-  int? unitId = 0;
+  bool _isLoading = false;
+  String? selectedMonth;
+  int petrolPumpId = 0;
 
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
+    _fetchLoginUserDetails();
   }
 
-  int loginUserId = 0;
-  int petrolPumpId = 0;
-
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
+  Future<void> _fetchLoginUserDetails() async {
+    petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    Utils.printLog("Login User ID $userId");
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+    setState(() {});
   }
 
-  String? selectedMonth;
+  void _addNozzleInput() => setState(() => nozzleInputs.add(NozzleInput()));
+
+  void _removeNozzleInput(int index) =>
+      setState(() => nozzleInputs.removeAt(index));
+
+  Map<String, dynamic> _getJsonData() => {
+        "petrolPumpId": petrolPumpId,
+        "competitorName": compitatorNameController.text,
+        'month': selectedMonth,
+        "fuelPurchaseVolumeInputs":
+            nozzleInputs.map((e) => e.toMap(isEdit: widget.isEdit)).toList(),
+      };
+
+  Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
+    final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
+    final isValid = formNotifier.validateForm(
+      serialNumber: compitatorNameController.text,
+      nozzleControllers:
+          nozzleInputs.map((e) => e.nozzleNumberController).toList(),
+      fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
+    );
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Please fill all fields properly", context, ToastGravity.CENTER);
+      return;
+    }
+
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Approval?",
+      message:
+          "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
+      onConfirm: () async {
+        setState(() => _isLoading = true);
+        try {
+          final params = {
+            'jsonData': _getJsonData(),
+            'url': NetworkUrl.addCompitatorUrl,
+          };
+
+          final response = await ref.read(createPostApiProvider(params).future);
+
+          final message = response.message?.isNotEmpty == true
+              ? response.message
+              : response.error;
+          if (message != null && message.isNotEmpty) {
+            Utils.showToasts(message, context, ToastGravity.CENTER);
+            ref.invalidate(getprimaryCompitatorProvider);
+            NavUtil.onBackPressed(context);
+          }
+        } catch (_) {
+        } finally {
+          if (mounted) setState(() => _isLoading = false);
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,61 +124,41 @@ class _AddCompitatorAnalysisBottomSheetState
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 10,
-          ),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_16,
+              vertical: Constant.CONTAINER_SIZE_10),
           child: SingleChildScrollView(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+                const DragIndicatorWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
+                Text(
+                  widget.header,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w600,
+                    Constant.CONTAINER_SIZE_20,
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
-                        widget.header,
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w600,
-                          Constant.CONTAINER_SIZE_20,
-                        ),
+                      child: CommonTextFieldWidget(
+                        header: "Competitor Name*",
+                        placeholder: "Enter Text",
+                        controller: compitatorNameController,
+                        errorText: formState.serialNumberError,
+                        onChanged: (val) => ref
+                            .read(dispensingUnitFormProvider.notifier)
+                            .updateSerialNumber(val),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
+                    SizedBox(width: Constant.CONTAINER_SIZE_10),
                     Expanded(
-                      child: buildTextField(
-                          context,
-                          "Competitor Name*",
-                          "Enter Text",
-                          compitatorNameController,
-                          formState.serialNumberError, onChanged: (value) {
-                        ref
-                            .read(dispensingUnitFormProvider.notifier)
-                            .updateSerialNumber(value);
-                      }),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildDropdownCard(
+                      child: _buildDropdown(
                         context,
                         title: "Month",
                         items: ListUtil.monthList,
@@ -181,281 +169,50 @@ class _AddCompitatorAnalysisBottomSheetState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                for (int i = 0; i < nozzleInputs.length; i++) ...[
-                  Stack(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: buildDropdownField(
-                              context,
-                              label: "Fuel Type*",
-                              selectedValue: nozzleInputs[i].fuelType ?? "",
-                              selecedType: "fuel_type",
-                              errorText: formState.fuelTypeErrors.length > i
-                                  ? formState.fuelTypeErrors[i]
-                                  : null,
-                              onSelected: (value) {
-                                setState(() {
-                                  nozzleInputs[i].fuelType = value;
-                                });
-                                ref
-                                    .read(dispensingUnitFormProvider.notifier)
-                                    .updateFuelTypeAt(i, value);
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Total Purchase Volume*",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w400,
-                                      Constant.CONTAINER_SIZE_14),
-                                ),
-                                const SizedBox(height: 5),
-                                TextField(
-                                  controller:
-                                      nozzleInputs[i].nozzleNumberController,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.deny(
-                                        StringsUtil.EMOJI_DENY_REGEX),
-                                    FilteringTextInputFormatter.digitsOnly
-                                  ],
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    FontWeight.w400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                  onChanged: (value) {
-                                    ref
-                                        .read(
-                                            dispensingUnitFormProvider.notifier)
-                                        .updateNozzleNumberAt(i, value);
-                                  },
-                                  keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    hintText: "Enter Number",
-                                    hintStyle: AppStyles.customTextStyle(
-                                      context,
-                                      const Color(0xFFC6C6C6),
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                    errorText:
-                                        formState.nozzleNumberErrors.length > i
-                                            ? formState.nozzleNumberErrors[i]
-                                            : null,
-                                    errorStyle: const TextStyle(
-                                      color: Colors.transparent,
-                                      fontSize: 0,
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    // Default Border
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.3,
-                                      ),
-                                    ),
-
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(
-                                            0xFF007A4D), // Green Border when focused
-                                        width: 1.5,
-                                      ),
-                                    ),
-
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.2, // Reduced width
-                                      ),
-                                    ),
-
-                                    // Error Border
-                                    errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Colors.red, // Error color
-                                        width: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (nozzleInputs.length > 2 && i != 0 && i != 1)
-                        Positioned(
-                          top: -17,
-                          right: -10,
-                          child: IconButton(
-                            onPressed: () => removeNozzleInput(i),
-                            icon: const Icon(Icons.close,
-                                color: Constant.BLACK_PRIMARY),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff06883E),
-                            foregroundColor: Constant.WHITE_PRIMARY,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.CONTAINER_SIZE_10),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: Constant.CONTAINER_SIZE_12,
-                            ),
-                          ),
-                          onPressed: () {
-                            FocusScope.of(context).unfocus();
-
-                            final formNotifier =
-                                ref.read(dispensingUnitFormProvider.notifier);
-
-                            final nozzleControllers = nozzleInputs
-                                .map((input) => input.nozzleNumberController)
-                                .toList();
-                            final fuelTypes = nozzleInputs
-                                .map((input) => input.fuelType)
-                                .toList();
-
-                            final isFormValid = formNotifier.validateForm(
-                              serialNumber: compitatorNameController.text,
-                              nozzleControllers: nozzleControllers,
-                              fuelTypes: fuelTypes,
-                            );
-
-                            if (!isFormValid) {
-                              Utils.showToasts(
-                                  "Please fill all fields properly",
-                                  context,
-                                  ToastGravity.CENTER);
-                              return;
-                            }
-                            Utils.showCustomDialogueBox(
-                                context: context,
-                                title: "Confirm Approval?",
-                                message:
-                                    "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
-                                onConfirm: () async {
-                                  // if (receiptImages != null) {
-                                  if (mounted) {
-                                    setState(() {
-                                      _isLoading = true;
-                                    });
-                                  }
-
-                                  try {
-                                    final params = {
-                                      'jsonData': getDespensingUnitJsonData(),
-                                      'url': NetworkUrl.addCompitatorUrl,
-                                    };
-
-                                    final responseData = await ref.read(
-                                        createPostApiProvider(params).future);
-
-                                    if (responseData != null) {
-                                      String? message =
-                                          responseData.message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error;
-
-                                      Utils.printLog("Final Message: $message");
-
-                                      if (message != null &&
-                                          message.isNotEmpty) {
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                          Utils.showToasts(message, context,
-                                              ToastGravity.CENTER);
-
-                                          if (mounted) {
-                                            setState(() {
-                                              _isLoading = false;
-                                            });
-                                          }
-                                          ref.invalidate(
-                                              getprimaryCompitatorProvider);
-                                          NavUtil.onBackPressed(context);
-                                        });
-                                      }
-                                    }
-                                  } catch (e) {
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }
-                                  }
-                                });
-                          },
-                          child: Text(
-                            'Submit',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
+                SizedBox(height: Constant.CONTAINER_SIZE_10),
+                ...nozzleInputs.asMap().entries.map(
+                    (entry) => _buildNozzleRow(context, entry.key, formState)),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
+                ElevatedButton(
+                  onPressed: () => _submitForm(context, ref),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: Size.fromHeight(Constant.CONTAINER_SIZE_48),
+                    backgroundColor: Constant.GREEN_PRIMARY,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
                     ),
-                  ],
+                  ),
+                  child: Text(
+                    'Submit',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
           ),
         ),
         if (_isLoading)
           SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
-            ),
+            height: Constant.CONTAINER_SIZE_320,
+            child: Center(child: ColorLoader3()),
           ),
         Positioned(
-          top: 16,
+          top: Constant.CONTAINER_SIZE_16,
           right: 0,
           child: IconButton(
-            onPressed: addNozzleInput,
+            onPressed: _addNozzleInput,
             icon: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: SvgPicture.asset(
-                ImageAndSvgUtils.ADD_PLUS,
-                width: 20,
-                height: 20,
-              ),
+              padding: EdgeInsets.only(right: Constant.CONTAINER_SIZE_16),
+              child: SvgPicture.asset(ImageAndSvgUtils.ADD_PLUS,
+                  width: Constant.CONTAINER_SIZE_20,
+                  height: Constant.CONTAINER_SIZE_20),
             ),
           ),
         ),
@@ -463,7 +220,7 @@ class _AddCompitatorAnalysisBottomSheetState
     );
   }
 
-  Widget _buildDropdownCard(
+  Widget _buildDropdown(
     BuildContext context, {
     required String title,
     required List<String> items,
@@ -483,62 +240,100 @@ class _AddCompitatorAnalysisBottomSheetState
           ),
         ),
         const SizedBox(height: 5),
-        _buildSelectionField(
-          context: context,
-          title: title,
-          items: items,
-          selectedValue: selectedValue,
-          selectedFilter: selectedValue != null,
-          onItemSelected: onItemSelected,
+        GestureDetector(
+          onTap: () => showSelectionBottomSheet(
+            context: context,
+            title: title,
+            items: items,
+            selectedValue: selectedValue,
+            selectedFilter: selectedValue != null,
+            onItemSelected: onItemSelected,
+          ),
+          child: Container(
+            height: Constant.CONTAINER_SIZE_48,
+            padding:
+                EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade300),
+              color: Colors.white,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedValue ?? "Select Month",
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildSelectionField({
-    required BuildContext context,
-    required String title,
-    required List<String> items,
-    required String? selectedValue,
-    required bool? selectedFilter,
-    required Function(String) onItemSelected,
-  }) {
-    return GestureDetector(
-      onTap: () => showSelectionBottomSheet(
-        context: context,
-        title: title,
-        items: items,
-        selectedFilter: selectedFilter,
-        selectedValue: selectedValue,
-        onItemSelected: onItemSelected,
-      ),
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildNozzleRow(
+      BuildContext context, int index, DispensingUnitFormState formState) {
+    final input = nozzleInputs[index];
+
+    return Stack(
+      children: [
+        Row(
           children: [
             Expanded(
-              child: Text(
-                selectedValue ?? "Select Month",
-                overflow: TextOverflow.ellipsis,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_14,
-                ),
+              child: buildDropdownField(
+                context,
+                label: "Fuel Type*",
+                selectedValue: input.fuelType ?? "",
+                selecedType: "fuel_type",
+                errorText: formState.fuelTypeErrors.length > index
+                    ? formState.fuelTypeErrors[index]
+                    : null,
+                onSelected: (val) {
+                  setState(() => input.fuelType = val);
+                  ref
+                      .read(dispensingUnitFormProvider.notifier)
+                      .updateFuelTypeAt(index, val);
+                },
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            SizedBox(width: Constant.CONTAINER_SIZE_10),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Total Purchase Volume*",
+                placeholder: "Enter Number",
+                controller: input.nozzleNumberController,
+                errorText: formState.nozzleNumberErrors.length > index
+                    ? formState.nozzleNumberErrors[index]
+                    : null,
+                onChanged: (val) => ref
+                    .read(dispensingUnitFormProvider.notifier)
+                    .updateNozzleNumberAt(index, val),
+                isNumberEnable: true,
+              ),
+            ),
           ],
         ),
-      ),
+        if (nozzleInputs.length > 2 && index >= 2)
+          Positioned(
+            top: -17,
+            right: -10,
+            child: IconButton(
+              onPressed: () => _removeNozzleInput(index),
+              icon: const Icon(Icons.close, color: Constant.BLACK_PRIMARY),
+            ),
+          ),
+      ],
     );
   }
 
@@ -579,9 +374,11 @@ class _AddCompitatorAnalysisBottomSheetState
             );
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
               border: Border.all(
                 color: errorText != null ? Colors.red : const Color(0xFF666666),
                 width: 0.3,
@@ -602,122 +399,6 @@ class _AddCompitatorAnalysisBottomSheetState
                 const Icon(Icons.arrow_drop_down, color: Colors.grey),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Map<String, dynamic> getDespensingUnitJsonData() {
-    Utils.printLog("Adding dispensing unit");
-
-    List<Map<String, dynamic>> nozzleData = nozzleInputs
-        .map((input) => input.toMap(isEdit: widget.isEdit))
-        .toList();
-
-    final data = {
-      "petrolPumpId": petrolPumpId,
-      "competitorName": compitatorNameController.text,
-      'month': selectedMonth,
-      "fuelPurchaseVolumeInputs": nozzleData
-    };
-    return data;
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-    maxLine = 1,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            maxLines: maxLine,
-            maxLength: maxLine <= 1 ? null : 1000,
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType: TextInputType.name,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
           ),
         ),
       ],

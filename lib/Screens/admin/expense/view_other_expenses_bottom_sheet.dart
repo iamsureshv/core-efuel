@@ -19,6 +19,7 @@ class _ViewOtherExpensesBottomSheetState
     extends ConsumerState<ViewOtherExpensesBottomSheet> {
   bool _isLoading = false;
   int petrolPumpId = 0;
+  bool _isInitialized = true;
 
   @override
   void initState() {
@@ -29,11 +30,15 @@ class _ViewOtherExpensesBottomSheetState
   Future<void> _fetchLoginUserDetails() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    _isInitialized = true;
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'id': widget.id.toString(),
       'petrolPumpId': petrolPumpId,
@@ -97,7 +102,7 @@ class _ViewOtherExpensesBottomSheetState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w600,
+              Constant.FONT_WEIGHT_600,
               Constant.CONTAINER_SIZE_20,
             ),
           ),
@@ -167,7 +172,7 @@ class _ViewOtherExpensesBottomSheetState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
+                  Constant.FONT_WEIGHT_400,
                   Constant.CONTAINER_SIZE_14,
                 ),
               ),
@@ -180,7 +185,7 @@ class _ViewOtherExpensesBottomSheetState
 
   Widget _buildEditButton(BuildContext context, dynamic data) {
     return SizedBox(
-      height: 48,
+      height: Constant.CONTAINER_SIZE_48,
       width: double.infinity,
       child: OutlinedButton(
         style: AppStyles.outlineButtonStyle(),
@@ -189,7 +194,7 @@ class _ViewOtherExpensesBottomSheetState
           showDialog(
             context: context,
             barrierDismissible: false,
-            barrierColor: Colors.black54,
+            barrierColor: Constant.BLACK_PRIMARY,
             builder: (_) => FuelInputDialog(
               fuelType: 'Ravi',
               child: AddOtherDGFuellingBottomSheet(
@@ -205,7 +210,7 @@ class _ViewOtherExpensesBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.GREEN_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),
@@ -252,7 +257,8 @@ class _ViewOtherExpensesBottomSheetState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          FontWeight.w500,
+          // FontWeight.w500,
+          Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
         ),
       ),

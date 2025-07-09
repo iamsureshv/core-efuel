@@ -3,9 +3,17 @@ import 'package:efuelsoft/common/app_imports.dart';
 class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final String header;
   final int userId;
+  final bool isSubscribed;
+  final bool isFirstTime;
+  final String? role;
 
   const FirstTimeUserCreatePassword(
-      {super.key, required this.header, required this.userId});
+      {super.key,
+      required this.header,
+      required this.isSubscribed,
+      required this.isFirstTime,
+      required this.role,
+      required this.userId});
 
   @override
   ConsumerState<FirstTimeUserCreatePassword> createState() =>
@@ -182,7 +190,12 @@ class _FirstTimeUserCreatePasswordState
 
       if (mounted && message != null && message.isNotEmpty) {
         Utils.showToasts(message, context, ToastGravity.CENTER);
-        NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
+
+        if (widget.role == "ADMIN" && !widget.isSubscribed) {
+          NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
+        } else {
+          NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        }
       }
     } catch (e) {
       if (mounted) {

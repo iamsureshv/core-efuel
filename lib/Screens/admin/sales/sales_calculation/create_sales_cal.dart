@@ -213,16 +213,23 @@ class _SalesCalculationPageState
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
                     CreateFuelsaleData(
-                        saleDate: widget.saleDate,
-                        isEdit: widget.isEdit,
-                        openingBalance: widget.openingBalance),
-                    CreateNonFuelDetails(saleDate: widget.saleDate),
-                    const CreditDetailsTab(),
+                      saleDate: widget.saleDate,
+                      isEdit: widget.isEdit,
+                      openingBalance: widget.openingBalance,
+                    ),
+                    CreateNonFuelDetails(
+                      saleDate: widget.saleDate,
+                    ),
+                    CreditDetailsTab(
+                      saleDate: widget.saleDate,
+                    ),
                     FuelAndExpenseScreen(
                       saleDate: widget.saleDate,
                     ),
                     SalesPaymentScreen(
-                        isEdit: widget.isEdit, saleDate: widget.saleDate),
+                      isEdit: widget.isEdit,
+                      saleDate: widget.saleDate,
+                    ),
                   ],
                 ),
               ),
@@ -237,15 +244,15 @@ class _SalesCalculationPageState
               onPressed: () async {
                 final currentIndex = _mainTabController.index;
 
-                // if (currentIndex == 0) {
-                //   final isValid = await _validateDispensingUnitData(context);
+                if (currentIndex == 0) {
+                  final isValid = await _validateDispensingUnitData(context);
 
-                //   if (!isValid) {
-                //     Utils.showToast(
-                //         "Please complete all required fields before continuing.");
-                //     return;
-                //   }
-                // }
+                  if (!isValid) {
+                    Utils.showToast(
+                        "Please complete all required fields before continuing.");
+                    return;
+                  }
+                }
 
                 final nextIndex = currentIndex + 1;
 

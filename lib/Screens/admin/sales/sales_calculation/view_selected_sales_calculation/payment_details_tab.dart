@@ -1,7 +1,8 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class PaymentDetailsScreen extends ConsumerStatefulWidget {
-  const PaymentDetailsScreen({super.key});
+  const PaymentDetailsScreen({super.key, required this.saleDate});
+  final String saleDate;
 
   @override
   PaymentDetailsState createState() => PaymentDetailsState();
@@ -109,6 +110,8 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
             if (payment.amount != null)
               _buildInfoRow("Amount", payment.amount.toString(),
                   isCurrency: true),
+            _buildInfoRow("Carry Forward", payment.amount.toString(),
+                isCurrency: true),
             if (payment.paymentImageFile != null)
               _buildFileAttachment(payment.paymentImageFile!),
           ],
@@ -124,12 +127,9 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final formattedDate = getFormattedDate(yesterday);
-
     final tabParams = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/payment?petrolPumpId=$petrolPumpId&date=$formattedDate",
+          "efuel/salesCalculation/payment?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
     });
 
     final expensesSaleCalculation =

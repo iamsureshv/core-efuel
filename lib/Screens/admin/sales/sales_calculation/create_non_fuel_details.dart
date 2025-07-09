@@ -7,6 +7,8 @@ class ProductWithType {
   ProductWithType(this.productType, this.product);
 }
 
+final totalNonFuelSaleAmountProvider = StateProvider<double>((ref) => 0.0);
+
 class CreateNonFuelDetails extends ConsumerStatefulWidget {
   const CreateNonFuelDetails({super.key, required this.saleDate});
   final String? saleDate;
@@ -31,8 +33,10 @@ class NonFuelSalescalculationDetailsState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -98,6 +102,10 @@ class NonFuelSalescalculationDetailsState
                     final total =
                         "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
                     // storeNonFuleDataInProvider();
+
+                    ref.read(totalNonFuelSaleAmountProvider.notifier).state =
+                        double.tryParse(total) ?? 0.0;
+
                     return _buildSalesCard(
                       context,
                       title: category.category ?? "Unknown",

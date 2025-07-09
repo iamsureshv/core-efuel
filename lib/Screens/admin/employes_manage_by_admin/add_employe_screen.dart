@@ -71,8 +71,10 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -325,7 +327,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                           width: Constant.CONTAINER_SIZE_12),
                                       Expanded(
                                         child: CommonTextFieldWidget(
-                                          header: "Secondary Contact*",
+                                          header: "Secondary Contact",
                                           placeholder: "Enter Number",
                                           errorText:
                                               formState.secondaryContactError,
@@ -384,7 +386,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                     children: [
                                       Expanded(
                                         child: CommonTextFieldWidget(
-                                          header: "Email ID *",
+                                          header: "Email ID",
                                           placeholder: "Enter Text",
                                           errorText: formState.emailError,
                                           controller: _emailIdController,
@@ -886,7 +888,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       "fullName": _nameController.text,
       "phone": _phoneController.text,
       "secondaryPhone": _secondaryContactController.text,
-      "emailId": _emailIdController.text,
+      "emailId":
+          _emailIdController.text.isNotEmpty ? _emailIdController.text : null,
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,

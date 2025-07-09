@@ -22,7 +22,7 @@
 
 	<!-- <application android:label="pma" android:icon="@mipmap/ic_launcher"
 	android:requestLegacyExternalStorage="true" > -->
-	<application android:label="PETROPEEK" android:name="${applicationName}"
+	<application android:label="PetroPeek" android:name="${applicationName}"
 		android:icon="@mipmap/ic_launcher" android:requestLegacyExternalStorage="true">
 		<activity
 		android:name="com.yalantis.ucrop.UCropActivity"

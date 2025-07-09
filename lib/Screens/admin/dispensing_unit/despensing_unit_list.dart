@@ -13,7 +13,6 @@ class DispensingUnitListScreen extends ConsumerStatefulWidget {
 
 class _DispensingUnitListScreenState
     extends ConsumerState<DispensingUnitListScreen> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   @override
@@ -23,12 +22,9 @@ class _DispensingUnitListScreenState
   }
 
   Future<void> fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
