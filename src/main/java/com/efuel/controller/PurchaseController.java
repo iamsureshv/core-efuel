@@ -152,6 +152,11 @@ public class PurchaseController {
         }
     }
 
+    @GetMapping("/{fileName}")
+    public ResponseEntity<byte[]> getFile(@PathVariable String fileName) {
+        return purchaseService.fetchFile(fileName);
+    }
+
     @PutMapping(value = "/updatefuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateFuelPurchase(
             @RequestPart("fuelData") String fuelDataJson,

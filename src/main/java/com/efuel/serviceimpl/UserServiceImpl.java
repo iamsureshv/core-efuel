@@ -1267,6 +1267,7 @@ public class UserServiceImpl implements UserService {
             User user = userRepository.findById(passwordInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
             if (passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())){
                 user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
+                user.setFirstTimeLogin(false);
                 userRepository.save(user);
                 return Map.of(EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
@@ -1374,21 +1375,41 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput) {
         try {
-            if (resetPasswordInput == null || resetPasswordInput.getEmailId() == null || resetPasswordInput.getNewPassword() == null || resetPasswordInput.getConfirmNewPassword() == null) {
+            if (resetPasswordInput == null
+                    || resetPasswordInput.getNewPassword() == null
+                    || resetPasswordInput.getConfirmNewPassword() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+            User user = null;
+
+            if (resetPasswordInput.getEmailId() != null && !resetPasswordInput.getEmailId().isEmpty()) {
+                user = userRepository.findByEmailId(resetPasswordInput.getEmailId())
+                        .orElse(null);
+            }
+
+            if (user == null && resetPasswordInput.getMobileNumber() != null && !resetPasswordInput.getMobileNumber().isEmpty()) {
+                user = userRepository.findByMobile(resetPasswordInput.getMobileNumber())
+                        .orElse(null);
+            }
+
+            if (user == null) {
+                throw new RuntimeException(EfuelConstants.USER_NOT_FOUND);
+            }
+
             if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
                 user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
                 userRepository.save(user);
                 return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
+
             return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on reset password: {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception {

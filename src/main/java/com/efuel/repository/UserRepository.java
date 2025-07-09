@@ -145,4 +145,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"LEFT JOIN PetrolPumpEmployee pe on pe.employeeId = u.id " +
 			"WHERE pe.petrolPumpId = :petrolPumpId AND u.role.id IN (1, 3) ")
     List<User> findByPetrolPumpId(Integer petrolPumpId);
+
+	Optional<User> findByMobile(String mobile);
 }
