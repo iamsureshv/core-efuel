@@ -18,7 +18,7 @@ public class CreditInput {
     private String createdBy;
     private Integer petrolPumpId;
     private Integer customerId;
-    private String createdByEmailId;
+    private Integer createdByUserId;
     private Double totalAmount;
 
 }

@@ -724,9 +724,18 @@ public class UserServiceImpl implements UserService {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
             if (input != null) {
-                User admin = userRepository.findById(input.getAdminId()).orElseThrow(() -> new RuntimeException("Admin not found"));
-                String adminEmail = admin.getEmailId();
-                System.err.println(adminEmail);
+                // fetch user (admin or manager) who is adding this employee
+                User createdBy = userRepository.findById(input.getAdminId())
+                        .orElseThrow(() -> new RuntimeException("User (Admin/Manager) not found"));
+
+                Integer creatorRoleId = createdBy.getRole().getId();
+                if (!(creatorRoleId == 1 || creatorRoleId == 3)) {
+                    throw new RuntimeException("Unauthorized: Only Admin or Manager can add employees.");
+                }
+
+                String creatorEmail = createdBy.getEmailId();
+                System.err.println(creatorEmail);
+
                 final String password = "Welcome@123";
                 User user = User.builder()
                         .mobile(input.getPhone())
@@ -746,37 +755,46 @@ public class UserServiceImpl implements UserService {
                         .password(passwordEncoder.encode(password))
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .isSubscribed(true)
-                        .firstTimeLogin(false)
+                        .firstTimeLogin(true)
                         .build();
 
                 if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)) {
-                    Role role = roleRepository.findById(1).orElseThrow(() -> new RuntimeException("Role Not found"));
+                    Role role = roleRepository.findById(1)
+                            .orElseThrow(() -> new RuntimeException("Role not found for Manager"));
                     user.setRole(role);
+                } else if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
+                    Role role = roleRepository.findById(2)
+                            .orElseThrow(() -> new RuntimeException("Role not found for Customer Attendant"));
+                    user.setRole(role);
+                } else {
+                    throw new RuntimeException("Invalid designation. Must be 'Manager' or 'Customer Attendant'.");
                 }
 
-                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
-                    Role role = roleRepository.findById(2).orElseThrow(() -> new RuntimeException("Role Not found"));
-                    user.setRole(role);
-                }
-
-                User saveUser = userRepository.save(user);
+                User savedUser = userRepository.save(user);
 
                 PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
-                        .employeeId(user.getId())
+                        .employeeId(savedUser.getId())
                         .petrolPumpId(input.getPetrolPumpId())
                         .build();
                 petrolPumpEmployeeRepository.save(petrolPumpEmployee);
 
-                String messageBody = "Hii, This password: " + password + " is for Employee: " + saveUser.getFullName();
-                String messageSubject = saveUser.getFullName() + "'s password details";
+                String messageBody = "Hi, This password: " + password + " is for Employee: " + savedUser.getFullName();
+                String messageSubject = savedUser.getFullName() + "'s password details";
 
-//                mailHelper.sendEmailForPass(adminEmail,messageBody,messageSubject);
+//          mailHelper.sendEmailForPass(creatorEmail, messageBody, messageSubject);
 
-                return Map.of(EfuelConstants.MESSAGE, "Employee added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Employee added successfully",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "Please provide valid details for adding a employee.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Please provide valid details for adding an employee.",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+            );
         } catch (Exception e) {
-            log.error("Error on adding employee to a petrol pump: {}", e.getMessage());
+            log.error("Error on adding employee to a petrol pump: {}", e.getMessage(), e);
             throw e;
         }
     }

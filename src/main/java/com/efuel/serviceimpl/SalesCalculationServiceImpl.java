@@ -319,6 +319,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					.paymentImage(payment.getPaymentImage())
 					.paymentType(payment.getPaymentType())
 					.amount(payment.getAmount())
+					.carryForward(payment.getCarryForward())
 					.utrNo(payment.getUtrNo())
 					.salesCalculationId(saleCalculationId)
 					.petrolPumpId(petrolPumpId)
