@@ -2191,18 +2191,44 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     public List<Map<String, Object>> getAllProductDetails(Integer petrolPumpId) {
-        return productDetailsRepository.findByPetrolPumpId(petrolPumpId).stream()
-                .filter(product -> product.getPrice() != null && product.getPrice() != 0.0)
-                .map(product -> {
-                    Map<String, Object> productMap = new HashMap<>();
-                    productMap.put(EfuelConstants.PRODUCT_CATEGORY, product.getProductCategory());
-                    productMap.put(EfuelConstants.PRODUCT_TYPE, product.getProductType());
-                    productMap.put(EfuelConstants.PRODUCT_NAME, product.getProductName());
-                    productMap.put(EfuelConstants.QUANTITY, product.getQuantity());
-                    productMap.put(EfuelConstants.PRICE, product.getPrice());
-                    return productMap;
-                })
-                .collect(Collectors.toList());
+        Set<String> seenProducts = new HashSet<>(); // to avoid duplicates
+        List<Map<String, Object>> response = new ArrayList<>();
+
+        // always load common products
+        List<NonFuelProducts> commonProducts = nonFuelProductsRepository.findAll();
+        for (NonFuelProducts product : commonProducts) {
+            if (product.getPrice() != null && product.getPrice() != 0.0) {
+                String uniqueKey = (product.getProductCategory() + "|" + product.getProductName() + "|" + product.getProductType()).toLowerCase();
+                if (seenProducts.add(uniqueKey)) {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put(EfuelConstants.PRODUCT_CATEGORY, product.getProductCategory());
+                    map.put(EfuelConstants.PRODUCT_TYPE, product.getProductType());
+                    map.put(EfuelConstants.PRODUCT_NAME, product.getProductName());
+                    map.put(EfuelConstants.PRICE, product.getPrice());
+                    response.add(map);
+                }
+            }
+        }
+
+        // if petrol pump id is provided, also add pump specific
+        if (petrolPumpId != null && petrolPumpId > 0) {
+            List<ProductsDetails> pumpProducts = productDetailsRepository.findByPetrolPumpId(petrolPumpId);
+            for (ProductsDetails product : pumpProducts) {
+                if (product.getPrice() != null && product.getPrice() != 0.0) {
+                    String uniqueKey = (product.getProductCategory() + "|" + product.getProductName() + "|" + product.getProductType()).toLowerCase();
+                    if (seenProducts.add(uniqueKey)) {
+                        Map<String, Object> map = new HashMap<>();
+                        map.put(EfuelConstants.PRODUCT_CATEGORY, product.getProductCategory());
+                        map.put(EfuelConstants.PRODUCT_TYPE, product.getProductType());
+                        map.put(EfuelConstants.PRODUCT_NAME, product.getProductName());
+                        map.put(EfuelConstants.PRICE, product.getPrice());
+                        response.add(map);
+                    }
+                }
+            }
+        }
+
+        return response;
     }
 
 

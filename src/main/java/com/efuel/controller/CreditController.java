@@ -46,17 +46,25 @@ public class CreditController {
     This API i created to get the price of the each fuel types.
      */
     @GetMapping("/pricedetails")
-    public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType, @RequestParam Integer petrolPumpId) {
-        if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails(petrolPumpId);
-            return new ResponseEntity<>(fuelDetails, HttpStatus.OK);
-        } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> productDetails = creditService.getAllProductDetails(petrolPumpId);
-            return new ResponseEntity<>(productDetails, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(EfuelConstants.INVALID_REQUEST_TYPE, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<?> getDetailsByReqType(
+            @RequestParam String reqType,
+            @RequestParam(required = false) Integer petrolPumpId) {
+        try {
+            if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
+                List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails(petrolPumpId);
+                return ResponseEntity.ok(fuelDetails);
+            } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
+                List<Map<String, Object>> productDetails = creditService.getAllProductDetails(petrolPumpId);
+                return ResponseEntity.ok(productDetails);
+            } else {
+                return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.INVALID_REQUEST_TYPE));
+            }
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
+
     /*
    In this API  CA has to create the credits for manager/owner and he need to approve.During credit creation he used the
    details like customer name and vehicles details.
