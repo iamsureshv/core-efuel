@@ -216,7 +216,7 @@ public class EfuelConstants {
 	public static String PRODUCT_NAME ="product_name" ;
 	public static String PRODUCT_TYPE ="product_type" ;
 	public static String PRODUCT_ID ="productId" ;
-	public static String PRODUCT_CATEGORY ="productCategory" ;
+	public static String PRODUCT_CATEGORY ="product_category" ;
 	public static String VEHICLE_DETAILS ="vehicleDetails" ;
 	public static String REQUESTED_LITRES ="requestedLitres" ;
 	public static String PRICE = "price";

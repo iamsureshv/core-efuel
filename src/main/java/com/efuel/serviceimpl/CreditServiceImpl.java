@@ -206,8 +206,6 @@ public class CreditServiceImpl implements CreditService {
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
     }
 
-
-
     @Transactional(rollbackOn = Exception.class)
     public String initiateCreditForNonFuel(List<NonFuelTypeInput> requests) {
         Set<String> vehicleNumbers = new HashSet<>();
@@ -2223,11 +2221,9 @@ public class CreditServiceImpl implements CreditService {
         System.err.println(commonProducts);
 
         List<ProductsDetails> pumpSpecificProducts = productsDetailsRepository
-                .findByProductCategoryAndPetrolPumpId(category.concat("#true"), petrolPumpId);
+                .findByProductCategoryAndPetrolPumpId(category, petrolPumpId);
 
         System.err.println(pumpSpecificProducts);
-
-
         if (commonProducts.isEmpty() && pumpSpecificProducts.isEmpty()) {
             throw new RuntimeException(EfuelConstants.NO_PRODUCT_FOUND_FOR_THIS_CATEGORY + category);
         }

@@ -555,7 +555,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				DispensingUnitSaleResponse sale = new DispensingUnitSaleResponse();
 				sale.setNozzleId(nozzleId);
-				sale.setNozzleNo((Integer) obj[6]);
+				sale.setNozzleNumber((Integer) obj[6]);
 				sale.setOpeningNozzleReading((Double) obj[1]);
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
