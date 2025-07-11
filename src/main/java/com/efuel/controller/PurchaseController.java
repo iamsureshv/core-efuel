@@ -152,8 +152,8 @@ public class PurchaseController {
         }
     }
 
-    @GetMapping("/{fileName}")
-    public ResponseEntity<byte[]> getFile(@PathVariable String fileName) {
+    @GetMapping("/viewimage")
+    public ResponseEntity<byte[]> getFile(@RequestParam String fileName) {
         return purchaseService.fetchFile(fileName);
     }
 

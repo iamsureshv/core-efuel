@@ -89,8 +89,12 @@ public class AuthController {
 			log.info("Authenticating with emailOrMobile={}, password={}, deviceId={}",
 					request.getEmailOrMobile(), request.getPassword(), request.getDeviceId());
 
+			String emailOrMobile = request.getEmailOrMobile();
+			if (emailOrMobile != null && emailOrMobile.contains("@")) {
+				emailOrMobile = emailOrMobile.toLowerCase();
+			}
 			Authentication authentication = authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(request.getEmailOrMobile(), request.getPassword()));
+					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword()));
 
 			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
 			String token = jwtUtil.generateToken(userDetails);

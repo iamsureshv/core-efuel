@@ -202,8 +202,6 @@ manager means it need to approve by admin, this method to create for non fuel cr
         }
     }
 
-
-
     @GetMapping("/search")
     public ResponseEntity<?> searchCustomers(@RequestParam(required = false) String name,
                                              @RequestParam(required = false) String creditReqType,
@@ -326,7 +324,6 @@ manager means it need to approve by admin, this method to create for non fuel cr
 
             @RequestPart(value = "receiptPhotos", required = false) List<MultipartFile> receiptPhotos,
             @RequestParam(required = false) String remarks) {
-
 
         try {
             ObjectMapper objectMapper = new ObjectMapper();

@@ -37,7 +37,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	@Query("SELECT u.emailId FROM User u WHERE u.emailId IN :emails")
 	List<String> findExistingEmails(@Param("emails") List<String> emails);
 
-	Optional<User> findByEmailIdOrMobile(String emailId, String mobile);
+	Optional<User> findByEmailIdIgnoreCaseOrMobile(String emailId, String mobile);
 
 //	@Query("Select new com.efuel.response.EmployeeResponse(u.id, u.fullName, u.profilePicture, u.designation, s.status) " +
 //			"FROM User u " +
@@ -137,8 +137,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, ppe.petrolPumpId, s.subscriptionEndDate) " +
 			"FROM User u JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
-			"Join SubscriptionDetails s on s.petrolPumpId = ppe.petrolPumpId " +
-			"WHERE u.emailId = :input OR u.mobile = :input")
+			"JOIN SubscriptionDetails s ON s.petrolPumpId = ppe.petrolPumpId " +
+			"WHERE LOWER(u.emailId) = LOWER(:input) OR u.mobile = :input")
 	Optional<UserPetrolPumpIdResponse> findByEmailIdOrMobileWithPetrolPumpId(@Param("input") String input);
 
 	@Query("Select u from User u " +
