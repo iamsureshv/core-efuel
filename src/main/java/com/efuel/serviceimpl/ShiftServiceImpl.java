@@ -280,7 +280,6 @@ public class ShiftServiceImpl implements ShiftService {
             return;
         }
 
-        // Prepare all mappings in a list
         List<UserNoticeMapping> mappings = new ArrayList<>();
         for (User admin : petrolPumpAdmins) {
             UserNoticeMapping mapping = new UserNoticeMapping();
@@ -911,7 +910,7 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
 
         Month month;
         try {
-            month = Month.valueOf(monthName.toUpperCase()); // Converts "May" → Month.MAY
+            month = Month.valueOf(monthName.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new RuntimeException("Invalid month name: " + monthName);
         }
@@ -924,12 +923,9 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
 
         LocalDateTime startOfMonth = firstDay.atStartOfDay();
         LocalDateTime endOfMonth = lastDay.atTime(23, 59, 59);
-
-        // Fetch attendance records
         List<AttendanceDetails> attendanceList = attendanceDetailsRepository
                 .findByUserIdAndStartDateBetween(userId, startOfMonth, endOfMonth);
 
-        // Only record attendance dates if status is valid
         for (AttendanceDetails att : attendanceList) {
             if (att.getStartDate() != null) {
                 String dateStr = att.getStartDate().toLocalDate().format(dateFormatter);
@@ -942,7 +938,6 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
             }
         }
 
-        // Fetch leaves
         List<Leaves> leavesList = leaveRepository
                 .findByUserIdAndStartTimeBetween(userId, startOfMonth, endOfMonth);
 
@@ -962,7 +957,6 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
             }
         }
 
-        // Prepare final list
         List<Map<String, String>> statusList = statusMap.entrySet().stream()
                 .map(entry -> {
                     Map<String, String> map = new HashMap<>();

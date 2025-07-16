@@ -491,16 +491,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							.build();
 					fuelStockLogRepository.save(newLog);
 				}
-
-				// ✅ Update FuelStock's current stock
 				fuelStock.setCurrentStock(closingVolume);
 				fuelStockRepository.save(fuelStock);
 			}
 		}
 		return "Closing volume stored successfully.";
 	}
-
-
 
 
 	@Transactional
@@ -583,8 +579,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					unitResponse.setReceiptCopy(null);
 				}
 			}
-
-			// Set date and time
 			if (fuelSale.getDate() != null && fuelSale.getDate().contains(" ")) {
 				String[] parts = fuelSale.getDate().split(" ");
 				if (parts.length == 2) {

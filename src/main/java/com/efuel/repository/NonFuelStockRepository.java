@@ -57,4 +57,7 @@ public interface NonFuelStockRepository extends JpaRepository<NonFuelStock, Inte
     void updateProductType(@Param("pumpId") Integer pumpId,
                            @Param("oldValue") String oldValue,
                            @Param("newValue") String newValue);
+
+    List<NonFuelStock> findByPetrolPumpIdAndProductNameInAndProductCategoryInAndProductTypeIn(
+            Integer petrolPumpId, List<String> productNames, List<String> productCategories, List<String> productTypes);
 }

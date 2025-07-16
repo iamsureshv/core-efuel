@@ -88,8 +88,6 @@ public class CompetitorServiceImpl implements CompetitorService {
             List<CompetitorResponse> rawData = competitorRepository.getMonthlyCompetitorPerformance(
                     petrolPumpId, primaryCompetitorName, secondaryCompetitorName, startDate, endDate
             );
-
-            // Merge data per month+fuel
             Map<String, CompetitorResponse> mergedMap = new LinkedHashMap<>();
 
             for (CompetitorResponse entry : rawData) {

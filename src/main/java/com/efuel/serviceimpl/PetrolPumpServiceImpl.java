@@ -736,11 +736,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			for (SellerMarginInput input : sellerMarginInputs) {
 				SellerMargin margin = existingMap.get(input.getFuelType());
 				if (margin != null) {
-					// Update existing
 					margin.setNumber(input.getNumber());
 					updateSellerMargin.add(margin);
 				} else {
-					// New insert
 					SellerMargin newMargin = new SellerMargin();
 					newMargin.setFuelType(input.getFuelType());
 					newMargin.setNumber(input.getNumber());
@@ -764,7 +762,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	@Override
 	@Transactional(rollbackOn = Exception.class)
 	public boolean updateDropdownValue(String key, String oldValue, String newValue, Integer pumpId) {
-		// 1. Update NonFuelStock table
 		switch (key) {
 			case "product_category" -> {
 				nonFuelStockRepository.updateProductCategory(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
@@ -781,7 +778,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 		}
 
-		// 2. Update in dropdown table
 		Optional<PetrolPumpDropDown> dropDownOpt =
 				petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
 
@@ -847,7 +843,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				dropdown.setValue(String.join(",", updatedValues));
 				petrolPumpDropDownRepository.save(dropdown);
 
-				// Delete from ProductsDetails only
 				switch (key.toLowerCase()) {
 					case "product_category" -> {
 						productsDetailsRepository.deleteByProductCategoryAndPetrolPumpId(value.concat("#true"), pumpId);

@@ -108,4 +108,5 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
             @Param("startDate") String startDate,
             @Param("endDate") String endDate);
 
+    List<FuelStock> findByPetrolPumpIdAndFuelTypeIn(Integer petrolPumpId, List<String> fuelTypes);
 }

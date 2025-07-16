@@ -401,7 +401,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         String base64Video = null;
 
         if (expense.getDgFuelReceipt() != null) {
-            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt()); // Decrypt the image and convert to Base64
+            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());
         }
 
         return new MediaExpenseResponse(
@@ -531,8 +531,6 @@ public class ExpenseServiceImpl implements ExpenseService {
         if (start.isAfter(end)) {
             throw new IllegalArgumentException("Start date must not be after end date");
         }
-
-        // Convert to strings again if needed for DB query
         String startWithTime = startDate + " 00:00";
         String endWithTime = endDate + " 23:59";
         List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);

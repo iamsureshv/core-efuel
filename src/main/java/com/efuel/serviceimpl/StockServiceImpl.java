@@ -1089,14 +1089,12 @@ public class StockServiceImpl implements StockService {
                     return date.format(monthFormatter);
                 }, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.toList(), logsInMonth -> {
 
-                    // Group by date (e.g., 05/09/2024)
                     Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
                             .collect(Collectors.groupingBy(log -> {
                                 LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
                                 return date.format(dateFormatter);
                             }, LinkedHashMap::new, Collectors.toList()));
 
-                    // Prepare list of logs for this month
                     List<Map<String, Object>> dateWiseList = dateGroup.entrySet().stream().map(entry -> {
                         String date = entry.getKey();
                         List<FuelStockLog> logsOnDate = entry.getValue();
@@ -1104,7 +1102,6 @@ public class StockServiceImpl implements StockService {
                         Map<String, Object> dateEntry = new LinkedHashMap<>();
                         dateEntry.put("date", date);
 
-                        // Group by fuel type
                         Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
                                 .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
                                         Collectors.mapping(log -> TankStockResponse.builder()
@@ -1112,7 +1109,6 @@ public class StockServiceImpl implements StockService {
                                                 .currentStock(log.getCurrentStock())
                                                 .build(), Collectors.toList())));
 
-                        // Convert fuelTypeMap to fuelDetails list
                         List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
                                 .map(fuelEntry -> {
                                     Map<String, Object> fuelDetail = new LinkedHashMap<>();
@@ -1126,7 +1122,6 @@ public class StockServiceImpl implements StockService {
                         return dateEntry;
                     }).collect(Collectors.toList());
 
-                    // Wrap into monthYear block
                     Map<String, Object> monthBlock = new LinkedHashMap<>();
                     monthBlock.put("monthYear", logsInMonth.isEmpty() ? "" :
                             LocalDateTime.parse(logsInMonth.get(0).getCreatedTime(), inputFormatter).format(monthFormatter));
