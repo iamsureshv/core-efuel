@@ -97,4 +97,5 @@ public interface UserService {
     Map<String, Object> getAllPendingSubscriptionApproval();
 
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
+
 }

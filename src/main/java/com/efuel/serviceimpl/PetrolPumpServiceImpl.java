@@ -4,6 +4,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
+import com.efuel.response.FuelPriceResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,15 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static org.apache.poi.ss.formula.DataValidationEvaluator.ValidationEnum.FORMULA;
 
 @Slf4j
 @Service
@@ -121,7 +119,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.role(adminRole)
 					.status("ACTIVE")
 					.password(encoder.encode("1234567"))
-					.isSubscribed(Boolean.TRUE)
+					.isSubscribed(Boolean.FALSE)
 					.build();
 			usersToSave.add(user);
 		}
@@ -577,68 +575,99 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
-	@Transactional
 	@Override
-	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
-        try {
-			if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
-					|| fuelPriceInput.getFuelType() == null
-					|| fuelPriceInput.getPetrolPumpId() == null || fuelPriceInput.getUserId() == null){
-				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-			}
+	public Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInputs) {
+		Set<String> processedKeys = new HashSet<>();
+		List<String> updatedFuelTypes = new ArrayList<>();
 
-			User user = userRepository.findById(fuelPriceInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-			if (user.getRole().getId() == 1){
-				FuelApproval oldFuelApproval = fuelApprovalRepository.findByFuelTypeAndPetrolPumpIdAndStatusPending(fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
-				if (oldFuelApproval != null){
-					throw new RuntimeException("You have already raise request for this fuelType: "+ fuelPriceInput.getFuelType());
+		for (FuelPriceInput fuelPriceInput : fuelPriceInputs) {
+			try {
+				if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
+						|| fuelPriceInput.getFuelType() == null
+						|| fuelPriceInput.getPetrolPumpId() == null
+						|| fuelPriceInput.getUserId() == null) {
+					throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 				}
-				System.err.println(user.getRole().getId());
-				FuelApproval fuelApproval = FuelApproval.builder()
-						.price(fuelPriceInput.getPrice())
-						.fuelType(fuelPriceInput.getFuelType())
-						.remark(fuelPriceInput.getRemark())
-						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-						.userId(fuelPriceInput.getUserId())
-						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-						.status(EfuelConstants.PENDING)
-						.build();
-				fuelApprovalRepository.save(fuelApproval);
-				return Map.of(EfuelConstants.MESSAGE,"Approval request has been submitted for admin review", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}
-			else if (user.getRole().getId() == 3 && fuelPriceInput.getId() == null){
-				FuelApproval fuelApproval = FuelApproval.builder()
-						.price(fuelPriceInput.getPrice())
-						.fuelType(fuelPriceInput.getFuelType())
-						.remark(fuelPriceInput.getRemark())
-						.status(EfuelConstants.APPROVED)
-						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-						.userId(fuelPriceInput.getUserId())
-						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-						.build();
-				FuelApproval saveFuelApproval = fuelApprovalRepository.save(fuelApproval);
-				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelApproval.getPetrolPumpId());
-				if (fuelDetailsTable != null){
-					fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
-					fuelDetailsTableRepository.save(fuelDetailsTable);
-					return Map.of(EfuelConstants.MESSAGE,"Fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-				} else {
-					throw new RuntimeException("Fuel details not found for this petrol pump");
-				}
-			}else if (user.getRole().getId() == 3) {
-				FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(()-> new RuntimeException("Fuel update request not found"));
-				fuelApproval.setPrice(fuelPriceInput.getPrice());
-				fuelApprovalRepository.save(fuelApproval);
-				return Map.of(EfuelConstants.MESSAGE,"admin change the fuel price, please approve or reject", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}else {
-				return Map.of(EfuelConstants.MESSAGE,"Please provide valid role", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}
 
-        } catch (Exception e) {
-			log.error("Error on updating fuel price: {}", e.getMessage());
-            throw e;
-        }
-    }
+				String uniqueKey = fuelPriceInput.getFuelType() + "-" + fuelPriceInput.getPetrolPumpId();
+
+				if (processedKeys.contains(uniqueKey)) {
+					continue;
+				}
+
+				processedKeys.add(uniqueKey);
+
+				User user = userRepository.findById(fuelPriceInput.getUserId())
+						.orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+				if (user.getRole().getId() == 1) {
+					FuelApproval existingApproval = fuelApprovalRepository
+							.findByFuelTypeAndPetrolPumpIdAndStatusPending(
+									fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
+					if (existingApproval != null) {
+						throw new RuntimeException("You have already raised a request for fuelType: "
+								+ fuelPriceInput.getFuelType());
+					}
+
+					FuelApproval approval = FuelApproval.builder()
+							.price(fuelPriceInput.getPrice())
+							.fuelType(fuelPriceInput.getFuelType())
+							.remark(fuelPriceInput.getRemark())
+							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+							.userId(fuelPriceInput.getUserId())
+							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+							.status(EfuelConstants.PENDING)
+							.build();
+					fuelApprovalRepository.save(approval);
+
+					updatedFuelTypes.add(fuelPriceInput.getFuelType());
+				}
+
+				else if (user.getRole().getId() == 3) {
+					FuelApproval approval = FuelApproval.builder()
+							.price(fuelPriceInput.getPrice())
+							.fuelType(fuelPriceInput.getFuelType())
+							.remark(fuelPriceInput.getRemark())
+							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+							.userId(fuelPriceInput.getUserId())
+							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+							.status(EfuelConstants.APPROVED)
+							.build();
+					fuelApprovalRepository.save(approval);
+
+					FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository
+							.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelPriceInput.getPetrolPumpId());
+					if (fuelDetailsTable != null) {
+						fuelDetailsTable.setPrice(fuelPriceInput.getPrice());
+						fuelDetailsTableRepository.save(fuelDetailsTable);
+
+						updatedFuelTypes.add(fuelPriceInput.getFuelType());
+					} else {
+						throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
+					}
+				}
+
+			} catch (Exception e) {
+				log.error("Error on updating fuel price: {}", e.getMessage());
+				return Map.of(
+						EfuelConstants.MESSAGE, e.getMessage(),
+						EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+				);
+			}
+		}
+
+		if (updatedFuelTypes.isEmpty()) {
+			return Map.of(
+					EfuelConstants.MESSAGE, "No fuel prices were updated.",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+			);
+		} else {
+			return Map.of(
+					EfuelConstants.MESSAGE, "Fuel prices updated successfully for: " + String.join(", ", updatedFuelTypes),
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		}
+	}
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -842,6 +871,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	public List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId) {
+		return fuelDetailsTableRepository.findFuelTypesAndPricesByPetrolPumpId(petrolPumpId);
+	}
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {

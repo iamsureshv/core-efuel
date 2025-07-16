@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.FuelDetailsTable;
+import com.efuel.response.FuelPriceResponse;
 import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTable,Integer> {
 
@@ -61,6 +63,10 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     GROUP BY fuel_type
 """, nativeQuery = true)
     List<Object[]> findAllLatestPricesGroupedByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("SELECT new com.efuel.response.FuelPriceResponse(f.id, f.fuelType, f.price) " +
+            "FROM FuelDetailsTable f WHERE f.petrolPumpId = :petrolPumpId")
+    List<FuelPriceResponse> findFuelTypesAndPricesByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 //    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 }

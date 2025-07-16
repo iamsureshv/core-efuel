@@ -4,6 +4,7 @@ import com.efuel.input.FuelPriceInput;
 import com.efuel.input.InitialSetUpInput;
 import com.efuel.input.PetrolPumpRequest;
 import com.efuel.input.SellerMarginInput;
+import com.efuel.response.FuelPriceResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,7 +22,7 @@ public interface PetrolPumpService {
 
 	String checkAndUpdateSubscriptionStatus(Integer petrolPumpId);
 
-	Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput);
+	Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInput);
 
 	Map<String, Object> approveOrRejectFuelPriceRequest(Integer id , String status, String remark);
 
@@ -32,4 +33,7 @@ public interface PetrolPumpService {
     boolean updateDropdownValue(String key, String oldValue, String newValue, Integer pumpId);
 
 	boolean deleteDropdownValue(String key, String value, Integer pumpId);
+
+
+	List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId);
 }

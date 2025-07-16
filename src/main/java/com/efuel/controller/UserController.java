@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.response.FuelPriceResponse;
 import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
@@ -681,24 +682,36 @@ public class UserController {
         }
     }
 
+    @GetMapping("/fuelpricedetails")
+    public ResponseEntity<List<FuelPriceResponse>> getFuelTypesAndPricesByPump(
+            @RequestParam Integer petrolPumpId) {
+
+        List<FuelPriceResponse> fuelDetails = petrolPumpService.getFuelTypesAndPricesByPump(petrolPumpId);
+        return ResponseEntity.ok(fuelDetails);
+    }
+
+
 
     /*
    This api raise a update request for fuel price of a petrol pump
   */
     @PutMapping("/updatefuelprice")
-    public ResponseEntity<?> updateFuelPrice(@RequestBody FuelPriceInput fuelPriceInput) throws Exception {
+    public ResponseEntity<?> updateFuelPrice(@RequestBody List<FuelPriceInput> fuelPriceInputs) {
         try {
-            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInput);
+            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInputs);
             return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
+        } catch (RuntimeException e) {
             log.info(e.getMessage());
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
     }
+
 
 
     /*
