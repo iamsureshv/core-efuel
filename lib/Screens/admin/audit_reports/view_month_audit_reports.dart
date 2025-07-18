@@ -8,6 +8,7 @@ class ViewMonthAuditReportList extends ConsumerStatefulWidget {
 
   final String auditType;
 
+  @override
   ViewMonthAuditReportListState createState() =>
       ViewMonthAuditReportListState();
 }
@@ -326,7 +327,7 @@ class ViewMonthAuditReportListState
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+        padding: EdgeInsets.only(bottom: Constant.SIZE_10),
         child: FloatingActionButton(
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,

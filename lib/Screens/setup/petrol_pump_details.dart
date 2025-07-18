@@ -102,7 +102,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
         children: [
           _label(context, "What is the name of your petrol pump?",
               Constant.CONTAINER_SIZE_18),
-          SizedBox(height: Constant.CONTAINER_SIZE_10),
+          SizedBox(height: Constant.SIZE_10),
           CommonTextFieldWidget(
             header: "Retail Outlet Name*",
             placeholder: "Enter Name",
@@ -172,7 +172,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
               context,
               "Company Email Id for forgot password OTP Verification?",
               Constant.CONTAINER_SIZE_18),
-          SizedBox(height: Constant.CONTAINER_SIZE_10),
+          SizedBox(height: Constant.SIZE_10),
           CommonTextFieldWidget(
             header: "Email ID*",
             placeholder: "Enter Email",
@@ -235,7 +235,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
           height: Constant.CONTAINER_SIZE_43,
           padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10,
+            vertical: Constant.SIZE_10,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Constant.SIZE_08),

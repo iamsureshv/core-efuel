@@ -203,7 +203,7 @@ class _AddOtherDGFuellingBottomSheetState
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.CONTAINER_SIZE_10),
+          vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [
@@ -271,7 +271,7 @@ class _AddOtherDGFuellingBottomSheetState
                     .setsecondField(val),
               ),
             ),
-            SizedBox(width: Constant.CONTAINER_SIZE_10),
+            SizedBox(width: Constant.SIZE_10),
             Expanded(
               child: CommonDateFieldWidget(
                 header: "Date*",
@@ -315,7 +315,7 @@ class _AddOtherDGFuellingBottomSheetState
               child: Row(
                 children: [
                   const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
-                  SizedBox(width: Constant.CONTAINER_SIZE_10),
+                  SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
                       receiptImage!.path.split('/').last,
@@ -366,7 +366,7 @@ class _AddOtherDGFuellingBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: SizedBox(
             height: Constant.CONTAINER_SIZE_48,
@@ -377,7 +377,7 @@ class _AddOtherDGFuellingBottomSheetState
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
                   borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      BorderRadius.circular(Constant.SIZE_10),
                 ),
               ),
               child: Text(

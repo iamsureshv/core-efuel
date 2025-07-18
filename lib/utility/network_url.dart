@@ -9,9 +9,9 @@
 class NetworkUrl {
   static const bool STUB_DATA = false;
 //AWS
-  // static const String BASE_URL = 'http://34.205.228.234:9091/';
+  static const String BASE_URL = 'http://34.205.228.234:9091/';
 //Local
-  static const String BASE_URL = 'http://192.168.1.5:9091/';
+  // static const String BASE_URL = 'http://192.168.1.15:9091/';
   static const String loginUrl = "efuel/auth/login";
 
   static const String profileUrl = "efuel/user/getadminprofiledetails";
@@ -22,6 +22,8 @@ class NetworkUrl {
 
   static const String allTransactionUrl =
       "efuel/user/getalltransactiontypedetails";
+
+  static const String fuelPriceDetailsUrl = "efuel/user/fuelpricedetails";
 
   static const String confirmPaymentUrl = "efuel/payment/confirmpaymennt";
 

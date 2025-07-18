@@ -139,7 +139,7 @@ class _CertificateDetailsScreenState
       child: Container(
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            vertical: Constant.SIZE_10),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           children: [
@@ -147,7 +147,7 @@ class _CertificateDetailsScreenState
               ImageAndSvgUtils.IMG_PLACEHOLDER,
               color: Constant.BLACK_SECONDARY,
             ),
-            SizedBox(width: Constant.CONTAINER_SIZE_10),
+            SizedBox(width: Constant.SIZE_10),
             Expanded(
               child: Text(
                 fileName,

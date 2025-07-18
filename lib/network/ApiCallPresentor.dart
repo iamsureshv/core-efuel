@@ -10,22 +10,6 @@ import 'package:flutter/foundation.dart';
  * */
 
 class ApiCallPresentor {
-  // Future<dynamic> getAPIData(String url) async {
-  //   HttpClientResponse response =
-  //       await appDataManager.apiHelper.apiRequest(url);
-
-  //   Utils.printLog('Presentor Response status code: ${response.statusCode}');
-  //   var responseBody = await response.transform(utf8.decoder).join();
-  //   Utils.printLog('Presentor Response body: $responseBody');
-
-  //   if (response.statusCode >= 200 && response.statusCode < 300) {
-  //     return responseBody;
-  //   } else {
-  //     final message = Utils.handleStatusCode(response.statusCode);
-  //     throw Exception(message); // or return {'error': message} if you prefer
-  //   }
-  // }
-
   Future<dynamic> getAPIData(String url) async {
     HttpClientResponse response =
         await appDataManager.apiHelper.apiRequest(url);
@@ -58,16 +42,23 @@ class ApiCallPresentor {
     }
   }
 
-  Future<dynamic> postAPIDataPresenter(String url, requestData) async {
+// Normal Post APi
+  Future<Map<String, dynamic>> postAPIDataPresenter(
+      String url, requestData) async {
     HttpClientResponse response = await appDataManager.apiHelper
         .apiPostRequestBodyRequest(url, requestData);
-    Utils.printLog('Presentor Response status code: ${response.statusCode}');
-    var responseBody = await response.transform(utf8.decoder).join();
-    Utils.printLog('Presentor Response body: $responseBody');
-    if (responseBody != null) {
-      return responseBody;
+    final statusCode = response.statusCode;
+    final responseBody = await response.transform(utf8.decoder).join();
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      return {
+        ...parsedBody,
+        'statusCode': statusCode,
+      };
     } else {
-      throw Exception("Received null response body");
+      throw Exception("Received null or empty response body");
     }
   }
 
@@ -83,30 +74,54 @@ class ApiCallPresentor {
       throw Exception("Received null response body");
     }
   }
+//Common delete api
 
   Future<dynamic> postDeleteAPIData(String url, requestData) async {
     HttpClientResponse response = await appDataManager.apiHelper
         .apiDeleteURLRequestHelper(url, requestData);
-    Utils.printLog('Presentor Response status code: ${response.statusCode}');
-    var responseBody = await response.transform(utf8.decoder).join();
-    Utils.printLog('Presentor Response body: $responseBody');
-    if (responseBody != null) {
-      return responseBody;
-    } else {
-      throw Exception("Received null response body");
+
+    final statusCode = response.statusCode;
+    final responseBody = await response.transform(utf8.decoder).join();
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception(
+            "Expected Map<String, dynamic>, got ${parsedBody.runtimeType}");
+      }
     }
   }
 
-  Future<dynamic> putUrlAPIData(String url, String requestData) async {
+  Future<Map<String, dynamic>> putUrlAPIData(
+      String url, String requestData) async {
     HttpClientResponse response =
         await appDataManager.apiHelper.apiPutURLRequestHelper(url, requestData);
-    Utils.printLog('Presentor Response status code: ${response.statusCode}');
-    var responseBody = await response.transform(utf8.decoder).join();
-    Utils.printLog('Presentor Response body: $responseBody');
-    if (responseBody != null) {
-      return responseBody;
+
+    final statusCode = response.statusCode;
+    final responseBody = await response.transform(utf8.decoder).join();
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception(
+            "Expected Map<String, dynamic>, got ${parsedBody.runtimeType}");
+      }
     } else {
-      throw Exception("Received null response body");
+      throw Exception("Received null or empty response body");
     }
   }
 

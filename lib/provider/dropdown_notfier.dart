@@ -49,6 +49,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productCategory: state?.productCategory ?? [],
           productType: stubData.productType,
           productName: stubData.productName,
+          upiPayment: stubData.upiPayment,
         );
       } else {
         String url =
@@ -67,6 +68,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productCategory: state?.productCategory ?? [],
           productType: data.productType,
           productName: data.productName,
+          upiPayment: data.upiPayment,
         );
       }
     } catch (e) {
@@ -93,6 +95,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productCategory: state?.productCategory ?? [],
           productType: stubData.productType,
           productName: stubData.productName,
+          upiPayment: stubData.upiPayment,
         );
       } else {
         String url =
@@ -110,6 +113,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productCategory: state?.productCategory ?? [],
           productType: data.productType,
           productName: data.productName,
+          upiPayment: data.upiPayment,
         );
       }
     } catch (e) {
@@ -144,47 +148,87 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
     }
   }
 
-  void removeItem(String type, String value) {
-    final current = state;
-    if (current == null) return;
+  // void updateItem(String type, String oldValue, String newValue) {
+  //   final current = state;
+  //   if (current == null) return;
 
-    switch (type) {
-      case 'product_category':
-        final updatedList =
-            current.productCategory.where((item) => item != value).toList();
-        state = current.copyWith(productCategory: updatedList);
-        break;
-      case 'product_type':
-        final updatedList =
-            current.productType.where((item) => item != value).toList();
-        state = current.copyWith(productType: updatedList);
-        break;
-      case 'product_name':
-        final updatedList =
-            current.productName.where((item) => item != value).toList();
-        state = current.copyWith(productName: updatedList);
-        break;
-      // Add more cases as needed
-      default:
-        Utils.printLog("Unknown dropdown type: $type");
-    }
-  }
+  //   List<String> updatedList(List<String> list) {
+  //     return list.map((e) => e == oldValue ? newValue : e).toList();
+  //   }
+
+  //   switch (type) {
+  //     case 'product_category':
+  //       state = current.copyWith(
+  //           productCategory: updatedList(current.productCategory));
+  //       break;
+  //     case 'product_type':
+  //       state = current.copyWith(productType: updatedList(current.productType));
+  //       break;
+  //     case 'product_name':
+  //       state = current.copyWith(productName: updatedList(current.productName));
+  //       break;
+  //     default:
+  //       Utils.printLog("Unknown dropdown type: $type");
+  //   }
+  // }
 
   void updateItem(String type, String oldValue, String newValue) {
     final current = state;
     if (current == null) return;
 
     List<String> updatedList(List<String> list) {
-      return list.map((e) => e == oldValue ? newValue : e).toList();
+      return list.map((e) {
+        final base = e.split('#').first;
+        return base == oldValue ? newValue : e;
+      }).toList();
     }
 
     switch (type) {
+      case 'product_category':
+        state = current.copyWith(
+          productCategory: updatedList(current.productCategory),
+        );
+        break;
       case 'product_type':
-        state = current.copyWith(productType: updatedList(current.productType));
+        state = current.copyWith(
+          productType: updatedList(current.productType),
+        );
         break;
       case 'product_name':
-        state = current.copyWith(productName: updatedList(current.productName));
+        state = current.copyWith(
+          productName: updatedList(current.productName),
+        );
         break;
+      default:
+        Utils.printLog("Unknown dropdown type: $type");
+    }
+  }
+
+  void removeItem(String type, String value) {
+    final current = state;
+    if (current == null) return;
+
+    List<String> filteredList(List<String> list) {
+      return list.where((item) => item.split('#').first != value).toList();
+    }
+
+    switch (type) {
+      case 'product_category':
+        state = current.copyWith(
+          productCategory: filteredList(current.productCategory),
+        );
+        break;
+      case 'product_type':
+        state = current.copyWith(
+          productType: filteredList(current.productType),
+        );
+        break;
+      case 'product_name':
+        state = current.copyWith(
+          productName: filteredList(current.productName),
+        );
+        break;
+      // Add more cases as needed
       default:
         Utils.printLog("Unknown dropdown type: $type");
     }

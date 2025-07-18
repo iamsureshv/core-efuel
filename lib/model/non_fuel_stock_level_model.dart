@@ -27,16 +27,16 @@ class ViewNonFuleStockLevelModel {
 
 class NonFuelStockList {
   String? category;
-  List<ProductType>? productType;
+  List<NonProductType>? productType;
 
   NonFuelStockList({this.category, this.productType});
 
   NonFuelStockList.fromJson(Map<String, dynamic> json) {
     category = json['category'];
     if (json['productType'] != null) {
-      productType = <ProductType>[];
+      productType = <NonProductType>[];
       json['productType'].forEach((v) {
-        productType!.add(new ProductType.fromJson(v));
+        productType!.add(new NonProductType.fromJson(v));
       });
     }
   }
@@ -51,13 +51,13 @@ class NonFuelStockList {
   }
 }
 
-class ProductType {
+class NonProductType {
   String? productType;
   List<Product>? product;
 
-  ProductType({this.productType, this.product});
+  NonProductType({this.productType, this.product});
 
-  ProductType.fromJson(Map<String, dynamic> json) {
+  NonProductType.fromJson(Map<String, dynamic> json) {
     productType = json['productType'];
     if (json['product'] != null) {
       product = <Product>[];

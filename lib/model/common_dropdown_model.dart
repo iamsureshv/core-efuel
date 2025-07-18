@@ -1,62 +1,3 @@
-// class DropdownData {
-//   final List<String> fillType;
-//   final List<String> fuelType;
-//   final List<String> status;
-//   final List<String> productType;
-//   final List<String> productName;
-//   final List<String> productCategory;
-//   final List<String> paymentType;
-//   final List<String> brand;
-
-//   DropdownData({
-//     required this.fillType,
-//     required this.fuelType,
-//     required this.status,
-//     required this.productType,
-//     required this.productName,
-//     required this.productCategory,
-//     required this.paymentType,
-//     required this.brand,
-//   });
-
-//   factory DropdownData.fromJson(Map<String, dynamic> json) {
-//     return DropdownData(
-//       fillType:
-//           json['fillType'].toString().split(',').map((e) => e.trim()).toList(),
-//       fuelType:
-//           json['fuelType'].toString().split(',').map((e) => e.trim()).toList(),
-//       status:
-//           json['status'].toString().split(',').map((e) => e.trim()).toList(),
-//       productType: json['productType']
-//           .toString()
-//           .split(',')
-//           .map((e) => e.trim())
-//           .toList(),
-//       productName: json['productName']
-//           .toString()
-//           .split(',')
-//           .map((e) => e.trim())
-//           .toList(),
-//       productCategory: json['productCategory']
-//           .toString()
-//           .split(',')
-//           .map((e) => e.trim())
-//           .toList(),
-//       paymentType: json['paymentType']
-//           .toString()
-//           .split(',')
-//           .map((e) => e.trim())
-//           .toList(),
-//       brand: json['brand'].toString().split(',').map((e) => e.trim()).toList(),
-//     );
-//   }
-
-//   @override
-//   String toString() {
-//     return 'DropdownData(fillType: $fillType, fuelType: $fuelType, status: $status, productType: $productType, productName: $productName, productCategory: $productCategory)';
-//   }
-// }
-
 class DropdownData {
   final List<String> fillType;
   final List<String> fuelType;
@@ -65,6 +6,8 @@ class DropdownData {
   final List<String> productName;
   final List<String> productCategory;
   final List<String> paymentType;
+  final List<String> upiPayment;
+
   final List<String> brand;
 
   DropdownData({
@@ -75,6 +18,7 @@ class DropdownData {
     required this.productName,
     required this.productCategory,
     required this.paymentType,
+    required this.upiPayment,
     required this.brand,
   });
 
@@ -119,6 +63,12 @@ class DropdownData {
               .map((e) => e.trim())
               .toList() ??
           [],
+      upiPayment: json['upi_payment']
+              ?.toString()
+              .split(',')
+              .map((e) => e.trim())
+              .toList() ??
+          [],
       brand:
           json['brand']?.toString().split(',').map((e) => e.trim()).toList() ??
               [],
@@ -133,6 +83,7 @@ class DropdownData {
     List<String>? productName,
     List<String>? productCategory,
     List<String>? paymentType,
+    List<String>? upiPayment,
     List<String>? brand,
   }) {
     return DropdownData(
@@ -143,6 +94,7 @@ class DropdownData {
       productName: productName ?? this.productName,
       productCategory: productCategory ?? this.productCategory,
       paymentType: paymentType ?? this.paymentType,
+      upiPayment: upiPayment ?? this.upiPayment,
       brand: brand ?? this.brand,
     );
   }

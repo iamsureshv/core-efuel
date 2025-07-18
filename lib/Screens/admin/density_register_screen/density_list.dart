@@ -85,7 +85,7 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
             child: Container(
               alignment: Alignment.center,
               margin: EdgeInsets.symmetric(
-                  horizontal: Constant.CONTAINER_SIZE_10,
+                  horizontal: Constant.SIZE_10,
                   vertical: Constant.SIZE_08),
               decoration: BoxDecoration(
                 border: Border(

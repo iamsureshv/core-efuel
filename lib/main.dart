@@ -1,6 +1,4 @@
- import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-
 
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey(debugLabel: "Main Navigator");
@@ -50,7 +48,6 @@ void initializeNotifications() async {
 }
 
 @pragma('vm:entry-point')
- 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -205,9 +202,8 @@ class _MyAppState extends ConsumerState<MyApp> {
               SizedBox(
                 height: Constant.CONTAINER_SIZE_20,
               ),
-              // const Text(StringsUtil.PAGE_NOT_FOUND),
               SizedBox(
-                height: Constant.CONTAINER_SIZE_10,
+                height: Constant.SIZE_10,
               ),
             ],
           ),

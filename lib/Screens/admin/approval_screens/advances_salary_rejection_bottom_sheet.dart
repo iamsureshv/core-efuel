@@ -166,14 +166,14 @@ class AdvanceSalaryRejectionBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Constant.RED_PRIMARY,
               minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             onPressed: _onRejectPressed,

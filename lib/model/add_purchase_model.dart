@@ -1,5 +1,5 @@
 class FuelEntry {
-  final int id;
+  final int? id;
   final String fuelType;
   final double litres;
   final double baseValue;

@@ -1,5 +1,5 @@
-import 'package:efuelsoft/Screens/admin/purchase/purchase_invoice_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/Screens/admin/purchase/purchase_invoice_model.dart';
 
 class InvoiceNotifier extends StateNotifier<InvoiceModel> {
   InvoiceNotifier()
@@ -10,6 +10,7 @@ class InvoiceNotifier extends StateNotifier<InvoiceModel> {
           deliveryDate: '',
           invoiceNo: '',
           roundOff: '',
+          invoiceAmount: 0.0,
         ));
 
   void setId(int id) {
@@ -22,11 +23,23 @@ class InvoiceNotifier extends StateNotifier<InvoiceModel> {
   }
 
   void setInvoiceDate(String date) {
-    state = state.copyWith(invoiceDate: date);
+    final error = date.trim().isEmpty ? "Invoice date is required" : null;
+    state = state.copyWith(invoiceDate: date, invoiceDateError: error);
   }
 
   void setDeliveryDate(String date) {
-    state = state.copyWith(deliveryDate: date);
+    final error = date.trim().isEmpty ? "Delivery date is required" : null;
+    state = state.copyWith(deliveryDate: date, deliveryDateError: error);
+  }
+
+  void setAmount(String amountStr) {
+    final parsed = double.tryParse(amountStr);
+    final error = parsed == null ? "Amount is invalid" : null;
+
+    state = state.copyWith(
+      invoiceAmount: parsed ?? state.invoiceAmount,
+      invoiceAmountError: error,
+    );
   }
 
   void setInvoiceNo(String number) {

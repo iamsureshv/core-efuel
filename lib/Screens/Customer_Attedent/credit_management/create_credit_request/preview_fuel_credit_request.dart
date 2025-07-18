@@ -4,8 +4,15 @@ import 'package:efuelsoft/model/fuel_credit_vehicle_list_model.dart';
 class PreviewScreen extends ConsumerStatefulWidget {
   final List<FuelCreditVehicleListModel> vehicleDetails;
   final bool isEdit;
+  final String userName;
+  final int customerId;
+
   const PreviewScreen(
-      {Key? key, required this.vehicleDetails, required this.isEdit})
+      {Key? key,
+      required this.vehicleDetails,
+      required this.userName,
+      required this.customerId,
+      required this.isEdit})
       : super(key: key);
 
   @override
@@ -33,12 +40,6 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.isEdit;
-
-    final selectedCredit = isEdit
-        ? ref.watch(selectedCreditListProvider)
-        : ref.watch(selectedCreditCustomerProvider);
-
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -74,7 +75,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Text(
-                      _getSelectedCustomerName(selectedCredit, isEdit),
+                      widget.userName,
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
@@ -158,14 +159,11 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                 vertical: Constant.SIZE_08),
             child: ElevatedButton(
               onPressed: () async {
-                final selectedCreditCustomer =
-                    ref.watch(selectedCreditListProvider);
-
                 await Utils.showCustomDialogueBox(
                   context: context,
                   title: 'Credit Card Request',
                   message:
-                      'Are you sure want to sent request to ${_getSelectedCustomerName(selectedCredit, isEdit)}?',
+                      'Are you sure want to sent request to ${widget.userName}?',
                   onConfirm: () async {
                     final networkConnected = await ref
                         .read(networkProvider.notifier)
@@ -179,21 +177,6 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                         setState(() {
                           _isLoading = true;
                         });
-                        // final params = {
-                        //   'jsonData': widget.isEdit
-                        //       ? widget.vehicleDetails
-                        //           .map((e) => e.toJson())
-                        //           .toList()
-                        //       : widget.vehicleDetails
-                        //           .map((e) => e.toMap())
-                        //           .toList(),
-                        //   'url': widget.isEdit
-                        //       ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${selectedCreditCustomer!.customerId}"
-                        //       : NetworkUrl.addCreditRequestUrl,
-                        // };
-
-                        // final isJar = widget.vehicleDetails
-                        //     .any((e) => e.fillType?.toLowerCase() == 'jar');
 
                         final params = {
                           'jsonData': widget.isEdit
@@ -208,7 +191,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                       : e.toMap())
                                   .toList(),
                           'url': widget.isEdit
-                              ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${selectedCreditCustomer!.customerId}"
+                              ? "${NetworkUrl.updateFuelCreditRequestUrl}?customerId=${widget.customerId}"
                               : NetworkUrl.addCreditRequestUrl,
                         };
                         Utils.printLog("Json Params $params");
@@ -224,42 +207,39 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                               creditCustomerRequestProvider(params).future);
                         }
 
-                        if (responseData != null) {
-                          String? message =
-                              responseData.message?.isNotEmpty == true
-                                  ? responseData.message
-                                  : responseData.error;
+                        final message =
+                            (responseData.message?.isNotEmpty == true)
+                                ? responseData.message
+                                : (responseData.error?.isNotEmpty == true)
+                                    ? responseData.error
+                                    : "Something went wrong.";
 
-                          Utils.printLog("Final Message: $message");
+                        final statusCode = responseData.statusCode ?? 500;
 
-                          if (message != null && message.isNotEmpty) {
-                            Utils.showToasts(
-                                message,
+                        if (!mounted) return;
+
+                        Utils.showToasts(
+                          message!,
+                          // ignore: use_build_context_synchronously
+                          context,
+                          ToastGravity.CENTER,
+                        );
+
+                        setState(() => _isLoading = false);
+
+                        if (statusCode == 200) {
+                          ref.invalidate(getCreditListProvider);
+                          ref.invalidate(getFuelCreditDetailsProvider);
+                          if (userType != "CUSTOMER_ATTENDANT") {
+                            NavUtil.navigateToWithReplacement(
                                 // ignore: use_build_context_synchronously
                                 context,
-                                ToastGravity.CENTER);
-                            setState(() {
-                              _isLoading = false;
-                            });
-                            ref.invalidate(getCreditListProvider);
-                            ref.invalidate(getFuelCreditDetailsProvider);
-                            if (userType == "ADMIN") {
-                              NavUtil.navigateToWithReplacement(
-                                  // ignore: use_build_context_synchronously
-                                  context,
-                                  const AdminCreditListScreen());
-                            } else {
-                              NavUtil.navigateToWithReplacement(
-                                  // ignore: use_build_context_synchronously
-                                  context,
-                                  const CreditScreen());
-                            }
+                                const AdminCreditListScreen());
                           } else {
-                            if (mounted) {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                            }
+                            NavUtil.navigateToWithReplacement(
+                                // ignore: use_build_context_synchronously
+                                context,
+                                const CreditScreen());
                           }
                         }
                       } catch (e) {
@@ -274,11 +254,10 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xff06883E),
+                backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding: EdgeInsets.symmetric(
                   vertical: Constant.CONTAINER_SIZE_15,
@@ -322,7 +301,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_14)),
           ),
-          Text(":"),
+          const Text(":"),
           Expanded(
             child: Align(
               alignment: Alignment.topRight,

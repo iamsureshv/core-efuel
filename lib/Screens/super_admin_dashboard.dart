@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/super_admin/excel_upload_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SuperAdminDashboardScreen extends ConsumerStatefulWidget {
@@ -18,6 +17,9 @@ class _SuperAdminDashboardScreenState
   String userRole = "";
   bool _isLoading = false;
   File? selectedImage;
+
+  late ImageProvider profileImage =
+      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
 
   @override
   void initState() {
@@ -40,7 +42,12 @@ class _SuperAdminDashboardScreenState
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE) ??
             '';
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
+    if (profile != null && profile.isNotEmpty) {
+      profileImage = MemoryImage(base64Decode(profile));
+    }
     if (mounted) setState(() {});
   }
 
@@ -76,23 +83,25 @@ class _SuperAdminDashboardScreenState
       elevation: 0,
       automaticallyImplyLeading: false,
       centerTitle: true,
-      title: Text(
-        "HOME",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          FontWeight.w700,
-          Constant.CONTAINER_SIZE_24,
-        ),
+      title: SvgPicture.asset(
+        ImageAndSvgUtils.LOGO_IMG_SVG,
+        height: Constant.CONTAINER_SIZE_30,
       ),
+      // title: Text(
+      //   "HOME",
+      //   style: AppStyles.customTextStyle(
+      //     context,
+      //     Constant.BLACK_PRIMARY,
+      //     FontWeight.w700,
+      //     Constant.CONTAINER_SIZE_24,
+      //   ),
+      // ),
       actions: [
         GestureDetector(
           onTap: () => _showProfileDialog(),
           child: CircleAvatar(
-            radius: Constant.CONTAINER_SIZE_16,
-            backgroundImage: const NetworkImage(
-                "https://randomuser.me/api/portraits/men/45.jpg"),
-          ),
+              radius: Constant.CONTAINER_SIZE_16,
+              backgroundImage: profileImage),
         ),
         SizedBox(width: Constant.CONTAINER_SIZE_12),
       ],
@@ -193,95 +202,6 @@ class _SuperAdminDashboardScreenState
     );
   }
 
-  // Future<void> _showProfileDialog() async {
-  //   await showDialog(
-  //     context: context,
-  //     barrierDismissible: false,
-  //     builder: (_) => Dialog(
-  //       surfaceTintColor: Constant.WHITE_PRIMARY,
-  //       insetPadding: EdgeInsets.all(Constant.SIZE_15),
-  //       shape: RoundedRectangleBorder(
-  //         borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-  //       ),
-  //       child: Stack(
-  //         children: [
-  //           Padding(
-  //             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: [
-  //                 Stack(
-  //                   alignment: Alignment.center,
-  //                   children: [
-  //                     CircleAvatar(
-  //                       radius: Constant.CONTAINER_SIZE_50,
-  //                       backgroundImage: const NetworkImage(
-  //                         "https://randomuser.me/api/portraits/men/45.jpg",
-  //                       ),
-  //                     ),
-  //                     Positioned(
-  //                       top: -5,
-  //                       right: -5,
-  //                       child: Container(
-  //                         padding: EdgeInsets.all(Constant.SIZE_06),
-  //                         decoration: BoxDecoration(
-  //                           color: Constant.WHITE_PRIMARY,
-  //                           shape: BoxShape.circle,
-  //                           boxShadow: [
-  //                             BoxShadow(
-  //                               color: Colors.black.withOpacity(0.1),
-  //                               blurRadius: 4,
-  //                               offset: Offset(0, 2),
-  //                             )
-  //                           ],
-  //                         ),
-  //                         child: SvgPicture.asset(
-  //                           ImageAndSvgUtils.EDIT_SVG,
-  //                           height: Constant.CONTAINER_SIZE_18,
-  //                           width: Constant.CONTAINER_SIZE_18,
-  //                           color: Constant.GREEN_PRIMARY,
-  //                         ),
-  //                       ),
-  //                     ),
-  //                   ],
-  //                 ),
-
-  //                 SizedBox(height: Constant.CONTAINER_SIZE_20),
-  //                 _buildLogoutButton(),
-  //               ],
-  //             ),
-  //           ),
-  //           Positioned(
-  //             top: Constant.SIZE_08,
-  //             right: Constant.SIZE_08,
-  //             child: GestureDetector(
-  //               onTap: () => NavUtil.onBackPressed(context),
-  //               child: Container(
-  //                 padding: EdgeInsets.all(Constant.SIZE_05),
-  //                 decoration: BoxDecoration(
-  //                   color: Constant.WHITE_PRIMARY,
-  //                   shape: BoxShape.circle,
-  //                   boxShadow: [
-  //                     BoxShadow(
-  //                       color: Constant.BLACK_PRIMARY,
-  //                       blurRadius: Constant.SIZE_05,
-  //                     ),
-  //                   ],
-  //                 ),
-  //                 child: Icon(
-  //                   Icons.close,
-  //                   size: Constant.CONTAINER_SIZE_24,
-  //                   color: Constant.BLACK_PRIMARY,
-  //                 ),
-  //               ),
-  //             ),
-  //           )
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
   Future<void> _showProfileDialog() async {
     await showDialog(
       context: context,
@@ -372,10 +292,7 @@ class _SuperAdminDashboardScreenState
                                   )
                                 : CircleAvatar(
                                     radius: Constant.CONTAINER_SIZE_50,
-                                    backgroundImage: const NetworkImage(
-                                      "https://randomuser.me/api/portraits/men/45.jpg",
-                                    ),
-                                  ),
+                                    backgroundImage: profileImage),
                           ),
                           Positioned(
                             top: -5,
@@ -404,6 +321,14 @@ class _SuperAdminDashboardScreenState
                               ),
                             ),
                           ),
+                          if (_isLoading)
+                            Positioned(
+                              top: 0,
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              child: Center(child: ColorLoader3()),
+                            ),
                         ],
                       ),
                       if (selectedImage == null) ...[
@@ -444,11 +369,22 @@ class _SuperAdminDashboardScreenState
                     ],
                   ),
                 ),
+                if (_isLoading)
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: ColorLoader3()),
+                  ),
                 Positioned(
                   top: Constant.SIZE_08,
                   right: Constant.SIZE_08,
                   child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: () => {
+                      setState(() => selectedImage = null),
+                      NavUtil.onBackPressed(context),
+                    },
                     child: Container(
                       padding: EdgeInsets.all(Constant.SIZE_05),
                       decoration: BoxDecoration(
@@ -529,27 +465,28 @@ class _SuperAdminDashboardScreenState
 
     try {
       final params = {
-        'jsonKey1': "",
-        'jsonData': <String, dynamic>{},
-        'filekeyname1': "file",
-        "image1": selectedImage,
-        'url': NetworkUrl.updateProfileUrl
+        'employeeKey': "employeedetails",
+        'jsonEmployeeData': addEmployeeJsonData(),
+        'url': NetworkUrl.updateEmployeeUrl
       };
-
-      final response =
-          await ref.read(updateAdminProfileProvider(params).future);
+      Utils.printLog("Json Params $params");
+      final SuccessErrorMessageModel response =
+          await ref.read(updateEmployeeDetailsProvider(params).future);
 
       final message = response.message?.isNotEmpty == true
           ? response.message
           : response.error;
 
       if (message?.isNotEmpty == true) {
+        String msg = "Profile image updated successfully";
         // ignore: use_build_context_synchronously
-        Utils.showToasts(message!, context, ToastGravity.CENTER);
-        ref.invalidate(getProfileDetailsProvider);
+        Utils.showToasts(msg, context, ToastGravity.CENTER);
 
         if (mounted) {
-          setState(() => _isLoading = false);
+          setState(() {
+            _isLoading = false;
+            selectedImage = null;
+          });
           NavUtil.onBackPressed(context);
         }
       }
@@ -558,6 +495,20 @@ class _SuperAdminDashboardScreenState
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  Map<String, dynamic> addEmployeeJsonData() {
+    return {
+      "employeeId": loginUserId,
+      "profileBase64": convertToBase64(selectedImage),
+    };
+  }
+
+  String? convertToBase64(File? file) {
+    if (file == null) return null;
+    final bytes = file.readAsBytesSync();
+    final base64Str = base64Encode(bytes);
+    return base64Str;
   }
 
   Future<void> _handleLogout() async {

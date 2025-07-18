@@ -122,8 +122,8 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
 
   void _submitForm() {
     if (fromDateController.text.isEmpty || toDateController.text.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text("All fields are required.")));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("All fields are required.")));
       return;
     }
 
@@ -165,6 +165,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
 
     return Scaffold(
       bottomNavigationBar: _buildContinueButton(),
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: ListView(
         padding: const EdgeInsets.all(10),
         children: [
@@ -347,7 +348,6 @@ class _FuelFormCardState extends ConsumerState<FuelFormCard> {
       ),
     );
   }
- 
 
   @override
   Widget build(BuildContext context) {

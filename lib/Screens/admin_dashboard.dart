@@ -20,6 +20,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String mobileNumber = '';
   bool _isInitialized = false;
 
   late ImageProvider profileImage =
@@ -40,11 +41,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-
+  
     if (!mounted) return;
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      // mobileNumber = mobile ?? '';
       _isInitialized = true;
 
       if (profile != null && profile.isNotEmpty) {
@@ -62,11 +64,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
-     return WillPopScope(
+    return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
         return false;
-      }, child: Scaffold(
+      },
+      child: Scaffold(
         key: _scaffoldKey,
         appBar: _buildAppBar(),
         drawer: DrawerScreen(buildRef: ref),
@@ -113,15 +116,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       surfaceTintColor: Constant.transparent,
       backgroundColor: Constant.GREEN_PRIMARY,
       elevation: 0,
-      title: Text(
-        "LOGO",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.WHITE_PRIMARY,
-          FontWeight.w700,
-          Constant.CONTAINER_SIZE_18,
-        ),
+      title: SvgPicture.asset(
+        ImageAndSvgUtils.LOGO_IMG_SVG,
+        height: Constant.CONTAINER_SIZE_30,
       ),
+      //TODO
+      // Text(
+      //   "HOME",
+      //   style: AppStyles.customTextStyle(
+      //     context,
+      //     Constant.WHITE_PRIMARY,
+      //     FontWeight.w700,
+      //     Constant.CONTAINER_SIZE_18,
+      //   ),
+      // ),
       centerTitle: true,
       actions: [
         GestureDetector(

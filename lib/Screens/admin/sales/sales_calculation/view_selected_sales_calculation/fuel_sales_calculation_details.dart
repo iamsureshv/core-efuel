@@ -18,7 +18,7 @@ class _FuelSalescalculationDetailsState
   List<String> subTabs = [];
   bool _tabInit = false;
   int currentTabIndex = 0;
-  int loginUserId = 0, petrolPumpId = 0;
+  int petrolPumpId = 0;
 
   @override
   void initState() {
@@ -27,14 +27,9 @@ class _FuelSalescalculationDetailsState
   }
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -129,9 +124,9 @@ class _FuelSalescalculationDetailsState
               child: Text(e.toString(),
                   style: AppStyles.customTextStyle(
                     context,
-                    Colors.red,
-                    FontWeight.w500,
-                    16,
+                    Constant.RED_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
                   )),
             ),
           );
@@ -186,39 +181,171 @@ class _FuelSalescalculationDetailsState
 
   Widget _buildUnitTab(DispensingUnitSalesDetailResponses resp) {
     final unit = resp.dispensingUnit ?? 'Unknown';
+    final base64Image = resp.receiptCopy;
+    final reciptFileName = resp.receiptCopyFilePath;
+    final receiptDate = resp.date ?? '';
+    final receiptTime = resp.time ?? '';
 
-    Utils.printLog(
-        "Unit Tab Opened: $unit | Receipt: ${resp.receiptCopyFilePath}");
+    final dateControllers =
+        TextEditingController(text: receiptDate.isNotEmpty ? receiptDate : '');
+
+    final timeControllers =
+        TextEditingController(text: receiptTime.isNotEmpty ? receiptTime : '');
 
     final salesList = resp.dispensingUnitSales ?? [];
 
-    if (salesList.isEmpty) {
-      return _errorTextWidget("No nozzle data for unit $unit.");
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: salesList.length,
-      itemBuilder: (_, index) {
-        final nozzle = salesList[index];
-        Utils.printLog(
-            "Unit: $unit | Nozzle: ${nozzle.nozzleId} | Cumulative: ${nozzle.cumulativeVolume}");
-
-        return Column(
-          children: [
-            _buildNozzleSection(
-              dispensingUnit: unit,
-              nozzleId: nozzle.nozzleId?.toString() ?? '',
-              openingReading: nozzle.openingNozzleReading?.toString() ?? '0.0',
-              closingReading: nozzle.closingNozzleReading?.toString() ?? '0.0',
-              salesVolume: nozzle.salesVolume ?? 0.0,
-              salesAmount: nozzle.salesAmount ?? 0.0,
-              cumulativeVolume: nozzle.cumulativeVolume ?? 0.0,
+    return ListView(
+      // padding: const EdgeInsets.all(12),
+      children: [
+        if (base64Image != null && base64Image.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.all(12.0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: AppStyles.cardContainerDecoration(context),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Image",
+                        style: AppStyles.customTextStyle(context,
+                            Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (reciptFileName != null)
+                      GestureDetector(
+                        onTap: () async {
+                          if (base64Image.isNotEmpty) {
+                            NavUtil.navigateToPushScreen(
+                              context,
+                              ImagePreviewPage(
+                                imageUrls: [base64Image],
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Image not available')),
+                            );
+                          }
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.image, color: Colors.black54),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  reciptFileName,
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_400,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Container(
+                decoration: AppStyles.cardContainerDecoration(context),
+                margin: const EdgeInsets.all(12.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CommonDateFieldWidget(
+                          header: "Date*",
+                          errorText: null,
+                          controller: dateControllers,
+                          onTaped: (value) => {},
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: CommonDateFieldWidget(
+                          header: "Time",
+                          errorText: null,
+                          controller: timeControllers,
+                          onTaped: (value) => {},
+                          isTransparent: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        if (salesList.isEmpty)
+          _errorTextWidget("No nozzle data for unit $unit.")
+        else
+          Container(
+            decoration: AppStyles.cardContainerDecoration(context),
+            margin: const EdgeInsets.all(12.0),
+            child: Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text("Sales Volume",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_20)),
+                  ),
+                  const SizedBox(height: 10),
+                  ...salesList.map((nozzle) {
+                    return Column(
+                      children: [
+                        Column(
+                          children: [
+                            _buildNozzleSection(
+                              dispensingUnit: unit,
+                              nozzleId: nozzle.nozzleNumber?.toString() ?? '',
+                              openingReading:
+                                  nozzle.openingNozzleReading?.toString() ??
+                                      '0.0',
+                              closingReading:
+                                  nozzle.closingNozzleReading?.toString() ??
+                                      '0.0',
+                              salesVolume: nozzle.salesVolume ?? 0.0,
+                              salesAmount: nozzle.salesAmount ?? 0.0,
+                              cumulativeVolume: nozzle.cumulativeVolume ?? 0.0,
+                            ),
+                            const DividerWidget(),
+                          ],
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ],
+              ),
             ),
-            const DividerWidget(),
-          ],
-        );
-      },
+          ),
+      ],
     );
   }
 
@@ -253,10 +380,12 @@ class _FuelSalescalculationDetailsState
 
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: AppStyles.cardContainerDecoration(context),
-        child: Column(children: rows),
+      child: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: AppStyles.cardContainerDecoration(context),
+          child: Column(children: rows),
+        ),
       ),
     );
   }
@@ -307,6 +436,7 @@ class _FuelSalescalculationDetailsState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _readOnlyField("Dispensing Unit SNo*", dispensingUnit),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(child: _readOnlyField("Nozzle*", nozzleId)),
@@ -326,13 +456,10 @@ class _FuelSalescalculationDetailsState
         Row(
           children: [
             Expanded(child: _readOnlyField("Sales Amount", "$salesAmount")),
-            const SizedBox(width: 12),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: Container(),
             )
-            // Expanded(
-            //     child:
-            //         _readOnlyField("Cumulative Volume", "$cumulativeVolume")),
           ],
         ),
       ],

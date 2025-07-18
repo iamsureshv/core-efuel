@@ -1,15 +1,5 @@
-import 'dart:convert';
-
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelPurchasePreviewScreen extends ConsumerWidget {
   const FuelPurchasePreviewScreen({super.key, required this.purchaseId});
@@ -26,6 +16,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      backgroundColor: Constant.WHITE_SECONDARY,
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -52,9 +43,6 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
             onPressed: () {
               fuelDataAsync.when(
                 data: (fuelList) {
-                  // final vehicleAmountMap = calculateTotalAmountPerVehicle(data);
-                  // double totalAmount = vehicleAmountMap.values
-                  //     .fold(0.0, (sum, amount) => sum + amount);
                   final fuelData = fuelList.first;
                   return NavUtil.navigateToPushScreen(
                     context,
@@ -141,6 +129,12 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                             'Round Off',
                             fuelData.fuelData?.roundOff?.toStringAsFixed(2) ??
                                 '0.00'),
+                        _buildKeyValueRow(
+                            context,
+                            'Invoice Amount',
+                            fuelData.fuelData?.invoiceAmount
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
                       ],
                     ),
                   ),
@@ -170,7 +164,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
               ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => Center(child: ColorLoader3()),
           error: (error, stack) =>
               Center(child: Text('Error: ${error.toString()}')),
         ),
@@ -185,9 +179,6 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: AppStyles.listCardContainerDecoration(context),
-      // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      // elevation: 0,
-      // color: const Color(0xFFF7F7F7),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -210,27 +201,6 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
     );
   }
 
-  // Widget _buildKeyValueRow(String key, String value) {
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(vertical: 4.0),
-  //     child: Row(
-  //       children: [
-  //         Expanded(
-  //             child: Text('$key :',
-  //                 style: const TextStyle(fontWeight: FontWeight.w500))),
-  //         const SizedBox(width: 8),
-  //         Expanded(
-  //           child: Text(
-  //             value,
-  //             textAlign: TextAlign.right,
-  //             style: const TextStyle(fontWeight: FontWeight.w600),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildKeyValueRow(BuildContext context, String label, dynamic value) {
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -247,7 +217,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_14)),
           ),
-          Text(":"),
+          const Text(":"),
           Expanded(
             child: Align(
               alignment: Alignment.topRight,

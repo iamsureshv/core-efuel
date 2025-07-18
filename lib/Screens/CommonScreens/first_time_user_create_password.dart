@@ -38,12 +38,14 @@ class _FirstTimeUserCreatePasswordState
 
   @override
   Widget build(BuildContext context) {
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
+
     return Stack(
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
             Constant.CONTAINER_SIZE_16,
-            Constant.CONTAINER_SIZE_10,
+            Constant.SIZE_10,
             Constant.CONTAINER_SIZE_16,
             Constant.SIZE_00,
           ),
@@ -56,7 +58,7 @@ class _FirstTimeUserCreatePasswordState
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(),
                 SizedBox(height: Constant.CONTAINER_SIZE_30),
-                _buildPasswordFields(),
+                _buildPasswordFields(validationState),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildSubmitButton(),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -85,16 +87,18 @@ class _FirstTimeUserCreatePasswordState
     );
   }
 
-  Widget _buildPasswordFields() {
+  Widget _buildPasswordFields(CommonFieldsValidationNotifier validationState) {
     return Column(
       children: [
         CommonTextFieldWidget(
           header: "Enter Password",
           placeholder: "Enter Password",
-          errorText: null,
+          errorText: validationState.firstFieldError,
           controller: _passwordController,
           obscureText: _obscurePassword,
-          onChanged: (_) {},
+          onChanged: (value) => ref
+              .read(commonFormFieldsValidationProvider.notifier)
+              .setfirstField(value),
           onToggleObscureText: () {
             setState(() => _obscurePassword = !_obscurePassword);
           },
@@ -104,10 +108,12 @@ class _FirstTimeUserCreatePasswordState
         CommonTextFieldWidget(
           header: "Confirm Password",
           placeholder: "Repeat Password Again",
-          errorText: null,
+          errorText: validationState.secondFieldError,
           controller: _confirmPasswordController,
           obscureText: _obscureConfirmPassword,
-          onChanged: (_) {},
+          onChanged: (value) => ref
+              .read(commonFormFieldsValidationProvider.notifier)
+              .setsecondField(value),
           onToggleObscureText: () {
             setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
           },
@@ -126,7 +132,7 @@ class _FirstTimeUserCreatePasswordState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
           padding: EdgeInsets.symmetric(
             vertical: Constant.CONTAINER_SIZE_12,
@@ -152,14 +158,13 @@ class _FirstTimeUserCreatePasswordState
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
 
-    if (password.isEmpty || confirmPassword.isEmpty) {
-      if (mounted) {
-        Utils.showToasts(
-          "Password fields cannot be empty",
-          context,
-          ToastGravity.CENTER,
-        );
-      }
+    final isValid = ref
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateTwoFiels(context, password, confirmPassword);
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Password fields cannot be empty", context, ToastGravity.CENTER);
       return;
     }
 
@@ -173,16 +178,23 @@ class _FirstTimeUserCreatePasswordState
       }
       return;
     }
+    final networkConnected =
+        await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+    if (!networkConnected) {
+      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+      return;
+    }
 
     setState(() => _isLoading = true);
 
     try {
-      final response = await ref.read(
-        updatePutApiProvider({
-          'jsonData': _getResetPasswordJson(),
-          'url': NetworkUrl.setPasswordUrl,
-        }).future,
-      );
+      final params = {
+        'jsonData': _getResetPasswordJson(),
+        'url': NetworkUrl.setPasswordUrl,
+      };
+
+      final response = await ref.read(updatePutApiProvider(params).future);
 
       final message = response.message?.isNotEmpty == true
           ? response.message
@@ -216,7 +228,7 @@ class _FirstTimeUserCreatePasswordState
     return {
       "userId": widget.userId,
       "newPassword": _passwordController.text,
-      "confirmNewPassword": _confirmPasswordController.text,
+      "confirmPassword": _confirmPasswordController.text
     };
   }
 }

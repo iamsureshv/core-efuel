@@ -63,7 +63,7 @@ class CreateDensityRegisterState
                 densityAt15degCel: tank.densityAt15degCel,
               );
             }).toList(),
-            reciptDetailsReq: fuelData.receiptDetails != null
+            receiptDetailsReq: fuelData.receiptDetails != null
                 ? ReciptDetailsReq(
                     receiptQuantity: fuelData.receiptDetails?.receiptQuantity,
                     chamber1: fuelData.receiptDetails?.chamber1,
@@ -216,7 +216,7 @@ class CreateDensityRegisterState
           entries[i].densityAt15degCel ?? '';
     }
 
-    final receipt = model.reciptDetailsReq;
+    final receipt = model.receiptDetailsReq;
     if (receipt != null) {
       receiptQuantityControllerMap[fuelType]?.text =
           receipt.receiptQuantity?.toString() ?? "0.0";
@@ -276,7 +276,7 @@ class CreateDensityRegisterState
 
     final newModel = oldModel?.copyWith(
           tankerDetailsRequests: entries,
-          reciptDetailsReq: reciptData,
+          receiptDetailsReq: reciptData,
           predecantationdensityReq: preDecantation,
           postDecantationDensityReq: postDecantation,
         ) ??
@@ -291,7 +291,7 @@ class CreateDensityRegisterState
             userId: loginUserId,
           ),
           tankerDetailsRequests: entries,
-          reciptDetailsReq: reciptData,
+          receiptDetailsReq: reciptData,
           predecantationdensityReq: preDecantation,
           postDecantationDensityReq: postDecantation,
         );
@@ -304,7 +304,11 @@ class CreateDensityRegisterState
 
     final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
     if (!isValid) {
-      Utils.showToast("Please fill all required fields.");
+      Utils.showToasts(
+        "Please fill all required fields.",
+        context,
+        ToastGravity.CENTER,
+      );
       return;
     }
 
@@ -322,13 +326,13 @@ class CreateDensityRegisterState
                 })
             .toList(),
         'receipt': {
-          'receiptQuantity': model.reciptDetailsReq?.receiptQuantity,
-          'chamber1': model.reciptDetailsReq?.chamber1,
-          'chamber2': model.reciptDetailsReq?.chamber2,
-          'chamber3': model.reciptDetailsReq?.chamber3,
-          'chamber4': model.reciptDetailsReq?.chamber4,
+          'receiptQuantity': model.receiptDetailsReq?.receiptQuantity,
+          'chamber1': model.receiptDetailsReq?.chamber1,
+          'chamber2': model.receiptDetailsReq?.chamber2,
+          'chamber3': model.receiptDetailsReq?.chamber3,
+          'chamber4': model.receiptDetailsReq?.chamber4,
           'density15DegCelPerChalan':
-              model.reciptDetailsReq?.density15DegCelPerChalan,
+              model.receiptDetailsReq?.density15DegCelPerChalan,
         },
         'preDecantation': {
           'observedDensity': model.predecantationdensityReq?.observedDensity,
@@ -421,7 +425,7 @@ class CreateDensityRegisterState
           style: ElevatedButton.styleFrom(
             backgroundColor: Constant.GREEN_PRIMARY,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
             ),
           ),
           onPressed: navigateToNextScreen,
@@ -748,7 +752,7 @@ class CreateDensityRegisterState
       padding: const EdgeInsets.all(8.0),
       child: Container(
         margin: EdgeInsets.all(Constant.SIZE_05),
-        decoration: AppStyles.listCardContainerDecoration(context),
+        decoration: AppStyles.cardContainerDecoration(context),
         child: Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
           child:
@@ -809,7 +813,7 @@ class CreateDensityRegisterState
         ),
         decoration: BoxDecoration(
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           border: Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
         ),
         child: Text(

@@ -85,9 +85,22 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("${item.fuelType ?? 'N/A'} / Tank ${item.tank ?? 'N/A'}",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+          Row(
+            children: [
+              Text("${item.fuelType ?? 'N/A'} ",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16)),
+              Text("/ Tank ${item.tank ?? 'N/A'}",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_12)),
+            ],
+          ),
           SizedBox(height: Constant.SIZE_06),
           Text("${item.tankCapacity ?? 0} ${item.uom ?? ''}",
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,

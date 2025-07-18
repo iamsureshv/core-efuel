@@ -66,7 +66,7 @@ class _AddCompitatorAnalysisBottomSheetState
   Map<String, dynamic> _getJsonData() => {
         "petrolPumpId": petrolPumpId,
         "competitorName": compitatorNameController.text,
-        'month': selectedMonth,
+        'month': "$selectedMonth-2025",
         "fuelPurchaseVolumeInputs":
             nozzleInputs.map((e) => e.toMap(isEdit: widget.isEdit)).toList(),
       };
@@ -126,7 +126,7 @@ class _AddCompitatorAnalysisBottomSheetState
         Padding(
           padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_16,
-              vertical: Constant.CONTAINER_SIZE_10),
+              vertical: Constant.SIZE_10),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,7 +156,7 @@ class _AddCompitatorAnalysisBottomSheetState
                             .updateSerialNumber(val),
                       ),
                     ),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: _buildDropdown(
                         context,
@@ -169,7 +169,7 @@ class _AddCompitatorAnalysisBottomSheetState
                     ),
                   ],
                 ),
-                SizedBox(height: Constant.CONTAINER_SIZE_10),
+                SizedBox(height: Constant.SIZE_10),
                 ...nozzleInputs.asMap().entries.map(
                     (entry) => _buildNozzleRow(context, entry.key, formState)),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
@@ -180,7 +180,7 @@ class _AddCompitatorAnalysisBottomSheetState
                     backgroundColor: Constant.GREEN_PRIMARY,
                     shape: RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                          BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   child: Text(
@@ -307,7 +307,7 @@ class _AddCompitatorAnalysisBottomSheetState
                 },
               ),
             ),
-            SizedBox(width: Constant.CONTAINER_SIZE_10),
+            SizedBox(width: Constant.SIZE_10),
             Expanded(
               child: CommonTextFieldWidget(
                 header: "Total Purchase Volume*",
@@ -376,9 +376,9 @@ class _AddCompitatorAnalysisBottomSheetState
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_10),
+                vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
                 color: errorText != null ? Colors.red : const Color(0xFF666666),
                 width: 0.3,

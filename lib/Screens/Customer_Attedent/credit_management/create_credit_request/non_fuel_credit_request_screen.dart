@@ -1,28 +1,23 @@
+import 'dart:async';
+
 import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/preview_non_fuel_credit_request.dart';
-import 'package:efuelsoft/model/credit_approval_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_vehicle_list_model.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:uuid/uuid.dart';
 
 class NonFuelCreditRequestScreen extends ConsumerStatefulWidget {
-  const NonFuelCreditRequestScreen({super.key, required this.isEdit});
+  const NonFuelCreditRequestScreen({
+    super.key,
+    required this.isEdit,
+    required this.customerID,
+    required this.customerName,
+  });
+
   final bool isEdit;
+  final int customerID;
+  final String customerName;
+
   @override
-  _NonFuelCreditRequestScreenState createState() =>
+  ConsumerState<NonFuelCreditRequestScreen> createState() =>
       _NonFuelCreditRequestScreenState();
 }
 
@@ -30,456 +25,281 @@ class _NonFuelCreditRequestScreenState
     extends ConsumerState<NonFuelCreditRequestScreen> {
   final TextEditingController driverController = TextEditingController();
   final TextEditingController vehicleController = TextEditingController();
-  List<Product> productList = [];
+
+  final List<NonFuelProduct> productList = [];
   final Uuid uuid = const Uuid();
 
   int loginUserId = 0;
   int petrolPumpId = 0;
 
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
-  }
-
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
-    productList.add(Product(
-        creditId: uuid.v4(),
-        productCategory: "",
-        productName: "",
-        productType: "",
-        uomQuantity: null,
-        price: 0.0));
+    _initializeUserDetails();
+    _initializeProductList();
   }
 
-  void addProduct() {
-    setState(() {
-      productList.add(Product(
-        creditId: uuid.v4(),
-        productCategory: "",
-        productName: "",
-        productType: "",
-        uomQuantity: null,
-        price: 0.0,
-      ));
-    });
+  Future<void> _initializeUserDetails() async {
+    loginUserId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    petrolPumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    setState(() {});
   }
 
-  void removeProduct(int index) {
-    if (productList.length > 1) {
-      setState(() {
-        productList.removeAt(index);
-      });
+  void _initializeProductList() {
+    if (!widget.isEdit) {
+      productList.add(_createEmptyProduct());
     }
   }
+
+  NonFuelProduct _createEmptyProduct() => NonFuelProduct(
+        creditId: uuid.v4(),
+        productCategory: '',
+        productName: '',
+        productType: '',
+        uomQuantity: null,
+        price: 0.0,
+      );
+
+  void _addProduct() => setState(() => productList.add(_createEmptyProduct()));
+
+  void _removeProduct(int index) => setState(() => productList.removeAt(index));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Utils.printLog("DID DEPENDINCY CHANGE SHOWING");
-    if (widget.isEdit) {
-      getEditableVehicleList();
-    }
+    if (widget.isEdit) _loadEditableVehicle();
   }
 
-  void getEditableVehicleList() {
-    final editableVehicle = ref.watch(selectedPendingNonFuelCreditProvider);
-    Utils.printLog("Vehicle List: $editableVehicle");
+  void _loadEditableVehicle() {
+    final editable = ref.watch(selectedPendingNonFuelCreditProvider);
+    if (editable?.isEmpty ?? true) return;
 
-    if (editableVehicle != null && editableVehicle.isNotEmpty) {
-      final vehicle = editableVehicle.first;
+    final vehicle = editable!.first;
+    driverController.text = vehicle.driverName ?? '';
+    vehicleController.text = vehicle.vehicleNumber ?? '';
 
-      driverController.text = vehicle.driverName ?? "";
-      vehicleController.text = vehicle.vehicleNumber ?? "";
-
-      setState(() {
-        productList = vehicle.productDetails?.map((item) {
-              return Product(
+    setState(() {
+      productList.clear();
+      productList.addAll(vehicle.productDetails?.map((item) => NonFuelProduct(
                 creditId: item.creditId.toString(),
-                productCategory: item.productCategory ?? "",
-                productName: item.productName ?? "",
-                productType: item.productType ?? "",
+                productCategory: item.productCategory ?? '',
+                productName: item.productName ?? '',
+                productType: item.productType ?? '',
                 uomQuantity: item.requestedQuantity,
                 price: item.price ?? 0.0,
-              );
-            }).toList() ??
-            [];
-      });
-    }
-  }
-
-  double calculateTotalAmount() {
-    return productList.fold(0.0, (sum, product) {
-      return sum + product.price ?? 0.0;
+              )) ??
+          []);
     });
   }
 
-  void submitData() {
+  double _calculateTotalAmount() =>
+      productList.fold(0.0, (sum, item) => sum + (item.price ?? 0.0));
+
+  void _submitData() {
     if (driverController.text.isEmpty || vehicleController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Driver and Vehicle details are required",
-            style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
-          ),
-        ),
+      Utils.showToasts("Driver and Vehicle details are required", context,
+          ToastGravity.CENTER);
+      return;
+    }
+
+    if (productList.isEmpty) {
+      Utils.showToasts(
+          "At least one product is required", context, ToastGravity.CENTER);
+      return;
+    }
+
+    final hasInvalidProduct = productList.any((product) =>
+        product.productCategory.trim().isEmpty ||
+        product.productName.trim().isEmpty ||
+        product.productType.trim().isEmpty ||
+        (product.uomQuantity ?? 0) <= 0);
+
+    if (hasInvalidProduct) {
+      Utils.showToasts(
+        "Products must have category, name, type, and quantity > 0",
+        context,
+        ToastGravity.CENTER,
       );
       return;
     }
 
-    NonFuelVehicleListModel requestData;
-
-    if (widget.isEdit) {
-      final selectedCreditCustomer =
-          ref.watch(selectedPendingNonFuelCreditProvider);
-      requestData = NonFuelVehicleListModel(
-        driverFullName: driverController.text,
-        vehicleNumber: vehicleController.text,
-        createdBy: selectedCreditCustomer!.first.createdBy ?? "",
-        createdByEmailId: selectedCreditCustomer.first.createdBy ?? "",
-        customerId: selectedCreditCustomer.first.customerId,
-        petrolPumpId: petrolPumpId,
-        products: productList,
-      );
-    } else {
-      final selectedCreditCustomer = ref.watch(selectedCreditCustomerProvider);
-
-      requestData = NonFuelVehicleListModel(
-        driverFullName: driverController.text,
-        vehicleNumber: vehicleController.text,
-        createdBy: selectedCreditCustomer!.createdBy ?? "",
-        createdByEmailId: selectedCreditCustomer.createdByEmailId ?? "",
-        customerId: selectedCreditCustomer.id,
-        petrolPumpId: petrolPumpId,
-        products: productList,
-      );
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PreviewNonFuelCreditScreen(
-          isEdit: widget.isEdit,
-          vehicleDetails: requestData,
-          lubricants: requestData.products,
-          total:
-              double.tryParse(calculateTotalAmount().toStringAsFixed(2)) ?? 0.0,
-        ),
-      ),
+    final data = NonFuelVehicleListModel(
+      driverFullName: driverController.text,
+      vehicleNumber: vehicleController.text,
+      createdByUserId: loginUserId,
+      customerId: widget.customerID,
+      petrolPumpId: petrolPumpId,
+      products: productList,
     );
 
-    print("Sending to API: ${requestData.toJson()}");
+    NavUtil.navigateToPushScreen(
+        context,
+        PreviewNonFuelCreditScreen(
+          isEdit: widget.isEdit,
+          userName: widget.customerName,
+          customerId: widget.customerID,
+          vehicleDetails: data,
+          lubricants: data.products,
+          total: double.tryParse(_calculateTotalAmount().toStringAsFixed(2)) ??
+              0.0,
+        ));
   }
-
-  String calculateAmount = "";
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.isEdit;
-
-    final selectedCredit = isEdit
-        ? ref.watch(selectedPendingNonFuelCreditProvider)
-        : ref.watch(selectedCreditCustomerProvider);
     return WillPopScope(
       onWillPop: () async {
-        Utils.showCustomDialogueBox(
+        await Utils.showCustomDialogueBox(
           context: context,
           title: StringsUtil.UNDO_HEADER,
           message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () {
-            Future.delayed(const Duration(milliseconds: 50), () {
-              NavUtil.onBackPressed(context);
-            });
-          },
+          onConfirm: () => NavUtil.onBackPressed(context),
         );
-
         return false;
       },
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          title: Text(
-            "Non Fuel Credit Request",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () async {
-              await Utils.showCustomDialogueBox(
-                  context: context,
-                  title: StringsUtil.UNDO_HEADER,
-                  message: StringsUtil.UNDO_MESSAGE,
-                  onConfirm: () {
-                    Future.delayed(const Duration(milliseconds: 50), () {
-                      NavUtil.onBackPressed(context);
-                    });
-                  });
-            },
-          ),
-          actions: [
-            if (!widget.isEdit)
-              IconButton(
-                icon: Icon(Icons.add,
-                    color: Constant.GREEN_PRIMARY,
-                    size: Constant.CONTAINER_SIZE_30),
-                onPressed: addProduct,
-              ),
-          ],
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _getSelectedCustomerName(selectedCredit, isEdit),
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
-                    Constant.CONTAINER_SIZE_24,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  decoration: AppStyles.listCardContainerDecoration(context),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: buildTextField(
-                                  controller: driverController,
-                                  label: "Driver Full Name*",
-                                  hintText: "Enter Text"),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: buildTextField(
-                                  controller: vehicleController,
-                                  label: "Vehicle Number*",
-                                  hintText: "Enter Number"),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Product List
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: productList.length,
-                    padding: const EdgeInsets.only(bottom: 40),
-                    itemBuilder: (context, index) {
-                      return ProductForm(
-                        product: productList[index],
-                        isEdit: isEdit,
-                        onRemove:
-                            index == 0 ? null : () => removeProduct(index),
-                        onUpdate: (updatedProduct) {
-                          setState(() {
-                            productList[index] = updatedProduct;
-                          });
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // Floating Action Button
-        bottomNavigationBar: Container(
-          margin: const EdgeInsets.all(0),
-          decoration: BoxDecoration(
-            color: Constant.WHITE_SECONDARY,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                spreadRadius: 0,
-                blurRadius: 5,
-                offset: Offset(0, -3),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Total Amount: ${calculateTotalAmount().toStringAsFixed(2)}',
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_500,
-                          Constant.CONTAINER_SIZE_16),
-                    ),
-                  ],
-                ),
-                ElevatedButton(
-                  onPressed: submitData,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff06883E),
-                    foregroundColor: Constant.WHITE_PRIMARY,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-                    ),
-                  ),
-                  child: Text(
-                    StringsUtil.CONTINUE_LABEL,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        appBar: _buildAppBar(),
+        body: _buildBody(),
+        bottomNavigationBar: _buildBottomBar(),
       ),
     );
   }
 
-  /// Retrieves the selected customer name based on the edit mode.
-  String _getSelectedCustomerName(Object? selectedCredit, bool isEdit) {
-    if (isEdit) {
-      return (selectedCredit as List<ViewNonFuelCreditPendingApprovalModel>?)!
-              .first
-              ?.customerName ??
-          "";
-    } else {
-      return (selectedCredit as CreditApprovalListModel?)?.customerName ?? "";
-    }
-  }
-
-  Widget buildTextField(
-      {required String label,
-      required String hintText,
-      required TextEditingController controller}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
+  AppBar _buildAppBar() => AppBar(
+        backgroundColor: Constant.WHITE_SECONDARY,
+        surfaceTintColor: Constant.transparent,
+        title: Text("Non-fuel Credit Request",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                FontWeight.w600, Constant.CONTAINER_SIZE_20)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => Utils.showCustomDialogueBox(
+            context: context,
+            title: StringsUtil.UNDO_HEADER,
+            message: StringsUtil.UNDO_MESSAGE,
+            onConfirm: () => NavUtil.onBackPressed(context),
           ),
         ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            textCapitalization: TextCapitalization.characters,
-            inputFormatters: [
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            keyboardType: TextInputType.visiblePassword,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
+        actions: [
+          if (!widget.isEdit)
+            IconButton(
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.ADD_PLUS,
+                color: Constant.GREEN_PRIMARY,
               ),
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
+              onPressed: _addProduct,
+            )
+        ],
+      );
 
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
+  Widget _buildBody() => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.customerName,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w600,
+                    Constant.CONTAINER_SIZE_24)),
+            const SizedBox(height: 10),
+            _buildDriverVehicleSection(),
+            const SizedBox(height: 20),
+            Expanded(child: _buildProductList()),
+          ],
         ),
-      ],
-    );
-  }
+      );
+
+  Widget _buildDriverVehicleSection() => Container(
+        decoration: AppStyles.cardContainerDecoration(context),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Driver Full Name*",
+                placeholder: "Enter Text",
+                errorText: null,
+                controller: driverController,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Vehicle Number*",
+                placeholder: "Enter Number",
+                errorText: null,
+                controller: vehicleController,
+                isLastField: true,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _buildProductList() => ListView.builder(
+        itemCount: productList.length,
+        itemBuilder: (context, index) => ProductForm(
+          key: ValueKey(productList[index].creditId),
+          product: productList[index],
+          isEdit: widget.isEdit,
+          onRemove: productList.length > 1 ? () => _removeProduct(index) : null,
+          onUpdate: (updated) => setState(() => productList[index] = updated),
+        ),
+      );
+
+  Widget _buildBottomBar() => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: const BoxDecoration(
+          color: Constant.WHITE_SECONDARY,
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black12, blurRadius: 5, offset: Offset(0, -3))
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                  'Total Amount: ${_calculateTotalAmount().toStringAsFixed(2)}',
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16),
+                  overflow: TextOverflow.ellipsis),
+            ),
+            ElevatedButton(
+              onPressed: _submitData,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                ),
+              ),
+              child: Text(StringsUtil.CONTINUE_LABEL,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16)),
+            ),
+          ],
+        ),
+      );
 }
 
-// Product Form Widget
 class ProductForm extends ConsumerStatefulWidget {
-  final Product product;
+  final NonFuelProduct product;
   final bool isEdit;
-
   final VoidCallback? onRemove;
-  final Function(Product) onUpdate;
+  final Function(NonFuelProduct) onUpdate;
 
   const ProductForm({
     Key? key,
@@ -490,7 +310,7 @@ class ProductForm extends ConsumerStatefulWidget {
   }) : super(key: key);
 
   @override
-  _ProductFormState createState() => _ProductFormState();
+  ConsumerState<ProductForm> createState() => _ProductFormState();
 }
 
 class _ProductFormState extends ConsumerState<ProductForm> {
@@ -500,265 +320,179 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? productType;
   final Uuid uuid = const Uuid();
 
-  int loginUserId = 0;
-  int petrolPumpId = 0;
-
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    Utils.printLog("Login User ID $userId");
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
-  }
-
   @override
   void initState() {
     super.initState();
-
-    fetchLoginUserDetails();
     uomController = TextEditingController(
         text: widget.product.uomQuantity?.toString() ?? "");
     productCategory = widget.product.productCategory;
     productName = widget.product.productName;
     productType = widget.product.productType;
-    uomController.addListener(() {
-      updateProduct();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    uomController.dispose();
+    super.dispose();
+  }
+
+  Timer? _debounce;
+
+  void _updateProductDebounced() {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      final newQuantity = double.tryParse(uomController.text) ?? 0.0;
+      final newProduct = NonFuelProduct(
+        creditId: widget.isEdit ? widget.product.creditId : uuid.v4(),
+        productCategory: productCategory ?? '',
+        productName: productName ?? '',
+        productType: productType ?? '',
+        uomQuantity: newQuantity,
+        price: _calculateAmount(),
+      );
+
+      if (widget.product != newProduct) {
+        widget.onUpdate(newProduct);
+      }
     });
   }
 
-  double getFuelPrice() {
-    final productPrices = ref.watch(getProductPriceListProvider("Non-Fuel"));
+  double _getPricePerUnit() {
+    final prices = ref.watch(getProductPriceListProvider("Non-Fuel"));
 
-    if (productCategory == null) return 0.0;
-
-    return productPrices.maybeWhen(
-      data: (prices) {
-        if (prices.isEmpty) return 0.0;
-
-        final fuelData = prices.firstWhere(
-          (element) =>
-              element.productCategory == productCategory &&
-              element.productName == productName &&
-              element.productType == productType,
-          orElse: () => PriceDetailsModel(
-              quantity: "1L", productCategory: "", price: 0.0),
+    return prices.maybeWhen(
+      data: (list) {
+        final item = list.firstWhere(
+          (p) =>
+              p.productCategory == productCategory &&
+              p.productName == productName &&
+              p.productType == productType,
+          orElse: () =>
+              PriceDetailsModel(quantity: "1", productCategory: "", price: 0.0),
         );
-
-        return double.tryParse(fuelData.price.toString()) ?? 0.0;
+        return item.price ?? 0.0;
       },
       orElse: () => 0.0,
     );
   }
 
-  double calculateAmount() {
-    double litres = double.tryParse(uomController.text) ?? 0.0;
-    double pricePerLitre = getFuelPrice();
-    return litres * pricePerLitre;
+  double _calculateAmount() {
+    final quantity = double.tryParse(uomController.text) ?? 0.0;
+    return double.parse((quantity * _getPricePerUnit()).toStringAsFixed(2));
   }
-
-  void updateProduct() {
-    if (widget.isEdit) {
-      final selectedCreditCustomer =
-          ref.watch(selectedPendingNonFuelCreditProvider);
-
-      if (selectedCreditCustomer != null && selectedCreditCustomer.isNotEmpty) {
-        final firstCredit = selectedCreditCustomer.first;
-
-        if (firstCredit.productDetails != null &&
-            firstCredit.productDetails!.isNotEmpty) {
-          final creditId = firstCredit.productDetails!.first.creditId;
-
-          widget.onUpdate(
-            Product(
-              creditId: creditId.toString(),
-              productCategory: productCategory ?? "",
-              productName: productName ?? "",
-              productType: productType ?? "",
-              uomQuantity: double.tryParse(uomController.text) ?? 0.0,
-              price: double.parse(
-                calculateAmount().toStringAsFixed(2),
-              ),
-            ),
-          );
-        }
-      }
-    } else {
-      widget.onUpdate(
-        Product(
-          creditId: uuid.v4(),
-          productCategory: productCategory ?? "",
-          productName: productName ?? "",
-          productType: productType ?? "",
-          uomQuantity: double.tryParse(uomController.text) ?? 0.0,
-          price: double.parse(
-            calculateAmount().toStringAsFixed(2),
-          ),
-        ),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    uomController.dispose();
-    super.dispose();
-  }
-
-  String screenName = "Non-fuel";
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.onRemove != null) const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: buildDropdownField(
-                            context,
-                            label: "Product Category*",
-                            selectedValue: productCategory ?? "",
-                            selecedType: "product_category",
-                            onSelected: (val) {
-                              setState(() {
-                                productCategory = val;
-                                productName = '';
-                                productType = '';
-                              });
-                              if (screenName == "Non-fuel") {
-                                ref
-                                    .read(dropdownProvider.notifier)
-                                    .updateDropdowns(val, petrolPumpId);
-                              }
-                              updateProduct();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: buildDropdownField(
-                            context,
-                            label: "Product Name*",
-                            selectedValue: productName ?? "",
-                            selecedType: "product_name",
-                            onSelected: (val) {
-                              setState(() => productName = val);
-                              updateProduct();
-                            },
-                            isDisabled: productCategory == null ||
-                                productCategory!
-                                    .isEmpty, // Disable if category not selected
-                          ),
-                        ),
-                      ],
+    return Stack(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.all(16),
+          decoration: AppStyles.cardContainerDecoration(context),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                      child: _buildDropdown(context, "Product Category*",
+                          productCategory, "product_category", (val) {
+                    setState(() {
+                      productCategory = val;
+                      productName = '';
+                      productType = '';
+                      ref
+                          .read(dropdownProvider.notifier)
+                          .updateDropdowns(val, 0);
+                    });
+                    _updateProductDebounced();
+                  })),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: _buildDropdown(
+                          context, "Product Name*", productName, "product_name",
+                          (val) {
+                    setState(() => productName = val);
+                    _updateProductDebounced();
+                  }, isDisabled: productCategory?.isEmpty ?? true)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                      child: _buildDropdown(
+                          context, "Product Type*", productType, "product_type",
+                          (val) {
+                    setState(() => productType = val);
+                    _updateProductDebounced();
+                  }, isDisabled: productCategory?.isEmpty ?? true)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: CommonTextFieldWidget(
+                      header: "UOM/Qty*",
+                      placeholder: "Enter Number",
+                      errorText: null,
+                      controller: uomController,
+                      isDecimalEnable: true,
+                      onChanged: (val) => _updateProductDebounced(),
                     ),
-                    const SizedBox(height: 5),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: buildDropdownField(
-                            context,
-                            label: "Product Type*",
-                            selectedValue: productType ?? "",
-                            selecedType: "product_type",
-                            onSelected: (val) {
-                              setState(() => productType = val);
-                              updateProduct();
-                            },
-                            isDisabled: productCategory == null ||
-                                productCategory!
-                                    .isEmpty, // Disable if category not selected
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: buildTextField(
-                              controller: uomController,
-                              label: "UOM/Qty*",
-                              hintText: "Enter Number"),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (widget.onRemove != null && !widget.isEdit)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.CLOSE_SVG,
+                color: Constant.grey,
+              ),
+              onPressed: widget.onRemove,
             ),
           ),
-          if (widget.onRemove != null && !widget.isEdit)
-            Positioned(
-                child: Align(
-              alignment: Alignment.topRight,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.grey),
-                onPressed: widget.onRemove,
-              ),
-            ))
-        ],
-      ),
+      ],
     );
   }
 
-  Widget buildDropdownField(BuildContext context,
-      {required String label,
-      required String selectedValue,
-      required String selecedType,
-      required Function(String) onSelected,
-      bool isDisabled = false}) {
+  Widget _buildDropdown(BuildContext context, String label, String? selected,
+      String type, Function(String) onSelected,
+      {bool isDisabled = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
+        Text(label,
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                FontWeight.w400, Constant.CONTAINER_SIZE_14)),
         const SizedBox(height: 5),
         GestureDetector(
           onTap: isDisabled
-              ? () {
-                  Utils.showToasts("Please select Product Category first.",
-                      context, ToastGravity.CENTER);
-                }
+              ? () => Utils.showToasts("Please select Product Category first.",
+                  context, ToastGravity.CENTER)
               : () {
                   ref.invalidate(searchQueryProvider);
                   showModalBottomSheet(
-                    backgroundColor: Constant.WHITE_PRIMARY,
                     context: context,
+                    backgroundColor: Constant.WHITE_PRIMARY,
                     isScrollControlled: true,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                             top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                    builder: (context) => CommonDropdownBottomSheet(
-                      selectedType: selecedType,
+                    builder: (_) => CommonDropdownBottomSheet(
+                      selectedType: type,
                       title: label,
-                      initialSelectedValue: selectedValue,
+                      initialSelectedValue: selected ?? '',
                       onSelected: onSelected,
                     ),
                   );
                 },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -768,117 +502,27 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               color: isDisabled ? Colors.grey[200] : Colors.white,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
-                    selectedValue.isEmpty ? "Please Select" : selectedValue,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
+                    selected?.isEmpty ?? true ? "Please Select" : selected!,
                     overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
+                    style: AppStyles.customTextStyle(
+                        context,
+                        isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_14),
                   ),
                 ),
-                Icon(Icons.arrow_drop_down,
-                    color: isDisabled ? Colors.grey : Colors.black),
+                SvgPicture.asset(
+                  ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  color: isDisabled
+                      ? Constant.GREYISH_BLUE
+                      : Constant.BLACK_PRIMARY,
+                  height: Constant.SIZE_08,
+                  width: Constant.SIZE_08,
+                ),
               ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildTextField(
-      {required String label,
-      required String hintText,
-      required TextEditingController controller}) {
-    bool isNumericField = label == "UOM/Qty*";
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-
-            inputFormatters: isNumericField
-                ? [FilteringTextInputFormatter.digitsOnly]
-                : [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-            keyboardType: isNumericField
-                ? TextInputType.number // Number keyboard for numeric input
-                : TextInputType.text, // Default keyboard for other inputs
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3,
-                ),
-              ),
-
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D),
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2,
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red,
-                  width: 1.5,
-                ),
-              ),
             ),
           ),
         ),

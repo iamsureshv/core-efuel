@@ -128,10 +128,10 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_10),
+                vertical: Constant.SIZE_10),
             height: Constant.CONTAINER_SIZE_48,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
                 color: errorText != null
                     ? Constant.RED_PRIMARY
@@ -197,7 +197,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
             height: Constant.CONTAINER_SIZE_48,
             padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_12,
-              vertical: Constant.CONTAINER_SIZE_10,
+              vertical: Constant.SIZE_10,
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
@@ -256,7 +256,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
 
             return Stack(
               children: [
-                if (index > 0) SizedBox(height: Constant.CONTAINER_SIZE_10),
+                if (index > 0) SizedBox(height: Constant.SIZE_10),
                 if (index > 0) const DividerWidget(),
                 Column(
                   children: [
@@ -353,7 +353,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                       children: [
                         Expanded(
                           child: CommonDateFieldWidget(
-                            header: "Expiry Date*",
+                            header: "Expiry Date",
                             controller: expirationDateControllers[index],
                             onTaped: (label) {
                               _selectDate(label, index);
@@ -373,7 +373,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                                   item.copyWith(price: val),
                                 );
                               },
-                              isNumberEnable: true,
+                              isDecimalEnable: true,
                               isTransparent: true),
                         ),
                       ],
@@ -394,7 +394,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
               ],
             );
           }).toList(),
-          SizedBox(height: Constant.CONTAINER_SIZE_10),
+          SizedBox(height: Constant.SIZE_10),
           ElevatedButton(
             onPressed: () => notifier.addItem(),
             style: ElevatedButton.styleFrom(

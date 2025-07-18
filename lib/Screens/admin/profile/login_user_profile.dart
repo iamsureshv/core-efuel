@@ -13,7 +13,7 @@ class LoginUserProfileScreen extends ConsumerStatefulWidget {
 class LoginUserProfileScreenState
     extends ConsumerState<LoginUserProfileScreen> {
   bool _isLoading = false;
-
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -24,18 +24,23 @@ class LoginUserProfileScreenState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'partUrl':
           "${NetworkUrl.profileUrl}?userId=$loginUserId&petrolPumpId=$petrolPumpId",

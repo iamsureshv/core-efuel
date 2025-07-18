@@ -2,7 +2,7 @@ class GetCreditListModel {
   int? customerId;
   String? customerName;
   String? createdBy;
-  String? createdByEmailId;
+  String? createdByUserId;
   String? companyName;
   String? createdDate;
   String? creditReqType;
@@ -14,7 +14,7 @@ class GetCreditListModel {
     this.customerId,
     this.customerName,
     this.createdBy,
-    this.createdByEmailId,
+    this.createdByUserId,
     this.companyName,
     this.createdDate,
     this.creditReqType,
@@ -27,7 +27,7 @@ class GetCreditListModel {
     customerId = json['customerId'] ?? 0;
     customerName = json['customerName'] ?? "";
     createdBy = json['createdBy'] ?? "";
-    createdByEmailId = json['createdByEmailId'] ?? "";
+    createdByUserId = json['createdByUserId'] ?? "";
     companyName = json['companyName'] ?? "";
     createdDate = json['createdDate'] ?? "";
     creditReqType = json['creditReqType'] ?? "";
@@ -48,7 +48,7 @@ class GetCreditListModel {
     data['customerName'] = customerName;
     data['createdBy'] = createdBy;
     data['companyName'] = companyName;
-    data['createdByEmailId'] = createdByEmailId;
+    data['createdByUserId'] = createdByUserId;
     data['createdDate'] = createdDate;
     data['creditReqType'] = creditReqType;
     data['creditId'] = creditId;
@@ -66,7 +66,7 @@ class GetCreditListModel {
 //   int? customerId;
 //   String? customerName;
 //   String? createdBy;
-//   String? createdByEmailId;
+//   String? createdByUserId;
 //   String? companyName;
 //   String? createdDate;
 //   String? creditReqType;
@@ -78,7 +78,7 @@ class GetCreditListModel {
 //       {this.customerId,
 //       this.customerName,
 //       this.createdBy,
-//       this.createdByEmailId,
+//       this.createdByUserId,
 //       this.companyName,
 //       this.createdDate,
 //       this.creditReqType,
@@ -89,7 +89,7 @@ class GetCreditListModel {
 //     customerId = json['customerId'] ?? 0;
 //     customerName = json['customerName'] ?? "";
 //     createdBy = json['createdBy'] ?? "";
-//     createdByEmailId = json['createdByEmailId'] ?? "";
+//     createdByUserId = json['createdByUserId'] ?? "";
 //     companyName = json['companyName'] ?? "";
 //     createdDate = json['createdDate'] ?? "";
 //     creditReqType = json['creditReqType'] ?? "";
@@ -103,7 +103,7 @@ class GetCreditListModel {
 //     data['customerName'] = this.customerName;
 //     data['createdBy'] = this.createdBy;
 //     data['companyName'] = this.companyName;
-//     data['createdByEmailId'] = this.createdByEmailId;
+//     data['createdByUserId'] = this.createdByUserId;
 //     data['createdDate'] = this.createdDate;
 //     data['creditReqType'] = this.creditReqType;
 //     data['creditId'] = this.creditId;

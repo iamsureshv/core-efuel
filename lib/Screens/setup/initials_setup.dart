@@ -8,6 +8,7 @@ import 'package:efuelsoft/Screens/setup/operation_time_screen.dart';
 import 'package:efuelsoft/Screens/setup/petrol_pump_details.dart';
 import 'package:efuelsoft/Screens/setup/preview_screen.dart';
 import 'package:efuelsoft/Screens/setup/price_details.dart';
+import 'package:efuelsoft/provider/initialsetup_Provider/dealer_margin_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuelPrice_model.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
@@ -92,11 +93,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     final fuelState = ref.read(fuelSelectionProvider);
     final fuelStorageState = ref.read(fuelTankProvider);
     final nonFuelStockItems = ref.read(nonFuelStockProvider);
-    final fuelPriceList = ref.read(fuelPriceProvider);
 
     bool isValid = true;
-
-    Utils.printLog("Is Petrol Pump $isPetrolPumpValid");
 
     if (!isPetrolPumpValid) {
       invalidSteps.add(0);
@@ -132,18 +130,23 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
         item.selectedBrand != null &&
         item.productType.trim().isNotEmpty &&
         item.stockQuantity.trim().isNotEmpty &&
-        item.price.trim().isNotEmpty &&
-        item.expirationDate != null);
+        item.price.trim().isNotEmpty);
     if (!validNonFuelStock) {
       invalidSteps.add(4);
       isValid = false;
     }
 
-    final validFuelPrice = fuelPriceList.every((entry) =>
-        entry.fuelType.trim().isNotEmpty && entry.price.text.trim().isNotEmpty);
+    final validFuelPrice = ref.read(fuelPriceProvider.notifier).validateAll();
 
     if (!validFuelPrice) {
       invalidSteps.add(6);
+      isValid = false;
+    }
+    final validDealerMargin =
+        ref.read(dealerMarginProvider.notifier).validateAll();
+
+    if (!validDealerMargin) {
+      invalidSteps.add(7);
       isValid = false;
     }
 
@@ -268,23 +271,24 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                     item.selectedBrand != null &&
                                     item.productType.trim().isNotEmpty &&
                                     item.stockQuantity.trim().isNotEmpty &&
-                                    item.price.trim().isNotEmpty &&
-                                    item.expirationDate != null);
+                                    item.price.trim().isNotEmpty);
                                 if (!isValid) invalidSteps.add(4);
-                                // if(index>4)
                               }
 
                               if (index > 6 && isValid) {
-                                final fuelPriceList =
-                                    ref.read(fuelPriceProvider);
-
-                                isValid = fuelPriceList.any((entry) =>
-                                    entry.fuelType != null &&
-                                    entry.fuelType!.trim().isNotEmpty &&
-                                    entry.price.text.trim().isNotEmpty);
+                                final isValid = ref
+                                    .read(fuelPriceProvider.notifier)
+                                    .validateAll();
 
                                 if (!isValid) invalidSteps.add(6);
-                                // if(index>4)
+                              }
+
+                              if (index > 7 && isValid) {
+                                final isValid = ref
+                                    .read(dealerMarginProvider.notifier)
+                                    .validateAll();
+
+                                if (!isValid) invalidSteps.add(7);
                               }
 
                               if (!isValid) {

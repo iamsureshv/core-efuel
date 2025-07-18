@@ -2,6 +2,7 @@ import 'package:efuelsoft/model/fuel_stock_levels_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_notifier.dart';
 import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_provider.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -43,8 +44,6 @@ class AddStockLevelBottomSheet extends ConsumerStatefulWidget {
 class _AddStockLevelBottomSheetState
     extends ConsumerState<AddStockLevelBottomSheet> {
   final _fromDateController = TextEditingController();
-  final _toDateController = TextEditingController();
-  final _purposeController = TextEditingController();
   final _tankNumberController = TextEditingController();
   final _tankCapacityController = TextEditingController();
   final _currentLevelController = TextEditingController();
@@ -121,17 +120,13 @@ class _AddStockLevelBottomSheetState
     selectedLeaveType = widget.selectedLeaveType;
   }
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -145,35 +140,28 @@ class _AddStockLevelBottomSheetState
       children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            color: Colors.white,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopHandle(),
-                _buildHeader(context),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTopHandle(),
+              _buildHeader(context),
+              const SizedBox(height: 10),
+              if (selectedLeaveType.isEmpty) ...[
+                _buildRadioOption("Fuel Stock"),
+                _buildRadioOption("Non-fuel Stock"),
                 const SizedBox(height: 10),
-                if (selectedLeaveType.isEmpty) ...[
-                  _buildRadioOption("Fuel Stock"),
-                  _buildRadioOption("Non-fuel Stock"),
-                  const SizedBox(height: 10),
-                ],
-                if (selectedLeaveType == "Fuel Stock")
-                  _buildFuelForm(stockProvider),
-                if (selectedLeaveType == "Non-fuel Stock")
-                  _buildNonFuelForm(stockProvider),
-                const SizedBox(height: 10),
-                _buildSubmitButton(context),
               ],
-            ),
+              if (selectedLeaveType == "Fuel Stock")
+                _buildFuelForm(stockProvider),
+              if (selectedLeaveType == "Non-fuel Stock")
+                _buildNonFuelForm(stockProvider),
+              const SizedBox(height: 16),
+              _buildSubmitButton(context),
+            ],
           ),
         ),
         if (_isLoading) _buildLoader(),
-        _buildCloseButton(context),
       ],
     );
   }
@@ -274,7 +262,16 @@ class _AddStockLevelBottomSheetState
                   label: "Product Category*",
                   selectedValue: productCategory ?? "",
                   selecedType: "product_category",
-                  onSelected: (val) => setState(() => productCategory = val),
+                  onSelected: (val) {
+                    setState(() {
+                      productCategory = val;
+                      productName = '';
+                      productType = '';
+                    });
+                    ref
+                        .read(dropdownProvider.notifier)
+                        .updateDropdowns(val, petrolPumpId);
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -285,25 +282,25 @@ class _AddStockLevelBottomSheetState
                   selectedValue: productType ?? "",
                   selecedType: "product_type",
                   onSelected: (val) => setState(() => productType = val),
+                  isDisabled: productCategory?.isEmpty ?? true,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Expanded(
-            child: buildDropdownField(
-              context,
-              label: "Product Name*",
-              selectedValue: productName ?? "",
-              selecedType: "product_name",
-              onSelected: (val) => setState(
-                () => nonFuelProvider.setProductName(val),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
+              Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Product Name*",
+                  selectedValue: productName ?? "",
+                  selecedType: "product_name",
+                  onSelected: (val) => setState(() => productName = val),
+                  isDisabled: productCategory?.isEmpty ?? true,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: CommonTextFieldWidget(
                   header: "UOM/Quantity*",
@@ -314,7 +311,11 @@ class _AddStockLevelBottomSheetState
                   isNumberEnable: true,
                 ),
               ),
-              const SizedBox(width: 10),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
               Expanded(
                   child: CommonDateFieldWidget(
                 header: "Expiration Date*",
@@ -325,16 +326,18 @@ class _AddStockLevelBottomSheetState
                   nonFuelProvider.setExpirationDate(label);
                 },
               )),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CommonTextFieldWidget(
+                  header: "Price*",
+                  placeholder: "Enter Number",
+                  errorText: nonFuelProvider.priceError,
+                  controller: _priceController,
+                  onChanged: (value) => nonFuelProvider.setPrice(value),
+                  isNumberEnable: true,
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 10),
-          CommonTextFieldWidget(
-            header: "Price*",
-            placeholder: "Enter Number",
-            errorText: nonFuelProvider.priceError,
-            controller: _priceController,
-            onChanged: (value) => nonFuelProvider.setPrice(value),
-            isNumberEnable: true,
           ),
         ],
       );
@@ -373,7 +376,7 @@ class _AddStockLevelBottomSheetState
           )
         : provider.validateNonFuelStockLevel(
             context,
-            _productNameController.text,
+             productName ?? '',
             _uomQuantityController.text,
             _fromDateController.text,
             _priceController.text,
@@ -453,34 +456,8 @@ class _AddStockLevelBottomSheetState
         ),
       );
 
-  Widget _buildLoader() => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: SizedBox(height: 320, child: Center(child: ColorLoader3())),
-      );
-
-  Widget _buildCloseButton(BuildContext context) => Positioned(
-        top: -50,
-        right: 12,
-        child: GestureDetector(
-          onTap: () {
-            _fromDateController.clear();
-            _toDateController.clear();
-            _purposeController.clear();
-            selectedLeaveType = '';
-            Navigator.of(context, rootNavigator: true).pop();
-          },
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 5)],
-            ),
-            child: const Icon(Icons.close, size: 24, color: Colors.black),
-          ),
-        ),
-      );
+  Widget _buildLoader() =>
+      SizedBox(height: 320, child: Center(child: ColorLoader3()));
 
   Widget buildDropdownField(BuildContext context,
       {required String label,

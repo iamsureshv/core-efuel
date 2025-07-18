@@ -252,7 +252,7 @@ class _SummaryReportBottomSheetState
                     foregroundColor: Constant.WHITE_PRIMARY,
                     shape: RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                          BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   onPressed: submitData,

@@ -70,7 +70,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
                         margin:
-                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                            EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Select Month",
@@ -88,12 +88,12 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
                         margin:
-                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                            EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Stock Type",
@@ -291,10 +291,10 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
         height: 30,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
+              ? Constant.GREEN_SECONDARY
               : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
@@ -379,7 +379,7 @@ class RequestCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
       child: Container(
         decoration: AppStyles.listCardContainerDecoration(context),
         child: ListTile(

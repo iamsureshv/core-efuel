@@ -20,20 +20,26 @@ class _AdminNotificationScreenState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       "petrolPumpId": petrolPumpId,
       "userId": loginUserId,
@@ -110,7 +116,7 @@ class _AdminNotificationScreenState
     return ListView.builder(
       itemCount: notifications.length,
       padding: EdgeInsets.symmetric(
-        vertical: Constant.CONTAINER_SIZE_10,
+        vertical: Constant.SIZE_10,
         horizontal: Constant.CONTAINER_SIZE_12,
       ),
       itemBuilder: (context, index) {
@@ -165,41 +171,104 @@ class _AdminNotificationScreenState
               ),
             ),
           const SizedBox(height: 12),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text(
-                item.createdTime != null
-                    ? DateFormat("dd/MM/yyyy")
-                        .format(_dateTimeFormat.parse(item.createdTime!))
-                    : '',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_12,
+              if (item.createdTime != null &&
+                  item.createdTime!.trim().isNotEmpty)
+                ..._buildDateTimeWidgets(context, item.createdTime!)
+              else
+                Text(
+                  'Invalid Date',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_12,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              const VerticalDivider(width: 1, color: Colors.black26),
-              const SizedBox(width: 5),
-              Text(
-                item.createdTime != null
-                    ? DateFormat("hh:mm a")
-                        .format(_dateTimeFormat.parse(item.createdTime!))
-                    : '',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_12,
-                ),
-              ),
             ],
           ),
+
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.end,
+          //   children: [
+          //     Text(
+          //       item.createdTime != null
+          //           ? DateFormat("dd/MM/yyyy")
+          //               .format(_dateTimeFormat.parse(item.createdTime!))
+          //           : '',
+          //       style: AppStyles.customTextStyle(
+          //         context,
+          //         Constant.BLACK_PRIMARY,
+          //         FontWeight.w400,
+          //         Constant.CONTAINER_SIZE_12,
+          //       ),
+          //     ),
+          //     const SizedBox(width: 5),
+          //     const VerticalDivider(width: 1, color: Colors.black26),
+          //     const SizedBox(width: 5),
+          //     Text(
+          //       item.createdTime != null
+          //           ? DateFormat("hh:mm a")
+          //               .format(_dateTimeFormat.parse(item.createdTime!))
+          //           : '',
+          //       style: AppStyles.customTextStyle(
+          //         context,
+          //         Constant.BLACK_PRIMARY,
+          //         FontWeight.w400,
+          //         Constant.CONTAINER_SIZE_12,
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildDateTimeWidgets(BuildContext context, String rawDate) {
+    try {
+      final parsedDate = _dateTimeFormat.parseStrict(rawDate);
+
+      return [
+        Text(
+          DateFormat("dd/MM/yyyy").format(parsedDate),
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_12,
+          ),
+        ),
+        const SizedBox(width: 5),
+        const VerticalDivider(width: 1, color: Colors.black26),
+        const SizedBox(width: 5),
+        Text(
+          DateFormat("hh:mm a").format(parsedDate),
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_12,
+          ),
+        ),
+      ];
+    } catch (e) {
+      Utils.printLog('Date parse error: $e');
+      return [
+        Text(
+          'Invalid Date',
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_12,
+          ),
+        ),
+      ];
+    }
   }
 
   Future<void> _markNotificationAsRead(int id) async {

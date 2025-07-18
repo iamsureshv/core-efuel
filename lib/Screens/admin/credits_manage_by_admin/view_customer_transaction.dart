@@ -174,40 +174,50 @@ class _TransactionDetailsScreenState
                   _buildActionButtons(),
                   const SizedBox(height: 16),
                   _buildPaymentStatusTabs(),
-                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+                  SizedBox(height: Constant.SIZE_10),
 
+                  // Container(
+                  //   margin: const EdgeInsets.symmetric(horizontal: 16),
+                  //   decoration: BoxDecoration(
+                  //     color: Constant.WHITE_PRIMARY,
+                  //     borderRadius: BorderRadius.circular(25),
+                  //   ),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: Constant.WHITE_PRIMARY,
+                      color: Constant.TAB_COLOR,
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: Row(
                       children: [
                         Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              setState(
-                                  () => selectedTab = PaymentTab.givenCredit);
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor:
-                                  selectedTab == PaymentTab.givenCredit
-                                      ? Constant.GREEN_PRIMARY
-                                      : Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: TextButton(
+                              onPressed: () {
+                                setState(
+                                    () => selectedTab = PaymentTab.givenCredit);
+                              },
+                              style: TextButton.styleFrom(
+                                backgroundColor:
+                                    selectedTab == PaymentTab.givenCredit
+                                        ? Constant.GREEN_PRIMARY
+                                        : Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              'Given Credit',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                selectedTab == PaymentTab.givenCredit
-                                    ? Constant.WHITE_PRIMARY
-                                    : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_16,
+                              child: Text(
+                                'Given Credit',
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  selectedTab == PaymentTab.givenCredit
+                                      ? Constant.WHITE_PRIMARY
+                                      : Constant.BLACK_PRIMARY,
+                                  FontWeight.w500,
+                                  Constant.CONTAINER_SIZE_16,
+                                ),
                               ),
                             ),
                           ),
@@ -244,7 +254,7 @@ class _TransactionDetailsScreenState
                       ],
                     ),
                   ),
-                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+                  SizedBox(height: Constant.SIZE_10),
 
                   // Main transaction list
                   Expanded(
@@ -442,12 +452,23 @@ class _TransactionDetailsScreenState
 
                     Future.delayed(const Duration(milliseconds: 50), () {
                       if (selectedCreditRequest == "Fuel") {
-                        NavUtil.navigateToPushScreen(context,
-                            const FuelCreditRequestScreen(isEdit: false));
+                        NavUtil.navigateToPushScreen(
+                            context,
+                            FuelCreditRequestScreen(
+                              isEdit: false,
+                              customerID: widget.customerData.id ?? 0,
+                              customerName:
+                                  widget.customerData.customerName ?? "",
+                            ));
                       } else {
                         NavUtil.navigateToPushScreen(
                           context,
-                          const NonFuelCreditRequestScreen(isEdit: false),
+                          NonFuelCreditRequestScreen(
+                            isEdit: false,
+                            customerID: widget.customerData.id ?? 0,
+                            customerName:
+                                widget.customerData.customerName ?? "",
+                          ),
                         );
                       }
                     });
@@ -533,7 +554,7 @@ class _TransactionDetailsScreenState
         ),
         Container(
           height: Constant.CONTAINER_SIZE_40,
-          margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
           child: _buildSelectionField(
             context: context,
             title: "Select Month",
@@ -576,11 +597,10 @@ class _TransactionDetailsScreenState
         width: 130,
         margin: const EdgeInsets.only(right: 10),
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
+              ? Constant.GREEN_SECONDARY
               : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),

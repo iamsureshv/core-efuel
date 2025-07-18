@@ -1,6 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_sale_model.dart';
-import 'package:uuid/uuid.dart';
+
 
 class NonFuelSaleScreen extends ConsumerStatefulWidget {
   const NonFuelSaleScreen({super.key, required this.isEdit});
@@ -18,35 +18,37 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
 
-  fetchLoginUserDetails() async {
+  Future<void> fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
+
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+
+      // ✅ Add product only after IDs are set
+      productList.add(NonFuleSaleModel(
+        id: uuid.v4(),
+        productCategory: "",
+        userId: loginUserId,
+        productName: "",
+        productType: "",
+        uomQty: null,
+        paymentType: "",
+        petrolPumpId: petrolPumpId,
+        total: 0.0,
+      ));
     });
   }
 
   @override
   void initState() {
     super.initState();
-
-    fetchLoginUserDetails();
-    productList.add(NonFuleSaleModel(
-      id: uuid.v4(),
-      productCategory: "",
-      userId: loginUserId,
-      productName: "",
-      productType: "",
-      uomQty: null,
-      paymentType: "",
-      petrolPumpId: petrolPumpId,
-      total: 0.0,
-    ));
+    fetchLoginUserDetails();  
   }
 
   void addProduct() {
@@ -181,110 +183,129 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Sell Non-fuel Sale",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () async {
-            await Utils.showCustomDialogueBox(
-                context: context,
-                title: StringsUtil.UNDO_HEADER,
-                message: StringsUtil.UNDO_MESSAGE,
-                onConfirm: () {
-                  Future.delayed(const Duration(milliseconds: 100), () {
-                    NavUtil.onBackPressed(context);
-                  });
-                });
+    return WillPopScope(
+      onWillPop: () async {
+        Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () {
+            Future.delayed(const Duration(milliseconds: 50), () {
+              NavUtil.onBackPressed(context);
+            });
           },
-        ),
-        actions: [
-          if (!widget.isEdit)
-            IconButton(
-              icon: Icon(Icons.add,
-                  color: Constant.GREEN_PRIMARY,
-                  size: Constant.CONTAINER_SIZE_30),
-              onPressed: addProduct,
+        );
+
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            "Sell Non-fuel Sale",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
             ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product List
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: productList.length,
-                      padding: const EdgeInsets.only(bottom: 40),
-                      itemBuilder: (context, index) {
-                        return ProductForm(
-                          product: productList[index],
-                          // isEdit: isEdit,
-                          onRemove:
-                              index == 0 ? null : () => removeProduct(index),
-                          onUpdate: (updatedProduct) {
-                            setState(() {
-                              productList[index] = updatedProduct;
-                            });
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
+            onPressed: () async {
+              await Utils.showCustomDialogueBox(
+                  context: context,
+                  title: StringsUtil.UNDO_HEADER,
+                  message: StringsUtil.UNDO_MESSAGE,
+                  onConfirm: () {
+                    Future.delayed(const Duration(milliseconds: 100), () {
+                      NavUtil.onBackPressed(context);
+                    });
+                  });
+            },
+          ),
+          actions: [
+            if (!widget.isEdit)
+              IconButton(
+                icon: Icon(Icons.add,
+                    color: Constant.GREEN_PRIMARY,
+                    size: Constant.CONTAINER_SIZE_30),
+                onPressed: addProduct,
               ),
-              if (_isLoading)
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).viewInsets.bottom,
-                  ),
-                  child: SizedBox(child: Center(child: ColorLoader3())),
+          ],
+        ),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product List
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: productList.length,
+                        padding: const EdgeInsets.only(bottom: 40),
+                        itemBuilder: (context, index) {
+                          return ProductForm(
+                            product: productList[index],
+                            // isEdit: isEdit,
+                            onRemove:
+                                index == 0 ? null : () => removeProduct(index),
+                            onUpdate: (updatedProduct) {
+                              setState(() {
+                                productList[index] = updatedProduct;
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-            ],
+                if (_isLoading)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).viewInsets.bottom,
+                    ),
+                    child: SizedBox(child: Center(child: ColorLoader3())),
+                  ),
+              ],
+            ),
           ),
         ),
-      ),
-      // Floating Action Button
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        // Floating Action Button
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
-      floatingActionButton: SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: Constant.CONTAINER_SIZE_15,
-              vertical: Constant.CONTAINER_SIZE_10),
-          child: ElevatedButton(
-            onPressed: submitData,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+        floatingActionButton: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_15,
+                vertical: Constant.SIZE_10),
+            child: ElevatedButton(
+              onPressed: submitData,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                ),
+                padding: EdgeInsets.symmetric(
+                  vertical: Constant.CONTAINER_SIZE_15,
+                ),
               ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_15,
+              child: Text(
+                'Continue',
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16),
               ),
-            ),
-            child: Text(
-              'Continue',
-              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -390,8 +411,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     uomController.dispose();
     super.dispose();
   }
-
-  String screenName = '';
 
   @override
   Widget build(BuildContext context) {

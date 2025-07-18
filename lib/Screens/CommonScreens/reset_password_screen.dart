@@ -109,7 +109,7 @@ class ForgetPasswordResetScreenState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w700,
+              Constant.FONT_WEIGHT_700,
               Constant.CONTAINER_SIZE_24,
             ),
           ),
@@ -118,7 +118,7 @@ class ForgetPasswordResetScreenState
             "Submits the new password",
             style: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
+              Constant.GREYISH_BLUE,
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
@@ -174,6 +174,7 @@ class ForgetPasswordResetScreenState
     setState(() => _isLoading = true);
 
     try {
+      ref.invalidate(updatePutApiProvider);
       final params = {
         'jsonData': getResetPasswordJson(password, confirmPassword),
         'url': NetworkUrl.resetPasswordUrl,
@@ -197,6 +198,7 @@ class ForgetPasswordResetScreenState
         NavUtil.clearAndNavigateTo(context, const LoginScreen());
       }
     } catch (e) {
+      // ignore: use_build_context_synchronously
       Utils.showToasts("Something went wrong", context, ToastGravity.CENTER);
     } finally {
       if (mounted) setState(() => _isLoading = false);

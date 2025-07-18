@@ -150,7 +150,7 @@ class _RejectedPendingApprovalBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         // Reject
         Expanded(
           child: ElevatedButton(
@@ -161,7 +161,7 @@ class _RejectedPendingApprovalBottomSheetState
                 Constant.CONTAINER_SIZE_50,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             onPressed: _isLoading ? null : () => _handleRejection(context),
@@ -384,7 +384,7 @@ class _RejectedPendingApprovalBottomSheetState
 //                           ),
 //                         ),
 //                       ),
-//                       SizedBox(width: Constant.CONTAINER_SIZE_10),
+//                       SizedBox(width: Constant.SIZE_10),
 //                       Expanded(
 //                         child: ElevatedButton(
 //                           style: ElevatedButton.styleFrom(
@@ -393,7 +393,7 @@ class _RejectedPendingApprovalBottomSheetState
 //                                 double.infinity, Constant.CONTAINER_SIZE_50),
 //                             shape: RoundedRectangleBorder(
 //                               borderRadius: BorderRadius.circular(
-//                                   Constant.CONTAINER_SIZE_10),
+//                                   Constant.SIZE_10),
 //                             ),
 //                           ),
 //                           onPressed: () async {

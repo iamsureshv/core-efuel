@@ -118,7 +118,7 @@ class _PreviewUploadedDetailsState
       itemBuilder: (context, index) {
         final user = users[index];
         return Container(
-          margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
           decoration: AppStyles.listCardContainerDecoration(context),
           child: ListTile(
             title: Text(user.fullName,
@@ -165,6 +165,15 @@ class _PreviewUploadedDetailsState
 
   Future<void> _uploadFileToServer() async {
     if (!mounted) return;
+
+    final networkConnected =
+        await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+    if (!networkConnected) {
+      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {

@@ -254,7 +254,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
 
           child: Padding(
             padding: EdgeInsets.symmetric(
-                horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
+                horizontal: 16, vertical: Constant.SIZE_10),
             child: ElevatedButton(
               onPressed: () {
                 productDetials.when(
@@ -263,8 +263,13 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                         .read(selectedPendingNonFuelCreditProvider.notifier)
                         .state = data;
 
-                    NavUtil.navigateToPushScreen(context,
-                        const NonFuelCreditRequestScreen(isEdit: true));
+                    NavUtil.navigateToPushScreen(
+                        context,
+                        NonFuelCreditRequestScreen(
+                          isEdit: true,
+                          customerID: widget.id,
+                          customerName: widget.name,
+                        ));
                   },
                   loading: () => Center(child: ColorLoader3()),
                   error: (err, stack) => Center(

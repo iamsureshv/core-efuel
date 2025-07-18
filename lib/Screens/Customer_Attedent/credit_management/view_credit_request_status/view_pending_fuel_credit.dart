@@ -76,7 +76,7 @@ class CreditPendingApprovedFuelState
     // });
     // Utils.printLog("Params : $params");
 
-    final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
+    // final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
     final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
     return WillPopScope(
       onWillPop: () async {
@@ -367,8 +367,8 @@ class CreditPendingApprovedFuelState
           ),
         ),
         bottomNavigationBar: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: 16, vertical: Constant.CONTAINER_SIZE_10),
+          padding:
+              EdgeInsets.symmetric(horizontal: 16, vertical: Constant.SIZE_10),
           child: Row(
             children: [
               Expanded(
@@ -384,14 +384,19 @@ class CreditPendingApprovedFuelState
                         }
                         ref.read(selectedPendingCreditProvider.notifier).state =
                             data;
-                        NavUtil.navigateToPushScreen(context,
-                            const FuelCreditRequestScreen(isEdit: true));
+                        NavUtil.navigateToPushScreen(
+                            context,
+                            FuelCreditRequestScreen(
+                              isEdit: true,
+                              customerID: widget.id,
+                              customerName: widget.name,
+                            ));
                       },
                       loading: () => Center(child: ColorLoader3()),
                       error: (err, stack) => Center(child: Text("$err")),
                     );
                   },
-                  style:  AppStyles.outlineButtonStyle(),
+                  style: AppStyles.outlineButtonStyle(),
                   child: Text(
                     "Edit",
                     style: AppStyles.customTextStyle(

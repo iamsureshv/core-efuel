@@ -1,4 +1,6 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/filter_bottom_sheet.dart';
 
 class AdminCreditListScreen extends ConsumerStatefulWidget {
   const AdminCreditListScreen({super.key});
@@ -20,8 +22,10 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -83,33 +87,36 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.grey.shade200,
+                color: Constant.TAB_COLOR,
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Row(
                 children: [
                   Expanded(
-                    child: TextButton(
-                      onPressed: () {
-                        setState(() => selectedTab = CreditTab.customerList);
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: selectedTab == CreditTab.customerList
-                            ? Constant.GREEN_PRIMARY
-                            : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                      child: TextButton(
+                        onPressed: () {
+                          setState(() => selectedTab = CreditTab.customerList);
+                        },
+                        style: TextButton.styleFrom(
+                          backgroundColor: selectedTab == CreditTab.customerList
+                              ? Constant.GREEN_PRIMARY
+                              : Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        'Customers List',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          selectedTab == CreditTab.customerList
-                              ? Constant.WHITE_PRIMARY
-                              : Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_18,
+                        child: Text(
+                          'Customers List',
+                          style: AppStyles.customTextStyle(
+                            context,
+                            selectedTab == CreditTab.customerList
+                                ? Constant.WHITE_PRIMARY
+                                : Constant.BLACK_PRIMARY,
+                            FontWeight.w500,
+                            Constant.CONTAINER_SIZE_18,
+                          ),
                         ),
                       ),
                     ),
@@ -270,14 +277,115 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   // Credit history widget (replace stub data with provider if needed)
   Widget buildCreditHistory() {
+    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+    final selectedFilters = ref.watch(originalFiltersProvider);
+
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
     });
+
     return ref.watch(getCreditListProvider(params)).when(
           data: (data) {
             if (data.isEmpty) {
-              return const Center(child: Text("No Credit History Available"));
+              return Center(
+                child: Text(
+                  "No Data Available",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
             }
+
+            final filteredData = (searchQuery.isEmpty &&
+                    selectedFilters.isEmpty)
+                ? data
+                : data.where((item) {
+                    final matchesSearch = searchQuery.isEmpty ||
+                        (item.createdBy?.toLowerCase().contains(searchQuery) ??
+                            false) ||
+                        (item.customerName
+                                ?.toLowerCase()
+                                .contains(searchQuery) ??
+                            false);
+
+                    if (selectedFilters.isEmpty) {
+                      return matchesSearch;
+                    }
+
+                    if (item.createdDate == null) return false;
+
+                    try {
+                      DateTime date = DateFormat("dd-MM-yyyy HH:mm")
+                          .parse(item.createdDate!.trim());
+                      String monthYear = DateFormat("MMMM-yyyy").format(date);
+
+                      final matchesFilters =
+                          selectedFilters.entries.every((filter) {
+                        final key = filter.key;
+                        final value = filter.value.trim();
+
+                        if (key == "Credit Status") {
+                          return value.split('/').contains(item.status);
+                        } else if (key == "Stock") {
+                          return item.creditReqType == value;
+                        } else if (key == "Month") {
+                          return monthYear == value;
+                        }
+                        return true;
+                      });
+
+                      return matchesSearch && matchesFilters;
+                    } catch (e) {
+                      Utils.printLog("Error parsing date: $e");
+                      return false;
+                    }
+                  }).toList();
+
+            // **Check if filteredData is empty**
+            if (filteredData.isEmpty) {
+              return Center(
+                child: Text(
+                  "No Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              );
+            }
+
+            Map<String, List<GetCreditListModel>> groupedData = {};
+
+            for (var item in filteredData) {
+              if (item.createdDate != null && item.createdDate!.isNotEmpty) {
+                try {
+                  DateTime date =
+                      DateFormat("dd-MM-yyyy HH:mm").parse(item.createdDate!);
+                  String monthYear = DateFormat("MMMM-yyyy").format(date);
+
+                  if (!groupedData.containsKey(monthYear)) {
+                    groupedData[monthYear] = [];
+                  }
+                  groupedData[monthYear]!.add(item);
+                } catch (e) {
+                  Utils.printLog(
+                      "Date parsing error: ${item.createdDate} - $e");
+                }
+              }
+            }
+
+            var sortedKeys = groupedData.keys.toList()
+              ..sort((a, b) {
+                DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
+                DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
+                return dateB.compareTo(dateA); // Newest month first
+              });
 
             return AnimatedSwitcher(
               duration: const Duration(milliseconds: 400),
@@ -296,33 +404,331 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
               child: Padding(
                 key: const ValueKey('creditHistory'),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ListView.builder(
-                  itemCount: data.length,
-                  itemBuilder: (context, index) {
-                    final history = data[index];
-                    return CreditHistoryCard(
-                      title: history.customerName ?? '',
-                      amount: history.createdDate ?? '',
-                      date: history.status ?? '',
-                    );
-                  },
+                child: ListView(
+                  // padding: EdgeInsets.only(top: Constant.SIZE_08),
+                  children: sortedKeys.expand((monthYear) {
+                    groupedData[monthYear]!.sort((a, b) {
+                      DateTime dateA =
+                          DateFormat("dd-MM-yyyy HH:mm").parse(a.createdDate!);
+                      DateTime dateB =
+                          DateFormat("dd-MM-yyyy HH:mm").parse(b.createdDate!);
+                      return dateB.compareTo(dateA); // Newest entries first
+                    });
+
+                    return [
+                      Container(
+                        decoration: AppStyles.listCardHeaderContainerDecoration(
+                            context),
+                        margin: const EdgeInsets.symmetric(vertical: 10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 10),
+                          child: Text(
+                            monthYear,
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_400,
+                              18,
+                            ),
+                          ),
+                        ),
+                      ),
+                      ...groupedData[monthYear]!.map((item) {
+                        return GestureDetector(
+                          onTap: () {
+                            ref.invalidate(fuelAndNonFuelProvider);
+                            // ref.read(selectedCreditListProvider.notifier).state =
+                            // item;
+
+                            switch (item.status) {
+                              case "Rejected":
+                                Utils.printLog("I'm in Rejected;");
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(
+                                            Constant.CONTAINER_SIZE_20)),
+                                  ),
+                                  backgroundColor: Constant.WHITE_SECONDARY,
+                                  builder: (context) {
+                                    return ViewRejectedCreditBottomSheet(
+                                        shiftList: item);
+                                  },
+                                );
+                                break;
+
+                              case "Approved":
+                                switch (item.creditReqType) {
+                                  case "Non Fuel":
+                                    Utils.printLog(
+                                        "I'm in Approved/Completed Non Fuel;");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      ViewApprovedNonFuelCreditApproval(
+                                        id: item.customerId ?? 0,
+                                        creditId: 0,
+                                        status: item.status!,
+                                        creditIds: item.creditIds!,
+                                        name:
+                                            item.customerName ?? "Default Name",
+                                        date:
+                                            item.createdDate ?? "Default Date",
+                                        company:
+                                            item.companyName ?? "Company Name",
+                                      ),
+                                    );
+                                    break;
+
+                                  case "Fuel":
+                                    Utils.printLog(
+                                        "I'm in Approved/Completed Fuel;");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      ViewApprovedCreditFuel(
+                                        id: item.customerId!,
+                                        creditIds: item.creditIds!,
+                                        name: item.customerName!,
+                                        date: item.createdDate!,
+                                        company: item.companyName!,
+                                        status: item.status!,
+                                      ),
+                                    );
+                                    break;
+                                }
+                                break;
+
+                              case "Completed":
+                                switch (item.creditReqType) {
+                                  case "Non Fuel":
+                                    Utils.printLog(
+                                        "I'm in Approved/Completed Non Fuel;");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      ViewApprovedNonFuelCreditApproval(
+                                        id: item.customerId ?? 0,
+                                        creditId: 0,
+                                        status: item.status!,
+                                        creditIds: item.creditIds!,
+                                        name:
+                                            item.customerName ?? "Default Name",
+                                        date:
+                                            item.createdDate ?? "Default Date",
+                                        company:
+                                            item.companyName ?? "Company Name",
+                                      ),
+                                    );
+                                    break;
+
+                                  case "Fuel":
+                                    Utils.printLog(
+                                        "I'm in Completed Fuel Credit");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      ViewCompletedCreditFuel(
+                                        id: item.customerId!,
+                                        creditIds: item.creditIds!,
+                                        name: item.customerName!,
+                                        date: item.createdDate!,
+                                        company: item.companyName!,
+                                        status: item.status!,
+                                      ),
+                                    );
+                                    break;
+                                }
+                                break;
+
+                              default:
+                                switch (item.creditReqType) {
+                                  case "Non Fuel":
+                                    Utils.printLog("I'm in Pending Non Fuel;");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      CreditPendingApproval(
+                                        id: item.customerId ?? 0,
+                                        creditId: 0,
+                                        name:
+                                            item.customerName ?? "Default Name",
+                                        date:
+                                            item.createdDate ?? "Default Date",
+                                        company:
+                                            item.companyName ?? "Company Name",
+                                      ),
+                                    );
+                                    break;
+
+                                  case "Fuel":
+                                    Utils.printLog("I'm in Pending Fuel;");
+                                    ref.invalidate(
+                                        getFuelCreditDetailsProvider);
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      CreditPendingApprovedFuel(
+                                        id: item.customerId ?? 0,
+                                        creditId: 0,
+                                        name:
+                                            item.customerName ?? "Default Name",
+                                        date:
+                                            item.createdDate ?? "Default Date",
+                                        company:
+                                            item.companyName ?? "Company Name",
+                                      ),
+                                    );
+                                    break;
+
+                                  default:
+                                    Utils.printLog("I'm in Final Else;");
+                                    NavUtil.navigateToPushScreen(
+                                      context,
+                                      ViewApprovedCreditFuel(
+                                          id: item.customerId!,
+                                          creditIds: item.creditIds!,
+                                          name: item.customerName!,
+                                          date: item.createdDate!,
+                                          company: item.companyName!,
+                                          status: item.status!),
+                                    );
+                                    break;
+                                }
+                            }
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(10),
+                            decoration:
+                                AppStyles.listCardContainerDecoration(context),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.customerName!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          FontWeight.w500,
+                                          Constant.CONTAINER_SIZE_18,
+                                        ),
+                                      ),
+                                      if (item.companyName != null)
+                                        Text(
+                                          item.companyName!,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            const Color(0xFF666666),
+                                            FontWeight.w500,
+                                            Constant.CONTAINER_SIZE_14,
+                                          ),
+                                        ),
+                                      if (item.status != null)
+                                        Text(
+                                          item.status!,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Utils.handleStatusColor(
+                                                item.status!),
+                                            FontWeight.w500,
+                                            Constant.CONTAINER_SIZE_14,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                if (item.creditReqType != null)
+                                  Text(
+                                    item.creditReqType!,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      const Color(0xFF666666),
+                                      FontWeight.w500,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                                const SizedBox(width: 20),
+                                const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                  color: Color(0xFF666666),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ];
+                  }).toList(),
                 ),
               ),
             );
           },
           loading: () => Center(child: ColorLoader3()),
           error: (err, stack) => Center(
-            child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
+              child: Text(
+            "$err",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
             ),
-          ),
+          )),
         );
+
+    // return ref.watch(getCreditListProvider(params)).when(
+    //       data: (data) {
+    //         if (data.isEmpty) {
+    //           return const Center(child: Text("No Credit History Available"));
+    //         }
+
+    //         return AnimatedSwitcher(
+    //           duration: const Duration(milliseconds: 400),
+    //           transitionBuilder: (Widget child, Animation<double> animation) {
+    //             return FadeTransition(
+    //               opacity: animation,
+    //               child: SlideTransition(
+    //                 position: Tween<Offset>(
+    //                   begin: const Offset(0.1, 0),
+    //                   end: Offset.zero,
+    //                 ).animate(animation),
+    //                 child: child,
+    //               ),
+    //             );
+    //           },
+    //           child: Padding(
+    //             key: const ValueKey('creditHistory'),
+    //             padding: const EdgeInsets.symmetric(horizontal: 16),
+    //             child: ListView.builder(
+    //               itemCount: data.length,
+    //               itemBuilder: (context, index) {
+    //                 final history = data[index];
+    //                 return CreditHistoryCard(
+    //                   title: history.customerName ?? '',
+    //                   amount: history.createdDate ?? '',
+    //                   date: history.status ?? '',
+    //                 );
+    //               },
+    //             ),
+    //           ),
+    //         );
+    //       },
+    //       loading: () => Center(child: ColorLoader3()),
+    //       error: (err, stack) => Center(
+    //         child: Text(
+    //           "$err",
+    //           style: AppStyles.customTextStyle(
+    //             context,
+    //             Constant.BLACK_PRIMARY,
+    //             FontWeight.w500,
+    //             Constant.CONTAINER_SIZE_16,
+    //           ),
+    //         ),
+    //       ),
+    //     );
   }
 
   Widget _buildSearchBar() {

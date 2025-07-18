@@ -19,6 +19,7 @@ class ViewShiftBottomSheet extends ConsumerStatefulWidget {
 
 class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
   int loginUserId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -27,18 +28,20 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
   }
 
   Future<void> _fetchLoginUserDetails() async {
-    final userId =
+    loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    Utils.printLog("Login User ID $userId");
+    _isInitialized = true;
     if (mounted) {
-      setState(() => loginUserId = userId);
+      setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
-      'id': widget.id,
       'userId': loginUserId,
       'startDate': widget.startDate ?? '',
       'endDate': widget.endDate ?? '',
@@ -56,21 +59,16 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
         final shift = shiftList.first;
 
         return Container(
-          padding: const EdgeInsets.all(20),
-          child: Stack(
-            children: [
-              _buildContent(context, shift),
-              _buildCloseButton(),
-            ],
-          ),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+          child: _buildContent(context, shift),
         );
       },
       loading: () => SizedBox(
-        height: 350,
+        height: Constant.CONTAINER_SIZE_350,
         child: Center(child: ColorLoader3()),
       ),
       error: (error, _) => SizedBox(
-        height: 350,
+        height: Constant.CONTAINER_SIZE_350,
         child: Center(child: Text("Error: $error")),
       ),
     );
@@ -82,17 +80,17 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const DragIndicatorWidget(),
-        const SizedBox(height: 20),
+        SizedBox(height: Constant.CONTAINER_SIZE_20),
         _buildHeaderRow("Shift Start", shift.shiftStartSelfie),
-        const SizedBox(height: 20),
+        SizedBox(height: Constant.CONTAINER_SIZE_20),
         _buildShiftRow(context, "Date", formatDate(shift.shiftStartTime)),
         const DividerWidget(),
         _buildShiftRow(context, "Time", formatTime(shift.shiftStartTime)),
         const DividerWidget(),
         _buildShiftRow(context, "Day", shift.shiftStartDay),
-        const SizedBox(height: 20),
+        SizedBox(height: Constant.CONTAINER_SIZE_20),
         _buildHeaderRow("Shift End", shift.shiftEndSelfie),
-        const SizedBox(height: 20),
+        SizedBox(height: Constant.CONTAINER_SIZE_20),
         _buildShiftRow(context, "Date", formatDate(shift.shiftEndTime)),
         const DividerWidget(),
         _buildShiftRow(context, "Time", formatTime(shift.shiftEndTime)),
@@ -109,7 +107,11 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
         Expanded(
           child: Text(title,
               style: AppStyles.customTextStyle(
-                  context, Colors.black, FontWeight.w600, 20)),
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600,
+                Constant.CONTAINER_SIZE_20,
+              )),
         ),
         if (imageUrl != null && imageUrl.isNotEmpty)
           GestureDetector(
@@ -138,7 +140,10 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
         Expanded(
           child: Text(label,
               style: AppStyles.customTextStyle(
-                  context, const Color(0xFF666666), FontWeight.w400, 14)),
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14)),
         ),
         const Text(":"),
         Expanded(
@@ -147,34 +152,15 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
             child: Text(
               value ?? "-",
               style: AppStyles.customTextStyle(
-                  context, Colors.black, FontWeight.w500, 16),
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildCloseButton() {
-    return Positioned(
-      top: -50,
-      right: 12,
-      child: GestureDetector(
-        onTap: () {
-          NavUtil.onBackPressed(context);
-        },
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(color: Colors.black26, blurRadius: 5),
-            ],
-          ),
-          child: const Icon(Icons.close, size: 24, color: Colors.black),
-        ),
-      ),
     );
   }
 

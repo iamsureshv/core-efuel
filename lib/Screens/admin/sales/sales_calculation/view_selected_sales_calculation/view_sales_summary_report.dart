@@ -92,9 +92,6 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
   @override
   Widget build(BuildContext context) {
-    // final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    // final formattedDate = getFormattedDate(yesterday);
-
     final params = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
@@ -123,7 +120,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                 _buildKeyValueRow(
                     'Opening Balance', formatAmount(data.openingBalance),
                     isHighlighted: true),
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
 
                 // Fuel Sales
                 Text("Fuel Sales",
@@ -137,7 +134,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                       "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
                       formatAmount(fuel.salesAmount),
                     )),
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
 
                 // Non-fuel Sales
                 Text("Non-fuel Sales",
@@ -151,14 +148,13 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                       "${item.productCategory} (${item.uomQty})",
                       formatAmount(item.total),
                     )),
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
 
                 _buildKeyValueRow('Credit Payment Received',
                     formatAmount(data.creditPaymentReceived)),
                 _buildKeyValueRow(
-                    'Credit Given', '-${formatAmount(data.creditGiven)}'),
-                _buildKeyValueRow(
-                    'Expenses', '-${formatAmount(data.expenses)}'),
+                    'Credit Given', formatAmount(data.creditGiven)),
+                _buildKeyValueRow('Expenses', formatAmount(data.expenses)),
                 const Divider(),
                 _buildKeyValueRow(
                     'Online Payment', formatAmount(data.onlinePayment)),

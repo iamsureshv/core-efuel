@@ -1,20 +1,52 @@
-// fuel_price_provider.dart
-
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Model
+// class FuelPriceModel {
+//   final String fuelType;
+//   final TextEditingController price;
+
+//   FuelPriceModel({
+//     required this.fuelType,
+//     String? initialPrice,
+//   }) : price = TextEditingController(text: initialPrice ?? '');
+
+//   void dispose() => price.dispose();
+// }
+
 class FuelPriceModel {
   final String fuelType;
   final TextEditingController price;
+  String? errorText;
 
   FuelPriceModel({
     required this.fuelType,
     String? initialPrice,
+    this.errorText,
   }) : price = TextEditingController(text: initialPrice ?? '');
 
   void dispose() => price.dispose();
 }
+
+// class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
+//   FuelPriceNotifier() : super([]);
+
+//   void initialize(List<String> fuelTypes) {
+//     state = fuelTypes.map((type) => FuelPriceModel(fuelType: type)).toList();
+//   }
+
+//   void updatePriceByFuelType(String fuelType, String price) {
+//     final model = state.firstWhereOrNull((m) => m.fuelType == fuelType);
+//     model?.price.text = price;
+//   }
+
+//   @override
+//   void dispose() {
+//     for (final model in state) {
+//       model.dispose();
+//     }
+//     super.dispose();
+//   }
+// }
 
 class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
   FuelPriceNotifier() : super([]);
@@ -24,13 +56,45 @@ class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
   }
 
   void updatePriceByFuelType(String fuelType, String price) {
-    final updated = state.map((model) {
-      if (model.fuelType == fuelType) {
-        model.price.text = price;
+    final updatedList = [...state];
+    final index = updatedList.indexWhere((m) => m.fuelType == fuelType);
+    if (index != -1) {
+      updatedList[index].price.text = price;
+      updatedList[index].errorText = null; // clear error on update
+      state = updatedList;
+    }
+  }
+
+  bool validateAll() {
+    bool isValid = true;
+    final updatedList = [...state];
+
+    for (int i = 0; i < updatedList.length; i++) {
+      final model = updatedList[i];
+      if (model.price.text.trim().isEmpty) {
+        updatedList[i] = FuelPriceModel(
+          fuelType: model.fuelType,
+          initialPrice: model.price.text,
+          errorText: 'Price is required',
+        );
+        isValid = false;
+      } else {
+        updatedList[i] = FuelPriceModel(
+          fuelType: model.fuelType,
+          initialPrice: model.price.text,
+          errorText: null,
+        );
       }
-      return model;
-    }).toList();
-    state = updated;
+    }
+
+    state = updatedList;
+    return isValid;
+  }
+
+  void clear() {
+    for (final model in state) {
+      model.price.clear();
+    }
   }
 
   @override
@@ -42,101 +106,7 @@ class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
   }
 }
 
-
-// // Notifier
-// class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
-//   FuelPriceNotifier() : super([]);
-
-//   // void initialize(List<String> availableFuelTypes) {
-//   //   final models = availableFuelTypes
-//   //       .map((fuel) => FuelPriceModel(fuelType: fuel))
-//   //       .toList();
-//   //   state = models;
-//   // }
-
-//   void initialize(List<String> fuelTypes) {
-//     state = fuelTypes.map((type) => FuelPriceModel(fuelType: type)).toList();
-//   }
-
-//   void updatePrice(int index, String price) {
-//     state[index].price.text = price;
-//     state = [...state];
-//   }
-
-//   @override
-//   void dispose() {
-//     for (final model in state) {
-//       model.dispose();
-//     }
-//     super.dispose();
-//   }
-// }
-
 final fuelPriceProvider =
     StateNotifierProvider<FuelPriceNotifier, List<FuelPriceModel>>(
   (ref) => FuelPriceNotifier(),
 );
-
-
-// import 'package:efuelsoft/common/app_imports.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// // MODEL
-// class FuelPriceModel {
-//   String? fuelType;
-//   TextEditingController price;
-
-//   FuelPriceModel({
-//     this.fuelType,
-//     String? initialPrice,
-//   }) : price = TextEditingController(text: initialPrice ?? '');
-
-//   // Optional: add a dispose method for cleanup
-//   void dispose() {
-//     price.dispose();
-//   }
-// }
-
-// // STATE NOTIFIER
-// class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
-//   FuelPriceNotifier() : super([FuelPriceModel()]);
-
-//   void addEntry() {
-//     state = [...state, FuelPriceModel()];
-//   }
-
-//   void removeEntry(int index) {
-//     if (state.length > 1) {
-//       // Dispose controller to avoid memory leaks
-//       state[index].dispose();
-//       final newState = [...state]..removeAt(index);
-//       state = newState;
-//     }
-//   }
-
-//   void updateFuelType(int index, String? fuelType) {
-//     final updated = [...state];
-//     updated[index].fuelType = fuelType;
-//     state = updated;
-//   }
-
-//   void updatePrice(int index, String price) {
-//     final updated = [...state];
-//     updated[index].price.text = price;
-//     state = updated;
-//   }
-
-//   @override
-//   void dispose() {
-//     for (final model in state) {
-//       model.dispose();
-//     }
-//     super.dispose();
-//   }
-// }
-
-// // PROVIDER
-// final fuelPriceProvider =
-//     StateNotifierProvider<FuelPriceNotifier, List<FuelPriceModel>>(
-//   (ref) => FuelPriceNotifier(),
-// );

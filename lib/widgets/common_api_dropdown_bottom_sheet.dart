@@ -1,7 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
-final newlyAddedDropdownValueProvider = StateProvider<String?>((ref) => null);
-
 class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   final String selectedType;
   final String title;
@@ -119,11 +117,13 @@ class _CommonDropdownBottomSheetState
         if (widget.isAddShow)
           Row(
             children: [
-              IconButton(
-                icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
-                    color: Constant.BLACK_PRIMARY),
-                onPressed: () => setState(() => showEdit = true),
-              ),
+              if (["product_type", "product_category", "product_name"]
+                  .contains(widget.selectedType))
+                IconButton(
+                  icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
+                      color: Constant.BLACK_PRIMARY),
+                  onPressed: () => setState(() => showEdit = true),
+                ),
               if (["product_type", "product_category", "product_name"]
                   .contains(widget.selectedType))
                 IconButton(
@@ -218,13 +218,6 @@ class _CommonDropdownBottomSheetState
                 selectedType: widget.selectedType,
               ),
             );
-
-            await Future.delayed(const Duration(milliseconds: 300));
-            final newValue = ref.read(newlyAddedDropdownValueProvider);
-            if (newValue != null && newValue.isNotEmpty) {
-              widget.onSelected(newValue);
-              ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
-            }
           },
         ),
         const SizedBox(width: 4),
@@ -236,6 +229,8 @@ class _CommonDropdownBottomSheetState
               title: "Confirm Deletion",
               message: "Are you sure you want to delete this $type?",
               onConfirm: () async {
+                setState(() => _isLoading = true);
+
                 final params = {
                   'partUrl':
                       "${NetworkUrl.deleteDropdownUrl}?key=$type&value=$item&pumpId=$petrolPumpId"
@@ -245,18 +240,21 @@ class _CommonDropdownBottomSheetState
                 final message = response.message?.isNotEmpty == true
                     ? response.message
                     : response.error;
-
-                if (mounted && message?.isNotEmpty == true) {
-                  ref.read(dropdownProvider.notifier).removeItem(type, item);
-
-                  Utils.showToasts(
-                      "Dropdown value deleted successfully",
-                      // ignore: use_build_context_synchronously
-                      context,
-                      ToastGravity.CENTER);
-                  setState(() => _isLoading = false);
-                  // ignore: use_build_context_synchronously
-                  NavUtil.onBackPressed(context);
+                ref.read(dropdownProvider.notifier).removeItem(type, item);
+                setState(() {
+                  _isLoading = false;
+                  tempSelectedValue = '';
+                });
+                if (mounted && message != null && message.isNotEmpty) {
+                  if (message.trim() == "Failed to delete dropdown value.") {
+                    Utils.showToasts(
+                        "Deleted Successfully", context, ToastGravity.CENTER);
+                    NavUtil.onBackPressed(context);
+                    setState(() => _isLoading = false);
+                  } else {
+                    Utils.showToasts(message, context, ToastGravity.CENTER);
+                    NavUtil.onBackPressed(context);
+                  }
                 }
               },
             );
@@ -291,8 +289,6 @@ class _CommonDropdownBottomSheetState
   }
 
   Future<void> _handleAddNewItem() async {
-    ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
-
     Utils.showAnimatedBottomDialog(
       context: context,
       header: "",
@@ -302,12 +298,5 @@ class _CommonDropdownBottomSheetState
         selectedType: widget.selectedType,
       ),
     );
-
-    await Future.delayed(const Duration(milliseconds: 300));
-    final newValue = ref.read(newlyAddedDropdownValueProvider);
-    if (newValue != null && newValue.isNotEmpty) {
-      widget.onSelected(newValue);
-      ref.read(newlyAddedDropdownValueProvider.notifier).state = null;
-    }
   }
 }

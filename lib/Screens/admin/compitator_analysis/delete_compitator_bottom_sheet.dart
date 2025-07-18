@@ -72,7 +72,7 @@ class _DeleteCompetitorBottomSheetState
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.CONTAINER_SIZE_10),
+          vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -80,7 +80,7 @@ class _DeleteCompetitorBottomSheetState
             const DragIndicatorWidget(),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             _buildHeader(),
-            SizedBox(height: Constant.CONTAINER_SIZE_10),
+            SizedBox(height: Constant.SIZE_10),
             _buildDropdownCard(
               title: "Competitor Name*",
               items: competitors,
@@ -127,7 +127,7 @@ class _DeleteCompetitorBottomSheetState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
           padding: EdgeInsets.symmetric(
             vertical: Constant.CONTAINER_SIZE_12,
@@ -202,7 +202,7 @@ class _DeleteCompetitorBottomSheetState
     required Function(List<String>) onItemsSelected,
   }) {
     final scrollController = ScrollController();
-    double contentHeight = (items.length * 50) + 50;
+    double contentHeight = (items.length * 50) + 30;
     double maxHeight = 400;
 
     return Container(

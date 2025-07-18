@@ -28,6 +28,10 @@ import 'package:intl/intl.dart';
 import 'package:location/location.dart';
 import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+enum _PickOption { camera, gallery, document }
 
 /**
  * class Util
@@ -86,11 +90,6 @@ class Utils {
     }
     printLog("BEARER TOKEN NOT FOUND");
     return "";
-  }
-
-  static Future<String> encodeFileToBase64(File file) async {
-    final bytes = await file.readAsBytes();
-    return base64Encode(bytes);
   }
 
   /**
@@ -256,15 +255,324 @@ class Utils {
    * it will display one alert box where we can take picture from gallery and camera
    * */
 
-  static Future<XFile?> takePicture(BuildContext context, ImagePicker picker,
-      Function(File) onImagePicked) async {
-    final pickedFile =
-        await picker.pickImage(source: ImageSource.camera, imageQuality: 50);
-    if (pickedFile != null) {
-      _cropImage(context, File(pickedFile.path), onImagePicked);
+  // static Future<void> takePicture(
+  //   BuildContext context,
+  //   ImagePicker picker,
+  //   Function(File) onImagePicked,
+  //   Function(File)? onDocumentPicked,
+  // ) async {
+  //   final _PickOption? selectedOption = await _showSourcePickerDialog(context);
+
+  //   if (selectedOption == null) return;
+
+  //   if (selectedOption == _PickOption.camera ||
+  //       selectedOption == _PickOption.gallery) {
+  //     final pickedFile = await picker.pickImage(
+  //       source: selectedOption == _PickOption.camera
+  //           ? ImageSource.camera
+  //           : ImageSource.gallery,
+  //       imageQuality: 50,
+  //     );
+
+  //     if (pickedFile != null) {
+  //       _cropImage(context, File(pickedFile.path), onImagePicked);
+  //     }
+  //   } else if (selectedOption == _PickOption.document) {
+  //     _pickPdfFile(context, onDocumentPicked!);
+  //   }
+  // }
+
+  static Future<void> takePicture(
+    BuildContext context,
+    ImagePicker picker,
+    Function(File) onImagePicked, {
+    Function(File)? onDocumentPicked,
+  }) async {
+    final _PickOption? selectedOption = await _showSourcePickerDialog(context);
+
+    if (selectedOption == null) return;
+
+    if (selectedOption == _PickOption.camera ||
+        selectedOption == _PickOption.gallery) {
+      final pickedFile = await picker.pickImage(
+        source: selectedOption == _PickOption.camera
+            ? ImageSource.camera
+            : ImageSource.gallery,
+        imageQuality: 50,
+      );
+
+      if (pickedFile != null) {
+        // ignore: use_build_context_synchronously
+        _cropImage(context, File(pickedFile.path), onImagePicked);
+      }
+    } else if (selectedOption == _PickOption.document) {
+      if (onDocumentPicked != null) {
+        _pickPdfFile(context, onDocumentPicked);
+      } else {
+        Utils.showToasts(
+            "Document picker not supported here", context, ToastGravity.CENTER);
+      }
     }
-    return pickedFile;
   }
+
+  static Future<_PickOption?> _showSourcePickerDialog(
+      BuildContext context) async {
+    return showModalBottomSheet<_PickOption>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => SafeArea(
+        child: Container(
+          height: 150,
+          padding: const EdgeInsets.all(16),
+          child: Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildPickerOption(
+                    context,
+                    icon: Icons.photo,
+                    label: "Gallery",
+                    onTap: () => Navigator.pop(context, _PickOption.gallery),
+                  ),
+                  _buildPickerOption(
+                    context,
+                    icon: Icons.camera_alt,
+                    label: "Camera",
+                    onTap: () => Navigator.pop(context, _PickOption.camera),
+                  ),
+                  _buildPickerOption(
+                    context,
+                    icon: Icons.picture_as_pdf,
+                    label: "Document",
+                    onTap: () => Navigator.pop(context, _PickOption.document),
+                  ),
+                ],
+              ),
+              Positioned(
+                top: -Constant.SIZE_10,
+                right: -Constant.SIZE_10,
+                child: GestureDetector(
+                  onTap: () => {
+                    NavUtil.onBackPressed(context),
+                  },
+                  child: Container(
+                    padding: EdgeInsets.all(Constant.SIZE_05),
+                    child: Icon(
+                      Icons.close,
+                      size: Constant.CONTAINER_SIZE_24,
+                      color: Constant.BLACK_PRIMARY,
+                    ),
+                  ),
+                ),
+              ),
+              // Positioned(
+              //   top: -10,
+              //   right: -10,
+              //   child: GestureDetector(
+              //     onTap: () => NavUtil.onBackPressed(context),
+              //     child: Icon(
+              //       Icons.close,
+              //       size: Constant.CONTAINER_SIZE_24,
+              //       color: Constant.BLACK_PRIMARY,
+              //     ),
+              //   ),
+              // ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _buildPickerOption(BuildContext context,
+      {required IconData icon,
+      required String label,
+      required VoidCallback onTap}) {
+    return Column(
+      children: [
+        Container(
+          height: Constant.CONTAINER_SIZE_70,
+          width: Constant.CONTAINER_SIZE_70,
+          decoration: BoxDecoration(
+            color: Constant.GREEN_PRIMARY,
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
+          ),
+          child: IconButton(
+            icon: Icon(icon, color: Constant.WHITE_PRIMARY),
+            onPressed: onTap,
+            iconSize: Constant.CONTAINER_SIZE_30,
+            padding: EdgeInsets.all(Constant.SIZE_05),
+          ),
+        ),
+        SizedBox(height: Constant.CONTAINER_SIZE_10),
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Future<void> _pickPdfFile(
+      BuildContext context, Function(File) onPicked) async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+
+    if (result != null && result.files.single.path != null) {
+      File pdfFile = File(result.files.single.path!);
+      int fileSizeInBytes = pdfFile.lengthSync();
+      double fileSizeInMB = fileSizeInBytes / (1024 * 1024);
+
+      if (fileSizeInMB <= 5) {
+        onPicked(pdfFile);
+      } else {
+        Utils.showToasts(
+            "File size should not exceed 5MB.",
+            // ignore: use_build_context_synchronously
+            context,
+            ToastGravity.CENTER);
+      }
+    } else {
+      // ignore: use_build_context_synchronously
+      Utils.showToasts("No PDF file selected.", context, ToastGravity.CENTER);
+    }
+  }
+
+  // static Future<XFile?> takePicture(
+  //   BuildContext context,
+  //   ImagePicker picker,
+  //   Function(File) onImagePicked,
+  // ) async {
+  //   ImageSource? selectedSource = await _showImageSourceDialog(context);
+
+  //   if (selectedSource == null) return null;
+
+  //   final pickedFile = await picker.pickImage(
+  //     source: selectedSource,
+  //     imageQuality: 50,
+  //   );
+
+  //   if (pickedFile != null) {
+  //     // ignore: use_build_context_synchronously
+  //     _cropImage(context, File(pickedFile.path), onImagePicked);
+  //   }
+
+  //   return pickedFile;
+  // }
+
+  // static Future<ImageSource?> _showImageSourceDialog(
+  //     BuildContext context) async {
+  //   return showModalBottomSheet<ImageSource>(
+  //     context: context,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+  //     ),
+  //     builder: (context) => SafeArea(
+  //       child: Container(
+  //         height: 150,
+  //         padding: const EdgeInsets.all(16),
+  //         child: Stack(
+  //           children: [
+  //             Row(
+  //               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  //               children: [
+  //                 Column(
+  //                   children: [
+  //                     SizedBox(
+  //                       height: Constant.CONTAINER_SIZE_10,
+  //                     ),
+  //                     Container(
+  //                       height: Constant.CONTAINER_SIZE_70,
+  //                       width: Constant.CONTAINER_SIZE_70,
+  //                       decoration: BoxDecoration(
+  //                         color: Constant.GREEN_PRIMARY,
+  //                         borderRadius: BorderRadius.circular(Constant.SIZE_10),
+  //                       ),
+  //                       child: IconButton(
+  //                         icon: const Icon(
+  //                           Icons.photo,
+  //                           color: Constant.WHITE_PRIMARY,
+  //                         ),
+  //                         onPressed: () =>
+  //                             Navigator.pop(context, ImageSource.gallery),
+  //                         color: Constant.BLACK_PRIMARY,
+  //                         iconSize: Constant.CONTAINER_SIZE_30,
+  //                         padding: EdgeInsets.all(Constant.SIZE_05),
+  //                         constraints: const BoxConstraints(),
+  //                       ),
+  //                     ),
+  //                     SizedBox(
+  //                       height: Constant.CONTAINER_SIZE_10,
+  //                     ),
+  //                     Text(
+  //                       "Gallery",
+  //                       style: AppStyles.customTextStyle(
+  //                         context,
+  //                         Constant.BLACK_PRIMARY,
+  //                         Constant.FONT_WEIGHT_500,
+  //                         Constant.CONTAINER_SIZE_18,
+  //                       ),
+  //                     )
+  //                   ],
+  //                 ),
+  //                 Column(
+  //                   children: [
+  //                     SizedBox(
+  //                       height: Constant.CONTAINER_SIZE_10,
+  //                     ),
+  //                     Container(
+  //                       height: Constant.CONTAINER_SIZE_70,
+  //                       width: Constant.CONTAINER_SIZE_70,
+  //                       decoration: BoxDecoration(
+  //                         color: Constant.GREEN_PRIMARY,
+  //                         borderRadius: BorderRadius.circular(Constant.SIZE_10),
+  //                       ),
+  //                       child: IconButton(
+  //                         icon: const Icon(
+  //                           Icons.camera,
+  //                           color: Constant.WHITE_PRIMARY,
+  //                         ),
+  //                         onPressed: () =>
+  //                             Navigator.pop(context, ImageSource.camera),
+  //                         color: Constant.BLACK_PRIMARY,
+  //                         iconSize: Constant.CONTAINER_SIZE_30,
+  //                         padding: EdgeInsets.all(Constant.SIZE_05),
+  //                         constraints: const BoxConstraints(),
+  //                       ),
+  //                     ),
+  //                     SizedBox(
+  //                       height: Constant.CONTAINER_SIZE_10,
+  //                     ),
+  //                     Text(
+  //                       "Camera",
+  //                       style: AppStyles.customTextStyle(
+  //                         context,
+  //                         Constant.BLACK_PRIMARY,
+  //                         Constant.FONT_WEIGHT_500,
+  //                         Constant.CONTAINER_SIZE_18,
+  //                       ),
+  //                     )
+  //                   ],
+  //                 ),
+  //               ],
+  //             ),
+
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /**
    * it will help to crop image 
@@ -396,6 +704,16 @@ class Utils {
     await getLocationData();
   }
 
+  static String toMonthYear(String dateString) {
+    try {
+      final dateTime = DateFormat("dd-MM-yyyy HH:mm").parse(dateString);
+      return DateFormat("MMMM-yyyy").format(dateTime); // e.g. July-2025
+    } catch (e) {
+      Utils.printLog("Invalid date format: $e");
+      return '';
+    }
+  }
+
   static Future<void> getLocationData() async {
     try {
       _locationData = await _location.getLocation();
@@ -477,11 +795,11 @@ class Utils {
                                     color: Color(0xff06883E),
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        Constant.CONTAINER_SIZE_10),
+                                    borderRadius:
+                                        BorderRadius.circular(Constant.SIZE_10),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                      vertical: Constant.CONTAINER_SIZE_10),
+                                      vertical: Constant.SIZE_10),
                                 ),
                               ),
                             ),
@@ -493,14 +811,14 @@ class Utils {
                                   await checkLocationService(parentContext);
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xff06883E),
+                                  backgroundColor: Constant.GREEN_PRIMARY,
                                   foregroundColor: Constant.WHITE_PRIMARY,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        Constant.CONTAINER_SIZE_10),
+                                    borderRadius:
+                                        BorderRadius.circular(Constant.SIZE_10),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                      vertical: Constant.CONTAINER_SIZE_10),
+                                      vertical: Constant.SIZE_10),
                                 ),
                                 child: Text(
                                   'Enable Location',
@@ -538,31 +856,169 @@ class Utils {
       barrierDismissible: dismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: const Duration(milliseconds: 800),
       pageBuilder: (context, animation, secondaryAnimation) {
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: FuelInputDialog(
-              fuelType: fuelType,
-              child: child,
-            ),
-          ),
-        );
+        return const SizedBox.shrink(); // Required but unused
       },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curvedValue = Curves.easeOut.transform(animation.value) - 1.0;
+      transitionBuilder: (context, animation, secondaryAnimation, _) {
+        final curvedAnimation = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        );
 
-        return Transform.translate(
-          offset: Offset(0, curvedValue * -300),
-          child: Opacity(
-            opacity: animation.value,
-            child: child,
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curvedAnimation),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Material(
+              color: Colors.transparent,
+              child: FuelInputDialog(
+                fuelType: fuelType,
+                child: child,
+              ),
+            ),
           ),
         );
       },
     );
   }
+
+  // static void showAnimatedBottomDialog({
+  //   required BuildContext context,
+  //   required String header,
+  //   required Widget child,
+  //   String fuelType = 'Ravi',
+  //   bool dismissible = true,
+  // }) {
+  //   showGeneralDialog(
+  //     context: context,
+  //     barrierDismissible: dismissible,
+  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  //     barrierColor: Colors.black54,
+  //     transitionDuration: const Duration(milliseconds: 500),
+  //     pageBuilder: (context, animation, secondaryAnimation) {
+  //       return Material(
+  //         type: MaterialType.transparency,
+  //         child: Stack(
+  //           children: [
+  //             Positioned(
+  //               bottom: 0,
+  //               left: 0,
+  //               right: 0,
+  //               child: FuelInputDialog(
+  //                 fuelType: fuelType,
+  //                 child: child,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
+  //       final curvedAnimation = CurvedAnimation(
+  //         parent: animation,
+  //         curve: Curves.easeOutBack,
+  //       );
+
+  //       return SlideTransition(
+  //         position: Tween<Offset>(
+  //           begin: const Offset(0, 1), // Off-screen bottom
+  //           end: Offset.zero,
+  //         ).animate(curvedAnimation),
+  //         child: FadeTransition(
+  //           opacity: curvedAnimation,
+  //           child: child,
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  // static void showAnimatedBottomDialog({
+  //   required BuildContext context,
+  //   required String header,
+  //   required Widget child,
+  //   String fuelType = 'Ravi',
+  //   bool dismissible = true,
+  // }) {
+  //   showGeneralDialog(
+  //     context: context,
+  //     barrierDismissible: dismissible,
+  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  //     barrierColor: Colors.black54,
+  //     transitionDuration: const Duration(milliseconds: 1000),
+  //     pageBuilder: (context, animation, secondaryAnimation) {
+  //       return Align(
+  //         alignment: Alignment.bottomCenter,
+  //         child: Material(
+  //           color: Colors.transparent,
+  //           child: FuelInputDialog(
+  //             fuelType: fuelType,
+  //             child: child,
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
+  //       final curvedAnimation = CurvedAnimation(
+  //         parent: animation,
+  //         curve: Curves.easeOutBack,
+  //       );
+
+  //       return SlideTransition(
+  //         position: Tween<Offset>(
+  //           begin: const Offset(0, 1), // From bottom
+  //           end: Offset.zero,
+  //         ).animate(curvedAnimation),
+  //         child: FadeTransition(
+  //           opacity: curvedAnimation,
+  //           child: child,
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  // static void showAnimatedBottomDialog({
+  //   required BuildContext context,
+  //   required String header,
+  //   required Widget child,
+  //   String fuelType = 'Ravi',
+  //   bool dismissible = true,
+  // }) {
+  //   showGeneralDialog(
+  //     context: context,
+  //     barrierDismissible: dismissible,
+  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  //     barrierColor: Colors.black54,
+  //     transitionDuration: const Duration(milliseconds: 300),
+  //     pageBuilder: (context, animation, secondaryAnimation) {
+  //       return Center(
+  //         child: Material(
+  //           color: Colors.transparent,
+  //           child: FuelInputDialog(
+  //             fuelType: fuelType,
+  //             child: child,
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
+  //       final curvedValue = Curves.easeOut.transform(animation.value) - 1.0;
+
+  //       return Transform.translate(
+  //         offset: Offset(0, curvedValue * -300),
+  //         child: Opacity(
+  //           opacity: animation.value,
+  //           child: child,
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   static showToasts(String msg, BuildContext context, position,
       {int durationInSeconds = 4}) {
@@ -831,6 +1287,37 @@ class Utils {
     }
   }
 
+  static Future<File> base64ToFile(String base64Str, String fileName) async {
+    final bytes = base64Decode(base64Str);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
+  }
+
+  static Future<String> encodeFileToBase64(File file) async {
+    final bytes = await file.readAsBytes();
+    return base64Encode(bytes);
+  }
+
+  static Color handleStatusColor(String status) {
+    switch (status) {
+      case "Ongoing":
+        return Constant.BLACK_PRIMARY;
+      case "Present":
+      case "Approved":
+      case "Approve":
+        return const Color(0xFF268F5D);
+      case "Pending":
+      case "Requested For Leave":
+        return const Color(0xFFFFC107);
+      case "Leave":
+      case "Rejected":
+        return const Color(0xFFF44336);
+      default:
+        return Constant.BLACK_PRIMARY;
+    }
+  }
+
   static Future<void> showCustomDialogueBox({
     required BuildContext context,
     required String title,
@@ -967,7 +1454,7 @@ class Utils {
                 child: Row(
                   children: [
                     SvgPicture.asset(item.iconAsset),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    SizedBox(width: Constant.SIZE_10),
                     Text(
                       item.label,
                       style: AppStyles.customTextStyle(
@@ -1031,7 +1518,7 @@ class Utils {
             child: Row(
               children: [
                 SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
-                SizedBox(width: Constant.CONTAINER_SIZE_10),
+                SizedBox(width: Constant.SIZE_10),
                 Text(
                   'Remove',
                   style: AppStyles.customTextStyle(
@@ -1127,6 +1614,8 @@ class Utils {
         return dropdownData.productName;
       case 'paymentType':
         return dropdownData.paymentType;
+      case 'upi_payment':
+        return dropdownData.upiPayment;
       case 'brand':
         return dropdownData.brand;
       default:

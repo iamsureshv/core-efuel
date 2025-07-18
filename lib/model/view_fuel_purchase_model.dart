@@ -49,6 +49,7 @@ class FuelData {
   String? deliveryDate;
   String? invoiceNo;
   double? roundOff;
+  double? invoiceAmount;
   int? purchaseId;
 
   FuelData(
@@ -57,6 +58,7 @@ class FuelData {
       this.deliveryDate,
       this.invoiceNo,
       this.roundOff,
+      this.invoiceAmount,
       this.purchaseId});
 
   FuelData.fromJson(Map<String, dynamic> json) {
@@ -65,6 +67,7 @@ class FuelData {
     deliveryDate = json['deliveryDate'] ?? "";
     invoiceNo = json['invoiceNo'] ?? 0;
     roundOff = json['roundOff'] ?? 0.0;
+    invoiceAmount = json['invoiceAmount'] ?? 0.0;
     purchaseId = json['purchaseId'] ?? 0;
   }
 
@@ -74,6 +77,7 @@ class FuelData {
     data['invoiceDate'] = this.invoiceDate;
     data['deliveryDate'] = this.deliveryDate;
     data['invoiceNo'] = this.invoiceNo;
+    data['invoiceAmount'] = this.invoiceAmount;
     data['roundOff'] = this.roundOff;
     data['purchaseId'] = this.purchaseId;
     return data;

@@ -21,8 +21,10 @@ class SalesCalculationApprovalListState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -114,6 +116,7 @@ class SalesCalculationApprovalListState
                 status: item.status ?? "",
                 managerName: item.createdBy ?? "",
                 openingBalance: item.openingBalance.toString() ?? "0.0",
+                closingBalance: item.openingBalance.toString() ?? "0.0",
                 isApproval: true,
               ));
         },

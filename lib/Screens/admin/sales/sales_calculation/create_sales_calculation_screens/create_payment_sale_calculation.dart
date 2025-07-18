@@ -134,14 +134,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       final base64Image =
           image != null ? await Utils.encodeFileToBase64(image) : null;
 
-      // payments.add(SalePaymentInputs(
-      //   paymentType: type,
-      //   amount: amount,
-      //   utrNo: utr,
-      //   paymentImage: base64Image,
-      //   carryForward: (type == "ITPS") ? carryForward : null,
-      // ));
-
       if (amount > 0) {
         payments.add(SalePaymentInputs(
           paymentType: type,
@@ -195,7 +187,8 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
             title: title,
             showTwoFields: title == "Online Payment",
             imageFile: image,
-            amountController: amountControllers[title]!,
+            amountController:
+                amountControllers[title] ?? TextEditingController(),
             utrController: utrControllers[title],
             carryForwardController:
                 (title == "ITPS") ? carryForwardControllers[title] : null,
@@ -345,7 +338,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
 
   void _addEntry() => setState(() {
         upiEntries.add({
-          'phone': TextEditingController(),
+          'selectedUpi': null,
           'amount': TextEditingController(),
           'carryForward': TextEditingController(),
           'image': null,
@@ -358,13 +351,15 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
       final base64 = entry['image'] != null
           ? await Utils.encodeFileToBase64(entry['image'])
           : null;
+
       data.add(UpiPaymentInputs(
-        paymentType: 'UPI',
-        upi: entry['phone'].text.trim(),
+        paymentType: entry['selectedUpi'] ?? '',
+        amount: double.tryParse(entry['amount'].text.trim()) ?? 0,
         carryForward: double.tryParse(entry['carryForward'].text.trim()) ?? 0,
         paymentImage: base64,
       ));
     }
+
     ref.read(salesCalculationProvider.notifier).setUpiPayments(data);
     debugPrint(
         '📲 UPI Payment Inputs as JSON:\n${data.map((e) => e.toJson()).toList()}');
@@ -394,8 +389,9 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                       Constant.FONT_WEIGHT_600,
                       Constant.CONTAINER_SIZE_20)),
               IconButton(
-                  icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
-                  onPressed: _addEntry)
+                icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                onPressed: _addEntry,
+              ),
             ],
           ),
           ListView.builder(
@@ -412,23 +408,27 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                   Row(
                     children: [
                       Expanded(
-                        child: CommonTextFieldWidget(
-                          header: "Phone Number",
-                          placeholder: "Enter Number",
+                        child: buildDropdownField(
+                          context,
+                          label: "UPI",
+                          selectedValue: upiEntries[index]['selectedUpi'] ?? "",
+                          selecedType: "upi_payment",
                           errorText: null,
-                          controller: upiEntries[index]['phone'],
-                          onChanged: (_) => _storeData(),
-                          isNumberEnable: true,
-                          maxLength: 10,
+                          onSelected: (value) {
+                            setState(() {
+                              upiEntries[index]['selectedUpi'] = value;
+                              _storeData();
+                            });
+                          },
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: CommonTextFieldWidget(
                           header: "Amount",
-                          placeholder: "Enter Number",
-                          errorText: null,
+                          placeholder: "Enter Amount",
                           controller: upiEntries[index]['amount'],
+                          errorText: null,
                           onChanged: (_) => _storeData(),
                           isNumberEnable: true,
                         ),
@@ -455,6 +455,85 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget buildDropdownField(BuildContext context,
+      {required String label,
+      required String selectedValue,
+      required String selecedType,
+      required String? errorText,
+      bool isDisabled = false,
+      required Function(String) onSelected}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        GestureDetector(
+          onTap: isDisabled
+              ? () {
+                  Utils.showToasts("Please select Product Category first.",
+                      context, ToastGravity.CENTER);
+                }
+              : () {
+                  ref.invalidate(searchQueryProvider);
+                  showModalBottomSheet(
+                    backgroundColor: Constant.WHITE_PRIMARY,
+                    context: context,
+                    isScrollControlled: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                    builder: (context) => CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      initialSelectedValue: selectedValue,
+                      onSelected: onSelected,
+                      isAddShow: true,
+                    ),
+                  );
+                },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDisabled
+                    ? Colors.grey
+                    : errorText != null
+                        ? Colors.red
+                        : const Color(0xFF666666),
+                width: 0.3,
+              ),
+              color: isDisabled ? Colors.grey[200] : Colors.white,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedValue.isEmpty ? "Please Select" : selectedValue,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

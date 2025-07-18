@@ -1,14 +1,12 @@
-
 class FuelCreditVehicleListModel {
   String id;
   String driverFullName;
   String vehicleNumber;
   String? fuelType;
   String? fillType;
-  String createdBy;
-  String createdByEmailId;
-  String customerId;
-  String requestedLiters;
+  int createdByUserId;
+  int customerId;
+  double? requestedLiters;
   bool fullTank;
   int? creditId;
   double? price;
@@ -20,8 +18,7 @@ class FuelCreditVehicleListModel {
     required this.vehicleNumber,
     this.fuelType,
     this.fillType,
-    required this.createdBy,
-    required this.createdByEmailId,
+    required this.createdByUserId,
     required this.customerId,
     required this.requestedLiters,
     required this.fullTank,
@@ -39,10 +36,9 @@ class FuelCreditVehicleListModel {
         fuelType: map["fuelType"],
         fillType: map["fillType"],
         creditId: map["creditId"] ?? 0,
-        createdBy: map["createdBy"] ?? "",
-        createdByEmailId: map["createdByEmailId"] ?? "",
-        customerId: map["customerId"] ?? "",
-        requestedLiters: map["requestedLiters"] ?? "",
+        createdByUserId: map["createdByUserId"] ?? 0,
+        customerId: map["customerId"] ?? 0,
+        requestedLiters: map["requestedLiters"] ?? 0.0,
         fullTank: map["fullTank"] ?? false,
         price: map["price"] ?? 0.0,
         petrolPumpId: map['petrolPumpId'] ?? 0);
@@ -57,8 +53,7 @@ class FuelCreditVehicleListModel {
       "fuelType": fuelType,
       "fillType": fillType,
       "creditId": creditId,
-      "createdBy": createdBy,
-      "createdByEmailId": createdByEmailId,
+      "createdByUserId": createdByUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -74,8 +69,7 @@ class FuelCreditVehicleListModel {
       "fuelType": fuelType,
       "fillType": fillType,
       "creditId": creditId,
-      "createdBy": createdBy,
-      "createdByEmailId": createdByEmailId,
+      "createdByUserId": createdByUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -91,8 +85,7 @@ class FuelCreditVehicleListModel {
       "vehicleNumber": vehicleNumber,
       "fuelType": fuelType,
       "fillType": fillType,
-      "createdBy": createdBy,
-      "createdByEmailId": createdByEmailId,
+      "createdByUserId": createdByUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -106,8 +99,7 @@ class FuelCreditVehicleListModel {
       "recipientName": driverFullName,
       "fuelType": fuelType,
       "fillType": fillType,
-      "createdBy": createdBy,
-      "createdByEmailId": createdByEmailId,
+      "createdByUserId": createdByUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -123,10 +115,9 @@ class FuelCreditVehicleListModel {
       String? vehicleNumber,
       String? fuelType,
       String? fillType,
-      String? createdBy,
-      String? createdByEmailId,
-      String? customerId,
-      String? requestedLiters,
+      int? createdByUserId,
+      int? customerId,
+      double? requestedLiters,
       bool? fullTank,
       int? creditId,
       double? price,
@@ -137,8 +128,7 @@ class FuelCreditVehicleListModel {
         vehicleNumber: vehicleNumber ?? this.vehicleNumber,
         fuelType: fuelType ?? this.fuelType,
         fillType: fillType ?? this.fillType,
-        createdBy: createdBy ?? this.createdBy,
-        createdByEmailId: createdByEmailId ?? this.createdByEmailId,
+        createdByUserId: createdByUserId ?? this.createdByUserId,
         customerId: customerId ?? this.customerId,
         requestedLiters: requestedLiters ?? this.requestedLiters,
         fullTank: fullTank ?? this.fullTank,
@@ -149,7 +139,7 @@ class FuelCreditVehicleListModel {
 
   @override
   String toString() {
-    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType, createdBy: $createdBy, createdByEmailId: $createdByEmailId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price,petrolPumpId:$petrolPumpId)';
+    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType,  createdByUserId: $createdByUserId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price,petrolPumpId:$petrolPumpId)';
   }
 
   FuelCreditVehicleListModel copy() {
@@ -159,9 +149,8 @@ class FuelCreditVehicleListModel {
       vehicleNumber: vehicleNumber,
       fuelType: fuelType,
       fillType: fillType,
-      createdBy: createdBy,
       creditId: creditId,
-      createdByEmailId: createdByEmailId,
+      createdByUserId: createdByUserId,
       customerId: customerId,
       requestedLiters: requestedLiters,
       fullTank: fullTank,
@@ -177,9 +166,8 @@ class FuelCreditVehicleListModel {
         other.vehicleNumber == vehicleNumber &&
         other.fuelType == fuelType &&
         other.fillType == fillType &&
-        other.createdBy == createdBy &&
         other.creditId == creditId &&
-        other.createdByEmailId == createdByEmailId &&
+        other.createdByUserId == createdByUserId &&
         other.customerId == customerId &&
         other.requestedLiters == requestedLiters &&
         other.fullTank == fullTank &&
@@ -193,9 +181,8 @@ class FuelCreditVehicleListModel {
         vehicleNumber,
         fuelType,
         fillType,
-        createdBy,
         creditId,
-        createdByEmailId,
+        createdByUserId,
         customerId,
         requestedLiters,
         fullTank,

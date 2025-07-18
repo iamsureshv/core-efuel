@@ -109,14 +109,14 @@ class RevenueCard extends ConsumerWidget {
                 ),
               ],
             ),
-            SizedBox(height: Constant.CONTAINER_SIZE_10),
+            SizedBox(height: Constant.SIZE_10),
             Align(
               alignment: Alignment.center,
               child: SizedBox(
                 width: Constant.CONTAINER_SIZE_150,
                 child: DottedHorizontalDivider(
                   height: Constant.SIZE_01,
-                  spacing: Constant.CONTAINER_SIZE_10,
+                  spacing: Constant.SIZE_10,
                   color: Constant.GREYISH_BLUE,
                 ),
               ),

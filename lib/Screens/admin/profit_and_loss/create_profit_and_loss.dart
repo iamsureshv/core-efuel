@@ -226,7 +226,7 @@ class _CreatetProfitAndLossScreenState
                       foregroundColor: Constant.WHITE_PRIMARY,
                       shape: RoundedRectangleBorder(
                         borderRadius:
-                            BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                            BorderRadius.circular(Constant.SIZE_10),
                       ),
                       padding: EdgeInsets.symmetric(
                         vertical: Constant.CONTAINER_SIZE_12,

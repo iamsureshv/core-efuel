@@ -160,7 +160,7 @@ class _AddComplainsBottomSheetState
               child: Row(
                 children: [
                   const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
-                  SizedBox(width: Constant.CONTAINER_SIZE_10),
+                  SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
                       receiptImage!.path.split('/').last,
@@ -211,7 +211,7 @@ class _AddComplainsBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: SizedBox(
             height: Constant.CONTAINER_SIZE_48,
@@ -221,7 +221,7 @@ class _AddComplainsBottomSheetState
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
                   borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding:
                     EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_12),
@@ -248,7 +248,7 @@ class _AddComplainsBottomSheetState
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.CONTAINER_SIZE_10),
+          vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [

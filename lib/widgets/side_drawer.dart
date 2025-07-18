@@ -167,7 +167,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        SizedBox(width: Constant.CONTAINER_SIZE_10),
+                        SizedBox(width: Constant.SIZE_10),
                         GestureDetector(
                           onTap: () => NavUtil.navigateToPushScreen(
                               context, const LoginUserProfileScreen()),
@@ -216,7 +216,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                   ),
                 ),
                 SizedBox(
-                  height: Constant.CONTAINER_SIZE_10,
+                  height: Constant.SIZE_10,
                 ),
                 Expanded(
                   child: ListView.builder(

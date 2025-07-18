@@ -110,7 +110,7 @@ class _ViewPendingCreditBottomSheetState
         Padding(
           padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_16,
-              vertical: Constant.CONTAINER_SIZE_10),
+              vertical: Constant.SIZE_10),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -183,7 +183,7 @@ class _ViewPendingCreditBottomSheetState
                         ),
                       ),
                     ),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
@@ -192,7 +192,7 @@ class _ViewPendingCreditBottomSheetState
                               Size(double.infinity, Constant.CONTAINER_SIZE_50),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_10),
+                                Constant.SIZE_10),
                           ),
                         ),
                         onPressed: _isLoading ? null : _approvePayment,

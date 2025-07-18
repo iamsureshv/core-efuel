@@ -221,8 +221,8 @@ class AddEmployeeState extends ChangeNotifier {
         designationError == null &&
         _secondaryContactError == null &&
         _aadharNumberError == null &&
-        _emailError == null &&
-        _panNumberError == null;
+        _emailError == null;
+    // _panNumberError == null;
   }
 
   bool get isProfileValid {
@@ -239,7 +239,7 @@ class AddEmployeeState extends ChangeNotifier {
       String secondaryContact,
       String blood,
       String date,
-      String pan,
+      // String pan,
       String aadhar,
       String email) {
     setDesignation(designation);
@@ -248,7 +248,7 @@ class AddEmployeeState extends ChangeNotifier {
     setsecondaryContact(secondaryContact);
     setbloodGroup(blood);
     setdateOfJoin(date);
-    setPanNumber(pan);
+    // setPanNumber(pan);
     setAadharNumber(aadhar);
     setEmail(email);
 

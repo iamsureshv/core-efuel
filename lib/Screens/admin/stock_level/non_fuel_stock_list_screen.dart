@@ -1,7 +1,6 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 
 class NonFuelStockGroupedView extends ConsumerStatefulWidget {
@@ -15,7 +14,7 @@ class NonFuelStockGroupedView extends ConsumerStatefulWidget {
 class _NonFuelStockGroupedViewState
     extends ConsumerState<NonFuelStockGroupedView> {
   int selectedCategoryIndex = 0;
-  bool _isLoading = false;
+  final TextEditingController _searchWord = TextEditingController();
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -48,26 +47,77 @@ class _NonFuelStockGroupedViewState
     final asyncValue = ref.watch(getNonFuelStockLevelsProvider(params));
 
     return asyncValue.when(
-      data: (response) => _buildGroupedView(response),
+      data: (response) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: SearchBarWidget(
+              placeholder: "Search product name, type, or price",
+              controller: _searchWord,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          _buildGroupedView(response),
+        ],
+      ),
       loading: () => Center(child: ColorLoader3()),
       error: (err, _) => Center(child: Text("Error: $err")),
     );
   }
 
   Widget _buildGroupedView(ViewNonFuleStockLevelModel response) {
-    final groups = response.nonFuelStockList ?? [];
-    if (groups.isEmpty) {
-      return const Center(child: Text("No non-fuel stock found"));
+    final allGroups = response.nonFuelStockList ?? [];
+
+    final searchTerm = _searchWord.text.trim().toLowerCase();
+
+    List<NonFuelStockList> filteredGroups = allGroups
+        .map((group) {
+          // Filter product types inside each group
+          final filteredTypes = group.productType
+              ?.map((type) {
+                final filteredProducts = type.product?.where((product) {
+                  final name = product.productName?.toLowerCase() ?? '';
+                  final price = product.price?.toString() ?? '';
+                  return name.contains(searchTerm) ||
+                      price.contains(searchTerm);
+                }).toList();
+
+                if (filteredProducts != null && filteredProducts.isNotEmpty) {
+                  return NonProductType(
+                    productType: type.productType,
+                    product: filteredProducts,
+                  );
+                }
+                return null;
+              })
+              .whereType<NonProductType>()
+              .toList();
+
+          if (filteredTypes != null && filteredTypes.isNotEmpty) {
+            return NonFuelStockList(
+              category: group.category,
+              productType: filteredTypes,
+            );
+          }
+          return null;
+        })
+        .whereType<NonFuelStockList>()
+        .toList();
+
+    if (filteredGroups.isEmpty) {
+      return const Center(child: Text("No matching products found"));
     }
 
-    final safeIndex =
-        selectedCategoryIndex >= groups.length ? 0 : selectedCategoryIndex;
-    final selectedCategory = groups[safeIndex];
+    final safeIndex = selectedCategoryIndex >= filteredGroups.length
+        ? 0
+        : selectedCategoryIndex;
+
+    final selectedCategory = filteredGroups[safeIndex];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildCategoryTabs(groups),
+        _buildCategoryTabs(filteredGroups),
         const SizedBox(height: 16),
         _buildProductList(selectedCategory),
       ],
@@ -125,6 +175,7 @@ class _NonFuelStockGroupedViewState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,25 +213,13 @@ class _NonFuelStockGroupedViewState
   }
 
   void _openBottomSheet(dynamic product) {
-    showModalBottomSheet(
+    Utils.showAnimatedBottomDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Constant.CONTAINER_SIZE_20),
-        ),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: AddStockLevelBottomSheet(
-          selectedLeaveType: 'Non-fuel Stock',
-          isEdit: true,
-          nonFuelStock: product,
-        ),
+      header: "",
+      child: AddStockLevelBottomSheet(
+        selectedLeaveType: 'Non-fuel Stock',
+        isEdit: true,
+        nonFuelStock: product,
       ),
     );
   }
@@ -195,7 +234,8 @@ class _NonFuelStockGroupedViewState
           "Are you sure you want to delete this? This action cannot be undone.",
       onConfirm: () async {
         try {
-          setState(() => _isLoading = true);
+          ref.read(deleteStockLoadingProvider.notifier).state = true;
+
           final params = {"id": id, "fuelType": "Non-fuel"};
           final response = await ref.read(deleteApiProvider(params).future);
 
@@ -207,12 +247,15 @@ class _NonFuelStockGroupedViewState
             WidgetsBinding.instance.addPostFrameCallback((_) {
               Utils.showToasts(msg, context, ToastGravity.CENTER);
               ref.invalidate(getNonFuelStockLevelsProvider);
+              ref.read(deleteStockLoadingProvider.notifier).state = false;
             });
           }
         } catch (e) {
+          ref.read(deleteStockLoadingProvider.notifier).state = false;
+
           Utils.printLog("Error deleting non-fuel stock: $e");
         } finally {
-          if (mounted) setState(() => _isLoading = false);
+          ref.read(deleteStockLoadingProvider.notifier).state = false;
         }
       },
     );
@@ -297,10 +340,10 @@ class NonFuelCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: 0,
-            top: 0,
+            right: -5,
+            top: -10,
             child: Utils.buildPopupMenus(
-              color: Constant.BLACK_PRIMARY,
+              color: Constant.GREEN_PRIMARY,
               context: context,
               isShowIconVeritcal: true,
               menuItems: [

@@ -56,8 +56,10 @@ class _UpdateProfileBottomSheetState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -77,59 +79,53 @@ class _UpdateProfileBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-      child: Stack(
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16,
+        ),
+        child: SingleChildScrollView(
+          child: Stack(
             children: [
-              Center(
-                child: Container(
-                  width: Constant.CONTAINER_SIZE_40,
-                  height: Constant.SIZE_04,
-                  margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(Constant.SIZE_04),
-                  ),
-                ),
-              ),
-              Text(
-                'Edit Profile',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_600,
-                  Constant.CONTAINER_SIZE_20,
-                ),
-              ),
-              SizedBox(height: Constant.CONTAINER_SIZE_12),
-
-              // 🔹 Custom Tab Buttons
-              Row(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTabButton("Profile Image", 0),
-                  SizedBox(width: Constant.SIZE_08),
-                  _buildTabButton("Other Information", 1),
+                  const DragIndicatorWidget(),
+
+                  Text(
+                    'Edit Profile',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20,
+                    ),
+                  ),
+                  SizedBox(height: Constant.CONTAINER_SIZE_12),
+
+                  // Tabs
+                  Row(
+                    children: [
+                      _buildTabButton("Profile Image", 0),
+                      SizedBox(width: Constant.SIZE_08),
+                      _buildTabButton("Other Information", 1),
+                    ],
+                  ),
+
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+                  // Tab body
+                  selectedTab == 0
+                      ? _buildProfileImageTab()
+                      : _buildOtherInformationTab(),
                 ],
               ),
-
-              SizedBox(height: Constant.CONTAINER_SIZE_16),
-
-              // 🔹 Tab Content Based on Selection
-              if (selectedTab == 0) _buildProfileImageTab(),
-              if (selectedTab == 1) _buildOtherInformationTab(),
+              if (_isLoading)
+                Positioned.fill(child: Center(child: ColorLoader3())),
             ],
           ),
-          if (_isLoading)
-            Positioned.fill(
-              child: Center(
-                child: ColorLoader3(),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -171,17 +167,96 @@ class _UpdateProfileBottomSheetState
         children: [
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
-            child: imageFile != null
-                ? Image.file(imageFile!,
-                    height: Constant.CONTAINER_SIZE_250,
-                    width: double.infinity,
-                    fit: BoxFit.cover)
-                : Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
-                    height: Constant.CONTAINER_SIZE_250,
-                    width: double.infinity,
-                    fit: BoxFit.cover),
-          ),
+              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+              child: imageFile != null
+                  ? Stack(
+                      children: [
+                        Image.file(imageFile!,
+                            height: Constant.CONTAINER_SIZE_250,
+                            width: double.infinity,
+                            fit: BoxFit.cover),
+                        Positioned(
+                          bottom: 10,
+                          left: 0,
+                          right: 0,
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 18.0),
+                            child: GestureDetector(
+                              onTap: captureReceipt,
+                              child: Container(
+                                height: 35,
+                                width: Constant.CONTAINER_SIZE_100,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF3F3F3),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Upload",
+                                      textAlign: TextAlign.center,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Stack(
+                      children: [
+                        Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
+                            height: Constant.CONTAINER_SIZE_250,
+                            width: double.infinity,
+                            fit: BoxFit.cover),
+                        Positioned(
+                          bottom: 10,
+                          left: 0,
+                          right: 0,
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 18.0),
+                            child: GestureDetector(
+                              onTap: captureReceipt,
+                              child: Container(
+                                height: 35,
+                                width: Constant.CONTAINER_SIZE_100,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF3F3F3),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Upload",
+                                      textAlign: TextAlign.center,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        FontWeight.w500,
+                                        Constant.CONTAINER_SIZE_16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           SizedBox(
             width: double.infinity,
@@ -189,16 +264,15 @@ class _UpdateProfileBottomSheetState
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Constant.GREEN_PRIMARY,
-                padding:
-                    EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
+                padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
                 shape: RoundedRectangleBorder(
                   borderRadius:
                       BorderRadius.circular(Constant.CONTAINER_SIZE_12),
                 ),
               ),
-              onPressed: captureReceipt,
+              onPressed: _submitUpdate,
               child: Text(
-                'Upload',
+                'Save',
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
@@ -208,6 +282,7 @@ class _UpdateProfileBottomSheetState
               ),
             ),
           ),
+          SizedBox(height: Constant.SIZE_10),
         ],
       ),
     );
@@ -260,8 +335,7 @@ class _UpdateProfileBottomSheetState
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Constant.GREEN_PRIMARY,
-                  padding: EdgeInsets.symmetric(
-                      vertical: Constant.CONTAINER_SIZE_10),
+                  padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
                   shape: RoundedRectangleBorder(
                     borderRadius:
                         BorderRadius.circular(Constant.CONTAINER_SIZE_12),
@@ -299,12 +373,12 @@ class _UpdateProfileBottomSheetState
           _phoneController.text.trim() !=
               (widget.profile?.mobileNo ?? "").trim() ||
           _emailController.text.trim() !=
-              (widget.profile?.companyEmail ?? "").trim();
-      // imageFile?.path != null &&
-      //     imageFile?.path !=
-      //         (widget.profile?.base64Image?.isNotEmpty == true
-      //             ? "profile_image.jpg"
-      //             : null);
+              (widget.profile?.companyEmail ?? "").trim() ||
+          imageFile?.path != null &&
+              imageFile?.path !=
+                  (widget.profile?.base64Image?.isNotEmpty == true
+                      ? "profile_image.jpg"
+                      : null);
 
       if (!hasChanged) {
         Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
@@ -333,7 +407,8 @@ class _UpdateProfileBottomSheetState
           // ignore: use_build_context_synchronously
           Utils.showToasts(message!, context, ToastGravity.CENTER);
           ref.invalidate(getProfileDetailsProvider);
-
+          await SharedPreferenceUtils.saveDataInSF(
+              StringsUtil.USERPROFILE, Utils.encodeFileToBase64(imageFile!));
           if (mounted) {
             setState(() => _isLoading = false);
             NavUtil.onBackPressed(context);

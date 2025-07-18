@@ -74,7 +74,7 @@ class _FuelStorageCapacitySectionState
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: Constant.GREEN_PRIMARY),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
             ),
           ),
         ),
@@ -115,7 +115,7 @@ class _FuelStorageCapacitySectionState
             height: Constant.CONTAINER_SIZE_43,
             padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_12,
-              vertical: Constant.CONTAINER_SIZE_10,
+              vertical: Constant.SIZE_10,
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
@@ -213,6 +213,7 @@ class _FuelStorageCapacitySectionState
                     ),
                   );
                 },
+                isNumberEnable: true,
                 isTransparent: true,
               ),
             ),
@@ -223,7 +224,7 @@ class _FuelStorageCapacitySectionState
           children: [
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Tank Capacity(Ltrl)*",
+                header: "Tank Capacity(Litre)*",
                 placeholder: "Enter Number",
                 controller: tankCapacityControllers[index],
                 onChanged: (val) {
@@ -244,7 +245,7 @@ class _FuelStorageCapacitySectionState
             SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Available Fuel(Ltrl)*",
+                header: "Available Fuel(Litre)*",
                 placeholder: "Enter Number",
                 controller: availableFuelControllers[index],
                 onChanged: (val) {

@@ -5,7 +5,7 @@ class CreditApprovalListModel {
   String? createdDate;
   String? createdBy;
   int? creditId;
-  String? createdByEmailId;
+  String? createdByUserId;
   String? creditReqType;
   String? status;
 
@@ -16,7 +16,7 @@ class CreditApprovalListModel {
       this.createdDate,
       this.createdBy,
       this.creditId,
-      this.createdByEmailId,
+      this.createdByUserId,
       this.creditReqType,
       this.status});
 
@@ -27,7 +27,7 @@ class CreditApprovalListModel {
     createdDate = json["createdDate"] ?? "";
     createdBy = json["createdBy"] ?? "";
     creditId = json["creditId"] ?? 0;
-    createdByEmailId = json["createdByEmailId"] ?? "";
+    createdByUserId = json["createdByUserId"] ?? "";
     creditReqType = json["creditReqType"] ?? "";
     status = json["status"] ?? "";
   }
@@ -40,7 +40,7 @@ class CreditApprovalListModel {
     _data["createdDate"] = createdDate;
     _data["createdBy"] = createdBy;
     _data["creditId"] = creditId;
-    _data["createdByEmailId"] = createdByEmailId;
+    _data["createdByUserId"] = createdByUserId;
     _data["creditReqType"] = creditReqType;
     _data["status"] = status;
 

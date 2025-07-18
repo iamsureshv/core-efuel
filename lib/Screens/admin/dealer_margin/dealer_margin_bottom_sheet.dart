@@ -59,7 +59,7 @@ class _DealerMarginBottomSheetState
       padding: EdgeInsets.only(
           left: Constant.CONTAINER_SIZE_16,
           right: Constant.CONTAINER_SIZE_16,
-          top: Constant.CONTAINER_SIZE_10),
+          top: Constant.SIZE_10),
       child: Stack(
         children: [
           fuelTypes.when(
@@ -88,11 +88,13 @@ class _DealerMarginBottomSheetState
               },
               loading: () => SizedBox(
                   height: Constant.CONTAINER_SIZE_250,
+                  width: double.infinity,
                   child: Center(child: ColorLoader3())),
               error: (err, stack) {
                 Utils.printLog("$err");
                 return SizedBox(
                   height: Constant.CONTAINER_SIZE_250,
+                  width: double.infinity,
                   child: Padding(
                     padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
                     child: Text(
@@ -149,7 +151,7 @@ class _DealerMarginBottomSheetState
                     onChanged: (value) => ref
                         .read(sellerMarginProvider.notifier)
                         .setFuelTypeAmount(fuelType, value),
-                    isNumberEnable: true,
+                    isDecimalEnable: true,
                     isLastField: isLast,
                   );
                 }),
@@ -173,7 +175,7 @@ class _DealerMarginBottomSheetState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
         ),
         onPressed: () => _handleSubmit(fuelTypes),

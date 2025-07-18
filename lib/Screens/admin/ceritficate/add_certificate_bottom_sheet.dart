@@ -84,11 +84,20 @@ class _AddCertificateBottomSheetState
 
   Future<void> _captureReceipt() async {
     final picker = ImagePicker();
-    Utils.takePicture(context, picker, (cropped) {
-      setState(() {
-        _receiptImages.add(File(cropped.path));
-      });
-    });
+    Utils.takePicture(
+      context,
+      picker,
+      (cropped) {
+        setState(() {
+          _receiptImages.add(File(cropped.path));
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        setState(() {
+          _receiptImages.add(File(docFile.path));
+        });
+      },
+    );
   }
 
   void _selectDate() {
@@ -218,7 +227,7 @@ class _AddCertificateBottomSheetState
                   DottedBoxCaptureButton(
                     onPressed: _captureReceipt,
                     title: 'Please capture and upload the certificate',
-                    buttonText: 'Capture Receipt',
+                    buttonText: 'Upload Receipt',
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
                 if (_receiptImages.isNotEmpty) _buildImageList(),
@@ -281,7 +290,7 @@ class _AddCertificateBottomSheetState
                   ImageAndSvgUtils.IMG_PLACEHOLDER,
                   color: Constant.BLACK_SECONDARY,
                 ),
-                SizedBox(width: Constant.CONTAINER_SIZE_10),
+                SizedBox(width: Constant.SIZE_10),
                 Expanded(
                   child: Text(
                     name,
@@ -323,14 +332,14 @@ class _AddCertificateBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
             onPressed: _submitForm,
             style: ElevatedButton.styleFrom(
               backgroundColor: Constant.GREEN_PRIMARY,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             child: Text(

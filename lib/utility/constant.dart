@@ -7,22 +7,8 @@ class Constant {
   static late int MAX_LINE_3 = 3;
   static late int MAX_LINE_4 = 4;
   static late int MAX_LINE_5 = 5;
-  static late int MAX_LINE_6 = 6;
-  static late int MAX_LINE_7 = 7;
-  static late int MAX_LINE_8 = 8;
-  static late int MAX_LINE_9 = 9;
-  static late int MAX_LINE_10 = 10;
-  static late int MAX_LINE_12 = 12;
-  static late int MAX_LINE_31 = 31;
-  static late int MAX_LINE_50 = 50;
-  static late int MAX_LINE_148 = 148;
-  static late int MAX_LINE_140 = 140;
-  static late int MAX_LINE_86 = 86;
-  static late int MAX_LINE_27 = 27;
-  static late int MAX_LINE_30 = 30;
-  static late int MAX_LINE_300 = 300;
-  static late int MAX_LINE_2022 = 2022;
-  static late int MAX_LINE_2023 = 2023;
+   static late int MAX_LINE_200 = 200;
+
   static late double SIZE_005 = 0.5;
   static late double SIZE_103 = 1.3;
   static late double SIZE_008 = 0.8;
@@ -43,7 +29,6 @@ class Constant {
   static late double SIZE_10 = 10.00;
   static late double SIZE_15 = 15.00;
   static late double SIZE_18 = 18.00;
-  static late double PADDING_HEIGHT_50 = 50.0;
   static late double LABEL_TEXT_SIZE_16 = 16;
   static late double LABEL_TEXT_SIZE_18 = 18;
   static late double LABEL_TEXT_SIZE_20 = 20;
@@ -151,6 +136,9 @@ class Constant {
   static const Color WHITE_SECONDARY = Color(0xFFF5F5F5);
   static const Color WHITE_SECONDARY_2 = Color(0xFFE8E8E8);
   static const Color GREYISH_BLUE = Color(0xFFC6C6C6);
+  static const Color TAB_COLOR = Color(0xFFECECEC);
+
+  
 
   //Font Weight
   static const FontWeight FONT_WEIGHT_100 = FontWeight.w100;

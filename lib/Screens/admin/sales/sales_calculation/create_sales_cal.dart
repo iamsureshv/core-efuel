@@ -10,6 +10,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
@@ -79,6 +80,17 @@ class _SalesCalculationPageState
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
+        Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () {
+            Future.delayed(const Duration(milliseconds: 50), () {
+              NavUtil.onBackPressed(context);
+            });
+          },
+        );
+
         if (_mainTabController.index > 0) {
           _mainTabController.animateTo(_mainTabController.index - 1);
           return false;
@@ -90,7 +102,16 @@ class _SalesCalculationPageState
         appBar: CustomAppBar(
           title: "Create Sales Calculation",
           leading: IconButton(
-            onPressed: () => NavUtil.onBackPressed(context),
+            onPressed: () => Utils.showCustomDialogueBox(
+              context: context,
+              title: StringsUtil.UNDO_HEADER,
+              message: StringsUtil.UNDO_MESSAGE,
+              onConfirm: () {
+                Future.delayed(const Duration(milliseconds: 50), () {
+                  NavUtil.onBackPressed(context);
+                });
+              },
+            ),
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           backgroundColor: Constant.WHITE_SECONDARY,
@@ -141,7 +162,7 @@ class _SalesCalculationPageState
                           children: [
                             SvgPicture.asset("assets/svgs/rupee.svg",
                                 width: 18, height: 18),
-                            SizedBox(width: Constant.CONTAINER_SIZE_10),
+                            SizedBox(width: Constant.SIZE_10),
                             Text(widget.openingBalance ?? "",
                                 style: AppStyles.customTextStyle(
                                     context,
@@ -244,15 +265,15 @@ class _SalesCalculationPageState
               onPressed: () async {
                 final currentIndex = _mainTabController.index;
 
-                if (currentIndex == 0) {
-                  final isValid = await _validateDispensingUnitData(context);
+                // if (currentIndex == 0) {
+                //   final isValid = await _validateDispensingUnitData(context);
 
-                  if (!isValid) {
-                    Utils.showToast(
-                        "Please complete all required fields before continuing.");
-                    return;
-                  }
-                }
+                //   if (!isValid) {
+                //     Utils.showToast(
+                //         "Please complete all required fields before continuing.");
+                //     return;
+                //   }
+                // }
 
                 final nextIndex = currentIndex + 1;
 

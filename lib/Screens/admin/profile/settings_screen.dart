@@ -1,18 +1,8 @@
-import 'package:efuelsoft/Screens/admin/profile/approve_settings_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/profile/notification_settings_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/profile/transaction_bottom_sheet.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -38,7 +28,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
-        padding: EdgeInsets.all(10),
+        padding: const EdgeInsets.all(10),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,6 +93,7 @@ class SettingsTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const SettingsTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.onTap,

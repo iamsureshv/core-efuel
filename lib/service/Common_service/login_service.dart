@@ -18,26 +18,10 @@ class LoginService {
   ) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     var response = await presenter.postAPIDataPresenter(partUrl, requestData);
-    if (response != null) {
-      Utils.printLog("responseData in Service1: $response");
-
-      var jsonResponse = json.decode(response);
-      Utils.printLog("responseData in Service:2 $jsonResponse");
-
-      var responseData = Login.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
-    // if (response!.statusCode == 200) {
-    //   var jsonResponse = json.decode(response);
-    //   var responseData = Login.fromJson(jsonResponse);
-    //   Utils.printLog("responseData in Service: $responseData");
-    //   return responseData;
-    // } else {
-    //   throw Exception('Failed to load data');
-    // }
+    Utils.printLog("responseData in Service1: $response");
+    var responseData = Login.fromJson(response);
+    Utils.printLog("responseData in Service: $responseData");
+    return responseData;
   }
 
   Future<DropdownData> getAllDropdownServices(String partUrl) async {

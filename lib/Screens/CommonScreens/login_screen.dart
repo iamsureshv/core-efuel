@@ -98,7 +98,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.1),
-                blurRadius: Constant.CONTAINER_SIZE_10,
+                blurRadius: Constant.SIZE_10,
                 offset: const Offset(0, 5),
               ),
             ],
@@ -167,7 +167,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _buildFooter(BuildContext context, double screenHeight) {
     return Positioned(
-      bottom: Constant.CONTAINER_SIZE_10,
+      bottom: Constant.SIZE_10,
       left: Constant.SIZE_00,
       right: Constant.SIZE_00,
       child: Column(
@@ -291,7 +291,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         child: SingleChildScrollView(
           child: Container(
             margin: EdgeInsets.symmetric(
-                horizontal: Constant.CONTAINER_SIZE_10, vertical: 20),
+                horizontal: Constant.SIZE_10, vertical: 20),
             padding: EdgeInsets.symmetric(
                 vertical: Constant.CONTAINER_SIZE_40,
                 horizontal: Constant.CONTAINER_SIZE_20),
@@ -304,7 +304,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
                 _buildTextFields(),
                 _buildForgotPasswordLink(context),
-                SizedBox(height: Constant.CONTAINER_SIZE_10),
+                SizedBox(height: Constant.SIZE_10),
                 _buildLoginButton(context),
               ],
             ),
@@ -400,7 +400,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: Constant.GREEN_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
         ),
         onPressed: _handleLogin,
@@ -474,12 +474,15 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.ISFIRSTTIME, response.isFirstTimeLogin);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERPROFILE, response.profilePicture);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.USERMOBILE, response.mobileNumber);
   }
 
   void _navigateBasedOnRole(
       String? role, isSubscribed, isFirstTime, int? userId) {
     if (role == "ADMIN" || role == "MANAGER") {
-      if (!isFirstTime) {
+      Utils.printLog('Is First Time Login $isFirstTime');
+      if (isFirstTime && !isSubscribed) {
         Utils.showAnimatedBottomDialog(
           // ignore: use_build_context_synchronously
           context: context,
@@ -493,6 +496,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
             role: role,
           ),
         );
+      } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
+        NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
       } else {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
       }

@@ -190,7 +190,7 @@ class _AddDGFuellingBottomSheetState
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.CONTAINER_SIZE_10),
+          vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [
@@ -259,7 +259,7 @@ class _AddDGFuellingBottomSheetState
             isLastField: true,
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: CommonTextFieldWidget(
             header: "Total Amount*",
@@ -298,7 +298,7 @@ class _AddDGFuellingBottomSheetState
               child: Row(
                 children: [
                   const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
-                  SizedBox(width: Constant.CONTAINER_SIZE_10),
+                  SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
                       receiptImage!.path.split('/').last,
@@ -349,7 +349,7 @@ class _AddDGFuellingBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: SizedBox(
             height: Constant.CONTAINER_SIZE_48,
@@ -360,7 +360,7 @@ class _AddDGFuellingBottomSheetState
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
                   borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      BorderRadius.circular(Constant.SIZE_10),
                 ),
               ),
               child: Text(

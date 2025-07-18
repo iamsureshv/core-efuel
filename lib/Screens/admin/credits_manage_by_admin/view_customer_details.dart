@@ -1,13 +1,4 @@
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/model/view_credit_customer_profile_model.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CustomerDetailsScreen extends ConsumerWidget {
   final AsyncValue<ViewCreditCustomerProfileModel> creditCustomerData;
@@ -53,12 +44,17 @@ class CustomerDetailsScreen extends ConsumerWidget {
                     'Phone Number',
                     customer?.phoneNumber ?? '-',
                     trailing: Container(
-                      margin: EdgeInsets.only(left: 5),
+                      margin: const EdgeInsets.only(left: 5),
                       child: OutlinedButton.icon(
-                        onPressed: () {},
-                        icon: const Icon(
+                        onPressed: () {
+                          final phone = customer?.phoneNumber ?? '';
+                          if (phone.isNotEmpty) {
+                            _makePhoneCall(phone);
+                          }
+                        },
+                        icon: Icon(
                           Icons.call,
-                          size: 14,
+                          size: Constant.CONTAINER_SIZE_14,
                           color: Constant.GREEN_PRIMARY,
                         ),
                         label: Text(
@@ -91,9 +87,9 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.listCardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +103,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.listCardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,9 +115,9 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.listCardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,9 +141,9 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.listCardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +168,15 @@ class CustomerDetailsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _makePhoneCall(String phoneNumber) async {
+    final Uri callUri = Uri(scheme: 'tel', path: phoneNumber);
+    if (await canLaunchUrl(callUri)) {
+      await launchUrl(callUri);
+    } else {
+      throw 'Could not launch $callUri';
+    }
+  }
+
   Widget _sectionTitle(BuildContext context, String title) {
     return Text(
       title,
@@ -190,7 +195,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              "$label",
+              label,
               style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
@@ -198,7 +203,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   Constant.CONTAINER_SIZE_14),
             ),
           ),
-          Text(":"),
+          const Text(":"),
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
@@ -222,10 +227,6 @@ class CustomerDetailsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          // if (trailing != null)
-          //   Container(
-          //       // margin: EdgeInsets.only(bottom: 30),
-          //       child: trailing),
         ],
       ),
     );

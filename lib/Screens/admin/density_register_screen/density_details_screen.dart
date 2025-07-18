@@ -63,7 +63,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         ? Constant.BLACK_PRIMARY
                         : Constant.transparent,
                     borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                        BorderRadius.circular(Constant.SIZE_10),
                     border: Border.all(
                       color: const Color(0xFFC6C6C6),
                       width: 0.5,

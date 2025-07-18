@@ -64,8 +64,8 @@ class CommonDateFieldWidget extends ConsumerWidget {
               onPressed: () => onTaped(header ?? ""),
             ),
             contentPadding: EdgeInsets.symmetric(
-              vertical: Constant.CONTAINER_SIZE_10,
-              horizontal: Constant.CONTAINER_SIZE_10,
+              vertical: Constant.SIZE_10,
+              horizontal: Constant.SIZE_10,
             ),
             hintText: "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
@@ -86,7 +86,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
+                Constant.SIZE_10,
               ),
               borderSide: const BorderSide(
                 color: Constant.BLACK_SECONDARY,
@@ -95,7 +95,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
+                Constant.SIZE_10,
               ),
               borderSide: const BorderSide(
                 color: Constant.GREEN_PRIMARY,
@@ -104,7 +104,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(
-                Constant.CONTAINER_SIZE_10,
+                Constant.SIZE_10,
               ),
               borderSide: const BorderSide(
                 color: Constant.BLACK_SECONDARY,

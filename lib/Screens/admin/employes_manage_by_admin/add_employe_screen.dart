@@ -492,7 +492,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   _secondaryContactController.text,
                   _selectedBloodGroup ?? "",
                   _dateController.text,
-                  _panController.text,
+                  // _panController.text,
                   _aadharController.text,
                   _emailIdController.text);
 
@@ -588,7 +588,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     required String hint,
     required TextEditingController controller,
     required AddEmployeeState formState,
-    required String type, // 'aadhar' or 'pan'
+    required String type,
     required VoidCallback onUploadTap,
     Widget? image,
   }) {

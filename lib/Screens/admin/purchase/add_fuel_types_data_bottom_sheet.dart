@@ -1,21 +1,16 @@
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/add_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class FuelInputBottomSheet extends ConsumerStatefulWidget {
   final String fuelType;
+  final int? existingId;
 
-  FuelInputBottomSheet({
+  const FuelInputBottomSheet({
     super.key,
     required this.fuelType,
+    this.existingId,
   });
 
   @override
@@ -44,6 +39,17 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
       tcsController.text = existingEntry.tcs.toString();
       amountController.text = existingEntry.amount.toString();
     }
+  }
+
+  void _calculateTotalAmount() {
+    final base = double.tryParse(baseValueController.text) ?? 0.0;
+    final vat = double.tryParse(vatController.text) ?? 0.0;
+    final tcs = double.tryParse(tcsController.text) ?? 0.0;
+
+    final total = base + vat + tcs;
+    amountController.text = total.toStringAsFixed(2);
+
+    ref.read(addPurchaseProvider.notifier).setMsAmount(amountController.text);
   }
 
   @override
@@ -76,35 +82,45 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
               const SizedBox(height: 16),
               Text(
                 widget.fuelType,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_20,
+                ),
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
-                    child: buildTextField(
-                      context,
-                      "MS (In Liter)*",
-                      "Enter Number",
-                      litresController,
-                      validationState.litresError,
-                      onChanged: (value) => ref
-                          .watch(addPurchaseProvider.notifier)
-                          .setLitres(value),
+                    child: CommonTextFieldWidget(
+                      header: "${widget.fuelType} (In Liter)*",
+                      placeholder: "Enter Number",
+                      errorText: validationState.litresError,
+                      controller: litresController,
+                      onChanged: (value) {
+                        ref
+                            .watch(addPurchaseProvider.notifier)
+                            .setLitres(value);
+                      },
+                      isDecimalEnable: true,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: buildTextField(
-                        context,
-                        "Base Value*",
-                        "Enter Number",
-                        baseValueController,
-                        validationState.baseValueError, onChanged: (value) {
-                      ref
-                          .watch(addPurchaseProvider.notifier)
-                          .setBaseValue(value);
-                    }),
+                    child: CommonTextFieldWidget(
+                      header: "Base Value*",
+                      placeholder: "Enter Number",
+                      errorText: validationState.baseValueError,
+                      controller: baseValueController,
+                      onChanged: (value) {
+                        _calculateTotalAmount();
+                        ref
+                            .watch(addPurchaseProvider.notifier)
+                            .setBaseValue(value);
+                      },
+                      isDecimalEnable: true,
+                    ),
                   ),
                 ],
               ),
@@ -112,39 +128,44 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: buildTextField(
-                      context,
-                      "VAT*",
-                      "Enter Number",
-                      vatController,
-                      validationState.vatError,
-                      onChanged: (value) =>
-                          ref.watch(addPurchaseProvider.notifier).setVat(value),
+                    child: CommonTextFieldWidget(
+                      header: "VAT*",
+                      placeholder: "Enter Number",
+                      errorText: validationState.vatError,
+                      controller: vatController,
+                      onChanged: (value) {
+                        _calculateTotalAmount();
+                        ref.watch(addPurchaseProvider.notifier).setVat(value);
+                      },
+                      isDecimalEnable: true,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: buildTextField(
-                      context,
-                      "TCS*",
-                      "Enter Number",
-                      tcsController,
-                      validationState.tcsError,
-                      onChanged: (value) =>
-                          ref.watch(addPurchaseProvider.notifier).setTcs(value),
+                    child: CommonTextFieldWidget(
+                      header: "TCS*",
+                      placeholder: "Enter Number",
+                      errorText: validationState.tcsError,
+                      controller: tcsController,
+                      onChanged: (value) {
+                        _calculateTotalAmount();
+                        ref.watch(addPurchaseProvider.notifier).setTcs(value);
+                      },
+                      isDecimalEnable: true,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              buildTextField(
-                context,
-                "MS Amount*",
-                "Enter Number",
-                amountController,
-                validationState.msAmountError,
+              CommonTextFieldWidget(
+                header: "${widget.fuelType} Amount*",
+                placeholder: "Enter Number",
+                errorText: validationState.msAmountError,
+                controller: amountController,
                 onChanged: (value) =>
                     ref.watch(addPurchaseProvider.notifier).setMsAmount(value),
+                isReadOnly: true,
+                isDecimalEnable: true,
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -152,11 +173,10 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff06883E),
+                    backgroundColor: Constant.GREEN_PRIMARY,
                     foregroundColor: Constant.WHITE_PRIMARY,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     ),
                     padding: EdgeInsets.symmetric(
                       vertical: Constant.CONTAINER_SIZE_12,
@@ -171,9 +191,8 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                     notifier.setMsAmount(amountController.text);
 
                     if (notifier.isValid) {
-                      final id = DateTime.now().millisecondsSinceEpoch;
                       final entry = FuelEntry(
-                        id: id,
+                        id: widget.existingId,
                         fuelType: widget.fuelType,
                         litres: double.tryParse(litresController.text) ?? 0.0,
                         baseValue:
@@ -192,111 +211,17 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                           context, ToastGravity.CENTER);
                     }
                   },
-                  child: const Text(
+                  child: Text(
                     'Submit',
-                    style: TextStyle(fontSize: 16, color: Colors.white),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16),
                   ),
                 ),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
           ),
         ),
       ],

@@ -661,7 +661,7 @@ class _AddCreditCustomerScreenState
                             Size(double.infinity, Constant.CONTAINER_SIZE_50),
                         shape: RoundedRectangleBorder(
                           borderRadius:
-                              BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                              BorderRadius.circular(Constant.SIZE_10),
                         ),
                       ),
                       child: Text(widget.isEdit ? "Update " : 'Submit',

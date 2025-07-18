@@ -16,13 +16,15 @@ class _CustomerAttendentDashboardScreenState
 
   // Available years for the dropdown
   final List<int> _years = List.generate(11, (index) => 2020 + index);
-
+  File? selectedImage;
   int loginUserId = 0;
   int petrolPumpId = 0;
   String userEmail = "";
   String userName = "";
   String userRole = "";
-  String profile = "";
+
+  late ImageProvider profileImage =
+      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
 
   fetchLoginUserDetails() async {
     final userId =
@@ -37,7 +39,9 @@ class _CustomerAttendentDashboardScreenState
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     final pic =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-
+    if (pic != null && pic.isNotEmpty) {
+      profileImage = MemoryImage(base64Decode(pic));
+    }
     Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
@@ -45,7 +49,6 @@ class _CustomerAttendentDashboardScreenState
       userEmail = email;
       userName = name;
       userRole = role;
-      profile = pic;
     });
   }
 
@@ -88,7 +91,7 @@ class _CustomerAttendentDashboardScreenState
     final attendanceDetailsAsync =
         ref.watch(dashboardAttendanceProvider(params2));
 
-      return WillPopScope(
+    return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
         return false;
@@ -99,27 +102,26 @@ class _CustomerAttendentDashboardScreenState
           backgroundColor: Constant.WHITE_SECONDARY,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Text(
-            "HOME",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w700,
-              Constant.CONTAINER_SIZE_24,
-            ),
+          title: SvgPicture.asset(
+            ImageAndSvgUtils.LOGO_IMG_SVG,
+            height: Constant.CONTAINER_SIZE_30,
           ),
+          // title: Text(
+          //   "HOME",
+          //   style: AppStyles.customTextStyle(
+          //     context,
+          //     Constant.BLACK_PRIMARY,
+          //     FontWeight.w700,
+          //     Constant.CONTAINER_SIZE_24,
+          //   ),
+          // ),
           centerTitle: true,
           actions: [
             GestureDetector(
-              onTap: () async {
-                await showProfileDialogueBox(context, () async {});
-              },
-              child: const CircleAvatar(
-                radius: 16,
-                backgroundImage: NetworkImage(
-                  "https://randomuser.me/api/portraits/men/45.jpg",
-                ),
-              ),
+              onTap: () => _showProfileDialog(),
+              child: CircleAvatar(
+                  radius: Constant.CONTAINER_SIZE_16,
+                  backgroundImage: profileImage),
             ),
             const SizedBox(width: 12),
             GestureDetector(
@@ -160,7 +162,7 @@ class _CustomerAttendentDashboardScreenState
                                 "Shift",
                                 ImageAndSvgUtils.PERSION_SHIFT_SVG,
                                 const Color(0xFFCBDBFF),
-                                OnShiftScreen()),
+                                const OnShiftScreen()),
                             _buildGridItem(
                                 context,
                                 "Credit",
@@ -310,133 +312,316 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-  Future<void> showProfileDialogueBox(
-    BuildContext context,
-    VoidCallback onConfirm,
-  ) async {
-    showDialog(
+  Future<void> _showProfileDialog() async {
+    await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          surfaceTintColor: Constant.WHITE_PRIMARY,
-          insetPadding: EdgeInsets.all(Constant.SIZE_15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  width: double.infinity,
-                  color: Constant.transparent,
+      builder: (_) => Dialog(
+        surfaceTintColor: Constant.WHITE_PRIMARY,
+        insetPadding: EdgeInsets.all(Constant.SIZE_15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+        ),
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            Future<void> pickImage() async {
+              final pickedFile = await ImagePicker().pickImage(
+                source: ImageSource.gallery,
+                imageQuality: 70,
+              );
+              if (pickedFile != null) {
+                setState(() {
+                  selectedImage = File(pickedFile.path);
+                });
+              }
+            }
+
+            return Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      GestureDetector(
-                        onTap: () async {
-                          // await showCustomDialogueBox(context, () async {});
-                        },
-                        child: Container(
-                          height: 100,
-                          width: 100,
-                          child: const CircleAvatar(
-                            radius: 16,
-                            backgroundImage: NetworkImage(
-                              "https://randomuser.me/api/portraits/men/45.jpg",
-                            ),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        userName,
-                        style: AppStyles.customTextStyle(context,
-                            Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                      ),
-                      const SizedBox(height: 5.0),
-                      Text(
-                        userRole,
-                        style: AppStyles.customTextStyle(context,
-                            const Color(0xFF666666), FontWeight.w400, 16),
-                        textAlign: TextAlign.left,
-                      ),
-                      const SizedBox(height: 5.0),
-                      Text(
-                        "7892741730",
-                        style: AppStyles.customTextStyle(context,
-                            const Color(0xFF666666), FontWeight.w400, 16),
-                        textAlign: TextAlign.left,
-                      ),
-                      const SizedBox(height: 20.0),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                      Stack(
+                        alignment: Alignment.center,
                         children: [
-                          Expanded(
-                            child: SizedBox(
-                              child: ElevatedButton.icon(
-                                onPressed: _submitUpdate,
-                                style: AppStyles.alertBoxButtonStyle(),
-                                icon: const Icon(
-                                  Icons.logout,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                                Constant.CONTAINER_SIZE_12),
+                            child: selectedImage != null
+                                ? Stack(
+                                    children: [
+                                      Image.file(
+                                        selectedImage!,
+                                        height: 400,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                      Positioned(
+                                        bottom: 10,
+                                        left: 0,
+                                        right: 0,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 18.0),
+                                          child: GestureDetector(
+                                            onTap: pickImage,
+                                            child: Container(
+                                              height: 35,
+                                              width:
+                                                  Constant.CONTAINER_SIZE_100,
+                                              decoration: const BoxDecoration(
+                                                color: Color(0xFFF3F3F3),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(10)),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "Retake",
+                                                    textAlign: TextAlign.center,
+                                                    style: AppStyles
+                                                        .customTextStyle(
+                                                      context,
+                                                      Constant.RED_PRIMARY,
+                                                      FontWeight.w500,
+                                                      Constant
+                                                          .CONTAINER_SIZE_16,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : CircleAvatar(
+                                    radius: Constant.CONTAINER_SIZE_50,
+                                    backgroundImage: profileImage),
+                          ),
+                          Positioned(
+                            top: -5,
+                            right: -5,
+                            child: GestureDetector(
+                              onTap: pickImage,
+                              child: Container(
+                                padding: EdgeInsets.all(Constant.SIZE_06),
+                                decoration: BoxDecoration(
                                   color: Constant.WHITE_PRIMARY,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    )
+                                  ],
                                 ),
-                                label: Text(
-                                  'Logout',
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.WHITE_PRIMARY,
-                                      FontWeight.w500,
-                                      16),
+                                child: SvgPicture.asset(
+                                  ImageAndSvgUtils.EDIT_SVG,
+                                  height: Constant.CONTAINER_SIZE_18,
+                                  width: Constant.CONTAINER_SIZE_18,
+                                  color: Constant.GREEN_PRIMARY,
                                 ),
                               ),
                             ),
                           ),
+                          if (_isLoading)
+                            Positioned(
+                              top: 0,
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              child: Center(child: ColorLoader3()),
+                            ),
                         ],
                       ),
+                      if (selectedImage == null) ...[
+                        SizedBox(height: Constant.CONTAINER_SIZE_20),
+                        SizedBox(height: Constant.SIZE_08),
+                        Text(
+                          userName,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_20,
+                          ),
+                        ),
+                        Text(
+                          userRole,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                        Text(
+                          "7892741730",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: Constant.CONTAINER_SIZE_20),
+                      selectedImage != null
+                          ? _buildUploadButton()
+                          : _buildLogoutButton(),
                     ],
                   ),
                 ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: GestureDetector(
-                  onTap: () {
-                    Utils.printLog("Bottom cloase button clicked");
-                    NavUtil.onBackPressed(context);
-
-                    // Ensures closing the modal bottom sheet
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 5,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      size: 24,
-                      color: Colors.black,
+                if (_isLoading)
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: ColorLoader3()),
+                  ),
+                Positioned(
+                  top: Constant.SIZE_08,
+                  right: Constant.SIZE_08,
+                  child: GestureDetector(
+                    onTap: () => {
+                      setState(() => selectedImage = null),
+                      NavUtil.onBackPressed(context),
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(Constant.SIZE_05),
+                      decoration: BoxDecoration(
+                        color: Constant.WHITE_PRIMARY,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Constant.BLACK_PRIMARY,
+                            blurRadius: Constant.SIZE_05,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: Constant.CONTAINER_SIZE_24,
+                        color: Constant.BLACK_PRIMARY,
+                      ),
                     ),
                   ),
                 ),
-              )
-            ],
-          ),
-        );
-      },
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
-  void _submitUpdate() async {
+  Widget _buildUploadButton() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _handleUploadImage,
+            label: Text(
+              'Upload Image',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+            style: AppStyles.alertBoxButtonStyle(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _handleUploadImage() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'employeeKey': "employeedetails",
+        'jsonEmployeeData': addEmployeeJsonData(),
+        'url': NetworkUrl.updateEmployeeUrl
+      };
+      Utils.printLog("Json Params $params");
+      final SuccessErrorMessageModel response =
+          await ref.read(updateEmployeeDetailsProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+
+      if (message?.isNotEmpty == true) {
+        String msg = "Profile image updated successfully";
+        // ignore: use_build_context_synchronously
+        Utils.showToasts(msg, context, ToastGravity.CENTER);
+
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            selectedImage = null;
+          });
+          NavUtil.onBackPressed(context);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Map<String, dynamic> addEmployeeJsonData() {
+    return {
+      "employeeId": loginUserId,
+      "profileBase64": convertToBase64(selectedImage),
+    };
+  }
+
+  String? convertToBase64(File? file) {
+    if (file == null) return null;
+    final bytes = file.readAsBytesSync();
+    final base64Str = base64Encode(bytes);
+    return base64Str;
+  }
+
+  Widget _buildLogoutButton() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _handleLogout,
+            icon: const Icon(Icons.logout, color: Constant.WHITE_PRIMARY),
+            label: Text(
+              'Logout',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+            style: AppStyles.alertBoxButtonStyle(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _handleLogout() async {
     setState(() => _isLoading = true);
 
     try {
@@ -530,7 +715,6 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-  // Legend (Present, Leave, Approved Leave)
   Widget _buildLegend(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -757,21 +941,7 @@ class _CustomerAttendentDashboardScreenState
 
   // Helper method to get month name
   String _getMonthName(int month) {
-    List<String> monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ];
-    return monthNames[month - 1];
+    return ListUtil.monthList[month - 1];
   }
 
   Widget _buildErrorWidget(BuildContext context) {

@@ -30,7 +30,7 @@ class _ViewPendingFuelBottomSheetState
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16)
-              .copyWith(top: Constant.CONTAINER_SIZE_10),
+              .copyWith(top: Constant.SIZE_10),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -144,7 +144,7 @@ class _ViewPendingFuelBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
 
         // Approve Button
         Expanded(
@@ -156,7 +156,7 @@ class _ViewPendingFuelBottomSheetState
                 Constant.CONTAINER_SIZE_50,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             onPressed: _isLoading ? null : () => _handleApproval(context),

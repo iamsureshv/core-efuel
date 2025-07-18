@@ -51,7 +51,6 @@ class ApiHelper {
     String? token = await Utils.getBearerToken();
 
     Utils.printLog("post call started==url==$url");
-    Utils.printLog("post call started==body==$requestBody");
 
     HttpClientResponse? response;
     try {
@@ -64,11 +63,13 @@ class ApiHelper {
         request.headers.set('Authorization', "Bearer $token");
       }
       if (requestBody != null && requestBody.isNotEmpty) {
+        Utils.printLog("post call started==body==$requestBody");
+
         request.write(requestBody);
       }
 
       response = await request.close();
-      print("Network call success.");
+      Utils.printLog("Network call success.");
     } on TimeoutException catch (_) {
       Utils.printLog('Timed out');
       return http.Response('Error', 408);

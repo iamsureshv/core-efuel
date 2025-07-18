@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 
 class PreviewNonFuelPurchaseScreen extends ConsumerStatefulWidget {
   final bool isEdit;
@@ -97,28 +96,34 @@ class _PreviewNonFuelPurchaseScreenState
   }
 
   Widget _buildPdfPreview(File selectedImage) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Constant.WHITE_SECONDARY,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.image, color: Colors.black54),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              selectedImage.path.split('/').last,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
+    return GestureDetector(
+      onTap: () {
+        NavUtil.navigateToPushScreen(
+            context, ImagePreviewPage(imageUrls: [selectedImage]));
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Constant.WHITE_SECONDARY,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.image, color: Colors.black54),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                selectedImage.path.split('/').last,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -173,13 +178,13 @@ class _PreviewNonFuelPurchaseScreenState
         child: ElevatedButton(
           onPressed: _handleSubmit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xff06883E),
+            backgroundColor: Constant.GREEN_PRIMARY,
             foregroundColor: Constant.WHITE_PRIMARY,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
             ),
             padding: EdgeInsets.symmetric(
-              vertical: Constant.CONTAINER_SIZE_10,
+              vertical: Constant.SIZE_10,
             ),
           ),
           child: Text(

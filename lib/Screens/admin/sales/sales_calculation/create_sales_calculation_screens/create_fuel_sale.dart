@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
@@ -111,7 +113,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       });
       await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
     } else {
-      Utils.showToast("No image captured.");
+      Utils.showToasts(
+        "No image captured.",
+        // ignore: use_build_context_synchronously
+        context,
+        ToastGravity.CENTER,
+      );
     }
   }
 
@@ -125,20 +132,85 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       final inputImage = InputImage.fromFilePath(imagePath);
       final textRecognizer =
           TextRecognizer(script: TextRecognitionScript.latin);
-      final RecognizedText recognizedText =
-          await textRecognizer.processImage(inputImage);
+      final recognizedText = await textRecognizer.processImage(inputImage);
 
       scannedText = recognizedText.text;
       final lines = scannedText.split('\n');
-      debugPrint(" OCR Raw Text:\n$scannedText");
+      debugPrint("📄 OCR Raw Text:\n$scannedText");
 
+      String? date;
+      String? time;
+      String? smallDU;
       String cumVolume = '';
       int? extractedNozzleNumber;
+
+      final List<String> detectedNozzles = [];
+      final List<String> detectedVolumes = [];
 
       for (int i = 0; i < lines.length - 1; i++) {
         final originalLine = lines[i];
         final cleanLine = originalLine.toLowerCase().replaceAll(' ', '');
 
+        // 📅 Date & Time (Small Format)
+        final dateTimeMatch = RegExp(
+          r'Date[:\s]*(\d{2}/\d{2}/\d{2})\s*Time[:\s]*(\d{2}:\d{2})',
+          caseSensitive: false,
+        ).firstMatch(originalLine);
+
+        if (dateTimeMatch != null) {
+          date = dateTimeMatch.group(1);
+          time = dateTimeMatch.group(2);
+          debugPrint("📅 Date: $date 🕒 Time: $time");
+          _dateControllers[selectedDispenseUnit]?.text = date!;
+          _timeControllers[selectedDispenseUnit]?.text = time!;
+        }
+
+        // 🔢 DU SERIAL NO
+        final duMatch = RegExp(
+          r'DU\s+SERIAL\s+NO[:\s]*([A-Z0-9]+)',
+          caseSensitive: false,
+        ).firstMatch(originalLine);
+
+        if (duMatch != null) {
+          smallDU = duMatch.group(1);
+          debugPrint("🔢 DU SERIAL NO: $smallDU");
+
+          if (smallDU != selectedDispenseUnit) {
+            Utils.showToasts(
+              "Scanned DU SERIAL NO ($smallDU) does not match selected DU ($selectedDispenseUnit)",
+              // ignore: use_build_context_synchronously
+              context,
+              ToastGravity.CENTER,
+            );
+            await textRecognizer.close();
+            return;
+          }
+        }
+
+        // ✅ Small Receipt Nozzle + Volume
+        final nozzleMatch = RegExp(
+          r'Nozzle\s+No\.?\s*[:\s]*(\d+)',
+          caseSensitive: false,
+        ).firstMatch(originalLine);
+
+        if (nozzleMatch != null) {
+          final nozzle = nozzleMatch.group(1);
+          detectedNozzles.add(nozzle!);
+          debugPrint("🔢 Nozzle No: $nozzle");
+        }
+
+        final vtotMatch = RegExp(
+          r'Vto[lt]?:?\s*([0-9]+\.[0-9]+)',
+          caseSensitive: false,
+        ).firstMatch(originalLine);
+
+        if (vtotMatch != null) {
+          final volume = vtotMatch.group(1);
+          detectedVolumes.add(volume!);
+          debugPrint("⛽ CumVolume (Vtot): $volume");
+        }
+
+        // ✅ Big Receipt Format
         if (_looksLikeNozzleId(cleanLine) && extractedNozzleNumber == null) {
           final normalizedLine = originalLine
               .toLowerCase()
@@ -152,9 +224,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
           if (match != null) {
             extractedNozzleNumber = int.tryParse(match.group(1)!);
-            debugPrint(" Extracted Nozzle Number: $extractedNozzleNumber");
-          } else {
-            debugPrint(" Nozzle pattern found but no valid number matched.");
+            debugPrint(
+                "🔢 Extracted Nozzle Number (big): $extractedNozzleNumber");
           }
         }
 
@@ -162,88 +233,140 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           final nextLine = lines[i + 1]
               .replaceAll(RegExp(r'[^\d.]'), '')
               .replaceAll(' ', '');
+
           cumVolume = (!nextLine.contains('.') && nextLine.length > 3)
               ? '${nextLine.substring(0, nextLine.length - 3)}.${nextLine.substring(nextLine.length - 3)}'
               : nextLine;
-          debugPrint(" Extracted CumVolume: $cumVolume");
+
+          debugPrint("⛽ Extracted CumVolume (big): $cumVolume");
         }
       }
 
-      // Extract Date
+      // Fallback Date & Time (Big Receipt)
       final dateMatch = RegExp(r'\b(\d{2})\s*/\s*(\d{2})\s*/\s*(\d{4})\b')
           .firstMatch(scannedText);
       if (dateMatch != null) {
-        final dateFormatted =
+        final formatted =
             '${dateMatch.group(1)}/${dateMatch.group(2)}/${dateMatch.group(3)}';
-        _dateControllers[selectedDispenseUnit]?.text = dateFormatted;
-        debugPrint(" Extracted Date: $dateFormatted");
+        _dateControllers[selectedDispenseUnit]?.text = formatted;
+        debugPrint("📅 Date (fallback): $formatted");
       }
 
-      // Extract Time
       final timeMatch =
           RegExp(r'\b(\d{2}:\d{2}:\d{2})\b').firstMatch(scannedText);
       if (timeMatch != null) {
         final timeFormatted = timeMatch.group(1)!;
         _timeControllers[selectedDispenseUnit]?.text = timeFormatted;
-        debugPrint(" Extracted Time: $timeFormatted");
+        debugPrint("🕒 Time (fallback): $timeFormatted");
       }
 
+      // ✅ Fix: cast nozzle IDs as String
+      final Set<String> addedNozzleIds = finalData['nozzles']
+          .map<String>((e) => e['nozzleId'].toString())
+          .toSet();
+
+      // Store Small Format Entries (multi-nozzle)
+      final count = min(detectedNozzles.length, detectedVolumes.length);
+      for (int i = 0; i < count; i++) {
+        await _addNozzleToFinalData(
+          detectedNozzles[i],
+          detectedVolumes[i],
+          selectedDispenseUnit,
+          apiNozzleData,
+          isEdit,
+          addedNozzleIds,
+        );
+      }
+
+      // Store Big Format Entry (one nozzle)
       if (cumVolume.isNotEmpty && extractedNozzleNumber != null) {
-        dynamic matched;
-
-        if (isEdit) {
-          final editData = (apiNozzleData as sales.Data);
-
-          for (final unit
-              in editData.dispensingUnitSalesDetailResponses ?? []) {
-            if (unit.dispensingUnit?.trim() == selectedDispenseUnit.trim()) {
-              for (final sale in unit.dispensingUnitSales ?? []) {
-                if (sale.nozzleId?.toString().trim() ==
-                    extractedNozzleNumber.toString()) {
-                  matched = sale;
-                  break;
-                }
-              }
-            }
-            if (matched != null) break;
-          }
-        } else {
-          matched = (apiNozzleData as List<dispense.Data?>).firstWhereOrNull(
-            (n) =>
-                n?.dispensingUnitId?.trim() == selectedDispenseUnit.trim() &&
-                n?.nozzleNumber?.toString().trim() ==
-                    extractedNozzleNumber.toString(),
-          );
-        }
-
-        if (matched != null) {
-          final nozzleId = isEdit
-              ? (matched as sales.DispensingUnitSales).nozzleId.toString()
-              : (matched as dispense.Data).nozzleId.toString();
-
-          finalData['nozzles'].removeWhere((entry) =>
-              entry['dispensingUnit'] == selectedDispenseUnit &&
-              entry['nozzleId'].toString() == nozzleId);
-
-          finalData['nozzles'].add({
-            'dispensingUnit': selectedDispenseUnit,
-            'nozzleId': nozzleId,
-            'cumVolume': cumVolume,
-          });
-
-          debugPrint(
-              " Matched Nozzle ➡️ DU=$selectedDispenseUnit | NozzleID=$nozzleId | CumVolume=$cumVolume");
-        } else {
-          debugPrint(
-              " No matching nozzle found in API for nozzleNumber=$extractedNozzleNumber and DU=$selectedDispenseUnit");
-        }
+        await _addNozzleToFinalData(
+          extractedNozzleNumber.toString(),
+          cumVolume,
+          selectedDispenseUnit,
+          apiNozzleData,
+          isEdit,
+          addedNozzleIds,
+        );
       }
 
       await textRecognizer.close();
       setState(() {});
     } catch (e) {
-      debugPrint(" Error processing image: $e");
-      Utils.showToast("Error processing receipt image.");
+      debugPrint("❌ Error processing image: $e");
+      Utils.showToasts(
+        "Error processing receipt image.",
+        // ignore: use_build_context_synchronously
+        context,
+        ToastGravity.CENTER,
+      );
+    }
+  }
+
+  Future<void> _addNozzleToFinalData(
+    String rawNozzle,
+    String volume,
+    String selectedDispenseUnit,
+    List<dynamic> apiNozzleData,
+    bool isEdit,
+    Set<String> addedNozzleIds,
+  ) async {
+    final normalizedNozzle = int.tryParse(rawNozzle);
+    if (normalizedNozzle == null) {
+      debugPrint("❌ Invalid nozzle number: $rawNozzle");
+      return;
+    }
+
+    dynamic matched;
+    if (isEdit) {
+      final editData = (apiNozzleData as sales.Data);
+      for (final unit in editData.dispensingUnitSalesDetailResponses ?? []) {
+        if (unit.dispensingUnit?.trim() == selectedDispenseUnit.trim()) {
+          for (final sale in unit.dispensingUnitSales ?? []) {
+            final apiNozzleNum =
+                int.tryParse(sale.nozzleNumber?.toString() ?? '');
+            if (apiNozzleNum == normalizedNozzle) {
+              matched = sale;
+              break;
+            }
+          }
+        }
+        if (matched != null) break;
+      }
+    } else {
+      matched = (apiNozzleData as List<dispense.Data?>).firstWhereOrNull((n) {
+        final apiNozzleNum = int.tryParse(n?.nozzleNumber?.toString() ?? '');
+        return n?.dispensingUnitId?.trim() == selectedDispenseUnit.trim() &&
+            apiNozzleNum == normalizedNozzle;
+      });
+    }
+
+    if (matched != null) {
+      final nozzleId = isEdit
+          ? (matched as sales.DispensingUnitSales).nozzleId.toString()
+          : (matched as dispense.Data).nozzleId.toString();
+
+      if (addedNozzleIds.contains(nozzleId)) {
+        debugPrint("⚠️ Duplicate nozzleId=$nozzleId found. Skipping...");
+        return;
+      }
+
+      finalData['nozzles'].removeWhere((entry) =>
+          entry['dispensingUnit'] == selectedDispenseUnit &&
+          entry['nozzleId'].toString() == nozzleId);
+
+      finalData['nozzles'].add({
+        'dispensingUnit': selectedDispenseUnit,
+        'nozzleId': nozzleId,
+        'cumVolume': volume,
+      });
+
+      addedNozzleIds.add(nozzleId);
+      debugPrint(
+          "✅ Added: DU=$selectedDispenseUnit | Nozzle=$normalizedNozzle | Volume=$volume");
+    } else {
+      debugPrint(
+          "❌ No match for nozzle=$normalizedNozzle in DU=$selectedDispenseUnit");
     }
   }
 
@@ -251,34 +374,25 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     return line.contains('nozzle') &&
         (line.contains('nol') ||
             line.contains('no1') ||
-            RegExp(r'no\W*\d').hasMatch(line));
+            line.contains('noz') ||
+            RegExp(r'no\\W*\\d').hasMatch(line));
   }
-
 
   bool _looksLikeCumVolume(String text) {
-  const targets = ['cumvolume', 'vtot'];
-  for (final target in targets) {
-    int mismatches = 0;
-    final compareLength = target.length;
-    final subText = text.length >= compareLength ? text.substring(0, compareLength) : text;
-    for (int i = 0; i < subText.length; i++) {
-      if (subText[i] != target[i]) mismatches++;
+    const targets = ['cumvolume', 'vtot'];
+    for (final target in targets) {
+      int mismatches = 0;
+      final compareLength = target.length;
+      final subText = text.length >= compareLength
+          ? text.substring(0, compareLength)
+          : text;
+      for (int i = 0; i < subText.length; i++) {
+        if (subText[i] != target[i]) mismatches++;
+      }
+      if (mismatches <= 2) return true;
     }
-    if (mismatches <= 2) return true;
+    return false;
   }
-  return false;
-}
-
-
-  // bool _looksLikeCumVolume(String text) {
-  //   const target = 'cumvolume'||'vtot';
-  //   int mismatches = 0;
-  //   if (text.length < 6 || text.length > 12) return false;
-  //   for (int i = 0; i < target.length && i < text.length; i++) {
-  //     if (text[i] != target[i]) mismatches++;
-  //   }
-  //   return mismatches <= 3;
-  // }
 
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
@@ -609,8 +723,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     required String cumulativeVolume,
   }) {
     final existingReading = readingsByUnit[dispensingUnit]?.firstWhere(
-        (r) => r.nozzleId.toString() == nozzle,
-        orElse: () => NozzleReadings());
+      (r) => r.nozzleId.toString() == nozzle,
+      orElse: () => NozzleReadings(),
+    );
 
     final openingController = TextEditingController(
       text: opening.isNotEmpty
@@ -633,135 +748,113 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     );
 
     bool isError = false;
-
-    Future<void> calculateVolumeAndAmount() async {
-      final open = double.tryParse(openingController.text) ?? 0;
-      final close = double.tryParse(closingController.text) ?? 0;
-
-      // Default to manually entered cumulative volume
-      double cum = double.tryParse(closingController.text) ?? 0;
-
-      // Check if OCR scanned value is available for this nozzle
-      final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
-          nozzleData['dispensingUnit'] == dispensingUnit &&
-          nozzleData['nozzleId'].toString() == nozzle.toString());
-
-      if (matchedNozzles.isNotEmpty) {
-        final scannedCum =
-            double.tryParse(matchedNozzles.first['cumVolume'].toString());
-        if (scannedCum != null) {
-          cum = scannedCum;
-
-          closingController.text = cum.toStringAsFixed(2);
-        }
-      }
-      if (close < open) {
-        isError = true;
-        volumeController.text = '';
-        amountController.text = '';
-      } else {
-        isError = false;
-        final volume = close - open;
-        final amount = volume * pricePerLiter;
-        volumeController.text = volume.toStringAsFixed(2);
-        amountController.text = amount.toStringAsFixed(2);
-
-        final reading = NozzleReadings(
-          nozzleId: int.tryParse(nozzle) ?? 0,
-          openingReading: open,
-          closingReading: close,
-          saleVolume: volume,
-          saleAmount: amount,
-        );
-
-        // Add/update reading per dispensing unit
-        readingsByUnit.putIfAbsent(dispensingUnit, () => []);
-
-        final idx = readingsByUnit[dispensingUnit]!
-            .indexWhere((r) => r.nozzleId == reading.nozzleId);
-        if (idx >= 0) {
-          readingsByUnit[dispensingUnit]![idx] = reading;
-        } else {
-          readingsByUnit[dispensingUnit]!.add(reading);
-        }
-
-        // Optional: base64 encode receipt (currently commented out)
-        String? base64String;
-        if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-          Uint8List imageBytes =
-              await _receiptImages[dispensingUnit]!.first.readAsBytes();
-          base64String = base64Encode(imageBytes);
-        }
-
-        final String? date = _dateControllers[dispensingUnit]?.text;
-        final String? time = _timeControllers[dispensingUnit]?.text;
-
-        final fuelRequest = FuelSaleRequests(
-          id: id,
-          dispensingUnit: dispensingUnit,
-          date: date,
-          time: time,
-          receiptCopy: base64String, // Add if needed
-          nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
-        );
-
-        // Add/update fuel sale request in provider without duplicating by date
-        final currentState = ref.read(salesCalculationProvider);
-        final existingList = currentState.fuelSaleRequests ?? [];
-
-        final existingIdx = existingList.indexWhere(
-          (req) => req.dispensingUnit == dispensingUnit && req.date == date,
-        );
-
-        if (existingIdx >= 0) {
-          // Update existing
-          final updatedList = [...existingList];
-          updatedList[existingIdx] = fuelRequest;
-
-          ref
-              .read(salesCalculationProvider.notifier)
-              .updateFuelSaleRequests(updatedList);
-        } else {
-          // Add new
-          final updatedList = [...existingList, fuelRequest];
-
-          ref
-              .read(salesCalculationProvider.notifier)
-              .setOpeningBalance(double.tryParse(widget.openingBalance) ?? 0.0);
-          ref
-              .read(salesCalculationProvider.notifier)
-              .updateFuelSaleRequests(updatedList);
-        }
-
-        double totalSaleAmount = 0.0;
-        for (final unit in readingsByUnit.values) {
-          for (final reading in unit) {
-            totalSaleAmount += reading.saleAmount ?? 0.0;
-          }
-        }
-        ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
-
-        debugPrint('🧾 Total Sale Amount: ₹$totalSaleAmount');
-
-        final savedData = ref.read(salesCalculationProvider);
-        final fuelSaleRequestsList = savedData.fuelSaleRequests;
-
-        Utils.printLog("Readings by Unit: ${jsonEncode(readingsByUnit)}");
-        Utils.printLog(
-          "Saved fuelSaleRequests: ${jsonEncode(fuelSaleRequestsList?.map((e) => e.toJson()).toList())}",
-        );
-      }
-    }
-
-    // Now you can use it safely
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (cumulativeVolume.isNotEmpty) {
-        calculateVolumeAndAmount();
-      }
-    });
+    bool isOcrValueSet = false;
 
     return StatefulBuilder(
       builder: (context, setState) {
+        Future<void> calculateVolumeAndAmount() async {
+          final open = double.tryParse(openingController.text) ?? 0;
+          final close = double.tryParse(closingController.text) ?? 0;
+
+          if (close < open) {
+            isError = true;
+            volumeController.text = '';
+            amountController.text = '';
+          } else {
+            isError = false;
+            final volume = close - open;
+            final amount = volume * pricePerLiter;
+            volumeController.text = volume.toStringAsFixed(2);
+            amountController.text = amount.toStringAsFixed(2);
+
+            final reading = NozzleReadings(
+              nozzleId: int.tryParse(nozzle) ?? 0,
+              openingReading: open,
+              closingReading: close,
+              saleVolume: volume,
+              saleAmount: amount,
+            );
+
+            readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+            final idx = readingsByUnit[dispensingUnit]!
+                .indexWhere((r) => r.nozzleId == reading.nozzleId);
+            if (idx >= 0) {
+              readingsByUnit[dispensingUnit]![idx] = reading;
+            } else {
+              readingsByUnit[dispensingUnit]!.add(reading);
+            }
+
+            String? base64String;
+            if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+              Uint8List imageBytes =
+                  await _receiptImages[dispensingUnit]!.first.readAsBytes();
+              base64String = base64Encode(imageBytes);
+            }
+
+            final String? date = _dateControllers[dispensingUnit]?.text;
+            final String? time = _timeControllers[dispensingUnit]?.text;
+
+            final fuelRequest = FuelSaleRequests(
+              id: id,
+              dispensingUnit: dispensingUnit,
+              date: date,
+              time: time,
+              receiptCopy: base64String,
+              nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+            );
+
+            final currentState = ref.read(salesCalculationProvider);
+            final existingList = currentState.fuelSaleRequests ?? [];
+
+            final existingIdx = existingList.indexWhere(
+              (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+            );
+
+            if (existingIdx >= 0) {
+              final updatedList = [...existingList];
+              updatedList[existingIdx] = fuelRequest;
+              ref
+                  .read(salesCalculationProvider.notifier)
+                  .updateFuelSaleRequests(updatedList);
+            } else {
+              final updatedList = [...existingList, fuelRequest];
+              ref.read(salesCalculationProvider.notifier).setOpeningBalance(
+                  double.tryParse(widget.openingBalance) ?? 0.0);
+              ref
+                  .read(salesCalculationProvider.notifier)
+                  .updateFuelSaleRequests(updatedList);
+            }
+
+            double totalSaleAmount = 0.0;
+            for (final unit in readingsByUnit.values) {
+              for (final reading in unit) {
+                totalSaleAmount += reading.saleAmount ?? 0.0;
+              }
+            }
+            ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+          }
+        }
+
+        // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
+        if (!isOcrValueSet) {
+          final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
+              nozzleData['dispensingUnit'] == dispensingUnit &&
+              nozzleData['nozzleId'].toString() == nozzle.toString());
+
+          if (matchedNozzles.isNotEmpty) {
+            final rawValue = matchedNozzles.first['cumVolume'].toString();
+            if (rawValue.isNotEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                setState(() {
+                  closingController.text = rawValue;
+                  isOcrValueSet = true;
+                });
+                calculateVolumeAndAmount();
+              });
+            }
+          }
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -813,11 +906,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                     controller: closingController,
                     onChanged: (value) => {
                       setState(() {
+                        isOcrValueSet = true;
                         calculateVolumeAndAmount();
-                      }),
+                      })
                     },
-                    isNumberEnable: true,
-                    // isDecimalEnable: true,
+                    isDecimalEnable: true,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -857,9 +950,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Container(),
-                )
+                Expanded(child: Container()),
               ],
             ),
           ],

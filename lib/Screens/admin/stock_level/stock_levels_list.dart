@@ -1,5 +1,6 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
+
+final deleteStockLoadingProvider = StateProvider<bool>((ref) => false);
 
 class CurrentStockLevelsScreen extends ConsumerStatefulWidget {
   const CurrentStockLevelsScreen({super.key});
@@ -31,18 +32,26 @@ class _CurrentStockLevelsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isDeleting = ref.watch(deleteStockLoadingProvider);
+
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionTitle(context, "Fuel Stock"),
-            FuelStockGroupedView(petrolPumpId: petrolPumpId),
-            _sectionTitle(context, "Non-fuel Stock"),
-            const NonFuelStockGroupedView(),
-          ],
-        ),
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sectionTitle(context, "Fuel Stock"),
+                FuelStockGroupedView(petrolPumpId: petrolPumpId),
+                _sectionTitle(context, "Non-fuel Stock"),
+                const NonFuelStockGroupedView(),
+              ],
+            ),
+          ),
+          if (isDeleting) Center(child: ColorLoader3()),
+        ],
       ),
     );
   }

@@ -39,8 +39,10 @@ class _AddAuditReportBottomSheetState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -79,16 +81,31 @@ class _AddAuditReportBottomSheetState
 
   Future<void> _captureReceipt() async {
     final picker = ImagePicker();
-    Utils.takePicture(context, picker, (croppedImage) async {
-      final file = File(croppedImage.path);
-      final base64String = base64Encode(await file.readAsBytes());
+    Utils.takePicture(
+      context,
+      picker,
+      (croppedImage) async {
+        final file = File(croppedImage.path);
+        final base64String = base64Encode(await file.readAsBytes());
 
-      setState(() {
-        receiptImage = file;
-        receiptImageFile = base64String; // ✅ Update base64 string
-        ref.read(selectedImageProvider.notifier).setImage(file);
-      });
-    });
+        setState(() {
+          receiptImage = file;
+          receiptImageFile = base64String;
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        final file = File(docFile.path);
+        final bytes = await file.readAsBytes();
+        final base64String = base64Encode(bytes);
+
+        setState(() {
+          receiptImage = file;
+          receiptImageFile = base64String;
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
+      },
+    );
   }
 
   void _handleSubmit() {
@@ -189,16 +206,7 @@ class _AddAuditReportBottomSheetState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: Constant.CONTAINER_SIZE_40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[400],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const DragIndicatorWidget(),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
               Text(
                 widget.isEdit
@@ -207,7 +215,7 @@ class _AddAuditReportBottomSheetState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
+                    Constant.FONT_WEIGHT_600,
                     Constant.CONTAINER_SIZE_20),
               ),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
@@ -223,7 +231,7 @@ class _AddAuditReportBottomSheetState
               ),
               SizedBox(height: Constant.CONTAINER_SIZE_24),
               _buildButtons(),
-              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              SizedBox(height: Constant.SIZE_10),
             ],
           ),
         ),
@@ -251,14 +259,14 @@ class _AddAuditReportBottomSheetState
           child: Row(
             children: [
               const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
-              SizedBox(width: Constant.CONTAINER_SIZE_10),
+              SizedBox(width: Constant.SIZE_10),
               Expanded(
                 child: Text(
                   receiptImage!.path.split('/').last,
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
+                      Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_14),
                 ),
               ),
@@ -295,13 +303,13 @@ class _AddAuditReportBottomSheetState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.GREEN_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16),
               ),
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: SizedBox(
             height: Constant.CONTAINER_SIZE_48,
@@ -313,7 +321,7 @@ class _AddAuditReportBottomSheetState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.WHITE_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16),
               ),
             ),

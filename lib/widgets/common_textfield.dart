@@ -63,17 +63,21 @@ class CommonTextFieldWidget extends ConsumerWidget {
           maxLines: maxLines,
           textInputAction:
               isLastField ? TextInputAction.done : TextInputAction.next,
-              keyboardType: isNumberEnable ? TextInputType.numberWithOptions(decimal: isDecimalEnable) : TextInputType.text,
-
- 
+          keyboardType: isDecimalEnable
+              ? TextInputType.numberWithOptions(decimal: isDecimalEnable)
+              : isNumberEnable
+                  ? TextInputType.number
+                  : TextInputType.text,
           textCapitalization: autoCapital
               ? TextCapitalization.sentences
               : TextCapitalization.none,
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
-            if(isDecimalEnable) FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,}$')),
-
-            if (isNumberEnable) FilteringTextInputFormatter.digitsOnly,
+            if (isDecimalEnable)
+              FilteringTextInputFormatter.allow(
+                  RegExp(r'^-?(0|[1-9]\d*)(\.\d{0,3})?$'))
+            else if (isNumberEnable)
+              FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(maxLength),
           ],
           style: AppStyles.customTextStyle(
@@ -87,8 +91,8 @@ class CommonTextFieldWidget extends ConsumerWidget {
           obscureText: obscureText,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
-              vertical: Constant.CONTAINER_SIZE_10,
-              horizontal: Constant.CONTAINER_SIZE_10,
+              vertical: Constant.SIZE_10,
+              horizontal: Constant.SIZE_10,
             ),
             hintText: placeholder,
             hintStyle: AppStyles.customTextStyle(
@@ -111,7 +115,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
               color: Constant.transparent,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
                 color: Constant.BLACK_SECONDARY,
                 width: 0.3,
@@ -119,23 +123,21 @@ class CommonTextFieldWidget extends ConsumerWidget {
             ),
             focusedBorder: isReadOnly // 👈 no green border if readOnly
                 ? OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     borderSide: const BorderSide(
                       color: Constant.transparent,
                       width: 0.0,
                     ),
                   )
                 : OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     borderSide: const BorderSide(
                       color: Constant.GREEN_PRIMARY,
                       width: 1.5,
                     ),
                   ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
                 color: Constant.BLACK_SECONDARY,
                 width: 0.2,

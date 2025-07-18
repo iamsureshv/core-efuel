@@ -11,10 +11,12 @@ class DottedBoxCaptureButton extends ConsumerStatefulWidget {
       {super.key,
       required this.onPressed,
       required this.title,
+      this.subtitle,
       required this.buttonText});
 
   final Future<void> Function() onPressed;
   final String title;
+  final String? subtitle;
   final String buttonText;
   @override
   ConsumerState<DottedBoxCaptureButton> createState() =>
@@ -46,16 +48,27 @@ class _DottedBoxCaptureButtonState
               width: 30,
             ),
             const SizedBox(height: 12),
-
             Text(
               widget.title,
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
               textAlign: TextAlign.center,
             ),
+            if (widget.subtitle != null && widget.subtitle!.isNotEmpty)
+              Text(
+                widget.subtitle ?? "",
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14),
+                textAlign: TextAlign.center,
+              ),
             const SizedBox(height: 12),
-            
-
             Center(
               child: GestureDetector(
                 onTap: widget.onPressed,

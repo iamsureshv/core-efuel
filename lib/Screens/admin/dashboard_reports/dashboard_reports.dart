@@ -46,7 +46,7 @@ class _DashboardReportsScreenState
           child: Column(
             children: [
               Container(
-                margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                margin: EdgeInsets.only(bottom: Constant.SIZE_10),
                 child: _buildSelectionField(
                   context: context,
                   title: "Select Report",
@@ -113,7 +113,7 @@ class _DashboardReportsScreenState
             height: Constant.CONTAINER_SIZE_43,
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_10),
+                vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
@@ -146,8 +146,8 @@ class _DashboardReportsScreenState
                     );
                   },
                   child: SizedBox(
-                    height: Constant.CONTAINER_SIZE_10,
-                    width: Constant.CONTAINER_SIZE_10,
+                    height: Constant.SIZE_10,
+                    width: Constant.SIZE_10,
                     child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
                   ),
                 )

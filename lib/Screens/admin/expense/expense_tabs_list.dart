@@ -148,7 +148,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
                         margin:
-                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                            EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Select Month",
@@ -166,12 +166,12 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(width: Constant.CONTAINER_SIZE_10),
+                    SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
                         margin:
-                            EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+                            EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Status",
@@ -271,10 +271,10 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
         height: 30,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
+              ? Constant.GREEN_SECONDARY
               : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
@@ -456,7 +456,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                   ...monthData.expenseList?.map<Widget>((request) {
                         return Padding(
                           padding: EdgeInsets.symmetric(
-                              vertical: Constant.CONTAINER_SIZE_10),
+                              vertical: Constant.SIZE_10),
                           child: Container(
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),

@@ -24,6 +24,7 @@ class StringsUtil {
   static const ISSUBCRIBED = 'ISSUBCRIBED';
   static const ISFIRSTTIME = 'ISFIRSTTIME';
   static const USERPROFILE = 'USERPROFILE';
+  static const USERMOBILE = 'USERMOBILE';
 
   // static const String sharedDarkModeKey = 'isDarkModeEnabled';
   static const HOME_TEXT = "Home";

@@ -1,4 +1,3 @@
-// lib/screens/admin/stock_level/stock_levels_screen.dart
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_variation_list.dart';
@@ -35,6 +34,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
@@ -73,7 +73,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: Constant.TAB_COLOR,
         borderRadius: BorderRadius.circular(25),
       ),
       child: Row(
@@ -84,22 +84,27 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
               : 'Stock Variation';
 
           return Expanded(
-            child: TextButton(
-              onPressed: () => setState(() => selectedTab = tab),
-              style: TextButton.styleFrom(
-                backgroundColor:
-                    isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: TextButton(
+                onPressed: () => setState(() => selectedTab = tab),
+                style: TextButton.styleFrom(
+                  backgroundColor:
+                      isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
-              ),
-              child: Text(
-                label,
-                style: AppStyles.customTextStyle(
-                  context,
-                  isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
+                child: Text(
+                  label,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    isSelected
+                        ? Constant.WHITE_PRIMARY
+                        : Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
                 ),
               ),
             ),
@@ -110,22 +115,12 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
   }
 
   void _showAddStockBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    Utils.showAnimatedBottomDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Constant.CONTAINER_SIZE_20),
-        ),
-      ),
-      builder: (_) => const Padding(
-        padding: EdgeInsets.only(bottom: 16),
-        child: AddStockLevelBottomSheet(
-          selectedLeaveType: '',
-          isEdit: false,
-        ),
+      header: "",
+      child: const AddStockLevelBottomSheet(
+        selectedLeaveType: '',
+        isEdit: false,
       ),
     );
   }

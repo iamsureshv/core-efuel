@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_purchase_screen.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
@@ -15,11 +12,9 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 enum PurchaseStockTab { fuel, nonFuel }
 
@@ -96,12 +91,14 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                               onPressed: () {
                                 ref.invalidate(selectedImageProvider);
 
-                                setState(() => selectedTab = PurchaseStockTab.fuel);
+                                setState(
+                                    () => selectedTab = PurchaseStockTab.fuel);
                               },
                               style: TextButton.styleFrom(
-                                backgroundColor: selectedTab == PurchaseStockTab.fuel
-                                    ? Constant.GREEN_PRIMARY
-                                    : Colors.transparent,
+                                backgroundColor:
+                                    selectedTab == PurchaseStockTab.fuel
+                                        ? Constant.GREEN_PRIMARY
+                                        : Colors.transparent,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(25),
                                 ),
@@ -125,12 +122,14 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                                 ref.invalidate(selectedImageProvider);
                                 ref.invalidate(fuelListProvider);
 
-                                setState(() => selectedTab = PurchaseStockTab.nonFuel);
+                                setState(() =>
+                                    selectedTab = PurchaseStockTab.nonFuel);
                               },
                               style: TextButton.styleFrom(
-                                backgroundColor: selectedTab == PurchaseStockTab.nonFuel
-                                    ? Constant.GREEN_PRIMARY
-                                    : Colors.transparent,
+                                backgroundColor:
+                                    selectedTab == PurchaseStockTab.nonFuel
+                                        ? Constant.GREEN_PRIMARY
+                                        : Colors.transparent,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(25),
                                 ),
@@ -208,94 +207,71 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
   }
 }
 
-class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key});
+// class DottedBoxCaptureButton extends ConsumerStatefulWidget {
+//   const DottedBoxCaptureButton({super.key});
 
-  @override
-  ConsumerState<DottedBoxCaptureButton> createState() =>
-      _DottedBoxCaptureButtonState();
-}
+//   @override
+//   ConsumerState<DottedBoxCaptureButton> createState() =>
+//       _DottedBoxCaptureButtonState();
+// }
 
-class _DottedBoxCaptureButtonState
-    extends ConsumerState<DottedBoxCaptureButton> {
-  @override
-  Widget build(BuildContext context) {
-    return DottedBorder(
-      color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: [6, 3],
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text(
-              "Please upload the invoice for this purchase",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              "Supported formats: PDF maximum size 5MB",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w400, Constant.CONTAINER_SIZE_14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  pickPdfFile(
-                    context,
-                  );
-                },
-                icon: SvgPicture.asset(ImageAndSvgUtils.UPLOAD_SVG),
-                label: Text(
-                  "Upload Invoice",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                style: AppStyles.outlineButtonStyle(),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
+// class _DottedBoxCaptureButtonState
+//     extends ConsumerState<DottedBoxCaptureButton> {
+//   @override
+//   Widget build(BuildContext context) {
+//     return DottedBorder(
+//       color: Colors.grey,
+//       strokeWidth: 1,
+//       dashPattern: [6, 3],
+//       borderType: BorderType.RRect,
+//       radius: const Radius.circular(12),
+//       child: Container(
+//         padding: const EdgeInsets.all(16),
+//         width: double.infinity,
+//         decoration: BoxDecoration(
+//           borderRadius: BorderRadius.circular(12),
+//         ),
+//         child: Column(
+//           children: [
+//             Text(
+//               "Please upload the invoice for this purchase",
+//               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+//                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
+//               textAlign: TextAlign.center,
+//             ),
+//             Text(
+//               "Supported formats: PDF maximum size 5MB",
+//               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+//                   FontWeight.w400, Constant.CONTAINER_SIZE_14),
+//               textAlign: TextAlign.center,
+//             ),
+//             const SizedBox(height: 12),
+//             SizedBox(
+//               width: double.infinity,
+//               child: OutlinedButton.icon(
+//                 onPressed: () {
+//                   pickPdfFile(
+//                     context,
+//                   );
+//                 },
+//                 icon: SvgPicture.asset(ImageAndSvgUtils.UPLOAD_SVG),
+//                 label: Text(
+//                   "Upload Invoice",
+//                   style: AppStyles.customTextStyle(
+//                       context,
+//                       Constant.GREEN_PRIMARY,
+//                       Constant.FONT_WEIGHT_500,
+//                       Constant.CONTAINER_SIZE_14),
+//                 ),
+//                 style: AppStyles.outlineButtonStyle(),
+//               ),
+//             )
+//           ],
+//         ),
+//       ),
+//     );
+//   }
 
-  void pickPdfFile(BuildContext context) async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-    );
-
-    if (result != null && result.files.single.path != null) {
-      File pdfFile = File(result.files.single.path!);
-      int fileSizeInBytes = pdfFile.lengthSync();
-      double fileSizeInMB = fileSizeInBytes / (1024 * 1024);
-
-      if (fileSizeInMB <= 5) {
-        ref.read(selectedImageProvider.notifier).setImage(pdfFile);
-      } else {
-        Utils.showToasts(
-            "File size should not exceed 5MB.",
-            // ignore: use_build_context_synchronously
-            context,
-            ToastGravity.CENTER);
-      }
-    } else {
-      // ignore: use_build_context_synchronously
-      Utils.showToasts("No PDF file selected..", context, ToastGravity.CENTER);
-    }
-  }
-}
+ 
+// }
+// 

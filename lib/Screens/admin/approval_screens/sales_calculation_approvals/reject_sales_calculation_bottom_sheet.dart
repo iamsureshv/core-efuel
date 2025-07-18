@@ -148,7 +148,7 @@ class _RejectSalesCalculationBottomSheetState
               backgroundColor: Constant.RED_PRIMARY,
               minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             child: Text(

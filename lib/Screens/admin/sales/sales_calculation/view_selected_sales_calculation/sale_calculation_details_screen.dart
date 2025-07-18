@@ -9,12 +9,15 @@ class SalesCalculationPage extends ConsumerStatefulWidget {
       required this.status,
       required this.managerName,
       required this.openingBalance,
+      required this.closingBalance,
       this.isApproval});
   final String id;
   final String saleDate;
   final String status;
   final String managerName;
   final String openingBalance;
+  final String closingBalance;
+
   final bool? isApproval;
 
   @override
@@ -199,7 +202,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                     color: Constant.GREEN_PRIMARY,
                   ),
                   Text(
-                    " 34,500",
+                    widget.openingBalance,
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.GREEN_PRIMARY,

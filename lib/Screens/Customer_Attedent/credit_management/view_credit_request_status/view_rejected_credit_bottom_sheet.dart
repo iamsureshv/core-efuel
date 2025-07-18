@@ -94,7 +94,7 @@ class _ViewRejectedCreditBottomSheetState
                             Constant.BLACK_PRIMARY,
                             Constant.FONT_WEIGHT_400,
                             Constant.CONTAINER_SIZE_16)),
-                    SizedBox(height: Constant.CONTAINER_SIZE_10),
+                    SizedBox(height: Constant.SIZE_10),
                   ],
                 ),
               ),

@@ -1,563 +1,328 @@
-import 'package:efuelsoft/model/view_leave_and_pending_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 
 class UpdateLeaveRequestBottomSheet extends ConsumerStatefulWidget {
+  final String selectedLeaveType;
+  final ViewLeaveAndPendingModel shiftList;
+
   const UpdateLeaveRequestBottomSheet({
     super.key,
     required this.selectedLeaveType,
     required this.shiftList,
   });
-  final String selectedLeaveType;
-  final ViewLeaveAndPendingModel shiftList;
 
   @override
-  _UpdateLeaveRequestBottomSheetState createState() =>
+  ConsumerState<UpdateLeaveRequestBottomSheet> createState() =>
       _UpdateLeaveRequestBottomSheetState();
 }
 
 class _UpdateLeaveRequestBottomSheetState
     extends ConsumerState<UpdateLeaveRequestBottomSheet> {
-  final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _purposeController = TextEditingController();
+  final _fromDateController = TextEditingController();
+  final _toDateController = TextEditingController();
+  final _purposeController = TextEditingController();
 
-  String currentMonth = '';
-  String currentDate = '';
   bool _isLoading = false;
   String selectedLeaveType = '';
   String? selectedHalfDay;
-  DateTime? selectedDate;
+  int loginUserId = 0;
   int leaveId = 0;
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    fetchLoginUserDetails();
-// Define input and output formats
-    DateFormat inputFormat = DateFormat("dd-MM-yyyy");
-    DateFormat outputFormat = DateFormat("dd-MM-yyyy");
-
-    _fromDateController.text = widget.shiftList.startTime != null
-        ? outputFormat.format(inputFormat.parse(widget.shiftList.startTime!))
-        : "";
-
-    _toDateController.text = widget.shiftList.endTime != null
-        ? outputFormat.format(inputFormat.parse(widget.shiftList.endTime!))
-        : "";
-
-    _purposeController.text = widget.shiftList.purpose ?? "";
-    leaveId = widget.shiftList.leaveId ?? 0;
-
-    selectedLeaveType = widget.selectedLeaveType;
+    _initData();
   }
 
-  int loginUserId = 0;
+  void _initData() async {
+    selectedLeaveType = widget.selectedLeaveType;
+    leaveId = widget.shiftList.leaveId ?? 0;
 
-  fetchLoginUserDetails() async {
-    final userId =
+    final inputFormat = DateFormat("dd-MM-yyyy");
+
+    _fromDateController.text =
+        _parseDate(widget.shiftList.startTime, inputFormat);
+    _toDateController.text = _parseDate(widget.shiftList.endTime, inputFormat);
+    _purposeController.text = widget.shiftList.purpose ?? "";
+
+    loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    Utils.printLog("Login User ID: $loginUserId");
 
-    Utils.printLog("Login User ID $userId");
-    setState(() {
-      loginUserId = userId;
-    });
+    if (mounted) setState(() {});
+  }
+
+  String _parseDate(String? date, DateFormat format) {
+    if (date == null || date.isEmpty) return '';
+    try {
+      return format.format(format.parse(date));
+    } catch (_) {
+      return '';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              color: Colors.white,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 50,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: Colors.grey,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (selectedLeaveType.isEmpty)
-                    Text(
-                      "Leave Request",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
-                        Constant.CONTAINER_SIZE_20,
-                      ),
-                    ),
-                  if (selectedLeaveType.isEmpty) const SizedBox(height: 10),
-                  if (selectedLeaveType.isEmpty) _buildRadioOption("Full day"),
-                  if (selectedLeaveType.isEmpty)
-                    _buildRadioOption("Half a Day"),
-                  const SizedBox(height: 10),
-                  if (selectedLeaveType == "Full day") ...[
-                    Text(
-                      "Full Day Leave Request",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
-                        Constant.CONTAINER_SIZE_20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                            child: _buildDateField(
-                                "From Date", _fromDateController)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child:
-                                _buildDateField("To Date", _toDateController)),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    _buildTextField("Purpose of leave"),
-                  ] else if (selectedLeaveType == "Half a Day") ...[
-                    Text(
-                      "Half a Day Leave Request",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
-                        Constant.CONTAINER_SIZE_20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Expanded(child: _buildHalfDayRadio("First Half")),
-                        Expanded(
-                          child: _buildHalfDayRadio("Second Half"),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    _buildDateField("Date", _fromDateController),
-                    const SizedBox(height: 10),
-                    _buildTextField("Purpose of leave"),
-                  ],
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedLeaveType.isEmpty
-                          ? Colors.grey
-                          : Constant.GREEN_PRIMARY,
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onPressed: selectedLeaveType.isEmpty &&
-                            _fromDateController.text.isEmpty &&
-                            _purposeController.text.isEmpty
-                        ? () {
-                            Fluttertoast.showToast(
-                              msg: "Please select mandatory fields",
-                              toastLength: Toast.LENGTH_SHORT,
-                              gravity: ToastGravity.BOTTOM,
-                              backgroundColor: Colors.red,
-                              textColor: Colors.white,
-                            );
-                          }
-                        : () async {
-                            setState(() {
-                              _isLoading = true;
-                            });
-                            try {
-                              final params = {
-                                'jsonData': getLeaveJsonData(),
-                                'url':
-                                    "${NetworkUrl.updateLeaveRequestUrl}?leaveId=$leaveId",
-                              };
-                              Utils.printLog("Json Params $params");
-
-                              final responseData = await ref.read(
-                                  updateLeaveRequestProvider(params).future);
-
-                              if (responseData != null) {
-                                String? message =
-                                    responseData.message?.isNotEmpty == true
-                                        ? responseData.message
-                                        : responseData.error;
-
-                                Utils.printLog("Final Message: $message");
-
-                                if (message != null && message.isNotEmpty) {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    Utils.showToasts(
-                                        message, context, ToastGravity.CENTER);
-                                  });
-                                }
-
-                                ref.invalidate(getShiftLitProvider);
-
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-
-                                // ignore: use_build_context_synchronously
-                                NavUtil.onBackPressed(context);
-                              }
-                            } catch (e) {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                              Utils.printLog(
-                                  'Error in Deletion button onPressed: $e');
-                            }
-                          },
-                    child: Text("Update",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.WHITE_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_isLoading)
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child:
-                  SizedBox(height: 330, child: Center(child: ColorLoader3())),
-            ),
-          Positioned(
-            top: -50,
-            right: 12,
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  _fromDateController.clear();
-                  _toDateController.clear();
-                  _purposeController.clear();
-                  selectedLeaveType = '';
-                });
-                Navigator.pop(context);
-              },
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.close,
-                  size: 24,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Show the second bottom sheet for Half a Day selection
-  Widget _buildDateField(
-      String label, TextEditingController selectedController) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextFormField(
-          readOnly: true,
-          controller: selectedController,
-          onTap: () => _selectDate(label),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: SvgPicture.asset(
-                ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
-                height: 18.8,
-                width: 15,
-              ),
-              onPressed: () => _selectDate(label),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
+        _buildSheet(context),
+        if (_isLoading) _buildLoader(context),
       ],
     );
   }
 
-  Widget _buildTextField(String label) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextField(
-          controller: _purposeController,
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
+  Widget _buildSheet(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: Colors.white,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const DragIndicatorWidget(),
+            const SizedBox(height: 20),
+            if (selectedLeaveType.isEmpty) ...[
+              _buildTitle("Leave Request"),
+              const SizedBox(height: 10),
+              _buildRadioOption("Full day"),
+              _buildRadioOption("Half a Day"),
+            ],
+            if (selectedLeaveType == "Full day") _buildFullDayUI(),
+            if (selectedLeaveType == "Half a Day") _buildHalfDayUI(),
+            const SizedBox(height: 10),
+            _buildSubmitButton(context),
           ],
-          keyboardType:
-              TextInputType.visiblePassword, // Removes language switcher
-          decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "Enter Purpose",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
-              ),
-            ),
-          ),
         ),
-      ],
+      ),
     );
+  }
+
+  Widget _buildTitle(String title) => Text(
+        title,
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          FontWeight.w600,
+          Constant.CONTAINER_SIZE_20,
+        ),
+      );
+
+  Widget _buildFullDayUI() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTitle("Full Day Leave Request"),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: CommonDateFieldWidget(
+                  header: "From Date*",
+                  controller: _fromDateController,
+                  onTaped: (_) => _selectDate("From Date"),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CommonDateFieldWidget(
+                  header: "To Date",
+                  controller: _toDateController,
+                  onTaped: (_) => _selectDate("To Date"),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          CommonTextFieldWidget(
+            header: "Purpose of leave*",
+            placeholder: "Enter Text",
+            // errorText: leaveRequestState.purposeError,
+            controller: _purposeController,
+            // onChanged: (value) =>
+            //     ref.read(shiftLeaveRequestProvider).setPurpose(value),
+          ),
+          // _buildTextField("Purpose of leave"),
+        ],
+      );
+
+  Widget _buildHalfDayUI() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTitle("Half a Day Leave Request"),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildHalfDayRadio("First Half")),
+              Expanded(child: _buildHalfDayRadio("Second Half")),
+            ],
+          ),
+          const SizedBox(height: 10),
+          CommonDateFieldWidget(
+            header: "Date",
+            controller: _fromDateController,
+            onTaped: (_) => _selectDate("Date"),
+          ),
+          // _buildDateField("Date", _fromDateController),
+          const SizedBox(height: 10),
+          CommonTextFieldWidget(
+            header: "Purpose of leave*",
+            placeholder: "Enter Text",
+            // errorText: leaveRequestState.purposeError,
+            controller: _purposeController,
+            // onChanged: (value) =>
+            //     ref.read(shiftLeaveRequestProvider).setPurpose(value),
+          ),
+          // _buildTextField("Purpose of leave"),
+        ],
+      );
+
+  Widget _buildRadioOption(String title) => Row(
+        children: [
+          Radio<String>(
+            value: title,
+            groupValue: selectedLeaveType,
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => selectedLeaveType = value);
+            },
+          ),
+          Text(title, style: _radioTextStyle()),
+        ],
+      );
+
+  Widget _buildHalfDayRadio(String title) => Row(
+        children: [
+          Radio<String>(
+            value: title,
+            groupValue: selectedHalfDay,
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => selectedHalfDay = value);
+            },
+          ),
+          Text(title, style: _radioTextStyle()),
+        ],
+      );
+
+  TextStyle _radioTextStyle() => AppStyles.customTextStyle(
+        context,
+        Constant.BLACK_PRIMARY,
+        FontWeight.w500,
+        Constant.CONTAINER_SIZE_16,
+      );
+  Widget _buildSubmitButton(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor:
+            selectedLeaveType.isEmpty ? Colors.grey : Constant.GREEN_PRIMARY,
+        minimumSize: const Size(double.infinity, 50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      onPressed: _handleSubmit,
+      child: Text(
+        "Update",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.WHITE_PRIMARY,
+          FontWeight.w500,
+          Constant.CONTAINER_SIZE_16,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSubmit() async {
+    if (selectedLeaveType.isEmpty ||
+        _fromDateController.text.isEmpty ||
+        _purposeController.text.isEmpty) {
+      Fluttertoast.showToast(
+        msg: "Please select mandatory fields",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'jsonData': _getLeaveJsonData(),
+        'url': "${NetworkUrl.updateLeaveRequestUrl}?leaveId=$leaveId",
+      };
+
+      Utils.printLog("Submitting: $params");
+
+      final responseData =
+          await ref.read(updateLeaveRequestProvider(params).future);
+
+      final message = responseData.message?.isNotEmpty == true
+          ? responseData.message
+          : responseData.error;
+
+      if (message != null && message.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => Utils.showToasts(message, context, ToastGravity.CENTER),
+        );
+      }
+
+      ref.invalidate(getShiftLitProvider);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        NavUtil.onBackPressed(context);
+      }
+    } catch (e) {
+      Utils.printLog('Update Error: $e');
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Map<String, dynamic> _getLeaveJsonData() {
+    final isHalfDay = selectedLeaveType == "Half a Day";
+    return {
+      "leaveType": isHalfDay ? 'HALF_DAY' : 'FULL_DAY',
+      "startTime": _fromDateController.text,
+      if (!isHalfDay) "endTime": _toDateController.text,
+      "purpose": _purposeController.text,
+      "userId": loginUserId,
+    };
   }
 
   Future<void> _selectDate(String label) async {
-    DateTime now = DateTime.now();
-
+    final now = DateTime.now();
     picker.DatePicker.showDatePicker(
       context,
-      theme: const picker.DatePickerTheme(
-        containerHeight: 210.0,
-      ),
-      minTime: now.add(const Duration(days: 0)),
-      maxTime: DateTime(2100, 12, 31),
+      theme: const picker.DatePickerTheme(containerHeight: 210.0),
+      minTime: now,
+      maxTime: DateTime(2100),
       showTitleActions: true,
       onConfirm: (date) {
-        print('Selected Date: $date');
-
-        String formattedDate = DateFormat('dd-MM-yyyy').format(date);
-
-        if (label == "From Date") {
-          setState(() {
-            _fromDateController.text = formattedDate;
-          });
-        } else if (label == "To Date") {
-          setState(() {
-            _toDateController.text = formattedDate;
-          });
-        } else if (label == "Date") {
-          setState(() {
-            _fromDateController.text = formattedDate;
-          });
-        }
+        final formatted = DateFormat('dd-MM-yyyy').format(date);
+        setState(() {
+          if (label.contains("From") || label == "Date") {
+            _fromDateController.text = formatted;
+          } else if (label.contains("To")) {
+            _toDateController.text = formatted;
+          }
+        });
       },
       currentTime: now,
       locale: picker.LocaleType.en,
     );
   }
 
-  Widget _buildRadioOption(
-    String title,
-  ) {
-    return Row(
-      children: [
-        Radio<String>(
-          value: title,
-          groupValue: selectedLeaveType,
-          onChanged: (value) {
-            setState(() {
-              selectedLeaveType = value!;
-            });
-          },
+  Widget _buildLoader(BuildContext context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: SizedBox(
+          height: Constant.CONTAINER_SIZE_330,
+          child: Center(child: ColorLoader3()),
         ),
-        Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHalfDayRadio(String title) {
-    return Row(
-      children: [
-        Radio<String>(
-          value: title,
-          groupValue: selectedHalfDay,
-          onChanged: (value) {
-            setState(() {
-              selectedHalfDay = value!;
-              Utils.printLog("Selected Half Day: $selectedHalfDay");
-            });
-          },
-        ),
-        Text(title, style: const TextStyle(fontSize: 16)),
-      ],
-    );
-  }
-
-  Map<String, dynamic> getLeaveJsonData() {
-    String modifiedLeaveType = '';
-    bool isFullDay = selectedHalfDay == null || selectedHalfDay!.isEmpty;
-
-    if (selectedHalfDay == "First Half" || selectedHalfDay == "Second Half") {
-      modifiedLeaveType = 'HALF_DAY';
-    } else {
-      modifiedLeaveType = 'FULL_DAY';
-    }
-    final data = {
-      "leaveType": modifiedLeaveType,
-      "startTime": _fromDateController.text,
-      if (isFullDay) "endTime": _toDateController.text,
-      "purpose": _purposeController.text,
-      "userId": loginUserId
-    };
-    return data;
-  }
+      );
 }

@@ -92,6 +92,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
 
     return Scaffold(
       appBar: _buildAppBar(context),
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: Stack(
         children: [
           _buildMainContent(context, height, shiftListAsync),
@@ -134,21 +135,27 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text("Shift Date & Time",
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w700,
-                    Constant.CONTAINER_SIZE_24)),
+            child: Text(
+              "Shift Date & Time",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_700,
+                Constant.CONTAINER_SIZE_24,
+              ),
+            ),
           ),
           GestureDetector(
             onTap: _showLeaveRequestBottomSheet,
-            child: Text("Leave Request",
-                style: AppStyles.customUnderLinedTextStyle(
-                    context,
-                    Constant.GREEN_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_14)),
+            child: Text(
+              "Leave Request",
+              style: AppStyles.customUnderLinedTextStyle(
+                context,
+                Constant.GREEN_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
           ),
         ],
       );
@@ -156,34 +163,74 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   Widget _buildFilters(BuildContext context) => Row(
         children: [
           Expanded(
+            child: Container(
+              height: Constant.CONTAINER_SIZE_40,
+              margin: EdgeInsets.only(bottom: Constant.SIZE_10),
               child: _buildSelectionField(
-                  context,
-                  "Select Month",
-                  ListUtil.monthList,
-                  selectedMonth,
-                  (val) => setState(() => selectedMonth = val))),
-          SizedBox(width: Constant.CONTAINER_SIZE_10),
+                context: context,
+                title: "Select Month",
+                items: ListUtil.monthList,
+                selectedValue: selectedMonth,
+                selectedFilter: selectedMonth != null ? true : false,
+                onItemSelected: (value) {
+                  Utils.printLog("Selected Month $value");
+                  ref.read(selectedFilterProvider.notifier).state = value;
+                  setState(() {
+                    selectedMonth = value;
+                  });
+                },
+              ),
+            ),
+          ),
+          SizedBox(width: Constant.SIZE_10),
           Expanded(
+            child: Container(
+              height: Constant.CONTAINER_SIZE_40,
+              margin: EdgeInsets.only(bottom: Constant.SIZE_10),
               child: _buildSelectionField(
-                  context,
-                  "Status",
-                  statusList,
-                  selectedStatus,
-                  (val) => setState(() => selectedStatus = val))),
+                context: context,
+                title: "Status",
+                items: statusList,
+                selectedValue: selectedStatus,
+                selectedFilter: selectedStatus != null ? true : false,
+                onItemSelected: (value) {
+                  Utils.printLog("Selected Status $value");
+                  ref.read(selectedStatusProvider.notifier).state = value;
+                  setState(
+                    () {
+                      selectedStatus = value;
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
         ],
       );
-
   Widget _buildShiftList(BuildContext context,
           AsyncValue<List<AttendancesModel>> shiftListAsync) =>
       Expanded(
         child: shiftListAsync.when(
           data: (shiftList) {
             if (shiftList.isEmpty) return _noData(context);
-            final groupedShifts = _groupShiftsByMonth(shiftList);
+
+            // ✅ Apply month and status filters
+            final filteredList = shiftList.where((shift) {
+              final matchesMonth = selectedMonth == null ||
+                  Utils.toMonthYear(shift.startDate!) == selectedMonth;
+              final matchesStatus =
+                  selectedStatus == null || shift.status == selectedStatus;
+              return matchesMonth && matchesStatus;
+            }).toList();
+
+            if (filteredList.isEmpty) return _noData(context);
+
+            final groupedShifts = _groupShiftsByMonth(filteredList);
             final sortedKeys = groupedShifts.keys.toList()
               ..sort((a, b) => DateFormat("MMMM-yyyy")
                   .parse(b)
                   .compareTo(DateFormat("MMMM-yyyy").parse(a)));
+
             return ListView.builder(
               itemCount: sortedKeys.length,
               itemBuilder: (context, index) {
@@ -202,12 +249,16 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
           },
           loading: () => Center(child: ColorLoader3()),
           error: (e, _) => Center(
-              child: Text("$e",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16))),
+            child: Text(
+              "$e",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
         ),
       );
 
@@ -225,17 +276,29 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   Widget _buildMonthHeader(BuildContext context, String monthYear) => Container(
         width: double.infinity,
         decoration: AppStyles.listCardHeaderContainerDecoration(context),
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(10),
-        child: Text(monthYear,
-            style: AppStyles.customTextStyle(
-                context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_400, 18)),
+        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+        padding: EdgeInsets.all(Constant.SIZE_10),
+        child: Text(
+          monthYear,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_18,
+          ),
+        ),
       );
 
   Widget _noData(BuildContext context) => Center(
-        child: Text("No shifts available",
-            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
-                FontWeight.w500, Constant.CONTAINER_SIZE_20)),
+        child: Text(
+          "No shifts available",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
       );
 
   Widget _buildFAB(
@@ -244,37 +307,40 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       data: (shiftList) {
         final hasOngoingShift = shiftList.any((s) => s.status == "Ongoing");
         if (hasOngoingShift) return const SizedBox.shrink();
-        return FloatingActionButton.extended(
-          onPressed: () {
-            ref.invalidate(selectedImageProvider);
-            getLocationData();
-            showModalBottomSheet(
-              context: context,
-              backgroundColor: Constant.transparent,
-              isScrollControlled: true,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(Constant.CONTAINER_SIZE_20),
+        return SizedBox(
+          height: Constant.CONTAINER_SIZE_40,
+          child: FloatingActionButton.extended(
+            onPressed: () {
+              ref.invalidate(selectedImageProvider);
+              getLocationData();
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: Constant.transparent,
+                isScrollControlled: true,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(Constant.CONTAINER_SIZE_20),
+                  ),
                 ),
+                builder: (context) => const ShiftStartBottomSheet(
+                  status: "Starting",
+                  startDate: '',
+                ),
+              );
+            },
+            label: Text(
+              "Shift Start",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
               ),
-              builder: (context) => const ShiftStartBottomSheet(
-                status: "Starting",
-                startDate: '',
-              ),
-            );
-          },
-          label: Text(
-            "Shift Start",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.WHITE_PRIMARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
             ),
-          ),
-          backgroundColor: Constant.GREEN_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.SIZE_08),
+            backgroundColor: Constant.GREEN_PRIMARY,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Constant.SIZE_08),
+            ),
           ),
         );
       },
@@ -283,63 +349,101 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
     );
   }
 
-  Widget _buildSelectionField(
-      BuildContext context,
-      String title,
-      List<String> items,
-      String? selectedValue,
-      Function(String) onItemSelected) {
-    final hasValue = selectedValue != null;
+  Widget _buildSelectionField({
+    required BuildContext context,
+    required String title,
+    required List<String> items,
+    required String? selectedValue,
+    required bool? selectedFilter,
+    required Function(String) onItemSelected,
+  }) {
     return GestureDetector(
-      onTap: () => showSelectionBottomSheet(
-        context: context,
-        title: title,
-        items: items,
-        selectedFilter: hasValue,
-        selectedValue: selectedValue,
-        onItemSelected: onItemSelected,
-      ),
+      onTap: () {
+        showSelectionBottomSheet(
+          context: context,
+          title: title,
+          items: items,
+          selectedFilter: selectedFilter,
+          selectedValue: selectedValue,
+          onItemSelected: onItemSelected,
+        );
+      },
       child: Container(
+        height: Constant.CONTAINER_SIZE_30,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
-          color: hasValue ? const Color(0xFFEAF7F1) : Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.circular(8),
+          color: selectedValue != null
+              ? Constant.GREEN_SECONDARY
+              : Constant.WHITE_PRIMARY,
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-                child: Text(selectedValue ?? title,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14))),
-            SvgPicture.asset(
-                hasValue
-                    ? ImageAndSvgUtils.CLOSE_SVG
-                    : ImageAndSvgUtils.ARROW_DOWN_SVG,
-                height: 10,
-                width: 10),
+              child: Text(selectedValue ?? title,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14),
+                  textAlign: TextAlign.left,
+                  overflow: TextOverflow.ellipsis),
+            ),
+            selectedFilter!
+                ? GestureDetector(
+                    onTap: () {
+                      if (title == "Status") {
+                        setState(() {
+                          ref.read(selectedStatusProvider.notifier).state = '';
+                          selectedStatus = null;
+                        });
+                      } else {
+                        setState(
+                          () {
+                            selectedMonth = null;
+                            ref.read(selectedFilterProvider.notifier).state =
+                                '';
+                          },
+                        );
+                      }
+                    },
+                    child: SizedBox(
+                      height: Constant.SIZE_10,
+                      width: Constant.SIZE_10,
+                      child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: () {
+                      showSelectionBottomSheet(
+                        context: context,
+                        title: title,
+                        items: items,
+                        selectedFilter: selectedFilter,
+                        selectedValue: selectedValue,
+                        onItemSelected: onItemSelected,
+                      );
+                    },
+                    child: SizedBox(
+                      height: Constant.SIZE_10,
+                      width: Constant.SIZE_10,
+                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                    ),
+                  )
           ],
         ),
       ),
     );
   }
 
-  void _showLeaveRequestBottomSheet() => showModalBottomSheet(
+  void _showLeaveRequestBottomSheet() => Utils.showAnimatedBottomDialog(
         context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        useSafeArea: true,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-                top: Radius.circular(Constant.CONTAINER_SIZE_20))),
-        builder: (context) =>
-            const LeaveRequestBottomSheet(selectedLeaveType: ''),
+        header: "Leave Request",
+        child: const LeaveRequestBottomSheet(selectedLeaveType: ''),
       );
 
   Widget _buildShiftCard(BuildContext context, AttendancesModel shift) {
@@ -347,8 +451,8 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
     return GestureDetector(
       onTap: () => _handleShiftTap(shift),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(16),
+        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -357,11 +461,17 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16)),
-            Text(shift.status!,
-                style: AppStyles.customTextStyle(context, statusColor,
-                    FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+            Text(
+              shift.status!,
+              style: AppStyles.customTextStyle(
+                context,
+                statusColor,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
           ],
         ),
       ),
@@ -371,6 +481,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   void _handleShiftTap(AttendancesModel shift) {
     switch (shift.status) {
       case "Ongoing":
+        ref.invalidate(selectedImageProvider);
         showModalBottomSheet(
           context: context,
           backgroundColor: Constant.transparent,
@@ -383,23 +494,25 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         );
         break;
       case "Present":
-        showModalBottomSheet(
+        ref.invalidate(viewShiftListProvider);
+
+        Utils.showAnimatedBottomDialog(
           context: context,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          isScrollControlled: true,
-          builder: (context) => ViewShiftBottomSheet(
+          header: "Present",
+          child: ViewShiftBottomSheet(
               id: shift.id!,
               startDate: shift.startDate,
               endDate: shift.endDate),
         );
+
         break;
       default:
         ref.invalidate(viewLeaveAndPendingListProvider);
-        showModalBottomSheet(
+
+        Utils.showAnimatedBottomDialog(
           context: context,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          isScrollControlled: true,
-          builder: (context) => ViewLeavePendingBottomSheet(
+          header: "Leave Request",
+          child: ViewLeavePendingBottomSheet(
             shiftList: shift,
             id: shift.id!,
             startDate: shift.startDate!,

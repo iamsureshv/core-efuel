@@ -104,14 +104,14 @@ class _SalesAndPurchaseReportsScreenState
       children: [
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
-          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              SizedBox(height: Constant.SIZE_10),
               _buildTabHeader(context),
-              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              SizedBox(height: Constant.SIZE_10),
               _buildFilterRow(context),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
               _buildFuelChartAndList(context, model)
@@ -123,7 +123,7 @@ class _SalesAndPurchaseReportsScreenState
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
-          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           child: Column(
             children: [
               Row(
@@ -380,7 +380,7 @@ class _SalesAndPurchaseReportsScreenState
     return SizedBox(
       // width: Constant.CONTAINER_SIZE_250,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_10),
+        padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -511,7 +511,7 @@ class _SalesAndPurchaseReportsScreenState
                 reservedSize: 28,
                 getTitlesWidget: (value, _) => Text(
                   value.toInt().toString(),
-                  style: TextStyle(fontSize: Constant.CONTAINER_SIZE_10),
+                  style: TextStyle(fontSize: Constant.SIZE_10),
                 ),
                 interval: maxY == 0 ? 1 : (maxY / 4),
               ),
@@ -543,13 +543,13 @@ class _SalesAndPurchaseReportsScreenState
               BarChartRodData(
                 toY: salesData[i],
                 color: Constant.GREEN_PRIMARY,
-                width: Constant.CONTAINER_SIZE_10,
+                width: Constant.SIZE_10,
                 borderRadius: BorderRadius.circular(4),
               ),
               BarChartRodData(
                 toY: purchaseData[i],
                 color: Constant.BLACK_PRIMARY,
-                width: Constant.CONTAINER_SIZE_10,
+                width: Constant.SIZE_10,
                 borderRadius: BorderRadius.circular(Constant.SIZE_04),
               ),
             ]);
@@ -562,7 +562,7 @@ class _SalesAndPurchaseReportsScreenState
   Widget _buildTransactionList(BuildContext context, displayList) {
     if (displayList.isEmpty) {
       return Padding(
-        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+        padding: EdgeInsets.all(Constant.SIZE_10),
         child: Text(
           "No transactions available",
           style: AppStyles.customTextStyle(
@@ -656,9 +656,9 @@ class _SalesAndPurchaseReportsScreenState
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_10),
+                vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
                 color: errorText != null
                     ? Constant.RED_PRIMARY
@@ -713,7 +713,7 @@ class _SalesAndPurchaseReportsScreenState
             height: Constant.CONTAINER_SIZE_42,
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_10),
+                vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
@@ -746,8 +746,8 @@ class _SalesAndPurchaseReportsScreenState
                     );
                   },
                   child: SizedBox(
-                    height: Constant.CONTAINER_SIZE_10,
-                    width: Constant.CONTAINER_SIZE_10,
+                    height: Constant.SIZE_10,
+                    width: Constant.SIZE_10,
                     child: SvgPicture.asset(
                       ImageAndSvgUtils.ARROW_DOWN_SVG,
                     ),

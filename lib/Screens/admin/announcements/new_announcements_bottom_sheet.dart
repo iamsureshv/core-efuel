@@ -57,7 +57,7 @@ class _AnnounceMentBottomSheetState
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Constant.CONTAINER_SIZE_16,
-        Constant.CONTAINER_SIZE_10,
+        Constant.SIZE_10,
         Constant.CONTAINER_SIZE_16,
         Constant.SIZE_00,
       ),
@@ -117,7 +117,7 @@ class _AnnounceMentBottomSheetState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
           padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_12),
         ),

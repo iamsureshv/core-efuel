@@ -47,7 +47,7 @@ class _AddNewAuditReportBottomSheetState
   @override
   void initState() {
     super.initState();
-        fetchLoginUserDetails();
+    fetchLoginUserDetails();
 
     if (widget.isEdit) {
       final auditData = widget.auditData;
@@ -60,13 +60,14 @@ class _AddNewAuditReportBottomSheetState
     }
   }
 
-   int loginUserId = 0;
+  int loginUserId = 0;
   int petrolPumpId = 0;
- 
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -138,11 +139,11 @@ class _AddNewAuditReportBottomSheetState
                         height: 48,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff06883E),
+                            backgroundColor: Constant.GREEN_PRIMARY,
                             foregroundColor: Constant.WHITE_PRIMARY,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.CONTAINER_SIZE_10),
+                              borderRadius:
+                                  BorderRadius.circular(Constant.SIZE_10),
                             ),
                             padding: EdgeInsets.symmetric(
                               vertical: Constant.CONTAINER_SIZE_12,

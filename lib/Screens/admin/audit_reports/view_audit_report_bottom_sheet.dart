@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class ViewAuditReportBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -52,7 +53,7 @@ class _ViewAuditReportBottomSheetState
               padding: EdgeInsets.only(
                 left: Constant.CONTAINER_SIZE_16,
                 right: Constant.CONTAINER_SIZE_16,
-                top: Constant.CONTAINER_SIZE_10,
+                top: Constant.SIZE_10,
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -107,7 +108,8 @@ class _ViewAuditReportBottomSheetState
                       Container(
                         width: double.infinity,
                         height: Constant.CONATAINER_SIZE_400,
-                        color: Constant.transparent,
+                        // color: Constant.transparent,
+                        decoration: AppStyles.cardContainerDecoration(context),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -117,41 +119,30 @@ class _ViewAuditReportBottomSheetState
                                 child: Center(
                                   child: Padding(
                                     padding: EdgeInsets.only(
-                                        left: Constant.CONTAINER_SIZE_10,
-                                        right: Constant.CONTAINER_SIZE_10),
+                                        left: Constant.SIZE_10,
+                                        right: Constant.SIZE_10),
                                     child: SizedBox(
-                                      height: double.infinity,
-                                      width: double.infinity,
-                                      child: ClipRRect(
+                                        height: double.infinity,
+                                        width: double.infinity,
+                                        child: ClipRRect(
                                           borderRadius: BorderRadius.circular(
                                               Constant.SIZE_10),
                                           child: (data.auditData?.base64Image !=
                                                   null)
-                                              ? Image.memory(
-                                                  base64Decode(data.auditData
-                                                          ?.base64Image ??
-                                                      ""),
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error,
-                                                      stackTrace) {
-                                                    return Container(
-                                                      color: Colors.grey[200],
-                                                      child: Center(
-                                                        child: Icon(
-                                                          Icons.broken_image,
-                                                          color: Colors.grey,
-                                                          size: Constant
-                                                              .CONTAINER_SIZE_50,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
+                                              ? Container(
+                                                  decoration: AppStyles
+                                                      .cardContainerDecoration(
+                                                          context),
+                                                  child: _buildImageOrPdfViewer(
+                                                      context,
+                                                      data.auditData!
+                                                          .base64Image!),
                                                 )
                                               : Image.asset(
                                                   ImageAndSvgUtils.NO_IMAGE_JPG,
                                                   fit: BoxFit.cover,
-                                                )),
-                                    ),
+                                                ),
+                                        )),
                                   ),
                                 ),
                               ),
@@ -169,7 +160,7 @@ class _ViewAuditReportBottomSheetState
                                   const Color(0xFF000000),
                                   Constant.FONT_WEIGHT_500,
                                   Constant.CONTAINER_SIZE_16)),
-                          SizedBox(height: Constant.CONTAINER_SIZE_10),
+                          SizedBox(height: Constant.SIZE_10),
                           Text(data.auditData?.auditRemark ?? "",
                               style: AppStyles.customTextStyle(
                                   context,
@@ -229,5 +220,49 @@ class _ViewAuditReportBottomSheetState
         )
       ],
     );
+  }
+
+  Widget _buildImageOrPdfViewer(BuildContext context, String base64String) {
+    try {
+      final bytes = base64Decode(base64String);
+
+      // Check PDF by file signature (first few bytes of PDF = '%PDF')
+      final isPdf = bytes.length > 4 &&
+          ascii.decode(bytes.sublist(0, 4), allowInvalid: true) == '%PDF';
+
+      if (isPdf) {
+        return SfPdfViewer.memory(bytes);
+      } else {
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Center(
+              child: Text(
+                "Unsupported image format",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            );
+          },
+        );
+      }
+    } catch (e) {
+      return Center(
+        child: Text(
+          "Failed to load document",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+      );
+    }
   }
 }

@@ -14,14 +14,14 @@ class AdvanceSalaryListScreenState
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
 
-   int petrolPumpId = 0;
+  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
-       petrolPumpId = pumpId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -42,7 +42,7 @@ class AdvanceSalaryListScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w600,
+            Constant.FONT_WEIGHT_600,
             Constant.CONTAINER_SIZE_20,
           ),
         ),
@@ -58,8 +58,9 @@ class AdvanceSalaryListScreenState
             onPressed: () {
               showModalBottomSheet(
                 context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(Constant.CONTAINER_SIZE_24)),
                 ),
                 isScrollControlled: true,
                 builder: (context) =>
@@ -74,7 +75,7 @@ class AdvanceSalaryListScreenState
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               child: Column(
                 children: [
                   _buildSearchBar(),
@@ -123,7 +124,7 @@ class AdvanceSalaryListScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16,
                   ),
                 ),
@@ -146,7 +147,8 @@ class AdvanceSalaryListScreenState
               },
               child: Padding(
                 key: const ValueKey('customerList'),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(
+                    horizontal: Constant.CONTAINER_SIZE_16),
                 child: ListView.builder(
                   itemCount: filteredData.length,
                   itemBuilder: (context, index) {
@@ -156,7 +158,8 @@ class AdvanceSalaryListScreenState
                         ? customer.companyName
                         : null;
                     return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
+                      margin:
+                          EdgeInsets.only(bottom: Constant.SIZE_10),
                       decoration:
                           AppStyles.listCardContainerDecoration(context),
                       child: ListTile(
@@ -165,7 +168,7 @@ class AdvanceSalaryListScreenState
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
+                            Constant.FONT_WEIGHT_500,
                             Constant.CONTAINER_SIZE_18,
                           ),
                         ),
@@ -173,11 +176,10 @@ class AdvanceSalaryListScreenState
                             ? Text(
                                 company,
                                 style: AppStyles.customTextStyle(
-                                  context,
-                                  const Color(0xFF666666),
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_14,
-                                ),
+                                    context,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_14),
                               )
                             : null,
                         trailing: const Icon(Icons.chevron_right),
@@ -196,12 +198,8 @@ class AdvanceSalaryListScreenState
           error: (err, stack) => Center(
             child: Text(
               "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         );

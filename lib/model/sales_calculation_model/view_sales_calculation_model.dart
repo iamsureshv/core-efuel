@@ -105,6 +105,8 @@ class DispensingUnitSalesDetailResponses {
 
 class DispensingUnitSales {
   int? nozzleId;
+  int? nozzleNumber;
+
   double? openingNozzleReading;
   double? closingNozzleReading;
   double? salesVolume;
@@ -113,6 +115,7 @@ class DispensingUnitSales {
 
   DispensingUnitSales(
       {this.nozzleId,
+      this.nozzleNumber,
       this.openingNozzleReading,
       this.closingNozzleReading,
       this.salesVolume,
@@ -121,6 +124,8 @@ class DispensingUnitSales {
 
   DispensingUnitSales.fromJson(Map<String, dynamic> json) {
     nozzleId = json['nozzleId'];
+    nozzleNumber = json['nozzleNumber'];
+
     openingNozzleReading = json['openingNozzleReading'];
     closingNozzleReading = json['closingNozzleReading'];
     salesVolume = json['salesVolume'];
@@ -131,6 +136,8 @@ class DispensingUnitSales {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['nozzleId'] = this.nozzleId;
+    data['nozzleNumber'] = this.nozzleNumber;
+
     data['openingNozzleReading'] = this.openingNozzleReading;
     data['closingNozzleReading'] = this.closingNozzleReading;
     data['salesVolume'] = this.salesVolume;

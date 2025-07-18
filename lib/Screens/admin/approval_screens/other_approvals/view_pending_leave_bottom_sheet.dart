@@ -144,7 +144,7 @@ class _ViewPendingApprovalBottomSheetState
             ),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         // Approve Button
         Expanded(
           child: ElevatedButton(
@@ -152,7 +152,7 @@ class _ViewPendingApprovalBottomSheetState
               backgroundColor: Constant.GREEN_PRIMARY,
               minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
             ),
             onPressed: _isLoading ? null : () => _approveLeave(context),
@@ -320,7 +320,7 @@ class _ViewPendingApprovalBottomSheetState
 //                       decoration: BoxDecoration(
 //                         color: Constant.BLACK_SECONDARY,
 //                         borderRadius:
-//                             BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+//                             BorderRadius.circular(Constant.SIZE_10),
 //                       ),
 //                     ),
 //                   ),
@@ -477,7 +477,7 @@ class _ViewPendingApprovalBottomSheetState
 //                           ),
 //                         ),
 //                       ),
-//                       SizedBox(width: Constant.CONTAINER_SIZE_10),
+//                       SizedBox(width: Constant.SIZE_10),
 //                       Expanded(
 //                         child: ElevatedButton(
 //                           style: ElevatedButton.styleFrom(
@@ -486,7 +486,7 @@ class _ViewPendingApprovalBottomSheetState
 //                                 double.infinity, Constant.CONTAINER_SIZE_50),
 //                             shape: RoundedRectangleBorder(
 //                               borderRadius: BorderRadius.circular(
-//                                   Constant.CONTAINER_SIZE_10),
+//                                   Constant.SIZE_10),
 //                             ),
 //                           ),
 //                           onPressed: () async {

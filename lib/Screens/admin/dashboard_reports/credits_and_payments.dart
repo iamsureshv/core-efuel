@@ -98,7 +98,7 @@ class _CreditAndPaymentReportsScreenState
 
             return Container(
               height: Constant.CONTAINER_SIZE_45,
-              margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+              margin: EdgeInsets.only(bottom: Constant.SIZE_10),
               child: _buildSelectionField(
                 context: context,
                 title: "All Customer",
@@ -128,10 +128,10 @@ class _CreditAndPaymentReportsScreenState
       children: [
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
-          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           child: Column(
             children: [
-              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              SizedBox(height: Constant.SIZE_10),
               _buildFilterRow(context),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
               _buildFuelChartAndList(context, model)
@@ -143,7 +143,7 @@ class _CreditAndPaymentReportsScreenState
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
-          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           child: Column(
             children: [
               Row(
@@ -824,7 +824,7 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                                   return Text(
                                     '${(intValue ~/ 1000)}k',
                                     style: TextStyle(
-                                        fontSize: Constant.CONTAINER_SIZE_10),
+                                        fontSize: Constant.SIZE_10),
                                   );
                                 },
                               ),
@@ -859,14 +859,14 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                               BarChartRodData(
                                 toY: widget.creditData[i],
                                 color: Constant.GREEN_PRIMARY,
-                                width: Constant.CONTAINER_SIZE_10,
+                                width: Constant.SIZE_10,
                                 borderRadius:
                                     BorderRadius.circular(Constant.SIZE_04),
                               ),
                               BarChartRodData(
                                 toY: widget.paymentData[i],
                                 color: Constant.BLACK_PRIMARY,
-                                width: Constant.CONTAINER_SIZE_10,
+                                width: Constant.SIZE_10,
                                 borderRadius:
                                     BorderRadius.circular(Constant.SIZE_04),
                               ),

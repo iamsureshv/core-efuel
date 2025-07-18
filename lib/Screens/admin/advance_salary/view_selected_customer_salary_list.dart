@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewSelecteUserSalaryScreen extends ConsumerStatefulWidget {
@@ -121,7 +120,7 @@ class _ViewSelecteUserSalaryScreenState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w500,
+              Constant.FONT_WEIGHT_500,
               Constant.CONTAINER_SIZE_16,
             ),
           ));
@@ -182,7 +181,7 @@ class _ViewSelecteUserSalaryScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16,
                   ),
                 ),
@@ -190,7 +189,6 @@ class _ViewSelecteUserSalaryScreenState
             : ListView(
                 padding: EdgeInsets.only(top: Constant.SIZE_08),
                 children: sortedKeys.expand((monthYear) {
-                  // Sort items within the month by createdDate in descending order
                   groupedData[monthYear]!.sort((a, b) {
                     DateTime dateA =
                         DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
@@ -204,11 +202,11 @@ class _ViewSelecteUserSalaryScreenState
                       decoration:
                           AppStyles.listCardHeaderContainerDecoration(context),
                       margin: EdgeInsets.symmetric(
-                          vertical: Constant.CONTAINER_SIZE_10),
+                          vertical: Constant.SIZE_10),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                            vertical: Constant.CONTAINER_SIZE_10,
-                            horizontal: Constant.CONTAINER_SIZE_10),
+                            vertical: Constant.SIZE_10,
+                            horizontal: Constant.SIZE_10),
                         child: Text(
                           monthYear,
                           style: AppStyles.customTextStyle(
@@ -230,26 +228,10 @@ class _ViewSelecteUserSalaryScreenState
                             child:
                                 ViewPendingAdvanceSalaryBottomSheet(data: item),
                           );
-                          // showModalBottomSheet(
-                          //   context: context,
-                          //   isScrollControlled: true,
-                          //   shape: RoundedRectangleBorder(
-                          //     borderRadius: BorderRadius.vertical(
-                          //       top:
-                          //           Radius.circular(Constant.CONTAINER_SIZE_20),
-                          //     ),
-                          //   ),
-                          //   backgroundColor: Constant.WHITE_SECONDARY,
-                          //   builder: (context) {
-                          //     return ViewPendingAdvanceSalaryBottomSheet(
-                          //       data: item,
-                          //     );
-                          //   },
-                          // );
                         },
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(10),
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          padding: EdgeInsets.all(Constant.SIZE_10),
                           decoration:
                               AppStyles.listCardContainerDecoration(context),
                           child: Row(
@@ -263,7 +245,7 @@ class _ViewSelecteUserSalaryScreenState
                                       style: AppStyles.customTextStyle(
                                         context,
                                         Constant.BLACK_PRIMARY,
-                                        FontWeight.w500,
+                                        Constant.FONT_WEIGHT_500,
                                         Constant.CONTAINER_SIZE_18,
                                       ),
                                     ),
@@ -272,8 +254,8 @@ class _ViewSelecteUserSalaryScreenState
                                         item.requestedDate!,
                                         style: AppStyles.customTextStyle(
                                           context,
-                                          const Color(0xFF666666),
-                                          FontWeight.w500,
+                                          Constant.BLACK_SECONDARY,
+                                          Constant.FONT_WEIGHT_500,
                                           Constant.CONTAINER_SIZE_14,
                                         ),
                                       ),
@@ -283,7 +265,7 @@ class _ViewSelecteUserSalaryScreenState
                                         style: AppStyles.customTextStyle(
                                           context,
                                           handleColors(item.status!),
-                                          FontWeight.w500,
+                                          Constant.FONT_WEIGHT_500,
                                           Constant.CONTAINER_SIZE_14,
                                         ),
                                       ),
@@ -295,16 +277,16 @@ class _ViewSelecteUserSalaryScreenState
                                   item.requestedAmount.toString(),
                                   style: AppStyles.customTextStyle(
                                     context,
-                                    const Color(0xFF666666),
-                                    FontWeight.w500,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_500,
                                     Constant.CONTAINER_SIZE_14,
                                   ),
                                 ),
-                              const SizedBox(width: 20),
-                              const Icon(
+                              SizedBox(width: Constant.CONTAINER_SIZE_20),
+                              Icon(
                                 Icons.arrow_forward_ios,
-                                size: 16,
-                                color: Color(0xFF666666),
+                                size: Constant.CONTAINER_SIZE_16,
+                                color: Constant.BLACK_SECONDARY,
                               ),
                             ],
                           ),
@@ -324,7 +306,7 @@ class _ViewSelecteUserSalaryScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),

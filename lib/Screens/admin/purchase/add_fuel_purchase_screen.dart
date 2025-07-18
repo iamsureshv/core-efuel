@@ -1,31 +1,11 @@
-import 'dart:io';
-
-import 'package:collection/collection.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 
 class FuelPurchaseScreen extends ConsumerStatefulWidget {
   const FuelPurchaseScreen({super.key, required this.isEdit, this.fuelData});
@@ -85,15 +65,24 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.fuelData!.fuelData!;
 
-        ref
-            .read(selectedImageProvider.notifier)
-            .setImage(File(widget.fuelData!.invoicePdfFileName!));
+        final pdfBase64Image = widget.fuelData!.invoicePdf;
+
+        if (pdfBase64Image?.isNotEmpty ?? false) {
+          Utils.base64ToFile(pdfBase64Image!,
+                  widget.fuelData!.invoicePdfFileName ?? "purchase.pdf")
+              .then((file) {
+            setState(() {
+              ref.read(selectedImageProvider.notifier).setImage(file);
+            });
+          });
+        }
 
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
         invoiceDateController.text = data.invoiceDate ?? '';
         delivaryDateController.text = data.deliveryDate ?? '';
         roundOffController.text = data.roundOff?.toString() ?? '';
+        inVoiceAmountController.text = data.invoiceAmount?.toString() ?? '';
 
         // Provider values
         invoiceNotifier.setId(data.purchaseId!);
@@ -102,6 +91,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         invoiceNotifier.setInvoiceDate(data.invoiceDate ?? '');
         invoiceNotifier.setDeliveryDate(data.deliveryDate ?? '');
         invoiceNotifier.setRoundOff((data.roundOff ?? 0.0).toString());
+        invoiceNotifier.setAmount((data.invoiceAmount ?? 0.0).toString());
 
         // Prefill Fuel Entries
         final productDetails = widget.fuelData?.fuelTypes ?? [];
@@ -110,7 +100,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
         for (final product in productDetails) {
           final entry = FuelEntry(
-            id: product.id ?? DateTime.now().millisecondsSinceEpoch,
+            id: product.id ?? 0,
             fuelType: product.fuelType ?? '',
             litres: product.litres ?? 0.0,
             baseValue: product.baseValue ?? 0.0,
@@ -127,6 +117,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
           "invoiceDate": invoiceDateController.text,
           "deliveryDate": delivaryDateController.text,
           "roundOff": roundOffController.text,
+          "invoiceAmount": inVoiceAmountController.text
         };
       }
     });
@@ -144,6 +135,15 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         .where((item) => item != "CNG" && item != "Others")
         .toList();
     final selectedImage = ref.watch(selectedImageProvider);
+    final fuelList = ref.watch(fuelListProvider);
+    inVoiceAmountController.text = fuelList
+        .fold(0.0, (sum, entry) => sum + (entry.amount ?? 0.0))
+        .toStringAsFixed(2);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(invoiceProvider.notifier)
+          .setAmount(inVoiceAmountController.text);
+    });
 
     final invoice = ref.watch(invoiceProvider);
     Utils.printLog("${invoice.vendorNameError}");
@@ -164,6 +164,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                 "invoiceDate": invoiceDateController.text,
                 "deliveryDate": delivaryDateController.text,
                 "roundOff": roundOffController.text,
+                "invoiceAmount": inVoiceAmountController.text
               });
 
               final fuelList = ref.watch(fuelListProvider);
@@ -192,7 +193,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
               if (selectedImage == null) {
                 Utils.showToasts(
-                    "Please upload invoice PDF ", context, ToastGravity.CENTER);
+                    "Please upload invoice ", context, ToastGravity.CENTER);
                 return;
               }
 
@@ -211,10 +212,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
+              backgroundColor: Constant.GREEN_PRIMARY,
               foregroundColor: Constant.WHITE_PRIMARY,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
               padding: EdgeInsets.symmetric(
                 vertical: Constant.CONTAINER_SIZE_12,
@@ -243,7 +244,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
                     child: Text(
-                      "Invoice Pdf",
+                      "Invoice",
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
@@ -252,41 +253,52 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const DottedBoxCaptureButton(),
+                  DottedBoxCaptureButton(
+                    onPressed: pickPdfFile,
+                    title: 'Please upload the invoice for this purchase',
+                    subtitle: "Supported formats: PDF maximum size 5MB",
+                    buttonText: 'Upload Invoice',
+                  ),
                   const SizedBox(height: 10),
                   if (selectedImage != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_SECONDARY,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.image, color: Colors.black54),
-                          const SizedBox(width: 10),
-                          // Show only the file name
-                          Expanded(
-                            child: Text(
-                              selectedImage.path.split('/').last,
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_400,
-                                Constant.CONTAINER_SIZE_14,
+                    GestureDetector(
+                      onTap: () {
+                        NavUtil.navigateToPushScreen(context,
+                            ImagePreviewPage(imageUrls: [selectedImage]));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_SECONDARY,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.image, color: Colors.black54),
+                            const SizedBox(width: 10),
+                            // Show only the file name
+                            Expanded(
+                              child: Text(
+                                selectedImage.path.split('/').last,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                               ),
                             ),
-                          ),
 
-                          Utils.buildPopupMenu(
-                            context: context,
-                            onRemove: () {
-                              ref.invalidate(selectedImageProvider);
-                            },
-                          ),
-                        ],
+                            Utils.buildPopupMenu(
+                              context: context,
+                              onRemove: () {
+                                ref.invalidate(selectedImageProvider);
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   const SizedBox(height: 14),
@@ -358,34 +370,35 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Round Off*",
-                          "Enter Number",
-                          roundOffController,
-                          invoice.roundOffError,
-                          isNumKeyboard: true,
+                        child: CommonTextFieldWidget(
+                          header: "Round Off*",
+                          placeholder: "Enter Number",
+                          errorText: invoice.roundOffError,
+                          controller: roundOffController,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setRoundOff(value),
+                          isDecimalEnable: true,
                         ),
                       ),
                       const SizedBox(width: 8),
-
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Invoice Amount*",
-                          "Enter Number",
-                          inVoiceAmountController,
-                          invoice.roundOffError,
-                          isNumKeyboard: true,
-                          onChanged: (value) => ref
-                              .watch(invoiceProvider.notifier)
-                              .setRoundOff(value),
+                        child: CommonTextFieldWidget(
+                          header: "Invoice Amount*",
+                          placeholder: "Enter Number",
+                          errorText: invoice.invoiceAmountError,
+                          controller: inVoiceAmountController,
+                          onChanged: (value) {
+                            if (value.isNotEmpty) {
+                              ref
+                                  .watch(invoiceProvider.notifier)
+                                  .setAmount(value);
+                            }
+                          },
+                          isDecimalEnable: true,
+                          isReadOnly: true,
                         ),
                       ),
-                      // Expanded(child: Container()),
                     ],
                   ),
                 ],
@@ -400,6 +413,32 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> pickPdfFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+
+    if (result != null && result.files.single.path != null) {
+      File pdfFile = File(result.files.single.path!);
+      int fileSizeInBytes = pdfFile.lengthSync();
+      double fileSizeInMB = fileSizeInBytes / (1024 * 1024);
+
+      if (fileSizeInMB <= 5) {
+        ref.read(selectedImageProvider.notifier).setImage(pdfFile);
+      } else {
+        Utils.showToasts(
+            "File size should not exceed 5MB.",
+            // ignore: use_build_context_synchronously
+            context,
+            ToastGravity.CENTER);
+      }
+    } else {
+      // ignore: use_build_context_synchronously
+      Utils.showToasts("No PDF file selected..", context, ToastGravity.CENTER);
+    }
   }
 
   List<Map<String, dynamic>> addFuelTypeJsonData() {
@@ -498,6 +537,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
   }
 
   DateTime? invoiceDateTime;
+
   DateTime? deliveryDateTime;
 
   Future<void> _selectDate(String label) async {
@@ -506,8 +546,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(containerHeight: 210.0),
-      minTime: now,
-      maxTime: DateTime(2100, 12, 31),
+      minTime: DateTime(2000, 1, 1), // ✅ allow past dates
+      maxTime: DateTime(2100, 12, 31), // ✅ allow far future dates
       showTitleActions: true,
       onConfirm: (date) {
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
@@ -686,14 +726,19 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     );
   }
 
-  void _showFuelInputBottomSheet(BuildContext context, String filename) {
+  void _showFuelInputBottomSheet(BuildContext context, String fuelType) {
+    final existing =
+        ref.read(fuelListProvider.notifier).getByFuelType(fuelType);
     showDialog(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (context) => FuelInputDialog(
         fuelType: 'Ravi',
-        child: FuelInputBottomSheet(fuelType: filename),
+        child: FuelInputBottomSheet(
+          fuelType: fuelType,
+          existingId: existing?.id,
+        ),
       ),
     );
   }

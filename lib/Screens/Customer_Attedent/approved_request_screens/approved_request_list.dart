@@ -160,7 +160,7 @@ class RequestCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
       child: Container(
         decoration: AppStyles.listCardContainerDecoration(context),
         child: ListTile(

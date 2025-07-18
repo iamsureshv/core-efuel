@@ -1,14 +1,14 @@
 class CreateDensityRegisterModel {
   DensityDetailsRequest? densityDetailsRequest;
   List<TankerDetailsRequests>? tankerDetailsRequests;
-  ReciptDetailsReq? reciptDetailsReq;
+  ReciptDetailsReq? receiptDetailsReq;
   PredecantationdensityReq? predecantationdensityReq;
   PredecantationdensityReq? postDecantationDensityReq;
 
   CreateDensityRegisterModel(
       {this.densityDetailsRequest,
       this.tankerDetailsRequests,
-      this.reciptDetailsReq,
+      this.receiptDetailsReq,
       this.predecantationdensityReq,
       this.postDecantationDensityReq});
 
@@ -22,8 +22,8 @@ class CreateDensityRegisterModel {
         tankerDetailsRequests!.add(new TankerDetailsRequests.fromJson(v));
       });
     }
-    reciptDetailsReq = json['reciptDetailsReq'] != null
-        ? new ReciptDetailsReq.fromJson(json['reciptDetailsReq'])
+    receiptDetailsReq = json['receiptDetailsReq'] != null
+        ? new ReciptDetailsReq.fromJson(json['receiptDetailsReq'])
         : null;
     predecantationdensityReq = json['predecantationdensityReq'] != null
         ? new PredecantationdensityReq.fromJson(
@@ -38,7 +38,7 @@ class CreateDensityRegisterModel {
   CreateDensityRegisterModel copyWith({
     DensityDetailsRequest? densityDetailsRequest,
     List<TankerDetailsRequests>? tankerDetailsRequests,
-    ReciptDetailsReq? reciptDetailsReq,
+    ReciptDetailsReq? receiptDetailsReq,
     PredecantationdensityReq? predecantationdensityReq,
     PredecantationdensityReq? postDecantationDensityReq,
   }) {
@@ -47,7 +47,7 @@ class CreateDensityRegisterModel {
           densityDetailsRequest ?? this.densityDetailsRequest,
       tankerDetailsRequests:
           tankerDetailsRequests ?? this.tankerDetailsRequests,
-      reciptDetailsReq: reciptDetailsReq ?? this.reciptDetailsReq,
+      receiptDetailsReq: receiptDetailsReq ?? this.receiptDetailsReq,
       predecantationdensityReq:
           predecantationdensityReq ?? this.predecantationdensityReq,
       postDecantationDensityReq:
@@ -64,8 +64,8 @@ class CreateDensityRegisterModel {
       data['tankerDetailsRequests'] =
           this.tankerDetailsRequests!.map((v) => v.toJson()).toList();
     }
-    if (this.reciptDetailsReq != null) {
-      data['reciptDetailsReq'] = this.reciptDetailsReq!.toJson();
+    if (this.receiptDetailsReq != null) {
+      data['receiptDetailsReq'] = this.receiptDetailsReq!.toJson();
     }
     if (this.predecantationdensityReq != null) {
       data['predecantationdensityReq'] =

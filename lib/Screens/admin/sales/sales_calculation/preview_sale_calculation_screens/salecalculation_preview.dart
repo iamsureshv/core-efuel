@@ -112,7 +112,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                           height: 18,
                         ),
                         SizedBox(
-                          width: Constant.CONTAINER_SIZE_10,
+                          width: Constant.SIZE_10,
                         ),
                         Text(
                           widget.openingBalance,
@@ -130,7 +130,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
             ),
           ),
           SizedBox(
-            height: Constant.CONTAINER_SIZE_10,
+            height: Constant.SIZE_10,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -261,7 +261,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       backgroundColor: Constant.GREEN_PRIMARY,
       foregroundColor: Constant.WHITE_PRIMARY,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
     );
   }

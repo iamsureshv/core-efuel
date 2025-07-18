@@ -140,12 +140,12 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
               onTap: () => setState(() => selectedCategory = e.category),
               child: Container(
                 padding: EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_10, vertical: 8),
+                    horizontal: Constant.SIZE_10, vertical: 8),
                 decoration: BoxDecoration(
                   color:
                       isSelected ? Constant.BLACK_PRIMARY : Colors.transparent,
                   borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      BorderRadius.circular(Constant.SIZE_10),
                   border:
                       Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
                 ),

@@ -314,7 +314,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
           style: ElevatedButton.styleFrom(
             backgroundColor: Constant.GREEN_PRIMARY,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
             ),
           ),
           onPressed: () async {
@@ -415,7 +415,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
         decoration: BoxDecoration(
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           border: Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
         ),
         child: Text(

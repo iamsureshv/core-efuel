@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelStockGroupedView extends ConsumerWidget {
@@ -35,9 +36,9 @@ class FuelStockGroupedView extends ConsumerWidget {
   Widget _noDataWidget(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.all(16),
-      height: 100,
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+      margin: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+      height: Constant.CONTAINER_SIZE_100,
       decoration: AppStyles.cardContainerDecoration(context),
       child: Center(
         child: Text(
@@ -59,26 +60,30 @@ class FuelStockGroupedView extends ConsumerWidget {
     List<FuelStockList> stockList,
   ) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      margin: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_14),
+      margin: EdgeInsets.all(Constant.CONTAINER_SIZE_14),
       decoration: AppStyles.cardContainerDecoration(context),
       child: GridView.count(
         shrinkWrap: true,
         crossAxisCount: 2,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 10,
+        mainAxisSpacing: Constant.CONTAINER_SIZE_12,
+        crossAxisSpacing: Constant.CONTAINER_SIZE_12,
         childAspectRatio: 1.7,
         physics: const NeverScrollableScrollPhysics(),
         children: stockList.map((stock) {
           final title = stock.fuelType ?? "N/A";
+
+          final tankNo = "Tank ${stock.tank ?? "-"}";
+
           final capacity = "Tank ${stock.tankCapacity ?? "-"}";
           final value =
               "${(stock.currentStock ?? 0).toStringAsFixed(2)} ${stock.uom ?? ""}";
           final quantity =
-              "${(stock.tankCapacity ?? 0).toStringAsFixed(2)} ${stock.uom ?? ""}";
+              "${(stock.tankCapacity ?? 0).toStringAsFixed(0)} ${stock.uom ?? ""}";
 
           return FuelCard(
             title: title,
+            tankNo: tankNo,
             capacity: capacity,
             value: value,
             quantity: quantity,
@@ -91,28 +96,52 @@ class FuelStockGroupedView extends ConsumerWidget {
   }
 
   void _openBottomSheet(BuildContext context, FuelStockList stock) {
-    showModalBottomSheet(
+    Utils.showAnimatedBottomDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Constant.CONTAINER_SIZE_20),
-        ),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: AddStockLevelBottomSheet(
-          selectedLeaveType: 'Fuel Stock',
-          isEdit: true,
-          fuelStock: stock,
-        ),
+      header: "",
+      child: AddStockLevelBottomSheet(
+        selectedLeaveType: 'Fuel Stock',
+        isEdit: true,
+        fuelStock: stock,
       ),
     );
   }
+
+  // void _confirmDelete(BuildContext context, WidgetRef ref, int? id) {
+  //   if (id == null) return;
+
+  //   Utils.showCustomDialogueBox(
+  //     context: context,
+  //     title: "Confirm Deletion?",
+  //     message:
+  //         "Are you sure you want to delete this? This action cannot be undone.",
+  //     onConfirm: () async {
+
+  //       ref.read(deleteStockLoadingProvider.notifier).state = true;
+
+  //       try {
+  //         final params = {"id": id, "fuelType": "Fuel"};
+  //         final response = await ref.read(deleteApiProvider(params).future);
+
+  //         final msg = response.message?.isNotEmpty == true
+  //             ? response.message
+  //             : response.error;
+
+  //         if (msg != null && msg.isNotEmpty) {
+  //           // ignore: use_build_context_synchronously
+  //           Utils.showToasts(msg, context, ToastGravity.CENTER);
+  //           ref.invalidate(getFuelStockLevelsProvider);
+  //         }
+  //       } catch (e) {
+  //         Utils.printLog('Fuel Delete Error: $e');
+  //         // ignore: use_build_context_synchronously
+  //         Utils.showToasts("Delete failed", context, ToastGravity.CENTER);
+  //       } finally {
+  //         ref.read(deleteStockLoadingProvider.notifier).state = false;
+  //       }
+  //     },
+  //   );
+  // }
 
   void _confirmDelete(BuildContext context, WidgetRef ref, int? id) {
     if (id == null) return;
@@ -124,6 +153,8 @@ class FuelStockGroupedView extends ConsumerWidget {
           "Are you sure you want to delete this? This action cannot be undone.",
       onConfirm: () async {
         try {
+          ref.read(deleteStockLoadingProvider.notifier).state = true;
+
           final params = {"id": id, "fuelType": "Fuel"};
           final response = await ref.read(deleteApiProvider(params).future);
 
@@ -135,10 +166,12 @@ class FuelStockGroupedView extends ConsumerWidget {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               Utils.showToasts(msg, context, ToastGravity.CENTER);
               ref.invalidate(getFuelStockLevelsProvider);
+              ref.read(deleteStockLoadingProvider.notifier).state = false;
             });
           }
         } catch (e) {
           Utils.printLog('Fuel Delete Error: $e');
+          ref.read(deleteStockLoadingProvider.notifier).state = false;
         }
       },
     );
@@ -147,6 +180,7 @@ class FuelStockGroupedView extends ConsumerWidget {
 
 class FuelCard extends StatelessWidget {
   final String title;
+  final String tankNo;
   final String capacity;
   final String value;
   final String quantity;
@@ -156,6 +190,7 @@ class FuelCard extends StatelessWidget {
   const FuelCard({
     super.key,
     required this.title,
+    required this.tankNo,
     required this.capacity,
     required this.quantity,
     required this.value,
@@ -168,17 +203,17 @@ class FuelCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Constant.WHITE_SECONDARY,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
       ),
       child: Stack(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 Row(
                   children: [
                     Text(
@@ -190,50 +225,59 @@ class FuelCard extends StatelessWidget {
                         Constant.CONTAINER_SIZE_18,
                       ),
                     ),
-                    Text(
-                      " / $capacity",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14,
+                    Expanded(
+                      child: Text(
+                        " / $tankNo",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      value,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_20,
+                SizedBox(height: Constant.SIZE_04),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        value,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
                       ),
-                    ),
-                    Text(
-                      " / $quantity",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14,
+                      Expanded(
+                        child: Text(
+                          " / $quantity",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
           Positioned(
-            right: 0,
-            top: 0,
+            right: -Constant.SIZE_05,
+            top: -Constant.SIZE_10,
             child: Utils.buildPopupMenus(
               context: context,
               isShowIconVeritcal: true,
-              color: Constant.BLACK_PRIMARY,
+              color: Constant.GREEN_PRIMARY,
               menuItems: [
                 PopupMenuEntryData(
                   label: 'Edit',

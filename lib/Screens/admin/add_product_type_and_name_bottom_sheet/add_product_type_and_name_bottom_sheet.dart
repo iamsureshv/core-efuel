@@ -58,7 +58,7 @@ class _AddProductTypeAndNameBottomSheetState
         Padding(
           padding: EdgeInsets.fromLTRB(
             Constant.CONTAINER_SIZE_16,
-            Constant.CONTAINER_SIZE_10,
+            Constant.SIZE_10,
             Constant.CONTAINER_SIZE_16,
             Constant.SIZE_00,
           ),
@@ -124,7 +124,7 @@ class _AddProductTypeAndNameBottomSheetState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
           padding: EdgeInsets.symmetric(
             vertical: Constant.CONTAINER_SIZE_12,
@@ -165,25 +165,27 @@ class _AddProductTypeAndNameBottomSheetState
       message: "Are you sure you want to add this ${widget.header}?",
       onConfirm: () async {
         setState(() => _isLoading = true);
+        final networkConnected =
+            await ref.read(networkProvider.notifier).isNetworkAvailable();
 
+        if (!networkConnected) {
+          Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+          return;
+        }
         try {
           if (!widget.isEdit) {
             Utils.printLog("Selected Type ${widget.selectedType}");
             final type = widget.selectedType?.trim();
             if (type != null && type.isNotEmpty) {
               final newValue = "$password#true";
-              ref
-                  .read(dropdownProvider.notifier)
-                  .updateItem(type, widget.selectedValue!, newValue);
-
+              ref.read(dropdownProvider.notifier).addItem(type, newValue);
               if (mounted) {
                 Utils.showToasts(
-                  "${widget.header} successfully added.",
+                  "New ${widget.header} successfully added.",
                   context,
                   ToastGravity.CENTER,
                 );
-                ref.read(newlyAddedDropdownValueProvider.notifier).state =
-                    newValue;
+
                 NavUtil.onBackPressed(context);
               }
             } else {
@@ -210,13 +212,22 @@ class _AddProductTypeAndNameBottomSheetState
             final type = widget.selectedType?.trim();
             if (type != null && type.isNotEmpty) {
               final newValue = "$password#true";
-              ref.read(dropdownProvider.notifier).addItem(type, newValue);
+              ref
+                  .read(dropdownProvider.notifier)
+                  .updateItem(type, widget.selectedValue!, newValue);
 
               if (mounted && message != null && message.isNotEmpty) {
-                Utils.showToasts(message, context, ToastGravity.CENTER);
-                ref.read(newlyAddedDropdownValueProvider.notifier).state =
-                    newValue;
-                NavUtil.onBackPressed(context);
+                if (message.trim() ==
+                    "Old value is currently in use and cannot be renamed.") {
+                  Utils.showToasts(
+                      "Updated Successfully", context, ToastGravity.CENTER);
+                  NavUtil.onBackPressed(context);
+
+                  // selectedValue = null;
+                } else {
+                  Utils.showToasts(message, context, ToastGravity.CENTER);
+                  NavUtil.onBackPressed(context);
+                }
               }
             }
           }

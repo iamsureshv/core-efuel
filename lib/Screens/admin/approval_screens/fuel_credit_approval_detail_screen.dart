@@ -158,7 +158,7 @@ class FuelApprovedRequestFuelDetailsState
                         ],
                       ),
                       SizedBox(
-                        height: Constant.CONTAINER_SIZE_10,
+                        height: Constant.SIZE_10,
                       ),
                       Expanded(
                         child: SingleChildScrollView(
@@ -378,7 +378,7 @@ class FuelApprovedRequestFuelDetailsState
                                 },
                               ),
                               SizedBox(
-                                height: Constant.CONTAINER_SIZE_10,
+                                height: Constant.SIZE_10,
                               ),
                               Container(
                                 decoration:
@@ -419,9 +419,9 @@ class FuelApprovedRequestFuelDetailsState
                                         decoration: InputDecoration(
                                           contentPadding: EdgeInsets.symmetric(
                                               vertical:
-                                                  Constant.CONTAINER_SIZE_10,
+                                                  Constant.SIZE_10,
                                               horizontal:
-                                                  Constant.CONTAINER_SIZE_10),
+                                                  Constant.SIZE_10),
                                           hintText: StringsUtil.ENTER_TEXT,
                                           hintStyle: AppStyles.customTextStyle(
                                             context,
@@ -433,7 +433,7 @@ class FuelApprovedRequestFuelDetailsState
                                           fillColor: Constant.WHITE_PRIMARY,
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_10),
+                                                Constant.SIZE_10),
                                             borderSide: const BorderSide(
                                               color: Constant.BLACK_SECONDARY,
                                               width: 0.3,
@@ -441,7 +441,7 @@ class FuelApprovedRequestFuelDetailsState
                                           ),
                                           focusedBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_10),
+                                                Constant.SIZE_10),
                                             borderSide: const BorderSide(
                                               color: Constant.GREEN_PRIMARY,
                                               width: 1.5,
@@ -449,7 +449,7 @@ class FuelApprovedRequestFuelDetailsState
                                           ),
                                           enabledBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_10),
+                                                Constant.SIZE_10),
                                             borderSide: const BorderSide(
                                               color: Constant.BLACK_SECONDARY,
                                               width: 0.2,
@@ -457,7 +457,7 @@ class FuelApprovedRequestFuelDetailsState
                                           ),
                                           errorBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
-                                                Constant.CONTAINER_SIZE_10),
+                                                Constant.SIZE_10),
                                             borderSide: const BorderSide(
                                               color: Constant.RED_PRIMARY,
                                               width: 1.5,
@@ -467,7 +467,7 @@ class FuelApprovedRequestFuelDetailsState
                                       ),
                                     ),
                                     SizedBox(
-                                      height: Constant.CONTAINER_SIZE_10,
+                                      height: Constant.SIZE_10,
                                     )
                                   ],
                                 ),
@@ -483,7 +483,7 @@ class FuelApprovedRequestFuelDetailsState
               loading: () => Center(child: ColorLoader3()),
               error: (err, stack) => Center(
                 child: Padding(
-                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
+                  padding: EdgeInsets.all(Constant.SIZE_10),
                   child: Text(
                     err.toString(),
                     style: AppStyles.customTextStyle(
@@ -544,7 +544,7 @@ class FuelApprovedRequestFuelDetailsState
                   ),
                 ),
               ),
-              SizedBox(width: Constant.CONTAINER_SIZE_10),
+              SizedBox(width: Constant.SIZE_10),
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -553,7 +553,7 @@ class FuelApprovedRequestFuelDetailsState
                         Size(double.infinity, Constant.CONTAINER_SIZE_50),
                     shape: RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                          BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   onPressed: () async {

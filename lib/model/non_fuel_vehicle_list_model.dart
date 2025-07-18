@@ -1,17 +1,15 @@
 class NonFuelVehicleListModel {
   String driverFullName;
   String vehicleNumber;
-  String? createdBy;
-  String? createdByEmailId;
+  int? createdByUserId;
   int? customerId;
   int? petrolPumpId;
-  List<Product> products;
+  List<NonFuelProduct> products;
 
   NonFuelVehicleListModel({
     required this.driverFullName,
     required this.vehicleNumber,
-    this.createdBy,
-    this.createdByEmailId,
+    this.createdByUserId,
     this.customerId,
     required this.petrolPumpId,
     required this.products,
@@ -22,21 +20,19 @@ class NonFuelVehicleListModel {
     return NonFuelVehicleListModel(
       driverFullName: json['driverFullName'] ?? '',
       vehicleNumber: json['vehicleNumber'] ?? '',
-      createdBy: json['createdBy'] ?? '',
-      createdByEmailId: json['createdByEmailId'] ?? '',
+      createdByUserId: json['createdByUserId'] ?? 0,
       customerId: json['customerId'] ?? 0,
       petrolPumpId: json['petrolPumpId'] ?? 0,
       products: (json['products'] as List<dynamic>)
           .map((item) =>
-              Product.fromJson(item)) // Convert List of Maps to List<Product>
+              NonFuelProduct.fromJson(item)) // Convert List of Maps to List<Product>
           .toList(),
     );
   }
   Map<String, dynamic> toMapJsons() => {
         "driverFullName": driverFullName,
         "vehicleNumber": vehicleNumber,
-        "createdBy": createdBy,
-        "createdByEmailId": createdByEmailId,
+        "createdByUserId": createdByUserId,
         "customerId": customerId,
         "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.updateToJson()).toList(),
@@ -45,8 +41,7 @@ class NonFuelVehicleListModel {
   Map<String, dynamic> toJson() => {
         "driverFullName": driverFullName,
         "vehicleNumber": vehicleNumber,
-        "createdBy": createdBy,
-        "createdByEmailId": createdByEmailId,
+        "createdByUserId": createdByUserId,
         "customerId": customerId,
         "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.toJson()).toList(),
@@ -54,7 +49,7 @@ class NonFuelVehicleListModel {
 }
 
 // ✅ Also add fromJson to Product class
-class Product {
+class NonFuelProduct {
   String? creditId;
   String productCategory;
   String productName;
@@ -63,7 +58,7 @@ class Product {
   String? paymentType;
   double price;
 
-  Product({
+  NonFuelProduct({
     this.creditId,
     required this.productCategory,
     required this.productName,
@@ -74,8 +69,8 @@ class Product {
   });
 
   // ✅ Add this fromJson constructor
-  factory Product.fromJson(Map<String, dynamic> json) {
-    return Product(
+  factory NonFuelProduct.fromJson(Map<String, dynamic> json) {
+    return NonFuelProduct(
       productCategory: json['productCategory'] ?? '',
       productName: json['productName'] ?? '',
       price: json['price'] ?? 0.0,

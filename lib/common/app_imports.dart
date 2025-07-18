@@ -24,6 +24,7 @@ export 'package:fl_chart/fl_chart.dart';
 export 'package:table_calendar/table_calendar.dart';
 // hide TextDirection from intl to avoid conflict with dart:ui
 export 'package:intl/intl.dart' hide TextDirection;
+export 'package:url_launcher/url_launcher.dart';
 
 // Utilities
 export 'package:efuelsoft/utility/network_url.dart';
@@ -49,7 +50,7 @@ export 'package:efuelsoft/provider/FuelAndNonFuelProvider/fuel_non_fuel_provider
 export 'package:efuelsoft/network/ApiCallPresentor.dart';
 export 'package:efuelsoft/provider/LoginProvider/login_provider.dart';
 export 'package:efuelsoft/provider/initialsetup_Provider/approval_transaction_provider.dart';
-export 'package:efuelsoft/provider/initialsetup_Provider/dealerMargin_provider.dart';
+export 'package:efuelsoft/provider/initialsetup_Provider/dealer_margin_provider.dart';
 export 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
 export 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
 export 'package:efuelsoft/provider/initialsetup_Provider/nonFuel_StockDetails_Provider.dart';
@@ -177,7 +178,6 @@ export 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_
 export 'package:efuelsoft/Screens/Customer_Attedent/notifications/notification_list.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/create_advace_salary_bottom_sheet.dart';
-export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/credit_status_and_request_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/non_fuel_credit_request_screen.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/credit_pending_approval_nonfuel.dart';
@@ -219,3 +219,12 @@ export 'package:efuelsoft/Screens/admin/profit_and_loss/create_profit_and_loss.d
 export 'package:efuelsoft/Screens/admin/profit_and_loss/view_profit_and_loss.dart';
 export 'package:efuelsoft/Screens/admin/stock_level/fuel_stock_list_screen.dart';
 export 'package:efuelsoft/Screens/admin/stock_level/non_fuel_stock_list_screen.dart';
+export 'package:efuelsoft/Screens/super_admin/excel_upload_bottom_sheet.dart';
+export 'package:file_picker/file_picker.dart';
+export 'package:efuelsoft/Screens/super_admin/preview_uploaded_details.dart';
+export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/view_advance_salary_bottom_sheet.dart';
+export 'package:uuid/uuid.dart';
+export 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_details_screen.dart';
+export 'package:efuelsoft/Screens/admin/profile/approve_settings_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/profile/notification_settings_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/profile/transaction_bottom_sheet.dart';

@@ -202,8 +202,8 @@ class ApprovedRequestFuelDetailsState
               borderType: BorderType.RRect,
               radius: Radius.circular(Constant.CONTAINER_SIZE_20),
               dashPattern: [
-                Constant.CONTAINER_SIZE_10,
-                Constant.CONTAINER_SIZE_10
+                Constant.SIZE_10,
+                Constant.SIZE_10
               ],
               strokeCap: StrokeCap.round,
               color: Constant.BLACK_PRIMARY,
@@ -462,7 +462,7 @@ class ApprovedRequestFuelDetailsState
                       ],
                     ),
                     SizedBox(
-                      height: Constant.CONTAINER_SIZE_10,
+                      height: Constant.SIZE_10,
                     ),
                     Expanded(
                       child: SingleChildScrollView(
@@ -710,7 +710,7 @@ class ApprovedRequestFuelDetailsState
                               },
                             ),
                             SizedBox(
-                              height: Constant.CONTAINER_SIZE_10,
+                              height: Constant.SIZE_10,
                             ),
                             Container(
                               decoration: AppStyles.listCardContainerDecoration(
@@ -798,7 +798,7 @@ class ApprovedRequestFuelDetailsState
                                     ),
                                   ),
                                   SizedBox(
-                                    height: Constant.CONTAINER_SIZE_10,
+                                    height: Constant.SIZE_10,
                                   )
                                 ],
                               ),
@@ -919,10 +919,10 @@ class ApprovedRequestFuelDetailsState
 
   ButtonStyle _buttonStyle() {
     return ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xff06883E),
+      backgroundColor: Constant.GREEN_PRIMARY,
       foregroundColor: Constant.WHITE_PRIMARY,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
     );
   }

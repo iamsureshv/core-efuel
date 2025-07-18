@@ -233,10 +233,10 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
+              backgroundColor: Constant.GREEN_PRIMARY,
               foregroundColor: Constant.WHITE_PRIMARY,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
               padding: EdgeInsets.symmetric(
                 vertical: Constant.CONTAINER_SIZE_12,

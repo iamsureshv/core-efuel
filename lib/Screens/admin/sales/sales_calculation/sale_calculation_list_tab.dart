@@ -50,7 +50,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
           child: Row(
             children: [
               Expanded(child: _buildMonthSelector(context, selectedMonth)),
-              SizedBox(width: Constant.CONTAINER_SIZE_10),
+              SizedBox(width: Constant.SIZE_10),
               Expanded(child: _buildStatusSelector(context)),
             ],
           ),
@@ -272,6 +272,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
             status: sale['status'] ?? "",
             managerName: sale['user'] ?? "",
             openingBalance: sale['openingBalance'] ?? "0.0",
+            closingBalance: sale['openingBalance'] ?? "0.0",
           );
 
     NavUtil.navigateToPushScreen(context, screen);
@@ -335,10 +336,10 @@ class _SelectionField extends StatelessWidget {
         height: Constant.CONTAINER_SIZE_38,
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.CONTAINER_SIZE_10),
+            vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
-              ? const Color(0xFFEAF7F1)
+              ? Constant.GREEN_SECONDARY
               : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(Constant.SIZE_08),
           border: Border.all(color: Colors.grey.shade300),
@@ -370,8 +371,8 @@ class _SelectionField extends StatelessWidget {
                         onItemSelected: onItemSelected,
                       ),
               child: SizedBox(
-                height: Constant.CONTAINER_SIZE_10,
-                width: Constant.CONTAINER_SIZE_10,
+                height: Constant.SIZE_10,
+                width: Constant.SIZE_10,
                 child: SvgPicture.asset(
                   selectedFilter
                       ? ImageAndSvgUtils.CLOSE_SVG

@@ -272,7 +272,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
         decoration: BoxDecoration(
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           border: Border.all(
             color: const Color(0xFFC6C6C6),
             width: 0.5,
@@ -343,8 +343,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                         onItemSelected: (value) {
                           Utils.printLog("Selected Credit Request $value");
 
-                          // ref.read(selectedFilterProvider.notifier).state =
-                          //     value;
                           setState(() {
                             selectedCreditRequest = value;
                           });
@@ -358,12 +356,19 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
                           Future.delayed(const Duration(milliseconds: 50), () {
                             if (selectedCreditRequest == "Fuel") {
-                              NavUtil.navigateToPushScreen(context,
-                                  const FuelCreditRequestScreen(isEdit: false));
+                              NavUtil.navigateToPushScreen(
+                                  context,
+                                  FuelCreditRequestScreen(
+                                      isEdit: false,
+                                      customerID: item.creditId ?? 0,
+                                      customerName: item.customerName ?? ''));
                             } else {
                               NavUtil.navigateToPushScreen(
                                 context,
-                                const NonFuelCreditRequestScreen(isEdit: false),
+                                NonFuelCreditRequestScreen(
+                                    isEdit: false,
+                                    customerID: item.creditId ?? 0,
+                                    customerName: item.customerName ?? ''),
                               );
                             }
                           });
@@ -579,8 +584,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     return GestureDetector(
                       onTap: () {
                         ref.invalidate(fuelAndNonFuelProvider);
-                        ref.read(selectedCreditListProvider.notifier).state =
-                            item;
 
                         switch (item.status) {
                           case "Rejected":
@@ -692,6 +695,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
                               case "Fuel":
                                 Utils.printLog("I'm in Pending Fuel;");
+                                ref.invalidate(getFuelCreditDetailsProvider);
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   CreditPendingApprovedFuel(
@@ -755,7 +759,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                       item.status!,
                                       style: AppStyles.customTextStyle(
                                         context,
-                                        handleColors(item.status!),
+                                        Utils.handleStatusColor(item.status!),
                                         FontWeight.w500,
                                         Constant.CONTAINER_SIZE_14,
                                       ),
@@ -800,27 +804,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             ),
           )),
         );
-  }
-
-  handleColors(String status) {
-    switch (status) {
-      case "Ongoing":
-        return Constant.BLACK_PRIMARY;
-      case "Present" || "Approved":
-        return const Color(0xFF268F5D);
-      case "Pending":
-        return const Color(0xFFFFC107);
-      case "Approve":
-        return const Color(0xFF268F5D);
-      case "Leave":
-        return const Color(0xFFF44336);
-      case "Rejected":
-        return const Color(0xFFF44336);
-      case "Requested For Leave":
-        return const Color(0xFFFFC107);
-      default:
-        return Constant.BLACK_PRIMARY;
-    }
   }
 
   // Widget _buildAdvanceSalaryList() {
@@ -983,11 +966,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
   Widget _buildMonthHeader(String monthYear) => Container(
         decoration: AppStyles.listCardHeaderContainerDecoration(context),
-        margin: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
+        margin: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            vertical: Constant.CONTAINER_SIZE_10,
-            horizontal: Constant.CONTAINER_SIZE_10,
+            vertical: Constant.SIZE_10,
+            horizontal: Constant.SIZE_10,
           ),
           child: Text(
             monthYear,
@@ -1057,7 +1040,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       item.status!,
                       style: AppStyles.customTextStyle(
                         context,
-                        handleColors(item.status!),
+                        Utils.handleStatusColor(item.status!),
                         FontWeight.w500,
                         Constant.CONTAINER_SIZE_14,
                       ),
@@ -1288,11 +1271,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   //                     decoration:
   //                         AppStyles.listCardHeaderContainerDecoration(context),
   //                     margin: EdgeInsets.symmetric(
-  //                         vertical: Constant.CONTAINER_SIZE_10),
+  //                         vertical: Constant.SIZE_10),
   //                     child: Padding(
   //                       padding: EdgeInsets.symmetric(
-  //                           vertical: Constant.CONTAINER_SIZE_10,
-  //                           horizontal: Constant.CONTAINER_SIZE_10),
+  //                           vertical: Constant.SIZE_10,
+  //                           horizontal: Constant.SIZE_10),
   //                       child: Text(
   //                         monthYear,
   //                         style: AppStyles.customTextStyle(
@@ -1446,7 +1429,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                         top: Radius.circular(16),
                       ),
                     ),
-                    builder: (context) => FilterBottomSheet(),
+                    builder: (context) => const FilterBottomSheet(),
                   );
                 },
               )

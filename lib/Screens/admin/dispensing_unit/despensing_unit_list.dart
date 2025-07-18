@@ -285,14 +285,14 @@ class _DispensingUnitListScreenState
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xff06883E),
+                backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
                   borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                      BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding: EdgeInsets.symmetric(
-                  vertical: Constant.CONTAINER_SIZE_10,
+                  vertical: Constant.SIZE_10,
                 ),
               ),
               child: Text(

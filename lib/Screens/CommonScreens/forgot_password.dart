@@ -134,7 +134,7 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: Constant.GREEN_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
         ),
         child: Text(
@@ -172,10 +172,19 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
   }
 
   Future<void> _handleSendOtp(BuildContext context) async {
+    if (!mounted) return;
+
     final email = emailController.text.trim();
     final provider = ref.read(addExpensesProvider.notifier);
 
     if (provider.validateCertificates(context, email)) {
+      final networkConnected =
+          await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+      if (!networkConnected) {
+        Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+        return;
+      }
       setState(() => _isLoading = true);
 
       try {
@@ -188,11 +197,13 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
 
         if (!mounted) return;
 
-        final isSuccess = response.message?.isNotEmpty == true;
-        final message = isSuccess ? response.message : response.error;
+        final message = response.message ?? 'Something went wrong';
+        final statusCode = response.statusCode ?? 500;
+
+        if (!mounted) return;
 
         Utils.showToasts(
-          message ?? 'Something went wrong',
+          message,
           // ignore: use_build_context_synchronously
           context,
           ToastGravity.CENTER,
@@ -200,7 +211,7 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
 
         setState(() => _isLoading = false);
 
-        if (isSuccess) {
+        if (statusCode == 200) {
           NavUtil.navigateToPushScreen(
             // ignore: use_build_context_synchronously
             context,
@@ -208,6 +219,8 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
           );
         }
       } catch (e) {
+        setState(() => _isLoading = false);
+
         Utils.printLog("OTP Send Error: $e");
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -215,5 +228,11 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
     } else {
       Utils.showToasts("Email cannot be empty", context, ToastGravity.CENTER);
     }
+  }
+
+  @override
+  dispose() {
+    emailController.dispose();
+    super.dispose();
   }
 }

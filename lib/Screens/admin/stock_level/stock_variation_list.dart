@@ -1,5 +1,5 @@
-import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
 
 class StockVariationScreen extends ConsumerStatefulWidget {
   const StockVariationScreen({super.key});
@@ -10,33 +10,27 @@ class StockVariationScreen extends ConsumerStatefulWidget {
 }
 
 class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
+    _fetchPetrolPumpId();
   }
 
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
+  Future<void> _fetchPetrolPumpId() async {
+    petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-    });
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    var params = jsonEncode({
+    final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/stock/getstocklevels",
     });
+
     final stockLevel = ref.watch(getStockLevelsVariationProvider(params));
 
     return Scaffold(
@@ -55,6 +49,11 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
               data: (data) {
                 final stockData = data.data;
 
+                if (stockData == null || stockData.isEmpty) {
+                  return const Expanded(
+                      child: Center(child: Text("No stock data available")));
+                }
+
                 return Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.only(bottom: 100),
@@ -62,16 +61,17 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
                     itemBuilder: (context, index) {
                       final monthData = stockData[index];
                       return _MonthSection(
-                        month: monthData.monthYear,
-                        entries: monthData.stockLeveldata,
+                        month: monthData.monthYear ?? "",
+                        entries: monthData.stockLeveldata ?? [],
                       );
                     },
                   ),
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
-              error: (err, stack) => Center(child: Text("Error: $err")),
-            )
+              loading: () => Expanded(child: Center(child: ColorLoader3())),
+              error: (err, _) =>
+                  Expanded(child: Center(child: Text("Error: $err"))),
+            ),
           ],
         ),
       ),
@@ -81,12 +81,9 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
 
 class _MonthSection extends StatelessWidget {
   final String month;
-  final List<StockLevelData> entries;
+  final List<StockLeveldata> entries;
 
-  const _MonthSection({
-    required this.month,
-    required this.entries,
-  });
+  const _MonthSection({required this.month, required this.entries});
 
   @override
   Widget build(BuildContext context) {
@@ -115,69 +112,369 @@ class _MonthSection extends StatelessWidget {
 }
 
 class _StockCard extends StatelessWidget {
-  final StockLevelData entry;
+  final StockLeveldata entry;
 
   const _StockCard({required this.entry});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        NavUtil.navigateToPushScreen(
-            context,
-            ViewStockVariationDetails(
-              salesDate: entry.date,
-            ));
-      },
+      onTap: () => NavUtil.navigateToPushScreen(
+        context,
+        ViewStockVariationDetails(salesDate: entry.date ?? ""),
+      ),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: AppStyles.listCardContainerDecoration(context),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            // 📅 Date
             Text(
-              entry.date,
+              entry.date ?? "",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_18,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_16,
               ),
             ),
-            _FuelValue(
-                value: entry.ms.isNotEmpty ? entry.ms.first.currentStock : 0,
-                color: Constant.GREEN_PRIMARY,
-                unit: entry.ms.first.tank.toString()),
-            _FuelValue(
-                value:
-                    entry.xp95.isNotEmpty ? entry.xp95.first.currentStock : 0,
-                color: Colors.deepPurple),
-            _FuelValue(
-                value: entry.hsd.isNotEmpty ? entry.hsd.first.currentStock : 0,
-                color: Colors.pink),
+            const SizedBox(width: 12),
+
+            // ➡️ Fuel Variations (horizontally scrollable)
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _buildFuelValueWidgets(context, entry),
+                ),
+              ),
+            ),
+
+            // ➡️ Icon
+            const Icon(Icons.chevron_right, color: Colors.black45),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _buildFuelValueWidgets(
+      BuildContext context, StockLeveldata entry) {
+    List<Widget> widgets = [];
+
+    for (var fuel in entry.fuelDetails ?? []) {
+      final fuelColor = _getColorByFuelType(fuel.fuelType ?? "");
+
+      for (var tank in fuel.tanks ?? []) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: RichText(
+              text: TextSpan(
+                text: (tank.currentStock ?? 0).toStringAsFixed(2),
+                style: AppStyles.customTextStyle(
+                  context,
+                  fuelColor,
+                  FontWeight.w600,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+                children: [
+                  if ((fuel.fuelType?.isNotEmpty ?? false))
+                    TextSpan(
+                      text: ' ${fuel.fuelType}',
+                      style: AppStyles.customTextStyle(
+                        context,
+                        fuelColor.withOpacity(0.6),
+                        FontWeight.w400,
+                        Constant.SIZE_10,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        widgets.add(
+          Text("|",
+              style: TextStyle(
+                  color: Colors.grey.shade400, fontWeight: FontWeight.w500)),
+        );
+      }
+    }
+
+    // Remove trailing pipe if exists
+    if (widgets.isNotEmpty) widgets.removeLast();
+
+    return widgets;
+  }
+// }
+
+// class _StockCard extends StatelessWidget {
+//   final StockLeveldata entry;
+
+//   const _StockCard({required this.entry});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: () => NavUtil.navigateToPushScreen(
+//         context,
+//         ViewStockVariationDetails(salesDate: entry.date ?? ""),
+//       ),
+//       child: Container(
+//         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+//         decoration: AppStyles.listCardContainerDecoration(context),
+//         child: Row(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // 📅 Fixed Date Column
+//             Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   entry.date ?? "",
+//                   style: AppStyles.customTextStyle(
+//                     context,
+//                     Constant.BLACK_PRIMARY,
+//                     FontWeight.w500,
+//                     Constant.CONTAINER_SIZE_18,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//             const SizedBox(width: 12),
+
+//             // ⛽ Fuel Section (scrolls vertically if needed)
+//             Expanded(
+//               child: SingleChildScrollView(
+//                 scrollDirection: Axis.vertical,
+//                 child: Column(
+//                   crossAxisAlignment: CrossAxisAlignment.start,
+//                   children: (entry.fuelDetails ?? []).map((fuel) {
+//                     final fuelColor = _getColorByFuelType(fuel.fuelType ?? "");
+
+//                     return Column(
+//                       crossAxisAlignment: CrossAxisAlignment.start,
+//                       children: [
+//                         Text(
+//                           fuel.fuelType ?? "",
+//                           style: AppStyles.customTextStyle(
+//                             context,
+//                             fuelColor,
+//                             FontWeight.w600,
+//                             Constant.CONTAINER_SIZE_14,
+//                           ),
+//                         ),
+//                         const SizedBox(height: 4),
+
+//                         // 🚀 Horizontally scrollable tank list for this fuel type
+//                         SingleChildScrollView(
+//                           scrollDirection: Axis.horizontal,
+//                           child: Row(
+//                             children: (fuel.tanks ?? []).map((tank) {
+//                               return Padding(
+//                                 padding: const EdgeInsets.only(right: 12.0),
+//                                 child: _FuelValue(
+//                                   value: tank.currentStock ?? 0,
+//                                   unit: "Tank ${tank.tank}",
+//                                   color: fuelColor,
+//                                 ),
+//                               );
+//                             }).toList(),
+//                           ),
+//                         ),
+//                         const SizedBox(height: 8),
+//                       ],
+//                     );
+//                   }).toList(),
+//                 ),
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+// class _StockCard extends StatelessWidget {
+//   final StockLeveldata entry;
+
+//   const _StockCard({required this.entry});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: () => NavUtil.navigateToPushScreen(
+//         context,
+//         ViewStockVariationDetails(salesDate: entry.date ?? ""),
+//       ),
+//       child: Container(
+//         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+//         decoration: AppStyles.listCardContainerDecoration(context),
+//         child: Row(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // 📅 Fixed Date Column
+//             Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   entry.date ?? "",
+//                   style: AppStyles.customTextStyle(
+//                     context,
+//                     Constant.BLACK_PRIMARY,
+//                     FontWeight.w500,
+//                     Constant.CONTAINER_SIZE_18,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//             const SizedBox(width: 12),
+
+//             // ⛽ Fuel Section
+//             SingleChildScrollView(
+//                                       scrollDirection: Axis.vertical,
+
+//               child: Row(
+//                 crossAxisAlignment: CrossAxisAlignment.start,
+//                 children: (entry.fuelDetails ?? []).map((fuel) {
+//                   final fuelColor = _getColorByFuelType(fuel.fuelType ?? "");
+
+//                   return Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       Text(
+//                         fuel.fuelType ?? "",
+//                         style: AppStyles.customTextStyle(
+//                           context,
+//                           fuelColor,
+//                           FontWeight.w600,
+//                           Constant.CONTAINER_SIZE_14,
+//                         ),
+//                       ),
+//                       const SizedBox(height: 4),
+
+//                       // 🚀 Horizontally scrollable tank list for this fuel type
+//                       SingleChildScrollView(
+//                         scrollDirection: Axis.horizontal,
+//                         child: Row(
+//                           children: (fuel.tanks ?? []).map((tank) {
+//                             return Padding(
+//                               padding: const EdgeInsets.only(right: 12.0),
+//                               child: _FuelValue(
+//                                 value: tank.currentStock ?? 0,
+//                                 unit: "Tank ${tank.tank}",
+//                                 color: fuelColor,
+//                               ),
+//                             );
+//                           }).toList(),
+//                         ),
+//                       ),
+//                       const SizedBox(height: 8),
+//                     ],
+//                   );
+//                 }).toList(),
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+
+// class _StockCard extends StatelessWidget {
+//   final StockLeveldata entry;
+
+//   const _StockCard({required this.entry});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: () => NavUtil.navigateToPushScreen(
+//         context,
+//         ViewStockVariationDetails(salesDate: entry.date ?? ""),
+//       ),
+//       child: Container(
+//         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+//         decoration: AppStyles.listCardContainerDecoration(context),
+//         child: Row(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // 🔒 Fixed Date
+//             Text(
+//               entry.date ?? "",
+//               style: AppStyles.customTextStyle(
+//                 context,
+//                 Constant.BLACK_PRIMARY,
+//                 FontWeight.w500,
+//                 Constant.CONTAINER_SIZE_18,
+//               ),
+//             ),
+//             const SizedBox(width: 12),
+
+//             // 🔓 Horizontally scrollable fuel details
+//             Expanded(
+//               child: SingleChildScrollView(
+//                 scrollDirection: Axis.horizontal,
+//                 child: Row(
+//                   children: (entry.fuelDetails ?? []).expand((fuel) {
+//                     final fuelColor = _getColorByFuelType(fuel.fuelType ?? "");
+//                     return (fuel.tanks ?? []).map((tank) {
+//                       return Padding(
+//                         padding: const EdgeInsets.only(right: 12.0),
+//                         child: _FuelValue(
+//                           value: tank.currentStock ?? 0,
+//                           unit: "${fuel.fuelType ?? ""} - Tank ${tank.tank}",
+//                           color: fuelColor,
+//                         ),
+//                       );
+//                     }).toList();
+//                   }).toList(),
+//                 ),
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+
+  Color _getColorByFuelType(String type) {
+    switch (type.toUpperCase()) {
+      case "MS":
+        return Constant.GREEN_PRIMARY;
+      case "XP95":
+        return Constant.blue;
+      case "HSD":
+        return Constant.containerColor;
+      case "XG":
+        return Constant.RED_PRIMARY;
+      default:
+        return Colors.grey;
+    }
+  }
 }
 
-class _FuelValue extends ConsumerWidget {
+class _FuelValue extends StatelessWidget {
   final double value;
   final Color color;
   final String? unit;
 
-  const _FuelValue({
-    required this.value,
-    required this.color,
-    this.unit,
-  });
+  const _FuelValue({required this.value, required this.color, this.unit});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Text(
-      '${value.toStringAsFixed(2)} ${unit ?? ''}',
+      '${value.toStringAsFixed(2)}${unit != null ? ' ($unit)' : ''}',
       style: AppStyles.customTextStyle(
         context,
         color,
@@ -196,10 +493,10 @@ class _MonthSelector extends StatefulWidget {
 }
 
 class _MonthSelectorState extends State<_MonthSelector> {
+  String selectedMonth = "All";
+
   @override
   Widget build(BuildContext context) {
-    String selectedMonth = "All";
-
     return Row(
       children: [
         Expanded(
@@ -209,29 +506,23 @@ class _MonthSelectorState extends State<_MonthSelector> {
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
               itemCount: ListUtil.monthList.length + 1,
-              physics: const AlwaysScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                bool isAllSelected = index == 0 && selectedMonth == "All";
-                bool isSelected =
-                    index > 0 && selectedMonth == ListUtil.monthList[index - 1];
+                final isSelected = index == 0
+                    ? selectedMonth == "All"
+                    : selectedMonth == ListUtil.monthList[index - 1];
 
                 return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedMonth =
-                          index == 0 ? "All" : ListUtil.monthList[index - 1];
-                    });
-                  },
+                  onTap: () => setState(() => selectedMonth =
+                      index == 0 ? "All" : ListUtil.monthList[index - 1]),
                   child: Container(
-                    height: Constant.CONTAINER_SIZE_40,
                     margin:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                          color: isAllSelected || isSelected
+                          color: isSelected
                               ? Constant.GREEN_PRIMARY
-                              : Constant.transparent,
+                              : Colors.transparent,
                           width: 1,
                         ),
                       ),
@@ -241,10 +532,10 @@ class _MonthSelectorState extends State<_MonthSelector> {
                         index == 0 ? "All" : ListUtil.monthList[index - 1],
                         style: AppStyles.customTextStyle(
                           context,
-                          (isAllSelected || isSelected)
+                          isSelected
                               ? Constant.GREEN_PRIMARY
                               : Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
+                          FontWeight.w400,
                           Constant.CONTAINER_SIZE_13,
                         ),
                       ),
@@ -254,54 +545,46 @@ class _MonthSelectorState extends State<_MonthSelector> {
               },
             ),
           ),
-        ),
+        )
       ],
     );
   }
 }
 
-// Fuel Legends
 class _LegendRow extends StatelessWidget {
   const _LegendRow();
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        _DotLabel(label: 'MS', color: Constant.GREEN_PRIMARY),
-        SizedBox(width: 8),
-        _DotLabel(label: 'XP 95', color: Constant.blue),
-        SizedBox(width: 8),
-        _DotLabel(label: 'HSD', color: Constant.containerColor),
-        SizedBox(width: 8),
-        _DotLabel(label: 'XG', color: Constant.RED_PRIMARY),
-      ],
-    );
-  }
-}
+    const legends = [
+      {'label': 'MS', 'color': Constant.GREEN_PRIMARY},
+      {'label': 'XP 95', 'color': Constant.blue},
+      {'label': 'HSD', 'color': Constant.containerColor},
+      {'label': 'XG', 'color': Constant.RED_PRIMARY},
+    ];
 
-class _DotLabel extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _DotLabel({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
     return Row(
-      children: [
-        CircleAvatar(radius: 4, backgroundColor: color),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_400,
-            Constant.CONTAINER_SIZE_12,
+      children: legends.map((legend) {
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Row(
+            children: [
+              CircleAvatar(
+                  radius: 4, backgroundColor: legend['color'] as Color),
+              const SizedBox(width: 4),
+              Text(
+                legend['label'] as String,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w400,
+                  Constant.CONTAINER_SIZE_12,
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+        );
+      }).toList(),
     );
   }
 }

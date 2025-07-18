@@ -9,18 +9,21 @@ class Login {
   String? role;
   bool? isSubscribed;
   bool? isFirstTimeLogin;
+  String? mobileNumber;
 
-  Login(
-      {this.token,
-      this.userId,
-      this.message,
-      this.email,
-      this.name,
-      this.petrolpumpId,
-      this.profilePicture,
-      this.role,
-      this.isSubscribed,
-      this.isFirstTimeLogin});
+  Login({
+    this.token,
+    this.userId,
+    this.message,
+    this.email,
+    this.name,
+    this.petrolpumpId,
+    this.profilePicture,
+    this.role,
+    this.isSubscribed,
+    this.isFirstTimeLogin,
+    this.mobileNumber,
+  });
 
   Login.fromJson(Map<String, dynamic> json) {
     token = json["token"];
@@ -33,6 +36,7 @@ class Login {
     role = json["role"];
     isSubscribed = json["isSubscribed"];
     isFirstTimeLogin = json["isFirstTimeLogin"];
+    mobileNumber = json["mobileNumber"];
   }
 
   Map<String, dynamic> toJson() {
@@ -47,6 +51,8 @@ class Login {
     _data["role"] = role;
     _data["isSubscribed"] = isSubscribed;
     _data["isFirstTimeLogin"] = isFirstTimeLogin;
+    _data["mobileNumber"] = mobileNumber;
+
     return _data;
   }
 }

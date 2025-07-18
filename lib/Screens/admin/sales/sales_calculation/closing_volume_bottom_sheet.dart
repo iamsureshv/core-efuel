@@ -202,7 +202,7 @@ class _ClosingVolumeBottomSheetState
           backgroundColor: Constant.GREEN_PRIMARY,
           foregroundColor: Constant.WHITE_PRIMARY,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+            borderRadius: BorderRadius.circular(Constant.SIZE_10),
           ),
         ),
         onPressed: () => _handleSubmit(fuelTypes),

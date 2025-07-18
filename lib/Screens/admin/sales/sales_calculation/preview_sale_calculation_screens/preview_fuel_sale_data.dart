@@ -135,13 +135,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                         ),
                       ),
                     ),
-                    // ListTile(
-                    //   leading: const Icon(Icons.image),
-                    //   title: Text(imageFile.path.split('/').last),
-                    //   onTap: () {
-
-                    //   },
-                    // ),
                   ),
                 ],
               ),
@@ -324,8 +317,15 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
     if (fuelSaleRequestsList == null ||
         fuelSaleRequestsList.isEmpty ||
         _subTabController == null) {
-      return const Scaffold(
-        body: Center(child: Text("No dispensing units found.")),
+      return Scaffold(
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Center(
+          child: Text(
+            "No dispensing units found.",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+                FontWeight.w500, Constant.CONTAINER_SIZE_20),
+          ),
+        ),
       );
     }
 
@@ -382,10 +382,10 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                 controller: _subTabController,
                 children: subTabs.map((du) {
                   if (du == "Closing Volume") {
-                    
                     // final savedData = ref.read(salesCalculationProvider);
                     final closingVolumeInputs = savedData.closingVolumeInputs;
-Utils.printLog("Closing Volume Inptur $closingVolumeInputs");
+                    Utils.printLog(
+                        "Closing Volume Inptur $closingVolumeInputs");
                     return _buildClosingVolumeList(closingVolumeInputs!);
                   }
                   return _buildSalesVolume(du, fuelSaleRequestsList);

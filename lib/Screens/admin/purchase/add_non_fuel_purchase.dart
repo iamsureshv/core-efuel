@@ -4,7 +4,6 @@ import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_provider.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 
@@ -41,7 +40,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-     final pumpId =
+    final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
       petrolPumpId = pumpId;
@@ -81,9 +80,17 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.nonFuelEditData!.nonFuelData!;
 
-        ref
-            .read(selectedImageProvider.notifier)
-            .setImage(File(widget.nonFuelEditData!.invoicePdfFileName!));
+        final pdfBase64Image = widget.nonFuelEditData!.invoicePdf;
+
+        if (pdfBase64Image?.isNotEmpty ?? false) {
+          Utils.base64ToFile(pdfBase64Image!,
+                  widget.nonFuelEditData!.invoicePdfFileName ?? "purchase.pdf")
+              .then((file) {
+            setState(() {
+              ref.read(selectedImageProvider.notifier).setImage(file!);
+            });
+          });
+        }
 
         // Invoice text fields
         vendorNameController.text = data.vendorName ?? '';
@@ -176,6 +183,22 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
     });
   }
 
+  void _calculateTotalAmount() {
+    final invoiceNotifier = ref.read(invoiceFormProvider.notifier);
+
+    final net = double.tryParse(netTotalController.text) ?? 0.0;
+    final round = double.tryParse(roundOffController.text) ?? 0.0;
+
+    if (net == 0.0 && round == 0.0) {
+      invoiceAmountController.text = "0.00";
+      invoiceNotifier.setInvoiceAmount("0.00");
+      return;
+    }
+    final total = net + round;
+    invoiceAmountController.text = total.toStringAsFixed(2);
+    invoiceNotifier.setInvoiceAmount(invoiceAmountController.text);
+  }
+
   List<Map<String, dynamic>> selectedFuelTypes = [];
   @override
   Widget build(BuildContext context) {
@@ -238,7 +261,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
 
               if (selectedImage == null) {
                 Utils.showToasts(
-                    "Please upload invoice PDF", context, ToastGravity.CENTER);
+                    "Please upload invoice", context, ToastGravity.CENTER);
                 return;
               }
 
@@ -251,13 +274,13 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   ));
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff06883E),
+              backgroundColor: Constant.GREEN_PRIMARY,
               foregroundColor: Constant.WHITE_PRIMARY,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
               padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_10,
+                vertical: Constant.SIZE_10,
               ),
             ),
             child: Text(
@@ -283,7 +306,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
                     child: Text(
-                      "Invoice Pdf",
+                      "Invoice",
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
@@ -292,47 +315,52 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // const DottedBoxCaptureButton(),
                   DottedBoxCaptureButton(
                     onPressed: captureReceipt,
-                    title:
-                        'Please upload the invoice for this purchase \Supported formats: PDF maximum size 5MB',
+                    title: 'Please upload the invoice for this purchase',
+                    subtitle: "Supported formats: PDF maximum size 5MB",
                     buttonText: 'Upload Invoice',
                   ),
                   const SizedBox(height: 10),
                   if (selectedImage != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_SECONDARY,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.image, color: Colors.black54),
-                          const SizedBox(width: 10),
-                          // Show only the file name
-                          Expanded(
-                            child: Text(
-                              selectedImage.path.split('/').last,
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_400,
-                                Constant.CONTAINER_SIZE_14,
+                    GestureDetector(
+                      onTap: () {
+                        NavUtil.navigateToPushScreen(context,
+                            ImagePreviewPage(imageUrls: [selectedImage]));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_SECONDARY,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.image, color: Colors.black54),
+                            const SizedBox(width: 10),
+                            // Show only the file name
+                            Expanded(
+                              child: Text(
+                                selectedImage.path.split('/').last,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                               ),
                             ),
-                          ),
 
-                          Utils.buildPopupMenu(
-                            context: context,
-                            onRemove: () {
-                              ref.invalidate(selectedImageProvider);
-                            },
-                          ),
-                        ],
+                            Utils.buildPopupMenu(
+                              context: context,
+                              onRemove: () {
+                                ref.invalidate(selectedImageProvider);
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   const SizedBox(height: 14),
@@ -358,14 +386,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Vendor Name*",
-                          "Enter Name",
-                          isNumKeyboard: false,
-                          vendorNameController,
-                          validationState.vendorNameError,
-                          onChanged: invoiceNotifier.setVendorName,
+                        child: CommonTextFieldWidget(
+                          header: "Vendor Name*",
+                          placeholder: "Enter Number",
+                          errorText: validationState.vendorNameError,
+                          controller: vendorNameController,
+                          onChanged: (value) => invoiceNotifier.setVendorName,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -379,14 +405,13 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Invoice No.*",
-                          "Enter Number",
-                          invoiceNoController,
-                          isNumKeyboard: true,
-                          validationState.invoiceNumberError,
-                          onChanged: invoiceNotifier.setInvoiceNo,
+                        child: CommonTextFieldWidget(
+                          header: "Invoice No.*",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: invoiceNoController,
+                          onChanged: (value) => invoiceNotifier.setInvoiceNo,
+                          isNumberEnable: true,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -400,25 +425,25 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                            context,
-                            "Gross  Amount*",
-                            "Enter Number",
-                            grossAmountController,
-                            isNumKeyboard: true,
-                            validationState.invoiceNumberError,
-                            onChanged: invoiceNotifier.setGrossAmount),
+                        child: CommonTextFieldWidget(
+                          header: "Gross Amount",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: grossAmountController,
+                          onChanged: (value) => invoiceNotifier.setGrossAmount,
+                          isDecimalEnable: true,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: buildTextField(
-                            context,
-                            "Scheme  Discount*",
-                            "Enter Number",
-                            isNumKeyboard: true,
-                            schemeDiscountController,
-                            validationState.invoiceNumberError,
-                            onChanged: invoiceNotifier.setSchemeDiscount),
+                        child: CommonTextFieldWidget(
+                          header: "Scheme  Discount*",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: schemeDiscountController,
+                          onChanged: invoiceNotifier.setSchemeDiscount,
+                          isNumberEnable: true,
+                        ),
                       ),
                     ],
                   ),
@@ -426,46 +451,46 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Taxable Amount*",
-                          "Enter Number",
-                          taxableAmountController,
-                          isNumKeyboard: true,
-                          validationState.invoiceNumberError,
-                          // onChanged:(value){
-
+                        child: CommonTextFieldWidget(
+                          header: "Taxable Amount*",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: taxableAmountController,
                           onChanged: (value) {
                             invoiceNotifier.setTaxableAmount(value);
 
                             final amount = double.tryParse(value) ?? 0.0;
 
-                            final cgst = amount * 0.045;
-                            final sgst = amount * 0.045;
+                            final cgst = amount * 0.09;
+                            final sgst = amount * 0.09;
                             final netTotal = amount + cgst + sgst;
 
-                            // Update the respective controllers
                             cgstController.text = cgst.toStringAsFixed(2);
                             sgstController.text = sgst.toStringAsFixed(2);
                             netTotalController.text =
                                 netTotal.toStringAsFixed(2);
 
-                            // Optionally notify the provider as well
                             invoiceNotifier.setCgst(cgst.toStringAsFixed(2));
                             invoiceNotifier.setSgst(sgst.toStringAsFixed(2));
                             invoiceNotifier
                                 .setNetTotal(netTotal.toStringAsFixed(2));
-                            // invoiceNotifier.setTaxableAmount(value);
                           },
+                          isDecimalEnable: true,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: buildTextField(context, "CGST*", "Enter Number",
-                            cgstController, validationState.invoiceNumberError,
-                            isNumKeyboard: true,
-                            enabled: false,
-                            onChanged: invoiceNotifier.setCgst),
+                        child: CommonTextFieldWidget(
+                          header: "CGST",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: cgstController,
+                          onChanged: (value) {
+                            invoiceNotifier.setCgst;
+                          },
+                          isDecimalEnable: true,
+                          isReadOnly: true,
+                        ),
                       ),
                     ],
                   ),
@@ -473,48 +498,63 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(context, "SGST", "Enter Number",
-                            sgstController, validationState.invoiceNumberError,
-                            isNumKeyboard: true,
-                            enabled: false,
-                            onChanged: invoiceNotifier.setSgst),
+                        child: CommonTextFieldWidget(
+                          header: "SGST",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: sgstController,
+                          onChanged: (value) {
+                            invoiceNotifier.setSgst;
+                          },
+                          isDecimalEnable: true,
+                          isReadOnly: true,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: buildTextField(
-                            context,
-                            "Net Total",
-                            "Enter Number",
-                            netTotalController,
-                            validationState.invoiceNumberError,
-                            isNumKeyboard: true,
-                            enabled: false,
-                            onChanged: invoiceNotifier.setNetTotal),
+                        child: CommonTextFieldWidget(
+                          header: "Net Total",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: netTotalController,
+                          onChanged: (value) {
+                            invoiceNotifier.setNetTotal;
+                            _calculateTotalAmount();
+                          },
+                          isDecimalEnable: true,
+                          isReadOnly: true,
+                        ),
                       ),
                     ],
                   ),
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                            context,
-                            "Round Off",
-                            "Enter Number",
-                            roundOffController,
-                            validationState.invoiceNumberError,
-                            isNumKeyboard: true,
-                            onChanged: invoiceNotifier.setRoundOff),
+                        child: CommonTextFieldWidget(
+                          header: "Round Off",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: roundOffController,
+                          onChanged: (value) {
+                            invoiceNotifier.setRoundOff;
+                            _calculateTotalAmount();
+                          },
+                          isDecimalEnable: true,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                          child: buildTextField(
-                              context,
-                              "Invoice Amount",
-                              "Enter Number",
-                              invoiceAmountController,
-                              isNumKeyboard: true,
-                              validationState.invoiceNumberError,
-                              onChanged: invoiceNotifier.setInvoiceAmount)),
+                        child: CommonTextFieldWidget(
+                          header: "Invoice Amount",
+                          placeholder: "Enter Number",
+                          errorText: validationState.invoiceNumberError,
+                          controller: invoiceAmountController,
+                          onChanged: (value) =>
+                              invoiceNotifier.setInvoiceAmount,
+                          isDecimalEnable: true,
+                          isReadOnly: true,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -778,11 +818,10 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                       side: const BorderSide(
                           color: Constant.BLACK_SECONDARY, width: 1.5),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(Constant.CONTAINER_SIZE_10),
+                        borderRadius: BorderRadius.circular(Constant.SIZE_10),
                       ),
                       padding: EdgeInsets.symmetric(
-                        vertical: Constant.CONTAINER_SIZE_10,
+                        vertical: Constant.SIZE_10,
                       ),
                     ),
                   ),
@@ -941,7 +980,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(containerHeight: 210.0),
-      minTime: now,
+      minTime: DateTime(2000, 1, 1), // ✅ allows selecting past dates
       maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
@@ -1086,110 +1125,6 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
 
     return list;
   }
-}
-
-Widget buildTextField(
-  BuildContext context,
-  String label,
-  String hintText,
-  TextEditingController controller,
-  String? errorText, {
-  required Function(String) onChanged,
-  bool enabled = true,
-  bool isNumKeyboard = true,
-  bool autoCaptialTrue = true,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          FontWeight.w400,
-          Constant.CONTAINER_SIZE_14,
-        ),
-      ),
-      const SizedBox(height: 5),
-      SizedBox(
-        height: 45,
-        child: TextField(
-          controller: controller,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          textCapitalization: TextCapitalization.characters,
-          enabled: enabled,
-
-          inputFormatters: isNumKeyboard
-              ? [FilteringTextInputFormatter.digitsOnly] // Allow only numbers
-              : [
-                  FilteringTextInputFormatter.deny(
-                      StringsUtil.EMOJI_DENY_REGEX) // Default filter
-                ],
-          keyboardType: isNumKeyboard
-              ? TextInputType.number // Number keyboard for numeric input
-              : TextInputType.text, // Default keyboard for other inputs
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-            hintText: hintText,
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-            errorText: errorText,
-            errorStyle: const TextStyle(
-              color: Colors.transparent,
-              fontSize: 0,
-            ),
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF007A4D), // Green Border when focused
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red, // Error color
-                width: 1.5,
-              ),
-            ),
-          ),
-          onChanged: onChanged,
-        ),
-      ),
-    ],
-  );
 }
 
 class NozzleInput {

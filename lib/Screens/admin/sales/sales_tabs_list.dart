@@ -80,33 +80,43 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: Constant.TAB_COLOR,
                   borderRadius: BorderRadius.circular(25),
                 ),
+                // Container(
+                //   margin: const EdgeInsets.symmetric(horizontal: 16),
+                //   decoration: BoxDecoration(
+                //     color: Colors.grey.shade200,
+                //     borderRadius: BorderRadius.circular(25),
+                //   ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextButton(
-                        onPressed: () {
-                          setState(() => selectedTab = StockTab.currentStock);
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor: selectedTab == StockTab.currentStock
-                              ? Constant.GREEN_PRIMARY
-                              : Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: TextButton(
+                          onPressed: () {
+                            setState(() => selectedTab = StockTab.currentStock);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor:
+                                selectedTab == StockTab.currentStock
+                                    ? Constant.GREEN_PRIMARY
+                                    : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          'Sales Calculation',
-                          style: AppStyles.customTextStyle(
-                            context,
-                            selectedTab == StockTab.currentStock
-                                ? Constant.WHITE_PRIMARY
-                                : Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
+                          child: Text(
+                            'Sales Calculation',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedTab == StockTab.currentStock
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
                           ),
                         ),
                       ),
@@ -145,7 +155,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
               ),
 
               SizedBox(
-                height: Constant.CONTAINER_SIZE_10,
+                height: Constant.SIZE_10,
               ),
 
               // Tab content

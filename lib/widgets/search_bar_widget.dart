@@ -11,12 +11,13 @@ import 'package:flutter_svg/svg.dart';
 class SearchBarWidget extends ConsumerWidget {
   final String placeholder;
   final TextEditingController controller;
+  final Function(String)? onChanged;
 
-  const SearchBarWidget({
-    super.key,
-    required this.placeholder,
-    required this.controller,
-  });
+  const SearchBarWidget(
+      {super.key,
+      required this.placeholder,
+      required this.controller,
+      this.onChanged});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +27,7 @@ class SearchBarWidget extends ConsumerWidget {
       ],
       controller: controller,
       onChanged: (value) {
+        onChanged!(value);
         ref.watch(searchQueryProvider.notifier).state = value;
       },
       style: AppStyles.customTextStyle(
@@ -49,6 +51,7 @@ class SearchBarWidget extends ConsumerWidget {
                   color: const Color(0xFF666666),
                 ),
                 onPressed: () {
+                  onChanged!(controller.text);
                   controller.clear();
                   ref.invalidate(searchQueryProvider);
                 },

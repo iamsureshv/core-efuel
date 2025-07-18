@@ -17,19 +17,19 @@ class PriceDetailsModel {
   PriceDetailsModel.fromJson(Map<String, dynamic> json) {
     quantity = json['quantity'] ?? "";
     price = json['price'] ?? 0.0;
-    productType = json['productType'] ?? "";
+    productType = json['product_type'] ?? "";
     fuelType = json['fuelType'] ?? "";
-    productName = json['productName'] ?? "";
-    productCategory = json['productCategory'] ?? "";
+    productName = json['product_name'] ?? "";
+    productCategory = json['product_category'] ?? "";
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['quantity'] = this.quantity;
     data['price'] = this.price;
-    data['productType'] = this.productType;
-    data['productName'] = this.productName;
-    data['productCategory'] = this.productCategory;
+    data['product_type'] = this.productType;
+    data['product_name'] = this.productName;
+    data['product_category'] = this.productCategory;
     return data;
   }
 }

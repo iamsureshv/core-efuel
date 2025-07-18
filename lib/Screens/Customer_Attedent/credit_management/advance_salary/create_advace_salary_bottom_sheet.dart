@@ -132,7 +132,7 @@ class _CreateAdvanceSalaryBottomSheetState
             ),
           ],
         ),
-        SizedBox(height: Constant.CONTAINER_SIZE_10),
+        SizedBox(height: Constant.SIZE_10),
         CommonTextFieldWidget(
           header: "Purpose*",
           placeholder: "Enter Purpose",
@@ -160,7 +160,7 @@ class _CreateAdvanceSalaryBottomSheetState
                     Constant.CONTAINER_SIZE_16)),
           ),
         ),
-        SizedBox(width: Constant.CONTAINER_SIZE_10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
             style: AppStyles.alertBoxButtonStyle(),

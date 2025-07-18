@@ -26,6 +26,7 @@ class _ViewLeavePendingBottomSheetState
     extends ConsumerState<ViewLeavePendingBottomSheet> {
   int loginUserId = 0;
   bool _isLoading = false;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -34,18 +35,21 @@ class _ViewLeavePendingBottomSheetState
   }
 
   Future<void> _fetchLoginUserDetails() async {
-    final userId =
+    loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    _isInitialized = true;
     if (mounted) {
-      setState(() => loginUserId = userId);
+      setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
-      'id': widget.id.toString(),
-      'userId': loginUserId,
+      'id': loginUserId,
       'startDate': widget.startDate,
       'endDate': widget.endDate,
       'status': widget.status,
@@ -166,14 +170,10 @@ class _ViewLeavePendingBottomSheetState
       child: OutlinedButton.icon(
         onPressed: () {
           NavUtil.onBackPressed(context);
-          showModalBottomSheet(
+          Utils.showAnimatedBottomDialog(
             context: context,
-            backgroundColor: Colors.transparent,
-            isScrollControlled: true,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            builder: (_) => UpdateLeaveRequestBottomSheet(
+            header: "Leave Request",
+            child: UpdateLeaveRequestBottomSheet(
               selectedLeaveType: _parseLeaveType(shift.type),
               shiftList: shift,
             ),
