@@ -17,9 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -661,8 +659,8 @@ public class DashboardServiceImpl implements DashboardService {
             monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
                     formattedMonth,
                     fuelType,
-                    salesKl,
-                    purchaseKl
+                    roundToThreeDecimalPlaces(salesKl),
+                    roundToThreeDecimalPlaces(purchaseKl)
             ));
         }
         return monthlyResponses;
@@ -680,8 +678,12 @@ public class DashboardServiceImpl implements DashboardService {
         Map<String, Double> salesMap = new HashMap<>();
         Map<String, Double> purchaseMap = new HashMap<>();
         for (Object[] record : salesRecords) {
-            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
-            LocalDate saleDate = sqlDateObj.toLocalDate();
+//            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
+//            LocalDate saleDate = sqlDateObj.toLocalDate();
+            java.util.Date utilDate = (java.util.Date) record[0];
+            Instant instant = Instant.ofEpochMilli(utilDate.getTime());
+            LocalDate saleDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+
             if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(saleDate.getYear()).equals(yearFilter)) continue;
             String formattedDate = saleDate.format(outputFormatter);
 

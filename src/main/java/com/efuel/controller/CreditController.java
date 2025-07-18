@@ -103,26 +103,28 @@ public class CreditController {
 In this If customer attendant creates the credits it need to approve by manager/admin. If the credit created by
 manager means it need to approve by admin, this method to create for non fuel credit.
  */
-    @PostMapping("/nonfuelcredit")
-    public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
-        try {
-            creditService.initiateCreditForNonFuel(requests);
-            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
-        } catch (RuntimeException e) {
-            String message = e.getMessage();
-            if (e.getMessage().contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-            } else if (e.getMessage().contains(EfuelConstants.INVALID_FUEL_TYPE) || e.getMessage().contains(EfuelConstants.INVALID_FILL_TYPE)) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-            }else if (message.contains(EfuelConstants.UNAUTHORIZED_CREATOR)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Collections.singletonMap(EfuelConstants.ERROR, message));
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERROR_CREDIT_INITIATING));
-            }
+@PostMapping("/nonfuelcredit")
+public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
+    try {
+        creditService.initiateCreditForNonFuel(requests);
+        return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
+    } catch (RuntimeException e) {
+        String message = e.getMessage();
+        if (message.contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else if (message.contains(EfuelConstants.INVALID_FUEL_TYPE) || message.contains(EfuelConstants.INVALID_FILL_TYPE)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else if (message.contains(EfuelConstants.UNAUTHORIZED_CREATOR)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, message));
         }
     }
+
+}
+
+
 
     /*
     This API will help to get the credit details,when customer attendant and manager credit creates it will be in a pending status.
@@ -446,6 +448,7 @@ manager means it need to approve by admin, this method to create for non fuel cr
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "Error updating credit details."));
         }
     }

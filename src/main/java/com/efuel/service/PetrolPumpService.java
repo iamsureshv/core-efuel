@@ -4,6 +4,8 @@ import com.efuel.input.FuelPriceInput;
 import com.efuel.input.InitialSetUpInput;
 import com.efuel.input.PetrolPumpRequest;
 import com.efuel.input.SellerMarginInput;
+import com.efuel.model.User;
+import com.efuel.response.AttendantListResponse;
 import com.efuel.response.FuelPriceResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -36,4 +38,6 @@ public interface PetrolPumpService {
 
 
 	List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId);
+
+	List<AttendantListResponse> getCustomerAttendantsByPumpId(Integer petrolPumpId);
 }

@@ -35,6 +35,9 @@ public class CreditDetails {
     @Column(name = "recipient_name")
     private String recipientName;
 
+    @Column(name = "assigned_to_user_id")
+    private Integer assignedToUserId;
+
     @Column(name = "vehicle_number")
     private String vehicleNumber;
 

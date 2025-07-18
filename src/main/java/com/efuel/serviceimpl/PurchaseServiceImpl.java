@@ -100,72 +100,8 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
 
-//            if (fuelData.getFuelTypes() != null && !fuelData.getFuelTypes().isEmpty()) {
-//                validateUniqueFuelTypes(fuelData.getFuelTypes());
-//
-//                for (FuelTypeInput typeInput : fuelData.getFuelTypes()) {
-//                    PurchaseFuelType typeEntity = new PurchaseFuelType();
-//                    typeEntity.setPurchaseDetails(savedPurchase);
-//                    typeEntity.setFuelType(typeInput.getFuelType());
-//                    typeEntity.setLitres(typeInput.getLitres());
-//                    typeEntity.setBaseValue(typeInput.getBaseValue());
-//                    typeEntity.setVat(typeInput.getVat());
-//                    typeEntity.setTcs(typeInput.getTcs());
-//                    typeEntity.setAmount(typeInput.getAmount());
-//                    purchaseFuelTypeRepository.save(typeEntity);
-//
-//                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
-//                            pump.getId(), typeInput.getFuelType());
-//
-//                    FuelStock fuelStock;
-//                    double openingStock;
-//                    double receipt = typeInput.getLitres();
-//                    double closingStock;
-//
-//                    if (!existingStocks.isEmpty()) {
-//                        // Use the first available tank's stock record
-//                        fuelStock = existingStocks.get(0);
-//                        openingStock = fuelStock.getCurrentStock();
-//                        closingStock = openingStock + receipt;
-//                        fuelStock.setCurrentStock(closingStock);
-//                    } else {
-//                        openingStock = 0.0;
-//                        closingStock = receipt;
-//                        fuelStock = new FuelStock();
-//                        fuelStock.setPetrolPumpId(pump.getId());
-//                        fuelStock.setFuelType(typeInput.getFuelType());
-//                        fuelStock.setCurrentStock(closingStock);
-//                    }
-//
-//                    fuelStock = fuelStockRepository.save(fuelStock);
-//
-//                    FuelStockLog log = FuelStockLog.builder()
-//                            .fuelStockId(fuelStock.getId())
-//                            .fuelStock(fuelStock)
-//                            .openingStock(openingStock)
-//                            .receipt(receipt)
-//                            .currentStock(closingStock)
-//                            .saleId(null)
-//                            .build();
-//
-//                    fuelStockLogRepository.save(log);
-//                }
-//            }
-
             if (fuelData.getFuelTypes() != null && !fuelData.getFuelTypes().isEmpty()) {
                 validateUniqueFuelTypes(fuelData.getFuelTypes());
-                List<String> fuelTypes = fuelData.getFuelTypes().stream()
-                        .map(FuelTypeInput::getFuelType)
-                        .distinct()
-                        .collect(Collectors.toList());
-
-                List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelTypeIn(pump.getId(), fuelTypes);
-                Map<String, FuelStock> fuelTypeToStockMap = existingStocks.stream()
-                        .collect(Collectors.toMap(FuelStock::getFuelType, fs -> fs));
-
-                List<PurchaseFuelType> fuelTypeEntities = new ArrayList<>();
-                List<FuelStock> stocksToSave = new ArrayList<>();
-                List<FuelStockLog> logsToSave = new ArrayList<>();
 
                 for (FuelTypeInput typeInput : fuelData.getFuelTypes()) {
                     PurchaseFuelType typeEntity = new PurchaseFuelType();
@@ -176,15 +112,19 @@ public class PurchaseServiceImpl implements PurchaseService {
                     typeEntity.setVat(typeInput.getVat());
                     typeEntity.setTcs(typeInput.getTcs());
                     typeEntity.setAmount(typeInput.getAmount());
-                    fuelTypeEntities.add(typeEntity);
+                    purchaseFuelTypeRepository.save(typeEntity);
+
+                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+                            pump.getId(), typeInput.getFuelType());
 
                     FuelStock fuelStock;
                     double openingStock;
                     double receipt = typeInput.getLitres();
                     double closingStock;
 
-                    if (fuelTypeToStockMap.containsKey(typeInput.getFuelType())) {
-                        fuelStock = fuelTypeToStockMap.get(typeInput.getFuelType());
+                    if (!existingStocks.isEmpty()) {
+                        // Use the first available tank's stock record
+                        fuelStock = existingStocks.get(0);
                         openingStock = fuelStock.getCurrentStock();
                         closingStock = openingStock + receipt;
                         fuelStock.setCurrentStock(closingStock);
@@ -195,23 +135,21 @@ public class PurchaseServiceImpl implements PurchaseService {
                         fuelStock.setPetrolPumpId(pump.getId());
                         fuelStock.setFuelType(typeInput.getFuelType());
                         fuelStock.setCurrentStock(closingStock);
-
-                        fuelTypeToStockMap.put(typeInput.getFuelType(), fuelStock);
                     }
-                    stocksToSave.add(fuelStock);
+
+                    fuelStock = fuelStockRepository.save(fuelStock);
 
                     FuelStockLog log = FuelStockLog.builder()
+                            .fuelStockId(fuelStock.getId())
                             .fuelStock(fuelStock)
                             .openingStock(openingStock)
                             .receipt(receipt)
                             .currentStock(closingStock)
                             .saleId(null)
                             .build();
-                    logsToSave.add(log);
+
+                    fuelStockLogRepository.save(log);
                 }
-                purchaseFuelTypeRepository.saveAll(fuelTypeEntities);
-                fuelStockRepository.saveAll(stocksToSave);
-                fuelStockLogRepository.saveAll(logsToSave);
             }
             return EfuelConstants.FUEL_PURCHASE_SUCCESSFULL;
 
@@ -401,7 +339,6 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
 
-                // Prepare distinct values for fetching existing stocks
                 List<String> productNames = fuelData.getProductInputs().stream()
                         .map(ProductInput::getProductName)
                         .distinct()

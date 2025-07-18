@@ -999,8 +999,6 @@ public class UserServiceImpl implements UserService {
 
             try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 Sheet sheet = workbook.createSheet("Employee Attendance");
-
-                // Create header row
                 Row headerRow = sheet.createRow(0);
                 String[] headers = {"Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"};
                 for (int i = 0; i < headers.length; i++) {

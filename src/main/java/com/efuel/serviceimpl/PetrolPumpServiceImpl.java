@@ -4,6 +4,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
+import com.efuel.response.AttendantListResponse;
 import com.efuel.response.FuelPriceResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.util.EfuelUtil;
@@ -14,6 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -868,6 +872,11 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 	public List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId) {
 		return fuelDetailsTableRepository.findFuelTypesAndPricesByPetrolPumpId(petrolPumpId);
+	}
+
+	@Override
+	public List<AttendantListResponse> getCustomerAttendantsByPumpId(Integer petrolPumpId) {
+		return userRepository.findAttendantsByPumpId(petrolPumpId);
 	}
 
 

@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.response.AttendantListResponse;
 import com.efuel.response.FuelPriceResponse;
 import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
@@ -854,7 +855,25 @@ public class UserController {
         }
     }
 
-    // Add this to your appropriate controller class
+    @GetMapping("/customerattendancelist")
+    public ResponseEntity<?> getCustomerAttendant(@RequestParam Integer petrolPumpId) {
+        try {
+            List<AttendantListResponse> attendants = petrolPumpService.getCustomerAttendantsByPumpId(petrolPumpId);
+            if (attendants.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("message", "No customer attendants found."));
+            }
+            return ResponseEntity.ok(attendants);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("message", "Failed to fetch attendants"));
+        }
+    }
+
+
+
+
 
     @PutMapping("/subscription/approve")
     public ResponseEntity<?> approveSubscription(@RequestBody SubscriptionDetailsInput subscriptionDetailsInput) {

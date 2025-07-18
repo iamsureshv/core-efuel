@@ -90,7 +90,9 @@ public class AuthController {
 					request.getEmailOrMobile(), request.getPassword(), request.getDeviceId());
 
 			String emailOrMobile = request.getEmailOrMobile();
-			if (emailOrMobile != null && emailOrMobile.contains("@")) {
+			String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+
+			if (emailOrMobile != null && emailOrMobile.matches(emailRegex)) {
 				emailOrMobile = emailOrMobile.toLowerCase();
 			}
 			Authentication authentication = authenticationManager.authenticate(

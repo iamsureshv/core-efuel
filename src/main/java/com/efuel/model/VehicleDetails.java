@@ -28,6 +28,9 @@ public class VehicleDetails extends BaseModel{
     @Column(name = "fill_type")
     private String fillType;
 
+    @Column(name = "full_tank")
+    private Boolean fullTank;
+
     @Column(name = "requested_litres")
     private Double requestedLitres;
 

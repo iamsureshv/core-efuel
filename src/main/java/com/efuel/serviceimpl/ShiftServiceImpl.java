@@ -71,46 +71,45 @@ public class ShiftServiceImpl implements ShiftService {
         if (!expectedMonth.equalsIgnoreCase(shiftRequest.getMonth().split("-")[0])) {
             throw new IllegalArgumentException("Enter correct month. The month should be: " + expectedMonth);
         }
-        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
-                .orElse(null);
+//        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
+//                .orElse(null);
 
-        if (lastShift != null && lastShift.getShiftEndTime() != null) {
-            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
+//        if (lastShift != null && lastShift.getShiftEndTime() != null) {
+//            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
 
-            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
-            if (gapInSeconds < 8 * 3600) {
-                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
-                        + (gapInSeconds / 3600) + " hours, "
-                        + ((gapInSeconds % 3600) / 60) + " minutes, "
-                        + (gapInSeconds % 60) + " seconds.");
-            }
-        }
-
-        LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();
-        if (shiftStartTime.isAfter(LocalTime.of(23, 0))) {
-            throw new IllegalArgumentException("You already completed assigned shift");
-        }
-
+//            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
+//            if (gapInSeconds < 8 * 3600) {
+//                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
+//                        + (gapInSeconds / 3600) + " hours, "
+//                        + ((gapInSeconds % 3600) / 60) + " minutes, "
+//                        + (gapInSeconds % 60) + " seconds.");
+//            }
+//        }
+//
+//        LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();
+//        if (shiftStartTime.isAfter(LocalTime.of(23, 0))) {
+//            throw new IllegalArgumentException("You already completed assigned shift");
+//        }
+//
         User user = userRepository.findById(shiftRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
-        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
-
-        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
-                user,
-                shiftRequest.getShiftStart(),
-                shiftEnd
-        );
-
-        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
-                user,
-                shiftRequest.getShiftStart(),
-                shiftEnd
-        );
-
-        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
-        }
+//
+//        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
+//        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
+//                user,
+//                shiftRequest.getShiftStart(),
+//                shiftEnd
+//        );
+//
+//        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
+//                user,
+//                shiftRequest.getShiftStart(),
+//                shiftEnd
+//        );
+//
+//        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
+//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
+//        }
 
         Shift shift = new Shift();
         shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
