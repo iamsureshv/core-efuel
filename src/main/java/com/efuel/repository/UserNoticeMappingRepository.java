@@ -12,7 +12,9 @@ import java.util.List;
 public interface UserNoticeMappingRepository extends JpaRepository<UserNoticeMapping,Integer> {
 
 
-    List<UserNoticeMapping> findByReceiverId(Integer userId);
+    @Query("SELECT u FROM UserNoticeMapping u WHERE u.receiverId = :receiverId")
+    List<UserNoticeMapping> findByReceiverId(@Param("receiverId") Integer receiverId);
+
 
     @Modifying
     @Query("UPDATE UserNoticeMapping unm " +

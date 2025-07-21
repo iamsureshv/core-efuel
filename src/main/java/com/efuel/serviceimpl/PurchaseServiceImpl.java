@@ -94,6 +94,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             purchase.setInvoiceDate(fuelData.getInvoiceDate());
             purchase.setDeliveryDate(fuelData.getDeliveryDate());
             purchase.setInvoiceNo(fuelData.getInvoiceNo());
+            purchase.setInvoiceAmount(fuelData.getInvoiceAmount());
             purchase.setRoundOff(fuelData.getRoundOff());
             purchase.setPurchaseRequestType(EfuelConstants.FUEL);
             purchase.setPetrolPump(pump);
@@ -607,6 +608,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             Map<String, Object> fuelData = new LinkedHashMap<>();
             fuelData.put(EfuelConstants.VENDOR_NAME, sample.getVendorName());
             fuelData.put(EfuelConstants.INVOICE_DATE, sample.getInvoiceDate());
+            fuelData.put(EfuelConstants.INVOICE_AMOUNT,sample.getInvoiceAmount());
             fuelData.put(EfuelConstants.DELIVERY_DATE, sample.getDeliveryDate());
             fuelData.put(EfuelConstants.INVOICE_NO, sample.getInvoiceNo());
             fuelData.put(EfuelConstants.ROUNDOFF, sample.getRoundOff());
@@ -672,8 +674,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
 
         PurchaseDetails purchase = optionalPurchase.get();
-
         purchase.setInvoiceNo(fuelData.getInvoiceNo());
+        purchase.setInvoiceAmount(fuelData.getInvoiceAmount());
         purchase.setVendorName(fuelData.getVendorName());
         purchase.setInvoiceDate(fuelData.getInvoiceDate());
         purchase.setDeliveryDate(fuelData.getDeliveryDate());
@@ -688,10 +690,20 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new RuntimeException("Failed to upload updated receipt image");
             }
         }
+
         Set<PurchaseFuelType> updatedFuelTypes = new HashSet<>();
+
         for (FuelTypeInput fuelInput : fuelData.getFuelTypes()) {
-            PurchaseFuelType fuelType = purchaseFuelTypeRepository.findById(fuelInput.getId())
-                    .orElseThrow(() -> new RuntimeException("FuelType not found: " + fuelInput.getId()));
+            PurchaseFuelType fuelType;
+
+            if (fuelInput.getId() != null) {
+                fuelType = purchaseFuelTypeRepository.findById(fuelInput.getId())
+                        .orElseThrow(() -> new RuntimeException("FuelType not found: " + fuelInput.getId()));
+            } else {
+                fuelType = new PurchaseFuelType();
+                fuelType.setPurchaseDetails(purchase);
+            }
+
             fuelType.setFuelType(fuelInput.getFuelType());
             fuelType.setLitres(fuelInput.getLitres());
             fuelType.setBaseValue(fuelInput.getBaseValue());
@@ -701,6 +713,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             updatedFuelTypes.add(fuelType);
         }
+
         purchase.setFuelDetails(updatedFuelTypes);
         purchaseRepository.save(purchase);
 

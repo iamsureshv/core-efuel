@@ -45,6 +45,7 @@ public class CreditController {
     /*
     This API i created to get the price of the each fuel types.
      */
+
     @GetMapping("/pricedetails")
     public ResponseEntity<?> getDetailsByReqType(
             @RequestParam String reqType,
@@ -69,6 +70,7 @@ public class CreditController {
    In this API  CA has to create the credits for manager/owner and he need to approve.During credit creation he used the
    details like customer name and vehicles details.
     */
+
     @PostMapping("/fuelcredit")
     public ResponseEntity<?> initiateCreditForFuel(@RequestBody List<FuelTypeCreditInput> requests) {
         try {

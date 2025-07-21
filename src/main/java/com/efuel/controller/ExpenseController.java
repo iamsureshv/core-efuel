@@ -31,7 +31,7 @@ public class ExpenseController {
     @PostMapping("/adddgfuel")
     public ResponseEntity<Map<String, String>> addDgFuel(
             @RequestPart("dgFuellingInput") String dgFuellingInputJson,
-            @RequestPart("receiptImage") MultipartFile receiptImage) {
+            @RequestPart(value = "receiptImage",required = false) MultipartFile receiptImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             DGFuelingInput dgFuellingInput = objectMapper.readValue(dgFuellingInputJson, DGFuelingInput.class);

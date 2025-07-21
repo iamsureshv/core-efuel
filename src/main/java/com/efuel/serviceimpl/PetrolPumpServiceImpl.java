@@ -178,7 +178,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		if (req.getRequest() == null) {
 			throw new IllegalArgumentException("Pump details are missing in request.");
 		}
-
 		PetrolPumpRequest pumpRequest = req.getRequest();
 		PetrolPump pump;
 
@@ -260,17 +259,44 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
 			stock.setPetrolPumpId(savedPump.getId());
 			return stock;
-		}).collect(Collectors.toList());
-
-		List<FuelStock> savedFuelStock = fuelStockRepository.saveAll(fuelStocks);
-		List<FuelStockLog> fuelStockLogs = savedFuelStock.stream().map(input -> {
-			FuelStockLog log = new FuelStockLog();
-			log.setFuelStockId(input.getId());
-			log.setCurrentStock(input.getCurrentStock());
-			log.setTankNumber(input.getTankNumber());
-			return log;
 		}).toList();
-		fuelStockLogRepository.saveAll(fuelStockLogs);
+
+		List<FuelStock> existingFuelStocks = fuelStockRepository.findByPetrolPumpId(savedPump.getId());
+		Set<String> existingFuelKeys = existingFuelStocks.stream()
+				.map(fs -> fs.getFuelType() + "|" + fs.getTankNumber())
+				.collect(Collectors.toSet());
+
+		List<FuelStock> newFuelStocks = fuelInputs.stream()
+				.filter(input -> !existingFuelKeys.contains(input.getFuelType() + "|" + input.getTankNumber()))
+				.map(input -> {
+					FuelStock stock = new FuelStock();
+					stock.setFuelType(input.getFuelType());
+					stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+					stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+					stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+					stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+					stock.setPetrolPumpId(savedPump.getId());
+					return stock;
+				}).toList();
+
+		if (!newFuelStocks.isEmpty()) {
+			fuelStockRepository.saveAll(newFuelStocks);
+
+			List<FuelStockLog> stockLogs = newFuelStocks.stream().map(stock -> {
+				FuelStockLog log = new FuelStockLog();
+				log.setFuelStockId(stock.getId());
+				log.setTankNumber(stock.getTankNumber());
+				log.setOpeningStock(stock.getCurrentStock());
+
+				log.setClosingStock(stock.getCurrentStock());
+				log.setCurrentStock(stock.getCurrentStock());
+				log.setReceipt(stock.getCurrentStock());
+				return log;
+			}).toList();
+
+			fuelStockLogRepository.saveAll(stockLogs);
+		}
+
 
 		List<Tank> tanks = fuelInputs.stream().map(input -> {
 			Tank tank = new Tank();
@@ -317,21 +343,28 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
 
 		updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
+		List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
+		Set<String> existingNonFuelKeys = existingNonFuelStocks.stream()
+				.map(nfs -> nfs.getProductCategory() + "|" + nfs.getProductType() + "|" + nfs.getProductName())
+				.collect(Collectors.toSet());
 
 		List<NonFuelStock> nonFuelStocks = new ArrayList<>();
 		List<ProductsDetails> additionalProducts = new ArrayList<>();
 
 		for (NonFuelStockInput input : nonFuelInputs) {
-			NonFuelStock nonFuelStock = new NonFuelStock();
-			nonFuelStock.setProductCategory(input.getCategory());
-			nonFuelStock.setProductName(input.getProductName());
-			nonFuelStock.setProductType(input.getProductType());
-			nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
-			nonFuelStock.setExpiryDay(input.getExpirationDate());
-			nonFuelStock.setPrice(input.getPrice());
-			nonFuelStock.setPetrolPumpId(savedPump.getId());
-			nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
-			nonFuelStocks.add(nonFuelStock);
+			String key = input.getCategory() + "|" + input.getProductType() + "|" + input.getProductName();
+			if (!existingNonFuelKeys.contains(key)) {
+				NonFuelStock nonFuelStock = new NonFuelStock();
+				nonFuelStock.setProductCategory(input.getCategory());
+				nonFuelStock.setProductName(input.getProductName());
+				nonFuelStock.setProductType(input.getProductType());
+				nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
+				nonFuelStock.setExpiryDay(input.getExpirationDate());
+				nonFuelStock.setPrice(input.getPrice());
+				nonFuelStock.setPetrolPumpId(savedPump.getId());
+				nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
+				nonFuelStocks.add(nonFuelStock);
+			}
 
 			ProductsDetails existingProduct = productsDetailsRepository
 					.findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
@@ -361,11 +394,15 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				existingProduct.setPrice(input.getPrice());
 				productsDetailsRepository.save(existingProduct);
 			}
-
 		}
 
-		nonfuelStockRepository.saveAll(nonFuelStocks);
-		productsDetailsRepository.saveAll(additionalProducts);
+		if (!nonFuelStocks.isEmpty()) {
+			nonfuelStockRepository.saveAll(nonFuelStocks);
+		}
+		if (!additionalProducts.isEmpty()) {
+			productsDetailsRepository.saveAll(additionalProducts);
+		}
+
 
 		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
 		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
