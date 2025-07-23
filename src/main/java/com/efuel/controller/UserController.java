@@ -107,7 +107,6 @@ public class UserController {
         }
     }
 
-
     /*
     This API works in the case of getting all the attendance details of an employee in excel format
     */
@@ -294,7 +293,6 @@ public class UserController {
             }
         }
     }
-
 
     /*
     This api for update certificate of petrol pump

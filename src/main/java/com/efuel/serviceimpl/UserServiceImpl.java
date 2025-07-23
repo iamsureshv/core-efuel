@@ -225,7 +225,7 @@ public class UserServiceImpl implements UserService {
             }
             DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
             dispensingUnitRepository.delete(dispensingUnit);
-            return Map.of(EfuelConstants.MESSAGE, "dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting dispensing unit data: {}", e.getMessage());
             throw e;
@@ -745,13 +745,34 @@ public class UserServiceImpl implements UserService {
                         .fullName(input.getFullName())
                         .bloodGroup(input.getBloodGroup())
                         .dateOfJoining(input.getDateOfJoin())
-                        .profilePicture(uploadImageHelper.saveBase64Image(input.getProfileBase64()))
+                        .profilePicture(
+                                input.getProfileBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getProfileBase64())
+                                        : null
+                        )
                         .panCardNo(input.getPanCardInput().getPanNo())
-                        .panCardDoc(uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64()))
+                        .panCardDoc(
+                                input.getPanCardInput() != null && input.getPanCardInput().getPanBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64())
+                                        : null
+                        )
                         .aadharCardNo(input.getAadharInput().getAddharNo())
-                        .aadharCardDoc(uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64()))
-                        .bankPassbook(uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64()))
-                        .policeVerificationDoc(uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64()))
+                        .aadharCardDoc(
+                                input.getAadharInput() != null && input.getAadharInput().getAddharBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64())
+                                        : null
+                        )
+                        .bankPassbook(
+                                input.getBankPassbookInput() != null && input.getBankPassbookInput().getBankPassbookBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64())
+                                        : null
+                        )
+                        .policeVerificationDoc(
+                                input.getPoliceVerificationInput() != null && input.getPoliceVerificationInput().getPoliceVerificationBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64())
+                                        : null
+                        )
+
                         .password(passwordEncoder.encode(password))
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .isSubscribed(true)
