@@ -134,20 +134,54 @@ public class UserServiceImpl implements UserService {
             if (dispensingUnitData == null || file == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+
+            // Convert input JSON to DispensingUnitInput object
             DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
             System.err.println(input);
             if (input == null) {
-                throw new RuntimeException("parsing error");
+                throw new RuntimeException("Parsing error");
             }
-            DispensingUnit oldDispensingUnit = dispensingUnitRepository.findByUnitSerialNoAndPetrolPumpId(input.getDispensingUnitSerialNo(), input.getPetrolPumpId());
+
+            // Check if dispensing unit with the same serial number already exists for this petrol pump
+            DispensingUnit oldDispensingUnit = dispensingUnitRepository.findByUnitSerialNoAndPetrolPumpId(
+                    input.getDispensingUnitSerialNo(), input.getPetrolPumpId());
             if (oldDispensingUnit != null) {
                 throw new RuntimeException("Dispensing unit with this serial number already exists for this petrol pump.");
             }
+
+            // Validate nozzle inputs:
+            // 1. No duplicate nozzle number with different fuel types
+            // 2. No duplicate nozzle number even with same fuel type (nozzle number must be unique)
+            Set<String> nozzleNumberSet = new HashSet<>();
+            Map<Integer, String> nozzleNumberToFuelType = new HashMap<>();
+            for (NozzleInput nozzleInput : input.getNozzleInputs()) {
+                Integer nozzleNumber = nozzleInput.getNozzleNumber();
+                String fuelType = nozzleInput.getFuelType();
+
+                if (nozzleNumberToFuelType.containsKey(nozzleNumber)) {
+                    if (!nozzleNumberToFuelType.get(nozzleNumber).equals(fuelType)) {
+                        throw new RuntimeException("Duplicate nozzle number with different fuel types found: nozzle number "
+                                + nozzleNumber);
+                    } else {
+                        throw new RuntimeException("Duplicate nozzle number found: nozzle number " + nozzleNumber);
+                    }
+                } else {
+                    nozzleNumberToFuelType.put(nozzleNumber, fuelType);
+                }
+            }
+
+            // Create new DispensingUnit entity
             DispensingUnit newDispensingUnit = new DispensingUnit();
             newDispensingUnit.setUnitSerialNo(input.getDispensingUnitSerialNo());
             newDispensingUnit.setPetrolPumpId(input.getPetrolPumpId());
-            newDispensingUnit.setDispensingUnitImage(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
+            newDispensingUnit.setDispensingUnitImage(
+                    uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0)
+            );
+
+            // Save dispensing unit
             DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
+
+            // Create nozzle entities
             List<Nozzle> nozzles = new ArrayList<>();
             for (NozzleInput nozzleInput : input.getNozzleInputs()) {
                 Nozzle nozzle = new Nozzle();
@@ -156,13 +190,17 @@ public class UserServiceImpl implements UserService {
                 nozzle.setFuelType(nozzleInput.getFuelType());
                 nozzles.add(nozzle);
             }
-            List<Nozzle> saveNozzle = nozzleRepository.saveAll(nozzles);
+
+            // Save all nozzles
+            nozzleRepository.saveAll(nozzles);
+
             return Map.of(EfuelConstants.MESSAGE, "Dispensing unit added successfully.");
         } catch (Exception e) {
             log.error("Error on adding dispensing unit: {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
