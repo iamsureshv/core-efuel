@@ -6,6 +6,7 @@ import com.efuel.model.User;
 import com.efuel.response.CreditGivenResponse;
 import com.efuel.response.FuelCreditResponse;
 import com.efuel.response.NonFuelCreditResponse;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -217,5 +218,11 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     List<CreditDetails> findByPetrolPumpIdAndStatusAndCreatedDateBetween(
             Integer petrolPumpId, String status, Timestamp startDate, Timestamp endDate);
+
+
+
+    @Query("SELECT c FROM CreditDetails c JOIN FETCH c.user " +
+            "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId")
+    List<CreditDetails> findWithUser(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
 
 }

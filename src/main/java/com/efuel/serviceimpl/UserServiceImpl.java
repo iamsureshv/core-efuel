@@ -51,6 +51,7 @@ public class UserServiceImpl implements UserService {
     private final DispensingUnitRepository dispensingUnitRepository;
     private final NozzleRepository nozzleRepository;
     private final UploadImageHelper uploadImageHelper;
+    private final CreditRepository creditRepository;
     private final CertificateRepository certificateRepository;
     private final ComplianceRepository complianceRepository;
     private final SaleRepository saleRepository;
@@ -235,7 +236,7 @@ public class UserServiceImpl implements UserService {
                         log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
                     }
 
-                    return new DispensingUnitResponse(id, unitSerialNo, base64Image, new ArrayList<>());
+                    return new DispensingUnitResponse(id, unitSerialNo, base64Image,unitImage, new ArrayList<>());
                 });
 
                 if (nozzleId != null) {
@@ -1576,6 +1577,27 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public List<CreditRequestResponse> getCreditRequest(Integer petrolPumpId, Integer userId) {
+        List<CreditDetails> credits = creditRepository
+                .findWithUser(petrolPumpId, userId)
+                .stream()
+                .filter(c -> c.getUser() != null &&
+                        c.getUser().getRole() != null &&
+                        c.getUser().getRole().getId() == 2)
+                .toList();
+
+        System.out.println("Filtered credits: " + credits.size());
+
+        return credits.stream()
+                .map(c -> new CreditRequestResponse(
+                        c.getPetrolPumpId(),
+                        c.getAssignedToUserId(),
+                        c.getIsApprovedRequest()))
+                .collect(Collectors.toList());
+    }
+
 
 }
 

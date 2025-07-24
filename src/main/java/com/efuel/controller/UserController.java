@@ -4,6 +4,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
 import com.efuel.response.AttendantListResponse;
+import com.efuel.response.CreditRequestResponse;
 import com.efuel.response.FuelPriceResponse;
 import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
@@ -892,4 +893,29 @@ public class UserController {
             }
         }
     }
+
+
+    @GetMapping("/booleanapprovedrequest")
+    public ResponseEntity<?> getCreditRequest(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam Integer userId) {
+
+        try {
+            List<CreditRequestResponse> responses = userService.getCreditRequest(petrolPumpId, userId);
+
+            if (responses.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("message", "No credit requests found."));
+            }
+
+            return ResponseEntity.ok(responses);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+
+
 }

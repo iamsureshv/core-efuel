@@ -177,6 +177,7 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setApprovedBy(createdByUser.getFullName());
                 creditDetails.setApprovedDate(new Date());
             }
+            creditDetails.setIsApprovedRequest(isAdmin);
 
             creditRepository.save(creditDetails);
             vehicleRepository.save(vehicleDetails);
@@ -395,7 +396,7 @@ public class CreditServiceImpl implements CreditService {
                     creditDetails.setApprovedBy(createdByUser.getFullName());
                     creditDetails.setApprovedDate(new Date());
                 }
-
+                creditDetails.setIsApprovedRequest(isAdmin);
                 creditRepository.save(creditDetails);
                 totalCreditAmount += product.getPrice();
             }
@@ -525,6 +526,7 @@ public class CreditServiceImpl implements CreditService {
             if (approve) {
                 creditDetails.setStatus("Approved");
                 creditDetails.setRemarks(remarks);
+                creditDetails.setIsApprovedRequest(true);
 
                 if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
                     Integer vehicleId = creditDetails.getVehicleDetails().getId();
@@ -1032,6 +1034,7 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setStatus(EfuelConstants.PENDING);
                 pendingCreditIds.add(creditCompleteInput.getCreditId());
             } else if (isCompleted) {
+                creditDetails.setIsApprovedRequest(false);
                 creditDetails.setStatus(EfuelConstants.COMPLETED);
                 completedCreditIds.add(creditCompleteInput.getCreditId());
                 if (creditCompleteInput.getTotalAmount() != null && creditDetails.getPetrolPumpId() != null) {

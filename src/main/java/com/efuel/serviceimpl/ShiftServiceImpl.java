@@ -376,9 +376,6 @@ public class ShiftServiceImpl implements ShiftService {
             if (leaveInput.getStartTime() == null || leaveInput.getEndTime() == null) {
                 throw new IllegalArgumentException("Start time and end time are required for FULL_DAY leave.");
             }
-            if (leaveInput.getStartTime().isEqual(leaveInput.getEndTime())) {
-                throw new IllegalArgumentException("Start time and end time cannot be the same for FULL_DAY leave.");
-            }
         }
         log.info("Processing leave request: startTime=" + leaveInput.getStartTime() + ", endTime=" + leaveInput.getEndTime());
 

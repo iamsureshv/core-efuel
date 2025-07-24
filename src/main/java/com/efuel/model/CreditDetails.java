@@ -38,6 +38,9 @@ public class CreditDetails {
     @Column(name = "assigned_to_user_id")
     private Integer assignedToUserId;
 
+    @Column(name = "is_approved_request")
+    private Boolean isApprovedRequest;
+
     @Column(name = "vehicle_number")
     private String vehicleNumber;
 
