@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.repository.UserRepository;
 import com.efuel.response.AttendantListResponse;
 import com.efuel.response.CreditRequestResponse;
 import com.efuel.response.FuelPriceResponse;
@@ -13,13 +14,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @RestController
@@ -31,6 +31,7 @@ public class UserController {
     public static final String YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS = "Your given status and existing status is same please provide different status";
     private final UserService userService;
     private final PetrolPumpService petrolPumpService;
+    private final UserRepository userRepository;
 
 
     Map<String, Object> response = new HashMap<>();
@@ -901,21 +902,54 @@ public class UserController {
             @RequestParam Integer userId) {
 
         try {
-            List<CreditRequestResponse> responses = userService.getCreditRequest(petrolPumpId, userId);
+            CreditRequestResponse response = userService.getCreditRequest(petrolPumpId, userId);
 
-            if (responses.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Collections.singletonMap("message", "No credit requests found."));
-            }
+            return ResponseEntity.ok(response);
 
-            return ResponseEntity.ok(responses);
-
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap("message", "No credit requests found."));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", e.getMessage()));
         }
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
+        try {
+            if (authentication != null && authentication.isAuthenticated()) {
+                String username = authentication.getName();
+                log.info("Attempting logout for user: {}", username);
+
+                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
+
+                if (optionalUser.isPresent()) {
+                    User user = optionalUser.get();
+                    user.setDeviceId(null);
+                    userRepository.save(user);
+                    log.info("Device ID cleared for user: {}", user.getId());
+                } else {
+                    log.warn("User not found during logout: {}", username);
+                }
+            } else {
+                log.warn("Authentication is null or not authenticated");
+            }
+
+            SecurityContextHolder.clearContext();
+
+            return ResponseEntity.ok(Map.of(
+                    EfuelConstants.MESSAGE, "User logged out successfully",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            ));
+        } catch (Exception e) {
+            log.error("Error occurred during logout: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    EfuelConstants.MESSAGE, "Logout failed",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+            ));
+        }
+    }
 
 
 }

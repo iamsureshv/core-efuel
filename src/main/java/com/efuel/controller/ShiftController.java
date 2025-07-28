@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/shift")
 @Slf4j
 @RequiredArgsConstructor
 public class ShiftController {

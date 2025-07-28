@@ -39,11 +39,11 @@ public class ExpenseController {
             expenseService.saveDGFuelling(dgFuellingInput, receiptImage);
 
             Map<String, String> response = new HashMap<>();
-            response.put("message", "dg fuel added successfully");
+            response.put("message", "DG fuel added successfully");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("message", "Failed to add dg fuel: " + e.getMessage());
+            errorResponse.put("message", "Failed to add DG fuel: " + e.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }

@@ -100,5 +100,5 @@ public interface UserService {
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
 
 
-    List<CreditRequestResponse> getCreditRequest(Integer petrolPumpId, Integer userId);
+    CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId);
 }

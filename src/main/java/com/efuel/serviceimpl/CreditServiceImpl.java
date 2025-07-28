@@ -1615,9 +1615,9 @@ public class CreditServiceImpl implements CreditService {
                     .map(cd -> {
                         ProductDetails pd = cd.getProductDetails();
                         Map<String, Object> productDetailMap = new LinkedHashMap<>();
-                        productDetailMap.put(EfuelConstants.PRODUCT_CATEGORY, pd.getProductCategory());
-                        productDetailMap.put(EfuelConstants.PRODUCT_TYPE, pd.getProductType());
-                        productDetailMap.put(EfuelConstants.PRODUCT_NAME, pd.getProductName());
+                        productDetailMap.put(EfuelConstants.PRODUCTCATEGORY, pd.getProductCategory());
+                        productDetailMap.put(EfuelConstants.PRODUCTTYPE, pd.getProductType());
+                        productDetailMap.put(EfuelConstants.PRODUCTNAME, pd.getProductName());
                         productDetailMap.put(EfuelConstants.PRODUCT_ID, pd.getId());
                         productDetailMap.put(EfuelConstants.PRICE,pd.getPrice());
                         productDetailMap.put(EfuelConstants.CREDIT_ID, cd.getId());

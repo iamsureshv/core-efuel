@@ -10,8 +10,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreditRequestResponse {
-    private Integer petrolPumpId;
-    private Integer senderId;
     private Boolean isApprovedRequest;
 
 }

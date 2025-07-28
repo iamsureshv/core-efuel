@@ -19,7 +19,7 @@ import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/report")
 public class ReportController {
     private  final ReportService reportService;
 

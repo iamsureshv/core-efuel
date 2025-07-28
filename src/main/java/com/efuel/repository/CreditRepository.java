@@ -221,8 +221,10 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
 
 
-    @Query("SELECT c FROM CreditDetails c JOIN FETCH c.user " +
-            "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId")
-    List<CreditDetails> findWithUser(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
+    @Query("SELECT COUNT(c) > 0 FROM CreditDetails c JOIN c.user u " +
+            "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId " +
+            "AND u.role.id = 2 AND c.isApprovedRequest = true")
+    boolean existsApprovedRequest(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
+
 
 }

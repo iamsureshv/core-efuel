@@ -131,7 +131,10 @@ public class EfuelConstants {
 	public static final String SUBSCRIPTION_REQUEST_NOT_FOUND = "Subscription request not found";
 	public static final String SUBSCRIPTION_DETAILS_NOT_FOUND = "Subscription details not found";
     public static final String INVALID_USER_ID = "Invalid user id";
-    public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+	public static final String PRODUCTCATEGORY = "productCategory";
+	public static final String PRODUCTTYPE ="productType" ;
+	public static final String PRODUCTNAME ="productName" ;
+	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;

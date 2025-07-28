@@ -82,6 +82,9 @@ public class CompetitorServiceImpl implements CompetitorService {
             if (petrolPumpId == null || primaryCompetitorName == null || secondaryCompetitorName == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            if (primaryCompetitorName.equalsIgnoreCase(secondaryCompetitorName)) {
+                throw new RuntimeException("Primary and Secondary competitor names must not be the same.");
+            }
             LocalDate endDate = LocalDate.now();
             LocalDate startDate = endDate.minusMonths(6);
 

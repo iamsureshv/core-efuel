@@ -32,7 +32,7 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/credit")
 @Slf4j
 public class CreditController {
 

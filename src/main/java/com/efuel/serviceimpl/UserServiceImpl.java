@@ -9,6 +9,7 @@ import com.efuel.response.*;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import com.efuel.util.PasswordGenerator;
+import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +21,12 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
@@ -1461,6 +1466,15 @@ public class UserServiceImpl implements UserService {
                 return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
 
+            SecurityContextHolder.clearContext();
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            if (requestAttributes instanceof ServletRequestAttributes servletRequestAttributes) {
+                HttpSession session = servletRequestAttributes.getRequest().getSession(false);
+                if (session != null) {
+                    session.invalidate();
+                }
+            }
+
             return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on reset password: {}", e.getMessage());
@@ -1579,24 +1593,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<CreditRequestResponse> getCreditRequest(Integer petrolPumpId, Integer userId) {
-        List<CreditDetails> credits = creditRepository
-                .findWithUser(petrolPumpId, userId)
-                .stream()
-                .filter(c -> c.getUser() != null &&
-                        c.getUser().getRole() != null &&
-                        c.getUser().getRole().getId() == 2)
-                .toList();
-
-        System.out.println("Filtered credits: " + credits.size());
-
-        return credits.stream()
-                .map(c -> new CreditRequestResponse(
-                        c.getPetrolPumpId(),
-                        c.getAssignedToUserId(),
-                        c.getIsApprovedRequest()))
-                .collect(Collectors.toList());
+    public CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId) {
+        boolean approved = creditRepository.existsApprovedRequest(petrolPumpId, userId);
+        return new CreditRequestResponse(approved);
     }
+
 
 
 }

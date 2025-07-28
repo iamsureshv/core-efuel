@@ -168,7 +168,7 @@ public class StockServiceImpl implements StockService {
                 return Map.of(EfuelConstants.MESSAGE,"Fuel stock added successfully");
         } catch (Exception e) {
             log.error("Error on adding stock for non fuel {} :", e.getMessage());
-            throw new RuntimeException(e);
+            throw new RuntimeException(e.getMessage());
         }
     }
 
@@ -189,7 +189,7 @@ public class StockServiceImpl implements StockService {
             return Map.of(EfuelConstants.MESSAGE,"Fuel stock updated successfully");
         }catch (Exception e){
             log.error("Error on updating stock for non fuel {} :", e.getMessage());
-            throw new RuntimeException(e);
+            throw new RuntimeException(e.getMessage());
         }
     }
 

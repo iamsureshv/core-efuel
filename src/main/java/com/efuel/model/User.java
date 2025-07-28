@@ -60,7 +60,7 @@ public class User {
 	@Column(name = "first_time_login")
 	private Boolean firstTimeLogin;
 
-	@Column(name = "device_id")
+	@Column(name = "device_id", nullable = true)
 	private String deviceId;
 
 	@Column(name = "status")

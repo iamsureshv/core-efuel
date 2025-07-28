@@ -15,6 +15,7 @@ import com.efuel.service.StockService;
 import com.efuel.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,55 +74,64 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
 		try {
+			// Step 1: Validate Input
 			if (request.getEmailOrMobile() == null || request.getEmailOrMobile().trim().isEmpty() ||
 					request.getPassword() == null || request.getPassword().trim().isEmpty()) {
 				return ResponseEntity.badRequest()
 						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
 			}
 
-			UserPetrolPumpIdResponse userPetrolPumpIdResponse = userRepository.findByEmailIdOrMobileWithPetrolPumpId(request.getEmailOrMobile()).orElse(null);
-			if (userPetrolPumpIdResponse == null) {
-				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
-			}
-			User user = userPetrolPumpIdResponse.getUser();
-
-			log.info("Authenticating with emailOrMobile={}, password={}, deviceId={}",
-					request.getEmailOrMobile(), request.getPassword(), request.getDeviceId());
-
+			// Step 2: Normalize email
 			String emailOrMobile = request.getEmailOrMobile();
 			String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
-
 			if (emailOrMobile != null && emailOrMobile.matches(emailRegex)) {
 				emailOrMobile = emailOrMobile.toLowerCase();
 			}
+
+			// Step 3: Get user and pump ID
+			UserPetrolPumpIdResponse userPumpResp = userRepository
+					.findByEmailIdOrMobileWithPetrolPumpId(emailOrMobile)
+					.orElse(null);
+
+			if (userPumpResp == null) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
+			}
+
+			User user = userPumpResp.getUser();
+
+			if (user.getDeviceId() != null && !user.getDeviceId().equals(request.getDeviceId())) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(Collections.singletonMap(EfuelConstants.MESSAGE, "User is already logged in on another device."));
+			}
+
 			Authentication authentication = authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword()));
 
-			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
+			user.setDeviceId(request.getDeviceId());
+			userRepository.save(user);
+
+			// Step 7: Generate Token
+			UserDetails userDetails = userDetailsService.loadUserByUsername(emailOrMobile);
 			String token = jwtUtil.generateToken(userDetails);
 
+			// Step 8: Build response
 			AuthResponse response = new AuthResponse();
 			response.setToken(token);
 			response.setEmail(user.getEmailId());
 			response.setName(user.getFullName());
 			response.setUserId(user.getId());
 			response.setRole(user.getRole().getRoleName().name());
-			response.setPetrolpumpId(userPetrolPumpIdResponse.getPetrolPumpId());
+			response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 			response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			response.setIsSubscribed(user.getIsSubscribed());
-			response.setSubscriptionEndDate(userPetrolPumpIdResponse.getSubscriptionEndDate());
+			response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 			response.setMobileNumber(user.getMobile());
 			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 
-			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
-				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
-				user.setDeviceId(request.getDeviceId());
-				userRepository.save(user);
-			}
-
 			return ResponseEntity.ok(response);
+
 		} catch (BadCredentialsException ex) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
@@ -525,31 +535,6 @@ public class AuthController {
 
 
 
-
-	@PostMapping(value = "/logout")
-	public Map<String, Object> logout(HttpServletRequest request,
-									  HttpServletResponse response) {
-		try {
-			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-			if (auth != null && auth.isAuthenticated()) {
-				new SecurityContextLogoutHandler().logout(request, response, auth);
-			}
-
-			return Map.of(
-					EfuelConstants.MESSAGE, "User logged out successfully",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-			);
-		} catch (Exception e) {
-			// Log the exception
-			log.error("Error occurred during logout: {}", e.getMessage(), e);
-
-			return Map.of(
-					EfuelConstants.MESSAGE, "Logout failed",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-			);
-		}
-	}
 
 
 
