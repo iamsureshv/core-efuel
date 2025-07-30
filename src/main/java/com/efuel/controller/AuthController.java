@@ -196,6 +196,9 @@ public class AuthController {
 			else if (e.getMessage().equalsIgnoreCase(EfuelConstants.USER_NOT_FOUND)){
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
 			}
+			else if (e.getMessage().equalsIgnoreCase("New password must be different from old password.")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
 			else {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
 			}

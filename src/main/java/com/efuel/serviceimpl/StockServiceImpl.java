@@ -212,7 +212,7 @@ public class StockServiceImpl implements StockService {
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .build();
                 nonFuelStockRepository.save(newNonFuelStock);
-                return Map.of(EfuelConstants.MESSAGE, "NonFuel stock added successfully");
+                return Map.of(EfuelConstants.MESSAGE, "Non-fuel stock added successfully");
             }else {
                 throw new RuntimeException("The stock details is already available for this product name "+nonFuelStockInput.getProductName()+" if you want then update the stock");
             }

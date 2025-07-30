@@ -16,5 +16,7 @@ public interface PaymentService {
 
     Map<String, Object> approvedOrRejectCreditPayment(Integer paymentId, String status, String remark);
 
+    Map<String, Object> updatePayment(Integer paymentId, PaymentInput paymentInput);
 
+    Map<String, Object> deletePayment(Integer paymentId);
 }

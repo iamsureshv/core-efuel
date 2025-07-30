@@ -115,41 +115,41 @@ public class PurchaseServiceImpl implements PurchaseService {
                     typeEntity.setAmount(typeInput.getAmount());
                     purchaseFuelTypeRepository.save(typeEntity);
 
-                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
-                            pump.getId(), typeInput.getFuelType());
-
-                    FuelStock fuelStock;
-                    double openingStock;
-                    double receipt = typeInput.getLitres();
-                    double closingStock;
-
-                    if (!existingStocks.isEmpty()) {
-                        // Use the first available tank's stock record
-                        fuelStock = existingStocks.get(0);
-                        openingStock = fuelStock.getCurrentStock();
-                        closingStock = openingStock + receipt;
-                        fuelStock.setCurrentStock(closingStock);
-                    } else {
-                        openingStock = 0.0;
-                        closingStock = receipt;
-                        fuelStock = new FuelStock();
-                        fuelStock.setPetrolPumpId(pump.getId());
-                        fuelStock.setFuelType(typeInput.getFuelType());
-                        fuelStock.setCurrentStock(closingStock);
-                    }
-
-                    fuelStock = fuelStockRepository.save(fuelStock);
-
-                    FuelStockLog log = FuelStockLog.builder()
-                            .fuelStockId(fuelStock.getId())
-                            .fuelStock(fuelStock)
-                            .openingStock(openingStock)
-                            .receipt(receipt)
-                            .currentStock(closingStock)
-                            .saleId(null)
-                            .build();
-
-                    fuelStockLogRepository.save(log);
+//                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+//                            pump.getId(), typeInput.getFuelType());
+//
+//                    FuelStock fuelStock;
+//                    double openingStock;
+//                    double receipt = typeInput.getLitres();
+//                    double closingStock;
+//
+//                    if (!existingStocks.isEmpty()) {
+//                        // Use the first available tank's stock record
+//                        fuelStock = existingStocks.get(0);
+//                        openingStock = fuelStock.getCurrentStock();
+//                        closingStock = openingStock + receipt;
+//                        fuelStock.setCurrentStock(closingStock);
+//                    } else {
+//                        openingStock = 0.0;
+//                        closingStock = receipt;
+//                        fuelStock = new FuelStock();
+//                        fuelStock.setPetrolPumpId(pump.getId());
+//                        fuelStock.setFuelType(typeInput.getFuelType());
+//                        fuelStock.setCurrentStock(closingStock);
+//                    }
+//
+//                    fuelStock = fuelStockRepository.save(fuelStock);
+//
+//                    FuelStockLog log = FuelStockLog.builder()
+//                            .fuelStockId(fuelStock.getId())
+//                            .fuelStock(fuelStock)
+//                            .openingStock(openingStock)
+//                            .receipt(receipt)
+//                            .currentStock(closingStock)
+//                            .saleId(null)
+//                            .build();
+//
+//                    fuelStockLogRepository.save(log);
                 }
             }
             return EfuelConstants.FUEL_PURCHASE_SUCCESSFULL;
@@ -338,71 +338,71 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
 
-            if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
+//            if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
 
-                List<String> productNames = fuelData.getProductInputs().stream()
-                        .map(ProductInput::getProductName)
-                        .distinct()
-                        .collect(Collectors.toList());
-
-                List<String> productCategories = fuelData.getProductInputs().stream()
-                        .map(ProductInput::getProductCategory)
-                        .distinct()
-                        .collect(Collectors.toList());
-
-                List<String> productTypes = fuelData.getProductInputs().stream()
-                        .map(ProductInput::getProductType)
-                        .distinct()
-                        .collect(Collectors.toList());
-                List<NonFuelStock> existingStocks = nonFuelStockRepository
-                        .findByPetrolPumpIdAndProductNameInAndProductCategoryInAndProductTypeIn(
-                                pump.getId(), productNames, productCategories, productTypes);
-
-                Map<String, NonFuelStock> stockMap = existingStocks.stream()
-                        .collect(Collectors.toMap(
-                                s -> s.getProductName() + "|" + s.getProductCategory() + "|" + s.getProductType(),
-                                s -> s
-                        ));
-
-                List<PurchaseProduct> purchaseProducts = new ArrayList<>();
-                List<NonFuelStock> stocksToSave = new ArrayList<>();
-
-                for (ProductInput input : fuelData.getProductInputs()) {
-                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId(), input);
-                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId(), input);
-                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId(), input);
-
-                    PurchaseProduct product = new PurchaseProduct();
-                    product.setPurchaseDetails(savedPurchase);
-                    product.setProductName(input.getProductName());
-                    product.setProductCategory(input.getProductCategory());
-                    product.setProductType(input.getProductType());
-                    product.setPrice(input.getPrice());
-                    product.setUomQuantity(input.getUomQuantity());
-                    purchaseProducts.add(product);
-
-                    String key = input.getProductName() + "|" + input.getProductCategory() + "|" + input.getProductType();
-                    NonFuelStock stock = stockMap.get(key);
-
-                    if (stock != null) {
-                        stock.setQuantity((stock.getQuantity() != null ? stock.getQuantity() : 0) + input.getUomQuantity());
-                    } else {
-                        stock = NonFuelStock.builder()
-                                .petrolPumpId(pump.getId())
-                                .productName(input.getProductName())
-                                .productCategory(input.getProductCategory())
-                                .productType(input.getProductType())
-                                .quantity(input.getUomQuantity())
-                                .price(input.getPrice())
-                                .status("ACTIVE")
-                                .build();
-                        stockMap.put(key, stock);
-                    }
-                    stocksToSave.add(stock);
-                }
-                purchaseProductRepository.saveAll(purchaseProducts);
-                nonFuelStockRepository.saveAll(stocksToSave);
-            }
+//                List<String> productNames = fuelData.getProductInputs().stream()
+//                        .map(ProductInput::getProductName)
+//                        .distinct()
+//                        .collect(Collectors.toList());
+//
+//                List<String> productCategories = fuelData.getProductInputs().stream()
+//                        .map(ProductInput::getProductCategory)
+//                        .distinct()
+//                        .collect(Collectors.toList());
+//
+//                List<String> productTypes = fuelData.getProductInputs().stream()
+//                        .map(ProductInput::getProductType)
+//                        .distinct()
+//                        .collect(Collectors.toList());
+//                List<NonFuelStock> existingStocks = nonFuelStockRepository
+//                        .findByPetrolPumpIdAndProductNameInAndProductCategoryInAndProductTypeIn(
+//                                pump.getId(), productNames, productCategories, productTypes);
+//
+//                Map<String, NonFuelStock> stockMap = existingStocks.stream()
+//                        .collect(Collectors.toMap(
+//                                s -> s.getProductName() + "|" + s.getProductCategory() + "|" + s.getProductType(),
+//                                s -> s
+//                        ));
+//
+//                List<PurchaseProduct> purchaseProducts = new ArrayList<>();
+//                List<NonFuelStock> stocksToSave = new ArrayList<>();
+//
+//                for (ProductInput input : fuelData.getProductInputs()) {
+//                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId(), input);
+//                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId(), input);
+//                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId(), input);
+//
+//                    PurchaseProduct product = new PurchaseProduct();
+//                    product.setPurchaseDetails(savedPurchase);
+//                    product.setProductName(input.getProductName());
+//                    product.setProductCategory(input.getProductCategory());
+//                    product.setProductType(input.getProductType());
+//                    product.setPrice(input.getPrice());
+//                    product.setUomQuantity(input.getUomQuantity());
+//                    purchaseProducts.add(product);
+//
+//                    String key = input.getProductName() + "|" + input.getProductCategory() + "|" + input.getProductType();
+//                    NonFuelStock stock = stockMap.get(key);
+//
+//                    if (stock != null) {
+//                        stock.setQuantity((stock.getQuantity() != null ? stock.getQuantity() : 0) + input.getUomQuantity());
+//                    } else {
+//                        stock = NonFuelStock.builder()
+//                                .petrolPumpId(pump.getId())
+//                                .productName(input.getProductName())
+//                                .productCategory(input.getProductCategory())
+//                                .productType(input.getProductType())
+//                                .quantity(input.getUomQuantity())
+//                                .price(input.getPrice())
+//                                .status("ACTIVE")
+//                                .build();
+//                        stockMap.put(key, stock);
+//                    }
+//                    stocksToSave.add(stock);
+//                }
+//                purchaseProductRepository.saveAll(purchaseProducts);
+//                nonFuelStockRepository.saveAll(stocksToSave);
+//            }
 
             return EfuelConstants.NON_FUEL_PURCHASE_SUCCESSFULL;
 
@@ -537,7 +537,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             PurchaseListResponse purchaseListInput = new PurchaseListResponse(
                     purchase.getVendorName(),
-                    purchase.getCreatedTime(),
+                    purchase.getInvoiceDate(),
                     purchase.getInvoiceNo(),
                     purchase.getId(),
                     purchase.getPurchaseRequestType()

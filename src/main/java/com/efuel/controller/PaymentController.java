@@ -35,6 +35,18 @@ public class PaymentController {
     }
 
 
+    @PutMapping("/updatePayment")
+    public ResponseEntity<?> updatePayment(@RequestParam Integer paymentId, @RequestBody PaymentInput paymentInput) {
+        try {
+            Map<String, Object> response = paymentService.updatePayment(paymentId, paymentInput);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+        }
+    }
+
+
     @GetMapping("/getAllTransactiontype")
     public ResponseEntity<?> getAllTransactionType(@RequestParam Integer petrolPumpId){
         try {
@@ -61,6 +73,17 @@ public class PaymentController {
             }else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
+        }
+    }
+
+    @DeleteMapping("/deletePayment")
+    public ResponseEntity<?> deletePayment(@RequestParam Integer paymentId) {
+        try {
+            Map<String, Object> response = paymentService.deletePayment(paymentId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
 

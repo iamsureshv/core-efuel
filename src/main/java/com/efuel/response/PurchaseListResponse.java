@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 public class PurchaseListResponse {
     private String vendorName;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
-    private LocalDateTime createdDate;
+    private String invoiceDate;
     private String invoiceNo;
     private Integer purchaseId;
     private String purchaseReqType;

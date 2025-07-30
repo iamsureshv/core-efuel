@@ -163,17 +163,6 @@ public class UserServiceImpl implements UserService {
             for (NozzleInput nozzleInput : input.getNozzleInputs()) {
                 Integer nozzleNumber = nozzleInput.getNozzleNumber();
                 String fuelType = nozzleInput.getFuelType();
-
-                if (nozzleNumberToFuelType.containsKey(nozzleNumber)) {
-                    if (!nozzleNumberToFuelType.get(nozzleNumber).equals(fuelType)) {
-                        throw new RuntimeException("Duplicate nozzle number with different fuel types found: nozzle number "
-                                + nozzleNumber);
-                    } else {
-                        throw new RuntimeException("Duplicate nozzle number found: nozzle number " + nozzleNumber);
-                    }
-                } else {
-                    nozzleNumberToFuelType.put(nozzleNumber, fuelType);
-                }
             }
 
             // Create new DispensingUnit entity
@@ -1447,35 +1436,41 @@ public class UserServiceImpl implements UserService {
             User user = null;
 
             if (resetPasswordInput.getEmailId() != null && !resetPasswordInput.getEmailId().isEmpty()) {
-                user = userRepository.findByEmailId(resetPasswordInput.getEmailId())
-                        .orElse(null);
+                user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElse(null);
             }
 
             if (user == null && resetPasswordInput.getMobileNumber() != null && !resetPasswordInput.getMobileNumber().isEmpty()) {
-                user = userRepository.findByMobile(resetPasswordInput.getMobileNumber())
-                        .orElse(null);
+                user = userRepository.findByMobile(resetPasswordInput.getMobileNumber()).orElse(null);
             }
 
             if (user == null) {
                 throw new RuntimeException(EfuelConstants.USER_NOT_FOUND);
             }
 
-            if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
-                user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
-                userRepository.save(user);
-                return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }
-
-            SecurityContextHolder.clearContext();
-            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-            if (requestAttributes instanceof ServletRequestAttributes servletRequestAttributes) {
-                HttpSession session = servletRequestAttributes.getRequest().getSession(false);
-                if (session != null) {
-                    session.invalidate();
+            if (!resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
+                SecurityContextHolder.clearContext();
+                RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+                if (requestAttributes instanceof ServletRequestAttributes servletRequestAttributes) {
+                    HttpSession session = servletRequestAttributes.getRequest().getSession(false);
+                    if (session != null) {
+                        session.invalidate();
+                    }
                 }
+                return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
 
-            return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            if (passwordEncoder.matches(resetPasswordInput.getNewPassword(), user.getPassword())) {
+                throw new RuntimeException("New password must be different from old password.");
+            }
+
+
+            user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
+            userRepository.save(user);
+
+            return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
         } catch (Exception e) {
             log.error("Error on reset password: {}", e.getMessage());
             throw e;

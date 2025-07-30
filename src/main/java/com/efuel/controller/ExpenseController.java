@@ -90,7 +90,7 @@ public class ExpenseController {
     @PostMapping("/addotherexpenses")
     public ResponseEntity<Map<String, String>> addOtherExpenses(
             @RequestPart("otherExpensesInput") String otherExpensesInputJson,
-            @RequestPart("billImage") List<MultipartFile> billImage) {
+            @RequestPart(value = "billImage",required = false)  List<MultipartFile> billImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             AddOtherExpensesInput otherExpensesInput = objectMapper.readValue(otherExpensesInputJson, AddOtherExpensesInput.class);

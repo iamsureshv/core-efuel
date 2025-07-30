@@ -32,6 +32,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
 
     @Query("""
     SELECT new com.efuel.response.PaymentReportResponse(
+        p.id,
+        p.status,
         u.fullName,
         p.amount,
         p.date,

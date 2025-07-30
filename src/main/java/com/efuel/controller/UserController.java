@@ -13,6 +13,7 @@ import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -485,7 +486,13 @@ public class UserController {
         try {
             Map<String, Object> response = userService.addEmployee(employeedetails);
             return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
+        }catch (DataIntegrityViolationException ex) {
+            log.error("Duplicate entry error: {}", ex.getMessage(), ex);
+            if (ex.getMostSpecificCause().getMessage().contains("users_detail_mobile_key")) {
+                throw new RuntimeException("Mobile number already exists.");
+            }
+            throw ex;
+        } catch (RuntimeException e){
             log.info(e.getMessage());
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
