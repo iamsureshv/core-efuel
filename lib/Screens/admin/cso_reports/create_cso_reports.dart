@@ -4,8 +4,6 @@ import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/CSOReportsProvider/cso_reports_notifier.dart';
 import 'package:efuelsoft/provider/CSOReportsProvider/dso_reports_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
-    as picker;
 
 class CreateCSOReportScreen extends ConsumerStatefulWidget {
   final bool isEdit;
@@ -42,15 +40,62 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
     _initialize();
   }
 
+  @override
+  void didUpdateWidget(CreateCSOReportScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Detect tab change (only when not in edit mode)
+    if (!widget.isEdit && oldWidget.selectedTab != widget.selectedTab) {
+      _prefillDatesBasedOnTab(); // update date based on new tab
+    }
+  }
+
   Future<void> _initialize() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    if (widget.isEdit && widget.fuelData != null) _initializeEditData();
+    if (widget.isEdit && widget.fuelData != null) {
+      _initializeEditData(widget.fuelData!);
+    } else {
+      _prefillDatesBasedOnTab();
+    }
     setState(() {});
   }
 
-  void _initializeEditData() {
-    final report = widget.fuelData!;
+  void _prefillDatesBasedOnTab() {
+    final now = DateTime.now();
+
+    // Safely find month index from the list
+    final monthIndex = ListUtil.monthList.indexOf(widget.selectedMonth) + 1;
+    if (monthIndex == 0) return; // Invalid month string
+
+    final year = now.year;
+    DateTime fromDate, toDate;
+
+    if (widget.selectedTab == ReportPeriod.firstHalf) {
+      fromDate = DateTime(year, monthIndex, 1);
+      toDate = DateTime(year, monthIndex, 15);
+    } else {
+      fromDate = DateTime(year, monthIndex, 16);
+      // 0th day of next month = last day of current month
+      toDate = DateTime(year, monthIndex + 1, 0);
+    }
+
+    final fromDateStr = DateFormat('dd/MM/yyyy').format(fromDate);
+    final toDateStr = DateFormat('dd/MM/yyyy').format(toDate);
+
+    fromDateTime = fromDate;
+    toDateTime = toDate;
+
+    fromDateController.text = fromDateStr;
+    toDateController.text = toDateStr;
+
+    // ✅ Delay provider writes until after build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(invoiceProvider.notifier).setInvoiceDate(fromDateStr);
+      ref.read(invoiceProvider.notifier).setDeliveryDate(toDateStr);
+    });
+  }
+
+  void _initializeEditData(ViewCsoListModel report) {
     fromDateController.text = report.fromDate ?? '';
     toDateController.text = report.toDate ?? '';
     serialNumberController.text = report.serialNumber?.toString() ?? '';
@@ -62,62 +107,18 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
               receipt: e.receipt,
               total: e.total,
               saleStock: e.sale,
-              shortage: e.shortage,
+              shortage: e.shortage ?? 0.0,
               balance: e.balance,
             ))
         .toList();
-    hasInitialized = true;
-  }
 
-  Future<void> _selectDate(String label) async {
-    final now = DateTime.now();
-    final monthIndex = ListUtil.monthList.indexOf(widget.selectedMonth) + 1;
-    final year = now.year;
-    final firstDay = DateTime(year, monthIndex, 1);
-    final lastDay = DateTime(year, monthIndex + 1, 0);
-    final minDate = widget.selectedTab == ReportPeriod.firstHalf
-        ? firstDay
-        : DateTime(year, monthIndex, 16);
-    final maxDate = widget.selectedTab == ReportPeriod.firstHalf
-        ? DateTime(year, monthIndex, 15)
-        : lastDay;
-
-    picker.DatePicker.showDatePicker(
-      context,
-      minTime: minDate,
-      maxTime: maxDate,
-      showTitleActions: true,
-      theme: const picker.DatePickerTheme(containerHeight: 210.0),
-      onConfirm: (date) => _handleDateConfirmed(label, date),
-      locale: picker.LocaleType.en,
-    );
-  }
-
-  void _handleDateConfirmed(String label, DateTime date) {
-    final formatted = DateFormat('dd/MM/yyyy').format(date);
-    setState(() {
-      if (label == "From*") {
-        if (toDateTime != null && date.isAfter(toDateTime!)) {
-          Fluttertoast.showToast(msg: "From Date cannot be after To Date");
-          fromDateController.clear();
-          fromDateTime = null;
-        } else {
-          fromDateTime = date;
-          fromDateController.text = formatted;
-          ref.read(invoiceProvider.notifier).setInvoiceDate(formatted);
-        }
-      } else {
-        if (fromDateTime != null && date.isBefore(fromDateTime!)) {
-          Fluttertoast.showToast(msg: "To Date cannot be before From Date");
-          toDateController.clear();
-          toDateTime = null;
-        } else {
-          toDateTime = date;
-          toDateController.text = formatted;
-          ref.read(invoiceProvider.notifier).setDeliveryDate(formatted);
-        }
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(dsoReportsFormProvider.notifier)
+          .initializeErrorsForFuelItems(productList.length);
     });
+
+    hasInitialized = true;
   }
 
   void _submitForm() {
@@ -157,9 +158,10 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
       'partUrl': NetworkUrl.getCsoReportsUrl,
       'petrolPumpId': petrolPumpId,
     });
-
-    final fuelTypes =
-        (fromDateController.text.isNotEmpty && toDateController.text.isNotEmpty)
+    final fuelTypes = (widget.isEdit)
+        ? null // Skip API call on edit
+        : (fromDateController.text.isNotEmpty &&
+                toDateController.text.isNotEmpty)
             ? ref.watch(getCSOReportsViewProvider(params))
             : null;
 
@@ -167,11 +169,14 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
       bottomNavigationBar: _buildContinueButton(),
       backgroundColor: Constant.WHITE_SECONDARY,
       body: ListView(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         children: [
           _buildDateSerialCard(invoice),
           const SizedBox(height: 10),
-          if (fuelTypes != null) _buildFuelList(fuelTypes),
+          if (widget.isEdit)
+            _buildFuelCardsFromList()
+          else if (fuelTypes != null)
+            _buildFuelList(fuelTypes),
         ],
       ),
     );
@@ -188,7 +193,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: Text("Continue",
+          child: Text(StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(
                   context, Colors.white, FontWeight.w500, 16)),
         ),
@@ -209,7 +214,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                     header: "From*",
                     controller: fromDateController,
                     errorText: null,
-                    onTaped: (_) => _selectDate("From*"),
+                    onTaped: (_) => {},
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -218,7 +223,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                     header: "To*",
                     controller: toDateController,
                     errorText: null,
-                    onTaped: (_) => _selectDate("To*"),
+                    onTaped: (_) => {},
                   ),
                 ),
               ],
@@ -249,10 +254,15 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                 .initializeErrorsForFuelItems(fuelData.length);
           });
 
-          if (!hasInitialized) {
+          if (!hasInitialized && !widget.isEdit) {
             productList = List.from(fuelData);
             hasInitialized = true;
           }
+
+          // if (!hasInitialized) {
+          //   productList = List.from(fuelData);
+          //   hasInitialized = true;
+          // }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,6 +284,23 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
         },
         loading: () => Center(child: ColorLoader3()),
         error: (e, _) => _buildEmptyMessage("Failed to load data"),
+      );
+
+  Widget _buildFuelCardsFromList() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle("CSO Report Details"),
+          ListView.builder(
+            itemCount: productList.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (ctx, i) => FuelFormCard(
+              fuelData: productList[i],
+              index: i,
+              onUpdate: (updated) => setState(() => productList[i] = updated),
+            ),
+          ),
+        ],
       );
 
   Widget _buildEmptyMessage(String msg) => Center(
@@ -321,6 +348,8 @@ class _FuelFormCardState extends ConsumerState<FuelFormCard> {
     totalController.text = widget.fuelData.total?.toStringAsFixed(2) ?? "";
     salesController.text = widget.fuelData.saleStock?.toStringAsFixed(2) ?? "";
     balanceController.text = widget.fuelData.balance?.toStringAsFixed(2) ?? "";
+    shortageController.text =
+        widget.fuelData.shortage?.toStringAsFixed(2) ?? ""; // 🧩 Added
   }
 
   void updateFuelData() {
@@ -356,7 +385,7 @@ class _FuelFormCardState extends ConsumerState<FuelFormCard> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(10),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

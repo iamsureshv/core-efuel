@@ -82,12 +82,24 @@ class _AddOtherDGFuellingBottomSheetState
   }
 
   Future<void> _captureReceipt() async {
-    Utils.takePicture(context, ImagePicker(), (croppedImage) {
-      setState(() {
-        receiptImage = File(croppedImage.path);
-        ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
-      });
-    });
+    final picker = ImagePicker();
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: true,
+      (croppedImage) async {
+        setState(() {
+          receiptImage = File(croppedImage.path);
+          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        setState(() {
+          receiptImage = File(docFile.path);
+          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+        });
+      },
+    );
   }
 
   Future<void> _selectDate() async {
@@ -95,8 +107,8 @@ class _AddOtherDGFuellingBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      minTime: now,
-      maxTime: DateTime(2100, 12, 31),
+      minTime: DateTime(2000),
+      maxTime: now,
       currentTime: now,
       showTitleActions: true,
       theme: const picker.DatePickerTheme(containerHeight: 210.0),
@@ -142,17 +154,17 @@ class _AddOtherDGFuellingBottomSheetState
       return;
     }
 
-    if (receiptImage == null) {
-      Utils.showToasts(
-          "Please upload receipt image", context, ToastGravity.CENTER);
-      return;
-    }
-
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submission?",
-      message:
-          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+      title: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
+      // title: "Confirm Submission?",
+      // message:
+      //     "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
       onConfirm: () async {
         setState(() => isLoading = true);
 
@@ -180,6 +192,7 @@ class _AddOtherDGFuellingBottomSheetState
             // ignore: use_build_context_synchronously
             Utils.showToasts(message, context, ToastGravity.CENTER);
             ref.invalidate(getExpansesListProvider);
+            ref.invalidate(getExpansesApprovalListProvider);
             // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
@@ -202,8 +215,7 @@ class _AddOtherDGFuellingBottomSheetState
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.SIZE_10),
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [
@@ -249,7 +261,7 @@ class _AddOtherDGFuellingBottomSheetState
       children: [
         CommonTextFieldWidget(
           header: "Title*",
-          placeholder: "Enter Text",
+          placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.firstFieldError,
           controller: titleController,
           onChanged: (val) => ref
@@ -284,7 +296,7 @@ class _AddOtherDGFuellingBottomSheetState
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
           header: "Description*",
-          placeholder: "Enter Text",
+          placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
           controller: descriptionController,
           onChanged: (val) => ref
@@ -306,15 +318,15 @@ class _AddOtherDGFuellingBottomSheetState
               ImagePreviewPage(imageUrls: [receiptImage]),
             ),
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
                 color: Constant.WHITE_SECONDARY,
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                  // const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
@@ -376,8 +388,7 @@ class _AddOtherDGFuellingBottomSheetState
                 backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
               ),
               child: Text(

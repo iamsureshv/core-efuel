@@ -19,6 +19,7 @@ class _DealerMarginBottomSheetState
     extends ConsumerState<DealerMarginBottomSheet> {
   final Map<String, TextEditingController> _controllers = {};
   bool _isLoading = false;
+  String userRole = "";
 
   @override
   void dispose() {
@@ -39,7 +40,8 @@ class _DealerMarginBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
+    userRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -145,7 +147,7 @@ class _DealerMarginBottomSheetState
                       ref.watch(sellerMarginProvider).fuelTypeErrors[fuelType];
                   return CommonTextFieldWidget(
                     header: fuelType,
-                    placeholder: "Enter Text",
+                    placeholder: StringsUtil.ENTER_AMOUNT,
                     errorText: error,
                     controller: _controllers[fuelType]!,
                     onChanged: (value) => ref
@@ -159,7 +161,7 @@ class _DealerMarginBottomSheetState
             }).toList(),
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
-          _buildSubmitButton(fuelTypes),
+          if (userRole == "ADMIN") _buildSubmitButton(fuelTypes),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
@@ -236,7 +238,8 @@ class _DealerMarginBottomSheetState
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Utils.showToasts(message, context, ToastGravity.CENTER);
           if (mounted) setState(() => _isLoading = false);
-          NavUtil.navigateToPushScreen(context, const DashboardScreen());
+          NavUtil.onBackPressed(context);
+          // NavUtil.navigateToPushScreen(context, const DashboardScreen());
         });
       }
     } catch (_) {

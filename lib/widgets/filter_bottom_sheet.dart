@@ -122,7 +122,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             onTap: () =>
                 ref.read(selectedCategoryProvider.notifier).state = category,
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 10),
+              padding:const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                 color:
                     isSelected ? Colors.green.withOpacity(0.1) : Colors.white,
@@ -208,7 +208,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 }).toList(),
               ),
             ),
-            SizedBox(height: 8),
+          const  SizedBox(height: 8),
           ],
           // Month selection
           Expanded(

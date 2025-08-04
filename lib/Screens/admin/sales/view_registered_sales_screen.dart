@@ -46,7 +46,8 @@ class _ViewDailySalesRegisterState
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -179,7 +180,8 @@ class _ViewDailySalesRegisterState
             onPressed: () {
               final base64String = item["dailySalesReport"];
               if (base64String != null) {
-                showImagePopup(context, base64String);
+                NavUtil.navigateToPushScreen(
+                    context, ImagePreviewPage(imageUrls: [base64String]));
               } else {
                 Utils.showToasts(
                   "No photo available",
@@ -221,7 +223,7 @@ class _ViewDailySalesRegisterState
                     isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
                 borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 border: Border.all(
-                  color: const Color(0xFFC6C6C6),
+                  color: Constant.GREYISH_BLUE,
                   width: 0.5,
                 ),
               ),
@@ -392,7 +394,7 @@ class _ViewDailySalesRegisterState
   }) {
     return Container(
       width: double.infinity,
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,89 +445,6 @@ class _ViewDailySalesRegisterState
           ),
         ),
       ],
-    );
-  }
-
-  /**
-   * This method is used to show  profile image , 
-   * */
-  void showImagePopup(BuildContext context, var profile) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-          child: Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: Constant.CONTAINER_SIZE_300,
-                color: Constant.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_20,
-                                top: Constant.CONTAINER_SIZE_40,
-                                bottom: Constant.CONTAINER_SIZE_20,
-                                right: Constant.CONTAINER_SIZE_20),
-                            child: Container(
-                              height: double.infinity,
-                              width: double.infinity,
-                              child: ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(Constant.SIZE_10),
-                                  child: (profile != null && profile.isNotEmpty)
-                                      ? Image.memory(
-                                          base64Decode(profile),
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) {
-                                            return Container(
-                                              color: Colors.grey[200],
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  color: Colors.grey,
-                                                  size: 50,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        )
-                                      : Image.asset(
-                                          ImageAndSvgUtils.NO_IMAGE_JPG,
-                                          fit: BoxFit.cover,
-                                        )),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: Constant.SIZE_07,
-                right: Constant.SIZE_05,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.close),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

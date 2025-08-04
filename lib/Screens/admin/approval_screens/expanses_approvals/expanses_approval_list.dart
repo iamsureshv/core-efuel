@@ -12,6 +12,7 @@ class ExpansesApprovalList extends ConsumerStatefulWidget {
 class ExpansesApprovalListListState
     extends ConsumerState<ExpansesApprovalList> {
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -25,11 +26,15 @@ class ExpansesApprovalListListState
 
     setState(() {
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/expense/getpendingexpense",
@@ -129,9 +134,9 @@ class ExpansesApprovalListListState
         onTap: () {
           Utils.showAnimatedBottomDialog(
             context: context,
-            header: item.title ?? "Customer",
+            header: item.title ?? "DG Fueling",
             child: ViewPendingExpanseBottomSheet(
-              header: item.title ?? "Customer",
+              header: item.title ?? "DG Fueling",
               data: item,
               isEdit: false,
             ),

@@ -5,6 +5,7 @@ class FuelCreditVehicleListModel {
   String? fuelType;
   String? fillType;
   int createdByUserId;
+  int assignedToUserId;
   int customerId;
   double? requestedLiters;
   bool fullTank;
@@ -19,6 +20,7 @@ class FuelCreditVehicleListModel {
     this.fuelType,
     this.fillType,
     required this.createdByUserId,
+    required this.assignedToUserId,
     required this.customerId,
     required this.requestedLiters,
     required this.fullTank,
@@ -37,6 +39,7 @@ class FuelCreditVehicleListModel {
         fillType: map["fillType"],
         creditId: map["creditId"] ?? 0,
         createdByUserId: map["createdByUserId"] ?? 0,
+        assignedToUserId: map["assignedToUserId"] ?? 0,
         customerId: map["customerId"] ?? 0,
         requestedLiters: map["requestedLiters"] ?? 0.0,
         fullTank: map["fullTank"] ?? false,
@@ -54,6 +57,7 @@ class FuelCreditVehicleListModel {
       "fillType": fillType,
       "creditId": creditId,
       "createdByUserId": createdByUserId,
+      "assignedToUserId": assignedToUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -70,6 +74,7 @@ class FuelCreditVehicleListModel {
       "fillType": fillType,
       "creditId": creditId,
       "createdByUserId": createdByUserId,
+      "assignedToUserId": assignedToUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -86,6 +91,7 @@ class FuelCreditVehicleListModel {
       "fuelType": fuelType,
       "fillType": fillType,
       "createdByUserId": createdByUserId,
+      "assignedToUserId": assignedToUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -100,6 +106,7 @@ class FuelCreditVehicleListModel {
       "fuelType": fuelType,
       "fillType": fillType,
       "createdByUserId": createdByUserId,
+      "assignedToUserId": assignedToUserId,
       "customerId": customerId,
       "requestedLiters": requestedLiters,
       "fullTank": fullTank,
@@ -116,6 +123,7 @@ class FuelCreditVehicleListModel {
       String? fuelType,
       String? fillType,
       int? createdByUserId,
+      int? assignedToUserId,
       int? customerId,
       double? requestedLiters,
       bool? fullTank,
@@ -129,6 +137,7 @@ class FuelCreditVehicleListModel {
         fuelType: fuelType ?? this.fuelType,
         fillType: fillType ?? this.fillType,
         createdByUserId: createdByUserId ?? this.createdByUserId,
+        assignedToUserId: assignedToUserId ?? this.assignedToUserId,
         customerId: customerId ?? this.customerId,
         requestedLiters: requestedLiters ?? this.requestedLiters,
         fullTank: fullTank ?? this.fullTank,
@@ -139,7 +148,7 @@ class FuelCreditVehicleListModel {
 
   @override
   String toString() {
-    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType,  createdByUserId: $createdByUserId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price,petrolPumpId:$petrolPumpId)';
+    return 'Vehicle(id : $id, driverFullName: $driverFullName, vehicleNumber: $vehicleNumber, fuelType: $fuelType, fillType: $fillType,  createdByUserId: $createdByUserId,assignedToUserId:$assignedToUserId, customerId: $customerId, requestedLiters: $requestedLiters, fullTank: $fullTank, price: $price,petrolPumpId:$petrolPumpId)';
   }
 
   FuelCreditVehicleListModel copy() {
@@ -151,6 +160,7 @@ class FuelCreditVehicleListModel {
       fillType: fillType,
       creditId: creditId,
       createdByUserId: createdByUserId,
+      assignedToUserId: assignedToUserId,
       customerId: customerId,
       requestedLiters: requestedLiters,
       fullTank: fullTank,
@@ -168,6 +178,7 @@ class FuelCreditVehicleListModel {
         other.fillType == fillType &&
         other.creditId == creditId &&
         other.createdByUserId == createdByUserId &&
+        other.assignedToUserId == assignedToUserId &&
         other.customerId == customerId &&
         other.requestedLiters == requestedLiters &&
         other.fullTank == fullTank &&
@@ -183,6 +194,7 @@ class FuelCreditVehicleListModel {
         fillType,
         creditId,
         createdByUserId,
+        assignedToUserId,
         customerId,
         requestedLiters,
         fullTank,

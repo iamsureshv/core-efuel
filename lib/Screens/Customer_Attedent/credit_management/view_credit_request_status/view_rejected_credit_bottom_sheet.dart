@@ -8,11 +8,11 @@ class ViewRejectedCreditBottomSheet extends ConsumerStatefulWidget {
 
   final GetCreditListModel shiftList;
   @override
-  _ViewRejectedCreditBottomSheetState createState() =>
-      _ViewRejectedCreditBottomSheetState();
+  ViewRejectedCreditBottomSheetState createState() =>
+      ViewRejectedCreditBottomSheetState();
 }
 
-class _ViewRejectedCreditBottomSheetState
+class ViewRejectedCreditBottomSheetState
     extends ConsumerState<ViewRejectedCreditBottomSheet> {
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
@@ -20,13 +20,11 @@ class _ViewRejectedCreditBottomSheetState
 
   String currentMonth = '';
   String currentDate = '';
-  bool _isLoading = false;
   String selectedLeaveType = '';
   String? selectedHalfDay;
   DateTime? selectedDate;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     fetchLoginUserDetails();
@@ -35,7 +33,8 @@ class _ViewRejectedCreditBottomSheetState
   int loginUserId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -174,7 +173,6 @@ class _ViewRejectedCreditBottomSheetState
 
   @override
   void dispose() {
-    // TODO: implement dispose
     _fromDateController.dispose();
     _toDateController.dispose();
     _purposeController.dispose();

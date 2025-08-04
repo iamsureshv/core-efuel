@@ -33,6 +33,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -50,11 +51,15 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'serialNo': widget.serialNo,
@@ -69,7 +74,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: widget.isEdit ? "Update CSO Reports" : "Add CSO Reports",
+        title: "CSO Reports Details",
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
           IconButton(
@@ -97,8 +102,8 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 10),
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(
-                  color: Constant.WHITE_PRIMARY,
-                  borderRadius: BorderRadius.circular(50),
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(25),
                 ),
                 child: Row(
                   children: [
@@ -106,7 +111,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                       child: TextButton(
                         onPressed: () {
                           ref.invalidate(selectedImageProvider);
-
+                      
                           setState(
                               () => selectedTab = ViewReportPeriod.firstHalf);
                         },
@@ -138,9 +143,9 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                         onPressed: () {
                           ref.invalidate(selectedImageProvider);
                           ref.invalidate(fuelListProvider);
-
-                          setState(
-                              () => selectedTab = ViewReportPeriod.secondHalf);
+                      
+                          setState(() =>
+                              selectedTab = ViewReportPeriod.secondHalf);
                         },
                         style: TextButton.styleFrom(
                           backgroundColor:
@@ -216,11 +221,11 @@ class _ViewCSOReportScreenState extends ConsumerState<ViewCSOReportScreen> {
             }
 
             return ListView(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
               children: [
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
@@ -268,8 +273,7 @@ class _ViewCSOReportScreenState extends ConsumerState<ViewCSOReportScreen> {
                   child: Column(
                     children: data.csoDetailResponse!.map((item) {
                       return Container(
-                        decoration:
-                            AppStyles.listCardContainerDecoration(context),
+                        decoration: AppStyles.cardContainerDecoration(context),
                         margin: const EdgeInsets.symmetric(vertical: 8),
                         padding: const EdgeInsets.all(12.0),
                         child: Column(

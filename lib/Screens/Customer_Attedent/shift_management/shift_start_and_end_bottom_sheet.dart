@@ -271,7 +271,8 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
 
   void _takePicture(BuildContext context) {
     final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
+    Utils.takePicture(context, imagePicker, isShowOnlyCamera: true,
+        (croppedImage) {
       ref
           .read(selectedImageProvider.notifier)
           .setImage(File(croppedImage.path));

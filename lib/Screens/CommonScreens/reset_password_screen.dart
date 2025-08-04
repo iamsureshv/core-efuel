@@ -135,7 +135,7 @@ class ForgetPasswordResetScreenState
       height: 50,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF007A4D),
+          backgroundColor: Constant.GREEN_PRIMARY,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -181,9 +181,11 @@ class ForgetPasswordResetScreenState
       };
 
       final response = await ref.read(updatePutApiProvider(params).future);
+      if (!mounted) return;
 
       final isSuccess = response.message?.isNotEmpty == true;
       final message = isSuccess ? response.message : response.error;
+
       Utils.showToasts(
         message ?? 'Something went wrong',
         // ignore: use_build_context_synchronously

@@ -1,36 +1,38 @@
+import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
-class AdvanceSalaryRejectionBottomSheet extends ConsumerStatefulWidget {
-  const AdvanceSalaryRejectionBottomSheet({
+class RejectedApprovalBottomSheet extends ConsumerStatefulWidget {
+  const RejectedApprovalBottomSheet({
     super.key,
+    required this.id,
     required this.requestData,
   });
 
-  final AdvanceAndCreditListModel requestData;
+  final int id;
+  final List<Map<String, dynamic>> requestData;
 
   @override
-  AdvanceSalaryRejectionBottomSheetState createState() =>
-      AdvanceSalaryRejectionBottomSheetState();
+  RejectedPendingApprovalBottomSheetState createState() =>
+      RejectedPendingApprovalBottomSheetState();
 }
 
-class AdvanceSalaryRejectionBottomSheetState
-    extends ConsumerState<AdvanceSalaryRejectionBottomSheet> {
+class RejectedPendingApprovalBottomSheetState
+    extends ConsumerState<RejectedApprovalBottomSheet> {
   final TextEditingController _remarksController = TextEditingController();
   bool _isLoading = false;
   int loginUserId = 0;
-  bool isLoading = false;
-  bool isModified = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchUserData();
+    _fetchLoginUserDetails();
   }
 
-  Future<void> _fetchUserData() async {
+  Future<void> _fetchLoginUserDetails() async {
     loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    setState(() {});
+    Utils.printLog("Login User ID $loginUserId");
+    if (mounted) setState(() {});
   }
 
   @override
@@ -72,7 +74,6 @@ class AdvanceSalaryRejectionBottomSheetState
             _buildRemarksField(context),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             _buildActionButtons(context),
-            SizedBox(height: Constant.CONTAINER_SIZE_16),
           ],
         ),
       ),
@@ -104,47 +105,14 @@ class AdvanceSalaryRejectionBottomSheetState
   }
 
   Widget _buildRemarksField(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          StringsUtil.REMARKS_TEXT,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        SizedBox(height: Constant.SIZE_08),
-        TextField(
-          controller: _remarksController,
-          maxLines: Constant.MAX_LINE_3,
-          maxLength: 200,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          decoration: InputDecoration(
-            hintText: StringsUtil.ENTER_TEXT,
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              const Color(0xFFC6C6C6),
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            labelStyle: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            border: const OutlineInputBorder(),
-          ),
-        ),
-      ],
+    return CommonTextFieldWidget(
+      header: StringsUtil.REMARKS_TEXT,
+      placeholder: StringsUtil.ENTER_TEXT,
+      errorText: null,
+      controller: _remarksController,
+      maxLines: Constant.MAX_LINE_3,
+      maxLength: 500,
+      isTransparent: true,
     );
   }
 
@@ -169,13 +137,7 @@ class AdvanceSalaryRejectionBottomSheetState
         SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.RED_PRIMARY,
-              minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            style: AppStyles.alertDeleteBoxButtonStyle(),
             onPressed: _onRejectPressed,
             child: Text(
               StringsUtil.REJECT,
@@ -240,7 +202,8 @@ class AdvanceSalaryRejectionBottomSheetState
 
     try {
       final params = {
-        'selectedId': widget.requestData.requestedId,
+        'selectedId': widget.id,
+        'request': widget.requestData,
         'userId': loginUserId,
         'status': "false",
         'remarks': remarks,
@@ -248,29 +211,27 @@ class AdvanceSalaryRejectionBottomSheetState
 
       Utils.printLog("Json Params $params");
 
-      final response =
-          await ref.read(approveAdvanceSalaryProvider(params).future);
+      final response = await ref.read(rejectApprovalProvider(params).future);
 
       setState(() => _isLoading = false);
 
-      if (response != null) {
-        final message = response.message?.isNotEmpty == true
-            ? response.message
-            : response.error ?? "Request rejected";
+      Utils.showToasts(
+          response.message ?? "Rejected",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER);
 
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(message ?? "", context, ToastGravity.CENTER);
+      // Invalidate relevant providers
+      ref.invalidate(getApprovalListProvider);
+      ref.invalidate(getCreditAndSalaryApprovalListProvider);
 
-        ref.invalidate(getCreditAndSalaryApprovalListProvider);
-        ref.invalidate(getAdvanceSalaryListProvider);
-
-        // ignore: use_build_context_synchronously
-        NavUtil.onBackPressed(context);
-        Utils.printLog("Rejected Successfully: $response");
-      }
+      // ignore: use_build_context_synchronously
+      NavUtil.onBackPressed(context);
+      // ignore: use_build_context_synchronously
+      NavUtil.navigateToWithReplacement(context, const AdminApprovalScreen());
     } catch (e) {
       setState(() => _isLoading = false);
-      Utils.printLog('Error on reject action: $e');
+      Utils.printLog('Rejection Error: $e');
     }
   }
 }

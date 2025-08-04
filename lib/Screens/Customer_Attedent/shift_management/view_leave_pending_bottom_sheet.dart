@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/update_leave_request_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/leave_request_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewLeavePendingBottomSheet extends ConsumerStatefulWidget {
@@ -38,6 +38,7 @@ class _ViewLeavePendingBottomSheetState
     loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     _isInitialized = true;
+
     if (mounted) {
       setState(() {});
     }
@@ -110,12 +111,23 @@ class _ViewLeavePendingBottomSheetState
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 Text("Purpose of Leave",
-                    style: AppStyles.customTextStyle(
-                        context, const Color(0xFF666666), FontWeight.w400, 14)),
+                    style: AppStyles.customTextStyle(context,
+                        Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
                 const SizedBox(height: 10),
                 Text(shift.purpose ?? "-",
                     style: AppStyles.customTextStyle(
                         context, Colors.black, FontWeight.w500, 16)),
+                if (widget.status == "Rejected") ...[
+                  const DividerWidget(),
+                  const SizedBox(height: 8),
+                  Text("Rejected Remarks",
+                      style: AppStyles.customTextStyle(context,
+                          Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
+                  const SizedBox(height: 10),
+                  Text(shift.remarks ?? "-",
+                      style: AppStyles.customTextStyle(
+                          context, Colors.black, FontWeight.w500, 16)),
+                ],
                 const SizedBox(height: 20),
                 if (widget.status == "Pending")
                   _buildEditButton(context, shift),
@@ -133,7 +145,12 @@ class _ViewLeavePendingBottomSheetState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text("${shift.status}",
+          child: Text(
+              widget.status == "Pending"
+                  ? "Requested for leave"
+                  : widget.status == "Leave"
+                      ? "Approved Leave"
+                      : "Rejected leave Request",
               style: AppStyles.customTextStyle(
                   context, Colors.black, FontWeight.w600, 20)),
         ),
@@ -153,12 +170,18 @@ class _ViewLeavePendingBottomSheetState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: AppStyles.customTextStyle(
-                context, const Color(0xFF666666), FontWeight.w400, 14)),
-        Text(value,
-            style: AppStyles.customTextStyle(
-                context, Colors.black, FontWeight.w500, 16)),
+        Expanded(
+          child: Text(label,
+              style: AppStyles.customTextStyle(
+                  context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
+        ),
+        const Text(":"),
+        Expanded(
+          child: Text(value,
+              textAlign: TextAlign.end,
+              style: AppStyles.customTextStyle(
+                  context, Colors.black, FontWeight.w500, 16)),
+        ),
       ],
     );
   }
@@ -173,9 +196,10 @@ class _ViewLeavePendingBottomSheetState
           Utils.showAnimatedBottomDialog(
             context: context,
             header: "Leave Request",
-            child: UpdateLeaveRequestBottomSheet(
+            child: LeaveRequestBottomSheet(
               selectedLeaveType: _parseLeaveType(shift.type),
-              shiftList: shift,
+              isEdit: true,
+              leaveData: shift,
             ),
           );
         },

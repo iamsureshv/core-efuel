@@ -172,8 +172,10 @@ class _CreateDailySalesRegisterState
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -276,7 +278,7 @@ class _CreateDailySalesRegisterState
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: AppStyles.listCardContainerDecoration(context),
+                    decoration: AppStyles.cardContainerDecoration(context),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,17 +311,16 @@ class _CreateDailySalesRegisterState
                               );
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
+                              padding: EdgeInsets.only(
+                                  left: Constant.CONTAINER_SIZE_12),
                               decoration: BoxDecoration(
                                 color: Constant.WHITE_SECONDARY,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.image,
-                                      color: Colors.black54),
+                                  SvgPicture.asset(
+                                      ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
@@ -460,7 +461,7 @@ class _CreateDailySalesRegisterState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -701,7 +702,7 @@ class _CreateDailySalesRegisterState
                   width: double.infinity,
                   padding:
                       const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   child: const Center(
                     child: Text("No stock and tank details available"),
                   ),
@@ -860,7 +861,7 @@ class _CreateDailySalesRegisterState
                       padding: const EdgeInsets.symmetric(
                           vertical: 15, horizontal: 10),
                       decoration:
-                          AppStyles.listCardContainerDecoration(context),
+                          AppStyles.cardContainerDecoration(context),
                       child: const Center(
                           child: Text("No Meter Reading Available"))));
             }
@@ -1066,7 +1067,7 @@ class _CreateDailySalesRegisterState
                   width: double.infinity,
                   padding:
                       const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   child: const Center(
                     child: Text("Sales not found"),
                   ),
@@ -1197,7 +1198,7 @@ class _CreateDailySalesRegisterState
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
           borderRadius: BorderRadius.circular(Constant.SIZE_10),
           border: Border.all(
-            color: const Color(0xFFC6C6C6),
+            color: Constant.GREYISH_BLUE,
             width: 0.5,
           ),
         ),
@@ -1259,7 +1260,7 @@ class _CreateDailySalesRegisterState
               hintText: hintText,
               hintStyle: AppStyles.customTextStyle(
                 context,
-                const Color(0xFFC6C6C6),
+                Constant.GREYISH_BLUE,
                 Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
@@ -1283,7 +1284,7 @@ class _CreateDailySalesRegisterState
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
+                  color: Constant.GREEN_PRIMARY, // Green Border when focused
                   width: 1.5,
                 ),
               ),

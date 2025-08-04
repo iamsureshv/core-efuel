@@ -25,6 +25,16 @@ class _ViewPendingExpanseBottomSheetState
   Future<void> _approvePayment() async {
     if (widget.data?.id == null) return;
 
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Approval",
+      message:
+          "Are you sure you want to approve this? This action cannot be undone.",
+      onConfirm: _submitForm,
+    );
+  }
+
+  Future<void> _submitForm() async {
     setState(() => _isLoading = true);
 
     final networkAvailable =
@@ -43,24 +53,32 @@ class _ViewPendingExpanseBottomSheetState
     final id = widget.data!.id;
 
     final params = {
-      "partUrl":
-          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$id&action=Approved&approverId=1",
+      "url":
+          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$id&action=Approved&approverId=$loginUserId",
     };
 
     try {
-      final response = await ref.read(postApiThroughUrlProvider(params).future);
+      final response = await ref.read(updateTransactionProvider(params).future);
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
+      final message = response.message ?? 'Something went wrong';
+      final statusCode = response.statusCode ?? 500;
 
-      // ignore: use_build_context_synchronously
-      Utils.showToasts(message!, context, ToastGravity.CENTER);
-      ref.invalidate(getCreditPaymentApprovalListProvider);
-      // ignore: use_build_context_synchronously
-      NavUtil.onBackPressed(context);
+      if (!mounted) return;
+
+      Utils.showToasts(
+        message,
+        // ignore: use_build_context_synchronously
+        context,
+        ToastGravity.CENTER,
+      );
+
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
+        ref.invalidate(getExpansesApprovalListProvider);
+        NavUtil.onBackPressed(context);
+      }
     } catch (e) {
-      Utils.printLog('Approval error: $e');
       Utils.showToasts(
         'Approval failed.',
         // ignore: use_build_context_synchronously
@@ -70,6 +88,21 @@ class _ViewPendingExpanseBottomSheetState
     } finally {
       setState(() => _isLoading = false);
     }
+  }
+
+  int loginUserId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    loginUserId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+
+    setState(() {});
   }
 
   Widget _buildInfo(String title, String? value, BuildContext context,
@@ -96,7 +129,6 @@ class _ViewPendingExpanseBottomSheetState
             size,
           ),
         ),
-        const DividerWidget(),
       ],
     );
   }
@@ -127,15 +159,20 @@ class _ViewPendingExpanseBottomSheetState
                     Constant.CONTAINER_SIZE_24,
                   ),
                 ),
-                SizedBox(height: Constant.SIZE_05),
-                const DividerWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildInfo(
                     "Amount", "₹ ${data?.amount?.toStringAsFixed(2)}", context,
                     isBold: true, size: Constant.CONTAINER_SIZE_28),
-                if (data?.managerName != null)
+                const DividerWidget(),
+                if (data?.managerName != null) ...[
                   _buildInfo("Manager Name", data?.managerName, context),
+                  const DividerWidget(),
+                ],
                 _buildInfo("Date", data?.expenseDate, context),
-                _buildInfo("Description", data?.description, context),
+                if (data?.description != null) ...[
+                  const DividerWidget(),
+                  _buildInfo("Description", data?.description, context),
+                ],
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 Row(
                   children: [
@@ -167,18 +204,10 @@ class _ViewPendingExpanseBottomSheetState
                     SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize:
-                              Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                Constant.SIZE_10),
-                          ),
-                        ),
+                        style: AppStyles.alertBoxButtonStyle(),
                         onPressed: _isLoading ? null : _approvePayment,
                         child: Text(
-                          StringsUtil.APPROVED_TEXT,
+                          "Approve",
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
@@ -197,7 +226,7 @@ class _ViewPendingExpanseBottomSheetState
         if (_isLoading)
           Positioned.fill(
             child: Container(
-              color: Constant.BLACK_PRIMARY,
+              color: Constant.transparent,
               child: Center(child: ColorLoader3()),
             ),
           ),

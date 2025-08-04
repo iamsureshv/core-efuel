@@ -29,7 +29,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -90,7 +90,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -104,7 +104,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -118,7 +118,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -144,7 +144,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
             SizedBox(height: Constant.CONTAINER_SIZE_16),
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

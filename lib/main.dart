@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
@@ -135,80 +136,29 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
-      initialRoute: (routeToGo.isNotEmpty) ? routeToGo : '/',
+      initialRoute: '/',
       onGenerateRoute: (RouteSettings settings) {
         switch (settings.name) {
           case '/':
-            return MaterialPageRoute(
-              builder: (_) => const LoginScreen(),
-            );
-          case '/main':
-            return MaterialPageRoute(
-              builder: (_) => const LoginScreen(),
-            );
+            return MaterialPageRoute(builder: (_) => const SplashScreen());
           case '/login':
+            return MaterialPageRoute(builder: (_) => const LoginScreen());
+          case '/admin':
+            return MaterialPageRoute(builder: (_) => const DashboardScreen());
+          case '/customer':
             return MaterialPageRoute(
-              builder: (_) => const LoginScreen(),
-            );
-
+                builder: (_) => const CustomerAttendentDashboardScreen());
+          case '/super':
+            return MaterialPageRoute(
+                builder: (_) => const SuperAdminDashboardScreen());
           default:
-            return _errorRoute();
+            return MaterialPageRoute(builder: (_) => const LoginScreen());
         }
       },
     );
-  }
-
-  static Route<dynamic> _errorRoute() {
-    return MaterialPageRoute(builder: (_) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: Constant.CONTAINER_SIZE_150,
-                      height: Constant.CONTAINER_SIZE_150,
-                      child: Icon(
-                        Icons.delete_forever,
-                        size: Constant.CONTAINER_SIZE_50,
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: Constant.CONTAINER_SIZE_150,
-                      height: Constant.CONTAINER_SIZE_150,
-                      child: CircularProgressIndicator(
-                          strokeWidth: Constant.SIZE_04,
-                          value: Constant.SIZE_01),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: Constant.CONTAINER_SIZE_20,
-              ),
-              SizedBox(
-                height: Constant.SIZE_10,
-              ),
-            ],
-          ),
-        ),
-      );
-    });
   }
 }

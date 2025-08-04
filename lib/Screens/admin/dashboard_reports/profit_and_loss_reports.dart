@@ -50,7 +50,7 @@ class _ProfitAndLossReportsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            decoration: AppStyles.listCardContainerDecoration(context),
+            decoration: AppStyles.cardContainerDecoration(context),
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
             width: double.infinity,
             child: Column(
@@ -136,7 +136,7 @@ class _ProfitAndLossReportsScreenState
                     children: [
                       Container(
                         decoration:
-                            AppStyles.listCardContainerDecoration(context),
+                            AppStyles.cardContainerDecoration(context),
                         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
                         child: Column(
                           children: [
@@ -204,7 +204,7 @@ class _ProfitAndLossReportsScreenState
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Constant.SIZE_08),
                 border: Border.all(
-                  color: const Color(0xFF666666),
+                  color: Constant.BLACK_SECONDARY,
                   width: 0.3,
                 ),
               ),

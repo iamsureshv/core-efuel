@@ -84,6 +84,7 @@ class _AddAuditReportBottomSheetState
     Utils.takePicture(
       context,
       picker,
+      showDocument: true,
       (croppedImage) async {
         final file = File(croppedImage.path);
         final base64String = base64Encode(await file.readAsBytes());
@@ -118,10 +119,6 @@ class _AddAuditReportBottomSheetState
       Utils.showToasts("Please upload report", context, ToastGravity.CENTER);
       return;
     }
-    if (descriptionController.text.isEmpty) {
-      Utils.showToasts("Please enter remarks", context, ToastGravity.CENTER);
-      return;
-    }
 
     if (widget.isEdit && !hasChanges) {
       Utils.showToasts(
@@ -131,8 +128,12 @@ class _AddAuditReportBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: StringsUtil.CONFIRM_SUBMISSION,
-      message: StringsUtil.CONFIRM_SUBMISSION_MSG,
+      title: widget.isEdit
+          ? "Confirm Update"
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
       onConfirm: _submitAuditData,
     );
   }
@@ -251,14 +252,15 @@ class _AddAuditReportBottomSheetState
           ImagePreviewPage(imageUrls: [receiptImage]),
         ),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+          padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
           decoration: BoxDecoration(
             color: Constant.WHITE_SECONDARY,
             borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
           ),
           child: Row(
             children: [
-              const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+              SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+              // const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
               SizedBox(width: Constant.SIZE_10),
               Expanded(
                 child: Text(

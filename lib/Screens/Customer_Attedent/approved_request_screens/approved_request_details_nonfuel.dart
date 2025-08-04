@@ -113,7 +113,7 @@ class ApprovedRequestDetailsState
     var params = jsonEncode({
       'createdDate': _formatApiDate(widget.date),
       'id': widget.customerId.toString(),
-      'partUrl': "efuel/getcreditdetailsafterapprove?",
+      'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'creditReqType': "NON_FUEL"
     });
     Utils.printLog("Params : $params");
@@ -231,7 +231,7 @@ class ApprovedRequestDetailsState
                         Container(
                           padding: EdgeInsets.only(top: 10),
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           child: Column(
                             children: [
                               Padding(
@@ -295,7 +295,7 @@ class ApprovedRequestDetailsState
                                               hintStyle:
                                                   AppStyles.customTextStyle(
                                                 context,
-                                                const Color(0xFFC6C6C6),
+                                                Constant.GREYISH_BLUE,
                                                 Constant.FONT_WEIGHT_400,
                                                 Constant.CONTAINER_SIZE_14,
                                               ),
@@ -316,7 +316,7 @@ class ApprovedRequestDetailsState
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                                 borderSide: const BorderSide(
-                                                  color: Color(0xFF007A4D),
+                                                  color: Constant.GREEN_PRIMARY,
                                                   width: 1.5,
                                                 ),
                                               ),
@@ -396,7 +396,7 @@ class ApprovedRequestDetailsState
                                                 hintStyle:
                                                     AppStyles.customTextStyle(
                                                   context,
-                                                  const Color(0xFFC6C6C6),
+                                                  Constant.GREYISH_BLUE,
                                                   Constant.FONT_WEIGHT_400,
                                                   Constant.CONTAINER_SIZE_14,
                                                 ),
@@ -464,7 +464,7 @@ class ApprovedRequestDetailsState
                         if (!isEdit)
                           Container(
                             decoration:
-                                AppStyles.listCardContainerDecoration(context),
+                                AppStyles.cardContainerDecoration(context),
                             child: Column(
                               children: [
                                 Padding(
@@ -895,7 +895,7 @@ class ApprovedRequestDetailsState
                                             .toString() ??
                                         ""));
                             return Container(
-                              decoration: AppStyles.listCardContainerDecoration(
+                              decoration: AppStyles.cardContainerDecoration(
                                   context),
                               margin: const EdgeInsets.symmetric(vertical: 5),
                               child: Theme(
@@ -1420,7 +1420,7 @@ class ApprovedRequestDetailsState
                         ),
                         Container(
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           child: Column(
                             children: [
                               Align(
@@ -1456,10 +1456,10 @@ class ApprovedRequestDetailsState
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
-                                    hintText: "Enter Text",
+                                    hintText: StringsUtil.ENTER_TEXT,
                                     hintStyle: AppStyles.customTextStyle(
                                       context,
-                                      const Color(0xFFC6C6C6),
+                                      Constant.GREYISH_BLUE,
                                       Constant.FONT_WEIGHT_400,
                                       Constant.CONTAINER_SIZE_14,
                                     ),
@@ -1477,7 +1477,7 @@ class ApprovedRequestDetailsState
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
                                       borderSide: const BorderSide(
-                                        color: Color(0xFF007A4D),
+                                        color: Constant.GREEN_PRIMARY,
                                         width: 1.5,
                                       ),
                                     ),
@@ -1783,7 +1783,6 @@ class ApprovedRequestDetailsState
           _isLoading = false;
         });
         ref.invalidate(getApprovedRequestProvider);
-        ref.invalidate(getCreditApprovalListProvider);
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously
           context: context,

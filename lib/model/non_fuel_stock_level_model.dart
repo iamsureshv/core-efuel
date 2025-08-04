@@ -80,16 +80,26 @@ class NonProductType {
 class Product {
   int? id;
   String? productName;
+  String? productCategory;
+  String? productType;
   double? quantity;
   String? expiryDay;
   double? price;
 
   Product(
-      {this.id, this.productName, this.quantity, this.expiryDay, this.price});
+      {this.id,
+      this.productName,
+      this.productCategory,
+      this.productType,
+      this.quantity,
+      this.expiryDay,
+      this.price});
 
   Product.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? 0;
     productName = json['productName'] ?? "";
+    productCategory = json['productCategory'] ?? "";
+    productType = json['productType'] ?? "";
     quantity = json['quantity'] ?? 0.0;
     expiryDay = json['expiryDay'] ?? "";
     price = json['price'] ?? 0.0;
@@ -99,6 +109,8 @@ class Product {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
     data['productName'] = this.productName;
+    data['productCategory'] = this.productCategory;
+    data['productType'] = this.productType;
     data['quantity'] = this.quantity;
     data['expiryDay'] = this.expiryDay;
     data['price'] = this.price;

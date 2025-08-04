@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:efuelsoft/Screens/admin/approval_screens/reject_approval_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approvals/reject_approval_bottom_sheet.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -21,10 +21,12 @@ import 'package:intl/intl.dart';
 class NonFuelCreditApprovalDetailScreen extends ConsumerStatefulWidget {
   final int id;
   final String date;
+  final int loginUserId;
 
   const NonFuelCreditApprovalDetailScreen({
     required this.id,
     required this.date,
+    required this.loginUserId,
     super.key,
   });
 
@@ -63,7 +65,7 @@ class NonFuelApprovedRequestFuelDetailsState
     var params = jsonEncode({
       'id': widget.id.toString(),
       'name': '',
-      'partUrl': "efuel/getcreditdetails?",
+      'partUrl': "efuel/credit/getcreditdetails?",
       'createdDate': _formatApiDate(widget.date),
       'creditReqType': "NON_FUEL"
     });
@@ -74,17 +76,11 @@ class NonFuelApprovedRequestFuelDetailsState
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: StringsUtil.APPROVED_REQUEST_TEXT,
+        title: "Credit Approval",
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
-            // Utils.showCustomDialogueBox(
-            //     context: context,
-            //      title: StringsUtil.UNDO_HEADER,
-            //       message: StringsUtil.UNDO_MESSAGE,
-            //     onConfirm: () {
             NavUtil.onBackPressed(context);
-            // });
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -184,7 +180,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                       () => TextEditingController());
                                   return Container(
                                     decoration:
-                                        AppStyles.listCardContainerDecoration(
+                                        AppStyles.cardContainerDecoration(
                                             context),
                                     margin: EdgeInsets.symmetric(vertical: 8),
                                     // color: Constant.WHITE_PRIMARY,
@@ -294,11 +290,12 @@ class NonFuelApprovedRequestFuelDetailsState
                                                             .CONTAINER_SIZE_10,
                                                         horizontal: Constant
                                                             .CONTAINER_SIZE_10),
-                                                hintText: "Enter Text",
+                                                hintText:
+                                                    StringsUtil.ENTER_TEXT,
                                                 hintStyle:
                                                     AppStyles.customTextStyle(
                                                   context,
-                                                  const Color(0xFFC6C6C6),
+                                                  Constant.GREYISH_BLUE,
                                                   Constant.FONT_WEIGHT_400,
                                                   Constant.CONTAINER_SIZE_14,
                                                 ),
@@ -365,7 +362,7 @@ class NonFuelApprovedRequestFuelDetailsState
                               ),
                               Container(
                                 decoration:
-                                    AppStyles.listCardContainerDecoration(
+                                    AppStyles.cardContainerDecoration(
                                         context),
                                 // color: Constant.WHITE_PRIMARY,
                                 child: Column(
@@ -400,14 +397,12 @@ class NonFuelApprovedRequestFuelDetailsState
                                         maxLength: 500,
                                         decoration: InputDecoration(
                                           contentPadding: EdgeInsets.symmetric(
-                                              vertical:
-                                                  Constant.SIZE_10,
-                                              horizontal:
-                                                  Constant.SIZE_10),
+                                              vertical: Constant.SIZE_10,
+                                              horizontal: Constant.SIZE_10),
                                           hintText: StringsUtil.ENTER_TEXT,
                                           hintStyle: AppStyles.customTextStyle(
                                             context,
-                                            const Color(0xFFC6C6C6),
+                                            Constant.GREYISH_BLUE,
                                             Constant.FONT_WEIGHT_400,
                                             Constant.CONTAINER_SIZE_14,
                                           ),
@@ -494,13 +489,13 @@ class NonFuelApprovedRequestFuelDetailsState
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    // NavUtil.onBackPressed(context);
                     FocusScope.of(context).unfocus();
 
                     creditDetailsAsync.when(
                       data: (data) async {
-                        if (data == null || data.first.productDetails == null)
+                        if (data == null || data.first.productDetails == null) {
                           return;
+                        }
 
                         // Creating requestData from vehicleDetails
                         List<Map<String, dynamic>> requestData =
@@ -535,8 +530,7 @@ class NonFuelApprovedRequestFuelDetailsState
                     minimumSize:
                         Size(double.infinity, Constant.CONTAINER_SIZE_50),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.SIZE_10),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   onPressed: () async {
@@ -597,7 +591,7 @@ class NonFuelApprovedRequestFuelDetailsState
                               final params = {
                                 'jsonData': requestData,
                                 'url':
-                                    "${NetworkUrl.creditApproveUrl}?customerId=${widget.id}&approve=true&approverId=21",
+                                    "${NetworkUrl.creditApproveUrl}?customerId=${widget.id}&approve=true&approverId=${widget.loginUserId}",
                               };
 
                               Utils.printLog("Json Params: $params");
@@ -622,7 +616,6 @@ class NonFuelApprovedRequestFuelDetailsState
                                   });
                                   // ignore: use_build_context_synchronously
                                   NavUtil.onBackPressed(context);
-                                  ref.invalidate(getCreditApprovalListProvider);
                                   ref.invalidate(
                                       getCreditAndSalaryApprovalListProvider);
                                   ref.invalidate(getApprovedRequestProvider);

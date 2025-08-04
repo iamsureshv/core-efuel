@@ -42,76 +42,112 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Center(
-          child: Text(
-            "Credit",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Center(
+            child: Text(
+              "Credit",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
           ),
-        ),
-        automaticallyImplyLeading: false,
-        leading: const IconButton(
-          icon: SizedBox.shrink(),
-          onPressed: null,
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                ),
-                isScrollControlled: true,
-                builder: (context) =>
-                    const DateRangeBottomSheet(screenFrom: "credit"),
-              );
-            },
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+          automaticallyImplyLeading: false,
+          leading: const IconButton(
+            icon: SizedBox.shrink(),
+            onPressed: null,
           ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Constant.TAB_COLOR,
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          actions: [
+            IconButton(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "credit"),
+                );
+              },
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+            ),
+          ],
+        ),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Constant.TAB_COLOR,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: TextButton(
+                          onPressed: () {
+                            setState(
+                                () => selectedTab = CreditTab.customerList);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor:
+                                selectedTab == CreditTab.customerList
+                                    ? Constant.GREEN_PRIMARY
+                                    : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                          ),
+                          child: Text(
+                            'Customers List',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedTab == CreditTab.customerList
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_18,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
                       child: TextButton(
                         onPressed: () {
-                          setState(() => selectedTab = CreditTab.customerList);
+                          setState(() => selectedTab = CreditTab.creditHistory);
                         },
                         style: TextButton.styleFrom(
-                          backgroundColor: selectedTab == CreditTab.customerList
-                              ? Constant.GREEN_PRIMARY
-                              : Colors.transparent,
+                          backgroundColor:
+                              selectedTab == CreditTab.creditHistory
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(25),
                           ),
                         ),
                         child: Text(
-                          'Customers List',
+                          'Credit History',
                           style: AppStyles.customTextStyle(
                             context,
-                            selectedTab == CreditTab.customerList
+                            selectedTab == CreditTab.creditHistory
                                 ? Constant.WHITE_PRIMARY
                                 : Constant.BLACK_PRIMARY,
                             FontWeight.w500,
@@ -120,72 +156,49 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () {
-                        setState(() => selectedTab = CreditTab.creditHistory);
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: selectedTab == CreditTab.creditHistory
-                            ? Constant.GREEN_PRIMARY
-                            : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                      ),
-                      child: Text(
-                        'Credit History',
-                        style: AppStyles.customTextStyle(
-                          context,
-                          selectedTab == CreditTab.creditHistory
-                              ? Constant.WHITE_PRIMARY
-                              : Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_18,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildSearchBar(),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: selectedTab == CreditTab.customerList
-                  ? buildCustomerList()
-                  : buildCreditHistory(),
-            )
-          ],
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildSearchBar(),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: selectedTab == CreditTab.customerList
+                    ? buildCustomerList()
+                    : buildCreditHistory(),
+              )
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Constant.GREEN_PRIMARY,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+          ),
+          foregroundColor: Constant.WHITE_PRIMARY,
+          onPressed: () {
+            NavUtil.navigateToPushScreen(
+              context,
+              const AddCreditCustomerScreen(isEdit: false),
+            );
+          },
+          child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
         ),
-        foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {
-          NavUtil.navigateToPushScreen(
-            context,
-            const AddCreditCustomerScreen(isEdit: false),
-          );
-        },
-        child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
+        bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
       ),
-      bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
     );
   }
 
   // Customer list widget
   Widget buildCustomerList() {
+    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getCreditCustomerUrl
     });
     return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
@@ -203,13 +216,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             }
 
             final filteredData = data.where((item) {
-              return (item.createdBy
-                          ?.toLowerCase()
-                          .contains(_searchWord.text) ??
+              return (item.createdBy?.toLowerCase().contains(searchQuery) ??
                       false) ||
-                  (item.customerName
-                          ?.toLowerCase()
-                          .contains(_searchWord.text) ??
+                  (item.customerName?.toLowerCase().contains(searchQuery) ??
                       false);
             }).toList();
 
@@ -249,6 +258,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                   itemBuilder: (context, index) {
                     final customer = filteredData[index];
                     return CustomerCard(
+                      id: customer.id,
                       customerData: customer,
                       name: customer.customerName ?? '',
                       company: customer.companyName?.isNotEmpty == true
@@ -275,13 +285,13 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         );
   }
 
-  // Credit history widget (replace stub data with provider if needed)
   Widget buildCreditHistory() {
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
     final selectedFilters = ref.watch(originalFiltersProvider);
 
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getCreditCustomerUrl
     });
 
     return ref.watch(getCreditListProvider(params)).when(
@@ -620,7 +630,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           item.companyName!,
                                           style: AppStyles.customTextStyle(
                                             context,
-                                            const Color(0xFF666666),
+                                            Constant.BLACK_SECONDARY,
                                             FontWeight.w500,
                                             Constant.CONTAINER_SIZE_14,
                                           ),
@@ -644,7 +654,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                     item.creditReqType!,
                                     style: AppStyles.customTextStyle(
                                       context,
-                                      const Color(0xFF666666),
+                                      Constant.BLACK_SECONDARY,
                                       FontWeight.w500,
                                       Constant.CONTAINER_SIZE_14,
                                     ),
@@ -678,60 +688,11 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             ),
           )),
         );
-
-    // return ref.watch(getCreditListProvider(params)).when(
-    //       data: (data) {
-    //         if (data.isEmpty) {
-    //           return const Center(child: Text("No Credit History Available"));
-    //         }
-
-    //         return AnimatedSwitcher(
-    //           duration: const Duration(milliseconds: 400),
-    //           transitionBuilder: (Widget child, Animation<double> animation) {
-    //             return FadeTransition(
-    //               opacity: animation,
-    //               child: SlideTransition(
-    //                 position: Tween<Offset>(
-    //                   begin: const Offset(0.1, 0),
-    //                   end: Offset.zero,
-    //                 ).animate(animation),
-    //                 child: child,
-    //               ),
-    //             );
-    //           },
-    //           child: Padding(
-    //             key: const ValueKey('creditHistory'),
-    //             padding: const EdgeInsets.symmetric(horizontal: 16),
-    //             child: ListView.builder(
-    //               itemCount: data.length,
-    //               itemBuilder: (context, index) {
-    //                 final history = data[index];
-    //                 return CreditHistoryCard(
-    //                   title: history.customerName ?? '',
-    //                   amount: history.createdDate ?? '',
-    //                   date: history.status ?? '',
-    //                 );
-    //               },
-    //             ),
-    //           ),
-    //         );
-    //       },
-    //       loading: () => Center(child: ColorLoader3()),
-    //       error: (err, stack) => Center(
-    //         child: Text(
-    //           "$err",
-    //           style: AppStyles.customTextStyle(
-    //             context,
-    //             Constant.BLACK_PRIMARY,
-    //             FontWeight.w500,
-    //             Constant.CONTAINER_SIZE_16,
-    //           ),
-    //         ),
-    //       ),
-    //     );
   }
 
   Widget _buildSearchBar() {
+        final selectedFilters = ref.watch(originalFiltersProvider);
+
     return TextField(
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
@@ -739,47 +700,66 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
       keyboardType: TextInputType.visiblePassword,
       controller: _searchWord,
       onChanged: (value) {
-        // ref.read(searchQueryProvider.notifier).state = value;
+        ref.read(searchQueryProvider.notifier).state = value;
       },
       decoration: InputDecoration(
         prefixIcon: IconButton(
           icon: SvgPicture.asset(
             ImageAndSvgUtils.SEARCH_SVG,
-            color: const Color(0xFF666666),
+            color: Constant.BLACK_SECONDARY,
           ),
           onPressed: () {},
         ),
-        // suffixIcon: IconButton(
-        //   icon: SvgPicture.asset(
-        //     ImageAndSvgUtils.FILTER_SVG,
-        //     color: const Color(0xFF666666),
-        //   ),
-        //   onPressed: () {
-        //     showModalBottomSheet(
-        //       context: context,
-        //       isScrollControlled: true,
-        //       shape: const RoundedRectangleBorder(
-        //         borderRadius: BorderRadius.vertical(
-        //           top: Radius.circular(16),
-        //         ),
-        //       ),
-        //       builder: (context) => FilterBottomSheet(),
-        //     );
-        //   },
-        // ),
 
-        suffixIcon: (_searchWord.text.isNotEmpty)
-            ? IconButton(
-                icon: SvgPicture.asset(
-                  ImageAndSvgUtils.CLOSE_SVG,
-                  color: const Color(0xFF666666),
-                ),
-                onPressed: () {
-                  _searchWord.clear();
-                  // ref.invalidate(searchQueryProvider);
-                },
+        suffixIcon: selectedTab == CreditTab.creditHistory
+            ? Stack(
+                children: [
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      ImageAndSvgUtils.FILTER_SVG,
+                      color: Constant.BLACK_SECONDARY,
+                    ),
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(16),
+                          ),
+                        ),
+                        builder: (context) => const FilterBottomSheet(),
+                      );
+                    },
+                  ),                     
+                         if (selectedFilters.isNotEmpty) 
+
+                  Positioned(
+                    top: 12,
+                    right: 10,
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ],
               )
-            : const SizedBox(),
+            : (_searchWord.text.isNotEmpty)
+                ? IconButton(
+                    icon: SvgPicture.asset(
+                      ImageAndSvgUtils.CLOSE_SVG,
+                      color: Constant.BLACK_SECONDARY,
+                    ),
+                    onPressed: () {
+                      _searchWord.clear();
+                      ref.invalidate(searchQueryProvider);
+                    },
+                  )
+                : const SizedBox(),
 
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,
@@ -787,7 +767,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         hintText: "Search by Customer Name",
         hintStyle: AppStyles.customTextStyle(
           context,
-          const Color(0xFFC6C6C6),
+          Constant.GREYISH_BLUE,
           Constant.FONT_WEIGHT_400,
           Constant.CONTAINER_SIZE_14,
         ),
@@ -806,7 +786,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(
-            color: Color(0xFF007A4D), // Green Border when focused
+            color: Constant.GREEN_PRIMARY, // Green Border when focused
             width: 1.5,
           ),
         ),
@@ -857,7 +837,7 @@ class CreditHistoryCard extends StatelessWidget {
           'Date: $date',
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF666666),
+            Constant.BLACK_SECONDARY,
             FontWeight.w500,
             Constant.CONTAINER_SIZE_14,
           ),
@@ -878,12 +858,14 @@ class CreditHistoryCard extends StatelessWidget {
 }
 
 class CustomerCard extends ConsumerWidget {
+  final int? id;
   final String name;
   final String? company;
   final CreditApprovalListModel customerData;
 
   const CustomerCard(
       {super.key,
+      required this.id,
       required this.name,
       this.company,
       required this.customerData});
@@ -908,7 +890,7 @@ class CustomerCard extends ConsumerWidget {
                 company!,
                 style: AppStyles.customTextStyle(
                   context,
-                  const Color(0xFF666666),
+                  Constant.BLACK_SECONDARY,
                   FontWeight.w500,
                   Constant.CONTAINER_SIZE_14,
                 ),
@@ -921,7 +903,9 @@ class CustomerCard extends ConsumerWidget {
           ref.invalidate(getAllTransactionProvider);
 
           NavUtil.navigateToPushScreen(
-              context, TransactionDetailsScreen(customerData: customerData));
+              context,
+              TransactionDetailsScreen(
+                  idViewOnly: false, customerId: id ?? 0, customerName: name));
         },
       ),
     );

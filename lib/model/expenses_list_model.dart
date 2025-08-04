@@ -61,7 +61,7 @@ class ExpenseList {
     createdDate = json['createdDate'];
     expenseId = json['expenseId'];
     createdBy = json['createdBy'];
-    status = json['status'];
+    status = json['status'] ?? "";
 
     title = json['title'] ?? "";
     amount = json['amount'] ?? 0.0;

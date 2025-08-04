@@ -18,6 +18,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String userRole = "";
   @override
   void initState() {
     super.initState();
@@ -29,12 +30,14 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    Utils.printLog("Login User ID $userId");
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = role;
     });
+    Utils.printLog(userRole);
   }
 
   @override
@@ -49,92 +52,155 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
 
     final employeeList = ref.watch(getEmployeeListProvider(params));
 
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Center(
-          child: Text(
-            "Employees",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-        ),
-        automaticallyImplyLeading: false,
-        leading: const IconButton(
-          icon: SizedBox.shrink(),
-          onPressed: null,
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                ),
-                isScrollControlled: true,
-                builder: (context) =>
-                    const DateRangeBottomSheet(screenFrom: "employee"),
-              );
-            },
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-          ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  _buildSearchBar(),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Select Status",
-                          items: ListUtil.shiftStatus,
-                          selectedValue: selectedStatus,
-                          selectedFilter: selectedStatus != null,
-                          onItemSelected: (value) =>
-                              setState(() => selectedStatus = value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Select Designation",
-                          items: ['All', 'Manager', 'Customer Attendant'],
-                          selectedValue: selectedDesignation,
-                          selectedFilter: selectedDesignation != null,
-                          onItemSelected: (value) =>
-                              setState(() => selectedDesignation = value),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Center(
+            child: Text(
+              "Employees",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_20,
               ),
             ),
-            Expanded(
-              child: employeeList.when(
-                  data: (data) {
-                    final allEmployees = data.employeeList ?? [];
+          ),
+          automaticallyImplyLeading: false,
+          leading: const IconButton(
+            icon: SizedBox.shrink(),
+            onPressed: null,
+          ),
+          actions: [
+            IconButton(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "employee"),
+                );
+              },
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+            ),
+          ],
+        ),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    _buildSearchBar(),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Select Status",
+                            items: ListUtil.shiftStatus,
+                            selectedValue: selectedStatus,
+                            selectedFilter: selectedStatus != null,
+                            onItemSelected: (value) =>
+                                setState(() => selectedStatus = value),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Select Designation",
+                            items: ['All', 'Manager', 'Customer Attendant'],
+                            selectedValue: selectedDesignation,
+                            selectedFilter: selectedDesignation != null,
+                            onItemSelected: (value) =>
+                                setState(() => selectedDesignation = value),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: employeeList.when(
+                    data: (data) {
+                      final allEmployees = data.employeeList ?? [];
 
-                    if (allEmployees.isEmpty) {
+                      if (allEmployees.isEmpty) {
+                        return Center(
+                          child: Text(
+                            "No Employees Data Available",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                        );
+                      }
+
+                      List<EmployeeList> filteredEmployees = allEmployees.where(
+                        (employee) {
+                          final name = employee.fullName ?? '';
+                          final status = employee.shiftStatus ?? '';
+                          final designation = employee.designation ?? '';
+
+                          bool matchesSearch = name
+                              .toLowerCase()
+                              .contains(searchQuery.toLowerCase());
+                          bool matchesStatus =
+                              _isFilterMatch(selectedStatus, status);
+                          bool matchesDesignation =
+                              _isFilterMatch(selectedDesignation, designation);
+
+                          return matchesSearch &&
+                              matchesStatus &&
+                              matchesDesignation;
+                        },
+                      ).toList();
+
+                      if (filteredEmployees == null &&
+                          filteredEmployees.isEmpty) {
+                        return Center(
+                          child: Text(
+                            "No Employees Data Available",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        itemCount: filteredEmployees.length,
+                        itemBuilder: (context, index) =>
+                            _buildEmployeeCard(filteredEmployees[index]),
+                      );
+                    },
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (err, _) {
+                      Utils.printLog("Error $err");
                       return Center(
                         child: Text(
-                          "No Employees Data Available",
+                          "$err",
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -143,67 +209,29 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                           ),
                         ),
                       );
-                    }
-
-                    List<EmployeeList> filteredEmployees = allEmployees.where(
-                      (employee) {
-                        final name = employee.fullName ?? '';
-                        final status = employee.shiftStatus ?? '';
-                        final designation = employee.designation ?? '';
-
-                        bool matchesSearch = name
-                            .toLowerCase()
-                            .contains(searchQuery.toLowerCase());
-                        bool matchesStatus =
-                            _isFilterMatch(selectedStatus, status);
-                        bool matchesDesignation =
-                            _isFilterMatch(selectedDesignation, designation);
-
-                        return matchesSearch &&
-                            matchesStatus &&
-                            matchesDesignation;
-                      },
-                    ).toList();
-
-                    return ListView.builder(
-                      itemCount: filteredEmployees.length,
-                      itemBuilder: (context, index) =>
-                          _buildEmployeeCard(filteredEmployees[index]),
-                    );
-                  },
-                  loading: () => Center(child: ColorLoader3()),
-                  error: (err, _) {
-                    Utils.printLog("Error $err");
-                    return Center(
-                      child: Text(
-                        "$err",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    );
-                  }),
-            ),
-          ],
+                    }),
+              ),
+            ],
+          ),
         ),
+        floatingActionButton: userRole == "ADMIN"
+            ? FloatingActionButton(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                ),
+                foregroundColor: Constant.WHITE_PRIMARY,
+                onPressed: () {
+                  ref.invalidate(addEmployeeProvider);
+                  NavUtil.navigateToPushScreen(
+                      context, const AddEmployeeScreen(isEdit: false));
+                },
+                child: const Icon(Icons.add, size: 24),
+              )
+            :const SizedBox.shrink(),
+        bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Constant.GREEN_PRIMARY,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-        ),
-        foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {
-          ref.invalidate(addEmployeeProvider);
-          NavUtil.navigateToPushScreen(
-              context, const AddEmployeeScreen(isEdit: false));
-        },
-        child: const Icon(Icons.add, size: 24),
-      ),
-      bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
     );
   }
 
@@ -223,7 +251,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         prefixIcon: IconButton(
           icon: SvgPicture.asset(
             ImageAndSvgUtils.SEARCH_SVG,
-            color: const Color(0xFF666666),
+            color: Constant.BLACK_SECONDARY,
           ),
           onPressed: () {},
         ),
@@ -231,7 +259,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
             ? IconButton(
                 icon: SvgPicture.asset(
                   ImageAndSvgUtils.CLOSE_SVG,
-                  color: const Color(0xFF666666),
+                  color: Constant.BLACK_SECONDARY,
                 ),
                 onPressed: () {
                   _searchWord.clear();
@@ -255,7 +283,8 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF007A4D), width: 1.5),
+          borderSide:
+              const BorderSide(color: Constant.GREEN_PRIMARY, width: 1.5),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -286,7 +315,9 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: Constant.WHITE_PRIMARY,
+          color: selectedValue != null
+              ? Constant.GREEN_SECONDARY
+              : Constant.WHITE_PRIMARY,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
         ),
@@ -316,8 +347,8 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 });
               },
               child: SizedBox(
-                height: 10,
-                width: 10,
+                height: Constant.SIZE_10,
+                width: Constant.SIZE_10,
                 child: SvgPicture.asset(
                   selectedFilter
                       ? ImageAndSvgUtils.CLOSE_SVG
@@ -370,6 +401,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           ),
         ),
         onTap: () {
+          ref.invalidate(getEmployeeAttendanceProvider);
           NavUtil.navigateToPushScreen(
             context,
             ViewEmployeeScreen(employeeDetail: employee),

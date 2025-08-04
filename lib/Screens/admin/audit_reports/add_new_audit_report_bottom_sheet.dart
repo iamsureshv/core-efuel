@@ -118,7 +118,7 @@ class _AddNewAuditReportBottomSheetState
                     Expanded(
                       child: CommonTextFieldWidget(
                         header: "Report Name*",
-                        placeholder: "Enter Text",
+                        placeholder: StringsUtil.ENTER_TEXT,
                         errorText: validationState.totalAmountError,
                         controller: descriptionController,
                         onChanged: (value) {

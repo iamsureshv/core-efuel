@@ -76,8 +76,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                       shape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(Constant.SIZE_06),
                     ),
-                    // decoration: AppStyles.listCardContainerDecoration(context),
-                    child: IconButton(
+                     child: IconButton(
                       icon: SvgPicture.asset(
                           ImageAndSvgUtils.ARROW_BACKWORD_IOS,
                           height: 15,

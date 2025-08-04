@@ -233,7 +233,7 @@ class _CreatetProfitAndLossScreenState
                       ),
                     ),
                     child: Text(
-                      "Continue",
+                      StringsUtil.CONTINUE_LABEL,
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.WHITE_PRIMARY,

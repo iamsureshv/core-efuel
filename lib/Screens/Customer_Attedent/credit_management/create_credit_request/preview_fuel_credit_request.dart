@@ -16,10 +16,10 @@ class PreviewScreen extends ConsumerStatefulWidget {
       : super(key: key);
 
   @override
-  _PreviewScreenState createState() => _PreviewScreenState();
+  PreviewScreenState createState() => PreviewScreenState();
 }
 
-class _PreviewScreenState extends ConsumerState<PreviewScreen> {
+class PreviewScreenState extends ConsumerState<PreviewScreen> {
   String? selectedVehicle;
   bool _isLoading = false;
   String userType = "";
@@ -97,7 +97,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                           padding: const EdgeInsets.all(8.0),
                           child: Container(
                             decoration:
-                                AppStyles.listCardContainerDecoration(context),
+                                AppStyles.cardContainerDecoration(context),
                             child: Theme(
                               data: Theme.of(context)
                                   .copyWith(dividerColor: Colors.transparent),
@@ -115,11 +115,14 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                                 ),
                                 children: [
                                   _buildRow("Fuel Type", vehicle.fuelType),
+                                  const DividerWidget(),
                                   _buildRow("Fill Type", vehicle.fillType),
+                                  const DividerWidget(),
                                   (vehicle.fullTank)
                                       ? _buildRow("Liters", "Full Tank")
                                       : _buildRow(
                                           "Liters", vehicle.requestedLiters),
+                                  const DividerWidget(),
                                   if (vehicle.price != null &&
                                       !vehicle.fullTank)
                                     _buildRow("Amount", vehicle.price),
@@ -161,9 +164,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               onPressed: () async {
                 await Utils.showCustomDialogueBox(
                   context: context,
-                  title: 'Credit Card Request',
+                  title: 'Credit Request',
                   message:
-                      'Are you sure want to sent request to ${widget.userName}?',
+                      "Are you sure you want to send ${widget.userName} credit request to the manager?",
                   onConfirm: () async {
                     final networkConnected = await ref
                         .read(networkProvider.notifier)

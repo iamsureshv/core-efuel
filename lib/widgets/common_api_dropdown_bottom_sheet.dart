@@ -34,6 +34,7 @@ class _CommonDropdownBottomSheetState
     super.initState();
     tempSelectedValue = widget.initialSelectedValue;
     _searchWord = TextEditingController();
+    Utils.printLog("Selected Dropdown Type ${widget.selectedType}");
     _fetchPetrolPumpId();
   }
 
@@ -61,41 +62,36 @@ class _CommonDropdownBottomSheetState
         .toList();
 
     final double contentHeight = filteredData.isEmpty
-        ? ((filteredData.length * 50).toDouble() + 150.0 + 60.0)
+        ? ((filteredData.length * 50).toDouble() + 150.0)
         : ((filteredData.length * 50).toDouble() + 150.0);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+    return Container(
+      height: contentHeight,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Constant.WHITE_PRIMARY,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Constant.CONTAINER_SIZE_16),
+        ),
       ),
-      child: Container(
-        height: contentHeight,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(Constant.CONTAINER_SIZE_16),
-          ),
-        ),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(context),
-                if (widget.selectedType == "product_name") ...[
-                  const SizedBox(height: 12),
-                  _buildSearchField(context),
-                  SizedBox(height: Constant.SIZE_08),
-                ],
-                _buildList(filteredData, context),
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              if (widget.selectedType == "product_name") ...[
                 const SizedBox(height: 12),
-                _buildActionButton(context),
+                _buildSearchField(context),
+                SizedBox(height: Constant.SIZE_08),
               ],
-            ),
-            if (_isLoading) Center(child: ColorLoader3()),
-          ],
-        ),
+              _buildList(filteredData, context),
+              const SizedBox(height: 12),
+              _buildActionButton(context),
+            ],
+          ),
+          if (_isLoading) Center(child: ColorLoader3()),
+        ],
       ),
     );
   }
@@ -162,6 +158,9 @@ class _CommonDropdownBottomSheetState
 
     return Expanded(
       child: ListView.builder(
+        shrinkWrap: true,
+        physics: const ClampingScrollPhysics(),
+        padding: EdgeInsets.zero,
         itemCount: filteredData.length,
         itemBuilder: (context, index) {
           final rawItem = filteredData[index];
@@ -268,12 +267,13 @@ class _CommonDropdownBottomSheetState
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: tempSelectedValue != null
-            ? () {
-                widget.onSelected(tempSelectedValue!);
-                NavUtil.onBackPressed(context);
-              }
-            : null,
+        onPressed:
+            (tempSelectedValue != null && tempSelectedValue!.trim().isNotEmpty)
+                ? () {
+                    widget.onSelected(tempSelectedValue!);
+                    NavUtil.onBackPressed(context);
+                  }
+                : null,
         style: AppStyles.alertBoxButtonStyle(),
         child: Text(
           StringsUtil.CONTINUE_LABEL,

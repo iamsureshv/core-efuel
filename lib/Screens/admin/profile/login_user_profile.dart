@@ -51,7 +51,8 @@ class LoginUserProfileScreenState
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
+          onPressed: () =>
+              NavUtil.navigateToPushScreen(context, const DashboardScreen()),
           icon: SvgPicture.asset(
             ImageAndSvgUtils.ARROW_BACKWORD_IOS,
             color: Constant.WHITE_PRIMARY,
@@ -74,7 +75,7 @@ class LoginUserProfileScreenState
         actions: [
           IconButton(
             onPressed: () {
-              NavUtil.navigateToPushScreen(context, SettingsScreen());
+              NavUtil.navigateToPushScreen(context, const SettingsScreen());
             },
             icon: SvgPicture.asset(
               ImageAndSvgUtils.SETTING_SVG,

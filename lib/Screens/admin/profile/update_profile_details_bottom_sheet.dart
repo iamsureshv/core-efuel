@@ -404,11 +404,27 @@ class _UpdateProfileBottomSheetState
             : response.error;
 
         if (message?.isNotEmpty == true) {
+          SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
+          ref.invalidate(getProfileDetailsProvider);
           // ignore: use_build_context_synchronously
           Utils.showToasts(message!, context, ToastGravity.CENTER);
-          ref.invalidate(getProfileDetailsProvider);
-          await SharedPreferenceUtils.saveDataInSF(
-              StringsUtil.USERPROFILE, Utils.encodeFileToBase64(imageFile!));
+
+          if (imageFile != null && await imageFile!.exists()) {
+            final base64Image = await Utils.encodeFileToBase64(imageFile!);
+            // print("✅ Encoded: ${base64Image.substring(0, 50)}...");
+
+            await SharedPreferenceUtils.saveDataInSF(
+              StringsUtil.USERPROFILE,
+              base64Image,
+            );
+
+            final storedImage = await SharedPreferenceUtils.getStringValuesSF(
+                StringsUtil.USERPROFILE);
+            Utils.printLog("📦 Stored: ${storedImage?.substring(0, 50)}...");
+          } else {
+            // print("⚠️ imageFile is null or does not exist.");
+          }
+
           if (mounted) {
             setState(() => _isLoading = false);
             NavUtil.onBackPressed(context);

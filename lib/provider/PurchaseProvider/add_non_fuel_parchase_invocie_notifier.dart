@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:efuelsoft/Screens/admin/purchase/non_fuel_purchase_invoice_model.dart';
 
 class InvoiceFormNotifier extends StateNotifier<InvoiceFormState> {
-  InvoiceFormNotifier()
-      : super(const InvoiceFormState());
+  InvoiceFormNotifier() : super(const InvoiceFormState());
 
   void setVendorName(String value) {
     final error = value.trim().isEmpty ? "Vendor name is required" : null;
@@ -25,11 +24,35 @@ class InvoiceFormNotifier extends StateNotifier<InvoiceFormState> {
   }
 
   void setSchemeDiscount(String value) {
-    final error = value.trim().isNotEmpty && double.tryParse(value) == null
-        ? "Enter valid discount"
-        : null;
-    state = state.copyWith(schemeDiscount: value, schemeDiscountError: error);
+    final parsedDiscount = double.tryParse(value);
+    String? error;
+
+    if (value.trim().isNotEmpty && parsedDiscount == null) {
+      error = "Enter valid discount";
+    } else {
+      final grossAmount = double.tryParse(state.grossAmount ?? '');
+      if (grossAmount != null &&
+          parsedDiscount != null &&
+          parsedDiscount > grossAmount) {
+        error = "Cannot exceed gross amount";
+      }
+    }
+
+    state = state.copyWith(
+      schemeDiscount: value,
+      schemeDiscountError: error,
+    );
   }
+
+//   void setSchemeDiscount(String value) {
+//     final error = value.trim().isNotEmpty && double.tryParse(value) == null
+//         ? "Enter valid discount"
+//         : null;
+//         if (schemeDiscount > grossAmount) {
+//   invoiceNotifier.setSchemeDiscountError("Cannot exceed gross amount");
+// }
+//     state = state.copyWith(schemeDiscount: value, schemeDiscountError: error);
+//   }
 
   void setTaxableAmount(String value) {
     final error = value.trim().isEmpty

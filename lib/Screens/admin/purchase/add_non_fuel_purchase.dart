@@ -82,16 +82,6 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
 
         final pdfBase64Image = widget.nonFuelEditData!.invoicePdf;
 
-        if (pdfBase64Image?.isNotEmpty ?? false) {
-          Utils.base64ToFile(pdfBase64Image!,
-                  widget.nonFuelEditData!.invoicePdfFileName ?? "purchase.pdf")
-              .then((file) {
-            setState(() {
-              ref.read(selectedImageProvider.notifier).setImage(file!);
-            });
-          });
-        }
-
         // Invoice text fields
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
@@ -163,22 +153,34 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
               uomQuantity: product.uomQuantity ?? 0.0,
             ),
           );
-        }
 
-        _initialValues = {
-          "vendorName": vendorNameController.text,
-          "invoiceNo": invoiceNoController.text,
-          "invoiceDate": invoiceDateController.text,
-          "deliveryDate": delivaryDateController.text,
-          "grossAmount": grossAmountController.text,
-          "schemeDiscount": schemeDiscountController.text,
-          "taxableAmount": taxableAmountController.text,
-          "cgst": cgstController.text,
-          "sgst": sgstController.text,
-          "netTotal": netTotalController.text,
-          "roundOff": roundOffController.text,
-          "invoiceAmount": invoiceAmountController.text,
-        };
+          if (pdfBase64Image?.isNotEmpty ?? false) {
+            Utils.base64ToFile(
+                    pdfBase64Image!,
+                    widget.nonFuelEditData!.invoicePdfFileName ??
+                        "purchase.pdf")
+                .then((file) {
+              setState(() {
+                ref.read(selectedImageProvider.notifier).setImage(file);
+                _initialValues = {
+                  "vendorName": vendorNameController.text,
+                  "invoiceNo": invoiceNoController.text,
+                  "invoiceDate": invoiceDateController.text,
+                  "deliveryDate": delivaryDateController.text,
+                  "grossAmount": grossAmountController.text,
+                  "schemeDiscount": schemeDiscountController.text,
+                  "taxableAmount": taxableAmountController.text,
+                  "cgst": cgstController.text,
+                  "sgst": sgstController.text,
+                  "netTotal": netTotalController.text,
+                  "roundOff": roundOffController.text,
+                  "invoiceAmount": invoiceAmountController.text,
+                  "receiptImage": file.path
+                };
+              });
+            });
+          }
+        }
       }
     });
   }
@@ -236,6 +238,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                 "netTotal": netTotalController.text,
                 "roundOff": roundOffController.text,
                 "invoiceAmount": invoiceAmountController.text,
+                "receiptImage": selectedImage?.path ?? ''
               });
 
               if (widget.isEdit && !hasChanges) {
@@ -284,7 +287,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
               ),
             ),
             child: Text(
-              "Continue",
+              StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
@@ -338,7 +341,11 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.image, color: Colors.black54),
+                            SvgPicture.asset(
+                              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+                              color: Constant.BLACK_SECONDARY,
+                            ),
+                            // const Icon(Icons.image, color: Colors.black54),
                             const SizedBox(width: 10),
                             // Show only the file name
                             Expanded(
@@ -387,12 +394,13 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     children: [
                       Expanded(
                         child: CommonTextFieldWidget(
-                          header: "Vendor Name*",
-                          placeholder: "Enter Number",
-                          errorText: validationState.vendorNameError,
-                          controller: vendorNameController,
-                          onChanged: (value) => invoiceNotifier.setVendorName,
-                        ),
+                            header: "Vendor Name*",
+                            placeholder: "Enter Number",
+                            errorText: validationState.vendorNameError,
+                            controller: vendorNameController,
+                            onChanged: (value) => {
+                                  invoiceNotifier.setVendorName(value),
+                                }),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -410,7 +418,10 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           placeholder: "Enter Number",
                           errorText: validationState.invoiceNumberError,
                           controller: invoiceNoController,
-                          onChanged: (value) => invoiceNotifier.setInvoiceNo,
+                          onChanged: (value) => {
+                            invoiceNotifier.setInvoiceNo(value),
+                          },
+                          // onChanged: (value) => invoiceNotifier.setInvoiceNo,
                           isNumberEnable: true,
                         ),
                       ),
@@ -430,19 +441,27 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           placeholder: "Enter Number",
                           errorText: validationState.invoiceNumberError,
                           controller: grossAmountController,
-                          onChanged: (value) => invoiceNotifier.setGrossAmount,
+                          onChanged: (value) {
+                            invoiceNotifier.setGrossAmount(value);
+                            _calculateTaxableAndTaxes();
+                            setState(() {});
+                          },
                           isDecimalEnable: true,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: CommonTextFieldWidget(
-                          header: "Scheme  Discount*",
+                          header: "Scheme Discount*",
                           placeholder: "Enter Number",
                           errorText: validationState.invoiceNumberError,
                           controller: schemeDiscountController,
-                          onChanged: invoiceNotifier.setSchemeDiscount,
-                          isNumberEnable: true,
+                          onChanged: (value) {
+                            invoiceNotifier.setSchemeDiscount(value);
+                            _calculateTaxableAndTaxes();
+                          },
+                          isReadOnly: grossAmountController.text.isEmpty,
+                          isDecimalEnable: true,
                         ),
                       ),
                     ],
@@ -458,24 +477,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           controller: taxableAmountController,
                           onChanged: (value) {
                             invoiceNotifier.setTaxableAmount(value);
-
-                            final amount = double.tryParse(value) ?? 0.0;
-
-                            final cgst = amount * 0.09;
-                            final sgst = amount * 0.09;
-                            final netTotal = amount + cgst + sgst;
-
-                            cgstController.text = cgst.toStringAsFixed(2);
-                            sgstController.text = sgst.toStringAsFixed(2);
-                            netTotalController.text =
-                                netTotal.toStringAsFixed(2);
-
-                            invoiceNotifier.setCgst(cgst.toStringAsFixed(2));
-                            invoiceNotifier.setSgst(sgst.toStringAsFixed(2));
-                            invoiceNotifier
-                                .setNetTotal(netTotal.toStringAsFixed(2));
                           },
                           isDecimalEnable: true,
+                          isReadOnly: true,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -536,9 +540,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           errorText: validationState.invoiceNumberError,
                           controller: roundOffController,
                           onChanged: (value) {
-                            invoiceNotifier.setRoundOff;
+                            invoiceNotifier.setRoundOff(value);
                             _calculateTotalAmount();
                           },
+                          // onChanged: (value) {
+                          //   invoiceNotifier.setRoundOff;
+                          // },
                           isDecimalEnable: true,
                         ),
                       ),
@@ -771,7 +778,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                                                     value: value);
                                             updateProduct(i);
                                           },
-                                          isNumberEnable: true,
+                                          isDecimalEnable: true,
                                           isLastField: true,
                                         ),
                                       ),
@@ -833,6 +840,44 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
         ),
       ),
     );
+  }
+
+  void _calculateTaxableAndTaxes() {
+    final invoiceNotifier = ref.read(invoiceFormProvider.notifier);
+
+    final grossAmount = double.tryParse(grossAmountController.text) ?? 0.0;
+    final schemeDiscount =
+        double.tryParse(schemeDiscountController.text) ?? 0.0;
+
+    // Validation: Scheme Discount should not exceed Gross Amount
+    if (schemeDiscount > grossAmount) {
+      // Show error (optional: set a validation error in state)
+      taxableAmountController.text = '';
+      cgstController.text = '';
+      sgstController.text = '';
+      netTotalController.text = '';
+      schemeDiscountController.text = '';
+      Utils.showToasts("Scheme Discount cannot be greater than Gross Amount",
+          context, ToastGravity.CENTER);
+
+      return;
+    }
+
+    final taxableAmount = grossAmount - schemeDiscount;
+    taxableAmountController.text = taxableAmount.toStringAsFixed(2);
+    invoiceNotifier.setTaxableAmount(taxableAmount.toStringAsFixed(2));
+
+    final cgst = taxableAmount * 0.09;
+    final sgst = taxableAmount * 0.09;
+    final netTotal = taxableAmount + cgst + sgst;
+
+    cgstController.text = cgst.toStringAsFixed(2);
+    sgstController.text = sgst.toStringAsFixed(2);
+    netTotalController.text = netTotal.toStringAsFixed(2);
+
+    invoiceNotifier.setCgst(cgst.toStringAsFixed(2));
+    invoiceNotifier.setSgst(sgst.toStringAsFixed(2));
+    invoiceNotifier.setNetTotal(netTotal.toStringAsFixed(2));
   }
 
   void _removeNozzleInput(int index) =>
@@ -914,7 +959,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             suffixIcon: IconButton(
               icon: SvgPicture.asset(
                 ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 height: 18.8,
                 width: 15,
               ),
@@ -925,7 +970,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             hintText: "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
+              Constant.GREYISH_BLUE,
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
@@ -944,7 +989,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
-                color: Color(0xFF007A4D),
+                color: Constant.GREEN_PRIMARY,
                 width: 1.5,
               ),
             ),
@@ -1057,14 +1102,11 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                 }
               : () {
                   ref.invalidate(searchQueryProvider);
-                  showModalBottomSheet(
-                    backgroundColor: Constant.WHITE_PRIMARY,
+
+                  Utils.showAnimatedBottomDialog(
                     context: context,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                    builder: (context) => CommonDropdownBottomSheet(
+                    header: "",
+                    child: CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
                       initialSelectedValue: selectedValue,
@@ -1082,7 +1124,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     ? Colors.grey
                     : errorText != null
                         ? Colors.red
-                        : const Color(0xFF666666),
+                        : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
               color: isDisabled ? Colors.grey[200] : Colors.white,

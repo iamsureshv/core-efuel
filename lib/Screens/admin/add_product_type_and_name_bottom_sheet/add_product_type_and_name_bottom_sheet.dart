@@ -23,23 +23,19 @@ class AddProductTypeAndNameBottomSheet extends ConsumerStatefulWidget {
 class _AddProductTypeAndNameBottomSheetState
     extends ConsumerState<AddProductTypeAndNameBottomSheet> {
   final _passwordController = TextEditingController();
-
+  int petrolPumpId = 0;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
-
     _passwordController.text = widget.selectedValue ?? "";
   }
-
-  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
     setState(() {
       petrolPumpId = pumpId;
     });
@@ -105,7 +101,7 @@ class _AddProductTypeAndNameBottomSheetState
       children: [
         CommonTextFieldWidget(
           header: "Enter ${widget.header}",
-          placeholder: "Enter Text",
+          placeholder: StringsUtil.ENTER_TEXT,
           errorText: null,
           controller: _passwordController,
           onChanged: (_) {},
@@ -161,8 +157,10 @@ class _AddProductTypeAndNameBottomSheetState
 
     await Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Addition",
-      message: "Are you sure you want to add this ${widget.header}?",
+      title: widget.isEdit ? "Confirm Updation" : "Confirm Addition",
+      message: widget.isEdit
+          ? "Are you sure you want to update this ${widget.header}?"
+          : "Are you sure you want to add this ${widget.header}?",
       onConfirm: () async {
         setState(() => _isLoading = true);
         final networkConnected =
@@ -222,8 +220,6 @@ class _AddProductTypeAndNameBottomSheetState
                   Utils.showToasts(
                       "Updated Successfully", context, ToastGravity.CENTER);
                   NavUtil.onBackPressed(context);
-
-                  // selectedValue = null;
                 } else {
                   Utils.showToasts(message, context, ToastGravity.CENTER);
                   NavUtil.onBackPressed(context);

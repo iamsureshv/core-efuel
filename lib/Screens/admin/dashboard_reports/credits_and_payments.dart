@@ -30,8 +30,10 @@ class _CreditAndPaymentReportsScreenState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -76,6 +78,7 @@ class _CreditAndPaymentReportsScreenState
   Widget buildCustomerListDropDown(BuildContext context) {
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getCreditCustomerUrl
     });
     return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
@@ -228,7 +231,7 @@ class _CreditAndPaymentReportsScreenState
       'customerId': int.tryParse(selectedCustomerId ?? "0"),
       'partUrl': selectedCreditTab == CreditTab.credit
           ? NetworkUrl.getGivenCreditUrl
-          : NetworkUrl.addReceivedPaymentUrl,
+          : NetworkUrl.getReceivedPaymentUrl,
     });
 
     Utils.printLog("Params $params");
@@ -672,7 +675,7 @@ class _CreditAndPaymentReportsScreenState
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),
@@ -823,8 +826,8 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                                   if (intValue % 20000 != 0) return SizedBox();
                                   return Text(
                                     '${(intValue ~/ 1000)}k',
-                                    style: TextStyle(
-                                        fontSize: Constant.SIZE_10),
+                                    style:
+                                        TextStyle(fontSize: Constant.SIZE_10),
                                   );
                                 },
                               ),

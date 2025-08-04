@@ -88,7 +88,7 @@ class FuelStockGroupedView extends ConsumerWidget {
             value: value,
             quantity: quantity,
             onEdit: () => _openBottomSheet(context, stock),
-            onRemove: () => _confirmDelete(context, ref, stock.id),
+            onRemove: () => _confirmDelete(context, ref, stock.id, title),
           );
         }).toList(),
       ),
@@ -107,50 +107,16 @@ class FuelStockGroupedView extends ConsumerWidget {
     );
   }
 
-  // void _confirmDelete(BuildContext context, WidgetRef ref, int? id) {
-  //   if (id == null) return;
-
-  //   Utils.showCustomDialogueBox(
-  //     context: context,
-  //     title: "Confirm Deletion?",
-  //     message:
-  //         "Are you sure you want to delete this? This action cannot be undone.",
-  //     onConfirm: () async {
-
-  //       ref.read(deleteStockLoadingProvider.notifier).state = true;
-
-  //       try {
-  //         final params = {"id": id, "fuelType": "Fuel"};
-  //         final response = await ref.read(deleteApiProvider(params).future);
-
-  //         final msg = response.message?.isNotEmpty == true
-  //             ? response.message
-  //             : response.error;
-
-  //         if (msg != null && msg.isNotEmpty) {
-  //           // ignore: use_build_context_synchronously
-  //           Utils.showToasts(msg, context, ToastGravity.CENTER);
-  //           ref.invalidate(getFuelStockLevelsProvider);
-  //         }
-  //       } catch (e) {
-  //         Utils.printLog('Fuel Delete Error: $e');
-  //         // ignore: use_build_context_synchronously
-  //         Utils.showToasts("Delete failed", context, ToastGravity.CENTER);
-  //       } finally {
-  //         ref.read(deleteStockLoadingProvider.notifier).state = false;
-  //       }
-  //     },
-  //   );
-  // }
-
-  void _confirmDelete(BuildContext context, WidgetRef ref, int? id) {
+  void _confirmDelete(
+      BuildContext context, WidgetRef ref, int? id, String fuelType) {
     if (id == null) return;
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Deletion?",
+      title: "Remove Petrol ($fuelType)",
       message:
-          "Are you sure you want to delete this? This action cannot be undone.",
+          "Are you sure want to Remove Petrol ($fuelType). This action will affect related reports and analytics.",
+      isYesbutton: true,
       onConfirm: () async {
         try {
           ref.read(deleteStockLoadingProvider.notifier).state = true;

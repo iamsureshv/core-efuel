@@ -108,7 +108,11 @@ class _PreviewFuelPurchaseScreenState
         ),
         child: Row(
           children: [
-            const Icon(Icons.image, color: Colors.black54),
+            SvgPicture.asset(
+              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+              color: Constant.BLACK_SECONDARY,
+            ),
+            // const Icon(Icons.image, color: Colors.black54),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -195,6 +199,7 @@ class _PreviewFuelPurchaseScreenState
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // Left side key
               Expanded(
                 child: Text(
                   entry.key,
@@ -206,19 +211,24 @@ class _PreviewFuelPurchaseScreenState
                   ),
                 ),
               ),
-              const Text(":"),
+              const Text(": "),
               Expanded(
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Text(
-                    entry.value,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        entry.value,
+                        textAlign: TextAlign.right,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
@@ -263,54 +273,73 @@ class _PreviewFuelPurchaseScreenState
   }
 
   Future<void> _handleSubmit(File? selectedImage) async {
-    if (selectedImage == null) {
-      Utils.showToasts(
-          "Please upload invoice PDF", context, ToastGravity.CENTER);
-      return;
-    }
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: widget.isEdit ? "Confirm Update" : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? "Are you sure you want to update this fuel purchase?"
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
+      onConfirm: () async {
+        setState(() => _isLoading = true);
 
-    setState(() => _isLoading = true);
+        try {
+          final params = {
+            'petrolPumpID': petrolPumpId,
+            'fuelDataKey': "fuelData",
+            'jsonInvoiceData': widget.isEdit
+                ? ref.read(invoiceProvider).toUpdateJson()
+                : ref.read(invoiceProvider).toJson(),
+            "fuelTypeKey": "fuelTypes",
+            'jsonFuelTypesData':
+                widget.isEdit ? _getUpdatedFuelData() : _getAddedFuelData(),
+            'filekeyname': "invoicePdf",
+            "invoicePdf": selectedImage,
+            'url': widget.isEdit
+                ? NetworkUrl.updatePurchaseUrl
+                : NetworkUrl.addPurchaseUrl,
+          };
 
-    try {
-      final params = {
-        'petrolPumpID': petrolPumpId,
-        'fuelDataKey': "fuelData",
-        'jsonInvoiceData': widget.isEdit
-            ? ref.read(invoiceProvider).toUpdateJson()
-            : ref.read(invoiceProvider).toJson(),
-        "fuelTypeKey": "fuelTypes",
-        'jsonFuelTypesData':
-            widget.isEdit ? _getUpdatedFuelData() : _getAddedFuelData(),
-        'filekeyname': "invoicePdf",
-        "invoicePdf": selectedImage,
-        'url': widget.isEdit
-            ? NetworkUrl.updatePurchaseUrl
-            : NetworkUrl.addPurchaseUrl,
-      };
+          final response = widget.isEdit
+              ? await ref.read(updatePurchaseFuelProvider(params).future)
+              : await ref.read(purchaseFuelProvider(params).future);
 
-      final response = widget.isEdit
-          ? await ref.read(updatePurchaseFuelProvider(params).future)
-          : await ref.read(purchaseFuelProvider(params).future);
+          if (!mounted) return;
 
-      if (!mounted) return;
+          final message = response.message ?? 'Something went wrong';
+          final statusCode = response.statusCode ?? 500;
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
+          if (!mounted) return;
 
-      Utils.showToasts(
-          message ?? 'Something went wrong', context, ToastGravity.CENTER);
+          setState(() => _isLoading = false);
 
-      if ((message ?? "").isNotEmpty) {
-        NavUtil.navigateToPushScreen(context, PurchaseListScreen());
-        ref.invalidate(getPurchaseListProvider);
-        ref.invalidate(getFuelPurchaseListProvider);
-      }
-    } catch (e) {
-      Utils.printLog("Error during submission: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+          if (statusCode == 200) {
+            ref.invalidate(getPurchaseListProvider);
+            await Utils.showSuccessDialogueBox(
+              // ignore: use_build_context_synchronously
+              context: context,
+              title: ImageAndSvgUtils.SUCESS,
+              message: message,
+              buttonLabel: "Fuel",
+            );
+            // ignore: use_build_context_synchronously
+            NavUtil.onBackPressed(context);
+            // ignore: use_build_context_synchronously
+            NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
+          } else {
+            setState(() => _isLoading = false);
+            Utils.showToasts(
+              message,
+              context,
+              ToastGravity.CENTER,
+            );
+          }
+        } catch (e) {
+          Utils.printLog("Error during submission: $e");
+        } finally {
+          if (mounted) setState(() => _isLoading = false);
+        }
+      },
+    );
   }
 
   List<Map<String, dynamic>> _getAddedFuelData() {

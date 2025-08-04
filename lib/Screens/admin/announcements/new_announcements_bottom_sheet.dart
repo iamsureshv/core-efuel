@@ -96,7 +96,7 @@ class _AnnounceMentBottomSheetState
       BuildContext context, CommonFieldsValidationNotifier validationState) {
     return CommonTextFieldWidget(
       header: "Description",
-      placeholder: "Enter Text",
+      placeholder: StringsUtil.ENTER_TEXT,
       errorText: validationState.firstFieldError,
       controller: descriptionController,
       onChanged: (value) => ref
@@ -152,7 +152,7 @@ class _AnnounceMentBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Approval?",
+      title: "Confirm Submit?",
       message:
           "Are you sure you want to submit the announcement? This action cannot be undone?",
       onConfirm: _submitAnnouncementSafely,

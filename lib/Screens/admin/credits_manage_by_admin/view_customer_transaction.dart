@@ -3,13 +3,20 @@ import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_de
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
+import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 enum PaymentTab { givenCredit, paymentReceived }
 
 class TransactionDetailsScreen extends ConsumerStatefulWidget {
-  const TransactionDetailsScreen({super.key, required this.customerData});
+  const TransactionDetailsScreen(
+      {super.key,
+      required this.customerId,
+      required this.customerName,
+      required this.idViewOnly});
 
-  final CreditApprovalListModel customerData;
+  final int customerId;
+  final String customerName;
+  final bool idViewOnly;
   @override
   ConsumerState<TransactionDetailsScreen> createState() =>
       _TransactionDetailsScreenState();
@@ -24,10 +31,16 @@ class _TransactionDetailsScreenState
   bool viewSelected = false;
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
+
     fetchLoginUserDetails();
+
+    if (widget.idViewOnly) {
+      viewSelected = true;
+    }
   }
 
   fetchLoginUserDetails() async {
@@ -39,13 +52,17 @@ class _TransactionDetailsScreenState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
-      'customerId': widget.customerData.id,
+      'customerId': widget.customerId,
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.viewCreditCustomerUrl,
     });
@@ -58,18 +75,15 @@ class _TransactionDetailsScreenState
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
-        title: Center(
-          child: Text(
-            "Transactions Details",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
+        title: Text(
+          viewSelected ? "Credit Customer Details" : "Transactions Details",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
           ),
         ),
-        centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
@@ -78,7 +92,7 @@ class _TransactionDetailsScreenState
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 6.0),
-            child: viewSelected
+            child: viewSelected && !widget.idViewOnly
                 ? Utils.buildPopupMenus(
                     context: context,
                     color: Constant.BLACK_PRIMARY,
@@ -113,7 +127,7 @@ class _TransactionDetailsScreenState
                             onConfirm: () async {
                               if (mounted) setState(() => _isLoading = true);
                               final params = {
-                                'selectedId': widget.customerData.id,
+                                'selectedId': widget.customerId,
                                 'partUrl': NetworkUrl.deleteCreditCustomerUrl
                               };
 
@@ -176,12 +190,6 @@ class _TransactionDetailsScreenState
                   _buildPaymentStatusTabs(),
                   SizedBox(height: Constant.SIZE_10),
 
-                  // Container(
-                  //   margin: const EdgeInsets.symmetric(horizontal: 16),
-                  //   decoration: BoxDecoration(
-                  //     color: Constant.WHITE_PRIMARY,
-                  //     borderRadius: BorderRadius.circular(25),
-                  //   ),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
@@ -364,22 +372,23 @@ class _TransactionDetailsScreenState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                viewSelected = true;
-                              });
-                            },
-                            child: Text(
-                              'View Details',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.WHITE_SECONDARY,
-                                FontWeight.w400,
-                                Constant.CONTAINER_SIZE_14,
+                          if (!widget.idViewOnly)
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  viewSelected = true;
+                                });
+                              },
+                              child: Text(
+                                'View Details',
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.WHITE_SECONDARY,
+                                  FontWeight.w400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                               ),
                             ),
-                          ),
                           const SizedBox(height: 24),
                           Text(
                             customerData.endDate ?? "",
@@ -422,116 +431,116 @@ class _TransactionDetailsScreenState
   String? selectedCreditRequest;
 
   Widget _buildActionButtons() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () {
-                showSelectionBottomSheet(
-                  context: context,
-                  title: "Credit Request",
-                  items: creditRequestList,
-                  selectedValue: selectedCreditRequest,
-                  selectedFilter: selectedCreditRequest != null ? true : false,
-                  onItemSelected: (value) {
-                    Utils.printLog("Selected Credit Request $value");
+    return SizedBox(
+      height: 38,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () {
+                  showSelectionBottomSheet(
+                    context: context,
+                    title: "Credit Request",
+                    items: creditRequestList,
+                    selectedValue: selectedCreditRequest,
+                    selectedFilter:
+                        selectedCreditRequest != null ? true : false,
+                    onItemSelected: (value) {
+                      Utils.printLog("Selected Credit Request $value");
 
-                    // ref.read(selectedFilterProvider.notifier).state =
-                    //     value;
-                    setState(() {
-                      selectedCreditRequest = value;
-                    });
-                    Utils.printLog(
-                        "selectedCreditRequest $selectedCreditRequest");
-                    ref.invalidate(fuelAndNonFuelProvider);
+                      setState(() {
+                        selectedCreditRequest = value;
+                      });
+                      Utils.printLog(
+                          "selectedCreditRequest $selectedCreditRequest");
+                      ref.invalidate(fuelAndNonFuelProvider);
 
-                    // ref.read(selectedCreditCustomerProvider.notifier).state =
-                    //     item;
-
-                    Future.delayed(const Duration(milliseconds: 50), () {
-                      if (selectedCreditRequest == "Fuel") {
-                        NavUtil.navigateToPushScreen(
+                      Future.delayed(const Duration(milliseconds: 50), () {
+                        if (selectedCreditRequest == "Fuel") {
+                          NavUtil.navigateToPushScreen(
+                              context,
+                              FuelCreditRequestScreen(
+                                isEdit: false,
+                                customerID: widget.customerId ?? 0,
+                                customerName: widget.customerName ?? "",
+                              ));
+                        } else {
+                          NavUtil.navigateToPushScreen(
                             context,
-                            FuelCreditRequestScreen(
+                            NonFuelCreditRequestScreen(
                               isEdit: false,
-                              customerID: widget.customerData.id ?? 0,
-                              customerName:
-                                  widget.customerData.customerName ?? "",
-                            ));
-                      } else {
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          NonFuelCreditRequestScreen(
-                            isEdit: false,
-                            customerID: widget.customerData.id ?? 0,
-                            customerName:
-                                widget.customerData.customerName ?? "",
-                          ),
-                        );
-                      }
-                    });
-                  },
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                ),
-                side: const BorderSide(
-                  color: Constant.GREEN_PRIMARY,
-                ),
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.SIZE_05,
-                    vertical: Constant.CONTAINER_SIZE_12),
-              ),
-              child: Text(
-                'Raise Credit Request',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.GREEN_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_14,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () {
-                Utils.showAnimatedBottomDialog(
-                  context: context,
-                  header: "Confirm Payment",
-                  child: ConfirmPaymentBottomSheet(
-                    header: "Confirm Payment",
+                              customerID: widget.customerId ?? 0,
+                              customerName: widget.customerName ?? "",
+                            ),
+                          );
+                        }
+                      });
+                    },
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
                   ),
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                  side: const BorderSide(
+                    color: Constant.GREEN_PRIMARY,
+                  ),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: Constant.SIZE_05,
+                      vertical: Constant.CONTAINER_SIZE_12),
                 ),
-                side: const BorderSide(
-                  color: Constant.GREEN_PRIMARY,
-                ),
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.SIZE_05,
-                    vertical: Constant.CONTAINER_SIZE_12),
-              ),
-              child: Text(
-                'Confirm Payment',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.GREEN_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_14,
+                child: Text(
+                  'Raise Credit Request',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.GREEN_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () {
+                  ref.invalidate(addExpensesProvider);
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "Confirm Payment",
+                    child: ConfirmPaymentBottomSheet(
+                      header: "Confirm Payment",
+                      customerId: widget.customerId,
+                      isEdit: false,
+                    ),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                  ),
+                  side: const BorderSide(
+                    color: Constant.GREEN_PRIMARY,
+                  ),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: Constant.SIZE_05,
+                      vertical: Constant.CONTAINER_SIZE_12),
+                ),
+                child: Text(
+                  'Confirm Payment',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.GREEN_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -655,12 +664,15 @@ class _TransactionDetailsScreenState
   }
 
   Widget _buildTransactions() {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
-      'customerId': widget.customerData.id ?? "0",
+      'customerId': widget.customerId,
       'partUrl': selectedTab == PaymentTab.givenCredit
           ? NetworkUrl.getGivenCreditUrl
-          : NetworkUrl.addReceivedPaymentUrl,
+          : NetworkUrl.getReceivedPaymentUrl,
     });
 
     final provider = selectedTab == PaymentTab.givenCredit
@@ -798,6 +810,8 @@ class _TransactionDetailsScreenState
             if (selectedMonth == null || itemMonth == selectedMonth) {
               groupedData.putIfAbsent(itemMonth, () => []).add({
                 'amount': item.amount ?? 0.0,
+                'paymentId': item.paymentId ?? 0,
+                'status': item.status ?? "",
                 'date': item.date ?? "N/A",
                 'paymentType': item.paymentType ?? "",
                 'fullName': item.fullName ?? "",
@@ -845,9 +859,9 @@ class _TransactionDetailsScreenState
                             context: context,
                             header: "",
                             child: ViewReceivedPaymentBottomSheet(
-                              header: "",
-                              transactionData: item,
-                            ),
+                                header: "",
+                                transactionData: item,
+                                customerId: widget.customerId),
                           );
                         },
                         child: Container(

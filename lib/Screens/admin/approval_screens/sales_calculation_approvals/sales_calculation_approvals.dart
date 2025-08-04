@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/sale_calculation_details_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesCalculationApprovalList extends ConsumerStatefulWidget {
@@ -13,6 +12,7 @@ class SalesCalculationApprovalListState
     extends ConsumerState<SalesCalculationApprovalList> {
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -29,11 +29,15 @@ class SalesCalculationApprovalListState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/salesCalculation/listofsalescalculation",
@@ -127,7 +131,7 @@ class SalesCalculationApprovalListState
   Widget _buildNoDataMessage(BuildContext context) {
     return Center(
       child: Text(
-        'No credit requests available.',
+        'No Data Found',
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,

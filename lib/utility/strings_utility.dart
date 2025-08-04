@@ -8,8 +8,15 @@ class StringsUtil {
   static const CANCEL_TEXT = 'Cancel';
   static const NO_CHANGES_DETECTED = 'No changes detected';
   static const CONFIRM_SUBMISSION = 'Confirm Submission?';
+  static const UPDATE_SUBMISSION = 'Update Submission?';
+  static const CONFIRM_UPDATION = 'Confirm Updation';
+
+  static const VIEW_ALL = 'View All';
+
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
+  static const UPDATE_SUBMISSION_MSG =
+      'Do you want to update this data? Make sure all fields are filled accurately before proceeding.';
 
   //Login
   static const LOGIN_USER = "loginUser";
@@ -51,16 +58,15 @@ class StringsUtil {
   static const OTP_TITLE_TEXT = "OTP";
   static const OTP_HEADER = "OTP Verification";
   static const NO_INTERNET = 'No internet Connection';
-  static const String PASSWORD_TOO_SHORT =
+  static const PASSWORD_TOO_SHORT =
       'Password must be at least 6 characters long';
-  static const String CONFIRM_PASSWORD_REQUIRED_TXT =
-      'Please enter confirm password';
-  static const String PASSWORDS_DO_NOT_MATCH = 'Passwords do not match';
-  static const String OTP_REQUIRED_TXT = 'OTP is required';
-  static const String OTP_SHOULD_BE_PROPER = 'OTP should be 6 digits long';
-  static const String CREATE_PASSWORD_LABEL_TEXT = "New Password";
-  static const String OLD_PASSWORD_LABEL_TEXT = "Old Password";
-  static const String OLD_PASSWORD_HINT_TEXT = "Enter Old Password";
+  static const CONFIRM_PASSWORD_REQUIRED_TXT = 'Please enter confirm password';
+  static const PASSWORDS_DO_NOT_MATCH = 'Passwords do not match';
+  static const OTP_REQUIRED_TXT = 'OTP is required';
+  static const OTP_SHOULD_BE_PROPER = 'OTP should be 6 digits long';
+  static const CREATE_PASSWORD_LABEL_TEXT = "New Password";
+  static const OLD_PASSWORD_LABEL_TEXT = "Old Password";
+  static const OLD_PASSWORD_HINT_TEXT = "Enter Old Password";
   static const PLEASE_FILL_MANDATORY_FIELDS = 'Please fill mandatory fields';
   static const RESEND_TEXT = 'Resend';
   static const PENDING = 'Pending';
@@ -116,7 +122,6 @@ class StringsUtil {
   static const CHOOSE_IMAGE_TEXT = "Choose image source";
   static const ALERT_TEXT = "Alert";
   static const REGISTER_PROMPT = "Don't have an account?";
-  // static const SEARCH = 'Search...';
   static const FORGOT_PASS = 'Forgot Password ?';
   static const PRESENT = "Present";
   static const ABSENT = 'Absent';
@@ -148,6 +153,8 @@ class StringsUtil {
   static const OTHER_TAB = "Other";
   static const REMARKS_TEXT = "Remarks";
   static const ENTER_TEXT = "Enter Text";
+  static const ENTER_AMOUNT = "Enter Amount";
+
   static const TOTAL_AMOUNT = "Total Amount";
   static const STOCK_TEXT = "Stock";
   static const VIEW_DETAILS = "View Details";
@@ -158,10 +165,10 @@ class StringsUtil {
   static const APPROVE_TEXT = "Approve";
 
   //Role
-  static const ROLE_ADMIN = 'ROLE_ADMIN';
-  static const ROLE_STUDENT = 'ROLE_STUDENT';
-  static const ROLE_PARENT = 'ROLE_PARENT';
-  static const ROLE_STAFF = 'ROLE_STAFF';
+  static const ROLE_ADMIN = 'ADMIN';
+  static const ROLE_MANAGER = 'MANAGER';
+  static const ROLE_SUPER_ADMIN = 'SUPER_ADMIN';
+  static const ROLE_CUSTOMER_ATTENDANT = 'ROLE_STAFF';
 
 // Registration
   static const CREATE_AN_ACCOUNT = "Create an Account";
@@ -177,7 +184,8 @@ class StringsUtil {
 // Common Text
 
   static const UNDO_HEADER = "Unsaved Changes Detected";
-  static const UNDO_MESSAGE = "Unsaved Changes Detected";
+  static const UNDO_MESSAGE =
+      "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?";
 
   static const STORE_PATH_FILE = '/storage/emulated/0/Download';
 

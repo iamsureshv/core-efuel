@@ -131,7 +131,7 @@ class _SummaryReportBottomSheetState
   }
 
   String getFormattedDate(DateTime date) {
-    return DateFormat('dd-MM-yyyy').format(date);
+    return DateFormat('dd/MM/yyyy').format(date);
   }
 
   String formatAmount(double? amount) {

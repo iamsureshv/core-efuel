@@ -79,13 +79,26 @@ class _AddDGFuellingBottomSheetState
   }
 
   Future<void> _captureReceipt() async {
-    Utils.takePicture(context, picker, (croppedImage) {
-      setState(() {
-        isModified = true;
-        receiptImage = File(croppedImage.path);
-        ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
-      });
-    });
+    final picker = ImagePicker();
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: true,
+      (croppedImage) async {
+        setState(() {
+          isModified = true;
+          receiptImage = File(croppedImage.path);
+          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        setState(() {
+          isModified = true;
+          receiptImage = File(docFile.path);
+          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+        });
+      },
+    );
   }
 
   double _getFuelPrice(AsyncValue<List<PriceDetailsModel>> prices) {
@@ -122,10 +135,10 @@ class _AddDGFuellingBottomSheetState
       return;
     }
 
-    if (receiptImage == null) {
-      Utils.showToasts("Please upload documents", context, ToastGravity.CENTER);
-      return;
-    }
+    // if (receiptImage == null) {
+    //   Utils.showToasts("Please upload documents", context, ToastGravity.CENTER);
+    //   return;
+    // }
 
     if (!isValid) {
       Utils.showToasts(
@@ -135,9 +148,12 @@ class _AddDGFuellingBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submission?",
-      message:
-          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+      title: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
       onConfirm: () async {
         if (mounted) setState(() => isLoading = true);
 
@@ -164,6 +180,7 @@ class _AddDGFuellingBottomSheetState
             // ignore: use_build_context_synchronously
             Utils.showToasts(message, context, ToastGravity.CENTER);
             ref.invalidate(getExpansesListProvider);
+            ref.invalidate(getExpansesApprovalListProvider);
             // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
@@ -189,8 +206,7 @@ class _AddDGFuellingBottomSheetState
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.SIZE_10),
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [
@@ -289,15 +305,14 @@ class _AddDGFuellingBottomSheetState
               );
             },
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
                 color: Constant.WHITE_SECONDARY,
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
@@ -359,8 +374,7 @@ class _AddDGFuellingBottomSheetState
                 backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
               ),
               child: Text(

@@ -101,6 +101,7 @@ class _SalesAndPurchaseReportsScreenState
     final model = _getTypedModel(data);
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
@@ -196,18 +197,27 @@ class _SalesAndPurchaseReportsScreenState
 
   Widget buildFilterTransaction(BuildContext context, dynamic data) {
     final model = _getTypedModel(data);
-
-    final String selectedType = selectedFuelType;
-
     List<dynamic> filteredMonthly;
+
     if (selectedStockTab == StockTab.fuel) {
-      filteredMonthly =
-          data.monthlyData?.where((e) => e.fuelType == selectedType).toList() ??
-              [];
+      final String selectedType = selectedFuelType;
+      filteredMonthly = data.monthlyData?.where((e) {
+            final typeMatch = (e.fuelType ?? '').toLowerCase().trim() ==
+                selectedType.toLowerCase().trim();
+            final monthMatch =
+                selectedMonth == null || e.month == selectedMonth;
+            return typeMatch && monthMatch;
+          }).toList() ??
+          [];
     } else {
-      filteredMonthly = data.monthlyData
-              ?.where((e) => e.productType == selectedType)
-              .toList() ??
+      final String selectedType = selectedProductType;
+      filteredMonthly = data.monthlyData?.where((e) {
+            final typeMatch = (e.productType ?? '').toLowerCase().trim() ==
+                selectedType.toLowerCase().trim();
+            final monthMatch =
+                selectedMonth == null || e.month == selectedMonth;
+            return typeMatch && monthMatch;
+          }).toList() ??
           [];
     }
 
@@ -224,9 +234,22 @@ class _SalesAndPurchaseReportsScreenState
     final filteredList = model.dailyTransactions
             ?.where((tx) {
               final type = tx.type?.toLowerCase();
-              return selectedSalesTab == SalesTab.sales
+
+              final matchesType = selectedStockTab == StockTab.fuel
+                  ? (tx.fuelType?.toLowerCase().trim() ?? '') ==
+                      selectedFuelType.toLowerCase().trim()
+                  : (tx.productType?.toLowerCase().trim() ?? '') ==
+                      selectedProductType.toLowerCase().trim();
+
+              final matchesMonth = selectedMonth == null ||
+                  (tx.date != null &&
+                      _extractMonthName(tx.date!) == selectedMonth);
+
+              final isCorrectTab = selectedSalesTab == SalesTab.sales
                   ? ['sale', 'sales'].contains(type)
                   : type == 'purchase';
+
+              return isCorrectTab && matchesType && matchesMonth;
             })
             .map((e) => {
                   "date": e.date ?? '',
@@ -236,6 +259,17 @@ class _SalesAndPurchaseReportsScreenState
         [];
 
     return _buildTransactionList(context, filteredList);
+  }
+
+  String _extractMonthName(String dateString) {
+    try {
+      final parts = dateString.split('/');
+      if (parts.length != 3) return '';
+      final month = int.parse(parts[1]);
+      return ListUtil.monthList[month - 1];
+    } catch (_) {
+      return '';
+    }
   }
 
   Widget buildTotalQuantity(BuildContext context, data) {
@@ -377,65 +411,59 @@ class _SalesAndPurchaseReportsScreenState
   }
 
   Widget _buildFilterRow(BuildContext context) {
-    return SizedBox(
-      // width: Constant.CONTAINER_SIZE_250,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            selectedStockTab.name == "fuel"
-                ? Expanded(
-                    child: buildDropdownField(
-                      context,
-                      label: "Fuel Type",
-                      selectedValue: selectedFuelType,
-                      selecedType: "fuel_type",
-                      errorText: null,
-                      onSelected: (val) =>
-                          setState(() => selectedFuelType = val),
-                    ),
-                  )
-                : Expanded(
-                    child: buildDropdownField(
-                      context,
-                      label: "Product Category",
-                      selectedValue: selectedProductType,
-                      selecedType: "product_category",
-                      errorText: null,
-                      onSelected: (val) =>
-                          setState(() => selectedProductType = val),
-                    ),
-                  ),
-            SizedBox(width: Constant.SIZE_08),
-            Expanded(
-              child: _buildSelectionField(
-                context: context,
-                title: "Month",
-                items: ListUtil.monthList,
-                selectedValue: selectedMonth,
-                selectedFilter: selectedMonth != null,
-                onItemSelected: (value) => setState(() {
-                  selectedMonth = value;
-                }),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        selectedStockTab.name == "fuel"
+            ? Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Fuel Type",
+                  selectedValue: selectedFuelType,
+                  selecedType: "fuel_type",
+                  errorText: null,
+                  onSelected: (val) => setState(() => selectedFuelType = val),
+                ),
+              )
+            : Expanded(
+                child: buildDropdownField(
+                  context,
+                  label: "Product Category",
+                  selectedValue: selectedProductType,
+                  selecedType: "product_category",
+                  errorText: null,
+                  onSelected: (val) =>
+                      setState(() => selectedProductType = val),
+                ),
               ),
-            ),
-            SizedBox(width: Constant.SIZE_08),
-            Expanded(
-              child: _buildSelectionField(
-                context: context,
-                title: "Year",
-                items: ListUtil.yearList,
-                selectedValue: selectedYear,
-                selectedFilter: selectedYear != null,
-                onItemSelected: (value) => setState(() {
-                  selectedYear = value;
-                }),
-              ),
-            )
-          ],
+        SizedBox(width: Constant.SIZE_08),
+        Expanded(
+          child: _buildSelectionField(
+            context: context,
+            title: "Month",
+            items: ListUtil.monthList,
+            selectedValue: selectedMonth,
+            selectedFilter: selectedMonth != null,
+            onItemSelected: (value) => setState(() {
+              selectedMonth = value;
+            }),
+          ),
         ),
-      ),
+        SizedBox(width: Constant.SIZE_08),
+        Expanded(
+          child: _buildSelectionField(
+            context: context,
+            title: "Year",
+            items: ListUtil.yearList,
+            selectedValue: selectedYear,
+            selectedFilter: selectedYear != null,
+            onItemSelected: (value) => setState(() {
+              selectedYear = value;
+            }),
+          ),
+        )
+      ],
     );
   }
 
@@ -444,24 +472,47 @@ class _SalesAndPurchaseReportsScreenState
     data,
   ) {
     List<dynamic> filteredMonthly;
+
     if (selectedStockTab == StockTab.fuel) {
       final String selectedType = selectedFuelType;
-      filteredMonthly = data.monthlyData
-              ?.where((e) =>
-                  (e.fuelType ?? '').toLowerCase().trim() ==
-                  selectedType.toLowerCase().trim())
-              .toList() ??
+      filteredMonthly = data.monthlyData?.where((e) {
+            final typeMatch = (e.fuelType ?? '').toLowerCase().trim() ==
+                selectedType.toLowerCase().trim();
+            final monthMatch =
+                selectedMonth == null || e.month == selectedMonth;
+            return typeMatch && monthMatch;
+          }).toList() ??
           [];
     } else {
       final String selectedType = selectedProductType;
-
-      filteredMonthly = data.monthlyData
-              ?.where((e) =>
-                  (e.productType ?? '').toLowerCase().trim() ==
-                  selectedType.toLowerCase().trim())
-              .toList() ??
+      filteredMonthly = data.monthlyData?.where((e) {
+            final typeMatch = (e.productType ?? '').toLowerCase().trim() ==
+                selectedType.toLowerCase().trim();
+            final monthMatch =
+                selectedMonth == null || e.month == selectedMonth;
+            return typeMatch && monthMatch;
+          }).toList() ??
           [];
     }
+
+    // if (selectedStockTab == StockTab.fuel) {
+    //   final String selectedType = selectedFuelType;
+    //   filteredMonthly = data.monthlyData
+    //           ?.where((e) =>
+    //               (e.fuelType ?? '').toLowerCase().trim() ==
+    //               selectedType.toLowerCase().trim())
+    //           .toList() ??
+    //       [];
+    // } else {
+    //   final String selectedType = selectedProductType;
+
+    //   filteredMonthly = data.monthlyData
+    //           ?.where((e) =>
+    //               (e.productType ?? '').toLowerCase().trim() ==
+    //               selectedType.toLowerCase().trim())
+    //           .toList() ??
+    //       [];
+    // }
 
     final salesData = <double>[];
     final purchaseData = <double>[];
@@ -638,14 +689,25 @@ class _SalesAndPurchaseReportsScreenState
       children: [
         GestureDetector(
           onTap: () {
-            showModalBottomSheet(
-              backgroundColor: Constant.WHITE_PRIMARY,
+            // showModalBottomSheet(
+            //   backgroundColor: Constant.WHITE_PRIMARY,
+            //   context: context,
+            //   isScrollControlled: false,
+            //   shape: RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.vertical(
+            //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+            //   builder: (context) => CommonDropdownBottomSheet(
+            //     selectedType: selecedType,
+            //     title: label,
+            //     initialSelectedValue: selectedValue,
+            //     onSelected: onSelected,
+            //   ),
+            // );
+
+            Utils.showAnimatedBottomDialog(
               context: context,
-              isScrollControlled: false,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-              builder: (context) => CommonDropdownBottomSheet(
+              header: "",
+              child: CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
                 initialSelectedValue: selectedValue,
@@ -662,7 +724,7 @@ class _SalesAndPurchaseReportsScreenState
               border: Border.all(
                 color: errorText != null
                     ? Constant.RED_PRIMARY
-                    : const Color(0xFF666666),
+                    : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),
@@ -678,7 +740,13 @@ class _SalesAndPurchaseReportsScreenState
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
@@ -710,14 +778,13 @@ class _SalesAndPurchaseReportsScreenState
             );
           },
           child: Container(
-            height: Constant.CONTAINER_SIZE_42,
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
                 vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),

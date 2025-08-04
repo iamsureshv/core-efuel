@@ -168,7 +168,7 @@ class _ClosingVolumeBottomSheetState
                         .watch(sellerMarginProvider)
                         .fuelTypeErrors[fuelType];
                     return CommonTextFieldWidget(
-                      header: "$fuelKey - Tank $tankNo",
+                      header: "$fuelKey T$tankNo",
                       placeholder: "Enter Volume",
                       errorText: error,
                       controller: _controllers[fieldKey]!,
@@ -177,7 +177,7 @@ class _ClosingVolumeBottomSheetState
                             .read(sellerMarginProvider.notifier)
                             .setFuelTypeAmount(fieldKey, value);
                       },
-                      isNumberEnable: true,
+                      isDecimalEnable: true,
                       isLastField: false,
                     );
                   }),

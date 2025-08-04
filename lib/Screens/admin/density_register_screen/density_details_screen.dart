@@ -65,7 +65,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                     borderRadius:
                         BorderRadius.circular(Constant.SIZE_10),
                     border: Border.all(
-                      color: const Color(0xFFC6C6C6),
+                      color: Constant.GREYISH_BLUE,
                       width: 0.5,
                     ),
                   ),
@@ -201,7 +201,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         children: [
                           _buildRow(
                               "Receipt Quantity",
-                              fuelData.receiptDetails?.receiptQuantity,
+                              fuelData.receiptDetails?.receiptQuanitity,
                               context),
                           const DividerWidget(),
                           _buildRow("Chamber 1",

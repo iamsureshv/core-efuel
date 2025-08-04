@@ -12,6 +12,8 @@ class CreditPaymentApprovalList extends ConsumerStatefulWidget {
 class CreditPaymentApprovalListState
     extends ConsumerState<CreditPaymentApprovalList> {
   int petrolPumpId = 0;
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
@@ -24,13 +26,18 @@ class CreditPaymentApprovalListState
 
     setState(() {
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getAllPendingPaymentUrl
     });
     final creditListAsync =
         ref.watch(getCreditPaymentApprovalListProvider(params));

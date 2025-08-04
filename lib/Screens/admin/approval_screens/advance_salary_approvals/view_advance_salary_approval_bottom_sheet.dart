@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/advances_salary_rejection_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/advance_salary_approvals/advances_salary_rejection_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewAdvanceSalaryApprovalBottomSheet extends ConsumerStatefulWidget {
@@ -122,38 +122,20 @@ class ViewAdvanceSalaryApprovalBottomSheetState
   }
 
   Widget _buildApprovalAmountField(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Approve Amount",
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w400, Constant.CONTAINER_SIZE_14),
-        ),
-        SizedBox(height: Constant.SIZE_08),
-        TextField(
-          controller: _remarksController,
-          maxLines: Constant.MAX_LINE_1,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
-          ],
-          keyboardType: TextInputType.number,
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w400, Constant.CONTAINER_SIZE_14),
-          decoration: InputDecoration(
-            hintText: StringsUtil.ENTER_TEXT,
-            hintStyle: AppStyles.customTextStyle(context, Constant.GREYISH_BLUE,
-                Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-            labelStyle: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14),
-            border: const OutlineInputBorder(),
-          ),
-        ),
-      ],
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
+
+    return CommonTextFieldWidget(
+      header: "Approve Amount*",
+      placeholder: StringsUtil.ENTER_TEXT,
+      errorText: validationState.firstFieldError,
+      controller: _remarksController,
+      onChanged: (value) {
+        ref
+            .read(commonFormFieldsValidationProvider.notifier)
+            .setfirstField(value);
+      },
+      isDecimalEnable: true,
+      isLastField: true,
     );
   }
 
@@ -177,14 +159,27 @@ class ViewAdvanceSalaryApprovalBottomSheetState
         SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
-            onPressed: _handleApproval,
+            style: AppStyles.alertBoxButtonStyle(),
+            onPressed: _isLoading
+                ? null
+                : () {
+                    final isValid = ref
+                        .read(commonFormFieldsValidationProvider.notifier)
+                        .validateSingleFiels(context, _remarksController.text);
+
+                    if (!isValid) {
+                      Utils.showToasts(
+                          "Please enter remarks", context, ToastGravity.CENTER);
+                      return;
+                    }
+                    Utils.showCustomDialogueBox(
+                      context: context,
+                      title: "Confirm Approval",
+                      message:
+                          "Are you sure you want to approve this? This action cannot be undone.",
+                      onConfirm: () => _handleApproval(context),
+                    );
+                  },
             child: Text(
               StringsUtil.APPROVED_TEXT,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
@@ -234,7 +229,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
     );
   }
 
-  Future<void> _handleApproval() async {
+  Future<void> _handleApproval(context) async {
     final remarks = _remarksController.text.trim();
 
     if (remarks.isEmpty) {
@@ -258,8 +253,8 @@ class ViewAdvanceSalaryApprovalBottomSheetState
         'selectedId': widget.requestData.requestedId,
         'userId': loginUserId,
         'status': "true",
-        'remarks': remarks,
         'approvedAmount': remarks,
+        'partUrl': NetworkUrl.approveAdvanceSalaryUrl
       };
 
       Utils.printLog("Json Params $params");
@@ -269,16 +264,25 @@ class ViewAdvanceSalaryApprovalBottomSheetState
 
       setState(() => _isLoading = false);
 
-      if (response != null) {
-        final message = response.message?.isNotEmpty == true
-            ? response.message
-            : response.error;
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(message ?? "Success", context, ToastGravity.CENTER);
+      final message = (response.message?.isNotEmpty ?? false)
+          ? response.message
+          : response.error;
+
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+          message ?? "Something went wrong",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER);
+
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
         ref.invalidate(getCreditAndSalaryApprovalListProvider);
-        ref.invalidate(getAdvanceSalaryListProvider);
-        // ignore: use_build_context_synchronously
-        NavUtil.onBackPressed(context);
+         NavUtil.onBackPressed(context);
       }
     } catch (e) {
       setState(() => _isLoading = false);
@@ -286,4 +290,3 @@ class ViewAdvanceSalaryApprovalBottomSheetState
     }
   }
 }
-//350

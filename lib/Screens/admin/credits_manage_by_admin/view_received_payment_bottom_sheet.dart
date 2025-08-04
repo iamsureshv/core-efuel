@@ -1,18 +1,16 @@
-import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/confirm_payment_bottom_sheet.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewReceivedPaymentBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final Map<String, dynamic> transactionData;
+  final int customerId;
 
   const ViewReceivedPaymentBottomSheet({
     super.key,
     required this.header,
     required this.transactionData,
+    required this.customerId,
   });
 
   @override
@@ -23,13 +21,22 @@ class ViewReceivedPaymentBottomSheet extends ConsumerStatefulWidget {
 class _ViewReceivedPaymentBottomSheetState
     extends ConsumerState<ViewReceivedPaymentBottomSheet> {
   PaymentReciveList? selectedTransaction;
-
+  bool _isLoading = false;
+  String userRole = "";
   @override
   void initState() {
     super.initState();
+    _fetchLoginUserDetails();
     if (widget.transactionData.isNotEmpty) {
       selectedTransaction = PaymentReciveList.fromJson(widget.transactionData);
     }
+  }
+
+  Future<void> _fetchLoginUserDetails() async {
+    userRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
+    setState(() {});
   }
 
   @override
@@ -46,17 +53,48 @@ class _ViewReceivedPaymentBottomSheetState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
+                const DragIndicatorWidget(),
                 const SizedBox(height: 16),
+
+                if (selectedTransaction?.status != "Approved" ||
+                    userRole == "ADMIN")
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          selectedTransaction?.status ?? "",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_SECONDARY,
+                            FontWeight.w400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
+                      ),
+                      // if ((selectedTransaction?.paymentId != null &&
+                      //         selectedTransaction?.status != "Approved") ||
+                      //     userRole == "ADMIN")
+                      if (selectedTransaction?.status != "Approved" ||
+                          userRole == "ADMIN")
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: GestureDetector(
+                            onTap: () => _handleDelete(
+                                context, selectedTransaction?.paymentId),
+                            child: SvgPicture.asset(
+                              ImageAndSvgUtils.TRASH_BIN_SVG,
+                              color: Constant.RED_PRIMARY,
+                              width: 20,
+                              height: 20,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+
+                const SizedBox(height: 10),
 
                 /// Amount
                 Text(
@@ -80,7 +118,7 @@ class _ViewReceivedPaymentBottomSheetState
                     16,
                   ),
                 ),
-                DividerWidget(),
+                const DividerWidget(),
 
                 /// Payment Type
                 _buildLabelValue(
@@ -102,11 +140,54 @@ class _ViewReceivedPaymentBottomSheetState
                   label: "Remark",
                   value: selectedTransaction?.remark ?? "-",
                 ),
+
+                if (selectedTransaction?.status != "Approved" ||
+                    userRole == "ADMIN")
+                  _buildEditButton(context, selectedTransaction),
               ],
             ),
           ),
         ),
+        if (_isLoading)
+          SizedBox(
+            height: 300,
+            child: Center(
+              child: ColorLoader3(),
+            ),
+          )
       ],
+    );
+  }
+
+  Future<void> _handleDelete(BuildContext context, int? paymentId) async {
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Deletion?",
+      message:
+          "Are you sure you want to delete the submitted payment details? This action cannot be undone and will remove the request before admin approval.",
+      onConfirm: () async {
+        setState(() => _isLoading = true);
+
+        final params = {
+          'selectedId': paymentId,
+          'partUrl': NetworkUrl.deleteConfirmPaymentUrl,
+        };
+
+        final response = await ref.read(deletePaymentProvider(params).future);
+
+        final message = response.message?.isNotEmpty == true
+            ? response.message
+            : response.error ?? "Action completed";
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.invalidate(getAllTransactionProvider);
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+          NavUtil.onBackPressed(context);
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+        });
+      },
     );
   }
 
@@ -119,7 +200,7 @@ class _ViewReceivedPaymentBottomSheetState
           label,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF666666),
+            Constant.BLACK_SECONDARY,
             FontWeight.w400,
             14,
           ),
@@ -134,115 +215,59 @@ class _ViewReceivedPaymentBottomSheetState
             16,
           ),
         ),
-        DividerWidget(),
+        const DividerWidget(),
+      ],
+    );
+  }
+
+  Widget _buildEditButton(BuildContext context, PaymentReciveList? data) {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 48,
+            child: OutlinedButton(
+              style: AppStyles.outlineButtonStyle(),
+              onPressed: () {
+                NavUtil.onBackPressed(context);
+
+                // ref.invalidate(addExpensesProvider);
+                Utils.showAnimatedBottomDialog(
+                  context: context,
+                  header: "Confirm Payment",
+                  child: ConfirmPaymentBottomSheet(
+                    header: "Edit Confirm Payment",
+                    customerId: widget.customerId,
+                    data: data,
+                    isEdit: true,
+                  ),
+                );
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    ImageAndSvgUtils.EDIT_SVG,
+                    color: Constant.GREEN_PRIMARY,
+                    width: Constant.CONTAINER_SIZE_16,
+                    height: Constant.CONTAINER_SIZE_16,
+                  ),
+                  SizedBox(width: Constant.SIZE_05),
+                  Text(
+                    'Edit',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
-
-// import 'package:efuelsoft/model/all_credit_customer_tranaction_model.dart';
-// import 'package:efuelsoft/utility/constant.dart';
-// import 'package:efuelsoft/utility/styles_utility.dart';
-// import 'package:efuelsoft/widgets/divider_widget.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// class ViewReceivedPaymentBottomSheet extends ConsumerStatefulWidget {
-//   final String header;
-//   final Map<String, dynamic> transactionData;
-
-//   const ViewReceivedPaymentBottomSheet({
-//     super.key,
-//     required this.header,
-//     required this.transactionData,
-//   });
-
-//   @override
-//   ConsumerState<ViewReceivedPaymentBottomSheet> createState() =>
-//       _ViewReceivedPaymentBottomSheetState();
-// }
-
-// class _ViewReceivedPaymentBottomSheetState
-//     extends ConsumerState<ViewReceivedPaymentBottomSheet> {
-//   PaymentReciveList? selectedTransaction;
-
-//   @override
-//   void initState() {
-//     super.initState();
-
-//     selectedTransaction =
-//         PaymentReciveList.fromJson(widget.transactionData ?? {});
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Stack(
-//       children: [
-//         Padding(
-//           padding: const EdgeInsets.only(
-//             left: 16,
-//             right: 16,
-//             top: 10,
-//           ),
-//           child: SingleChildScrollView(
-//             child: Column(
-//               mainAxisSize: MainAxisSize.min,
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Center(
-//                   child: Container(
-//                     width: 40,
-//                     height: 4,
-//                     decoration: BoxDecoration(
-//                       color: Colors.grey[400],
-//                       borderRadius: BorderRadius.circular(2),
-//                     ),
-//                   ),
-//                 ),
-//                 const SizedBox(height: 16),
-//                 Text(
-//                   "${selectedTransaction!.amount}",
-//                   style: AppStyles.customTextStyle(
-//                       context,
-//                       Constant.BLACK_PRIMARY,
-//                       Constant.FONT_WEIGHT_600,
-//                       Constant.CONTAINER_SIZE_25),
-//                 ),
-//                 const SizedBox(height: 10),
-//                 Text(selectedTransaction!.date ?? "",
-//                     style: AppStyles.customTextStyle(
-//                         context,   Constant.BLACK_SECONDARY, FontWeight.w500, 16)),
-//                 DividerWidget(),
-//                 Text("Payment Type",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF666666), FontWeight.w400, 14)),
-//                 const SizedBox(height: 10),
-//                 Text(selectedTransaction!.paymentType ?? "",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF000000), FontWeight.w500, 16)),
-//                 DividerWidget(),
-//                 Text("Transaction Number",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF666666), FontWeight.w400, 14)),
-//                 const SizedBox(height: 10),
-//                 Text(selectedTransaction!.transactionNumber ?? "",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF000000), FontWeight.w500, 16)),
-//                 DividerWidget(),
-//                 Text("Remark",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF666666), FontWeight.w400, 14)),
-//                 const SizedBox(height: 10),
-//                 Text(selectedTransaction!.remark ?? "",
-//                     style: AppStyles.customTextStyle(
-//                         context, const Color(0xFF000000), FontWeight.w500, 16)),
-//                 const SizedBox(height: 20),
-//               ],
-//             ),
-//           ),
-//         ),
-//         // false
-//       ],
-//     );
-//   }
-// }

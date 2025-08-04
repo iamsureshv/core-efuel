@@ -31,6 +31,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    Utils.printLog("INIT CHANGED CALED");
+
     _initUserData();
   }
 
@@ -41,12 +43,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-  
+
     if (!mounted) return;
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
-      // mobileNumber = mobile ?? '';
       _isInitialized = true;
 
       if (profile != null && profile.isNotEmpty) {
@@ -54,16 +55,91 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       }
     });
 
-    // Only call dropdownProvider after petrolPumpId is set
     ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
   }
+
+  // @override
+  // Widget build(BuildContext context) {
+  //   final screenHeight = MediaQuery.of(context).size.height;
+  //   final screenWidth = MediaQuery.of(context).size.width;
+
+  //   // Define proportional padding and spacing
+  //   final horizontalPadding = screenWidth * 0.04; // ~16 on 400px width
+  //   final verticalPadding = screenHeight * 0.02; // ~16 on 800px height
+  //   final sectionSpacing = screenHeight * 0.02; // ~16 spacing between sections
+  //   final smallSpacing = screenHeight * 0.0125; // ~10
+
+  //   if (!_isInitialized) {
+  //     return Center(child: ColorLoader3());
+  //   }
+
+  //   return WillPopScope(
+  //     onWillPop: () async {
+  //       Utils.showExitConfirmationDialog(context);
+  //       return false;
+  //     },
+  //     child: Scaffold(
+  //       key: _scaffoldKey,
+  //       backgroundColor: Constant.WHITE_SECONDARY,
+  //       appBar: _buildAppBar(),
+  //       drawer: DrawerScreen(buildRef: ref),
+  //       body: LayoutBuilder(
+  //         builder: (context, constraints) {
+  //           final isSmallDevice = constraints.maxHeight < 700;
+
+  //           final mainContent = Container(
+  //             color: Constant.WHITE_SECONDARY,
+  //             width: double.infinity,
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 _buildTopSection(screenHeight, ref),
+  //                 Padding(
+  //                   padding: EdgeInsets.symmetric(
+  //                     horizontal: horizontalPadding,
+  //                     vertical: verticalPadding,
+  //                   ),
+  //                   child: Column(
+  //                     crossAxisAlignment: CrossAxisAlignment.start,
+  //                     children: [
+  //                       SizedBox(height: smallSpacing),
+  //                       _buildFeatureButtons(),
+  //                       SizedBox(height: sectionSpacing),
+  //                       FuelStockSection(petrolPumpId: petrolPumpId),
+  //                       SizedBox(height: sectionSpacing),
+  //                       NonFuelStockSection(petrolPumpId: petrolPumpId),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           );
+
+  //           return isSmallDevice
+  //               ? SingleChildScrollView(child: mainContent)
+  //               : mainContent;
+  //         },
+  //       ),
+  //       bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // Padding and spacing based on screen size
+    final horizontalPadding = screenWidth * 0.04;
+    final verticalPadding = screenHeight * 0.02;
+    final sectionSpacing = screenHeight * 0.02;
+    final smallSpacing = screenHeight * 0.0125;
+
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
+
     return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
@@ -71,30 +147,47 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
       child: Scaffold(
         key: _scaffoldKey,
+        backgroundColor: Constant.WHITE_SECONDARY,
         appBar: _buildAppBar(),
-        drawer: DrawerScreen(buildRef: ref),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              _buildTopSection(screenHeight, ref),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 10),
-                      _buildFeatureButtons(),
-                      const SizedBox(height: 16),
-                      FuelStockSection(petrolPumpId: petrolPumpId),
-                      NonFuelStockSection(petrolPumpId: petrolPumpId),
-                    ],
+        // drawer: DrawerScreen(buildRef: ref),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final isSmallDevice = constraints.maxHeight < 700;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// ✅ Always visible, non-scrolling top section
+                _buildTopSection(screenHeight, ref),
+
+                /// ✅ Scrollable content below
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: isSmallDevice
+                        ? AlwaysScrollableScrollPhysics()
+                        : NeverScrollableScrollPhysics(),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                        vertical: verticalPadding,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: smallSpacing),
+                          _buildFeatureButtons(),
+                          SizedBox(height: sectionSpacing),
+                          FuelStockSection(petrolPumpId: petrolPumpId),
+                          SizedBox(height: sectionSpacing),
+                          NonFuelStockSection(petrolPumpId: petrolPumpId),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
         bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
       ),
@@ -106,11 +199,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       leading: IconButton(
         icon: const Icon(Icons.menu, color: Colors.white),
         onPressed: () {
-          if (_scaffoldKey.currentState!.isDrawerOpen) {
-            _scaffoldKey.currentState!.openEndDrawer();
-          } else {
-            _scaffoldKey.currentState!.openDrawer();
-          }
+          NavUtil.navigateToPushScreen(context, const DrawerScreen());
+          // if (_scaffoldKey.currentState!.isDrawerOpen) {
+          //   _scaffoldKey.currentState!.openEndDrawer();
+          // } else {
+          //   _scaffoldKey.currentState!.openDrawer();
+          // }
         },
       ),
       surfaceTintColor: Constant.transparent,
@@ -120,16 +214,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ImageAndSvgUtils.LOGO_IMG_SVG,
         height: Constant.CONTAINER_SIZE_30,
       ),
-      //TODO
-      // Text(
-      //   "HOME",
-      //   style: AppStyles.customTextStyle(
-      //     context,
-      //     Constant.WHITE_PRIMARY,
-      //     FontWeight.w700,
-      //     Constant.CONTAINER_SIZE_18,
-      //   ),
-      // ),
       centerTitle: true,
       actions: [
         GestureDetector(
@@ -210,13 +294,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
 
   void _navigateToFeature(String label) {
-    ref.invalidate(getCreditAndSalaryApprovalListProvider);
     switch (label) {
       case "Density":
         NavUtil.navigateToPushScreen(context, const RegisteredDensityList());
         break;
       case "Stock":
-        NavUtil.navigateToPushScreen(context, const StockLevelsScreen());
+        {
+          ref.invalidate(getFuelStockLevelsProvider);
+          ref.invalidate(getNonFuelStockLevelsProvider);
+
+          NavUtil.navigateToPushScreen(context, const StockLevelsScreen());
+        }
         break;
       case "Sales":
         NavUtil.navigateToPushScreen(context, const SalesListTabScreen());

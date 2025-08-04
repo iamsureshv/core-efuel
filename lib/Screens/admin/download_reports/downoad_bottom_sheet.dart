@@ -5,10 +5,11 @@ import 'package:open_file/open_file.dart';
 
 class DateRangeBottomSheet extends ConsumerStatefulWidget {
   const DateRangeBottomSheet(
-      {super.key, required this.screenFrom, this.userId});
+      {super.key, required this.screenFrom, this.header, this.userId});
 
   final String screenFrom;
   final int? userId;
+  final String? header;
   @override
   ConsumerState<DateRangeBottomSheet> createState() =>
       _DateRangeBottomSheetState();
@@ -52,10 +53,20 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Select date range for report download',
+                  widget.header != null
+                      ? widget.header ?? ""
+                      : 'Select date range for report download',
                   style: AppStyles.customTextStyle(context,
                       Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, 20),
                 ),
+                if (widget.header != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'Select date range for report download',
+                    style: AppStyles.customTextStyle(context,
+                        Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_500, 18),
+                  ),
+                ],
                 const SizedBox(height: 15),
                 Row(
                   children: [
@@ -274,15 +285,26 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           downloadsDir.createSync(recursive: true);
         }
 
-        int count = 1;
         String filePath =
-            '${downloadsDir.path}/$baseFileName$count.$fileExtension';
+            '${downloadsDir.path}/$baseFileName-$formattedDate.$fileExtension';
 
-        // Avoid overwriting existing files
+// Ensure uniqueness (optional fallback if file exists)
+        int count = 1;
         while (File(filePath).existsSync()) {
+          filePath =
+              '${downloadsDir.path}/$baseFileName-$formattedDate($count).$fileExtension';
           count++;
-          filePath = '${downloadsDir.path}/$baseFileName$count.$fileExtension';
         }
+
+        // int count = 1;
+        // String filePath =
+        //     '${downloadsDir.path}/$baseFileName$count.$fileExtension';
+
+        // // Avoid overwriting existing files
+        // while (File(filePath).existsSync()) {
+        //   count++;
+        //   filePath = '${downloadsDir.path}/$baseFileName$count.$fileExtension';
+        // }
 
         final file = File(filePath);
         await file.writeAsBytes(byteArray);
@@ -338,7 +360,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             suffixIcon: IconButton(
               icon: SvgPicture.asset(
                 ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 height: 18.8,
                 width: 15,
               ),
@@ -349,7 +371,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             hintText: "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
+              Constant.GREYISH_BLUE,
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
@@ -368,7 +390,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
-                color: Color(0xFF007A4D),
+                color: Constant.GREEN_PRIMARY,
                 width: 1.5,
               ),
             ),
@@ -406,7 +428,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         containerHeight: 210.0,
       ),
       minTime: minSelectableDate,
-      maxTime: DateTime(2100, 12, 31),
+      maxTime: widget.screenFrom == "gstReport"
+          ? DateTime.now()
+          : DateTime(2100, 12, 31),
+
+      // maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
         // Check if the screen is from density

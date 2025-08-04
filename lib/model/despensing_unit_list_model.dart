@@ -32,18 +32,21 @@ class DispensingUnit {
   int? id;
   String? unitSerialNo;
   String? dispensingUnitImage;
+  String? dispensingUnitImageName;
   List<NozzleResponses>? nozzleResponses;
 
   DispensingUnit(
       {this.id,
       this.unitSerialNo,
       this.dispensingUnitImage,
+      this.dispensingUnitImageName,
       this.nozzleResponses});
 
   DispensingUnit.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     unitSerialNo = json['unitSerialNo'];
-    dispensingUnitImage = json['dispensingUnitImage'];
+    dispensingUnitImage = json['dispensingUnitImage'] ?? "";
+    dispensingUnitImageName = json['dispensingUnitImageName'] ?? "";
     if (json['nozzleResponses'] != null) {
       nozzleResponses = <NozzleResponses>[];
       json['nozzleResponses'].forEach((v) {
@@ -57,6 +60,7 @@ class DispensingUnit {
     data['id'] = this.id;
     data['unitSerialNo'] = this.unitSerialNo;
     data['dispensingUnitImage'] = this.dispensingUnitImage;
+    data['dispensingUnitImageName'] = this.dispensingUnitImageName;
     if (this.nozzleResponses != null) {
       data['nozzleResponses'] =
           this.nozzleResponses!.map((v) => v.toJson()).toList();

@@ -28,6 +28,8 @@ class CreateDensityRegisterState
   int petrolPumpId = 0;
   int densityId = 0;
   String registerDate = "";
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
@@ -63,9 +65,9 @@ class CreateDensityRegisterState
                 densityAt15degCel: tank.densityAt15degCel,
               );
             }).toList(),
-            receiptDetailsReq: fuelData.receiptDetails != null
+            reciptDetailsReq: fuelData.receiptDetails != null
                 ? ReciptDetailsReq(
-                    receiptQuantity: fuelData.receiptDetails?.receiptQuantity,
+                    receiptQuantity: fuelData.receiptDetails?.receiptQuanitity,
                     chamber1: fuelData.receiptDetails?.chamber1,
                     chamber2: fuelData.receiptDetails?.chamber2,
                     chamber3: fuelData.receiptDetails?.chamber3,
@@ -130,11 +132,28 @@ class CreateDensityRegisterState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
+
+    if (!mounted) return;
     setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
+      loginUserId = userId ?? 0;
+      petrolPumpId = pumpId ?? 0;
+      _isInitialized = true;
     });
   }
+
+  // fetchLoginUserDetails() async {
+  //   final userId =
+  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+  //   final pumpId =
+  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+  //   Utils.printLog("Login User ID $userId");
+  //   setState(() {
+  //     loginUserId = userId;
+  //     petrolPumpId = pumpId;
+  //     _isInitialized = true;
+  //   });
+  // }
 
   final Map<String, List<TextEditingController>> observedDensityMap = {};
   final Map<String, List<TextEditingController>> observedTempMap = {};
@@ -216,14 +235,19 @@ class CreateDensityRegisterState
           entries[i].densityAt15degCel ?? '';
     }
 
-    final receipt = model.receiptDetailsReq;
+    final receipt = model.reciptDetailsReq;
     if (receipt != null) {
       receiptQuantityControllerMap[fuelType]?.text =
           receipt.receiptQuantity?.toString() ?? "0.0";
-      chamberControllerMap[fuelType]?[0].text = receipt.chamber1 ?? '';
-      chamberControllerMap[fuelType]?[1].text = receipt.chamber2 ?? '';
-      chamberControllerMap[fuelType]?[2].text = receipt.chamber3 ?? '';
-      chamberControllerMap[fuelType]?[3].text = receipt.chamber4 ?? '';
+
+      final chamberControllers = chamberControllerMap[fuelType];
+      if (chamberControllers != null && chamberControllers.length >= 4) {
+        chamberControllers[0].text = receipt.chamber1 ?? '';
+        chamberControllers[1].text = receipt.chamber2 ?? '';
+        chamberControllers[2].text = receipt.chamber3 ?? '';
+        chamberControllers[3].text = receipt.chamber4 ?? '';
+      }
+
       challanDensityControllerMap[fuelType]?.text =
           receipt.density15DegCelPerChalan ?? '';
     }
@@ -242,7 +266,7 @@ class CreateDensityRegisterState
     final oldModel = existing?.model;
 
     final entries = List.generate(
-      observedDensityMap[fuelType]!.length,
+      observedDensityMap[fuelType]?.length ?? 0,
       (i) => TankerDetailsRequests(
         tankName: "Tank ${i + 1}",
         observedDensity: observedDensityMap[fuelType]![i].text,
@@ -276,7 +300,7 @@ class CreateDensityRegisterState
 
     final newModel = oldModel?.copyWith(
           tankerDetailsRequests: entries,
-          receiptDetailsReq: reciptData,
+          reciptDetailsReq: reciptData,
           predecantationdensityReq: preDecantation,
           postDecantationDensityReq: postDecantation,
         ) ??
@@ -284,14 +308,14 @@ class CreateDensityRegisterState
           densityDetailsRequest: DensityDetailsRequest(
             fuelType: fuelType,
             date: widget.isEdit
-                ? registerDate
-                : DateFormat('dd/MM/yyyy').format(DateTime.now()),
+                ? DateFormat('dd/MM/yyyy').format(DateTime.now())
+                : registerDate,
             remark: remark[fuelType]?.text ?? '',
             petrolpumpId: petrolPumpId,
             userId: loginUserId,
           ),
           tankerDetailsRequests: entries,
-          receiptDetailsReq: reciptData,
+          reciptDetailsReq: reciptData,
           predecantationdensityReq: preDecantation,
           postDecantationDensityReq: postDecantation,
         );
@@ -302,37 +326,89 @@ class CreateDensityRegisterState
   void navigateToNextScreen() {
     updateNotifierData(selectedTabName);
 
+    final entries = ref.read(densityRegisterProvider);
     final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
-    if (!isValid) {
+
+    bool isImageMissing = entries.any(
+      (entry) {
+        final image = fuelTypeImages[entry.fuelType];
+        return image == null || !image.existsSync();
+      },
+    );
+
+    // Check if morningDensity fields are missing
+    bool isMorningDensityMissing = entries.any((entry) {
+      return entry.model.tankerDetailsRequests == null ||
+          entry.model.tankerDetailsRequests!.isEmpty ||
+          entry.model.tankerDetailsRequests!.any((tank) =>
+              tank.observedDensity == null ||
+              tank.observedDensity!.isEmpty ||
+              tank.observedTemp == null ||
+              tank.observedTemp!.isEmpty ||
+              tank.densityAt15degCel == null ||
+              tank.densityAt15degCel!.isEmpty);
+    });
+
+    // Check for duplicate morningDensity combinations
+    bool hasDuplicateMorningDensity = false;
+    final seenDensityCombos = <String>{};
+
+    for (final entry in entries) {
+      final tanks = entry.model.tankerDetailsRequests ?? [];
+
+      for (final tank in tanks) {
+        final comboKey =
+            '${tank.observedDensity}-${tank.observedTemp}-${tank.densityAt15degCel}';
+
+        if (seenDensityCombos.contains(comboKey)) {
+          hasDuplicateMorningDensity = true;
+          break;
+        } else {
+          seenDensityCombos.add(comboKey);
+        }
+      }
+
+      if (hasDuplicateMorningDensity) break;
+    }
+
+    // Combined Validation
+    if (!isValid ||
+        isImageMissing ||
+        isMorningDensityMissing ||
+        hasDuplicateMorningDensity) {
       Utils.showToasts(
-        "Please fill all required fields.",
+        isMorningDensityMissing
+            ? "Please fill all mandatory fields."
+            : hasDuplicateMorningDensity
+                ? "Duplicate morning density values are not allowed."
+                : "Please upload image for all fuel types.",
         context,
         ToastGravity.CENTER,
       );
       return;
     }
 
-    final entries = ref.read(densityRegisterProvider);
+    // Prepare data and navigate
     final dataList = entries.map((entry) {
       final model = entry.model;
-
       return {
         'selectedTab': entry.fuelType,
         'morningDensity': model.tankerDetailsRequests
-            ?.map((tank) => {
-                  'observedDensity': tank.observedDensity,
-                  'observedTemp': tank.observedTemp,
-                  'densityAt15degCel': tank.densityAt15degCel,
-                })
-            .toList(),
+                ?.map((tank) => {
+                      'observedDensity': tank.observedDensity,
+                      'observedTemp': tank.observedTemp,
+                      'densityAt15degCel': tank.densityAt15degCel,
+                    })
+                .toList() ??
+            [],
         'receipt': {
-          'receiptQuantity': model.receiptDetailsReq?.receiptQuantity,
-          'chamber1': model.receiptDetailsReq?.chamber1,
-          'chamber2': model.receiptDetailsReq?.chamber2,
-          'chamber3': model.receiptDetailsReq?.chamber3,
-          'chamber4': model.receiptDetailsReq?.chamber4,
+          'receiptQuantity': model.reciptDetailsReq?.receiptQuantity,
+          'chamber1': model.reciptDetailsReq?.chamber1,
+          'chamber2': model.reciptDetailsReq?.chamber2,
+          'chamber3': model.reciptDetailsReq?.chamber3,
+          'chamber4': model.reciptDetailsReq?.chamber4,
           'density15DegCelPerChalan':
-              model.receiptDetailsReq?.density15DegCelPerChalan,
+              model.reciptDetailsReq?.density15DegCelPerChalan,
         },
         'preDecantation': {
           'observedDensity': model.predecantationdensityReq?.observedDensity,
@@ -353,16 +429,108 @@ class CreateDensityRegisterState
     NavUtil.navigateToPushScreen(
       context,
       DensityPreviewPage(
-          isEdit: widget.isEdit,
-          fuelTypeImages: fuelTypeImages,
-          data: dataList,
-          apiJson: entries,
-          fuelTabs: entries.map((e) => e.fuelType).toList()),
+        isEdit: widget.isEdit,
+        fuelTypeImages: fuelTypeImages,
+        data: dataList,
+        apiJson: entries,
+        fuelTabs: entries.map((e) => e.fuelType).toList(),
+      ),
     );
   }
 
+  // void navigateToNextScreen() {
+  //   updateNotifierData(selectedTabName);
+
+  //   final entries = ref.read(densityRegisterProvider);
+  //   final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
+
+  //   bool isImageMissing = entries.any(
+  //     (entry) {
+  //       final image = fuelTypeImages[entry.fuelType];
+  //       return image == null || !image.existsSync();
+  //     },
+  //   );
+
+  //   // Check if morningDensity fields are missing
+  //   bool isMorningDensityMissing = entries.any((entry) {
+  //     return entry.model.tankerDetailsRequests == null ||
+  //         entry.model.tankerDetailsRequests!.isEmpty ||
+  //         entry.model.tankerDetailsRequests!.any((tank) =>
+  //             tank.observedDensity == null ||
+  //             tank.observedDensity!.isEmpty ||
+  //             tank.observedTemp == null ||
+  //             tank.observedTemp!.isEmpty ||
+  //             tank.densityAt15degCel == null ||
+  //             tank.densityAt15degCel!.isEmpty);
+  //   });
+
+  //   // Combined Validation
+  //   if (!isValid || isImageMissing || isMorningDensityMissing) {
+  //     Utils.showToasts(
+  //       isMorningDensityMissing
+  //           ? "Please fill all mandatory fields."
+  //           : "Please upload image for all fuel types.",
+  //       context,
+  //       ToastGravity.CENTER,
+  //     );
+  //     return;
+  //   }
+
+  //   // Prepare data and navigate
+  //   final dataList = entries.map((entry) {
+  //     final model = entry.model;
+  //     return {
+  //       'selectedTab': entry.fuelType,
+  //       'morningDensity': model.tankerDetailsRequests
+  //               ?.map((tank) => {
+  //                     'observedDensity': tank.observedDensity,
+  //                     'observedTemp': tank.observedTemp,
+  //                     'densityAt15degCel': tank.densityAt15degCel,
+  //                   })
+  //               .toList() ??
+  //           [],
+  //       'receipt': {
+  //         'receiptQuantity': model.reciptDetailsReq?.receiptQuantity,
+  //         'chamber1': model.reciptDetailsReq?.chamber1,
+  //         'chamber2': model.reciptDetailsReq?.chamber2,
+  //         'chamber3': model.reciptDetailsReq?.chamber3,
+  //         'chamber4': model.reciptDetailsReq?.chamber4,
+  //         'density15DegCelPerChalan':
+  //             model.reciptDetailsReq?.density15DegCelPerChalan,
+  //       },
+  //       'preDecantation': {
+  //         'observedDensity': model.predecantationdensityReq?.observedDensity,
+  //         'observedTemp': model.predecantationdensityReq?.observedTempreture,
+  //         'densityAt15degCel':
+  //             model.predecantationdensityReq?.densityAt15DegCel,
+  //       },
+  //       'postDecantation': {
+  //         'observedDensity': model.postDecantationDensityReq?.observedDensity,
+  //         'observedTemp': model.postDecantationDensityReq?.observedTempreture,
+  //         'densityAt15degCel':
+  //             model.postDecantationDensityReq?.densityAt15DegCel,
+  //       },
+  //       'remark': model.densityDetailsRequest?.remark,
+  //     };
+  //   }).toList();
+
+  //   NavUtil.navigateToPushScreen(
+  //     context,
+  //     DensityPreviewPage(
+  //       isEdit: widget.isEdit,
+  //       fuelTypeImages: fuelTypeImages,
+  //       data: dataList,
+  //       apiJson: entries,
+  //       fuelTabs: entries.map((e) => e.fuelType).toList(),
+  //     ),
+  //   );
+  // }
+
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId&fuelType=$selectedTabName",
@@ -372,7 +540,8 @@ class CreateDensityRegisterState
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: "Create Density Register",
+        title:
+            widget.isEdit ? "Edit Density Register" : "Create Density Register",
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
@@ -430,7 +599,7 @@ class CreateDensityRegisterState
           ),
           onPressed: navigateToNextScreen,
           child: Text(
-            "Continue",
+            widget.isEdit ? "Save Changes" : StringsUtil.CONTINUE_LABEL,
             style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
                 Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
           ),
@@ -443,8 +612,8 @@ class CreateDensityRegisterState
     final selectedImage = fuelTypeImages[fuelType];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      margin: const EdgeInsets.symmetric(horizontal: 10),
+      padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
+      margin: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +648,7 @@ class CreateDensityRegisterState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.image, color: Colors.black54),
+                    SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -512,13 +681,23 @@ class CreateDensityRegisterState
 
   Future<void> captureReceipt() async {
     final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
-      if (croppedImage != null) {
+    Utils.takePicture(
+      context,
+      imagePicker,
+      showDocument: true,
+      (croppedImage) {
+        if (croppedImage != null) {
+          setState(() {
+            fuelTypeImages[selectedTabName] = croppedImage;
+          });
+        }
+      },
+      onDocumentPicked: (docFile) async {
         setState(() {
-          fuelTypeImages[selectedTabName] = croppedImage;
+          fuelTypeImages[selectedTabName] = File(docFile.path);
         });
-      }
-    });
+      },
+    );
   }
 
   Widget _buildRemarksSection(String fuelType) {
@@ -543,9 +722,10 @@ class CreateDensityRegisterState
       children: [
         _buildStandaloneTextField(receiptQtyCtrl, "Receipt Quantity"),
         const SizedBox(height: 10),
-        Text("Tank truck receipt density at 15 °C",
+        Text("Tank Truck Receipt Density at 15 °C",
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -555,6 +735,7 @@ class CreateDensityRegisterState
                 child: _buildStandaloneTextField(chambers[1], "Chamber 2")),
           ],
         ),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -564,11 +745,12 @@ class CreateDensityRegisterState
                 child: _buildStandaloneTextField(chambers[3], "Chamber 4")),
           ],
         ),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
                 child: _buildStandaloneTextField(
-                    challanCtrl, "15 °C Density (Per Challan)")),
+                    challanCtrl, "15 °C Density (As Per Challan)")),
             Expanded(child: Container()),
           ],
         )
@@ -582,7 +764,7 @@ class CreateDensityRegisterState
       controller: controller,
       header: label,
       placeholder: "Enter Number",
-      isNumberEnable: true,
+      isDecimalEnable: true,
     );
   }
 
@@ -596,7 +778,7 @@ class CreateDensityRegisterState
       "Morning Density Check",
       children: List.generate(tankList.length, (index) {
         final tank = tankList[index];
-        final tankNo = tank.tankNumber ?? index + 1; // fallback
+        final tankNo = tank.tankNumber ?? index + 1;
         return Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 12.0),
           child: Column(
@@ -613,11 +795,11 @@ class CreateDensityRegisterState
                 children: [
                   Expanded(
                       child: _buildCustomTextField(observedList[index],
-                          "Observed Density", fuelType, index)),
+                          "Observed Density*", fuelType, index)),
                   const SizedBox(width: 10),
                   Expanded(
                       child: _buildCustomTextField(
-                          tempList[index], "Observed Temp", fuelType, index)),
+                          tempList[index], "Observed Temp*", fuelType, index)),
                 ],
               ),
               const SizedBox(height: 10),
@@ -625,7 +807,7 @@ class CreateDensityRegisterState
                 children: [
                   Expanded(
                       child: _buildCustomTextField(correctedList[index],
-                          "Corrected Density", fuelType, index)),
+                          "Density at 15 °C*", fuelType, index)),
                   const Expanded(child: SizedBox()),
                 ],
               ),
@@ -653,6 +835,7 @@ class CreateDensityRegisterState
                   preObsTemp, "Observed Temperature")),
         ],
       ),
+      const SizedBox(height: 10),
       Row(
         children: [
           Expanded(
@@ -671,7 +854,7 @@ class CreateDensityRegisterState
 
     return _buildCard("Post-Decantation Density Check", children: [
       Text(
-        "Density at 150C after decantation and dispensing 50 Ltrs",
+        "Density at 15 °C after decantation and dispensing 50 Ltrs",
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
@@ -679,7 +862,7 @@ class CreateDensityRegisterState
           Constant.CONTAINER_SIZE_16,
         ),
       ),
-      SizedBox(height: Constant.SIZE_08),
+      const SizedBox(height: 10),
       Row(
         children: [
           Expanded(
@@ -691,6 +874,7 @@ class CreateDensityRegisterState
                   postObsTemp, "Observed Temperature")),
         ],
       ),
+      const SizedBox(height: 10),
       Row(
         children: [
           Expanded(
@@ -711,21 +895,21 @@ class CreateDensityRegisterState
     String fuelType,
     int index,
   ) {
-    final tankerData = ref
-        .watch(densityRegisterProvider)
-        .firstWhereOrNull((e) => e.fuelType == fuelType);
-    final error = tankerData?.errors[index];
+    final tankDataList = ref.watch(densityRegisterProvider);
+    final error = tankDataList
+        .firstWhereOrNull((e) => e.fuelType == fuelType)
+        ?.errors[index];
 
     String? errorText;
     String fieldName = "";
 
-    if (label == "Observed Density") {
+    if (label.contains("Observed Density")) {
       errorText = error?.observedDensity;
       fieldName = "observedDensity";
-    } else if (label == "Observed Temp") {
+    } else if (label.contains("Observed Temp")) {
       errorText = error?.observedTemp;
       fieldName = "observedTemp";
-    } else if (label == "Corrected Density") {
+    } else if (label.contains("Corrected Density")) {
       errorText = error?.correctedDensity;
       fieldName = "correctedDensity";
     }
@@ -733,8 +917,8 @@ class CreateDensityRegisterState
     return CommonTextFieldWidget(
       controller: controller,
       header: label,
-      placeholder: "Enter Number",
-      isNumberEnable: true,
+      placeholder: "Enter number",
+      isDecimalEnable: true,
       errorText: errorText,
       onChanged: (value) {
         ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
@@ -814,7 +998,7 @@ class CreateDensityRegisterState
         decoration: BoxDecoration(
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
           borderRadius: BorderRadius.circular(Constant.SIZE_10),
-          border: Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
+          border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
         ),
         child: Text(
           title,

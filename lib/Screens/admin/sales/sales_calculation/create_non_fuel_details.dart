@@ -131,7 +131,7 @@ class NonFuelSalescalculationDetailsState
     final iSeditnonfuelsaleCal = ref.watch(editnonfuelsaleCal);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(14.0),
         child: Column(

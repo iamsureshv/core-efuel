@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class ProfitAndLostList extends ConsumerStatefulWidget {
   const ProfitAndLostList({super.key});
@@ -67,7 +68,7 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
       leading: IconButton(
         icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         onPressed: () =>
-            NavUtil.navigateToWithReplacement(context, const DashboardScreen()),
+            NavUtil.navigateToWithReplacement(context, const DrawerScreen()),
       ),
       title: "Profit And Loss",
       backgroundColor: Constant.WHITE_SECONDARY,

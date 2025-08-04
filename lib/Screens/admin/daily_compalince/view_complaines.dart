@@ -146,7 +146,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
   Widget buildSection(String title, String imageName, String filePath) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

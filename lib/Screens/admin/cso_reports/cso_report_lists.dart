@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/view_cso_reports.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class CSOReportsList extends ConsumerStatefulWidget {
   const CSOReportsList({super.key});
@@ -40,8 +41,8 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
       appBar: CustomAppBar(
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () => NavUtil.navigateToWithReplacement(
-              context, const DashboardScreen()),
+          onPressed: () =>
+              NavUtil.navigateToWithReplacement(context, const DrawerScreen()),
         ),
         title: "CSO Reports",
         backgroundColor: Constant.WHITE_SECONDARY,

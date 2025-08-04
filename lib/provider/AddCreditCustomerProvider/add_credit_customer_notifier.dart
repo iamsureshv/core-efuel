@@ -149,7 +149,7 @@ class CreditCustomerFormNotifier
 
   bool validateForm({
     required String customerNameNumber,
-    required String companyName,
+    // required String companyName,
     required String phoneNumber,
     required String address,
     required String dueAmount,
@@ -167,8 +167,8 @@ class CreditCustomerFormNotifier
 
     String? customerNameError =
         customerNameNumber.trim().isEmpty ? "Customer name is required" : null;
-    String? companyNameError =
-        companyName.trim().isEmpty ? "Company name is required" : null;
+    // String? companyNameError =
+    //     companyName.trim().isEmpty ? "Company name is required" : null;
     String? phoneError =
         phoneNumber.trim().isEmpty ? "Phone number is required" : null;
     String? addressError =
@@ -218,7 +218,7 @@ class CreditCustomerFormNotifier
 
     if ([
       customerNameError,
-      companyNameError,
+      // companyNameError,
       phoneError,
       addressError,
       dueAmountError,
@@ -234,8 +234,8 @@ class CreditCustomerFormNotifier
     state = state.copyWith(
       customerNameNumber: customerNameNumber,
       customerNameNumberError: customerNameError,
-      companyName: companyName,
-      companyNameError: companyNameError,
+      // companyName: companyName,
+      // companyNameError: companyNameError,
       phoneNumber: phoneNumber,
       phoneNumberError: phoneError,
       address: address,
@@ -259,7 +259,7 @@ class CreditCustomerFormNotifier
 
       // Override flags for all error fields
       overrideCustomerNameNumberError: true,
-      overrideCompanyNameError: true,
+      // overrideCompanyNameError: true,
       overridePhoneNumberError: true,
       overrideAddressError: true,
       overrideDueAmountError: true,

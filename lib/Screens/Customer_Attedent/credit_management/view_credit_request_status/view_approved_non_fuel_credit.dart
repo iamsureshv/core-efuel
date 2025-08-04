@@ -9,6 +9,7 @@ import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
+import 'package:efuelsoft/widgets/preview_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -77,8 +78,8 @@ class CreditPendingApprovalState
       'creditIds': widget.creditIds,
       'name': widget.status,
       'partUrl': widget.status == "Approved"
-          ? "efuel/getcreditdetailsafterapprove?"
-          : "efuel/getcreditdetailsafterapprove?",
+          ? "efuel/credit/getcreditdetailsafterapprove?"
+          : "efuel/credit/getcreditdetailsafterapprove?",
       'createdDate': _formatApiDate(widget.date),
       'creditReqType': "NON_FUEL"
     });
@@ -232,8 +233,8 @@ class CreditPendingApprovalState
                     driver.first.driverPhoto ?? "",
                     driver.first.receiptPhoto ?? ""
                   ];
-
-                  showImagePopup(context, imageList);
+                  NavUtil.navigateToPushScreen(
+                      context, ImagePreviewPage(imageUrls: imageList));
                 },
                 child: Text(
                   "View Photo",
@@ -253,147 +254,6 @@ class CreditPendingApprovalState
     );
   }
 
-  /**
-   * This method is used to show  profile image , 
-   * */
-
-  void showImagePopup(BuildContext context, List<String> images) {
-    int _currentIndex = 0;
-    CarouselSliderController _carouselController = CarouselSliderController();
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Dialog(
-              backgroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: 300,
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 8.0, left: 8),
-                            child: Text(
-                              "TN-29-BP-8852",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_600,
-                                Constant.CONTAINER_SIZE_20,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: CarouselSlider(
-                              carouselController: _carouselController,
-                              options: CarouselOptions(
-                                height: 300, // Adjust based on your need
-                                enlargeCenterPage: true,
-                                enableInfiniteScroll: false,
-                                viewportFraction:
-                                    1.0, // Ensures only one image is visible
-                                onPageChanged: (index, reason) {
-                                  setState(() {
-                                    _currentIndex = index;
-                                  });
-                                },
-                              ),
-                              items: images.map((image) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10.0),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: image.isNotEmpty
-                                        ? Image.memory(
-                                            base64Decode(image),
-                                            width: double.infinity,
-                                            fit: BoxFit.cover,
-                                            errorBuilder:
-                                                (context, error, stackTrace) {
-                                              return Container(
-                                                color: Colors.grey[200],
-                                                child: const Center(
-                                                  child: Icon(
-                                                    Icons.broken_image,
-                                                    color: Colors.grey,
-                                                    size: 50,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          )
-                                        : Image.asset(
-                                            'assets/no_image.jpg',
-                                            fit: BoxFit.cover,
-                                          ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ),
-
-                        // Indicator Dots
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: images.asMap().entries.map((entry) {
-                            return GestureDetector(
-                              onTap: () =>
-                                  _carouselController.animateToPage(entry.key),
-                              child: Container(
-                                width: 8.0,
-                                height: 8.0,
-                                margin: const EdgeInsets.symmetric(
-                                    vertical: 8.0, horizontal: 4.0),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: _currentIndex == entry.key
-                                      ? Constant.GREEN_PRIMARY
-                                      : Colors.grey,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Close button
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: const Icon(Icons.close, size: 30),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   Widget _buildLubricantsList(productList) {
     List<ViewNonFuelCreditPendingApprovalModel> productLists = productList;
     return Padding(
@@ -410,7 +270,7 @@ class CreditPendingApprovalState
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Container(
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: ListTile(
                 title: Column(
                   children: [

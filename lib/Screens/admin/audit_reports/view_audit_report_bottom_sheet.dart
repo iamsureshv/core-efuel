@@ -129,14 +129,26 @@ class _ViewAuditReportBottomSheetState
                                               Constant.SIZE_10),
                                           child: (data.auditData?.base64Image !=
                                                   null)
-                                              ? Container(
-                                                  decoration: AppStyles
-                                                      .cardContainerDecoration(
-                                                          context),
-                                                  child: _buildImageOrPdfViewer(
-                                                      context,
-                                                      data.auditData!
-                                                          .base64Image!),
+                                              ? GestureDetector(
+                                                  onTap: () => NavUtil
+                                                      .navigateToPushScreen(
+                                                    context,
+                                                    ImagePreviewPage(
+                                                        imageUrls: [
+                                                          data.auditData
+                                                              ?.base64Image
+                                                        ]),
+                                                  ),
+                                                  child: Container(
+                                                    decoration: AppStyles
+                                                        .cardContainerDecoration(
+                                                            context),
+                                                    child:
+                                                        _buildImageOrPdfViewer(
+                                                            context,
+                                                            data.auditData!
+                                                                .base64Image!),
+                                                  ),
                                                 )
                                               : Image.asset(
                                                   ImageAndSvgUtils.NO_IMAGE_JPG,
@@ -164,7 +176,7 @@ class _ViewAuditReportBottomSheetState
                           Text(data.auditData?.auditRemark ?? "",
                               style: AppStyles.customTextStyle(
                                   context,
-                                  const Color(0xFF666666),
+                                  Constant.BLACK_SECONDARY,
                                   Constant.FONT_WEIGHT_400,
                                   Constant.CONTAINER_SIZE_14)),
                         ],

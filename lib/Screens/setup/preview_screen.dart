@@ -279,18 +279,6 @@ class InitialSetupPreviewState
                   ),
                 ),
 
-                // SizedBox(
-                //   width: double.infinity,
-                //   child: buildSectionCard("7. Fuel Prices", [
-                //     ...fuelPriceList.map((price) => Column(
-                //           children: [
-                //             infoTile(
-                //                 context, "Fuel Type", price.fuelType ?? ""),
-                //             infoTile(context, "Price", "₹ ${price.price.text}")
-                //           ],
-                //         )),
-                //   ]),
-                // ),
                 SizedBox(
                   width: double.infinity,
                   child: buildSectionCard("8. Sales Margins", [

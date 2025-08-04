@@ -347,23 +347,29 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildTextFields() {
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
+
     return Column(
       children: [
         CommonTextFieldWidget(
           header: "Mobile Number / Email*",
           placeholder: "Enter Mobile Number / Email",
-          errorText: null,
+          errorText: validationState.firstFieldError,
           controller: _phoneNumberController,
-          onChanged: (_) {},
+          onChanged: (value) => ref
+              .read(commonFormFieldsValidationProvider.notifier)
+              .setfirstField(value),
         ),
         SizedBox(height: Constant.CONTAINER_SIZE_15),
         CommonTextFieldWidget(
           header: "Password*",
           placeholder: "Enter Password",
-          errorText: null,
+          errorText: validationState.secondFieldError,
           controller: _passwordController,
           obscureText: !_isPasswordVisible,
-          onChanged: (_) {},
+          onChanged: (value) => ref
+              .read(commonFormFieldsValidationProvider.notifier)
+              .setsecondField(value),
           onToggleObscureText: () {
             setState(() => _isPasswordVisible = !_isPasswordVisible);
           },
@@ -419,6 +425,17 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _handleLogin() async {
     FocusScope.of(context).unfocus();
+
+    final isValid = ref
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateTwoFiels(
+            context, _phoneNumberController.text, _passwordController.text);
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+      return;
+    }
     setState(() => _isLoading = true);
 
     try {
@@ -443,8 +460,18 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         // ignore: use_build_context_synchronously
         Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
       } else {
+        // if (responseData.statusCode == 409) {
+        //   Utils.showCustomDialogueBox(
+        //     // ignore: use_build_context_synchronously
+        //     context: context,
+        //     title: "Confirm Logout?",
+        //     message: "${responseData.message}",
+        //     onConfirm: _submitAnnouncementSafely,
+        //   );
+        // } else {
         // ignore: use_build_context_synchronously
         Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+        // }
       }
     } catch (e) {
       Utils.printLog('Error in Login: $e');
@@ -453,6 +480,34 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       Utils.showToasts(e.toString(), context, ToastGravity.CENTER);
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _submitAnnouncementSafely() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {'partUrl': NetworkUrl.logoutApiUrl};
+
+      final response = await ref.read(postApiThroughUrlProvider(params).future);
+
+      final message = response.message?.isNotEmpty == true
+          ? response.message
+          : response.error;
+
+      if (message?.isNotEmpty == true) {
+        // ignore: use_build_context_synchronously
+        Utils.showToasts(message!, context, ToastGravity.CENTER);
+
+        if (mounted) {
+          setState(() => _isLoading = false);
+          NavUtil.clearAndNavigateTo(context, const LoginScreen());
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -476,42 +531,37 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.USERPROFILE, response.profilePicture);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERMOBILE, response.mobileNumber);
+    await SharedPreferenceUtils.saveDataInSF(
+        "lastLogin", DateTime.now().toIso8601String());
   }
 
   void _navigateBasedOnRole(
       String? role, isSubscribed, isFirstTime, int? userId) {
-    if (role == "ADMIN" || role == "MANAGER") {
-      Utils.printLog('Is First Time Login $isFirstTime');
-      if (isFirstTime && !isSubscribed) {
-        Utils.showAnimatedBottomDialog(
-          // ignore: use_build_context_synchronously
-          context: context,
-          header: "",
-          child: FirstTimeUserCreatePassword(
-            header:
-                "You've successfully logged in. Now set a new password to secure your account",
-            userId: userId ?? 0,
-            isSubscribed: isSubscribed,
-            isFirstTime: isFirstTime,
-            role: role,
-          ),
-        );
-      } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
-        NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
-      } else {
-        NavUtil.navigateToPushScreen(context, const DashboardScreen());
-      }
+    Utils.printLog('Is First Time Login $isFirstTime');
+    if (isFirstTime && !isSubscribed) {
+      Utils.showAnimatedBottomDialog(
+        // ignore: use_build_context_synchronously
+        context: context,
+        header: "",
+        child: FirstTimeUserCreatePassword(
+          header:
+              "You've successfully logged in. Now set a new password to secure your account",
+          userId: userId ?? 0,
+          isEdit: false,
+          isSubscribed: isSubscribed,
+          isFirstTime: isFirstTime,
+          role: role,
+        ),
+      );
+    } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
+      NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
     } else if (role == "SUPER_ADMIN") {
+      NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
+    } else if (role == "CUSTOMER_ATTENDANT") {
       NavUtil.navigateToPushScreen(
-        context,
-        const SuperAdminDashboardScreen(),
-      );
+          context, const CustomerAttendentDashboardScreen());
     } else {
-      //"CUSTOMER_ATTENDANT"
-      NavUtil.navigateToPushScreen(
-        context,
-        const CustomerAttendentDashboardScreen(),
-      );
+      NavUtil.navigateToPushScreen(context, const DashboardScreen());
     }
   }
 }

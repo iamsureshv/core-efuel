@@ -109,7 +109,11 @@ class _PreviewNonFuelPurchaseScreenState
         ),
         child: Row(
           children: [
-            const Icon(Icons.image, color: Colors.black54),
+            SvgPicture.asset(
+              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+              color: Constant.BLACK_SECONDARY,
+            ),
+            // const Icon(Icons.image, color: Colors.black54),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -206,49 +210,77 @@ class _PreviewNonFuelPurchaseScreenState
 
     if (selectedImage == null) return;
 
-    if (!mounted) return;
-    setState(() => _isLoading = true);
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
+      onConfirm: () async {
+        if (!mounted) return;
+        setState(() => _isLoading = true);
 
-    try {
-      final params = {
-        'petrolPumpID': petrolPumpId,
-        'fuelDataKey': "nonFuelData",
-        'jsonInvoiceData': widget.isEdit
-            ? ref.read(invoiceFormProvider).toUpdateJson()
-            : ref.read(invoiceFormProvider).toJson(),
-        "fuelTypeKey": "products",
-        'jsonFuelTypesData': widget.isEdit
-            ? _updateNonFuelTypeJsonData()
-            : _addNonFuelTypeJsonData(),
-        'filekeyname': "invoicePdf",
-        "invoicePdf": selectedImage,
-        'url': widget.isEdit
-            ? NetworkUrl.updateNonFuelPurchaseUrl
-            : NetworkUrl.addNonFuelPurchaseUrl,
-      };
+        try {
+          final params = {
+            'petrolPumpID': petrolPumpId,
+            'fuelDataKey': "nonFuelData",
+            'jsonInvoiceData': widget.isEdit
+                ? ref.read(invoiceFormProvider).toUpdateJson()
+                : ref.read(invoiceFormProvider).toJson(),
+            "fuelTypeKey": "products",
+            'jsonFuelTypesData': widget.isEdit
+                ? _updateNonFuelTypeJsonData()
+                : _addNonFuelTypeJsonData(),
+            'filekeyname': "invoicePdf",
+            "invoicePdf": selectedImage,
+            'url': widget.isEdit
+                ? NetworkUrl.updateNonFuelPurchaseUrl
+                : NetworkUrl.addNonFuelPurchaseUrl,
+          };
 
-      final response = widget.isEdit
-          ? await ref.read(updatePurchaseFuelProvider(params).future)
-          : await ref.read(purchaseFuelProvider(params).future);
+          final response = widget.isEdit
+              ? await ref.read(updatePurchaseFuelProvider(params).future)
+              : await ref.read(purchaseFuelProvider(params).future);
 
-      if (!mounted) return;
+          if (!mounted) return;
 
-      final isSuccess = response.message?.isNotEmpty == true;
-      final message = isSuccess ? response.message : response.error;
+          final message = response.message ?? 'Something went wrong';
+          final statusCode = response.statusCode ?? 500;
 
-      Utils.showToasts(
-          message ?? 'Something went wrong', context, ToastGravity.CENTER);
+          if (!mounted) return;
 
-      if (isSuccess) {
-        NavUtil.navigateToPushScreen(context, PurchaseListScreen());
-        ref.invalidate(getPurchaseListProvider);
-        ref.invalidate(getFuelPurchaseListProvider);
-      }
-    } catch (e) {
-      Utils.printLog("Submission error: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+          setState(() => _isLoading = false);
+
+          if (statusCode == 200) {
+            ref.invalidate(getPurchaseListProvider);
+            await Utils.showSuccessDialogueBox(
+              // ignore: use_build_context_synchronously
+              context: context,
+              title: ImageAndSvgUtils.SUCESS,
+              message: message,
+              buttonLabel: "Non-fuel",
+            );
+            // ignore: use_build_context_synchronously
+            NavUtil.onBackPressed(context);
+            // ignore: use_build_context_synchronously
+            NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
+          } else {
+            setState(() => _isLoading = false);
+            Utils.showToasts(
+              message,
+              context,
+              ToastGravity.CENTER,
+            );
+          }
+        } catch (e) {
+          Utils.printLog("Submission error: $e");
+        } finally {
+          if (mounted) setState(() => _isLoading = false);
+        }
+      },
+    );
   }
 
   List<Map<String, dynamic>> _addNonFuelTypeJsonData() {
@@ -307,17 +339,22 @@ class _PreviewNonFuelPurchaseScreenState
               ),
               const Text(":"),
               Expanded(
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Text(
-                    entry.value,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        entry.value,
+                        textAlign: TextAlign.right,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],

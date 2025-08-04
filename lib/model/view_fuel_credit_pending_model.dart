@@ -1,32 +1,36 @@
 class ViewFuelCreditPendingApprovalModel {
+  int? customerId;
   String? customerName;
   String? approvedBy;
   String? createdBy;
   String? createdDate;
-  List<VehicleDetails>? vehicleDetails;
+  List<PendingVehicleDetails>? vehicleDetails;
 
   ViewFuelCreditPendingApprovalModel(
-      {this.customerName,
+      {this.customerId,
+      this.customerName,
       this.approvedBy,
       this.createdBy,
       this.createdDate,
       this.vehicleDetails});
 
   ViewFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
+    customerId = json['customerId'] ?? "";
     customerName = json['customerName'] ?? "";
     approvedBy = json['approvedBy'] ?? "";
     createdBy = json['createdBy'] ?? "";
     createdDate = json['createdDate'] ?? "";
     if (json['vehicleDetails'] != null) {
-      vehicleDetails = <VehicleDetails>[];
+      vehicleDetails = <PendingVehicleDetails>[];
       json['vehicleDetails'].forEach((v) {
-        vehicleDetails!.add(new VehicleDetails.fromJson(v));
+        vehicleDetails!.add(new PendingVehicleDetails.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['customerId'] = this.customerId;
     data['customerName'] = this.customerName;
     data['approvedBy'] = this.approvedBy;
     data['createdBy'] = this.createdBy;
@@ -39,7 +43,7 @@ class ViewFuelCreditPendingApprovalModel {
   }
 }
 
-class VehicleDetails {
+class PendingVehicleDetails {
   String? driverName;
   String? vehicleNumber;
   String? recipientName;
@@ -53,7 +57,7 @@ class VehicleDetails {
   double? requestedLitres;
   double? approvedLitres;
 
-  VehicleDetails(
+  PendingVehicleDetails(
       {this.driverName,
       this.vehicleNumber,
       this.recipientName,
@@ -66,7 +70,7 @@ class VehicleDetails {
       this.requestedLitres,
       this.approvedLitres});
 
-  VehicleDetails.fromJson(Map<String, dynamic> json) {
+  PendingVehicleDetails.fromJson(Map<String, dynamic> json) {
     driverName = json['driverName'] ?? "";
     vehicleNumber = json['vehicleNumber'] ?? "";
     recipientName = json['recipientName'] ?? "";
@@ -97,74 +101,3 @@ class VehicleDetails {
     return data;
   }
 }
-
-
-// class ViewFuelCreditPendingApprovalModel {
-//   String? customerName;
-//   String? createdBy;
-//   String? createdDate;
-//   List<VehicleDetails>? vehicleDetails;
-
-//   ViewFuelCreditPendingApprovalModel(
-//       {this.customerName,
-//       this.createdBy,
-//       this.createdDate,
-//       this.vehicleDetails});
-
-//   ViewFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
-//     customerName = json['customer name'] ?? "";
-//     createdBy = json['created by'] ?? "";
-//     createdDate = json['created date'] ?? "";
-//     if (json['vehicleDetails'] != null) {
-//       vehicleDetails = <VehicleDetails>[];
-//       json['vehicleDetails'].forEach((v) {
-//         vehicleDetails!.add(new VehicleDetails.fromJson(v));
-//       });
-//     }
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['customer name'] = this.customerName;
-//     data['created by'] = this.createdBy;
-//     data['created date'] = this.createdDate;
-//     if (this.vehicleDetails != null) {
-//       data['vehicleDetails'] =
-//           this.vehicleDetails!.map((v) => v.toJson()).toList();
-//     }
-//     return data;
-//   }
-// }
-
-// class VehicleDetails {
-//   String? driverName;
-//   String? vehicleNumber;
-//   String? fuelType;
-//   String? fillType;
-//   double? requestedLitres;
-
-//   VehicleDetails(
-//       {this.driverName,
-//       this.vehicleNumber,
-//       this.fuelType,
-//       this.fillType,
-//       this.requestedLitres});
-
-//   VehicleDetails.fromJson(Map<String, dynamic> json) {
-//     driverName = json['driver name'] ?? "";
-//     vehicleNumber = json['vehicle number'] ?? "";
-//     fuelType = json['fuel type'] ?? "";
-//     fillType = json['fill type'] ?? "";
-//     requestedLitres = json['requested litres'] ?? 0.0;
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['driver name'] = this.driverName;
-//     data['vehicle number'] = this.vehicleNumber;
-//     data['fuel type'] = this.fuelType;
-//     data['fill type'] = this.fillType;
-//     data['requested litres'] = this.requestedLitres;
-//     return data;
-//   }
-// }

@@ -28,13 +28,17 @@ class _CreateAdvanceSalaryBottomSheetState
 
   int selectedAdvanceSalaryId = 0;
   int loginUserId = 0;
+  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
+      petrolPumpId = pumpId;
     });
   }
 
@@ -259,7 +263,6 @@ class _CreateAdvanceSalaryBottomSheetState
       NavUtil.onBackPressed(context);
     } catch (e) {
       setState(() => _isLoading = false);
-      Utils.printLog('Error during submit: $e');
     }
   }
 
@@ -269,6 +272,7 @@ class _CreateAdvanceSalaryBottomSheetState
       "purpose": _purposeController.text,
       "requestedAmount": _advanceAmountController.text,
       "userId": loginUserId,
+      "petrolPumpId": petrolPumpId
     };
   }
 }

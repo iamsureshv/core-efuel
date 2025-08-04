@@ -57,7 +57,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
             suffixIcon: IconButton(
               icon: SvgPicture.asset(
                 ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 height: 18.8,
                 width: 15,
               ),
@@ -67,7 +67,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
               vertical: Constant.SIZE_10,
               horizontal: Constant.SIZE_10,
             ),
-            hintText: "DD/MM/YYYY",
+            hintText: header == "Time" ? "HH:mm:ss" : "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
               context,
               Constant.GREYISH_BLUE,

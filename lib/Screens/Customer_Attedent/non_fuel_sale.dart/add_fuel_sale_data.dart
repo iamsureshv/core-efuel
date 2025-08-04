@@ -1,7 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_sale_model.dart';
 
-
 class NonFuelSaleScreen extends ConsumerStatefulWidget {
   const NonFuelSaleScreen({super.key, required this.isEdit});
   final bool isEdit;
@@ -48,7 +47,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();  
+    fetchLoginUserDetails();
   }
 
   void addProduct() {
@@ -334,6 +333,8 @@ class ProductForm extends ConsumerStatefulWidget {
 
 class _ProductFormState extends ConsumerState<ProductForm> {
   late TextEditingController uomController;
+  late TextEditingController amountController;
+
   String? productCategory;
   String? productName;
   String? productType;
@@ -341,11 +342,15 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   int? petrolPumpId;
   final Uuid uuid = const Uuid();
   int? loginUserId;
+
   @override
   void initState() {
     super.initState();
     uomController =
         TextEditingController(text: widget.product.uomQty?.toString() ?? "");
+    amountController =
+        TextEditingController(text: widget.product.total?.toString() ?? "");
+
     productCategory = widget.product.productCategory;
     productName = widget.product.productName;
     productType = widget.product.productType;
@@ -356,59 +361,30 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     uomController.addListener(() {
       updateProduct();
     });
-  }
-
-  double getFuelPrice() {
-    final productPrices = ref.watch(getProductPriceListProvider("Non-Fuel"));
-
-    if (productCategory == null) return 0.0;
-
-    return productPrices.maybeWhen(
-      data: (prices) {
-        if (prices.isEmpty) return 0.0;
-
-        final fuelData = prices.firstWhere(
-          (element) =>
-              element.productCategory == productCategory &&
-              element.productName == productName &&
-              element.productType == productType,
-          orElse: () => PriceDetailsModel(
-              quantity: "1L", productCategory: "", price: 0.0),
-        );
-
-        return double.tryParse(fuelData.price.toString()) ?? 0.0;
-      },
-      orElse: () => 0.0,
-    );
-  }
-
-  double calculateAmount() {
-    double litres = double.tryParse(uomController.text) ?? 0.0;
-    double pricePerLitre = getFuelPrice();
-    return litres * pricePerLitre;
+    amountController.addListener(() {
+      updateProduct();
+    });
   }
 
   void updateProduct() {
     widget.onUpdate(
       NonFuleSaleModel(
-        id: uuid.v4(),
-        userId: loginUserId,
-        productCategory: productCategory ?? "",
-        productName: productName ?? "",
-        productType: productType ?? "",
-        paymentType: paymentType,
-        petrolPumpId: petrolPumpId,
-        uomQty: double.tryParse(uomController.text) ?? 0.0,
-        total: double.parse(
-          calculateAmount().toStringAsFixed(2),
-        ),
-      ),
+          id: uuid.v4(),
+          userId: loginUserId,
+          productCategory: productCategory ?? "",
+          productName: productName ?? "",
+          productType: productType ?? "",
+          paymentType: paymentType,
+          petrolPumpId: petrolPumpId,
+          uomQty: double.tryParse(uomController.text) ?? 0.0,
+          total: double.tryParse(amountController.text)),
     );
   }
 
   @override
   void dispose() {
     uomController.dispose();
+    amountController.dispose(); // 🔧 Add this line
     super.dispose();
   }
 
@@ -520,40 +496,16 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Amount*",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  FontWeight.w400,
-                                  Constant.CONTAINER_SIZE_14,
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 8),
-                                alignment: Alignment.topLeft,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: Colors.grey),
-                                  color: Colors.grey[200],
-                                ),
-                                child: Text(
-                                  calculateAmount().toStringAsFixed(2),
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    FontWeight.w400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          child: CommonTextFieldWidget(
+                            header: "Amount*",
+                            placeholder: "Enter Number",
+                            errorText: null,
+                            controller: amountController,
+                            onChanged: (_) {},
+                            isLastField: true,
+                            isDecimalEnable: true,
                           ),
+                          // ),
                         ),
                       ],
                     ),
@@ -605,14 +557,10 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 }
               : () {
                   ref.invalidate(searchQueryProvider);
-                  showModalBottomSheet(
-                    backgroundColor: Constant.WHITE_PRIMARY,
+                  Utils.showAnimatedBottomDialog(
                     context: context,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                    builder: (context) => CommonDropdownBottomSheet(
+                    header: "",
+                    child: CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
                       initialSelectedValue: selectedValue,
@@ -625,7 +573,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDisabled ? Colors.grey : const Color(0xFF666666),
+                color: isDisabled ? Colors.grey : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
               color: isDisabled ? Colors.grey[200] : Colors.white,

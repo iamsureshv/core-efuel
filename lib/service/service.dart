@@ -20,6 +20,7 @@ import 'package:efuelsoft/model/credit_advance_salary_list_model.dart';
 import 'package:efuelsoft/model/credit_approval_model.dart';
 import 'package:efuelsoft/model/credit_payment_approval_model.dart';
 import 'package:efuelsoft/model/cso_reports_list_model.dart';
+import 'package:efuelsoft/model/customer_attendant_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/dashboard_models/attendance_report_model.dart';
 import 'package:efuelsoft/model/dashboard_models/payment_and_credit_model.dart';
@@ -28,7 +29,6 @@ import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_fuel_model.d
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
 import 'package:efuelsoft/model/dashboard_revenue_model.dart';
 import 'package:efuelsoft/model/densityList_model.dart';
-import 'package:efuelsoft/model/density_model.dart';
 import 'package:efuelsoft/model/density_register_detail_model.dart';
 import 'package:efuelsoft/model/despensing_unit_list_model.dart';
 import 'package:efuelsoft/model/dip_and_stock_model.dart';
@@ -923,6 +923,27 @@ class LoginService {
       ViewCreditCustomerProfileModel responseData =
           ViewCreditCustomerProfileModel.fromJson(jsonResponse);
       Utils.printLog("responseData in Service: $responseData");
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<List<CustomerAttendantListModel>> getCustomerAttendantListServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      List<dynamic> decodedData = json.decode(response);
+
+      List<CustomerAttendantListModel> responseData = decodedData
+          .map((item) => CustomerAttendantListModel.fromJson(item))
+          .toList();
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
 
       return responseData;
     } else {
@@ -2372,9 +2393,9 @@ class LoginService {
         image3);
 
     if (response != null) {
-      var jsonResponse = json.decode(response);
+      // var jsonResponse. = json.decode(response);
       SuccessErrorMessageModel responseData =
-          SuccessErrorMessageModel.fromJson(jsonResponse);
+          SuccessErrorMessageModel.fromJson(response);
       Utils.printLog("responseData in Service: $responseData");
       return responseData;
     } else {
@@ -2398,29 +2419,22 @@ class LoginService {
     ApiCallPresentor presenter = ApiCallPresentor();
 
     var response = await presenter.asyncPutMultiplePurchaseUploadPresenter(
-      url,
-      fuelDataKey,
-      fuelDate,
-      petrolPumpID,
-      imageKey1,
-      invoicePdf,
-      fuelTypeKey,
-      fuelTypeData,
-      imageKey2,
-      image2,
-      imageKey3,
-      image3,
-    );
-
-    if (response != null) {
-      var jsonResponse = json.decode(response);
-      SuccessErrorMessageModel responseData =
-          SuccessErrorMessageModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
-    }
+        url,
+        fuelDataKey,
+        fuelDate,
+        petrolPumpID,
+        imageKey1,
+        invoicePdf,
+        fuelTypeKey,
+        fuelTypeData,
+        imageKey2,
+        image2,
+        imageKey3,
+        image3);
+    SuccessErrorMessageModel responseData =
+        SuccessErrorMessageModel.fromJson(response);
+    Utils.printLog("responseData in Service: $responseData");
+    return responseData;
   }
 
   Future<SuccessErrorMessageModel> postFormDataServices(

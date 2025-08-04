@@ -4,9 +4,13 @@ import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provid
 
 class DispensingUnitFormScreen extends ConsumerStatefulWidget {
   const DispensingUnitFormScreen(
-      {super.key, required this.isEdit, this.despensingUnit});
+      {super.key,
+      required this.isEdit,
+      this.despensingUnit,
+      required this.isFirstTime});
 
   final bool isEdit;
+  final bool isFirstTime;
   final DispensingUnit? despensingUnit;
 
   @override
@@ -23,6 +27,8 @@ class _DispensingUnitFormScreenState
   int? unitId = 0;
   int loginUserId = 0;
   int petrolPumpId = 0;
+  File? receiptImage;
+  String? receiptImageFile;
 
   @override
   void initState() {
@@ -49,7 +55,19 @@ class _DispensingUnitFormScreenState
     if (widget.isEdit && widget.despensingUnit != null) {
       serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
       unitId = widget.despensingUnit!.id;
+      final filename = widget.despensingUnit!.dispensingUnitImageName;
 
+      receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
+
+      if (receiptImageFile?.isNotEmpty ?? false) {
+        Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
+            .then((file) {
+          setState(() {
+            receiptImage = file;
+          });
+          ref.read(selectedImageProvider.notifier).setImage(file);
+        });
+      }
       final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
       nozzleInputs.clear();
 
@@ -111,6 +129,42 @@ class _DispensingUnitFormScreenState
       return;
     }
 
+    // ✅ Combined Validation: check both conflicts and exact duplicates
+    final Map<String, String> nozzleToFuelMap = {};
+    final Set<String> seenPairs = {};
+
+    for (final input in nozzleInputs) {
+      final nozzleNum = input.nozzleNumberController.text.trim();
+      final fuel = input.fuelType?.trim() ?? '';
+      final key = '$fuel|$nozzleNum';
+
+      // Validation 1: Same nozzle used for different fuel types
+      if (nozzleToFuelMap.containsKey(nozzleNum)) {
+        final existingFuel = nozzleToFuelMap[nozzleNum];
+        if (existingFuel != fuel) {
+          Utils.showToasts(
+            "Nozzle number '$nozzleNum' cannot be assigned to both '$existingFuel' and '$fuel'.",
+            context,
+            ToastGravity.CENTER,
+          );
+          return;
+        }
+      } else {
+        nozzleToFuelMap[nozzleNum] = fuel;
+      }
+
+      // Validation 2: Duplicate nozzle+fuel pair
+      if (seenPairs.contains(key)) {
+        Utils.showToasts(
+          "Duplicate entry found: Nozzle '$nozzleNum' with fuel type '$fuel' is already added.",
+          context,
+          ToastGravity.CENTER,
+        );
+        return;
+      }
+      seenPairs.add(key);
+    }
+
     final selectedImage = ref.watch(selectedImageProvider);
     if (selectedImage == null) {
       Utils.showToasts("Please upload the dispensing unit image", context,
@@ -118,39 +172,50 @@ class _DispensingUnitFormScreenState
       return;
     }
 
-    setState(() => _isLoading = true);
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: widget.isEdit
+          ? "Update Dispensing Unit"
+          : "Confirm Dispensing Unit Details",
+      message: widget.isEdit
+          ? "You are about to update the details of this dispensing unit. This action may affect ongoing transactions or linked records. Are you sure you want to proceed?"
+          : "Please confirm that the dispensing unit and fuel type details are accurate before exploring the home page. Do you wish to proceed",
+      onConfirm: () async {
+        setState(() => _isLoading = true);
 
-    try {
-      final params = {
-        'jsonKeyName': "dispensingUnitInputData",
-        'jsonData': _buildJsonData(),
-        'filekeyname': "file",
-        "selectedImage": selectedImage,
-        'url': widget.isEdit
-            ? NetworkUrl.updateDespensingUnitUrl
-            : NetworkUrl.addDespensingUnitUrl,
-      };
+        try {
+          final params = {
+            'jsonKeyName': "dispensingUnitInputData",
+            'jsonData': _buildJsonData(),
+            'filekeyname': "file",
+            "selectedImage": selectedImage,
+            'url': widget.isEdit
+                ? NetworkUrl.updateDespensingUnitUrl
+                : NetworkUrl.addDespensingUnitUrl,
+          };
 
-      final response = widget.isEdit
-          ? await ref.read(updateDespensingUnitProvider(params).future)
-          : await ref.read(addDespensingUnitProvider(params).future);
+          final response = widget.isEdit
+              ? await ref.read(updateDespensingUnitProvider(params).future)
+              : await ref.read(addDespensingUnitProvider(params).future);
 
-      if (response != null) {
-        final message = response.message?.isNotEmpty == true
-            ? response.message
-            : response.error;
-        if (message?.isNotEmpty == true) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Utils.showToasts(message!, context, ToastGravity.CENTER);
-            ref.invalidate(getDespensingUnitListProvider);
-            NavUtil.navigateToWithReplacement(
-                context, const DispensingUnitListScreen(isFirstTime: true));
-          });
+          if (response != null) {
+            final message = response.message?.isNotEmpty == true
+                ? response.message
+                : response.error;
+            if (message?.isNotEmpty == true) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Utils.showToasts(message!, context, ToastGravity.CENTER);
+                ref.invalidate(getDespensingUnitListProvider);
+                NavUtil.navigateToWithReplacement(context,
+                    DispensingUnitListScreen(isFirstTime: widget.isFirstTime));
+              });
+            }
+          }
+        } finally {
+          if (mounted) setState(() => _isLoading = false);
         }
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+      },
+    );
   }
 
   @override
@@ -161,10 +226,8 @@ class _DispensingUnitFormScreenState
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       resizeToAvoidBottomInset: false,
-      // resizeToAvoidBottomInsret: true,
-
       appBar: CustomAppBar(
-        title: "Dispensing Unit",
+        title: widget.isEdit ? "Edit Dispensing Unit" : "Dispensing Unit",
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
@@ -186,42 +249,46 @@ class _DispensingUnitFormScreenState
                 ),
         ],
       ),
-
       body: Container(
         padding:
             EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(10),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildImageSection(context, selectedImage),
-                      const SizedBox(height: 24),
-                      CommonTextFieldWidget(
-                        header: "Dispensing Unit SNo*",
-                        placeholder: "Enter Number",
-                        controller: serialNumberController,
-                        onChanged: (value) => ref
-                            .read(dispensingUnitFormProvider.notifier)
-                            .updateSerialNumber(value),
-                        errorText: formState.serialNumberError,
-                        isTransparent: true,
-                        // isNumberEnable: true,
+        child: Stack(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(10),
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildImageSection(context, selectedImage),
+                          const SizedBox(height: 24),
+                          CommonTextFieldWidget(
+                            header: "Dispensing Unit SNo*",
+                            placeholder: "Enter Number",
+                            controller: serialNumberController,
+                            onChanged: (value) => ref
+                                .read(dispensingUnitFormProvider.notifier)
+                                .updateSerialNumber(value),
+                            errorText: formState.serialNumberError,
+                            isTransparent: true,
+                          ),
+                          const SizedBox(height: 16),
+                          ..._buildNozzleFields(context, formState),
+                          const SizedBox(height: 30),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      ..._buildNozzleFields(context, formState),
-                      const SizedBox(height: 30),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
+            ),
+            if (_isLoading) Center(child: ColorLoader3())
+          ],
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -239,7 +306,15 @@ class _DispensingUnitFormScreenState
               ),
               padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
             ),
-            child: Text(widget.isEdit ? 'Update' : 'Submit'),
+            child: Text(
+              widget.isEdit ? 'Update' : 'Submit',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
           ),
         ),
       ),
@@ -264,15 +339,45 @@ class _DispensingUnitFormScreenState
           ),
           const SizedBox(height: 10),
           if (selectedImage != null)
-            Row(
-              children: [
-                const Icon(Icons.image, color: Colors.black54),
-                const SizedBox(width: 10),
-                Expanded(child: Text(selectedImage.path.split('/').last)),
-                Utils.buildPopupMenu(
-                    context: context,
-                    onRemove: () => ref.invalidate(selectedImageProvider)),
-              ],
+            GestureDetector(
+              onTap: () {
+                NavUtil.navigateToPushScreen(
+                  context,
+                  ImagePreviewPage(imageUrls: [selectedImage]),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                decoration: BoxDecoration(
+                  color: Constant.WHITE_SECONDARY,
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                ),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                    SizedBox(width: Constant.SIZE_10),
+                    Expanded(
+                      child: Text(
+                        selectedImage.path.split('/').last,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                      ),
+                    ),
+                    Utils.buildPopupMenu(
+                      context: context,
+                      onRemove: () {
+                        setState(() => selectedImage = null);
+                        ref.invalidate(selectedImageProvider);
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
         ],
       ),
@@ -343,13 +448,18 @@ class _DispensingUnitFormScreenState
   void _handleDelete() {
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Deletion?",
-      message: "Are you sure you want to delete this unit?",
+      title: "Delete Dispensing Unit",
+      message:
+          "You are about to permanently delete this dispensing unit. This action cannot be undone and may affect transaction history and fuel tracking. Are you sure you want to proceed?",
+      isRemove: true,
       onConfirm: () async {
         if (!mounted) return;
         setState(() => _isLoading = true);
 
-        final params = {'selectedId': unitId};
+        final params = {
+          'selectedId': unitId,
+          'partUrl': NetworkUrl.deleteDespensingUnitUrl
+        };
         final response =
             await ref.read(deleteDespensingUnitProvider(params).future);
 
@@ -393,14 +503,10 @@ Widget buildDropdownField(BuildContext context,
       const SizedBox(height: 5),
       GestureDetector(
         onTap: () {
-          showModalBottomSheet(
-            backgroundColor: Constant.WHITE_PRIMARY,
+          Utils.showAnimatedBottomDialog(
             context: context,
-            isScrollControlled: false,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-            builder: (context) => CommonDropdownBottomSheet(
+            header: "",
+            child: CommonDropdownBottomSheet(
               selectedType: selecedType,
               title: label,
               initialSelectedValue: selectedValue,
@@ -413,7 +519,7 @@ Widget buildDropdownField(BuildContext context,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: errorText != null ? Colors.red : const Color(0xFF666666),
+              color: errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
               width: errorText != null ? 1.5 : 0.3,
             ),
           ),

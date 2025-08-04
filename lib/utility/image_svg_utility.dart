@@ -6,10 +6,10 @@ class ImageAndSvgUtils {
   // PNG Images
   static const CREDIT_CARD = "assets/images/credit_card.png";
   static const FOOTER_IMAGE = "assets/images/SMP_footer.png";
-  static const LOGO_IMG = "assets/images/logo.png";
+  static const LOGO_MAIN_PNG = "assets/images/logo_main.png";
+  static const LOO = "assets/svgs/512.svg";
 
   // SVGs
-  static const AADHAR_CARD_SVG = "assets/svgs/aadhar_card.svg";
   static const ADD_PLUS = "assets/svgs/add_plus.svg";
   static const APPROVALS_ALERT_SVG = "assets/svgs/notification_alert.svg";
   static const APPROVALS_SVG = "assets/svgs/approvals.svg";
@@ -23,26 +23,38 @@ class ImageAndSvgUtils {
   static const CLOSE_SVG = "assets/svgs/close.svg";
   static const CRETIFICATE_SVG = "assets/svgs/certificates.svg";
   static const CREDIT_APPROVE1_SVG = "assets/svgs/Credit approve.svg";
+    static const APPROVE1_SVG = "assets/svgs/approve_credit.svg";
+
   static const CREDIT_APPROVE_SVG = "assets/svgs/credit_approve.svg";
+  static const CREDIT_APPROVE2_SVG = "assets/svgs/dboard_approve.svg";  
   static const CREDIT_CARD_SVG = "assets/svgs/credit_card.svg";
   static const CREDIT_ICON = "assets/svgs/credit_icon.svg";
+  static const CREDIT_CUSTOMER_ICON = "assets/svgs/credit_customer.svg";
   static const DASHBOARD_ICON = "assets/svgs/Dashboard.svg";
+  static const DESCRIPTION_SVG = "assets/svgs/description.svg";
+  static const IMAGE_PLACEHOLDER_SVG = "assets/svgs/image_placehold.svg";
+
   static const DENSITY_SVG = "assets/svgs/density.svg";
   static const DOWNLOAD_IOS = "assets/svgs/download.svg";
+  static const PASSWORD_IOS = "assets/svgs/Change password.svg";
+
+  
   static const EDIT_SVG = "assets/svgs/edit.svg";
-  static const EMPLOYEES_ICON = "assets/svgs/employe.svg";
+  static const EMPLOYEES_ICON = "assets/svgs/employees.svg";
   static const EYE_CLOSE_SVG = "assets/svgs/eye_close.svg";
   static const EYE_OPEN_SVG = "assets/svgs/eye_open.svg";
   static const EXCEL_SVG = "assets/svgs/excel.svg";
   static const FILTER_SVG = "assets/svgs/Filter.svg";
   static const FUEL_DROP_SVG = "assets/svgs/fuel_drop.svg";
+  static const FILE_PLASEHOLDER_SVG = "assets/svgs/basil_file-outline.svg";
+
   static const HOME_ICON = "assets/svgs/home.svg";
   static const IDENTITY_PROOF_SVG = "assets/svgs/identity_proof.svg";
   static const IMG_PLACEHOLDER = "assets/svgs/image_placeholder.svg";
   static const LOCATION_SVG = "assets/svgs/location.svg";
   static const LOGO_IMG_SVG = "assets/svgs/logo.svg";
+  static const LOGO_MAIN_GREEN = "assets/svgs/logo_color.svg";
   static const NOTIFICATION_SVG = "assets/svgs/notification.svg";
-  static const PAN_CARD_SVG = "assets/svgs/pan_card.svg";
   static const PASS_BOOK_SVG = "assets/svgs/pass_book.svg";
   static const PETROL_PUMP = "assets/svgs/petrol_pump.svg";
   static const PERSION_SHIFT_SVG = "assets/svgs/person_shift.svg";

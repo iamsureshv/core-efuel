@@ -1,3 +1,4 @@
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:flutter/material.dart';
 
 /**
@@ -89,6 +90,7 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
       _tankCapacityError = "Tank capacity is required";
     } else {
       _tankCapacityError = null;
+      _validateCurrentStockLevel(); // Revalidate against new capacity
     }
   }
 
@@ -128,7 +130,7 @@ class FuelAndNonFuelStockState extends ChangeNotifier {
 
   void _validateExpirationDate() {
     if (_expirationDate.isEmpty) {
-      _expirationDateError = "Expiration date is required";
+      _expirationDateError = null;
     } else {
       _expirationDateError = null;
     }

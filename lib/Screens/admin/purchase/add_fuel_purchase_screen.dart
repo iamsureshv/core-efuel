@@ -18,8 +18,6 @@ class FuelPurchaseScreen extends ConsumerStatefulWidget {
 }
 
 class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
-  bool _isLoading = false;
-
   bool isFuelSelected = true;
   final TextEditingController vendorNameController = TextEditingController();
   final TextEditingController invoiceNoController = TextEditingController();
@@ -67,16 +65,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
         final pdfBase64Image = widget.fuelData!.invoicePdf;
 
-        if (pdfBase64Image?.isNotEmpty ?? false) {
-          Utils.base64ToFile(pdfBase64Image!,
-                  widget.fuelData!.invoicePdfFileName ?? "purchase.pdf")
-              .then((file) {
-            setState(() {
-              ref.read(selectedImageProvider.notifier).setImage(file);
-            });
-          });
-        }
-
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
         invoiceDateController.text = data.invoiceDate ?? '';
@@ -111,14 +99,25 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
           fuelNotifier.addOrUpdate(entry);
         }
 
-        _initialValues = {
-          "vendorName": vendorNameController.text,
-          "invoiceNo": invoiceNoController.text,
-          "invoiceDate": invoiceDateController.text,
-          "deliveryDate": delivaryDateController.text,
-          "roundOff": roundOffController.text,
-          "invoiceAmount": inVoiceAmountController.text
-        };
+        if (pdfBase64Image?.isNotEmpty ?? false) {
+          Utils.base64ToFile(pdfBase64Image!,
+                  widget.fuelData!.invoicePdfFileName ?? "purchase.pdf")
+              .then((file) {
+            setState(() {
+              ref.read(selectedImageProvider.notifier).setImage(file);
+
+              _initialValues = {
+                "vendorName": vendorNameController.text,
+                "invoiceNo": invoiceNoController.text,
+                "invoiceDate": invoiceDateController.text,
+                "deliveryDate": delivaryDateController.text,
+                "roundOff": roundOffController.text,
+                "invoiceAmount": inVoiceAmountController.text,
+                "receiptImage": file.path
+              };
+            });
+          });
+        }
       }
     });
   }
@@ -136,9 +135,13 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         .toList();
     final selectedImage = ref.watch(selectedImageProvider);
     final fuelList = ref.watch(fuelListProvider);
-    inVoiceAmountController.text = fuelList
-        .fold(0.0, (sum, entry) => sum + (entry.amount ?? 0.0))
-        .toStringAsFixed(2);
+    final roundOff = double.tryParse(roundOffController.text) ?? 0.0;
+    final fuelAmount =
+        fuelList.fold(0.0, (sum, entry) => sum + (entry.amount ?? 0.0));
+    final totalAmount = roundOff + fuelAmount;
+
+    inVoiceAmountController.text = totalAmount.toStringAsFixed(2);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(invoiceProvider.notifier)
@@ -146,25 +149,24 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     });
 
     final invoice = ref.watch(invoiceProvider);
-    Utils.printLog("${invoice.vendorNameError}");
     return Scaffold(
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(0),
         color: Constant.WHITE_PRIMARY,
-        height: Constant.CONTAINER_SIZE_50,
         child: Padding(
           padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_15,
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () {
-              bool hasChanges = !MapEquality().equals(_initialValues, {
+              bool hasChanges = !const MapEquality().equals(_initialValues, {
                 "vendorName": vendorNameController.text,
                 "invoiceNo": invoiceNoController.text,
                 "invoiceDate": invoiceDateController.text,
                 "deliveryDate": delivaryDateController.text,
                 "roundOff": roundOffController.text,
-                "invoiceAmount": inVoiceAmountController.text
+                "invoiceAmount": inVoiceAmountController.text,
+                "receiptImage": selectedImage?.path ?? ''
               });
 
               final fuelList = ref.watch(fuelListProvider);
@@ -211,18 +213,9 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_12,
-              ),
-            ),
+            style: AppStyles.alertBoxButtonStyle(),
             child: Text(
-              "Continue",
+              widget.isEdit ? "Update Purchase" : StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
@@ -236,7 +229,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,12 +246,13 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  DottedBoxCaptureButton(
-                    onPressed: pickPdfFile,
-                    title: 'Please upload the invoice for this purchase',
-                    subtitle: "Supported formats: PDF maximum size 5MB",
-                    buttonText: 'Upload Invoice',
-                  ),
+                  if (selectedImage == null)
+                    DottedBoxCaptureButton(
+                      onPressed: pickPdfFile,
+                      title: 'Please upload the invoice for this purchase',
+                      subtitle: "Supported formats: PDF maximum size 5MB",
+                      buttonText: 'Upload Invoice',
+                    ),
                   const SizedBox(height: 10),
                   if (selectedImage != null)
                     GestureDetector(
@@ -267,8 +261,8 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                             ImagePreviewPage(imageUrls: [selectedImage]));
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                        padding: const EdgeInsets.only(
+                          left: 12,
                         ),
                         decoration: BoxDecoration(
                           color: Constant.WHITE_SECONDARY,
@@ -276,7 +270,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.image, color: Colors.black54),
+                            SvgPicture.asset(
+                              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+                              color: Constant.BLACK_SECONDARY,
+                            ),
                             const SizedBox(width: 10),
                             // Show only the file name
                             Expanded(
@@ -307,7 +304,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             ),
             const SizedBox(height: 24),
             Container(
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +476,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             suffixIcon: IconButton(
               icon: SvgPicture.asset(
                 ImageAndSvgUtils.CALENDAR_SVG,
-                color: const Color(0xFF666666),
+                color: Constant.BLACK_SECONDARY,
                 height: 18.8,
                 width: 15,
               ),
@@ -490,7 +487,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             hintText: "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
+              Constant.GREYISH_BLUE,
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
@@ -509,7 +506,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
-                color: Color(0xFF007A4D),
+                color: Constant.GREEN_PRIMARY,
                 width: 1.5,
               ),
             ),
@@ -642,7 +639,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               hintText: hintText,
               hintStyle: AppStyles.customTextStyle(
                 context,
-                const Color(0xFFC6C6C6),
+                Constant.GREYISH_BLUE,
                 Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
@@ -666,7 +663,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
+                  color: Constant.GREEN_PRIMARY, // Green Border when focused
                   width: 1.5,
                 ),
               ),
@@ -701,7 +698,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: ListTile(
         title: Text(
           name,

@@ -151,15 +151,14 @@ class _AddComplainsBottomSheetState
               );
             },
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
                 color: Constant.WHITE_SECONDARY,
                 borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
@@ -220,8 +219,7 @@ class _AddComplainsBottomSheetState
                 backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding:
                     EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_12),
@@ -247,8 +245,7 @@ class _AddComplainsBottomSheetState
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.SIZE_10),
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Stack(
           children: [

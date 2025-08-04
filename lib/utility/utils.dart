@@ -3,19 +3,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/admin_credit_list.dart';
 import 'package:efuelsoft/Screens/admin/dashboard_reports/dashboard_reports.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/Screens/admin_dashboard.dart';
+import 'package:efuelsoft/main.dart';
 import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,10 +30,9 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:location/location.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
 
 enum _PickOption { camera, gallery, document }
 
@@ -42,31 +45,6 @@ enum _PickOption { camera, gallery, document }
  * */
 
 class Utils {
-  /**
-   * it will display the alert box
-   * */
-  static void showAlertDialog(
-      BuildContext context, WidgetRef ref, String message) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text(StringsUtil.ALERT_TEXT),
-          content: Text(message),
-          actions: <Widget>[
-            TextButton(
-              child: const Text(StringsUtil.OK_BUTTON_TEXT),
-              onPressed: () {
-                ref.read(alertMessageProvider.notifier).state = null;
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   static Future<String?> getDeviceToken() async {
     final fcm = FirebaseMessaging.instance;
     await fcm.requestPermission();
@@ -80,6 +58,19 @@ class Utils {
     return null;
   }
 
+  static String formattedText(String type) {
+    return {
+          "HALF_DAY": "Half Day",
+          "FULL_DAY": "Full Day",
+          "MANAGER": "Manager",
+          "FUEL": "Fuel",
+          "NON-FUEL": "Non-fuel",
+          "NON_FUEL": "Non-fuel",
+          "CUSTOMER_ATTENDANT": "Customer Attendant"
+        }[type] ??
+        type;
+  }
+
   static Future<String?> getBearerToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(StringsUtil.TOKEN);
@@ -90,6 +81,26 @@ class Utils {
     }
     printLog("BEARER TOKEN NOT FOUND");
     return "";
+  }
+
+  static Future<void> sessionExpired() async {
+    Utils.printLog("Session expired. Please login again");
+    showToast("Session expired. Please login again!");
+    await SharedPreferenceUtils.deleteValueFromSF();
+
+    // Post-frame ensures the widget tree is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigator = navigatorKey.currentState;
+
+      if (navigator != null) {
+        navigator.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (Route<dynamic> route) => false,
+        );
+      } else {
+        Utils.printLog("Navigation failed: navigatorKey.currentState is null");
+      }
+    });
   }
 
   /**
@@ -137,24 +148,6 @@ class Utils {
   /**
    * this method will request permission before download
    * */
-  // static Future<bool> requestPermission(ps.Permission permission) async {
-  //   if (permission == ps.Permission.manageExternalStorage) {
-  //     // iOS doesn't support manageExternalStorage, so return true for storage
-  //     return true;
-  //   }
-
-  //   final result = await permission.request();
-  //   switch (result) {
-  //     case ps.PermissionStatus.granted:
-  //     case ps.PermissionStatus.limited:
-  //       return true; // Permission granted or limited access granted
-  //     case ps.PermissionStatus.denied:
-  //     case ps.PermissionStatus.restricted:
-  //     case ps.PermissionStatus.permanentlyDenied:
-  //     case ps.PermissionStatus.provisional:
-  //       return false; // Permission denied or restricted
-  //   }
-  // }
 
   static Future<bool> requestStoragePermission() async {
     if (Platform.isIOS) return true;
@@ -174,37 +167,6 @@ class Utils {
       return await ps.Permission.storage.request().isGranted;
     }
   }
-
-  // Future<bool> requestStoragePermission() async {
-  //   if (Platform.isIOS) return true;
-
-  //   if (Platform.isAndroid && androidInfo.version.sdkInt >= 30) {
-  //     return await ps.Permission.manageExternalStorage.request().isGranted;
-  //   } else {
-  //     return await ps.Permission.storage.request().isGranted;
-  //   }
-  // }
-
-  // static Future<bool> requestPermission(ps.Permission permission) async {
-  //   if (Platform.isIOS) {
-  //     return true; // iOS uses app sandbox and doesn't need this
-  //   }
-
-  //   // Actually request permission even for manageExternalStorage
-  //   final result = await permission.request();
-
-  //   switch (result) {
-  //     case ps.PermissionStatus.granted:
-  //     case ps.PermissionStatus.limited:
-  //       return true;
-  //     case ps.PermissionStatus.denied:
-  //     case ps.PermissionStatus.restricted:
-  //     case ps.PermissionStatus.permanentlyDenied:
-  //     case ps.PermissionStatus.provisional:
-  //     default:
-  //       return false;
-  //   }
-  // }
 
   static String toSlashDateFormat(String inputDate) {
     try {
@@ -255,40 +217,30 @@ class Utils {
    * it will display one alert box where we can take picture from gallery and camera
    * */
 
-  // static Future<void> takePicture(
-  //   BuildContext context,
-  //   ImagePicker picker,
-  //   Function(File) onImagePicked,
-  //   Function(File)? onDocumentPicked,
-  // ) async {
-  //   final _PickOption? selectedOption = await _showSourcePickerDialog(context);
-
-  //   if (selectedOption == null) return;
-
-  //   if (selectedOption == _PickOption.camera ||
-  //       selectedOption == _PickOption.gallery) {
-  //     final pickedFile = await picker.pickImage(
-  //       source: selectedOption == _PickOption.camera
-  //           ? ImageSource.camera
-  //           : ImageSource.gallery,
-  //       imageQuality: 50,
-  //     );
-
-  //     if (pickedFile != null) {
-  //       _cropImage(context, File(pickedFile.path), onImagePicked);
-  //     }
-  //   } else if (selectedOption == _PickOption.document) {
-  //     _pickPdfFile(context, onDocumentPicked!);
-  //   }
-  // }
-
   static Future<void> takePicture(
     BuildContext context,
     ImagePicker picker,
     Function(File) onImagePicked, {
+    bool showDocument = false,
+    bool isShowOnlyCamera = false,
     Function(File)? onDocumentPicked,
   }) async {
-    final _PickOption? selectedOption = await _showSourcePickerDialog(context);
+    if (isShowOnlyCamera) {
+      final pickedFile = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 50,
+      );
+      if (pickedFile != null) {
+        _cropImage(context, File(pickedFile.path), onImagePicked);
+      }
+      return;
+    }
+
+    // Pass showDocument to the bottom sheet
+    final _PickOption? selectedOption = await _showSourcePickerDialog(
+      context,
+      showDocument: showDocument,
+    );
 
     if (selectedOption == null) return;
 
@@ -300,9 +252,7 @@ class Utils {
             : ImageSource.gallery,
         imageQuality: 50,
       );
-
       if (pickedFile != null) {
-        // ignore: use_build_context_synchronously
         _cropImage(context, File(pickedFile.path), onImagePicked);
       }
     } else if (selectedOption == _PickOption.document) {
@@ -310,13 +260,18 @@ class Utils {
         _pickPdfFile(context, onDocumentPicked);
       } else {
         Utils.showToasts(
-            "Document picker not supported here", context, ToastGravity.CENTER);
+          "Document picker not supported here",
+          context,
+          ToastGravity.CENTER,
+        );
       }
     }
   }
 
   static Future<_PickOption?> _showSourcePickerDialog(
-      BuildContext context) async {
+    BuildContext context, {
+    bool showDocument = false,
+  }) async {
     return showModalBottomSheet<_PickOption>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -343,21 +298,20 @@ class Utils {
                     label: "Camera",
                     onTap: () => Navigator.pop(context, _PickOption.camera),
                   ),
-                  _buildPickerOption(
-                    context,
-                    icon: Icons.picture_as_pdf,
-                    label: "Document",
-                    onTap: () => Navigator.pop(context, _PickOption.document),
-                  ),
+                  if (showDocument)
+                    _buildPickerOption(
+                      context,
+                      icon: Icons.picture_as_pdf,
+                      label: "Document",
+                      onTap: () => Navigator.pop(context, _PickOption.document),
+                    ),
                 ],
               ),
               Positioned(
                 top: -Constant.SIZE_10,
                 right: -Constant.SIZE_10,
                 child: GestureDetector(
-                  onTap: () => {
-                    NavUtil.onBackPressed(context),
-                  },
+                  onTap: () => NavUtil.onBackPressed(context),
                   child: Container(
                     padding: EdgeInsets.all(Constant.SIZE_05),
                     child: Icon(
@@ -368,18 +322,6 @@ class Utils {
                   ),
                 ),
               ),
-              // Positioned(
-              //   top: -10,
-              //   right: -10,
-              //   child: GestureDetector(
-              //     onTap: () => NavUtil.onBackPressed(context),
-              //     child: Icon(
-              //       Icons.close,
-              //       size: Constant.CONTAINER_SIZE_24,
-              //       color: Constant.BLACK_PRIMARY,
-              //     ),
-              //   ),
-              // ),
             ],
           ),
         ),
@@ -447,132 +389,6 @@ class Utils {
       Utils.showToasts("No PDF file selected.", context, ToastGravity.CENTER);
     }
   }
-
-  // static Future<XFile?> takePicture(
-  //   BuildContext context,
-  //   ImagePicker picker,
-  //   Function(File) onImagePicked,
-  // ) async {
-  //   ImageSource? selectedSource = await _showImageSourceDialog(context);
-
-  //   if (selectedSource == null) return null;
-
-  //   final pickedFile = await picker.pickImage(
-  //     source: selectedSource,
-  //     imageQuality: 50,
-  //   );
-
-  //   if (pickedFile != null) {
-  //     // ignore: use_build_context_synchronously
-  //     _cropImage(context, File(pickedFile.path), onImagePicked);
-  //   }
-
-  //   return pickedFile;
-  // }
-
-  // static Future<ImageSource?> _showImageSourceDialog(
-  //     BuildContext context) async {
-  //   return showModalBottomSheet<ImageSource>(
-  //     context: context,
-  //     shape: const RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-  //     ),
-  //     builder: (context) => SafeArea(
-  //       child: Container(
-  //         height: 150,
-  //         padding: const EdgeInsets.all(16),
-  //         child: Stack(
-  //           children: [
-  //             Row(
-  //               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  //               children: [
-  //                 Column(
-  //                   children: [
-  //                     SizedBox(
-  //                       height: Constant.CONTAINER_SIZE_10,
-  //                     ),
-  //                     Container(
-  //                       height: Constant.CONTAINER_SIZE_70,
-  //                       width: Constant.CONTAINER_SIZE_70,
-  //                       decoration: BoxDecoration(
-  //                         color: Constant.GREEN_PRIMARY,
-  //                         borderRadius: BorderRadius.circular(Constant.SIZE_10),
-  //                       ),
-  //                       child: IconButton(
-  //                         icon: const Icon(
-  //                           Icons.photo,
-  //                           color: Constant.WHITE_PRIMARY,
-  //                         ),
-  //                         onPressed: () =>
-  //                             Navigator.pop(context, ImageSource.gallery),
-  //                         color: Constant.BLACK_PRIMARY,
-  //                         iconSize: Constant.CONTAINER_SIZE_30,
-  //                         padding: EdgeInsets.all(Constant.SIZE_05),
-  //                         constraints: const BoxConstraints(),
-  //                       ),
-  //                     ),
-  //                     SizedBox(
-  //                       height: Constant.CONTAINER_SIZE_10,
-  //                     ),
-  //                     Text(
-  //                       "Gallery",
-  //                       style: AppStyles.customTextStyle(
-  //                         context,
-  //                         Constant.BLACK_PRIMARY,
-  //                         Constant.FONT_WEIGHT_500,
-  //                         Constant.CONTAINER_SIZE_18,
-  //                       ),
-  //                     )
-  //                   ],
-  //                 ),
-  //                 Column(
-  //                   children: [
-  //                     SizedBox(
-  //                       height: Constant.CONTAINER_SIZE_10,
-  //                     ),
-  //                     Container(
-  //                       height: Constant.CONTAINER_SIZE_70,
-  //                       width: Constant.CONTAINER_SIZE_70,
-  //                       decoration: BoxDecoration(
-  //                         color: Constant.GREEN_PRIMARY,
-  //                         borderRadius: BorderRadius.circular(Constant.SIZE_10),
-  //                       ),
-  //                       child: IconButton(
-  //                         icon: const Icon(
-  //                           Icons.camera,
-  //                           color: Constant.WHITE_PRIMARY,
-  //                         ),
-  //                         onPressed: () =>
-  //                             Navigator.pop(context, ImageSource.camera),
-  //                         color: Constant.BLACK_PRIMARY,
-  //                         iconSize: Constant.CONTAINER_SIZE_30,
-  //                         padding: EdgeInsets.all(Constant.SIZE_05),
-  //                         constraints: const BoxConstraints(),
-  //                       ),
-  //                     ),
-  //                     SizedBox(
-  //                       height: Constant.CONTAINER_SIZE_10,
-  //                     ),
-  //                     Text(
-  //                       "Camera",
-  //                       style: AppStyles.customTextStyle(
-  //                         context,
-  //                         Constant.BLACK_PRIMARY,
-  //                         Constant.FONT_WEIGHT_500,
-  //                         Constant.CONTAINER_SIZE_18,
-  //                       ),
-  //                     )
-  //                   ],
-  //                 ),
-  //               ],
-  //             ),
-
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
 
   /**
    * it will help to crop image 
@@ -1164,7 +980,7 @@ class Utils {
                 Text(
                   StringsUtil.CLOSEAPP_TEXT,
                   style: AppStyles.customTextStyle(
-                      context, const Color(0xFF666666), FontWeight.w400, 16),
+                      context, Constant.BLACK_SECONDARY, FontWeight.w400, 16),
                   textAlign: TextAlign.left,
                 ),
                 const SizedBox(height: 20.0),
@@ -1321,6 +1137,9 @@ class Utils {
   static Future<void> showCustomDialogueBox({
     required BuildContext context,
     required String title,
+    bool? isRemove,
+    bool? isReject,
+    bool? isYesbutton,
     required String message,
     required VoidCallback onConfirm,
   }) async {
@@ -1351,7 +1170,7 @@ class Utils {
                 Text(
                   message,
                   style: AppStyles.customTextStyle(
-                      context, const Color(0xFF666666), FontWeight.w400, 16),
+                      context, Constant.BLACK_SECONDARY, FontWeight.w400, 16),
                   textAlign: TextAlign.left,
                 ),
                 const SizedBox(height: 20.0),
@@ -1379,14 +1198,21 @@ class Utils {
                         onConfirm();
                       },
                       style: title == "Confirm Deletion?" ||
-                              title == "Confirm Deletion"
+                              title == "Confirm Deletion" ||
+                              isRemove == true ||
+                              isYesbutton == true
                           ? AppStyles.alertDeleteBoxButtonStyle()
                           : AppStyles.alertBoxButtonStyle(),
                       child: Text(
                         title == "Confirm Deletion?" ||
-                                title == "Confirm Deletion"
-                            ? 'Delete'
-                            : 'Yes',
+                                title == "Confirm Deletion" ||
+                                isRemove == true
+                            ? isRemove == true
+                                ? isReject == true
+                                    ? 'Reject'
+                                    : 'Remove'
+                                : 'Delete'
+                            : '   Yes  ',
                         style: AppStyles.customTextStyle(context,
                             Constant.WHITE_PRIMARY, FontWeight.w500, 16),
                       ),
@@ -1704,7 +1530,7 @@ class Utils {
           label: "Employee",
         ),
         BottomNavigationBarItem(
-          icon: buildNavIcon(ImageAndSvgUtils.CREDIT_ICON, 3),
+          icon: buildNavIcon(ImageAndSvgUtils.CREDIT_CUSTOMER_ICON, 3),
           label: "Credit",
         ),
         BottomNavigationBarItem(

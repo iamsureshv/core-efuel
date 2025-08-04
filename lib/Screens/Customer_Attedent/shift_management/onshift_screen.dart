@@ -371,8 +371,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       child: Container(
         height: Constant.CONTAINER_SIZE_30,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -443,7 +442,8 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
   void _showLeaveRequestBottomSheet() => Utils.showAnimatedBottomDialog(
         context: context,
         header: "Leave Request",
-        child: const LeaveRequestBottomSheet(selectedLeaveType: ''),
+        child:
+            const LeaveRequestBottomSheet(selectedLeaveType: '', isEdit: false),
       );
 
   Widget _buildShiftCard(BuildContext context, AttendancesModel shift) {
@@ -457,14 +457,44 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(Utils.toSlashDateFormat(shift.startDate!),
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16)),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      Utils.toSlashDateFormat(shift.startDate!),
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                    shift.status! == "Pending"
+                        ? "Admin hasn’t approved yet"
+                        : shift.status! == "Rejected"
+                            ? "Admin rejected the leave request"
+                            : "",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        shift.status! == "Pending"
+                            ? Constant.BLACK_PRIMARY
+                            : statusColor,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16)),
+              ],
+            ),
             Text(
-              shift.status!,
+              shift.status! == "Pending"
+                  ? "Requested for leave"
+                  : shift.status!,
               style: AppStyles.customTextStyle(
                 context,
                 statusColor,

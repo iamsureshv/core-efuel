@@ -160,12 +160,28 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
 
                   return ListView.builder(
                     itemCount: filteredData.keys.length,
-                    padding: EdgeInsets.only(
-                        top: Constant.SIZE_08, left: 5, right: 5),
+                    padding: const EdgeInsets.only(top: 8, left: 5, right: 5),
                     itemBuilder: (context, monthIndex) {
-                      String month = filteredData.keys.elementAt(monthIndex);
+                      // Sort months descending by DateTime
+                      List<String> sortedMonths = filteredData.keys.toList()
+                        ..sort((a, b) {
+                          final aDate = DateFormat('MMMM-yyyy').parse(a);
+                          final bDate = DateFormat('MMMM-yyyy').parse(b);
+                          return bDate.compareTo(aDate); // descending
+                        });
+
+                      String month = sortedMonths[monthIndex];
                       List<Map<String, String>> salesList =
                           filteredData[month]!;
+
+                      // Sort dates descending within the month
+                      salesList.sort((a, b) {
+                        final aDate =
+                            DateFormat('dd-MM-yyyy').parse(a['date'] ?? '');
+                        final bDate =
+                            DateFormat('dd-MM-yyyy').parse(b['date'] ?? '');
+                        return bDate.compareTo(aDate); // descending
+                      });
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,8 +192,8 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
                                 AppStyles.listCardHeaderContainerDecoration(
                                     context),
                             padding: const EdgeInsets.all(12),
-                            margin: EdgeInsets.symmetric(
-                                vertical: Constant.SIZE_05, horizontal: 8),
+                            margin: const EdgeInsets.symmetric(
+                                vertical: 5, horizontal: 8),
                             child: Text(
                               month,
                               style: AppStyles.customTextStyle(

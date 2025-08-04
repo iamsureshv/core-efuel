@@ -3,8 +3,9 @@ import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/view_pe
 import 'package:efuelsoft/common/app_imports.dart';
 
 class OtherApprovalScreen extends ConsumerStatefulWidget {
-  const OtherApprovalScreen({super.key});
+  const OtherApprovalScreen({super.key, required this.petrolPumpId});
 
+  final int petrolPumpId;
   @override
   ConsumerState<OtherApprovalScreen> createState() =>
       _OtherApprovalScreenState();
@@ -22,14 +23,16 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
 
     setState(() {
       loginUserId = userId;
-      petrolPumpId = pumpId;
+      petrolPumpId = petrolPumpId;
     });
+
+    Utils.printLog("PUMP IS $pumpId");
   }
 
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
-      'petrolPumpId': petrolPumpId,
+      'petrolPumpId': widget.petrolPumpId,
     });
     final approvalAsync = ref.watch(getApprovalListProvider(params));
 
@@ -79,7 +82,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
     return GestureDetector(
       onTap: () => _showBottomSheet(context, leave),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10, left: 10, right: 10, top: 5),
+        margin: const EdgeInsets.only(bottom: 10, left: 5, right: 5, top: 5),
         padding: const EdgeInsets.all(10),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
@@ -89,7 +92,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Leave Request for ${_formattedLeave(leave.type)}",
+                    "Leave Request for ${Utils.formattedText(leave.type)}",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -195,13 +198,5 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
       ),
       builder: (_) => ViewPendingApprovalBottomSheet(leave: leave),
     );
-  }
-
-  String _formattedLeave(String type) {
-    return {
-          "HALF_DAY": "Half Day",
-          "FULL_DAY": "Full Day",
-        }[type] ??
-        type;
   }
 }

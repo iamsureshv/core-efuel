@@ -51,8 +51,10 @@ class _PreviewDailySalesScreenState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -100,19 +102,19 @@ class _PreviewDailySalesScreenState
                           });
                         },
                         child: AnimatedContainer(
-                          duration:const Duration(milliseconds: 300),
-                          margin:
-                           const   EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          padding:
-                           const   EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Constant.BLACK_PRIMARY
                                 : Constant.transparent,
-                            borderRadius: BorderRadius.circular(
-                                Constant.SIZE_10),
+                            borderRadius:
+                                BorderRadius.circular(Constant.SIZE_10),
                             border: Border.all(
-                              color: const Color(0xFFC6C6C6),
+                              color: Constant.GREYISH_BLUE,
                               width: 0.5,
                             ),
                           ),
@@ -135,7 +137,7 @@ class _PreviewDailySalesScreenState
                 ),
 
                 Container(
-                  decoration: AppStyles.listCardContainerDecoration(context),
+                  decoration: AppStyles.cardContainerDecoration(context),
                   padding: EdgeInsets.all(10),
                   child: Column(
                     children: [
@@ -185,16 +187,16 @@ class _PreviewDailySalesScreenState
                             );
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                            ),
+                            padding: EdgeInsets.only(
+                                left: Constant.CONTAINER_SIZE_12),
                             decoration: BoxDecoration(
                               color: Constant.WHITE_SECONDARY,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.image, color: Colors.black54),
+                                SvgPicture.asset(
+                                    ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
@@ -228,7 +230,7 @@ class _PreviewDailySalesScreenState
                       children: [
                         Container(
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +266,7 @@ class _PreviewDailySalesScreenState
                         SizedBox(height: 10),
                         Container(
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +302,7 @@ class _PreviewDailySalesScreenState
                         SizedBox(height: 10),
                         Container(
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,

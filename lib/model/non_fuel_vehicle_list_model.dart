@@ -2,6 +2,7 @@ class NonFuelVehicleListModel {
   String driverFullName;
   String vehicleNumber;
   int? createdByUserId;
+  int? assignedToUserId;
   int? customerId;
   int? petrolPumpId;
   List<NonFuelProduct> products;
@@ -10,6 +11,7 @@ class NonFuelVehicleListModel {
     required this.driverFullName,
     required this.vehicleNumber,
     this.createdByUserId,
+    this.assignedToUserId,
     this.customerId,
     required this.petrolPumpId,
     required this.products,
@@ -21,11 +23,12 @@ class NonFuelVehicleListModel {
       driverFullName: json['driverFullName'] ?? '',
       vehicleNumber: json['vehicleNumber'] ?? '',
       createdByUserId: json['createdByUserId'] ?? 0,
+      assignedToUserId: json['assignedToUserId'] ?? 0,
       customerId: json['customerId'] ?? 0,
       petrolPumpId: json['petrolPumpId'] ?? 0,
       products: (json['products'] as List<dynamic>)
-          .map((item) =>
-              NonFuelProduct.fromJson(item)) // Convert List of Maps to List<Product>
+          .map((item) => NonFuelProduct.fromJson(
+              item)) // Convert List of Maps to List<Product>
           .toList(),
     );
   }
@@ -33,6 +36,7 @@ class NonFuelVehicleListModel {
         "driverFullName": driverFullName,
         "vehicleNumber": vehicleNumber,
         "createdByUserId": createdByUserId,
+        "assignedToUserId": assignedToUserId,
         "customerId": customerId,
         "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.updateToJson()).toList(),
@@ -42,6 +46,7 @@ class NonFuelVehicleListModel {
         "driverFullName": driverFullName,
         "vehicleNumber": vehicleNumber,
         "createdByUserId": createdByUserId,
+        "assignedToUserId": assignedToUserId,
         "customerId": customerId,
         "petrolPumpId": petrolPumpId,
         "products": products.map((p) => p.toJson()).toList(),

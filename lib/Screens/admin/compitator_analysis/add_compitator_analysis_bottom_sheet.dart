@@ -88,9 +88,9 @@ class _AddCompitatorAnalysisBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Approval?",
+      title: "Confirm Submission",
       message:
-          "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
+          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
       onConfirm: () async {
         setState(() => _isLoading = true);
         try {
@@ -148,7 +148,7 @@ class _AddCompitatorAnalysisBottomSheetState
                     Expanded(
                       child: CommonTextFieldWidget(
                         header: "Competitor Name*",
-                        placeholder: "Enter Text",
+                        placeholder: StringsUtil.ENTER_TEXT,
                         controller: compitatorNameController,
                         errorText: formState.serialNumberError,
                         onChanged: (val) => ref
@@ -179,8 +179,7 @@ class _AddCompitatorAnalysisBottomSheetState
                     minimumSize: Size.fromHeight(Constant.CONTAINER_SIZE_48),
                     backgroundColor: Constant.GREEN_PRIMARY,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.SIZE_10),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   child: Text(
@@ -358,14 +357,10 @@ class _AddCompitatorAnalysisBottomSheetState
         const SizedBox(height: 5),
         GestureDetector(
           onTap: () {
-            showModalBottomSheet(
-              backgroundColor: Constant.WHITE_PRIMARY,
+            Utils.showAnimatedBottomDialog(
               context: context,
-              isScrollControlled: false,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-              builder: (context) => CommonDropdownBottomSheet(
+              header: "",
+              child: CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
                 initialSelectedValue: selectedValue,
@@ -380,7 +375,7 @@ class _AddCompitatorAnalysisBottomSheetState
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
-                color: errorText != null ? Colors.red : const Color(0xFF666666),
+                color: errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),

@@ -119,7 +119,7 @@ class _ForgetPasswordOtpValidationScreenState
             "We have sent a 4-digit OTP to your ${widget.emailID}",
             style: AppStyles.customTextStyle(
               context,
-              const Color(0xFFC6C6C6),
+              Constant.GREYISH_BLUE,
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
@@ -272,11 +272,13 @@ class _ForgetPasswordOtpValidationScreenState
 
       if (!mounted) return;
 
-      final isSuccess = response.message?.isNotEmpty == true;
-      final message = isSuccess ? response.message : response.error;
+      final message = response.message ?? 'Something went wrong';
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
 
       Utils.showToasts(
-        message ?? 'Something went wrong',
+        message,
         // ignore: use_build_context_synchronously
         context,
         ToastGravity.CENTER,
@@ -284,7 +286,7 @@ class _ForgetPasswordOtpValidationScreenState
 
       setState(() => _isLoading = false);
 
-      if (isSuccess) {
+      if (statusCode == 200) {
         NavUtil.navigateToPushScreen(
           // ignore: use_build_context_synchronously
           context,
@@ -308,11 +310,24 @@ class _ForgetPasswordOtpValidationScreenState
 
     try {
       final response = await ref.read(createPostApiProvider(params).future);
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
 
-      if (message != null && message.isNotEmpty) {
+      if (!mounted) return;
+
+      final message = response.message ?? 'Something went wrong';
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+        message,
+        // ignore: use_build_context_synchronously
+        context,
+        ToastGravity.CENTER,
+      );
+
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
         // ignore: use_build_context_synchronously
         Utils.showToasts(message, context, ToastGravity.CENTER);
       }

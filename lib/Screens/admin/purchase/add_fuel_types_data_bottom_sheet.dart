@@ -43,14 +43,38 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
 
   void _calculateTotalAmount() {
     final base = double.tryParse(baseValueController.text) ?? 0.0;
-    final vat = double.tryParse(vatController.text) ?? 0.0;
-    final tcs = double.tryParse(tcsController.text) ?? 0.0;
 
+    double vat = 0.0;
+    if (widget.fuelType.toUpperCase() == "MS") {
+      vat = base * 0.28;
+      vatController.text = vat.toStringAsFixed(2);
+      ref.read(addPurchaseProvider.notifier).setVat(vat.toStringAsFixed(2));
+    } else if (widget.fuelType.toUpperCase() == "HSD") {
+      vat = base * 0.24;
+      vatController.text = vat.toStringAsFixed(2);
+      ref.read(addPurchaseProvider.notifier).setVat(vat.toStringAsFixed(2));
+    } else {
+      // VAT entered manually; read from controller
+      vat = double.tryParse(vatController.text) ?? 0.0;
+    }
+
+    final tcs = double.tryParse(tcsController.text) ?? 0.0;
     final total = base + vat + tcs;
     amountController.text = total.toStringAsFixed(2);
 
     ref.read(addPurchaseProvider.notifier).setMsAmount(amountController.text);
   }
+
+  // void _calculateTotalAmount() {
+  //   final base = double.tryParse(baseValueController.text) ?? 0.0;
+  //   final vat = double.tryParse(vatController.text) ?? 0.0;
+  //   final tcs = double.tryParse(tcsController.text) ?? 0.0;
+
+  //   final total = base + vat + tcs;
+  //   amountController.text = total.toStringAsFixed(2);
+
+  //   ref.read(addPurchaseProvider.notifier).setMsAmount(amountController.text);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +162,21 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                         ref.watch(addPurchaseProvider.notifier).setVat(value);
                       },
                       isDecimalEnable: true,
+                      isReadOnly: widget.fuelType.toUpperCase() == "MS" ||
+                          widget.fuelType.toUpperCase() == "HSD",
                     ),
+
+                    // CommonTextFieldWidget(
+                    //   header: "VAT*",
+                    //   placeholder: "Enter Number",
+                    //   errorText: validationState.vatError,
+                    //   controller: vatController,
+                    //   onChanged: (value) {
+                    //     _calculateTotalAmount();
+                    //     ref.watch(addPurchaseProvider.notifier).setVat(value);
+                    //   },
+                    //   isDecimalEnable: true,
+                    // ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

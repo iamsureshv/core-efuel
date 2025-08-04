@@ -20,8 +20,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
             (json) => DropdownData.fromJson(json));
       } else {
         String url =
-            '${NetworkUrl.BASE_URL}efuel/dropdown?petrolPumpId=$petrolPumpId';
-        Utils.printLog("URL ::::::::::::: $url");
+            '${NetworkUrl.BASE_URL}efuel/shift/dropdown?petrolPumpId=$petrolPumpId';
         state = await loginService.getAllDropdownServices(url);
       }
     } catch (e) {
@@ -53,8 +52,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
         );
       } else {
         String url =
-            '${NetworkUrl.BASE_URL}efuel/products?category=$category&petrolPumpId=$petrolPumpId';
-        Utils.printLog(" url ::::::::::::: $url");
+            '${NetworkUrl.BASE_URL}efuel/credit/products?category=$category&petrolPumpId=$petrolPumpId';
         final data = await loginService.getAllDropdownServices(url);
         Utils.printLog(
             "${data.productType} Original  Data  ${data.toString()}");
@@ -99,8 +97,7 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
         );
       } else {
         String url =
-            '${NetworkUrl.BASE_URL}efuel/dropdown?key=$category&petrolPumpId=$petrolPumpId';
-        Utils.printLog(" url ::::::::::::: $url");
+            '${NetworkUrl.BASE_URL}efuel/shift/dropdown?key=$category&petrolPumpId=$petrolPumpId';
         final data = await loginService.getAllDropdownServices(url);
         Utils.printLog("${data.productType} Original Data ${data.toString()}");
 
@@ -147,30 +144,6 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
         Utils.printLog("Unknown dropdown type: $type");
     }
   }
-
-  // void updateItem(String type, String oldValue, String newValue) {
-  //   final current = state;
-  //   if (current == null) return;
-
-  //   List<String> updatedList(List<String> list) {
-  //     return list.map((e) => e == oldValue ? newValue : e).toList();
-  //   }
-
-  //   switch (type) {
-  //     case 'product_category':
-  //       state = current.copyWith(
-  //           productCategory: updatedList(current.productCategory));
-  //       break;
-  //     case 'product_type':
-  //       state = current.copyWith(productType: updatedList(current.productType));
-  //       break;
-  //     case 'product_name':
-  //       state = current.copyWith(productName: updatedList(current.productName));
-  //       break;
-  //     default:
-  //       Utils.printLog("Unknown dropdown type: $type");
-  //   }
-  // }
 
   void updateItem(String type, String oldValue, String newValue) {
     final current = state;
@@ -235,7 +208,6 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
   }
 }
 
-// Riverpod Provider for DropdownNotifier
 final dropdownProvider = StateNotifierProvider<DropdownNotifier, DropdownData?>(
   (ref) => DropdownNotifier(ref),
 );

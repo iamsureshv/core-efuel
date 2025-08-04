@@ -63,14 +63,17 @@ class ListUtil {
     "Remove Competitor"
   ];
 
-  static final List<String> designationList = [
+  static final List<String> designationAdminList = [
     "Manager",
     "Customer Attendant",
   ];
-
+  static final List<String> designationManagerList = [
+    "Customer Attendant",
+  ];
   static final List<String> repaymentTermsList = [
     "Weekly",
-    "30 Days",
+    // "30 Days",
+    "Forthnight",
     "Monthly",
   ];
 

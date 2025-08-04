@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/super_admin/subscriber_details_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:excel/excel.dart';
 
@@ -43,6 +44,8 @@ class _PreviewUploadedDetailsState
             companyName: row[4]?.value.toString() ?? '',
             address: row[5]?.value.toString() ?? '',
             startDate: row[6]?.value.toString() ?? '',
+            endDate: row[7]?.value.toString() ?? '',
+            type: row[8]?.value.toString() ?? '',
           ));
         }
       }
@@ -102,6 +105,10 @@ class _PreviewUploadedDetailsState
   Widget _buildSearchBar() => SearchBarWidget(
         placeholder: "Search by FullName",
         controller: _searchWord,
+        onChanged: (value) {
+          setState(() {});
+          ref.read(searchQueryProvider.notifier).state = value;
+        },
       );
 
   Widget _buildUserList(List<SubscriptionCustomer> users) {
@@ -119,7 +126,7 @@ class _PreviewUploadedDetailsState
         final user = users[index];
         return Container(
           margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-          decoration: AppStyles.listCardContainerDecoration(context),
+          decoration: AppStyles.cardContainerDecoration(context),
           child: ListTile(
             title: Text(user.fullName,
                 style: AppStyles.customTextStyle(
@@ -136,6 +143,10 @@ class _PreviewUploadedDetailsState
                         Constant.CONTAINER_SIZE_14))
                 : null,
             trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              NavUtil.navigateToPushScreen(
+                  context, SubscriberDetailScreen(user: user));
+            },
           ),
         );
       },
@@ -153,7 +164,7 @@ class _PreviewUploadedDetailsState
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
             ),
           ),
-          child: Text("Continue",
+          child: Text(StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
@@ -198,6 +209,7 @@ class _PreviewUploadedDetailsState
       }
     } catch (e) {
       // Optionally log the error
+      if (mounted) setState(() => _isLoading = false);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

@@ -1,4 +1,3 @@
-// import 'package:school/utility/route_animation.dart';
 import 'package:efuelsoft/utility/route_animation.dart';
 import 'package:flutter/material.dart';
 

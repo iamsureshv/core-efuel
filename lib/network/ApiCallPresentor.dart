@@ -18,12 +18,17 @@ class ApiCallPresentor {
     var responseBody = await response.transform(utf8.decoder).join();
     Utils.printLog('Presentor Response body: $responseBody');
 
-    try {
-      final jsonBody = responseBody;
-      return jsonBody;
-    } catch (_) {
-      final message = Utils.handleStatusCode(response.statusCode);
-      throw Exception(message);
+    if (response.statusCode == 401) {
+      await Utils.sessionExpired();
+      // return null;
+    } else {
+      try {
+        final jsonBody = responseBody;
+        return jsonBody;
+      } catch (_) {
+        final message = Utils.handleStatusCode(response.statusCode);
+        throw Exception(message);
+      }
     }
   }
 
@@ -246,14 +251,31 @@ class ApiCallPresentor {
             image2,
             imageKey3,
             image3);
-    print("response===${response.statusCode}");
-    if (response != null) {
-      Utils.printLog("response code ==${response.statusCode}");
-      var responseData = await response.stream.toBytes();
-      var responseString = String.fromCharCodes(responseData);
-      Utils.printLog('ResponseString==$responseString');
-      return responseString;
-    } else {}
+    final statusCode = response.statusCode;
+    var responseData = await response.stream.toBytes();
+    var responseBody = String.fromCharCodes(responseData);
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception("Received null or empty response body");
+      }
+    }
+    // print("response===${response.statusCode}");
+    // if (response != null) {
+    //   Utils.printLog("response code ==${response.statusCode}");
+    //   var responseData = await response.stream.toBytes();
+    //   var responseString = String.fromCharCodes(responseData);
+    //   Utils.printLog('ResponseString==$responseString');
+    //   return responseString;
+    // } else {}
   }
 
   Future asyncPutMultiplePurchaseUploadPresenter(
@@ -284,13 +306,23 @@ class ApiCallPresentor {
       imageKey3,
       image3,
     );
-    print("response===${response.statusCode}");
-    if (response != null) {
-      Utils.printLog("response code ==${response.statusCode}");
-      var responseData = await response.stream.toBytes();
-      var responseString = String.fromCharCodes(responseData);
-      Utils.printLog('ResponseString==$responseString');
-      return responseString;
-    } else {}
+
+    final statusCode = response.statusCode;
+    var responseData = await response.stream.toBytes();
+    var responseBody = String.fromCharCodes(responseData);
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception("Received null or empty response body");
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ class ViewLeaveAndPendingModel {
   String? startTime;
   String? endTime;
   String? purpose;
+  String? remarks;
   String? status;
 
   ViewLeaveAndPendingModel(
@@ -11,6 +12,7 @@ class ViewLeaveAndPendingModel {
       this.type,
       this.startTime,
       this.endTime,
+      this.remarks,
       this.purpose,
       this.status});
 
@@ -19,6 +21,7 @@ class ViewLeaveAndPendingModel {
     type = json['type'] ?? "";
     startTime = json['startTime'] ?? "";
     endTime = json['endTime'] ?? "";
+    remarks = json['remarks'] ?? "";
     purpose = json['purpose'] ?? "";
     status = json['status'] ?? "";
   }
@@ -27,6 +30,7 @@ class ViewLeaveAndPendingModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['leaveId'] = this.leaveId;
     data['type'] = this.type;
+    data['remarks'] = this.remarks;
     data['startTime'] = this.startTime;
     data['endTime'] = this.endTime;
     data['purpose'] = this.purpose;

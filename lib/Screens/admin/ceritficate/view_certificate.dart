@@ -140,7 +140,7 @@ class _CertificateDetailsScreenState
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
             vertical: Constant.SIZE_10),
-        decoration: AppStyles.listCardContainerDecoration(context),
+        decoration: AppStyles.cardContainerDecoration(context),
         child: Row(
           children: [
             SvgPicture.asset(

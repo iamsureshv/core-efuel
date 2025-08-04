@@ -43,118 +43,127 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
 
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
-      'partUrl': "efuel/purchaselist",
+      'partUrl': "efuel/purchase/purchaselist",
     });
 
     final purchaseListAsync = ref.watch(getPurchaseListProvider(params));
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: _buildAppBar(context),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Stack(
-        children: [
-          Padding(
-            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SearchBarWidget(
-                  placeholder: "Search by Vendor Name and Invoice No",
-                  controller: searchController,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: Constant.CONTAINER_SIZE_40,
-                        margin:
-                            EdgeInsets.only(bottom: Constant.SIZE_10),
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Select Month",
-                          items: ListUtil.monthList,
-                          selectedValue: selectedMonth,
-                          selectedFilter: selectedMonth != null ? true : false,
-                          onItemSelected: (value) {
-                            Utils.printLog("Selected Month $value");
-                            ref.read(selectedFilterProvider.notifier).state =
-                                value;
-                            setState(() {
-                              selectedMonth = value;
-                            });
-                          },
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: _buildAppBar(context),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SearchBarWidget(
+                    placeholder: "Search by Vendor Name and Invoice No",
+                    controller: searchController,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: Constant.CONTAINER_SIZE_40,
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Select Month",
+                            items: ListUtil.monthList,
+                            selectedValue: selectedMonth,
+                            selectedFilter:
+                                selectedMonth != null ? true : false,
+                            onItemSelected: (value) {
+                              Utils.printLog("Selected Month $value");
+                              ref.read(selectedFilterProvider.notifier).state =
+                                  value;
+                              setState(() {
+                                selectedMonth = value;
+                              });
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: Constant.SIZE_10),
-                    Expanded(
-                      child: Container(
-                        height: Constant.CONTAINER_SIZE_40,
-                        margin:
-                            EdgeInsets.only(bottom: Constant.SIZE_10),
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Stock Type",
-                          items: statusList,
-                          selectedValue: selectedStatus,
-                          selectedFilter: selectedStatus != null ? true : false,
-                          onItemSelected: (value) {
-                            Utils.printLog("Selected Status $value");
-                            ref.read(selectedStatusProvider.notifier).state =
-                                value;
-                            setState(
-                              () {
-                                selectedStatus = value;
-                              },
-                            );
-                          },
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Container(
+                          height: Constant.CONTAINER_SIZE_40,
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Stock Type",
+                            items: statusList,
+                            selectedValue: selectedStatus,
+                            selectedFilter:
+                                selectedStatus != null ? true : false,
+                            onItemSelected: (value) {
+                              Utils.printLog("Selected Status $value");
+                              ref.read(selectedStatusProvider.notifier).state =
+                                  value;
+                              setState(
+                                () {
+                                  selectedStatus = value;
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: purchaseListAsync.when(
-                    data: (purchaseList) =>
-                        _buildPurchaseList(context, purchaseList, searchQuery),
-                    loading: () => Center(child: ColorLoader3()),
-                    error: (err, _) => Center(
-                      child: Text("$err",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
-                          )),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: purchaseListAsync.when(
+                      data: (purchaseList) => _buildPurchaseList(
+                          context, purchaseList, searchQuery),
+                      loading: () => Center(child: ColorLoader3()),
+                      error: (err, _) => Center(
+                        child: Text("$err",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            )),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            if (isLoading) Center(child: ColorLoader3()),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
           ),
-          if (isLoading) Center(child: ColorLoader3()),
-        ],
+          foregroundColor: Constant.WHITE_PRIMARY,
+          onPressed: () {
+            ref.invalidate(selectedImageProvider);
+            ref.invalidate(fuelListProvider);
+            NavUtil.navigateToPushScreen(
+              context,
+              const PurchaseTabScreen(
+                isEdit: false,
+                isSelected: PurchaseStockTab.fuel,
+              ),
+            );
+          },
+          child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
+        ),
+        bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Constant.GREEN_PRIMARY,
-        foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {
-          ref.invalidate(selectedImageProvider);
-          ref.invalidate(fuelListProvider);
-          NavUtil.navigateToPushScreen(
-            context,
-            const PurchaseTabScreen(
-              isEdit: false,
-              isSelected: PurchaseStockTab.fuel,
-            ),
-          );
-        },
-        child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-      ),
-      bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
     );
   }
 
@@ -209,14 +218,21 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             return matchesMonth && matchesStatus && matchesSearch;
           }).toList()
             ?..sort((a, b) => DateFormat("dd-MM-yyyy")
-                .parse(b.createdDate ?? "01-01-1970")
+                .parse(b.invoiceDate ?? "01-01-1970")
                 .compareTo(DateFormat("dd-MM-yyyy")
-                    .parse(a.createdDate ?? "01-01-1970")));
+                    .parse(a.invoiceDate ?? "01-01-1970")));
 
           return monthData.copyWith(purchaseList: filteredPurchases);
         })
         .where((e) => e.purchaseList?.isNotEmpty == true)
         .toList();
+
+    // ✅ Sort the filteredList based on descending month order
+    filteredList.sort((a, b) {
+      final aDate = _parseMonthYear(a.month ?? '');
+      final bDate = _parseMonthYear(b.month ?? '');
+      return bDate.compareTo(aDate); // Descending order
+    });
 
     if (filteredList.isEmpty) {
       return Center(
@@ -256,7 +272,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             ...(monthData.purchaseList ?? []).map((request) => RequestCard(
                   creditId: request.purchaseId ?? 0,
                   name: request.vendorName ?? "Unknown Customer",
-                  date: request.createdDate ?? "Unknown Date",
+                  date: request.invoiceDate ?? "Unknown Date",
                   category: request.purchaseReqType == "Non-fuel"
                       ? "Non-fuel"
                       : "Fuel",
@@ -266,6 +282,19 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
         );
       },
     );
+  }
+
+  DateTime _parseMonthYear(String monthYear) {
+    try {
+      final parts = monthYear.split('-');
+      final monthName = parts[0];
+      final year = parts.length > 1 ? int.tryParse(parts[1]) ?? 1970 : 1970;
+
+      final month = DateFormat.MMMM().parse(monthName).month;
+      return DateTime(year, month);
+    } catch (e) {
+      return DateTime(1970, 1); // fallback
+    }
   }
 
   Widget _buildSelectionField({
@@ -290,8 +319,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
       child: Container(
         height: 30,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -350,7 +378,9 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                     child: SizedBox(
                       height: 10,
                       width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.ARROW_DOWN_SVG,
+                      ),
                     ),
                   )
           ],
@@ -442,8 +472,7 @@ class RequestCard extends ConsumerWidget {
                     purchaseId: creditId,
                   ));
             } else {
-              ref.invalidate(getNonFuelPurchaseListProvider);
-
+              ref.invalidate(viewNonFuelPurchaseProvider);
               NavUtil.navigateToPushScreen(
                   context,
                   NonFuelPurchasePreviewScreen(

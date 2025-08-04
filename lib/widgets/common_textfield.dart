@@ -74,12 +74,31 @@ class CommonTextFieldWidget extends ConsumerWidget {
           inputFormatters: [
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
             if (isDecimalEnable)
-              FilteringTextInputFormatter.allow(
-                  RegExp(r'^-?(0|[1-9]\d*)(\.\d{0,3})?$'))
+              AllowInitialNegativeFormatter(decimalDigits: 3)
             else if (isNumberEnable)
               FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(maxLength),
           ],
+
+          // inputFormatters: [
+          //   FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
+          //   if (isDecimalEnable)
+          //     NegativeOnceDecimalInputFormatter(decimalDigits: 3)
+          //   else if (isNumberEnable)
+          //     FilteringTextInputFormatter.digitsOnly,
+          //   LengthLimitingTextInputFormatter(maxLength),
+          // ],
+
+          // inputFormatters: [
+          //   FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
+          //   if (isDecimalEnable)
+          //     FilteringTextInputFormatter.allow(
+          //       RegExp(r'^-?(\d+)?(\.\d{0,3})?$'),
+          //     )
+          //   else if (isNumberEnable)
+          //     FilteringTextInputFormatter.digitsOnly,
+          //   LengthLimitingTextInputFormatter(maxLength),
+          // ],
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
@@ -162,7 +181,77 @@ class CommonTextFieldWidget extends ConsumerWidget {
   }
 }
 
+// import 'package:flutter/services.dart';
+
+class AllowInitialNegativeFormatter extends TextInputFormatter {
+  final int decimalDigits;
+
+  AllowInitialNegativeFormatter({this.decimalDigits = 3});
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+
+    // Allow empty input
+    if (text.isEmpty) return newValue;
+
+    // Allow just '-'
+    if (text == '-') return newValue;
+
+    // Disallow inserting '-' if number already exists
+    if (text.contains('-') && !text.startsWith('-')) return oldValue;
+
+    // Allow only one '-' at the beginning
+    if (text.indexOf('-') > 0) return oldValue;
+
+    // Regex: optional minus, digits, optional decimal
+    final regex =
+        RegExp(r'^-?\d*(\.\d{0,' + decimalDigits.toString() + r'})?$');
+
+    if (!regex.hasMatch(text)) return oldValue;
+
+    return newValue;
+  }
+}
+
+
 class AlwaysDisabledFocusNode extends FocusNode {
   @override
   bool get hasFocus => false;
 }
+
+// class NegativeOnceDecimalInputFormatter extends TextInputFormatter {
+//   final int decimalDigits;
+
+//   NegativeOnceDecimalInputFormatter({this.decimalDigits = 3});
+
+//   @override
+//   TextEditingValue formatEditUpdate(
+//     TextEditingValue oldValue,
+//     TextEditingValue newValue,
+//   ) {
+//     final text = newValue.text;
+
+//     // Allow empty
+//     if (text.isEmpty) return newValue;
+
+//     // Allow only initial negative sign
+//     if (text == '-') return newValue;
+
+//     // Check if '-' is inserted after digits -> reject
+//     if (text.substring(1).contains('-')) return oldValue;
+
+//     // Only allow one '-' at the beginning
+//     if (text.startsWith('-') && text.indexOf('-') > 0) return oldValue;
+
+//     // Regex for valid decimal number with optional leading '-'
+//     final regex = RegExp('^-?\\d{0,10}(\\.\\d{0,$decimalDigits})?\$');
+
+//     if (!regex.hasMatch(text)) return oldValue;
+
+//     return newValue;
+//   }
+// }

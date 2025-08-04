@@ -35,6 +35,7 @@ class PurchaseListModel {
 class PurchaseList {
   String? vendorName;
   String? createdDate;
+  String? invoiceDate;
   String? invoiceNo;
   int? purchaseId;
   String? purchaseReqType;
@@ -42,6 +43,7 @@ class PurchaseList {
   PurchaseList(
       {this.vendorName,
       this.createdDate,
+      this.invoiceDate,
       this.invoiceNo,
       this.purchaseId,
       this.purchaseReqType});
@@ -49,6 +51,7 @@ class PurchaseList {
   PurchaseList.fromJson(Map<String, dynamic> json) {
     vendorName = json['vendorName'];
     createdDate = json['createdDate'];
+    invoiceDate = json['invoiceDate'];
     invoiceNo = json['invoiceNo'];
     purchaseId = json['purchaseId'];
     purchaseReqType = json['purchaseReqType'];
@@ -58,6 +61,7 @@ class PurchaseList {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['vendorName'] = this.vendorName;
     data['createdDate'] = this.createdDate;
+    data['invoiceDate'] = this.invoiceDate;
     data['invoiceNo'] = this.invoiceNo;
     data['purchaseId'] = this.purchaseId;
     data['purchaseReqType'] = this.purchaseReqType;

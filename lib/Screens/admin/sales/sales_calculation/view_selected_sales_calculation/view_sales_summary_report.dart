@@ -94,7 +94,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
+          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${Utils.toSlashDateFormat(widget.saleDate)}",
     });
 
     final closingData = ref.watch(getSummaryReportProvider(params));

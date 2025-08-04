@@ -1,3 +1,4 @@
+import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
@@ -18,6 +19,27 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
   void initState() {
     super.initState();
     employeeId = widget.employeeDetail.id ?? 0;
+
+    fetchLoginUserDetails();
+  }
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  String userType = "";
+
+  fetchLoginUserDetails() async {
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+      userType = roles;
+    });
   }
 
   @override
@@ -65,81 +87,103 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 6.0),
-            child: employeeList.whenOrNull(
-              data: (data) {
-                return Utils.buildPopupMenus(
-                  context: context,
-                  color: Constant.WHITE_PRIMARY,
-                  menuItems: [
-                    PopupMenuEntryData(
-                      label: 'Edit',
-                      iconAsset: ImageAndSvgUtils.EDIT_SVG,
-                      value: 'edit',
-                      onTap: () {
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          AddEmployeeScreen(
-                              isEdit: true,
-                              employeeDetails: widget.employeeDetail,
-                              employeeDoc: data),
-                        );
-                      },
-                    ),
-                    PopupMenuEntryData(
-                      label: 'Remove',
-                      iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
-                      value: 'remove',
-                      onTap: () {
-                        Utils.showCustomDialogueBox(
-                          context: context,
-                          title: "Remove User",
-                          message:
-                              "Are you sure want to remove ${widget.employeeDetail.fullName ?? ""} (${widget.employeeDetail.designation ?? ""})",
-                          onConfirm: () async {
-                            if (mounted) setState(() => _isLoading = true);
+          if (userType == "ADMIN")
+            Padding(
+              padding: const EdgeInsets.only(right: 6.0),
+              child: employeeList.whenOrNull(
+                data: (data) {
+                  return Utils.buildPopupMenus(
+                    context: context,
+                    color: Constant.WHITE_PRIMARY,
+                    menuItems: [
+                      PopupMenuEntryData(
+                        label: 'Edit',
+                        iconAsset: ImageAndSvgUtils.EDIT_SVG,
+                        value: 'edit',
+                        onTap: () {
+                          NavUtil.navigateToPushScreen(
+                            context,
+                            AddEmployeeScreen(
+                                isEdit: true,
+                                employeeDetails: widget.employeeDetail,
+                                employeeDoc: data),
+                          );
+                        },
+                      ),
+                      PopupMenuEntryData(
+                        label: 'Remove',
+                        iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
+                        value: 'remove',
+                        onTap: () {
+                          Utils.showCustomDialogueBox(
+                            context: context,
+                            title: "Remove User",
+                            isYesbutton: true,
+                            isRemove: false,
+                            message:
+                                "Are you sure want to remove ${widget.employeeDetail.fullName ?? ""} (${widget.employeeDetail.designation ?? ""})",
+                            onConfirm: () async {
+                              if (mounted) setState(() => _isLoading = true);
 
-                            final params = {
-                              'selectedId': employeeId,
-                              'partUrl': NetworkUrl.deleteEmployeeUrl
-                            };
+                              final params = {
+                                'selectedId': employeeId,
+                                'partUrl': NetworkUrl.deleteEmployeeUrl
+                              };
 
-                            final responseData = await ref
-                                .read(deleteEmployeeProvider(params).future);
+                              final responseData = await ref
+                                  .read(deleteEmployeeProvider(params).future);
 
-                            final message =
-                                responseData.message?.isNotEmpty == true
-                                    ? responseData.message
-                                    : responseData.error;
+                              final message =
+                                  responseData.message?.isNotEmpty == true
+                                      ? responseData.message
+                                      : responseData.error;
 
-                            if (message != null && message.isNotEmpty) {
-                              if (mounted) {
-                                Utils.showToasts(
-                                  message,
+                              if (message != null && message.isNotEmpty) {
+                                if (mounted) {
+                                  Utils.showToasts(
+                                    message,
+                                    // ignore: use_build_context_synchronously
+                                    context,
+                                    ToastGravity.CENTER,
+                                  );
+                                  ref.invalidate(getEmployeeListProvider);
+                                  setState(() => _isLoading = false);
                                   // ignore: use_build_context_synchronously
-                                  context,
-                                  ToastGravity.CENTER,
-                                );
-                                ref.invalidate(getEmployeeListProvider);
-                                setState(() => _isLoading = false);
-                                // ignore: use_build_context_synchronously
-                                NavUtil.onBackPressed(context);
+                                  NavUtil.onBackPressed(context);
+                                }
+                              } else {
+                                if (mounted) setState(() => _isLoading = false);
                               }
-                            } else {
-                              if (mounted) setState(() => _isLoading = false);
-                            }
-                          },
-                        );
-                      },
-                    ),
-                  ],
-                );
-              },
+                            },
+                          );
+                        },
+                      ),
+                      PopupMenuEntryData(
+                        label: 'Change Password',
+                        iconAsset: ImageAndSvgUtils.PASSWORD_IOS,
+                        value: 'password',
+                        onTap: () {
+                          Utils.showAnimatedBottomDialog(
+                            // ignore: use_build_context_synchronously
+                            context: context,
+                            header: "",
+                            child: FirstTimeUserCreatePassword(
+                              header: "Change Password",
+                              userId: employeeId ?? 0,
+                              isSubscribed: true,
+                              isEdit: true,
+                              isFirstTime: false,
+                              role: "ADMIN",
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
         ],
-        centerTitle: true,
       ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -184,14 +228,8 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           _viewTextRow(
-                                              "Full Name",
-                                              widget.employeeDetail.fullName ??
-                                                  ""),
-                                          Divider(),
-                                          _viewTextRow(
-                                              "Designation",
-                                              widget.employeeDetail
-                                                      .designation ??
+                                              "Email",
+                                              widget.employeeDetail.emailId ??
                                                   ""),
                                           Divider(),
                                           _viewTextRow(
@@ -282,7 +320,7 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                                 ));
                                           },
                                           child: Text(
-                                            "View All",
+                                            StringsUtil.VIEW_ALL,
                                             style: AppStyles
                                                 .customUnderLinedTextStyle(
                                               context,

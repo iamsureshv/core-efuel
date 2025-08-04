@@ -5,6 +5,7 @@ class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final int userId;
   final bool isSubscribed;
   final bool isFirstTime;
+  final bool isEdit;
   final String? role;
 
   const FirstTimeUserCreatePassword(
@@ -12,6 +13,7 @@ class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
       required this.header,
       required this.isSubscribed,
       required this.isFirstTime,
+      required this.isEdit,
       required this.role,
       required this.userId});
 
@@ -67,10 +69,11 @@ class _FirstTimeUserCreatePasswordState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: Constant.CONTAINER_SIZE_320,
-            child: Center(child: ColorLoader3()),
-          )
+          Positioned.fill(
+              child: Container(
+            color: Constant.transparent,
+            child: ColorLoader3(),
+          )),
       ],
     );
   }
@@ -99,10 +102,6 @@ class _FirstTimeUserCreatePasswordState
           onChanged: (value) => ref
               .read(commonFormFieldsValidationProvider.notifier)
               .setfirstField(value),
-          onToggleObscureText: () {
-            setState(() => _obscurePassword = !_obscurePassword);
-          },
-          isPasswordField: true,
         ),
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
@@ -178,57 +177,84 @@ class _FirstTimeUserCreatePasswordState
       }
       return;
     }
-    final networkConnected =
-        await ref.read(networkProvider.notifier).isNetworkAvailable();
 
-    if (!networkConnected) {
-      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-      return;
-    }
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: "Confirm Password Reset",
+      message: "Are you sure you want to reset the password for this employee?",
+      onConfirm: () async {
+        final networkConnected =
+            await ref.read(networkProvider.notifier).isNetworkAvailable();
 
-    setState(() => _isLoading = true);
-
-    try {
-      final params = {
-        'jsonData': _getResetPasswordJson(),
-        'url': NetworkUrl.setPasswordUrl,
-      };
-
-      final response = await ref.read(updatePutApiProvider(params).future);
-
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
-
-      if (mounted && message != null && message.isNotEmpty) {
-        Utils.showToasts(message, context, ToastGravity.CENTER);
-
-        if (widget.role == "ADMIN" && !widget.isSubscribed) {
-          NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
-        } else {
-          NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        if (!networkConnected) {
+          Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+          return;
         }
-      }
-    } catch (e) {
-      if (mounted) {
-        Utils.showToasts(
-          StringsUtil.SOMETHING_WENT_WRONG,
-          context,
-          ToastGravity.CENTER,
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
+
+        setState(() => _isLoading = true);
+
+        try {
+          final params = {
+            'jsonData': widget.isEdit
+                ? _getResetPasswordJson()
+                : _getChangePasswordJson(),
+            'url': widget.isEdit
+                ? NetworkUrl.resetPasswordUrl
+                : NetworkUrl.setPasswordUrl,
+          };
+
+          final response = await ref.read(updatePutApiProvider(params).future);
+
+          final message = response.message?.isNotEmpty == true
+              ? response.message
+              : response.error;
+
+          if (mounted && message != null && message.isNotEmpty) {
+            Utils.showToasts(message, context, ToastGravity.CENTER);
+            if (widget.isEdit) {
+              NavUtil.onBackPressed(context);
+            } else if (widget.role == "ADMIN" && !widget.isSubscribed) {
+              NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
+            } else if (widget.role == "SUPER_ADMIN") {
+              NavUtil.navigateToPushScreen(
+                  context, const SuperAdminDashboardScreen());
+            } else if (widget.role == "CUSTOMER_ATTENDANT") {
+              NavUtil.navigateToPushScreen(
+                  context, const CustomerAttendentDashboardScreen());
+            } else {
+              NavUtil.navigateToPushScreen(context, const DashboardScreen());
+            }
+          }
+        } catch (e) {
+          if (mounted) {
+            Utils.showToasts(
+              StringsUtil.SOMETHING_WENT_WRONG,
+              context,
+              ToastGravity.CENTER,
+            );
+          }
+        } finally {
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+        }
+      },
+    );
+  }
+
+  Map<String, dynamic> _getChangePasswordJson() {
+    return {
+      "userId": widget.userId,
+      "newPassword": _passwordController.text,
+      "confirmPassword": _confirmPasswordController.text
+    };
   }
 
   Map<String, dynamic> _getResetPasswordJson() {
     return {
       "userId": widget.userId,
       "newPassword": _passwordController.text,
-      "confirmPassword": _confirmPasswordController.text
+      "confirmNewPassword": _confirmPasswordController.text
     };
   }
 }

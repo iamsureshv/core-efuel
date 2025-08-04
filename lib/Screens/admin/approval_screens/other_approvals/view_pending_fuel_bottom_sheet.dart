@@ -96,7 +96,7 @@ class _ViewPendingFuelBottomSheetState
           label,
           style: AppStyles.customTextStyle(
             context,
-            const Color(0xFF666666),
+            Constant.BLACK_SECONDARY,
             FontWeight.w400,
             Constant.CONTAINER_SIZE_14,
           ),
@@ -198,11 +198,23 @@ class _ViewPendingFuelBottomSheetState
     try {
       final response = await ref.read(postApiThroughUrlProvider(params).future);
 
+      final message = (response.message?.isNotEmpty ?? false)
+          ? response.message
+          : response.error;
+
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+          message ?? "Something went wrong",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER);
+
       setState(() => _isLoading = false);
 
-      if (response != null) {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(response.message ?? '', context, ToastGravity.CENTER);
+      if (statusCode == 200) {
         ref.invalidate(getApprovalListProvider);
         // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);

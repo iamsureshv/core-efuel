@@ -366,15 +366,26 @@ class _CreateNonFuelSaleBottomSheetState
                   context, ToastGravity.CENTER)
               : () {
                   ref.invalidate(searchQueryProvider);
-                  showModalBottomSheet(
+                  // showModalBottomSheet(
+                  //   context: context,
+                  //   backgroundColor: Constant.WHITE_PRIMARY,
+                  //   isScrollControlled: true,
+                  //   shape: RoundedRectangleBorder(
+                  //     borderRadius: BorderRadius.vertical(
+                  //         top: Radius.circular(Constant.CONTAINER_SIZE_16)),
+                  //   ),
+                  //   builder: (_) => CommonDropdownBottomSheet(
+                  //     selectedType: selecedType,
+                  //     title: label,
+                  //     initialSelectedValue: selectedValue,
+                  //     onSelected: onSelected,
+                  //   ),
+                  // );
+
+                  Utils.showAnimatedBottomDialog(
                     context: context,
-                    backgroundColor: Constant.WHITE_PRIMARY,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(Constant.CONTAINER_SIZE_16)),
-                    ),
-                    builder: (_) => CommonDropdownBottomSheet(
+                    header: "",
+                    child: CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
                       initialSelectedValue: selectedValue,

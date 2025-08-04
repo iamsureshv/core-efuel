@@ -25,9 +25,11 @@ class _NonFuelCreditRequestScreenState
     extends ConsumerState<NonFuelCreditRequestScreen> {
   final TextEditingController driverController = TextEditingController();
   final TextEditingController vehicleController = TextEditingController();
-
+  String? selectedCustomerName;
+  String? selectedCustomerId;
   final List<NonFuelProduct> productList = [];
   final Uuid uuid = const Uuid();
+  String userTypes = "";
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -44,6 +46,8 @@ class _NonFuelCreditRequestScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    userTypes =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     setState(() {});
   }
 
@@ -125,10 +129,19 @@ class _NonFuelCreditRequestScreenState
       return;
     }
 
+    if (userTypes != "CUSTOMER_ATTENDANT" &&
+        (selectedCustomerId == null || selectedCustomerId!.isEmpty)) {
+      Utils.showToasts(
+          "Please select a Customer Attendant", context, ToastGravity.CENTER);
+      return;
+    }
     final data = NonFuelVehicleListModel(
       driverFullName: driverController.text,
       vehicleNumber: vehicleController.text,
       createdByUserId: loginUserId,
+      assignedToUserId: (userTypes == "ADMIN" || userTypes == "MANAGER")
+          ? int.tryParse(selectedCustomerId ?? '') ?? 0
+          : loginUserId,
       customerId: widget.customerID,
       petrolPumpId: petrolPumpId,
       products: productList,
@@ -207,6 +220,9 @@ class _NonFuelCreditRequestScreenState
                     FontWeight.w600,
                     Constant.CONTAINER_SIZE_24)),
             const SizedBox(height: 10),
+            if (userTypes != "CUSTOMER_ATTENDANT")
+              buildCustomerListDropDown(context),
+            const SizedBox(height: 10),
             _buildDriverVehicleSection(),
             const SizedBox(height: 20),
             Expanded(child: _buildProductList()),
@@ -222,7 +238,7 @@ class _NonFuelCreditRequestScreenState
             Expanded(
               child: CommonTextFieldWidget(
                 header: "Driver Full Name*",
-                placeholder: "Enter Text",
+                placeholder: StringsUtil.ENTER_TEXT,
                 errorText: null,
                 controller: driverController,
               ),
@@ -240,6 +256,152 @@ class _NonFuelCreditRequestScreenState
           ],
         ),
       );
+
+  Widget buildCustomerListDropDown(BuildContext context) {
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+    });
+    return ref.watch(getCustomerAttendantListProvider(params)).when(
+          data: (data) {
+            if (data.isEmpty) {
+              return const Center(child: Text("No Data Available"));
+            }
+
+            final customerMap = <String, String>{};
+
+            for (var e in data) {
+              final name = e.customerAttendantName?.trim();
+              final id = e.id?.toString();
+              if (name != null && name.isNotEmpty && id != null) {
+                customerMap[name] = id;
+              }
+            }
+
+            final customerNames = customerMap.keys.toList();
+
+            return Container(
+              height: Constant.CONTAINER_SIZE_45,
+              margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+              child: _buildSelectionField(
+                context: context,
+                title: "Customer Attendant",
+                items: customerNames,
+                selectedValue: selectedCustomerName,
+                selectedFilter: selectedCustomerName != null,
+                onItemSelected: (value) {
+                  Utils.printLog("Selected Customer: $value");
+                  setState(() {
+                    selectedCustomerName = value;
+                    selectedCustomerId = customerMap[value];
+                    Utils.printLog("Selected Customer ID: $selectedCustomerId");
+                  });
+                },
+              ),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (_, __) => _buildErrorWidget(context),
+        );
+  }
+
+  Widget _buildSelectionField({
+    required BuildContext context,
+    required String title,
+    required List<String> items,
+    required String? selectedValue,
+    required bool? selectedFilter,
+    required Function(String) onItemSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () {
+            showSelectionBottomSheet(
+              context: context,
+              title: title,
+              items: items,
+              selectedFilter: selectedFilter,
+              selectedValue: selectedValue,
+              onItemSelected: onItemSelected,
+            );
+          },
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Constant.BLACK_SECONDARY,
+                width: 0.3,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(selectedValue ?? title,
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14),
+                      textAlign: TextAlign.left,
+                      overflow: TextOverflow.ellipsis),
+                ),
+                selectedFilter!
+                    ? GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedCustomerName = null;
+                            selectedCustomerId = null;
+                          });
+                        },
+                        child: SizedBox(
+                          height: 10,
+                          width: 10,
+                          child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: () {
+                          showSelectionBottomSheet(
+                            context: context,
+                            title: title,
+                            items: items,
+                            selectedFilter: selectedFilter,
+                            selectedValue: selectedValue,
+                            onItemSelected: onItemSelected,
+                          );
+                        },
+                        child: SizedBox(
+                          height: 10,
+                          width: 10,
+                          child:
+                              SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                        ),
+                      )
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildErrorWidget(BuildContext context) {
+    return Center(
+      child: Text(
+        "No customer attendants found.",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          Constant.FONT_WEIGHT_500,
+          Constant.CONTAINER_SIZE_16,
+        ),
+      ),
+    );
+  }
 
   Widget _buildProductList() => ListView.builder(
         itemCount: productList.length,
@@ -332,16 +494,16 @@ class _ProductFormState extends ConsumerState<ProductForm> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
+    // _debounce?.cancel();
     uomController.dispose();
     super.dispose();
   }
 
-  Timer? _debounce;
+  // Timer? _debounce;
 
   void _updateProductDebounced() {
-    if (_debounce?.isActive ?? false) _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
+    // if (_debounce?.isActive ?? false) _debounce?.cancel();
+    // _debounce = Timer(const Duration(milliseconds: 500), () {
       final newQuantity = double.tryParse(uomController.text) ?? 0.0;
       final newProduct = NonFuelProduct(
         creditId: widget.isEdit ? widget.product.creditId : uuid.v4(),
@@ -355,7 +517,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
       if (widget.product != newProduct) {
         widget.onUpdate(newProduct);
       }
-    });
+    // });
   }
 
   double _getPricePerUnit() {
@@ -410,9 +572,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   const SizedBox(width: 10),
                   Expanded(
                       child: _buildDropdown(
-                          context, "Product Name*", productName, "product_name",
+                          context, "Product Type*", productType, "product_type",
                           (val) {
-                    setState(() => productName = val);
+                    setState(() => productType = val);
                     _updateProductDebounced();
                   }, isDisabled: productCategory?.isEmpty ?? true)),
                 ],
@@ -422,9 +584,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 children: [
                   Expanded(
                       child: _buildDropdown(
-                          context, "Product Type*", productType, "product_type",
+                          context, "Product Name*", productName, "product_name",
                           (val) {
-                    setState(() => productType = val);
+                    setState(() => productName = val);
                     _updateProductDebounced();
                   }, isDisabled: productCategory?.isEmpty ?? true)),
                   const SizedBox(width: 10),
@@ -460,8 +622,8 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     );
   }
 
-  Widget _buildDropdown(BuildContext context, String label, String? selected,
-      String type, Function(String) onSelected,
+  Widget _buildDropdown(BuildContext context, String label,
+      String? selectedValue, String selecedType, Function(String) onSelected,
       {bool isDisabled = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,17 +638,14 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   context, ToastGravity.CENTER)
               : () {
                   ref.invalidate(searchQueryProvider);
-                  showModalBottomSheet(
+
+                  Utils.showAnimatedBottomDialog(
                     context: context,
-                    backgroundColor: Constant.WHITE_PRIMARY,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                    builder: (_) => CommonDropdownBottomSheet(
-                      selectedType: type,
+                    header: "",
+                    child: CommonDropdownBottomSheet(
+                      selectedType: selecedType,
                       title: label,
-                      initialSelectedValue: selected ?? '',
+                      initialSelectedValue: selectedValue,
                       onSelected: onSelected,
                     ),
                   );
@@ -496,7 +655,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDisabled ? Colors.grey : const Color(0xFF666666),
+                color: isDisabled ? Colors.grey : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
               color: isDisabled ? Colors.grey[200] : Colors.white,
@@ -505,7 +664,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               children: [
                 Expanded(
                   child: Text(
-                    selected?.isEmpty ?? true ? "Please Select" : selected!,
+                    selectedValue?.isEmpty ?? true
+                        ? "Please Select"
+                        : selectedValue!,
                     overflow: TextOverflow.ellipsis,
                     style: AppStyles.customTextStyle(
                         context,

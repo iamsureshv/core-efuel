@@ -59,7 +59,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       appBar: CustomAppBar(
-        title: "Create Density Register",
+        title: "Preview",
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () => NavUtil.onBackPressed(context),
@@ -318,62 +318,71 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             ),
           ),
           onPressed: () async {
-            setState(() {
-              _isLoading = true;
-            });
-
-            final filteredFiles =
-                widget.fuelTypeImages.values.whereType<File>().toList();
-
-            final params = {
-              'jsonKeyName': "data",
-              'jsonData': widget.apiJson.map((e) => e.model.toJson()).toList(),
-              'filekeyname3': "multipartFile",
-              "image3": filteredFiles,
-              'url': widget.isEdit
-                  ? NetworkUrl.updateDensityRegister
-                  : NetworkUrl.createdensityRegister,
-            };
-            Utils.printLog("Json Params $params");
-            try {
-              final SuccessErrorMessageModel responseData;
-              if (widget.isEdit) {
-                responseData =
-                    await ref.read(updateDensityRegister(params).future);
-              } else {
-                responseData =
-                    await ref.read(createDensityRegister(params).future);
-              }
-
-              if (responseData != null) {
-                String? message = responseData.message!.isNotEmpty == true
-                    ? responseData.message
-                    : null;
-
-                Utils.printLog("Final Message: $message");
+            Utils.showCustomDialogueBox(
+              context: context,
+              title: widget.isEdit ? "Save Changes?" : "Confirm Submission",
+              message: widget.isEdit
+                  ? "Are you sure you want to update the density register with the new values?"
+                  : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+              onConfirm: () async {
                 setState(() {
-                  _isLoading = false;
+                  _isLoading = true;
                 });
 
-                if (message != null && message.isNotEmpty) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    Utils.showToasts(message, context, ToastGravity.CENTER);
+                final filteredFiles =
+                    widget.fuelTypeImages.values.whereType<File>().toList();
 
-                    ref.invalidate(getDensityListProvider);
-                    NavUtil.navigateToPushScreen(
-                        context, const RegisteredDensityList());
+                final params = {
+                  'jsonKeyName': "data",
+                  'jsonData':
+                      widget.apiJson.map((e) => e.model.toJson()).toList(),
+                  'filekeyname3': "multipartFile",
+                  "image3": filteredFiles,
+                  'url': widget.isEdit
+                      ? NetworkUrl.updateDensityRegister
+                      : NetworkUrl.createdensityRegister,
+                };
+                Utils.printLog("Json Params $params");
+                try {
+                  final SuccessErrorMessageModel responseData;
+                  if (widget.isEdit) {
+                    responseData =
+                        await ref.read(updateDensityRegister(params).future);
+                  } else {
+                    responseData =
+                        await ref.read(createDensityRegister(params).future);
+                  }
+
+                  if (responseData != null) {
+                    String? message = responseData.message!.isNotEmpty == true
+                        ? responseData.message
+                        : null;
+
+                    Utils.printLog("Final Message: $message");
+                    setState(() {
+                      _isLoading = false;
+                    });
+
+                    if (message != null && message.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Utils.showToasts(message, context, ToastGravity.CENTER);
+
+                        ref.invalidate(getDensityListProvider);
+                        NavUtil.navigateToPushScreen(
+                            context, const RegisteredDensityList());
+                      });
+                    }
+                  }
+                } catch (error) {
+                  setState(() {
+                    _isLoading = false;
                   });
                 }
-              }
-            } catch (error) {
-              setState(() {
-                _isLoading = false;
-              });
-              Utils.printLog("eroor :$error");
-            }
+              },
+            );
           },
           child: Text(
-            "Submit",
+            widget.isEdit ? "Update" : "Submit",
             style: AppStyles.customTextStyle(
               context,
               Constant.WHITE_PRIMARY,
@@ -416,7 +425,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
         decoration: BoxDecoration(
           color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
           borderRadius: BorderRadius.circular(Constant.SIZE_10),
-          border: Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
+          border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
         ),
         child: Text(
           title,

@@ -18,7 +18,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   String? selectedMonth;
   String? selectedStatus;
 
-  final List<String> statusList = ["Approved/Pending", "Rejected"];
+  final List<String> statusList = ["Approved", "Pending", "Rejected"];
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -47,7 +47,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
       appBar: CustomAppBar(
         leading: IconButton(
           onPressed: () =>
-              NavUtil.navigateToPushScreen(context, DashboardScreen()),
+              NavUtil.navigateToPushScreen(context, const DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Expense",
@@ -67,71 +67,81 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextButton(
-                        onPressed: () {
-                          ref.read(selectedFilterProvider.notifier).state = '';
-                          ref.read(selectedStatusProvider.notifier).state = '';
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: TextButton(
+                          onPressed: () {
+                            ref.read(selectedFilterProvider.notifier).state =
+                                '';
+                            ref.read(selectedStatusProvider.notifier).state =
+                                '';
 
-                          ref.invalidate(selectedFilterProvider);
-                          ref.invalidate(selectedStatusProvider);
-                          setState(() {
-                            selectedTab = StockTab.expanse;
-                            selectedMonth = null;
-                            selectedStatus = null;
-                          });
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor: selectedTab == StockTab.expanse
-                              ? Constant.GREEN_PRIMARY
-                              : Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
+                            ref.invalidate(selectedFilterProvider);
+                            ref.invalidate(selectedStatusProvider);
+                            setState(() {
+                              selectedTab = StockTab.expanse;
+                              selectedMonth = null;
+                              selectedStatus = null;
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor: selectedTab == StockTab.expanse
+                                ? Constant.GREEN_PRIMARY
+                                : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          'DG Fuel',
-                          style: AppStyles.customTextStyle(
-                            context,
-                            selectedTab == StockTab.expanse
-                                ? Constant.WHITE_PRIMARY
-                                : Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
+                          child: Text(
+                            'DG Fuel',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedTab == StockTab.expanse
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     Expanded(
-                      child: TextButton(
-                        onPressed: () {
-                          ref.read(selectedFilterProvider.notifier).state = '';
-                          ref.read(selectedStatusProvider.notifier).state = '';
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: TextButton(
+                          onPressed: () {
+                            ref.read(selectedFilterProvider.notifier).state =
+                                '';
+                            ref.read(selectedStatusProvider.notifier).state =
+                                '';
 
-                          ref.invalidate(selectedFilterProvider);
-                          ref.invalidate(selectedStatusProvider);
-                          setState(() {
-                            selectedTab = StockTab.others;
-                            selectedMonth = null;
-                            selectedStatus = null;
-                          });
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor: selectedTab == StockTab.others
-                              ? Constant.GREEN_PRIMARY
-                              : Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
+                            ref.invalidate(selectedFilterProvider);
+                            ref.invalidate(selectedStatusProvider);
+                            setState(() {
+                              selectedTab = StockTab.others;
+                              selectedMonth = null;
+                              selectedStatus = null;
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor: selectedTab == StockTab.others
+                                ? Constant.GREEN_PRIMARY
+                                : Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          'Others',
-                          style: AppStyles.customTextStyle(
-                            context,
-                            selectedTab == StockTab.others
-                                ? Constant.WHITE_PRIMARY
-                                : Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16,
+                          child: Text(
+                            'Others',
+                            style: AppStyles.customTextStyle(
+                              context,
+                              selectedTab == StockTab.others
+                                  ? Constant.WHITE_PRIMARY
+                                  : Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
                           ),
                         ),
                       ),
@@ -147,8 +157,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                     Expanded(
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
-                        margin:
-                            EdgeInsets.only(bottom: Constant.SIZE_10),
+                        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Select Month",
@@ -170,8 +179,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                     Expanded(
                       child: Container(
                         height: Constant.CONTAINER_SIZE_40,
-                        margin:
-                            EdgeInsets.only(bottom: Constant.SIZE_10),
+                        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
                         child: _buildSelectionField(
                           context: context,
                           title: "Status",
@@ -212,7 +220,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
         ),
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
-          ref.invalidate(addExpensesProvider);
+          ref.invalidate(commonFormFieldsValidationProvider);
           if (selectedTab == StockTab.others) {
             showDialog(
               context: context,
@@ -227,7 +235,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
           } else {
             _showFuelInputBottomSheet(
               context,
-              "Add Expense",
+              "Add DG Fuelling",
             );
           }
         },
@@ -270,8 +278,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
       child: Container(
         height: 30,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -390,12 +397,10 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
                   final expenseStatus = expense.status?.toLowerCase() ?? '';
                   final status = selectedStatus.toLowerCase();
-                  if (status == "approved" ||
-                      status == "pending" ||
-                      status == "approved/pending") {
-                    return expenseStatus == "approved/pending" ||
-                        expenseStatus == "approved" ||
-                        expenseStatus == "pending";
+                  if (status == "approved") {
+                    return expenseStatus == "approved";
+                  } else if (status == "pending") {
+                    return expenseStatus == "pending";
                   } else {
                     return expenseStatus == status;
                   }
@@ -455,8 +460,8 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                   // Expenses List
                   ...monthData.expenseList?.map<Widget>((request) {
                         return Padding(
-                          padding: EdgeInsets.symmetric(
-                              vertical: Constant.SIZE_10),
+                          padding:
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_10),
                           child: Container(
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),
@@ -474,7 +479,8 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    request.createdDate ?? "",
+                                    Utils.toSlashDateFormat(
+                                        request.createdDate ?? ""),
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_SECONDARY,
@@ -496,7 +502,10 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                     fuelType: 'Ravi',
                                     child: ViewDGFuellingBottomSheet(
                                       id: request.expenseId ?? 0,
-                                      header: "Pending Approval DG Fueling",
+                                      header: request.status == "Approved"
+                                          ? "DG Fueling Details"
+                                          : "Pending Approval DG Fueling",
+                                      status: request.status ?? "",
                                     ),
                                   ),
                                 );

@@ -204,7 +204,7 @@ class _AddCreditCustomerScreenState
                         ),
                         const SizedBox(height: 8),
                         CommonTextFieldWidget(
-                          header: "Company Name*",
+                          header: "Company Name",
                           placeholder: "Enter Name",
                           errorText: formState.companyNameError,
                           controller: _companyNameController,
@@ -391,7 +391,8 @@ class _AddCreditCustomerScreenState
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: CommonTextFieldWidget(
-                                            header: "Tank Capacity*",
+                                            header:
+                                                "Tank Capacity ( in Litre)*",
                                             placeholder: "Enter Number",
                                             errorText: formState
                                                         .tankCapacityErrors
@@ -560,7 +561,7 @@ class _AddCreditCustomerScreenState
 
                         final isFormValid = formNotifier.validateForm(
                           customerNameNumber: _customerNameController.text,
-                          companyName: _companyNameController.text,
+                          // companyName: _companyNameController.text,
                           phoneNumber: _phoneNumberController.text,
                           address: _addressController.text,
                           dueAmount: _dueAmountController.text,
@@ -588,7 +589,7 @@ class _AddCreditCustomerScreenState
                               : "Confirm Submission?",
                           message: widget.isEdit
                               ? "Changes have been made to the input fields. Would you like to update the information?"
-                              : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+                              : "Do you want to onboard this customer? Make sure all fields are filled accurately before proceeding",
                           onConfirm: () async {
                             if (mounted) {
                               setState(() {
@@ -660,8 +661,7 @@ class _AddCreditCustomerScreenState
                         minimumSize:
                             Size(double.infinity, Constant.CONTAINER_SIZE_50),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(Constant.SIZE_10),
+                          borderRadius: BorderRadius.circular(Constant.SIZE_10),
                         ),
                       ),
                       child: Text(widget.isEdit ? "Update " : 'Submit',
@@ -711,9 +711,15 @@ class _AddCreditCustomerScreenState
 
             // Validate against end date
             if (_endDateController.text.isNotEmpty) {
-              DateTime? endDate = formatter.parse(_endDateController.text);
+              DateTime endDate = formatter.parse(_endDateController.text);
               if (date.isAfter(endDate)) {
                 Utils.showToasts("Start Date cannot be after End Date", context,
+                    ToastGravity.CENTER);
+                _startDateController.clear();
+              } else if (endDate.difference(date).inDays < 1) {
+                Utils.showToasts(
+                    "End Date should be at least 1 day after Start Date",
+                    context,
                     ToastGravity.CENTER);
                 _startDateController.clear();
               }
@@ -723,10 +729,16 @@ class _AddCreditCustomerScreenState
 
             // Validate against start date
             if (_startDateController.text.isNotEmpty) {
-              DateTime? startDate = formatter.parse(_startDateController.text);
+              DateTime startDate = formatter.parse(_startDateController.text);
               if (date.isBefore(startDate)) {
                 Utils.showToasts("End Date cannot be before Start Date",
                     context, ToastGravity.CENTER);
+                _endDateController.clear();
+              } else if (date.difference(startDate).inDays < 1) {
+                Utils.showToasts(
+                    "End Date should be at least 1 day after Start Date",
+                    context,
+                    ToastGravity.CENTER);
                 _endDateController.clear();
               }
             }
@@ -797,14 +809,20 @@ class _AddCreditCustomerScreenState
           onTap: () => {
             if (title == "Fuel Type*")
               {
-                showModalBottomSheet(
-                  backgroundColor: Constant.WHITE_PRIMARY,
+                // showModalBottomSheet(
+                //   backgroundColor: Constant.WHITE_PRIMARY,
+                //   context: context,
+                //   isScrollControlled: false,
+                //   shape: RoundedRectangleBorder(
+                //       borderRadius: BorderRadius.vertical(
+                //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                //   builder: (context) => CommonDropdownBottomSheet(
+
+                // ),
+                Utils.showAnimatedBottomDialog(
                   context: context,
-                  isScrollControlled: false,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                  builder: (context) => CommonDropdownBottomSheet(
+                  header: "",
+                  child: CommonDropdownBottomSheet(
                       title: title,
                       selectedType: selecedType ?? "Please Select",
                       initialSelectedValue: selectedValue,
@@ -831,7 +849,7 @@ class _AddCreditCustomerScreenState
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color:
-                      errorText != null ? Colors.red : const Color(0xFF666666),
+                      errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
                   width: errorText != null ? 1 : 0.3,
                 )),
             child: Row(

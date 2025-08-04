@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
 import 'package:efuelsoft/Screens/setup/admin_approvals_screem.dart';
 import 'package:efuelsoft/Screens/setup/dealer_margin_screen.dart';
 import 'package:efuelsoft/Screens/setup/fuel_storage_capacity.dart';
@@ -362,7 +361,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                     context, const InitialSetupPreviewScreen());
               },
               child: Text(
-                "Continue",
+                StringsUtil.CONTINUE_LABEL,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,

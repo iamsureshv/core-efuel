@@ -10,19 +10,24 @@ class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
 class AdvanceSalaryListScreenState
     extends ConsumerState<AdvanceSalaryListScreen> {
   String searchQuery = '';
+  String userRole = '';
+  bool _isInitialized = false;
   String? selectedStatus;
   String? selectedDesignation;
   final TextEditingController _searchWord = TextEditingController();
+  String selectedMonth = "All";
 
   int petrolPumpId = 0;
+  int userId = 0;
 
   fetchLoginUserDetails() async {
-    final pumpId =
+    petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      petrolPumpId = pumpId;
-    });
+    userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    userRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    _isInitialized = true;
+    setState(() {});
   }
 
   @override
@@ -33,6 +38,9 @@ class AdvanceSalaryListScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
@@ -78,27 +86,120 @@ class AdvanceSalaryListScreenState
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               child: Column(
                 children: [
-                  _buildSearchBar(),
+                  userRole == "ADMIN"
+                      ? _buildSearchBar()
+                      : Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: Constant.CONTAINER_SIZE_50,
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: ListUtil.monthList.length + 1,
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  itemBuilder: (context, index) {
+                                    bool isAllSelected =
+                                        index == 0 && selectedMonth == "All";
+                                    bool isSelected = index > 0 &&
+                                        selectedMonth ==
+                                            ListUtil.monthList[index - 1];
+
+                                    return GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          selectedMonth = index == 0
+                                              ? "All"
+                                              : ListUtil.monthList[index - 1];
+                                        });
+                                      },
+                                      child: Container(
+                                        height: Constant.CONTAINER_SIZE_40,
+                                        margin: const EdgeInsets.symmetric(
+                                            vertical: 8, horizontal: 10),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: isAllSelected || isSelected
+                                                  ? Colors.green
+                                                  : Colors.transparent,
+                                              width: 1,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            index == 0
+                                                ? "All"
+                                                : ListUtil.monthList[index - 1],
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              (isAllSelected || isSelected)
+                                                  ? Constant.GREEN_PRIMARY
+                                                  : Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_400,
+                                              Constant.CONTAINER_SIZE_13,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ],
               ),
             ),
             Expanded(
-              child: _buildEmployeeCard(),
+              child: userRole == "ADMIN"
+                  ? _buildEmployeeCard()
+                  : _buildAdvanceSalaryList(),
             ),
           ],
         ),
       ),
+      floatingActionButton: userRole != "ADMIN"
+          ? FloatingActionButton(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+              ),
+              foregroundColor: Constant.WHITE_PRIMARY,
+              onPressed: _showLeaveRequestBottomSheet,
+              child:
+                  const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
+            )
+          : const SizedBox.shrink(),
+    );
+  }
+
+  void _showLeaveRequestBottomSheet() {
+    Utils.showAnimatedBottomDialog(
+      context: context,
+      header: "",
+      child: const CreateAdvanceSalaryBottomSheet(isEdit: false),
     );
   }
 
   Widget _buildSearchBar() => SearchBarWidget(
         placeholder: "Search by Customer Name",
         controller: _searchWord,
+        onChanged: (value) {
+          setState(() {
+            _searchWord.text = value;
+          });
+          ref.read(searchQueryProvider.notifier).state = value;
+        },
       );
 
   Widget _buildEmployeeCard() {
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getCreditCustomerUrl,
     });
     return ref.watch(getCreditCustomerListProvider(params)).when(
           data: (data) {
@@ -158,8 +259,7 @@ class AdvanceSalaryListScreenState
                         ? customer.companyName
                         : null;
                     return Container(
-                      margin:
-                          EdgeInsets.only(bottom: Constant.SIZE_10),
+                      margin: EdgeInsets.only(bottom: Constant.SIZE_10),
                       decoration:
                           AppStyles.listCardContainerDecoration(context),
                       child: ListTile(
@@ -184,6 +284,9 @@ class AdvanceSalaryListScreenState
                             : null,
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
+                          FocusScope.of(context).unfocus();
+                          ref.invalidate(getAdvanceSalaryListProvider);
+
                           NavUtil.navigateToPushScreen(
                               context, const ViewSelecteUserSalaryScreen());
                         },
@@ -204,5 +307,238 @@ class AdvanceSalaryListScreenState
           ),
         );
   }
+
+  Widget _buildAdvanceSalaryList() {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+    var params = jsonEncode({
+      "userId": userId.toString(),
+    });
+    final salaryDataAsync = ref.watch(getAdvanceSalaryListProvider(params));
+    return salaryDataAsync.when(
+      data: (salarydata) {
+        final List<AdvanceSalaryList> data = salarydata.advanceSalaryList ?? [];
+
+        if (data.isEmpty) {
+          return Center(
+              child: Text(
+            "No Data Available",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ));
+        }
+
+        // Define the current year
+        int currentYear = DateTime.now().year;
+
+        // Step 1: Filter the data
+        List<AdvanceSalaryList> filteredData = data.where((item) {
+          if (item.requestedDate == null || item.requestedDate!.isEmpty) {
+            return false;
+          }
+          try {
+            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
+            String itemMonth = DateFormat("MMMM").format(date);
+            int itemYear = date.year;
+            if (selectedMonth == "All") {
+              return true;
+            }
+            // Include items that match the selected month and current year
+            return itemMonth == selectedMonth && itemYear == currentYear;
+          } catch (e) {
+            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
+            return false;
+          }
+        }).toList();
+
+        // Step 2: Group the filtered data by 'Month-Year'
+        Map<String, List<AdvanceSalaryList>> groupedData = {};
+        for (var item in filteredData) {
+          try {
+            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
+            String itemMonth = DateFormat("MMMM").format(date);
+            int itemYear = date.year;
+            String key = "$itemMonth-$itemYear";
+
+            if (!groupedData.containsKey(key)) {
+              groupedData[key] = [];
+            }
+            groupedData[key]!.add(item);
+          } catch (e) {
+            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
+          }
+        }
+
+        var sortedKeys = groupedData.keys.toList()
+          ..sort((a, b) {
+            DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
+            DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
+            return dateB.compareTo(dateA);
+          });
+
+        return groupedData.isEmpty
+            ? Center(
+                child: Text(
+                  'No data found for this $selectedMonth month',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              )
+            : ListView(
+                padding: EdgeInsets.symmetric(
+                    horizontal: Constant.CONTAINER_SIZE_16),
+                children: sortedKeys.expand((monthYear) {
+                  groupedData[monthYear]!.sort((a, b) {
+                    DateTime dateA =
+                        DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
+                    DateTime dateB =
+                        DateFormat("dd-MM-yyyy").parse(b.requestedDate!);
+                    return dateB.compareTo(dateA);
+                  });
+
+                  return [
+                    Container(
+                      decoration:
+                          AppStyles.listCardHeaderContainerDecoration(context),
+                      margin: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: Constant.SIZE_10,
+                            horizontal: Constant.SIZE_10),
+                        child: Text(
+                          monthYear,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_18,
+                          ),
+                        ),
+                      ),
+                    ),
+                    ...groupedData[monthYear]!.map((item) {
+                      return GestureDetector(
+                        onTap: () {
+                          ref.invalidate(fuelAndNonFuelProvider);
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "",
+                            child:
+                                ViewPendingAdvanceSalaryBottomSheet(data: item),
+                          );
+                        },
+                        child: Container(
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          padding: EdgeInsets.all(Constant.SIZE_10),
+                          decoration:
+                              AppStyles.listCardContainerDecoration(context),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.purpose!,
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_18,
+                                      ),
+                                    ),
+                                    if (item.requestedDate != null)
+                                      Text(
+                                        item.requestedDate!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_SECONDARY,
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                    if (item.status != null)
+                                      Text(
+                                        item.status!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          handleColors(item.status!),
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (item.requestedAmount != null)
+                                Text(
+                                  item.requestedAmount.toString(),
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              SizedBox(width: Constant.CONTAINER_SIZE_20),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: Constant.CONTAINER_SIZE_16,
+                                color: Constant.BLACK_SECONDARY,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ];
+                }).toList(),
+              );
+      },
+      loading: () => Center(
+        child: ColorLoader3(),
+      ),
+      error: (err, stack) => Center(
+        child: Text(
+          "$err",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  handleColors(String status) {
+    switch (status) {
+      case "Ongoing":
+        return Constant.BLACK_PRIMARY;
+      case "Present" || "Approved":
+        return const Color(0xFF268F5D);
+      case "Pending":
+        return const Color(0xFFFFC107);
+      case "Approve":
+        return const Color(0xFF268F5D);
+      case "Leave":
+        return const Color(0xFFF44336);
+      case "Rejected":
+        return const Color(0xFFF44336);
+      case "Requested For Leave":
+        return const Color(0xFFFFC107);
+      default:
+        return Constant.BLACK_PRIMARY;
+    }
+  }
 }
-//347

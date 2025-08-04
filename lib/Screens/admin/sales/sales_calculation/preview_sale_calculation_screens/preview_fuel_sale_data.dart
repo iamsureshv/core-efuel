@@ -108,17 +108,16 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                       },
                       child: Container(
                         margin: const EdgeInsets.symmetric(vertical: 6),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding:
+                            EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
                         decoration: BoxDecoration(
                           color: Constant.WHITE_SECONDARY,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.only(left: 8.0),
-                              child: Icon(Icons.image, color: Colors.black54),
-                            ),
+                            SvgPicture.asset(
+                                ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -140,7 +139,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
               ),
             ),
           Container(
-            decoration: AppStyles.listCardContainerDecoration(context),
+            decoration: AppStyles.cardContainerDecoration(context),
             margin: const EdgeInsets.all(12.0),
             child: Padding(
               padding: const EdgeInsets.all(10.0),
@@ -172,7 +171,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
             ),
           ),
           Container(
-            decoration: AppStyles.listCardContainerDecoration(context),
+            decoration: AppStyles.cardContainerDecoration(context),
             margin: const EdgeInsets.all(12.0),
             child: Padding(
               padding: const EdgeInsets.all(10.0),

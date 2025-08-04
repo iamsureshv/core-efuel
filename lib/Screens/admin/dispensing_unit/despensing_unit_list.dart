@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
 
 class DispensingUnitListScreen extends ConsumerStatefulWidget {
   const DispensingUnitListScreen({Key? key, required this.isFirstTime})
@@ -14,6 +15,8 @@ class DispensingUnitListScreen extends ConsumerStatefulWidget {
 class _DispensingUnitListScreenState
     extends ConsumerState<DispensingUnitListScreen> {
   int petrolPumpId = 0;
+  String userRole = "";
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -24,9 +27,15 @@ class _DispensingUnitListScreenState
   Future<void> fetchLoginUserDetails() async {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     setState(() {
       petrolPumpId = pumpId;
+      userRole = roles;
+      _isInitialized = true;
     });
+
+    Utils.printLog("User Role  $userRole");
   }
 
   Uint8List? decodeBase64Image(String base64String) {
@@ -39,6 +48,9 @@ class _DispensingUnitListScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/user/getalldispensingunit",
@@ -53,7 +65,7 @@ class _DispensingUnitListScreenState
           onPressed: () => widget.isFirstTime
               ? NavUtil.navigateToPushScreen(
                   context, const InitialSetupScreen())
-              : NavUtil.onBackPressed(context),
+              : NavUtil.navigateToPushScreen(context, const DashboardScreen()),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: "Dispensing Unit",
@@ -95,26 +107,34 @@ class _DispensingUnitListScreenState
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: units.maybeWhen(
-        data: (data) {
-          final dispensingUnit = data.dispensingUnit;
-          if (dispensingUnit == null || dispensingUnit.isEmpty) return null;
-          return Padding(
-            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
-            child: FloatingActionButton(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              onPressed: () {
-                NavUtil.navigateToPushScreen(
-                    context, const DispensingUnitFormScreen(isEdit: false));
+      floatingActionButton: userRole == "ADMIN"
+          ? units.maybeWhen(
+              data: (data) {
+                final dispensingUnit = data.dispensingUnit;
+                if (dispensingUnit == null || dispensingUnit.isEmpty)
+                  return null;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
+                  child: FloatingActionButton(
+                    backgroundColor: Constant.GREEN_PRIMARY,
+                    foregroundColor: Constant.WHITE_PRIMARY,
+                    onPressed: () {
+                      ref.invalidate(dispensingUnitFormProvider);
+                      ref.invalidate(selectedImageProvider);
+
+                      NavUtil.navigateToPushScreen(
+                          context,
+                          DispensingUnitFormScreen(
+                              isEdit: false, isFirstTime: widget.isFirstTime));
+                    },
+                    shape: const CircleBorder(),
+                    child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+                  ),
+                );
               },
-              shape: const CircleBorder(),
-              child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-            ),
-          );
-        },
-        orElse: () => null,
-      ),
+              orElse: () => null,
+            )
+          : const SizedBox.shrink(),
     );
   }
 
@@ -141,29 +161,36 @@ class _DispensingUnitListScreenState
               ),
             ),
             const SizedBox(height: 30),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    NavUtil.navigateToPushScreen(
-                        context, const DispensingUnitFormScreen(isEdit: false));
-                  },
-                  style: AppStyles.alertBoxButtonStyle(),
-                  icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
-                  label: Text(
-                    "Add Dispensing Unit SNo",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16,
+            if (userRole == "ADMIN")
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      ref.invalidate(selectedImageProvider);
+
+                      ref.invalidate(dispensingUnitFormProvider);
+
+                      NavUtil.navigateToPushScreen(
+                          context,
+                          DispensingUnitFormScreen(
+                              isEdit: false, isFirstTime: widget.isFirstTime));
+                    },
+                    style: AppStyles.alertBoxButtonStyle(),
+                    icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
+                    label: Text(
+                      "Add Dispensing Unit SNo",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -217,17 +244,22 @@ class _DispensingUnitListScreenState
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      onPressed: () {
-                        ref.invalidate(selectedImageProvider);
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          DispensingUnitFormScreen(
-                              isEdit: true, despensingUnit: unit),
-                        );
-                      },
-                      icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-                    ),
+                    if (userRole == "ADMIN")
+                      IconButton(
+                        onPressed: () {
+                          ref.invalidate(selectedImageProvider);
+                          ref.invalidate(dispensingUnitFormProvider);
+
+                          NavUtil.navigateToPushScreen(
+                            context,
+                            DispensingUnitFormScreen(
+                                isEdit: true,
+                                despensingUnit: unit,
+                                isFirstTime: widget.isFirstTime),
+                          );
+                        },
+                        icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+                      ),
                     const SizedBox(width: 8),
                     Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
                   ],
@@ -288,8 +320,7 @@ class _DispensingUnitListScreenState
                 backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding: EdgeInsets.symmetric(
                   vertical: Constant.SIZE_10,

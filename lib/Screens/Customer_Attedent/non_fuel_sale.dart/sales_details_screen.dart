@@ -147,7 +147,7 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
                   borderRadius:
                       BorderRadius.circular(Constant.SIZE_10),
                   border:
-                      Border.all(color: const Color(0xFFC6C6C6), width: 0.5),
+                      Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
                 ),
                 child: Center(
                   child: Text(

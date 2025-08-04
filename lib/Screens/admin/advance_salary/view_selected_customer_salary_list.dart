@@ -14,7 +14,7 @@ class _ViewSelecteUserSalaryScreenState
   bool hasMoreData = true;
   final ScrollController _scrollController = ScrollController();
   String selectedMonth = "All";
-
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -98,13 +98,16 @@ class _ViewSelecteUserSalaryScreenState
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
+      _isInitialized = true;
     });
   }
 
   Widget _buildAdvanceSalaryList() {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       "userId": loginUserId.toString(),
     });
@@ -201,8 +204,7 @@ class _ViewSelecteUserSalaryScreenState
                     Container(
                       decoration:
                           AppStyles.listCardHeaderContainerDecoration(context),
-                      margin: EdgeInsets.symmetric(
-                          vertical: Constant.SIZE_10),
+                      margin: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                             vertical: Constant.SIZE_10,

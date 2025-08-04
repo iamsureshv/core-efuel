@@ -87,6 +87,7 @@ class _AddCertificateBottomSheetState
     Utils.takePicture(
       context,
       picker,
+      showDocument: true,
       (cropped) {
         setState(() {
           _receiptImages.add(File(cropped.path));
@@ -208,7 +209,7 @@ class _AddCertificateBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
                 CommonTextFieldWidget(
                   header: "Certificate Name*",
-                  placeholder: "Enter Text",
+                  placeholder: StringsUtil.ENTER_TEXT,
                   errorText: validation.totalAmountError,
                   controller: _certificateController,
                   onChanged: (val) => ref
@@ -227,7 +228,7 @@ class _AddCertificateBottomSheetState
                   DottedBoxCaptureButton(
                     onPressed: _captureReceipt,
                     title: 'Please capture and upload the certificate',
-                    buttonText: 'Upload Receipt',
+                    buttonText: 'Upload Certificate',
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
                 if (_receiptImages.isNotEmpty) _buildImageList(),
@@ -336,12 +337,7 @@ class _AddCertificateBottomSheetState
         Expanded(
           child: ElevatedButton(
             onPressed: _submitForm,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            style: AppStyles.alertBoxButtonStyle(),
             child: Text(
               'Submit',
               style: AppStyles.customTextStyle(

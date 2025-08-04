@@ -3,12 +3,13 @@ import 'package:efuelsoft/common/app_imports.dart';
 class ViewOtherExpensesBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final int id;
+  final String status;
 
-  const ViewOtherExpensesBottomSheet({
-    super.key,
-    required this.header,
-    required this.id,
-  });
+  const ViewOtherExpensesBottomSheet(
+      {super.key,
+      required this.header,
+      required this.id,
+      required this.status});
 
   @override
   ConsumerState<ViewOtherExpensesBottomSheet> createState() =>
@@ -19,8 +20,8 @@ class _ViewOtherExpensesBottomSheetState
     extends ConsumerState<ViewOtherExpensesBottomSheet> {
   bool _isLoading = false;
   int petrolPumpId = 0;
-  bool _isInitialized = true;
-
+  bool _isInitialized = false;
+  String userRole = '';
   @override
   void initState() {
     super.initState();
@@ -30,6 +31,9 @@ class _ViewOtherExpensesBottomSheetState
   Future<void> _fetchLoginUserDetails() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    userRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
     _isInitialized = true;
     setState(() {});
   }
@@ -67,12 +71,15 @@ class _ViewOtherExpensesBottomSheetState
                 const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 _buildHeader(context, data),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 _buildInfoRow(context,
                     label: "Money", value: data.amount.toString()),
+                const SizedBox(height: 8),
                 const DividerWidget(),
+                const SizedBox(height: 8),
                 _buildInfoRow(context,
                     label: "Date", value: data.expenseDate ?? ""),
+                const SizedBox(height: 8),
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 _buildDescriptionSection(context, data.description ?? ""),
@@ -80,8 +87,10 @@ class _ViewOtherExpensesBottomSheetState
                 const SizedBox(height: 24),
                 _buildImagePreview(context, data),
                 const SizedBox(height: 32),
-                _buildEditButton(context, data),
-                const SizedBox(height: 20),
+                if (widget.status != "Approved" || userRole == "ADMIN")
+                  _buildEditButton(context, data),
+                if (widget.status != "Approved" || userRole == "ADMIN")
+                  const SizedBox(height: 20),
               ],
             ),
             if (_isLoading)
@@ -107,15 +116,20 @@ class _ViewOtherExpensesBottomSheetState
             ),
           ),
         ),
-        IconButton(
-          onPressed: () => _handleDelete(context, data.id),
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.TRASH_BIN_SVG,
-            color: Constant.RED_PRIMARY,
-            width: 20,
-            height: 20,
+        if ((data.id != null && widget.status != "Approved") ||
+            userRole == "ADMIN")
+          Align(
+            alignment: Alignment.topRight,
+            child: GestureDetector(
+              onTap: () => _handleDelete(context, data.id),
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.TRASH_BIN_SVG,
+                color: Constant.RED_PRIMARY,
+                width: 20,
+                height: 20,
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -125,12 +139,32 @@ class _ViewOtherExpensesBottomSheetState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
+        Expanded(
+          child: Text(
+            label,
             style: AppStyles.customTextStyle(
-                context, const Color(0xFF666666), FontWeight.w400, 14)),
-        Text(value,
-            style: AppStyles.customTextStyle(
-                context, const Color(0xFF000000), FontWeight.w500, 16)),
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+          ),
+        ),
+        const Text(":"),
+        Expanded(
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Text(
+              value.toString(),
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -141,7 +175,7 @@ class _ViewOtherExpensesBottomSheetState
       children: [
         Text("Description",
             style: AppStyles.customTextStyle(
-                context, const Color(0xFF666666), FontWeight.w400, 14)),
+                context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
         const SizedBox(height: 10),
         Text(description,
             style: AppStyles.customTextStyle(
@@ -199,20 +233,32 @@ class _ViewOtherExpensesBottomSheetState
               fuelType: 'Ravi',
               child: AddOtherDGFuellingBottomSheet(
                 data: data,
-                header: "Update Expense",
+                header: "Edit Expense",
                 isEdit: true,
               ),
             ),
           );
         },
-        child: Text(
-          'Edit',
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.GREEN_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SvgPicture.asset(
+              ImageAndSvgUtils.EDIT_SVG,
+              color: Constant.GREEN_PRIMARY,
+              width: Constant.CONTAINER_SIZE_16,
+              height: Constant.CONTAINER_SIZE_16,
+            ),
+            SizedBox(width: Constant.SIZE_05),
+            Text(
+              'Edit',
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.GREEN_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ],
         ),
       ),
     );

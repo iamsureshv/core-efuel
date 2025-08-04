@@ -1,7 +1,7 @@
 import 'package:efuelsoft/Screens/admin/cso_reports/create_cso_reports.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
- 
+
 enum ReportPeriod { firstHalf, secondHalf }
 
 class CSOReportTabScreen extends ConsumerStatefulWidget {
@@ -42,7 +42,7 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
           onPressed: () => NavUtil.onBackPressed(context),
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
-        title: widget.isEdit ? "Update CSO Reports" : "Add CSO Reports",
+        title: widget.isEdit ? "Edit CSO Reports" : "Add CSO Reports",
         backgroundColor: Constant.WHITE_SECONDARY,
       ),
       body: SafeArea(
@@ -55,8 +55,8 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 10),
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
-                    color: Constant.WHITE_PRIMARY,
-                    borderRadius: BorderRadius.circular(50),
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(25),
                   ),
                   child: Row(
                     children: [

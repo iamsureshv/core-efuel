@@ -40,7 +40,7 @@ class SearchBarWidget extends ConsumerWidget {
         prefixIcon: IconButton(
           icon: SvgPicture.asset(
             ImageAndSvgUtils.SEARCH_SVG,
-            color: const Color(0xFF666666),
+            color: Constant.BLACK_SECONDARY,
           ),
           onPressed: () {},
         ),
@@ -48,7 +48,7 @@ class SearchBarWidget extends ConsumerWidget {
             ? IconButton(
                 icon: SvgPicture.asset(
                   ImageAndSvgUtils.CLOSE_SVG,
-                  color: const Color(0xFF666666),
+                  color: Constant.BLACK_SECONDARY,
                 ),
                 onPressed: () {
                   onChanged!(controller.text);
@@ -64,7 +64,7 @@ class SearchBarWidget extends ConsumerWidget {
         hintText: placeholder,
         hintStyle: AppStyles.customTextStyle(
           context,
-          const Color(0xFFC6C6C6),
+          Constant.GREYISH_BLUE,
           Constant.FONT_WEIGHT_400,
           Constant.CONTAINER_SIZE_14,
         ),
@@ -83,7 +83,7 @@ class SearchBarWidget extends ConsumerWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(
-            color: Color(0xFF007A4D), // Green Border when focused
+            color: Constant.GREEN_PRIMARY, // Green Border when focused
             width: 1.5,
           ),
         ),

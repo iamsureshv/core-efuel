@@ -109,19 +109,14 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
         SizedBox(height: Constant.SIZE_05),
         GestureDetector(
           onTap: () {
-            showModalBottomSheet(
-              backgroundColor: Constant.WHITE_PRIMARY,
+            Utils.showAnimatedBottomDialog(
               context: context,
-              isScrollControlled: false,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-              builder: (context) => CommonDropdownBottomSheet(
+              header: "",
+              child: CommonDropdownBottomSheet(
                 selectedType: selecedType,
                 title: label,
                 initialSelectedValue: selectedValue,
                 onSelected: onSelected,
-                isAddShow: true,
               ),
             );
           },
@@ -303,13 +298,13 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                         Expanded(
                           child: buildDropdownField(context,
                               label: "Product Type",
-                              selectedValue: item.selectedBrand ?? "",
+                              selectedValue: item.productType ?? "",
                               selecedType: "product_type",
                               errorText: null, onSelected: (val) {
-                            setState(() => item.selectedBrand = val);
+                            setState(() => item.productType = val);
                             notifier.updateItem(
                               index,
-                              item.copyWith(selectedBrand: val),
+                              item.copyWith(productType: val),
                             );
                           }),
                         ),
@@ -321,13 +316,13 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                         Expanded(
                           child: buildDropdownField(context,
                               label: "Product Name*",
-                              selectedValue: item.productType ?? "",
+                              selectedValue: item.selectedBrand ?? "",
                               selecedType: "product_name",
                               errorText: null, onSelected: (val) {
-                            setState(() => item.productType = val);
+                            setState(() => item.selectedBrand = val);
                             notifier.updateItem(
                               index,
-                              item.copyWith(productType: val),
+                              item.copyWith(selectedBrand: val),
                             );
                           }),
                         ),

@@ -426,7 +426,8 @@ class _CompetitorAnalysisScreenState
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Icon(Icons.opacity, color: Colors.green, size: 16),
+                      const Icon(Icons.opacity,
+                          color: Constant.GREEN_PRIMARY, size: 16),
                       const SizedBox(width: 4),
                       Text(
                         item.totalPurchaseVolumeOfCompetitorOne?.toString() ??
@@ -440,7 +441,8 @@ class _CompetitorAnalysisScreenState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const DividerWidget(),
+                  // const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,

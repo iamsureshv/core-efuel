@@ -145,7 +145,7 @@ class ApprovedRequestFuelDetailsState
               hintText: hintText.isEmpty ? 'Enter $label' : hintText,
               hintStyle: AppStyles.customTextStyle(
                 context,
-                const Color(0xFFC6C6C6),
+                Constant.GREYISH_BLUE,
                 Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
@@ -161,7 +161,7 @@ class ApprovedRequestFuelDetailsState
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(
-                  color: Color(0xFF007A4D),
+                  color: Constant.GREEN_PRIMARY,
                   width: 1.5,
                 ),
               ),
@@ -361,7 +361,7 @@ class ApprovedRequestFuelDetailsState
     var params = jsonEncode({
       'createdDate': _formatApiDate(widget.date),
       'id': widget.customerId.toString(),
-      'partUrl': "efuel/getcreditdetailsafterapprove?",
+      'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'creditReqType': "FUEL"
     });
     Utils.printLog("Params : $params");
@@ -513,7 +513,7 @@ class ApprovedRequestFuelDetailsState
 
                                 return Container(
                                   decoration:
-                                      AppStyles.listCardContainerDecoration(
+                                      AppStyles.cardContainerDecoration(
                                           context),
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 5),
@@ -713,10 +713,9 @@ class ApprovedRequestFuelDetailsState
                               height: Constant.SIZE_10,
                             ),
                             Container(
-                              decoration: AppStyles.listCardContainerDecoration(
+                              decoration: AppStyles.cardContainerDecoration(
                                   context),
-                              // color: Constant.WHITE_PRIMARY,
-                              child: Column(
+                               child: Column(
                                 children: [
                                   Align(
                                     alignment: Alignment.centerLeft,
@@ -748,10 +747,10 @@ class ApprovedRequestFuelDetailsState
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                                 vertical: 10, horizontal: 10),
-                                        hintText: "Enter Text",
+                                        hintText: StringsUtil.ENTER_TEXT,
                                         hintStyle: AppStyles.customTextStyle(
                                           context,
-                                          const Color(0xFFC6C6C6),
+                                          Constant.GREYISH_BLUE,
                                           Constant.FONT_WEIGHT_400,
                                           Constant.CONTAINER_SIZE_14,
                                         ),
@@ -771,7 +770,7 @@ class ApprovedRequestFuelDetailsState
                                           borderRadius:
                                               BorderRadius.circular(10),
                                           borderSide: const BorderSide(
-                                            color: Color(0xFF007A4D),
+                                            color: Constant.GREEN_PRIMARY,
                                             width: 1.5,
                                           ),
                                         ),
@@ -1100,7 +1099,6 @@ class ApprovedRequestFuelDetailsState
           _isLoading = false;
         });
         ref.invalidate(getApprovedRequestProvider);
-        ref.invalidate(getCreditApprovalListProvider);
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously
           context: context,

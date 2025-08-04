@@ -1,20 +1,9 @@
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_purchase_screen.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
-import 'package:efuelsoft/model/view_fuel_purchase_model.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 
 enum PurchaseStockTab { fuel, nonFuel }
 
@@ -37,7 +26,6 @@ class PurchaseTabScreen extends ConsumerStatefulWidget {
 
 class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
   PurchaseStockTab selectedTab = PurchaseStockTab.fuel;
-  bool _isLoading = false;
 
   bool isFuelSelected = true;
   List<Map<String, dynamic>> selectedFuelTypes = [];
@@ -59,111 +47,126 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: CustomAppBar(
-        leading: IconButton(
-          onPressed: () =>
-              NavUtil.navigateToPushScreen(context, PurchaseListScreen()),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-        ),
-        title: widget.isEdit ? "Update Purchase" : "Add Purchase",
-        backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      body: SafeArea(
-        child: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  if (!widget.isEdit)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                ref.invalidate(selectedImageProvider);
-
-                                setState(
-                                    () => selectedTab = PurchaseStockTab.fuel);
-                              },
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == PurchaseStockTab.fuel
-                                        ? Constant.GREEN_PRIMARY
-                                        : Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                              ),
-                              child: Text(
-                                'Fuel',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  selectedTab == PurchaseStockTab.fuel
-                                      ? Constant.WHITE_PRIMARY
-                                      : Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                ref.invalidate(selectedImageProvider);
-                                ref.invalidate(fuelListProvider);
-
-                                setState(() =>
-                                    selectedTab = PurchaseStockTab.nonFuel);
-                              },
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == PurchaseStockTab.nonFuel
-                                        ? Constant.GREEN_PRIMARY
-                                        : Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                              ),
-                              child: Text(
-                                'Non-fuel',
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  selectedTab == PurchaseStockTab.nonFuel
-                                      ? Constant.WHITE_PRIMARY
-                                      : Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  // Tab content
-                  Expanded(
-                    child: selectedTab == PurchaseStockTab.fuel
-                        ? FuelPurchaseScreen(
-                            isEdit: widget.isEdit, fuelData: widget.fuelData)
-                        : NonFuelPurchaseScreen(
-                            isEdit: widget.isEdit,
-                            nonFuelEditData: widget.nonFuelData),
-                  ),
-                ],
+    return WillPopScope(
+      onWillPop: () async {
+        await Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () => NavUtil.onBackPressed(context),
+        );
+        return false;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: CustomAppBar(
+          leading: IconButton(
+            onPressed: () => {
+              Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () {
+                  NavUtil.navigateToPushScreen(
+                      context, const PurchaseListScreen());
+                },
               ),
-              if (_isLoading) Center(child: ColorLoader3()),
-            ],
+            },
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
+          title: widget.isEdit ? "Edit Purchase" : "Add Purchase",
+          backgroundColor: Constant.WHITE_SECONDARY,
+        ),
+        body: SafeArea(
+          child: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                if (!widget.isEdit)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () {
+                              ref.invalidate(selectedImageProvider);
+
+                              setState(
+                                  () => selectedTab = PurchaseStockTab.fuel);
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  selectedTab == PurchaseStockTab.fuel
+                                      ? Constant.GREEN_PRIMARY
+                                      : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'Fuel',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == PurchaseStockTab.fuel
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () {
+                              ref.invalidate(selectedImageProvider);
+                              ref.invalidate(fuelListProvider);
+
+                              setState(
+                                  () => selectedTab = PurchaseStockTab.nonFuel);
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  selectedTab == PurchaseStockTab.nonFuel
+                                      ? Constant.GREEN_PRIMARY
+                                      : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'Non-fuel',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == PurchaseStockTab.nonFuel
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Tab content
+                Expanded(
+                  child: selectedTab == PurchaseStockTab.fuel
+                      ? FuelPurchaseScreen(
+                          isEdit: widget.isEdit, fuelData: widget.fuelData)
+                      : NonFuelPurchaseScreen(
+                          isEdit: widget.isEdit,
+                          nonFuelEditData: widget.nonFuelData),
+                ),
+              ],
+            ),
           ),
         ),
       ),

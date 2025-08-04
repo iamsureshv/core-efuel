@@ -53,11 +53,6 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
       return date;
     }
   }
-  // @override
-  // void didChangeDependencies() {
-  //   // TODO: implement didChangeDependencies
-  //   super.didChangeDependencies();
-  // }
 
   String _formatApiDate(String date) {
     try {
@@ -75,7 +70,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
       'creditId': '',
       'name': '',
       'createdDate': _formatApiDate(widget.date),
-      'partUrl': "efuel/getcreditdetails?",
+      'partUrl': "efuel/credit/getcreditdetails?",
       'creditReqType': "NON_FUEL"
     });
     final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
@@ -409,7 +404,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Container(
-              decoration: AppStyles.listCardContainerDecoration(context),
+              decoration: AppStyles.cardContainerDecoration(context),
               child: ListTile(
                 title: Column(
                   children: [

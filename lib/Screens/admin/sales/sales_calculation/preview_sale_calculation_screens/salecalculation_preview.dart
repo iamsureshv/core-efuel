@@ -156,7 +156,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                             ? Constant.BLACK_PRIMARY
                             : Constant.transparent,
                         border: Border.all(
-                          color: const Color(0xFFC6C6C6),
+                          color: Constant.GREYISH_BLUE,
                           width: 0.5,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -194,24 +194,28 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
           ),
         ],
       ),
-      bottomNavigationBar: SizedBox(
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10),
         height: Constant.CONTAINER_SIZE_50,
         child: Center(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Closing Balance",
+                    "Total \nAmount",
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_16),
                   ),
-                  const Text(":"),
+                  const Padding(
+                    padding: EdgeInsets.all(5.0),
+                    child: Text(":"),
+                  ),
                   SvgPicture.asset(
                     "assets/svgs/rupee.svg",
                     height: 18,

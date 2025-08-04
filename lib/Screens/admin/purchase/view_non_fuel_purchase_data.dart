@@ -10,8 +10,9 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
     var params = jsonEncode({
       "purchaseId": purchaseId,
       "requestedType": "Non-fuel",
+      "partUrl": NetworkUrl.viewPurchaseUrl
     });
-    final fuelDataAsync = ref.watch(getNonFuelPurchaseListProvider(params));
+    final fuelDataAsync = ref.watch(viewNonFuelPurchaseProvider(params));
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -88,8 +89,10 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                       },
                       child: Row(
                         children: [
-                          const Icon(Icons.insert_drive_file,
-                              color: Colors.grey),
+                          SvgPicture.asset(
+                            ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+                            color: Constant.BLACK_SECONDARY,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -265,17 +268,22 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
           ),
           const Text(":"),
           Expanded(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Text(
-                value.toString(),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(
+                    value.toString(),
+                    textAlign: TextAlign.right,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],

@@ -175,7 +175,6 @@ export 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sa
 export 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/credit_list_screen.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/non_fuel_sale_list.dart';
-export 'package:efuelsoft/Screens/Customer_Attedent/notifications/notification_list.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/shift_management/onshift_screen.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/advance_salary/create_advace_salary_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/Customer_Attedent/credit_management/create_credit_request/fuel_credit_request_screen.dart';

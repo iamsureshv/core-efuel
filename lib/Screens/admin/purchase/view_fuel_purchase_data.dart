@@ -20,15 +20,13 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
-        title: Center(
-          child: Text(
-            "Purchase Details",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
+        title: Text(
+          "Purchase Details",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_20,
           ),
         ),
         leading: IconButton(
@@ -89,25 +87,35 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                         NavUtil.navigateToPushScreen(context,
                             ImagePreviewPage(imageUrls: [fuelData.invoicePdf]));
                       },
-                      child: Row(
-                        children: [
-                          const Icon(Icons.insert_drive_file,
-                              color: Colors.grey),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              (fuelData.invoicePdfFileName ?? 'N/A')
-                                  .split("\\")
-                                  .last,
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                FontWeight.w400,
-                                Constant.CONTAINER_SIZE_14,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_SECONDARY,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+                              color: Constant.BLACK_SECONDARY,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                (fuelData.invoicePdfFileName ?? 'N/A')
+                                    .split("\\")
+                                    .last,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -118,17 +126,22 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                       children: [
                         _buildKeyValueRow(context, 'Vendor',
                             fuelData.fuelData?.vendorName ?? 'N/A'),
+                        const DividerWidget(),
                         _buildKeyValueRow(context, 'Invoice Date',
                             fuelData.fuelData?.invoiceDate ?? 'N/A'),
+                        const DividerWidget(),
                         _buildKeyValueRow(context, 'Invoice Number',
                             fuelData.fuelData?.invoiceNo ?? 'N/A'),
+                        const DividerWidget(),
                         _buildKeyValueRow(context, 'Delivery Date',
                             fuelData.fuelData?.deliveryDate ?? 'N/A'),
+                        const DividerWidget(),
                         _buildKeyValueRow(
                             context,
                             'Round Off',
                             fuelData.fuelData?.roundOff?.toStringAsFixed(2) ??
                                 '0.00'),
+                        const DividerWidget(),
                         _buildKeyValueRow(
                             context,
                             'Invoice Amount',
@@ -147,12 +160,16 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                                 context,
                                 '${fuel.fuelType ?? "Fuel"} (In Liter)',
                                 fuel.litres?.toString() ?? '0'),
+                            const DividerWidget(),
                             _buildKeyValueRow(context, 'Base Value',
                                 fuel.baseValue?.toStringAsFixed(2) ?? '0.00'),
+                            const DividerWidget(),
                             _buildKeyValueRow(context, 'VAT',
                                 fuel.vat?.toStringAsFixed(2) ?? '0.00'),
+                            const DividerWidget(),
                             _buildKeyValueRow(context, 'TCS',
                                 fuel.tcs?.toStringAsFixed(2) ?? '0.00'),
+                            const DividerWidget(),
                             _buildKeyValueRow(
                                 context,
                                 '${fuel.fuelType ?? "Fuel"} Amount',
@@ -178,7 +195,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
       required BuildContext context}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: AppStyles.listCardContainerDecoration(context),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -219,16 +236,35 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
           ),
           const Text(":"),
           Expanded(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Text(value.toString(),
-                  style: AppStyles.customTextStyle(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(
+                    value.toString(),
+                    textAlign: TextAlign.right,
+                    style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
                       FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16)),
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          // Expanded(
+          //   child: Align(
+          //     alignment: Alignment.topRight,
+          //     child: Text(value.toString(),
+          //         style: AppStyles.customTextStyle(
+          //             context,
+          //             Constant.BLACK_PRIMARY,
+          //             FontWeight.w500,
+          //             Constant.CONTAINER_SIZE_16)),
+          //   ),
+          // ),
         ],
       ),
     );

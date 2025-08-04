@@ -2,6 +2,7 @@ import 'package:efuelsoft/Screens/admin/stock_level/add_stock_level_bottom_sheet
 import 'package:efuelsoft/Screens/admin/stock_level/stock_levels_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
+import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_provider.dart';
 
 class NonFuelStockGroupedView extends ConsumerStatefulWidget {
   const NonFuelStockGroupedView({super.key});
@@ -67,14 +68,16 @@ class _NonFuelStockGroupedViewState
 
   Widget _buildGroupedView(ViewNonFuleStockLevelModel response) {
     final allGroups = response.nonFuelStockList ?? [];
-
     final searchTerm = _searchWord.text.trim().toLowerCase();
 
     List<NonFuelStockList> filteredGroups = allGroups
         .map((group) {
-          // Filter product types inside each group
           final filteredTypes = group.productType
               ?.map((type) {
+                final typeMatch =
+                    type.productType?.toLowerCase().contains(searchTerm) ??
+                        false;
+
                 final filteredProducts = type.product?.where((product) {
                   final name = product.productName?.toLowerCase() ?? '';
                   final price = product.price?.toString() ?? '';
@@ -82,10 +85,13 @@ class _NonFuelStockGroupedViewState
                       price.contains(searchTerm);
                 }).toList();
 
-                if (filteredProducts != null && filteredProducts.isNotEmpty) {
+                if (typeMatch ||
+                    (filteredProducts != null && filteredProducts.isNotEmpty)) {
                   return NonProductType(
                     productType: type.productType,
-                    product: filteredProducts,
+                    product: filteredProducts?.isNotEmpty == true
+                        ? filteredProducts
+                        : type.product,
                   );
                 }
                 return null;
@@ -93,12 +99,13 @@ class _NonFuelStockGroupedViewState
               .whereType<NonProductType>()
               .toList();
 
-          if (filteredTypes != null && filteredTypes.isNotEmpty) {
+          if ((filteredTypes != null && filteredTypes.isNotEmpty)) {
             return NonFuelStockList(
               category: group.category,
               productType: filteredTypes,
             );
           }
+
           return null;
         })
         .whereType<NonFuelStockList>()
@@ -111,7 +118,6 @@ class _NonFuelStockGroupedViewState
     final safeIndex = selectedCategoryIndex >= filteredGroups.length
         ? 0
         : selectedCategoryIndex;
-
     final selectedCategory = filteredGroups[safeIndex];
 
     return Column(
@@ -172,47 +178,47 @@ class _NonFuelStockGroupedViewState
   }
 
   Widget _buildProductList(NonFuelStockList group) {
+    // Flatten all products under the selected category
+    final allProducts =
+        group.productType?.expand((type) => type.product ?? []).toList() ?? [];
+
+    if (allProducts.isEmpty) {
+      return const Center(child: Text("No products available"));
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: AppStyles.cardContainerDecoration(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: group.productType?.map((type) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GridView.count(
-                    shrinkWrap: true,
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 1.5,
-                    children: type.product?.map((product) {
-                          return NonFuelCard(
-                            title: type.productType ?? '',
-                            subtitle: product.productName ?? '',
-                            quantity: product.quantity ?? 0,
-                            price:
-                                "₹ ${product.price?.toStringAsFixed(0) ?? '0'}",
-                            onEdit: () => _openBottomSheet(product),
-                            onRemove: () => _confirmDelete(product.id),
-                          );
-                        }).toList() ??
-                        [],
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              );
-            }).toList() ??
-            [],
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: allProducts.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.5,
+        ),
+        itemBuilder: (context, index) {
+          final product = allProducts[index];
+          return NonFuelCard(
+            title: product.productType ?? '',
+            subtitle: product.productName ?? '',
+            quantity: product.quantity ?? 0,
+            price: "₹ ${product.price?.toStringAsFixed(0) ?? '0'}",
+            onEdit: () => _openBottomSheet(product),
+            onRemove: () => _confirmDelete(product.id,product.productType, product.productName),
+          );
+        },
       ),
     );
   }
 
   void _openBottomSheet(dynamic product) {
+    ref.invalidate(fuelAndNonFuelStockProvider);
+
     Utils.showAnimatedBottomDialog(
       context: context,
       header: "",
@@ -224,14 +230,14 @@ class _NonFuelStockGroupedViewState
     );
   }
 
-  void _confirmDelete(int? id) {
+  void _confirmDelete(int? id, String productType, String productName) {
     if (id == null) return;
 
     Utils.showCustomDialogueBox(
       context: context,
       title: "Confirm Deletion?",
       message:
-          "Are you sure you want to delete this? This action cannot be undone.",
+          "Are you sure you want to remove $productType ($productName)? This action will impact related reports and analytics.",
       onConfirm: () async {
         try {
           ref.read(deleteStockLoadingProvider.notifier).state = true;
@@ -317,7 +323,7 @@ class NonFuelCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      quantity.toString(),
+                      quantity.toInt().toString(),
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,

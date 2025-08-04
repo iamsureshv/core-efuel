@@ -15,6 +15,8 @@ class _SuperAdminDashboardScreenState
   String userEmail = "";
   String userName = "";
   String userRole = "";
+  String userNumber = "";
+
   bool _isLoading = false;
   File? selectedImage;
 
@@ -25,6 +27,24 @@ class _SuperAdminDashboardScreenState
   void initState() {
     super.initState();
     _initializeUserData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    setState(() {
+      if (profile != null && profile.isNotEmpty) {
+        profileImage = MemoryImage(base64Decode(profile));
+      } else {
+        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+      }
+    });
   }
 
   Future<void> _initializeUserData() async {
@@ -39,15 +59,12 @@ class _SuperAdminDashboardScreenState
     userName =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERNAME) ??
             '';
+    userNumber =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERMOBILE);
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE) ??
             '';
-    final profile =
-        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
-    if (profile != null && profile.isNotEmpty) {
-      profileImage = MemoryImage(base64Decode(profile));
-    }
     if (mounted) setState(() {});
   }
 
@@ -84,18 +101,9 @@ class _SuperAdminDashboardScreenState
       automaticallyImplyLeading: false,
       centerTitle: true,
       title: SvgPicture.asset(
-        ImageAndSvgUtils.LOGO_IMG_SVG,
+        ImageAndSvgUtils.LOGO_MAIN_GREEN,
         height: Constant.CONTAINER_SIZE_30,
       ),
-      // title: Text(
-      //   "HOME",
-      //   style: AppStyles.customTextStyle(
-      //     context,
-      //     Constant.BLACK_PRIMARY,
-      //     FontWeight.w700,
-      //     Constant.CONTAINER_SIZE_24,
-      //   ),
-      // ),
       actions: [
         GestureDetector(
           onTap: () => _showProfileDialog(),
@@ -215,15 +223,16 @@ class _SuperAdminDashboardScreenState
         child: StatefulBuilder(
           builder: (context, setState) {
             Future<void> pickImage() async {
-              final pickedFile = await ImagePicker().pickImage(
-                source: ImageSource.gallery,
-                imageQuality: 70,
+              final picker = ImagePicker();
+              Utils.takePicture(
+                context,
+                picker,
+                (croppedImage) async {
+                  setState(() {
+                    selectedImage = File(croppedImage.path);
+                  });
+                },
               );
-              if (pickedFile != null) {
-                setState(() {
-                  selectedImage = File(pickedFile.path);
-                });
-              }
             }
 
             return Stack(
@@ -353,7 +362,7 @@ class _SuperAdminDashboardScreenState
                           ),
                         ),
                         Text(
-                          "7892741730",
+                          userNumber,
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_SECONDARY,
@@ -472,23 +481,33 @@ class _SuperAdminDashboardScreenState
       Utils.printLog("Json Params $params");
       final SuccessErrorMessageModel response =
           await ref.read(updateEmployeeDetailsProvider(params).future);
+      // final message = response.message?.isNotEmpty == true
+      //     ? response.message
+      //     : response.error;
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
+      SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
+      ref.invalidate(getProfileDetailsProvider);
+      // ignore: use_build_context_synchronously
+      Utils.showToasts("Employee has been updated successfully", context,
+          ToastGravity.CENTER);
 
-      if (message?.isNotEmpty == true) {
-        String msg = "Profile image updated successfully";
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(msg, context, ToastGravity.CENTER);
+      if (selectedImage != null && await selectedImage!.exists()) {
+        final base64Image = await Utils.encodeFileToBase64(selectedImage!);
 
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-            selectedImage = null;
-          });
-          NavUtil.onBackPressed(context);
-        }
+        await SharedPreferenceUtils.saveDataInSF(
+          StringsUtil.USERPROFILE,
+          base64Image,
+        );
+
+        final storedImage = await SharedPreferenceUtils.getStringValuesSF(
+            StringsUtil.USERPROFILE);
+        Utils.printLog("📦 Stored: ${storedImage?.substring(0, 50)}...");
+      } else {}
+
+      if (mounted) {
+        setState(() => _isLoading = false);
+        NavUtil.navigateToPushScreen(
+            context, const SuperAdminDashboardScreen());
       }
     } catch (e) {
       if (mounted) {
@@ -515,7 +534,9 @@ class _SuperAdminDashboardScreenState
     setState(() => _isLoading = true);
 
     try {
-      final params = {'partUrl': NetworkUrl.logoutApiUrl};
+      final params = {
+        'partUrl': NetworkUrl.logoutApiUrl,
+      };
       final response = await ref.read(postApiThroughUrlProvider(params).future);
 
       final message = response.message?.isNotEmpty == true

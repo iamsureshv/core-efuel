@@ -136,7 +136,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                             ? Constant.BLACK_PRIMARY
                             : Constant.transparent,
                         border: Border.all(
-                          color: const Color(0xFFC6C6C6),
+                          color: Constant.GREYISH_BLUE,
                           width: 0.5,
                         ),
                         borderRadius: BorderRadius.circular(8),

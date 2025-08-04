@@ -16,7 +16,7 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
   int? petrolPumpId;
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
-
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -26,11 +26,15 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
   Future<void> _fetchPetrolPumpId() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    _isInitialized = true;
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'partUrl':
           "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=$petrolPumpId",
@@ -38,33 +42,40 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
 
     final densityAsync = ref.watch(getDensityListProvider(params));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        leading: IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () => NavUtil.onBackPressed(context),
-        ),
-        title: "Density Register",
-        backgroundColor: Constant.WHITE_SECONDARY,
-        actions: [
-          IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            onPressed: () => _showDownloadDialog(context),
-          )
-        ],
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Column(
-        children: [
-          _buildMonthSelector(),
-          Expanded(
-            child: densityAsync.when(
-              loading: () => Center(child: ColorLoader3()),
-              error: (_, __) => _buildErrorState(context),
-              data: (data) => _buildDensityList(context, data),
-            ),
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          leading: IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+            onPressed: () =>
+                NavUtil.navigateToPushScreen(context, const DashboardScreen()),
           ),
-        ],
+          title: "Density Register",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          actions: [
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+              onPressed: () => _showDownloadDialog(context),
+            )
+          ],
+        ),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Column(
+          children: [
+            _buildMonthSelector(),
+            Expanded(
+              child: densityAsync.when(
+                loading: () => Center(child: ColorLoader3()),
+                error: (_, __) => _buildErrorState(context),
+                data: (data) => _buildDensityList(context, data),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -85,8 +96,7 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
             child: Container(
               alignment: Alignment.center,
               margin: EdgeInsets.symmetric(
-                  horizontal: Constant.SIZE_10,
-                  vertical: Constant.SIZE_08),
+                  horizontal: Constant.SIZE_10, vertical: Constant.SIZE_08),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -195,7 +205,6 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
         onTap: () {
           ref.invalidate(densityRegisterProvider);
           if (isPending) {
-            ref.read(selctedDate.notifier).state = sale['date'] ?? "";
             NavUtil.navigateToPushScreen(
                 context,
                 CreateDensityRegisterPage(

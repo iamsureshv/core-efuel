@@ -306,10 +306,11 @@ class PaymentCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 8),
-          DottedBoxCaptureButton(
-            initialFile: imageFile,
-            onImageSelected: onImageSelected,
-          ),
+          if (title != "Cash In Hand")
+            DottedBoxCaptureButton(
+              initialFile: imageFile,
+              onImageSelected: onImageSelected,
+            ),
         ],
       ),
     );
@@ -403,8 +404,21 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (upiEntries.length > 1)
-                    Text("Entry ${index + 1}",
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (upiEntries.length > 1)
+                          IconButton(
+                            icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
+                            onPressed: () {
+                              setState(() {
+                                upiEntries.removeAt(index);
+                                _storeData();
+                              });
+                            },
+                          ),
+                      ],
+                    ),
                   Row(
                     children: [
                       Expanded(
@@ -486,19 +500,29 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                 }
               : () {
                   ref.invalidate(searchQueryProvider);
-                  showModalBottomSheet(
-                    backgroundColor: Constant.WHITE_PRIMARY,
+                  // showModalBottomSheet(
+                  //   backgroundColor: Constant.WHITE_PRIMARY,
+                  //   context: context,
+                  //   isScrollControlled: true,
+                  //   shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.vertical(
+                  //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
+                  //   builder: (context) => CommonDropdownBottomSheet(
+                  //     selectedType: selecedType,
+                  //     title: label,
+                  //     initialSelectedValue: selectedValue,
+                  //     onSelected: onSelected,
+                  //     isAddShow: true,
+                  //   ),
+                  // );
+                  Utils.showAnimatedBottomDialog(
                     context: context,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                    builder: (context) => CommonDropdownBottomSheet(
+                    header: "",
+                    child: CommonDropdownBottomSheet(
                       selectedType: selecedType,
                       title: label,
                       initialSelectedValue: selectedValue,
                       onSelected: onSelected,
-                      isAddShow: true,
                     ),
                   );
                 },
@@ -511,7 +535,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                     ? Colors.grey
                     : errorText != null
                         ? Colors.red
-                        : const Color(0xFF666666),
+                        : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
               color: isDisabled ? Colors.grey[200] : Colors.white,
@@ -619,14 +643,14 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
                 onTap: () => NavUtil.navigateToPushScreen(
                     context, ImagePreviewPage(imageUrls: [_imageFile])),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
                   decoration: BoxDecoration(
                     color: Constant.WHITE_SECONDARY,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.image, color: Colors.black54),
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(

@@ -5,6 +5,7 @@ import 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_
 import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
+import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
@@ -14,11 +15,13 @@ import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_datefield.dart';
 import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
+import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 
@@ -49,7 +52,6 @@ class _AddStockLevelBottomSheetState
   final _currentLevelController = TextEditingController();
   final _uomQuantityController = TextEditingController();
   final _priceController = TextEditingController();
-  final _productNameController = TextEditingController();
 
   String? selectedProductCategory;
   String? selectedProductType;
@@ -59,7 +61,6 @@ class _AddStockLevelBottomSheetState
   bool _isLoading = false;
 
   String? productType;
-  String? productName;
   String? productCategory;
   int? stockId;
 
@@ -88,33 +89,47 @@ class _AddStockLevelBottomSheetState
       stockId = fuelStock.id;
       fuelType = fuelStock.fuelType ?? "";
       _tankNumberController.text = fuelStock.tank.toString();
-      _tankCapacityController.text = fuelStock.tankCapacity.toString();
-      _currentLevelController.text = fuelStock.currentStock.toString();
 
-      // Save initial values for comparison
+      final tankCapacityValue = fuelStock.tankCapacity != null
+          ? (fuelStock.tankCapacity! * 1000)
+          : null;
+
+      final currentStockValue = fuelStock.currentStock != null
+          ? (fuelStock.currentStock! * 1000)
+          : null;
+
+      _tankCapacityController.text = tankCapacityValue != null
+          ? tankCapacityValue
+              .toStringAsFixed(tankCapacityValue % 1 == 0 ? 0 : 2)
+          : "";
+
+      _currentLevelController.text = currentStockValue != null
+          ? currentStockValue
+              .toStringAsFixed(currentStockValue % 1 == 0 ? 0 : 2)
+          : "";
+
       _initialFuelType = fuelStock.fuelType;
       _initialTankNumber = fuelStock.tank.toString();
-      _initialTankCapacity = fuelStock.tankCapacity.toString();
-      _initialCurrentStock = fuelStock.currentStock.toString();
+      _initialTankCapacity = _tankCapacityController.text;
+      _initialCurrentStock = _currentLevelController.text;
     }
 
     if (nonFuelStock != null) {
       stockId = nonFuelStock.id;
-      _productNameController.text = nonFuelStock.productName ?? "";
+      selectedProductName = nonFuelStock.productName;
+      productCategory = nonFuelStock.productCategory;
+      productType = nonFuelStock.productType;
       _uomQuantityController.text = nonFuelStock.quantity?.toString() ?? "";
       _priceController.text = nonFuelStock.price.toString();
       _fromDateController.text = nonFuelStock.expiryDay ?? "";
-
-      // productCategory = nonFuelStock.productCategory;
-      // productType = nonFuelStock.productType;
 
       // Save initial values
       _initialProductName = nonFuelStock.productName ?? "";
       _initialUomQuantity = nonFuelStock.quantity?.toString() ?? "";
       _initialPrice = nonFuelStock.price.toString();
       _initialExpiryDate = nonFuelStock.expiryDay ?? "";
-      // _initialProductCategory = nonFuelStock.productCategory;
-      // _initialProductType = nonFuelStock.productType;
+      _initialProductCategory = nonFuelStock.productCategory;
+      _initialProductType = nonFuelStock.productType;
     }
 
     selectedLeaveType = widget.selectedLeaveType;
@@ -144,7 +159,8 @@ class _AddStockLevelBottomSheetState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildTopHandle(),
+              const DragIndicatorWidget(),
+              const SizedBox(height: 10),
               _buildHeader(context),
               const SizedBox(height: 10),
               if (selectedLeaveType.isEmpty) ...[
@@ -165,17 +181,6 @@ class _AddStockLevelBottomSheetState
       ],
     );
   }
-
-  Widget _buildTopHandle() => Center(
-        child: Container(
-          width: 50,
-          height: 5,
-          decoration: BoxDecoration(
-            color: Colors.grey,
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
 
   Widget _buildHeader(BuildContext context) => selectedLeaveType.isEmpty
       ? Text(
@@ -229,8 +234,12 @@ class _AddStockLevelBottomSheetState
                   placeholder: "Enter Number*",
                   errorText: fuelProvider.tankCapacityError,
                   controller: _tankCapacityController,
-                  onChanged: (value) => fuelProvider.setTankCapacity(value),
+                  onChanged: (value) {
+                    fuelProvider.setTankCapacity(value);
+                    setState(() {});
+                  },
                   isNumberEnable: true,
+                  isReadOnly: widget.isEdit ? true : false,
                 ),
               ),
               const SizedBox(width: 10),
@@ -240,8 +249,24 @@ class _AddStockLevelBottomSheetState
                   placeholder: "Enter Number*",
                   errorText: fuelProvider.currentStockLevelError,
                   controller: _currentLevelController,
-                  onChanged: (value) =>
-                      fuelProvider.setCurrentStockLevel(value),
+                  onChanged: (value) {
+                    final double? capacity =
+                        double.tryParse(_tankCapacityController.text);
+                    final double? stock = double.tryParse(value);
+
+                    if (capacity != null && stock != null && stock > capacity) {
+                      Utils.showToasts(
+                        "Current stock cannot exceed tank capacity",
+                        context,
+                        ToastGravity.CENTER,
+                      );
+                      _currentLevelController.clear();
+                    } else {
+                      fuelProvider.setCurrentStockLevel(value);
+                    }
+
+                    setState(() {});
+                  },
                   isNumberEnable: true,
                 ),
               ),
@@ -265,7 +290,7 @@ class _AddStockLevelBottomSheetState
                   onSelected: (val) {
                     setState(() {
                       productCategory = val;
-                      productName = '';
+                      selectedProductName = '';
                       productType = '';
                     });
                     ref
@@ -294,9 +319,10 @@ class _AddStockLevelBottomSheetState
                 child: buildDropdownField(
                   context,
                   label: "Product Name*",
-                  selectedValue: productName ?? "",
+                  selectedValue: selectedProductName ?? "",
                   selecedType: "product_name",
-                  onSelected: (val) => setState(() => productName = val),
+                  onSelected: (val) =>
+                      setState(() => selectedProductName = val),
                   isDisabled: productCategory?.isEmpty ?? true,
                 ),
               ),
@@ -318,7 +344,7 @@ class _AddStockLevelBottomSheetState
             children: [
               Expanded(
                   child: CommonDateFieldWidget(
-                header: "Expiration Date*",
+                header: "Expiration Date",
                 controller: _fromDateController,
                 errorText: nonFuelProvider.expirationDateError,
                 onTaped: (label) {
@@ -376,7 +402,7 @@ class _AddStockLevelBottomSheetState
           )
         : provider.validateNonFuelStockLevel(
             context,
-             productName ?? '',
+            selectedProductName ?? '',
             _uomQuantityController.text,
             _fromDateController.text,
             _priceController.text,
@@ -393,7 +419,7 @@ class _AddStockLevelBottomSheetState
             _initialTankNumber != _tankNumberController.text ||
             _initialTankCapacity != _tankCapacityController.text ||
             _initialCurrentStock != _currentLevelController.text
-        : _initialProductName != _productNameController.text ||
+        : _initialProductName != selectedProductName ||
             _initialUomQuantity != _uomQuantityController.text ||
             _initialPrice != _priceController.text ||
             _initialExpiryDate != _fromDateController.text ||
@@ -405,7 +431,21 @@ class _AddStockLevelBottomSheetState
       return;
     }
 
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: widget.isEdit
+          ? StringsUtil.CONFIRM_UPDATION
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
+      onConfirm: _submitStockData,
+    );
+  }
+
+  Future<void> _submitStockData() async {
     setState(() => _isLoading = true);
+    final isFuel = selectedLeaveType == "Fuel Stock";
 
     try {
       final params = {
@@ -457,7 +497,7 @@ class _AddStockLevelBottomSheetState
       );
 
   Widget _buildLoader() =>
-      SizedBox(height: 320, child: Center(child: ColorLoader3()));
+      SizedBox(height: 300, child: Center(child: ColorLoader3()));
 
   Widget buildDropdownField(BuildContext context,
       {required String label,
@@ -479,29 +519,31 @@ class _AddStockLevelBottomSheetState
         ),
         const SizedBox(height: 5),
         GestureDetector(
-          onTap: () {
-            ref.invalidate(searchQueryProvider);
-            showModalBottomSheet(
-              backgroundColor: Constant.WHITE_PRIMARY,
-              context: context,
-              isScrollControlled: true,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-              builder: (context) => CommonDropdownBottomSheet(
-                selectedType: selecedType,
-                title: label,
-                initialSelectedValue: selectedValue,
-                onSelected: onSelected,
-              ),
-            );
-          },
+          onTap: isDisabled
+              ? null
+              : () {
+                  ref.invalidate(searchQueryProvider);
+
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "",
+                    child: CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      initialSelectedValue: selectedValue,
+                      onSelected: onSelected,
+                    ),
+                  );
+                },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.SIZE_10),
+            height: Constant.CONTAINER_SIZE_48,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDisabled ? Colors.grey : const Color(0xFF666666),
+                color: isDisabled ? Colors.grey : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
               color: isDisabled ? Colors.grey[200] : Colors.white,
@@ -522,8 +564,13 @@ class _AddStockLevelBottomSheetState
                     maxLines: 1,
                   ),
                 ),
-                Icon(Icons.arrow_drop_down,
-                    color: isDisabled ? Colors.grey : Colors.black),
+                SizedBox(
+                  height: Constant.CONTAINER_SIZE_14,
+                  width: Constant.CONTAINER_SIZE_14,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
@@ -591,7 +638,7 @@ class _AddStockLevelBottomSheetState
       if (widget.isEdit) "id": stockId,
       "category": productCategory,
       "productType": productType,
-      "productName": _productNameController.text,
+      "productName": selectedProductName,
       "quantity": _uomQuantityController.text,
       "expirationDate": _fromDateController.text,
       "petrolPumpId": petrolPumpId,

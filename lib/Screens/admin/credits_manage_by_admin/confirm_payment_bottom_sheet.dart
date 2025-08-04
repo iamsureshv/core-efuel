@@ -1,38 +1,19 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:collection/collection.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/dotted_border_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 
 class ConfirmPaymentBottomSheet extends ConsumerStatefulWidget {
   final String header;
+  final int customerId;
+  final bool isEdit;
+  final PaymentReciveList? data;
 
-  const ConfirmPaymentBottomSheet({
-    super.key,
-    required this.header,
-  });
+  const ConfirmPaymentBottomSheet(
+      {super.key,
+      required this.header,
+      required this.isEdit,
+      required this.customerId,
+      this.data});
 
   @override
   ConsumerState<ConfirmPaymentBottomSheet> createState() =>
@@ -47,17 +28,36 @@ class _ConfirmPaymentBottomSheetState
   final TextEditingController amountController = TextEditingController();
   final TextEditingController transactionController = TextEditingController();
   String? paymentType;
-
+  int paymentId = 0;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+
+    if (widget.isEdit && widget.data != null) {
+      final paymentData = widget.data!;
+      Utils.printLog("Payment Data ${paymentData.paymentId}");
+
+      paymentType = paymentData.paymentType;
+      paymentId = paymentData.paymentId ?? 0;
+
+      amountController.text = paymentData.amount != null
+          ? paymentData.amount!.toStringAsFixed(2)
+          : "";
+
+      transactionController.text = paymentData.transactionNumber ?? "";
+      descriptionController.text = paymentData.remark ?? "";
+      dateController.text = paymentData.date ?? "";
+
+      setState(() {});
+    }
   }
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String userRole = "";
 
   fetchLoginUserDetails() async {
     final userId =
@@ -65,16 +65,19 @@ class _ConfirmPaymentBottomSheetState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = roles;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final validationState = ref.watch(addExpensesProvider);
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       children: [
@@ -89,16 +92,7 @@ class _ConfirmPaymentBottomSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
+                const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 Text(
                   widget.header,
@@ -113,30 +107,27 @@ class _ConfirmPaymentBottomSheetState
                 Row(
                   children: [
                     Expanded(
-                      child: buildTextField(
+                      child: buildDropdownField(
                         context,
-                        "Payment Type*",
-                        "Enter Number",
-                        titleController,
-                        validationState.titleError,
-                        isNumberEnable: false,
-                        onChanged: (value) => ref
-                            .watch(addExpensesProvider.notifier)
-                            .setTitle(value),
+                        label: "Payment Type",
+                        selectedValue: paymentType ?? "",
+                        selecedType: "paymentType",
+                        onSelected: (val) {
+                          setState(() => paymentType = val);
+                        },
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: buildTextField(
-                        context,
-                        "Amount*",
-                        "Enter Number",
-                        amountController,
-                        validationState.titleError,
-                        isNumberEnable: false,
+                      child: CommonTextFieldWidget(
+                        header: "Amount*",
+                        placeholder: "Enter Number",
+                        errorText: validationState.firstFieldError,
+                        controller: amountController,
                         onChanged: (value) => ref
-                            .watch(addExpensesProvider.notifier)
-                            .setTitle(value),
+                            .watch(commonFormFieldsValidationProvider.notifier)
+                            .setfirstField(value),
+                        isDecimalEnable: true,
                       ),
                     ),
                   ],
@@ -145,34 +136,36 @@ class _ConfirmPaymentBottomSheetState
                 Row(
                   children: [
                     Expanded(
-                      child: buildTextField(
-                        context,
-                        "Transaction Number*",
-                        "Enter Number",
-                        transactionController,
-                        validationState.totalAmountError,
-                        onChanged: (value) => ref
-                            .watch(addExpensesProvider.notifier)
-                            .setTotalAmount(value),
+                      child: CommonTextFieldWidget(
+                        header: "Transaction Number",
+                        placeholder: StringsUtil.ENTER_TEXT,
+                        errorText: null,
+                        controller: transactionController,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildDateField("Date*", dateController),
+                      child: CommonDateFieldWidget(
+                        header: "Date*",
+                        errorText: validationState.secondFieldError,
+                        controller: dateController,
+                        onTaped: (value) => {
+                          _selectDate("Date*"),
+                          Utils.printLog("selected Value $value"),
+                        },
+                      ),
                     ),
                   ],
                 ),
-                SizedBox(height: 16),
-                buildTextField(
-                  context,
-                  "Description*",
-                  "Enter Number",
-                  descriptionController,
-                  validationState.descriptionError,
-                  isNumberEnable: false,
-                  onChanged: (value) => ref
-                      .watch(addExpensesProvider.notifier)
-                      .setDescription(value),
+                const SizedBox(height: 16),
+                CommonTextFieldWidget(
+                  header: "Remarks",
+                  placeholder: StringsUtil.ENTER_TEXT,
+                  errorText: null,
+                  controller: descriptionController,
+                  onChanged: (value) => setState(() {}),
+                  maxLines: 5,
+                  maxLength: 100,
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -186,8 +179,8 @@ class _ConfirmPaymentBottomSheetState
                             backgroundColor: Constant.GREEN_PRIMARY,
                             foregroundColor: Constant.WHITE_PRIMARY,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Constant.SIZE_10),
+                              borderRadius:
+                                  BorderRadius.circular(Constant.SIZE_10),
                             ),
                             padding: EdgeInsets.symmetric(
                               vertical: Constant.CONTAINER_SIZE_12,
@@ -195,19 +188,20 @@ class _ConfirmPaymentBottomSheetState
                           ),
                           onPressed: () {
                             bool isValid = ref
-                                .watch(addExpensesProvider.notifier)
-                                .validateOtherExpenses(
-                                    context,
-                                    titleController.text,
-                                    amountController.text,
-                                    descriptionController.text);
+                                .watch(
+                                    commonFormFieldsValidationProvider.notifier)
+                                .validateTwoFiels(context,
+                                    amountController.text, dateController.text);
                             Utils.printLog("$isValid");
                             if (isValid) {
                               Utils.showCustomDialogueBox(
                                   context: context,
-                                  title: "Confirm Submission?",
-                                  message:
-                                      "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+                                  title: widget.isEdit
+                                      ? "Confirm Updation"
+                                      : "Confirm Submission?",
+                                  message: widget.isEdit
+                                      ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding"
+                                      : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
                                   onConfirm: () async {
                                     if (mounted) {
                                       setState(() {
@@ -218,39 +212,53 @@ class _ConfirmPaymentBottomSheetState
                                     try {
                                       final params = {
                                         'jsonData': getDespensingUnitJsonData(),
-                                        'url': NetworkUrl.confirmPaymentUrl,
+                                        'url': widget.isEdit
+                                            ? "${NetworkUrl.updateConfirmPaymentUrl}?paymentId=$paymentId"
+                                            : NetworkUrl.confirmPaymentUrl,
                                       };
                                       Utils.printLog("Json Params $params");
+                                      final SuccessErrorMessageModel
+                                          responseData;
+                                      if (widget.isEdit) {
+                                        responseData = await ref.read(
+                                            updatePutApiProvider(params)
+                                                .future);
+                                      } else {
+                                        responseData = await ref.read(
+                                            createPostApiProvider(params)
+                                                .future);
+                                      }
 
-                                      final responseData = await ref.read(
-                                          createPostApiProvider(params).future);
+                                      if (!mounted) return;
 
-                                      if (responseData != null) {
-                                        String? message =
-                                            responseData.message?.isNotEmpty ==
-                                                    true
-                                                ? responseData.message
-                                                : responseData.error;
+                                      final message = responseData.message ??
+                                          'Something went wrong';
+                                      final statusCode =
+                                          responseData.statusCode ?? 500;
 
-                                        Utils.printLog(
-                                            "Final Message: $message");
+                                      if (!mounted) return;
 
-                                        if (message != null &&
-                                            message.isNotEmpty) {
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                            Utils.showToasts(message, context,
-                                                ToastGravity.CENTER);
-                                            ref.invalidate(
-                                                getExpansesListProvider);
-                                            NavUtil.onBackPressed(context);
-                                            if (mounted) {
-                                              setState(() {
-                                                _isLoading = false;
-                                              });
-                                            }
-                                          });
-                                        }
+                                      Utils.showToasts(
+                                        message,
+                                        // ignore: use_build_context_synchronously
+                                        context,
+                                        ToastGravity.CENTER,
+                                      );
+
+                                      setState(() => _isLoading = false);
+
+                                      if (statusCode == 200) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          ref.invalidate(
+                                              getAllTransactionProvider);
+                                          NavUtil.onBackPressed(context);
+                                          if (mounted) {
+                                            setState(() {
+                                              _isLoading = false;
+                                            });
+                                          }
+                                        });
                                       }
                                     } catch (e) {
                                       if (mounted) {
@@ -268,7 +276,7 @@ class _ConfirmPaymentBottomSheetState
                             }
                           },
                           child: Text(
-                            'Submit',
+                            widget.isEdit ? 'Update' : 'Submit',
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
@@ -298,25 +306,27 @@ class _ConfirmPaymentBottomSheetState
   }
 
   Map<String, dynamic> getDespensingUnitJsonData() {
-    Utils.printLog("Adding dispensing unit");
-
     final data = {
-      "roleId": 3,
-      "paymentType": "Online",
-      "amount": int.tryParse(amountController.text),
+      "roleId": userRole == "ADMIN" ? 3 : 1,
+      "paymentType": paymentType,
+      "amount": double.tryParse(amountController.text),
       "transactionNumber": transactionController.text,
       "date": dateController.text,
       "remark": descriptionController.text,
       "petrolPumpId": petrolPumpId,
       "userId": loginUserId,
-      "creditCustomerId": 2
+      "creditCustomerId": widget.customerId
     };
 
     return data;
   }
 
-  Widget _buildDateField(
-      String label, TextEditingController selectedController) {
+  Widget buildDropdownField(BuildContext context,
+      {required String label,
+      required String selectedValue,
+      required String selecedType,
+      required Function(String) onSelected,
+      bool isDisabled = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -330,174 +340,64 @@ class _ConfirmPaymentBottomSheetState
           ),
         ),
         const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextFormField(
-            readOnly: true,
-            controller: selectedController,
-            onTap: () => _selectDate(label),
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
+        GestureDetector(
+          onTap: isDisabled
+              ? () {
+                  Utils.showToasts("Please select Product Category first.",
+                      context, ToastGravity.CENTER);
+                }
+              : () {
+                  ref.invalidate(searchQueryProvider);
+
+                  Utils.showAnimatedBottomDialog(
+                    context: context,
+                    header: "",
+                    child: CommonDropdownBottomSheet(
+                      selectedType: selecedType,
+                      title: label,
+                      initialSelectedValue: selectedValue,
+                      onSelected: onSelected,
+                    ),
+                  );
+                },
+          child: Container(
+            height: Constant.CONTAINER_SIZE_48,
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.SIZE_10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDisabled ? Colors.grey : Constant.BLACK_SECONDARY,
+                width: 0.3,
+              ),
+              color: isDisabled ? Colors.grey[200] : Colors.white,
             ),
-            decoration: InputDecoration(
-              suffixIcon: IconButton(
-                icon: SvgPicture.asset(
-                  ImageAndSvgUtils.CALENDAR_SVG,
-                  color: const Color(0xFF666666),
-                  height: 18.8,
-                  width: 15,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedValue.isEmpty ? "Please Select" : selectedValue,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
                 ),
-                onPressed: () => _selectDate(label),
-              ),
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              hintText: "DD/MM/YYYY",
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
                 ),
-              ),
-
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
+              ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool isNumberEnable = true,
-    bool enabled = true,
-    bool autoCaptialTrue = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 45,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            enabled: enabled,
-            inputFormatters: [
-              if (isNumberEnable) FilteringTextInputFormatter.digitsOnly,
-              FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
-            ],
-            keyboardType:
-                isNumberEnable ? TextInputType.number : TextInputType.name,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                const Color(0xFFC6C6C6),
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF007A4D), // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
           ),
         ),
       ],
@@ -519,61 +419,15 @@ class _ConfirmPaymentBottomSheetState
         print('Selected Date: $date');
 
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
-        // if (label == "From Date") {
         setState(() {
           dateController.text = formattedDate;
+          ref
+              .watch(commonFormFieldsValidationProvider.notifier)
+              .setsecondField(dateController.text);
         });
-        // }
       },
       currentTime: now,
       locale: picker.LocaleType.en,
-    );
-  }
-}
-
-class DottedContainer extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String title;
-  final String buttonText;
-
-  const DottedContainer({
-    required this.onPressed,
-    required this.title,
-    required this.buttonText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.grey,
-          style: BorderStyle
-              .solid, // For solid dotted style you can replace with dashed
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.upload_file, size: 40, color: Colors.grey),
-          SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
-          ),
-          SizedBox(height: 16),
-          TextButton(
-            onPressed: onPressed,
-            child: Text(
-              buttonText,
-              style:
-                  TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

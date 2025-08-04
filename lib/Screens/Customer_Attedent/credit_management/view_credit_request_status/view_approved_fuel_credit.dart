@@ -62,8 +62,8 @@ class ViewApprovedCreditFuelState
       'creditIds': widget.creditIds,
       'createdDate': _formatApiDate(widget.date),
       'partUrl': widget.status == "Approved"
-          ? "efuel/getcreditdetailsafterapprove?"
-          : "efuel/fuelcreditapproveddetails?",
+          ? "efuel/credit/getcreditdetailsafterapprove?"
+          : "efuel/credit/fuelcreditapproveddetails?",
       'creditReqType': "FUEL"
     });
     final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
@@ -98,20 +98,6 @@ class ViewApprovedCreditFuelState
             children: [
               creditDetials.when(
                 data: (data) {
-                  // if (data == null) {
-                  //   return Center(
-                  //     child: Text(
-                  //       "No Data Available",
-                  //       style: AppStyles.customTextStyle(
-                  //         context,
-                  //         Constant.BLACK_PRIMARY,
-                  //         FontWeight.w500,
-                  //         Constant.CONTAINER_SIZE_16,
-                  //       ),
-                  //     ),
-                  //   );
-                  // }
-
                   if (data == null || data.isEmpty) {
                     // ✅ SAFELY CHECK EMPTY LIST
                     return Center(
@@ -214,7 +200,7 @@ class ViewApprovedCreditFuelState
                             }
                             final item = data.first.vehicleDetails![index];
                             return Container(
-                              decoration: AppStyles.listCardContainerDecoration(
+                              decoration: AppStyles.cardContainerDecoration(
                                   context),
                               margin: EdgeInsets.all(5),
                               child: Theme(

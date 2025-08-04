@@ -3,12 +3,13 @@ import 'package:efuelsoft/common/app_imports.dart';
 class ViewDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final int id;
+  final String status;
 
-  const ViewDGFuellingBottomSheet({
-    super.key,
-    required this.header,
-    required this.id,
-  });
+  const ViewDGFuellingBottomSheet(
+      {super.key,
+      required this.header,
+      required this.id,
+      required this.status});
 
   @override
   ConsumerState<ViewDGFuellingBottomSheet> createState() =>
@@ -21,8 +22,9 @@ class _ViewDGFuellingBottomSheetState
   final TextEditingController baseValueController = TextEditingController();
 
   bool _isLoading = false;
+  bool _isInitialized = false;
   int petrolPumpId = 0;
-
+  String userRole = '';
   @override
   void initState() {
     super.initState();
@@ -32,11 +34,19 @@ class _ViewDGFuellingBottomSheetState
   Future<void> _fetchLoginUserDetails() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    userRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+
+    _isInitialized = true;
+
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'id': widget.id.toString(),
       'petrolPumpId': petrolPumpId,
@@ -68,13 +78,17 @@ class _ViewDGFuellingBottomSheetState
                 const DragIndicatorWidget(),
                 const SizedBox(height: 16),
                 _buildHeader(context, data),
-                const SizedBox(height: 16),
-                _buildFuelDetailsForm(context),
+                const SizedBox(height: 20),
+                widget.status != "Approved"
+                    ? _buildFuelDetailsForm(context)
+                    : _buildFuelDetailsInListForm(context),
                 const SizedBox(height: 24),
                 _buildImagePreview(context, data),
                 const SizedBox(height: 24),
-                _buildEditButton(context, data),
-                const SizedBox(height: 20),
+                if (widget.status != "Approved" || userRole == "ADMIN")
+                  _buildEditButton(context, data),
+                if (widget.status != "Approved" || userRole == "ADMIN")
+                  const SizedBox(height: 20),
               ],
             ),
             if (_isLoading)
@@ -88,6 +102,7 @@ class _ViewDGFuellingBottomSheetState
   Widget _buildHeader(BuildContext context, ViewExpensesModel data) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Expanded(
           child: Text(
@@ -100,14 +115,18 @@ class _ViewDGFuellingBottomSheetState
             ),
           ),
         ),
-        if (data.expenseId != null)
-          IconButton(
-            onPressed: () => _handleDelete(context, data.expenseId!),
-            icon: SvgPicture.asset(
-              ImageAndSvgUtils.TRASH_BIN_SVG,
-              color: Constant.RED_PRIMARY,
-              width: 20,
-              height: 20,
+        if ((data.expenseId != null && widget.status != "Approved") ||
+            userRole == "ADMIN")
+          Align(
+            alignment: Alignment.topRight,
+            child: GestureDetector(
+              onTap: () => _handleDelete(context, data.expenseId!),
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.TRASH_BIN_SVG,
+                color: Constant.RED_PRIMARY,
+                width: 20,
+                height: 20,
+              ),
             ),
           ),
       ],
@@ -137,6 +156,47 @@ class _ViewDGFuellingBottomSheetState
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFuelDetailsInListForm(BuildContext context) {
+    return Column(
+      children: [
+        _buildRow("Volume", litresController.text),
+        const DividerWidget(),
+        _buildRow("Total Amount", baseValueController.text),
+      ],
+    );
+  }
+
+  Widget _buildRow(String label, dynamic value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_14)),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(value.toString(),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -190,23 +250,35 @@ class _ViewDGFuellingBottomSheetState
                   barrierDismissible: false,
                   barrierColor: Colors.black54,
                   builder: (_) => FuelInputDialog(
-                    fuelType: 'Ravi',
+                    fuelType: '',
                     child: AddDGFuellingBottomSheet(
-                      header: "Update Expense",
+                      header: "Edit DG fuel",
                       isEdit: true,
                       data: data,
                     ),
                   ),
                 );
               },
-              child: Text(
-                'Edit',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.GREEN_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    ImageAndSvgUtils.EDIT_SVG,
+                    color: Constant.GREEN_PRIMARY,
+                    width: Constant.CONTAINER_SIZE_16,
+                    height: Constant.CONTAINER_SIZE_16,
+                  ),
+                  SizedBox(width: Constant.SIZE_05),
+                  Text(
+                    'Edit',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

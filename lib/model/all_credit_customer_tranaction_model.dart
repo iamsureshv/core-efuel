@@ -1,35 +1,37 @@
 class AllCreditCustomerTransactionModel {
-  List<PaymentReciveList>? paymentReciveList;
-  String? message;
   String? status;
+  String? message;
+  List<PaymentReciveList>? paymentReciveList;
 
   AllCreditCustomerTransactionModel(
-      {this.paymentReciveList, this.message, this.status});
+      {this.status, this.message, this.paymentReciveList});
 
   AllCreditCustomerTransactionModel.fromJson(Map<String, dynamic> json) {
+    status = json['status'];
+    message = json['message'];
     if (json['payment_recive_list'] != null) {
       paymentReciveList = <PaymentReciveList>[];
       json['payment_recive_list'].forEach((v) {
         paymentReciveList!.add(new PaymentReciveList.fromJson(v));
       });
     }
-    message = json['message'];
-    status = json['status'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['status'] = this.status;
+    data['message'] = this.message;
     if (this.paymentReciveList != null) {
       data['payment_recive_list'] =
           this.paymentReciveList!.map((v) => v.toJson()).toList();
     }
-    data['message'] = this.message;
-    data['status'] = this.status;
     return data;
   }
 }
 
 class PaymentReciveList {
+  int? paymentId;
+  String? status;
   String? fullName;
   double? amount;
   String? date;
@@ -39,7 +41,9 @@ class PaymentReciveList {
   String? monthYear;
 
   PaymentReciveList(
-      {this.fullName,
+      {this.paymentId,
+      this.status,
+      this.fullName,
       this.amount,
       this.date,
       this.paymentType,
@@ -48,17 +52,21 @@ class PaymentReciveList {
       this.monthYear});
 
   PaymentReciveList.fromJson(Map<String, dynamic> json) {
-    fullName = json['fullName'];
-    amount = json['amount'];
-    date = json['date'];
-    paymentType = json['paymentType'];
-    transactionNumber = json['transactionNumber'];
-    remark = json['remark'];
-    monthYear = json['monthYear'];
+    paymentId = json['paymentId'] ?? 0;
+    status = json['status'] ?? "";
+    fullName = json['fullName'] ?? "";
+    amount = json['amount'] ?? 0.0;
+    date = json['date'] ?? "";
+    paymentType = json['paymentType'] ?? "";
+    transactionNumber = json['transactionNumber'] ?? "";
+    remark = json['remark'] ?? "";
+    monthYear = json['monthYear'] ?? "";
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['paymentId'] = this.paymentId;
+    data['status'] = this.status;
     data['fullName'] = this.fullName;
     data['amount'] = this.amount;
     data['date'] = this.date;

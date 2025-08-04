@@ -32,6 +32,7 @@ class EmployeeList {
   int? id;
   String? fullName;
   String? profilePicture;
+  String? emailId;
   String? designation;
   String? primaryContact;
   String? secondaryContact;
@@ -45,6 +46,7 @@ class EmployeeList {
       this.fullName,
       this.profilePicture,
       this.designation,
+      this.emailId,
       this.primaryContact,
       this.secondaryContact,
       this.bloodGroup,
@@ -56,6 +58,7 @@ class EmployeeList {
     id = json['id'];
     fullName = json['fullName'];
     profilePicture = json['profilePicture'];
+    emailId = json['emailId'];
     designation = json['designation'];
     primaryContact = json['primaryContact'];
     secondaryContact = json['secondaryContact'];
@@ -70,6 +73,7 @@ class EmployeeList {
     data['id'] = this.id;
     data['fullName'] = this.fullName;
     data['profilePicture'] = this.profilePicture;
+    data['emailId'] = this.emailId;
     data['designation'] = this.designation;
     data['primaryContact'] = this.primaryContact;
     data['secondaryContact'] = this.secondaryContact;

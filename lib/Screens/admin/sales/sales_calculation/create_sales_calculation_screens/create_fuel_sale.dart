@@ -462,7 +462,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             color: Constant.WHITE_SECONDARY,
             child: Column(
               children: [
-                // Image Capture Section (only shown if data is not empty)
                 Container(
                   margin: const EdgeInsets.all(12.0),
                   padding:
@@ -470,13 +469,109 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   decoration: AppStyles.cardContainerDecoration(context),
                   child: Column(
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Image",
-                          style: AppStyles.customTextStyle(context,
-                              Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Image",
+                              style: AppStyles.customTextStyle(context,
+                                  Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                            ),
+                          ),
+
+                          IconButton(
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) => AlertDialog(
+                                  title: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Instructions',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            FontWeight.w600,
+                                            20),
+                                      ),
+                                      IconButton(
+                                          onPressed: () {
+                                            NavUtil.onBackPressed(context);
+                                          },
+                                          icon: SvgPicture.asset(
+                                              ImageAndSvgUtils.CANCEL_ICON))
+                                    ],
+                                  ),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        ' Make sure the receipt is placed flat and well-lit.',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w400,
+                                            Constant.CONTAINER_SIZE_16),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        ' Ensure the reading values are clearly visible.',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w400,
+                                            Constant.CONTAINER_SIZE_16),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        ' Capture the entire receipt including headers.',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w400,
+                                            Constant.CONTAINER_SIZE_16),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        ' Avoid blurry or cropped images.',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w400,
+                                            Constant.CONTAINER_SIZE_16),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        ' Use "Choose" to upload if you already have a photo.',
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w400,
+                                            Constant.CONTAINER_SIZE_16),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: SvgPicture.asset(
+                                ImageAndSvgUtils.DESCRIPTION_SVG),
+                          ),
+
+                          // IconButton(
+                          //   onPressed: () {
+                          //     showDialog(context: context, builder: builder)
+                          //   },
+                          //   icon: SvgPicture.asset(
+                          //       ImageAndSvgUtils.DESCRIPTION_SVG),
+                          // ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       DottedBoxCaptureButton(
@@ -513,17 +608,16 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                               },
                               child: Container(
                                 margin: const EdgeInsets.symmetric(vertical: 6),
+                                padding: EdgeInsets.only(
+                                    left: Constant.CONTAINER_SIZE_12),
                                 decoration: BoxDecoration(
                                   color: Constant.WHITE_SECONDARY,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Padding(
-                                      padding: EdgeInsets.only(left: 8.0),
-                                      child: Icon(Icons.image,
-                                          color: Colors.black54),
-                                    ),
+                                    SvgPicture.asset(
+                                        ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(

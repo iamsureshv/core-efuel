@@ -69,16 +69,20 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String userType = "";
 
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userType = roles;
     });
   }
 
@@ -121,32 +125,56 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   }
 
   Future<void> pickImage(String imageType) async {
-    Utils.printLog(imageType);
-    final imagePicker = ImagePicker();
-    final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
-
-    if (pickedFile != null) {
-      final File imageFile = File(pickedFile.path);
-      setState(() {
-        switch (imageType) {
-          case 'Profile':
-            profileImage = imageFile;
-            break;
-          case 'aadhar':
-            aadharImage = imageFile;
-            break;
-          case 'pan':
-            panImage = imageFile;
-            break;
-          case 'Bank Pass Book':
-            bankPassbookImage = imageFile;
-            break;
-          case 'Police Verification':
-            policeVerificationImage = imageFile;
-            break;
-        }
-      });
-    }
+    final picker = ImagePicker();
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: imageType != "Profile" ? true : false,
+      (cropped) {
+        final File imageFile = File(cropped.path);
+        setState(() {
+          switch (imageType) {
+            case 'Profile':
+              profileImage = imageFile;
+              break;
+            case 'aadhar':
+              aadharImage = imageFile;
+              break;
+            case 'pan':
+              panImage = imageFile;
+              break;
+            case 'Bank Pass Book':
+              bankPassbookImage = imageFile;
+              break;
+            case 'Police Verification':
+              policeVerificationImage = imageFile;
+              break;
+          }
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        final File imageFile = File(docFile.path);
+        setState(() {
+          switch (imageType) {
+            case 'Profile':
+              profileImage = imageFile;
+              break;
+            case 'aadhar':
+              aadharImage = imageFile;
+              break;
+            case 'pan':
+              panImage = imageFile;
+              break;
+            case 'Bank Pass Book':
+              bankPassbookImage = imageFile;
+              break;
+            case 'Police Verification':
+              policeVerificationImage = imageFile;
+              break;
+          }
+        });
+      },
+    );
   }
 
   @override
@@ -274,7 +302,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                         child: _buildDropdownCard(
                                           context,
                                           title: "Designation*",
-                                          items: ListUtil.designationList,
+                                          items: userType == "ADMIN"
+                                              ? ListUtil.designationAdminList
+                                              : ListUtil.designationManagerList,
                                           selectedValue: _selectedDesignation,
                                           errorText: formState.designationError,
                                           onItemSelected: (value) {
@@ -387,7 +417,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                       Expanded(
                                         child: CommonTextFieldWidget(
                                           header: "Email ID",
-                                          placeholder: "Enter Text",
+                                          placeholder: StringsUtil.ENTER_TEXT,
                                           errorText: formState.emailError,
                                           controller: _emailIdController,
                                           onChanged: (value) => {
@@ -416,23 +446,17 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                   formState: formState,
                                   type: "aadhar",
                                   onUploadTap: () => pickImage("aadhar"),
-                                  image: aadharImage != null
-                                      ? Image.file(aadharImage!,
-                                          fit: BoxFit.cover)
-                                      : null,
+                                  file: aadharImage,
                                 ),
                                 _buildUploadSection(
-                                  title: "PAN Card",
-                                  hint:
-                                      "Upload the employee's PAN card for verification",
-                                  controller: _panController,
-                                  formState: formState,
-                                  type: "pan",
-                                  onUploadTap: () => pickImage("pan"),
-                                  image: panImage != null
-                                      ? Image.file(panImage!, fit: BoxFit.cover)
-                                      : null,
-                                ),
+                                    title: "PAN Card",
+                                    hint:
+                                        "Upload the employee's PAN card for verification",
+                                    controller: _panController,
+                                    formState: formState,
+                                    type: "pan",
+                                    onUploadTap: () => pickImage("pan"),
+                                    file: panImage),
                                 _sectionCard(
                                   title: 'Bank Pass Book',
                                   child: _uploadCard(
@@ -440,7 +464,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                     icon: ImageAndSvgUtils.PASS_BOOK_SVG,
                                     text:
                                         'Upload the bank passbook to verify the account details.',
-                                    imageFile: bankPassbookImage,
+                                    file: bankPassbookImage,
                                   ),
                                 ),
                                 _sectionCard(
@@ -451,7 +475,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                         .POLICE_VERIFICATION_SVG,
                                     text:
                                         'Upload the police verification certificate',
-                                    imageFile: policeVerificationImage,
+                                    file: policeVerificationImage,
                                   ),
                                 ),
                               ],
@@ -492,7 +516,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   _secondaryContactController.text,
                   _selectedBloodGroup ?? "",
                   _dateController.text,
-                  // _panController.text,
                   _aadharController.text,
                   _emailIdController.text);
 
@@ -506,6 +529,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                         ? "Changes have been made to the input fields. Would you like to update the information?"
                         : "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
                     onConfirm: () async {
+                      setState(() {
+                        _isLoading = true;
+                      });
                       try {
                         final params = {
                           'employeeKey': "employeedetails",
@@ -514,6 +540,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               ? NetworkUrl.updateEmployeeUrl
                               : NetworkUrl.addEmployeeUrl,
                         };
+
                         Utils.printLog("Json Params $params");
                         final SuccessErrorMessageModel responseData;
                         if (widget.isEdit) {
@@ -524,30 +551,30 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               .read(addEmployeeDetailsProvider(params).future);
                         }
 
-                        if (responseData != null) {
-                          String? message =
-                              responseData.message?.isNotEmpty == true
-                                  ? responseData.message
-                                  : responseData.error;
+                        if (!mounted) return;
 
-                          Utils.printLog("Final Message: $message");
+                        final message =
+                            responseData.message ?? 'Something went wrong';
+                        final statusCode = responseData.statusCode ?? 500;
 
-                          if (message != null && message.isNotEmpty) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              Utils.showToasts(
-                                  message, context, ToastGravity.CENTER);
-                              if (mounted) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                              }
-                              ref.invalidate(getEmployeeListProvider);
-                              NavUtil.navigateToPushScreen(
-                                context,
-                                const EmployeesScreen(),
-                              );
-                            });
-                          }
+                        if (!mounted) return;
+
+                        Utils.showToasts(
+                          message,
+                          // ignore: use_build_context_synchronously
+                          context,
+                          ToastGravity.CENTER,
+                        );
+
+                        setState(() => _isLoading = false);
+
+                        if (statusCode == 200) {
+                          ref.invalidate(getEmployeeListProvider);
+                          NavUtil.navigateToPushScreen(
+                            // ignore: use_build_context_synchronously
+                            context,
+                            const EmployeesScreen(),
+                          );
                         }
                       } catch (e) {
                         if (mounted) {
@@ -583,6 +610,23 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
+  bool isPdfFile(File file) {
+    final extension = file.path.split('.').last.toLowerCase();
+    return extension == 'pdf';
+  }
+
+  Widget buildFilePreview(File? file) {
+    if (file == null) {
+      return SvgPicture.asset(ImageAndSvgUtils.IDENTITY_PROOF_SVG);
+    }
+
+    if (isPdfFile(file)) {
+      return const Icon(Icons.picture_as_pdf, size: 40, color: Colors.red);
+    } else {
+      return Image.file(file, fit: BoxFit.cover);
+    }
+  }
+
   Widget _buildUploadSection({
     required String title,
     required String hint,
@@ -590,12 +634,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     required AddEmployeeState formState,
     required String type,
     required VoidCallback onUploadTap,
-    Widget? image,
+    File? file, // <-- Accepts any file (image or PDF)
   }) {
     final isPan = type == 'pan';
+    final isPdf = file != null && file.path.toLowerCase().endsWith('.pdf');
 
     return Container(
-      margin: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_10),
+      margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
@@ -605,23 +650,38 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             Text(
               title,
               style: TextStyle(
-                  fontSize: Constant.CONTAINER_SIZE_16,
-                  fontWeight: FontWeight.bold),
+                fontSize: Constant.CONTAINER_SIZE_16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_10),
             Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Constant.SIZE_08),
-                  child: SizedBox(
-                    height: Constant.CONTAINER_SIZE_50,
-                    width: Constant.CONTAINER_SIZE_50,
-                    child: image ??
-                        SvgPicture.asset(
-                          ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-                          height: Constant.CONTAINER_SIZE_100,
-                          width: Constant.CONTAINER_SIZE_100,
-                        ),
+                GestureDetector(
+                  onTap: () {
+                    if (file != null) {
+                      NavUtil.navigateToPushScreen(
+                        context,
+                        ImagePreviewPage(imageUrls: [file]),
+                      );
+                    }
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                    child: SizedBox(
+                      height: Constant.CONTAINER_SIZE_50,
+                      width: Constant.CONTAINER_SIZE_50,
+                      child: file == null
+                          ? SvgPicture.asset(
+                              ImageAndSvgUtils.IDENTITY_PROOF_SVG,
+                              height: Constant.CONTAINER_SIZE_100,
+                              width: Constant.CONTAINER_SIZE_100,
+                            )
+                          : isPdf
+                              ? const Icon(Icons.picture_as_pdf,
+                                  size: 36, color: Colors.red)
+                              : Image.file(file, fit: BoxFit.cover),
+                    ),
                   ),
                 ),
                 SizedBox(width: Constant.CONTAINER_SIZE_10),
@@ -640,7 +700,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_10),
             CommonTextFieldWidget(
-              header: "$title Number*",
+              header: isPan ? "$title Number" : "$title Number*",
               placeholder: "Enter Number",
               controller: controller,
               errorText: isPan
@@ -731,7 +791,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color:
-                      errorText != null ? Colors.red : const Color(0xFF666666),
+                      errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
                   width: errorText != null ? 1 : 0.3,
                 )),
             child: Row(
@@ -749,7 +809,11 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down),
+                SizedBox(
+                  height: Constant.CONTAINER_SIZE_14,
+                  width: Constant.CONTAINER_SIZE_14,
+                  child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                ),
               ],
             ),
           ),
@@ -795,32 +859,53 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     required String title,
     required String icon,
     required String text,
-    File? imageFile,
+    File? file,
   }) {
+    final isPdf = file != null && file.path.toLowerCase().endsWith('.pdf');
+
     return Column(
       children: [
         Row(
           children: [
-            imageFile != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
-                    child: Image.file(
-                      imageFile,
-                      height: Constant.CONTAINER_SIZE_50,
-                      width: Constant.CONTAINER_SIZE_50,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : SvgPicture.asset(icon,
-                    height: Constant.CONTAINER_SIZE_60,
-                    width: Constant.CONTAINER_SIZE_60),
-            SizedBox(width: Constant.CONTAINER_SIZE_12),
+            GestureDetector(
+              onTap: () {
+                if (file != null) {
+                  NavUtil.navigateToPushScreen(
+                    context,
+                    ImagePreviewPage(imageUrls: [file]),
+                  );
+                }
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                child: SizedBox(
+                  height: Constant.CONTAINER_SIZE_50,
+                  width: Constant.CONTAINER_SIZE_50,
+                  child: file == null
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.IDENTITY_PROOF_SVG,
+                          height: Constant.CONTAINER_SIZE_100,
+                          width: Constant.CONTAINER_SIZE_100,
+                        )
+                      : isPdf
+                          ? const Icon(Icons.picture_as_pdf,
+                              size: 36, color: Colors.red)
+                          : Image.file(file, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            SizedBox(width: Constant.CONTAINER_SIZE_10),
             Expanded(
-                child: Text(
-              text,
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-            )),
+              child: Text(
+                text,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+            ),
           ],
         ),
         SizedBox(height: Constant.CONTAINER_SIZE_12),

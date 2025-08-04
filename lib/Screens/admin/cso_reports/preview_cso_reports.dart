@@ -50,7 +50,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                 children: [
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: AppStyles.listCardContainerDecoration(context),
+                    decoration: AppStyles.cardContainerDecoration(context),
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -99,7 +99,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                       children: csoReportDetails.map((item) {
                         return Container(
                           decoration:
-                              AppStyles.listCardContainerDecoration(context),
+                              AppStyles.cardContainerDecoration(context),
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           padding: const EdgeInsets.all(12.0),
                           child: Column(
@@ -156,8 +156,8 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
             onPressed: () async {
               await Utils.showCustomDialogueBox(
                 context: context,
-                title: 'Confirm Submission?',
-                message:
+                title: widget.isEdit ? 'Confirm Update' : 'Confirm Submission?',
+                message:widget.isEdit ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding":
                     'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
                 onConfirm: () async {
                   final networkConnected = await ref

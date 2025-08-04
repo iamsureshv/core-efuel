@@ -64,19 +64,10 @@ class CreditPendingApprovedFuelState
       'id': widget.id.toString(),
       'creditId': '',
       'createdDate': _formatApiDate(widget.date),
-      'partUrl': "efuel/getcreditdetails?",
+      'partUrl': "efuel/credit/getcreditdetails?",
       'creditReqType': "FUEL"
     });
 
-    //    var params = jsonEncode({
-    //   'createdDate': _formatApiDate(widget.date),
-    //   'id': widget.customerId.toString(),
-    //   'partUrl': "efuel/getcreditdetailsafterapprove?",
-    //   'creditReqType': "FUEL"
-    // });
-    // Utils.printLog("Params : $params");
-
-    // final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
     final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
     return WillPopScope(
       onWillPop: () async {
@@ -273,7 +264,7 @@ class CreditPendingApprovedFuelState
                             }
                             final item = data.first.vehicleDetails![index];
                             return Container(
-                              decoration: AppStyles.listCardContainerDecoration(
+                              decoration: AppStyles.cardContainerDecoration(
                                   context),
                               margin: const EdgeInsets.all(5),
                               child: Theme(

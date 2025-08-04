@@ -20,7 +20,6 @@ final loginDetailProvider =
     String partUrl = params['url'] ?? '';
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
-    Utils.printLog("url ::::::::::::: $url");
     var responseData = await apiService.loginUser(
       url,
       json.encode(body),

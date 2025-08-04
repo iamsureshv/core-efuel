@@ -24,7 +24,6 @@ class AppStyles {
       decorationColor: color,
       decorationThickness: 1.2,
       height: 1.5,
-      
     );
   }
 
@@ -149,14 +148,13 @@ class AppStyles {
   static ButtonStyle errorOutlineButtonStyle() {
     return OutlinedButton.styleFrom(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_05),
+        borderRadius: BorderRadius.circular(Constant.SIZE_10),
       ),
       side: const BorderSide(
         color: Constant.RED_PRIMARY,
-        //  width: 2.0,
       ),
       padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_24,
+          horizontal: Constant.CONTAINER_SIZE_35,
           vertical: Constant.CONTAINER_SIZE_12),
     );
   }
