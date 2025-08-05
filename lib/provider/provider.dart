@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/approved_advance_salary.dart';
 import 'package:efuelsoft/model/creditSaleCalculation.dart';
 import 'package:efuelsoft/model/customer_attendant_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
@@ -276,6 +277,38 @@ final getCreditListProvider =
       return await loginService.getCreditListServices(url);
     } catch (e) {
       throw ('Failed to load customer list');
+    }
+  } else {
+    throw (StringsUtil.NO_CONNECTION_TEXT);
+  }
+}); 
+      
+final getApprovedAdvanceSalaryListProvider =
+    FutureProvider.family<ApprovedAdvanceSalary, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  int userId = decodedParams['userId'] ?? 0;
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String partUrl = decodedParams['partUrl'] ?? "";
+
+ 
+
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonDataobject<ApprovedAdvanceSalary>(
+        'advance_salary_list.json',
+        'advance_salary_list',
+        (json) => ApprovedAdvanceSalary.fromJson(json));
+  } else if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      String url =
+          '${NetworkUrl.BASE_URL}$partUrl?userId=$userId&petrolPumpId=$petrolPumpId';
+
+      return await loginService.getApprovedAdvanceSalaryListServices(url);
+    } catch (e) {
+      throw ('Failed to load advance salary list');
     }
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);

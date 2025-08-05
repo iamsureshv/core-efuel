@@ -3,18 +3,16 @@ import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dar
 import 'package:efuelsoft/common/app_imports.dart';
 
 class DensityPreviewPage extends ConsumerStatefulWidget {
-  final List<Map<String, dynamic>> data;
+  final List<TankerData> apiJson;
   final List<String> fuelTabs;
   final Map<String, File?> fuelTypeImages;
-  final List<TankerData> apiJson;
   final bool isEdit;
 
   const DensityPreviewPage({
     Key? key,
-    required this.data,
+    required this.apiJson,
     required this.fuelTabs,
     required this.fuelTypeImages,
-    required this.apiJson,
     required this.isEdit,
   }) : super(key: key);
 
@@ -52,8 +50,9 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredData = widget.data
-        .where((item) => item['selectedTab'] == selectedTab)
+    final filteredEntries = widget.apiJson
+        .where((entry) =>
+            entry.model.densityDetailsRequest?.fuelType == selectedTab)
         .toList();
 
     return Scaffold(
@@ -76,7 +75,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                 child: _buildTabBar(context),
               ),
               Expanded(
-                child: filteredData.isEmpty
+                child: filteredEntries.isEmpty
                     ? Center(
                         child: Text(
                           "No data available for $selectedTab",
@@ -90,157 +89,132 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                       )
                     : ListView.builder(
                         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-                        itemCount: filteredData.length,
+                        itemCount: filteredEntries.length,
                         itemBuilder: (context, index) {
-                          final item = filteredData[index];
-                          final List<dynamic> morningDensity =
-                              item['morningDensity'] ?? [];
-                          final Map<String, dynamic> receipt =
-                              item['receipt'] ?? {};
-                          final Map<String, dynamic> pre =
-                              item['preDecantation'] ?? {};
-                          final Map<String, dynamic> post =
-                              item['postDecantation'] ?? {};
-                          final String? remark = item['remark'];
+                          final model = filteredEntries[index].model;
+                          final tanks = model.tankerDetailsRequests ?? [];
+                          final receipt = model.reciptDetailsReq;
+                          final pre = model.predecantationdensityReq;
+                          final post = model.postDecantationDensityReq;
+                          final remark = model.densityDetailsRequest?.remark;
 
                           return Column(
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: List.generate(
-                                  morningDensity.length,
-                                  (i) {
-                                    final tank = morningDensity[i];
-                                    return Padding(
-                                      padding: EdgeInsets.only(
-                                          bottom: Constant.CONTAINER_SIZE_16),
-                                      child: _buildSectionCard(
-                                        context,
-                                        title: "Tank ${i + 1}",
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            _buildRow("Observed Density",
-                                                tank['observedDensity']),
-                                            _buildRow("Observed Temp",
-                                                tank['observedTemp']),
-                                            _buildRow("Density at 15°C",
-                                                tank['densityAt15degCel']),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(
-                                height: 8,
-                              ),
-                              if (morningDensity.isNotEmpty)
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: List.generate(
-                                    morningDensity.length,
-                                    (i) {
-                                      final tank = morningDensity[i];
-                                      return Padding(
-                                        padding: EdgeInsets.only(
-                                            bottom: Constant.CONTAINER_SIZE_16),
-                                        child: _buildSectionCard(
-                                          context,
-                                          title: "Tank ${i + 1}",
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              _buildRow("Observed Density",
-                                                  tank['observedDensity']),
-                                              _buildRow("Observed Temp",
-                                                  tank['observedTemp']),
-                                              _buildRow("Density at 15°C",
-                                                  tank['densityAt15degCel']),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
+                              for (int i = 0; i < tanks.length; i++)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildSectionCard(
+                                    context,
+                                    title: "Tank ${tanks[i].tankName}" ?? "",
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildRow("Observed Density",
+                                            tanks[i].observedDensity),
+                                        const DividerWidget(),
+                                        _buildRow("Observed Temp",
+                                            tanks[i].observedTemp),
+                                        const DividerWidget(),
+                                        _buildRow("Density at 15°C",
+                                            tanks[i].densityAt15degCel),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              const SizedBox(
-                                height: 8,
-                              ),
-                              _buildSectionCard(
-                                context,
-                                title: "Receipt",
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildRow("Chamber 1", receipt['chamber1']),
-                                    _buildRow("Chamber 2", receipt['chamber2']),
-                                    _buildRow("Chamber 3", receipt['chamber3']),
-                                    _buildRow("Chamber 4", receipt['chamber4']),
-                                    _buildRow("Density 15°C (Challan)",
-                                        receipt['density15DegCelPerChalan']),
-                                  ],
+                              if (receipt != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildSectionCard(
+                                    context,
+                                    title: "Receipt",
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildRow(
+                                            "Chamber 1", receipt.chamber1),
+                                        const DividerWidget(),
+                                        _buildRow(
+                                            "Chamber 2", receipt.chamber2),
+                                        const DividerWidget(),
+                                        _buildRow(
+                                            "Chamber 3", receipt.chamber3),
+                                        const DividerWidget(),
+                                        _buildRow(
+                                            "Chamber 4", receipt.chamber4),
+                                        const DividerWidget(),
+                                        _buildRow(
+                                            "Density 15°C (As \nPer Challan)",
+                                            receipt.density15DegCelPerChalan),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(
-                                height: 8,
-                              ),
-                              _buildSectionCard(
-                                context,
-                                title: "Pre-Decantation",
-                                child: Column(
-                                  children: [
-                                    _buildRow("Observed Density",
-                                        pre['observedDensity']),
-                                    _buildRow(
-                                        "Observed Temp", pre['observedTemp']),
-                                    _buildRow("Density at 15°C",
-                                        pre['densityAt15degCel']),
-                                  ],
+                              if (pre != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildSectionCard(
+                                    context,
+                                    title: "Pre-Decantation",
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildRow("Observed Density",
+                                            pre.observedDensity),
+                                        const DividerWidget(),
+                                        _buildRow("Observed Temp",
+                                            pre.observedTempreture),
+                                        const DividerWidget(),
+                                        _buildRow("Density at 15°C",
+                                            pre.densityAt15DegCel),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(
-                                height: 8,
-                              ),
-                              _buildSectionCard(
-                                context,
-                                title: "Post-Decantation",
-                                child: Column(
-                                  children: [
-                                    _buildRow("Observed Density",
-                                        post['observedDensity']),
-                                    _buildRow(
-                                        "Observed Temp", post['observedTemp']),
-                                    _buildRow("Density at 15°C",
-                                        post['densityAt15degCel']),
-                                  ],
+                              if (post != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildSectionCard(
+                                    context,
+                                    title: "Post-Decantation",
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildRow("Observed Density",
+                                            post.observedDensity),
+                                        const DividerWidget(),
+                                        _buildRow("Observed Temp",
+                                            post.observedTempreture),
+                                        const DividerWidget(),
+                                        _buildRow("Density at 15°C",
+                                            post.densityAt15DegCel),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(
-                                height: 8,
-                              ),
                               if (remark != null && remark.trim().isNotEmpty)
-                                _buildSectionCard(
-                                  context,
-                                  title: "Remarks",
-                                  child: _buildRow("Remark", remark),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildSectionCard(
+                                    context,
+                                    title: "Remarks",
+                                    child: _buildRow("Remark", remark),
+                                  ),
                                 ),
-                              const SizedBox(
-                                height: 8,
-                              ),
                               if (widget.fuelTypeImages[selectedTab] != null)
                                 GestureDetector(
                                   onTap: () {
                                     NavUtil.navigateToPushScreen(
-                                        context,
-                                        ImagePreviewPage(
-                                          imageUrls: [
-                                            widget.fuelTypeImages[selectedTab]!,
-                                          ],
-                                        ));
+                                      context,
+                                      ImagePreviewPage(
+                                        imageUrls: [
+                                          widget.fuelTypeImages[selectedTab]!
+                                        ],
+                                      ),
+                                    );
                                   },
                                   child: Container(
                                     decoration:
@@ -331,7 +305,6 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
 
                 final filteredFiles =
                     widget.fuelTypeImages.values.whereType<File>().toList();
-
                 final params = {
                   'jsonKeyName': "data",
                   'jsonData':
@@ -342,41 +315,21 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                       ? NetworkUrl.updateDensityRegister
                       : NetworkUrl.createdensityRegister,
                 };
-                Utils.printLog("Json Params $params");
+
                 try {
-                  final SuccessErrorMessageModel responseData;
-                  if (widget.isEdit) {
-                    responseData =
-                        await ref.read(updateDensityRegister(params).future);
-                  } else {
-                    responseData =
-                        await ref.read(createDensityRegister(params).future);
+                  final responseData = widget.isEdit
+                      ? await ref.read(updateDensityRegister(params).future)
+                      : await ref.read(createDensityRegister(params).future);
+
+                  if (responseData.message?.isNotEmpty == true) {
+                    Utils.showToasts(
+                        responseData.message!, context, ToastGravity.CENTER);
+                    ref.invalidate(getDensityListProvider);
+                    NavUtil.navigateToPushScreen(
+                        context, const RegisteredDensityList());
                   }
-
-                  if (responseData != null) {
-                    String? message = responseData.message!.isNotEmpty == true
-                        ? responseData.message
-                        : null;
-
-                    Utils.printLog("Final Message: $message");
-                    setState(() {
-                      _isLoading = false;
-                    });
-
-                    if (message != null && message.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Utils.showToasts(message, context, ToastGravity.CENTER);
-
-                        ref.invalidate(getDensityListProvider);
-                        NavUtil.navigateToPushScreen(
-                            context, const RegisteredDensityList());
-                      });
-                    }
-                  }
-                } catch (error) {
-                  setState(() {
-                    _isLoading = false;
-                  });
+                } catch (_) {
+                  setState(() => _isLoading = false);
                 }
               },
             );

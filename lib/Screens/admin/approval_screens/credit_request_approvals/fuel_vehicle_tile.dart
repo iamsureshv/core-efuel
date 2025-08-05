@@ -85,7 +85,7 @@ class FuelVehicleTile extends StatelessWidget {
                       vertical: Constant.CONTAINER_SIZE_10,
                       horizontal: Constant.CONTAINER_SIZE_10,
                     ),
-                    hintText: StringsUtil.ENTER_TEXT,
+                    hintText: StringsUtil.ENTER_NUMBER,
                     hintStyle: AppStyles.customTextStyle(
                       context,
                       Constant.GREYISH_BLUE,

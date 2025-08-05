@@ -37,14 +37,10 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   _sectionTitle(
                     context,
                     'Customer Information',
-                  ),
-                  const SizedBox(height: 6),
-                  _infoRow(
-                    context,
-                    'Phone Number',
-                    customer?.phoneNumber ?? '-',
                     trailing: Container(
                       margin: const EdgeInsets.only(left: 5),
+                      height: 30,
+                      width: 80,
                       child: OutlinedButton.icon(
                         onPressed: () {
                           final phone = customer?.phoneNumber ?? '';
@@ -79,11 +75,20 @@ class CustomerDetailsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  _infoRow(
+                    context,
+                    'Phone Number',
+                    customer?.phoneNumber ?? '-',
+                  ),
                   const DividerWidget(),
                   _infoRow(context, 'Address', customer?.address ?? '-'),
                   const DividerWidget(),
-                  _infoRow(context, 'Due amount',
-                      customer?.dueAmount.toString() ?? "0.0"),
+                  _infoRow(
+                    context,
+                    'Due amount',
+                    '₹ ${Utils.formatAmountWithComma(customer?.dueAmount)}',
+                  ),
                 ],
               ),
             ),
@@ -177,13 +182,31 @@ class CustomerDetailsScreen extends ConsumerWidget {
     }
   }
 
-  Widget _sectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-          Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
+  Widget _sectionTitle(BuildContext context, String title, {Widget? trailing}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+        if (trailing != null) trailing,
+      ],
     );
   }
+
+  // Widget _sectionTitle(BuildContext context, String title, {phoneNumber}) {
+  //   return Text(
+  //     title,
+  //     style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+  //         Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
+  //   );
+  // }
 
   Widget _infoRow(BuildContext context, String label, String value,
       {Widget? trailing}) {

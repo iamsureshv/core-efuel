@@ -158,10 +158,10 @@ class CreditCustomerFormNotifier
     required String endDate,
     required String repaymentType,
     // required String interestRate,
-    required List<String?> vehicleType,
-    required List<TextEditingController> vehicleControllers,
-    required List<String?> fuelTypes,
-    required List<TextEditingController> tankCapacityControllers,
+    // required List<String?> vehicleType,
+    // required List<TextEditingController> vehicleControllers,
+    // required List<String?> fuelTypes,
+    // required List<TextEditingController> tankCapacityControllers,
   }) {
     bool isValid = true;
 
@@ -187,34 +187,34 @@ class CreditCustomerFormNotifier
     // String? interestRateError =
     //     interestRate.trim().isEmpty ? "Interest rate is required" : null;
 
-    final vehicleErrors = <String?>[];
-    final vehicleTypeErrors = <String?>[];
-    final tankCapacityErrors = <String?>[];
-    final fuelTypeErrors = <String?>[];
+    // final vehicleErrors = <String?>[];
+    // final vehicleTypeErrors = <String?>[];
+    // final tankCapacityErrors = <String?>[];
+    // final fuelTypeErrors = <String?>[];
 
-    for (int i = 0; i < vehicleControllers.length; i++) {
-      final vehicle = vehicleControllers[i].text;
-      final fuel = fuelTypes[i];
-      final type = vehicleType[i];
-      final tankCapacity = tankCapacityControllers[i].text;
+    // for (int i = 0; i < vehicleControllers.length; i++) {
+    //   final vehicle = vehicleControllers[i].text;
+    //   final fuel = fuelTypes[i];
+    //   final type = vehicleType[i];
+    //   final tankCapacity = tankCapacityControllers[i].text;
 
-      vehicleErrors.add(vehicle.isEmpty ? "Vehicle number required" : null);
-      fuelTypeErrors
-          .add(fuel == null || fuel.isEmpty ? "Fuel type required" : null);
-      vehicleTypeErrors
-          .add(type == null || type.isEmpty ? "Vehicle type required" : null);
-      tankCapacityErrors
-          .add(tankCapacity.isEmpty ? "Tank capacity required" : null);
+    //   vehicleErrors.add(vehicle.isEmpty ? "Vehicle number required" : null);
+    //   fuelTypeErrors
+    //       .add(fuel == null || fuel.isEmpty ? "Fuel type required" : null);
+    //   vehicleTypeErrors
+    //       .add(type == null || type.isEmpty ? "Vehicle type required" : null);
+    //   tankCapacityErrors
+    //       .add(tankCapacity.isEmpty ? "Tank capacity required" : null);
 
-      if (vehicle.isEmpty ||
-          fuel == null ||
-          fuel.isEmpty ||
-          type == null ||
-          type.isEmpty ||
-          tankCapacity.isEmpty) {
-        isValid = false;
-      }
-    }
+    //   if (vehicle.isEmpty ||
+    //       fuel == null ||
+    //       fuel.isEmpty ||
+    //       type == null ||
+    //       type.isEmpty ||
+    //       tankCapacity.isEmpty) {
+    //     isValid = false;
+    //   }
+    // }
 
     if ([
       customerNameError,
@@ -252,10 +252,10 @@ class CreditCustomerFormNotifier
       repaymentTypeError: repaymentError,
       // interestRate: interestRate,
       // interestRateError: interestRateError,
-      vehicleNumberErrors: vehicleErrors,
-      tankCapacityErrors: tankCapacityErrors,
-      fuelTypeErrors: fuelTypeErrors,
-      vehicleTypeErrors: vehicleTypeErrors,
+      // vehicleNumberErrors: vehicleErrors,
+      // tankCapacityErrors: tankCapacityErrors,
+      // fuelTypeErrors: fuelTypeErrors,
+      // vehicleTypeErrors: vehicleTypeErrors,
 
       // Override flags for all error fields
       overrideCustomerNameNumberError: true,
@@ -268,10 +268,10 @@ class CreditCustomerFormNotifier
       overrideEndDateError: true,
       overrideRepaymentTypeError: true,
       overrideInterestRateError: true,
-      overrideVehicleNumberErrors: true,
-      overrideTankCapacityErrors: true,
-      overrideFuelTypeErrors: true,
-      overrideVehicleTypeErrors: true,
+      // overrideVehicleNumberErrors: true,
+      // overrideTankCapacityErrors: true,
+      // overrideFuelTypeErrors: true,
+      // overrideVehicleTypeErrors: true,
     );
 
     return isValid;

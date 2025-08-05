@@ -83,8 +83,8 @@ dependencies:
   
   
 flutter_native_splash:
-  color: "#f0e7eb" 
-  # image: assets/nikitha_logo_hd.png
+  color: "#ffffff"
+  image: assets/Logo.png
   android: true
   ios: true
    

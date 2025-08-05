@@ -153,14 +153,16 @@ class StringsUtil {
   static const OTHER_TAB = "Other";
   static const REMARKS_TEXT = "Remarks";
   static const ENTER_TEXT = "Enter Text";
+  static const ENTER_NUMBER = "Enter Number";
   static const ENTER_AMOUNT = "Enter Amount";
-
   static const TOTAL_AMOUNT = "Total Amount";
   static const STOCK_TEXT = "Stock";
   static const VIEW_DETAILS = "View Details";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT = "Approved Request";
+  static const EDIT_APPROVED_REQUEST_TEXT = "Edit Approved Request";
+
   static const APPROVED_TEXT = "Approved";
   static const APPROVE_TEXT = "Approve";
 

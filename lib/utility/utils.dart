@@ -1227,6 +1227,12 @@ class Utils {
     );
   }
 
+
+   static String formatAmountWithComma(dynamic amount) {
+    final formatter = NumberFormat('#,##0.##');
+    return formatter.format(amount);
+  }
+
   static Widget buildPopupMenus({
     required BuildContext context,
     required List<PopupMenuEntryData> menuItems,

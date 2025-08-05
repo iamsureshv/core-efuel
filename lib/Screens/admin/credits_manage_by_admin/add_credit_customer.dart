@@ -142,25 +142,54 @@ class _AddCreditCustomerScreenState
   String? productName;
   String? productCategory;
 
+  // Future<void> pickImage(String imageType) async {
+  //   Utils.printLog(imageType);
+  //   final imagePicker = ImagePicker();
+  //   final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
+
+  //   if (pickedFile != null) {
+  //     final File imageFile = File(pickedFile.path);
+  //     setState(() {
+
+  //     });
+  //   }
+  // }
+
   Future<void> pickImage(String imageType) async {
-    Utils.printLog(imageType);
-    final imagePicker = ImagePicker();
-    final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
+    final picker = ImagePicker();
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: imageType != "Profile" ? true : false,
+      (cropped) {
+        final File imageFile = File(cropped.path);
+        setState(() {
+          switch (imageType) {
+            case 'Identity Proof':
+              aadharImage = imageFile;
+              break;
 
-    if (pickedFile != null) {
-      final File imageFile = File(pickedFile.path);
-      setState(() {
-        switch (imageType) {
-          case 'Identity Proof':
-            aadharImage = imageFile;
-            break;
+            case 'Blank Cheque':
+              bankPassbookImage = imageFile;
+              break;
+          }
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        final File imageFile = File(docFile.path);
+        setState(() {
+          switch (imageType) {
+            case 'Identity Proof':
+              aadharImage = imageFile;
+              break;
 
-          case 'Blank Cheque':
-            bankPassbookImage = imageFile;
-            break;
-        }
-      });
-    }
+            case 'Blank Cheque':
+              bankPassbookImage = imageFile;
+              break;
+          }
+        });
+      },
+    );
   }
 
   @override
@@ -206,7 +235,7 @@ class _AddCreditCustomerScreenState
                         CommonTextFieldWidget(
                           header: "Company Name",
                           placeholder: "Enter Name",
-                          errorText: formState.companyNameError,
+                          errorText: null,
                           controller: _companyNameController,
                           onChanged: (value) => {
                             ref
@@ -545,19 +574,19 @@ class _AddCreditCustomerScreenState
                         final formNotifier =
                             ref.read(addCreditCustomerFormProvider.notifier);
 
-                        final vehicleNumberController = vehicleList
-                            .map((input) => input.vehicleNumber)
-                            .toList();
+                        // final vehicleNumberController = vehicleList
+                        //     .map((input) => input.vehicleNumber)
+                        //     .toList();
 
-                        final vehicleType = vehicleList
-                            .map((input) => input.vehicleType)
-                            .toList();
+                        // final vehicleType = vehicleList
+                        //     .map((input) => input.vehicleType)
+                        //     .toList();
 
-                        final tankCapacityController = vehicleList
-                            .map((input) => input.tankCapacity)
-                            .toList();
-                        final fuelTypes =
-                            vehicleList.map((input) => input.fuelType).toList();
+                        // final tankCapacityController = vehicleList
+                        //     .map((input) => input.tankCapacity)
+                        //     .toList();
+                        // final fuelTypes =
+                        //     vehicleList.map((input) => input.fuelType).toList();
 
                         final isFormValid = formNotifier.validateForm(
                           customerNameNumber: _customerNameController.text,
@@ -569,11 +598,10 @@ class _AddCreditCustomerScreenState
                           startDate: _startDateController.text,
                           endDate: _endDateController.text,
                           repaymentType: selectedRepaymentType ?? "",
-                          // interestRate: _interestRateController.text,
-                          vehicleType: vehicleType,
-                          vehicleControllers: vehicleNumberController,
-                          tankCapacityControllers: tankCapacityController,
-                          fuelTypes: fuelTypes,
+                          // vehicleType: vehicleType,
+                          // vehicleControllers: vehicleNumberController,
+                          // tankCapacityControllers: tankCapacityController,
+                          // fuelTypes: fuelTypes,
                         );
 
                         if (!isFormValid) {
@@ -882,18 +910,42 @@ class _AddCreditCustomerScreenState
     required String text,
     File? imageFile,
   }) {
+    final isPdf =
+        imageFile != null && imageFile.path.toLowerCase().endsWith('.pdf');
+
     return Column(
       children: [
         Row(
           children: [
             imageFile != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      imageFile,
-                      height: 50,
-                      width: 50,
-                      fit: BoxFit.cover,
+                ? GestureDetector(
+                    onTap: () {
+                      if (imageFile != null) {
+                        NavUtil.navigateToPushScreen(
+                          context,
+                          ImagePreviewPage(imageUrls: [imageFile]),
+                        );
+                      }
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: imageFile == null
+                          ? SvgPicture.asset(
+                              ImageAndSvgUtils.IDENTITY_PROOF_SVG,
+                              height: Constant.CONTAINER_SIZE_100,
+                              width: Constant.CONTAINER_SIZE_100,
+                            )
+                          : isPdf
+                              ? const Icon(Icons.picture_as_pdf,
+                                  size: 36, color: Colors.red)
+                              : Image.file(imageFile,      height: 50,
+                        width: 50, fit: BoxFit.cover),
+                      // child: Image.file(
+                      //   imageFile,
+                      //   height: 50,
+                      //   width: 50,
+                      //   fit: BoxFit.cover,
+                      // ),
                     ),
                   )
                 : SvgPicture.asset(icon, height: 60, width: 60),

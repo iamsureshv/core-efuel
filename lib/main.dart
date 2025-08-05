@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey(debugLabel: "Main Navigator");
@@ -50,15 +51,15 @@ void initializeNotifications() async {
 
 @pragma('vm:entry-point')
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
 
   if (Firebase.apps.isEmpty) {
     if (Utils.isiOSDevice) {
       await Firebase.initializeApp();
     } else {
-      await Firebase.initializeApp(
-          // options: DefaultFirebaseOptions.currentPlatform,
-          );
+      await Firebase.initializeApp();
     }
   }
 
@@ -110,6 +111,8 @@ Future<void> main() async {
       PushNotificationDetails.backgroundMessageHandler(message);
     }
   });
+
+                  FlutterNativeSplash.remove();
 
   runApp(
     const ProviderScope(

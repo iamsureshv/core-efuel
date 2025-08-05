@@ -45,18 +45,20 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     final base = double.tryParse(baseValueController.text) ?? 0.0;
 
     double vat = 0.0;
-    if (widget.fuelType.toUpperCase() == "MS") {
+    final fuel = widget.fuelType.toUpperCase();
+
+    if (fuel == "MS" || fuel == "XP95") {
       vat = base * 0.28;
       vatController.text = vat.toStringAsFixed(2);
-      ref.read(addPurchaseProvider.notifier).setVat(vat.toStringAsFixed(2));
-    } else if (widget.fuelType.toUpperCase() == "HSD") {
+    } else if (fuel == "HSD" || fuel == "XG") {
       vat = base * 0.24;
       vatController.text = vat.toStringAsFixed(2);
-      ref.read(addPurchaseProvider.notifier).setVat(vat.toStringAsFixed(2));
     } else {
-      // VAT entered manually; read from controller
+      // Allow manual VAT input for other fuel types
       vat = double.tryParse(vatController.text) ?? 0.0;
     }
+
+    ref.read(addPurchaseProvider.notifier).setVat(vat.toStringAsFixed(2));
 
     final tcs = double.tryParse(tcsController.text) ?? 0.0;
     final total = base + vat + tcs;
@@ -65,20 +67,10 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     ref.read(addPurchaseProvider.notifier).setMsAmount(amountController.text);
   }
 
-  // void _calculateTotalAmount() {
-  //   final base = double.tryParse(baseValueController.text) ?? 0.0;
-  //   final vat = double.tryParse(vatController.text) ?? 0.0;
-  //   final tcs = double.tryParse(tcsController.text) ?? 0.0;
-
-  //   final total = base + vat + tcs;
-  //   amountController.text = total.toStringAsFixed(2);
-
-  //   ref.read(addPurchaseProvider.notifier).setMsAmount(amountController.text);
-  // }
-
   @override
   Widget build(BuildContext context) {
     final validationState = ref.watch(addPurchaseProvider);
+    final fuel = widget.fuelType.toUpperCase();
 
     return Stack(
       children: [
@@ -93,16 +85,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[400],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const DragIndicatorWidget(),
               const SizedBox(height: 16),
               Text(
                 widget.fuelType,
@@ -162,21 +145,14 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                         ref.watch(addPurchaseProvider.notifier).setVat(value);
                       },
                       isDecimalEnable: true,
-                      isReadOnly: widget.fuelType.toUpperCase() == "MS" ||
-                          widget.fuelType.toUpperCase() == "HSD",
-                    ),
+                      isReadOnly: fuel == "MS" ||
+                          fuel == "XP95" ||
+                          fuel == "HSD" ||
+                          fuel == "XG",
 
-                    // CommonTextFieldWidget(
-                    //   header: "VAT*",
-                    //   placeholder: "Enter Number",
-                    //   errorText: validationState.vatError,
-                    //   controller: vatController,
-                    //   onChanged: (value) {
-                    //     _calculateTotalAmount();
-                    //     ref.watch(addPurchaseProvider.notifier).setVat(value);
-                    //   },
-                    //   isDecimalEnable: true,
-                    // ),
+                      // isReadOnly: widget.fuelType.toUpperCase() == "MS" ||
+                      //     widget.fuelType.toUpperCase() == "HSD",
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

@@ -225,9 +225,12 @@ class _CreateAdvanceSalaryBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submission?",
-      message:
-          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding.",
+      title: widget.isEdit
+          ? StringsUtil.CONFIRM_UPDATION
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
       onConfirm: _submitForm,
     );
   }

@@ -13,6 +13,7 @@ import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/widgets/common_textfield.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -124,7 +125,9 @@ class ApprovedRequestDetailsState
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: StringsUtil.APPROVED_REQUEST_TEXT,
+        title: isEdit
+            ? StringsUtil.EDIT_APPROVED_REQUEST_TEXT
+            : StringsUtil.APPROVED_REQUEST_TEXT,
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
@@ -229,7 +232,7 @@ class ApprovedRequestDetailsState
                           height: Constant.SIZE_10,
                         ),
                         Container(
-                          padding: EdgeInsets.only(top: 10),
+                          padding: const EdgeInsets.only(top: 10),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -253,202 +256,27 @@ class ApprovedRequestDetailsState
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: Column(
-                                        children: [
-                                          Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                "Drive Full Name",
-                                                style:
-                                                    AppStyles.customTextStyle(
-                                                        context,
-                                                        Constant.BLACK_PRIMARY,
-                                                        Constant
-                                                            .FONT_WEIGHT_400,
-                                                        Constant
-                                                            .CONTAINER_SIZE_14),
-                                              )),
-                                          SizedBox(
-                                            height: Constant.SIZE_05,
-                                          ),
-                                          TextField(
-                                            controller: _driverFullName,
-                                            inputFormatters: [
-                                              FilteringTextInputFormatter.deny(
-                                                  StringsUtil.EMOJI_DENY_REGEX)
-                                            ],
-                                            keyboardType:
-                                                TextInputType.visiblePassword,
-                                            readOnly: true,
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.BLACK_PRIMARY,
-                                              FontWeight.w400,
-                                              Constant.CONTAINER_SIZE_14,
-                                            ),
-                                            decoration: InputDecoration(
-                                              contentPadding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 10,
-                                                      horizontal: 10),
-                                              hintText: "Enter Driver Name",
-                                              hintStyle:
-                                                  AppStyles.customTextStyle(
-                                                context,
-                                                Constant.GREYISH_BLUE,
-                                                Constant.FONT_WEIGHT_400,
-                                                Constant.CONTAINER_SIZE_14,
-                                              ),
-                                              filled: true,
-                                              fillColor:
-                                                  Constant.WHITE_SECONDARY,
-                                              border: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Color(0xFF666666),
-                                                  width: 0.3,
-                                                ),
-                                              ),
-
-                                              // Focused Border (When clicked)
-                                              focusedBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Constant.GREEN_PRIMARY,
-                                                  width: 1.5,
-                                                ),
-                                              ),
-
-                                              enabledBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Color(0xFF666666),
-                                                  width: 0.2,
-                                                ),
-                                              ),
-
-                                              // Error Border
-                                              errorBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                borderSide: const BorderSide(
-                                                  color: Colors.red,
-                                                  width: 1.5,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                      child: CommonTextFieldWidget(
+                                        header: "Drive Full Name",
+                                        placeholder: "Enter Text",
+                                        errorText: null,
+                                        controller: _driverFullName,
+                                        onChanged: (value) => {},
+                                        isReadOnly: true,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: Constant.SIZE_05,
-                                    ),
+                                    SizedBox(width: Constant.SIZE_05),
                                     Expanded(
                                       child: Padding(
                                         padding:
                                             EdgeInsets.all(Constant.SIZE_08),
-                                        child: Column(
-                                          children: [
-                                            Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text(
-                                                  "Vehicle Number",
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                          context,
-                                                          Constant
-                                                              .BLACK_PRIMARY,
-                                                          Constant
-                                                              .FONT_WEIGHT_400,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14),
-                                                )),
-                                            SizedBox(
-                                              height: Constant.SIZE_05,
-                                            ),
-                                            TextField(
-                                              controller: _vehiclenum,
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter
-                                                    .deny(StringsUtil
-                                                        .EMOJI_DENY_REGEX)
-                                              ],
-                                              readOnly: true,
-                                              style: AppStyles.customTextStyle(
-                                                context,
-                                                Constant.BLACK_PRIMARY,
-                                                FontWeight.w400,
-                                                Constant.CONTAINER_SIZE_14,
-                                              ),
-                                              keyboardType:
-                                                  TextInputType.visiblePassword,
-                                              decoration: InputDecoration(
-                                                contentPadding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 10,
-                                                        horizontal: 10),
-                                                hintText:
-                                                    "Enter Vehicle number",
-                                                hintStyle:
-                                                    AppStyles.customTextStyle(
-                                                  context,
-                                                  Constant.GREYISH_BLUE,
-                                                  Constant.FONT_WEIGHT_400,
-                                                  Constant.CONTAINER_SIZE_14,
-                                                ),
-                                                filled: true,
-                                                fillColor:
-                                                    Constant.WHITE_SECONDARY,
-                                                // Default Border
-                                                border: OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  borderSide: const BorderSide(
-                                                    color: Color(0xFF666666),
-                                                    width:
-                                                        0.3, // Reduce border width here
-                                                  ),
-                                                ),
-
-                                                // Focused Border (When clicked)
-                                                focusedBorder:
-                                                    OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  borderSide: const BorderSide(
-                                                    color: Color(
-                                                        0xFF007A4D), // Green Border when focused
-                                                    width: 1.5,
-                                                  ),
-                                                ),
-
-                                                enabledBorder:
-                                                    OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  borderSide: const BorderSide(
-                                                    color: Color(0xFF666666),
-                                                    width: 0.2, // Reduced width
-                                                  ),
-                                                ),
-
-                                                // Error Border
-                                                errorBorder: OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  borderSide: const BorderSide(
-                                                    color: Colors
-                                                        .red, // Error color
-                                                    width: 1.5,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                                        child: CommonTextFieldWidget(
+                                          header: "Vehicle Number",
+                                          placeholder: "Enter Text",
+                                          errorText: null,
+                                          controller: _vehiclenum,
+                                          onChanged: (value) => {},
+                                          isReadOnly: true,
                                         ),
                                       ),
                                     ),
@@ -458,9 +286,7 @@ class ApprovedRequestDetailsState
                             ],
                           ),
                         ),
-                        const SizedBox(
-                          height: 10,
-                        ),
+                        const SizedBox(height: 10),
                         if (!isEdit)
                           Container(
                             decoration:
@@ -821,7 +647,7 @@ class ApprovedRequestDetailsState
                                                               style:
                                                                   OutlinedButton
                                                                       .styleFrom(
-                                                                side: BorderSide(
+                                                                side:const BorderSide(
                                                                     color: Constant
                                                                         .GREEN_PRIMARY),
                                                                 shape: RoundedRectangleBorder(
@@ -895,8 +721,8 @@ class ApprovedRequestDetailsState
                                             .toString() ??
                                         ""));
                             return Container(
-                              decoration: AppStyles.cardContainerDecoration(
-                                  context),
+                              decoration:
+                                  AppStyles.cardContainerDecoration(context),
                               margin: const EdgeInsets.symmetric(vertical: 5),
                               child: Theme(
                                 data: Theme.of(context)
@@ -956,273 +782,40 @@ class ApprovedRequestDetailsState
                                             child: Row(
                                               children: [
                                                 Expanded(
-                                                  child: Column(
-                                                    children: [
-                                                      Align(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          child: Text(
-                                                            "Requested Quantity*",
-                                                            style: AppStyles.customTextStyle(
-                                                                context,
-                                                                Constant
-                                                                    .BLACK_PRIMARY,
-                                                                Constant
-                                                                    .FONT_WEIGHT_400,
-                                                                Constant
-                                                                    .CONTAINER_SIZE_14),
-                                                          )),
-                                                      SizedBox(
-                                                        height:
-                                                            Constant.SIZE_05,
-                                                      ),
-                                                      TextField(
-                                                        // readOnly: true,
-                                                        readOnly: !isEdit
-                                                            ? true
-                                                            : false,
-                                                        controller:
-                                                            requestedLitersControllers[
+                                                  child: CommonTextFieldWidget(
+                                                    header:
+                                                        "Requested Quantity*",
+                                                    placeholder:
+                                                        "Enter Requested Quantity",
+                                                    errorText: null,
+                                                    controller:
+                                                        requestedLitersControllers[
                                                                 lubticantData
                                                                     .creditId
-                                                                    .toString()],
-                                                        inputFormatters: [
-                                                          FilteringTextInputFormatter
-                                                              .digitsOnly,
-                                                          FilteringTextInputFormatter
-                                                              .deny(StringsUtil
-                                                                  .EMOJI_DENY_REGEX)
-                                                        ],
-                                                        style: AppStyles
-                                                            .customTextStyle(
-                                                          context,
-                                                          Constant
-                                                              .BLACK_PRIMARY,
-                                                          FontWeight.w400,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14,
-                                                        ),
-
-                                                        keyboardType:
-                                                            TextInputType
-                                                                .visiblePassword,
-                                                        decoration:
-                                                            InputDecoration(
-                                                          contentPadding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 10,
-                                                                  horizontal:
-                                                                      10),
-                                                          hintText:
-                                                              "Enter Requested Quantity",
-                                                          hintStyle: AppStyles
-                                                              .customTextStyle(
-                                                            context,
-                                                            const Color(
-                                                                0xFFC6C6C6),
-                                                            Constant
-                                                                .FONT_WEIGHT_400,
-                                                            Constant
-                                                                .CONTAINER_SIZE_14,
-                                                          ),
-                                                          filled: true,
-                                                          fillColor: Constant
-                                                              .WHITE_SECONDARY,
-                                                          border:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.3,
-                                                            ),
-                                                          ),
-
-                                                          // Focused Border (When clicked)
-                                                          focusedBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF007A4D),
-                                                              width: 1.5,
-                                                            ),
-                                                          ),
-
-                                                          enabledBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.2,
-                                                            ),
-                                                          ),
-
-                                                          // Error Border
-                                                          errorBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Colors.red,
-                                                              width: 1.5,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
+                                                                    .toString()] ??
+                                                            TextEditingController(),
+                                                    onChanged: (value) => {},
+                                                    isReadOnly:
+                                                        !isEdit ? true : false,
                                                   ),
                                                 ),
                                                 SizedBox(
-                                                  width: Constant
-                                                      .CONTAINER_SIZE_10,
-                                                ),
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_10),
                                                 Expanded(
-                                                  child: Column(
-                                                    children: [
-                                                      Align(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          child: Text(
-                                                            "Approved Quantity",
-                                                            style: AppStyles.customTextStyle(
-                                                                context,
-                                                                Constant
-                                                                    .BLACK_PRIMARY,
-                                                                Constant
-                                                                    .FONT_WEIGHT_400,
-                                                                Constant
-                                                                    .CONTAINER_SIZE_14),
-                                                          )),
-                                                      SizedBox(
-                                                        height:
-                                                            Constant.SIZE_05,
-                                                      ),
-                                                      TextField(
-                                                        readOnly: true,
-                                                        controller:
-                                                            approvedLitersControllers[
+                                                  child: CommonTextFieldWidget(
+                                                    header: "Approved Quantity",
+                                                    placeholder:
+                                                        "Enter Requested Quantity",
+                                                    errorText: null,
+                                                    controller:
+                                                        approvedLitersControllers[
                                                                 lubticantData
                                                                     .creditId
-                                                                    .toString()],
-                                                        inputFormatters: [
-                                                          FilteringTextInputFormatter
-                                                              .deny(StringsUtil
-                                                                  .EMOJI_DENY_REGEX)
-                                                        ],
-                                                        style: AppStyles
-                                                            .customTextStyle(
-                                                          context,
-                                                          Constant
-                                                              .BLACK_PRIMARY,
-                                                          FontWeight.w400,
-                                                          Constant
-                                                              .CONTAINER_SIZE_14,
-                                                        ),
-                                                        keyboardType:
-                                                            TextInputType
-                                                                .visiblePassword,
-                                                        decoration:
-                                                            InputDecoration(
-                                                          contentPadding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 10,
-                                                                  horizontal:
-                                                                      10),
-
-                                                          hintStyle: AppStyles
-                                                              .customTextStyle(
-                                                            context,
-                                                            const Color(
-                                                                0xFFC6C6C6),
-                                                            Constant
-                                                                .FONT_WEIGHT_400,
-                                                            Constant
-                                                                .CONTAINER_SIZE_14,
-                                                          ),
-                                                          filled: true,
-                                                          fillColor: Constant
-                                                              .WHITE_SECONDARY,
-                                                          // Default Border
-                                                          border:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width:
-                                                                  0.3, // Reduce border width here
-                                                            ),
-                                                          ),
-
-                                                          // Focused Border (When clicked)
-                                                          focusedBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.2,
-                                                            ),
-                                                          ),
-
-                                                          enabledBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Color(
-                                                                  0xFF666666),
-                                                              width: 0.2,
-                                                            ),
-                                                          ),
-
-                                                          // Error Border
-                                                          errorBorder:
-                                                              OutlineInputBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10),
-                                                            borderSide:
-                                                                const BorderSide(
-                                                              color: Colors
-                                                                  .red, // Error color
-                                                              width: 1.5,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
+                                                                    .toString()] ??
+                                                            TextEditingController(),
+                                                    onChanged: (value) => {},
+                                                    isReadOnly: true,
                                                   ),
                                                 ),
                                               ],
@@ -1439,66 +1032,12 @@ class ApprovedRequestDetailsState
                               ),
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
-                                child: TextField(
+                                child: CommonTextFieldWidget(
+                                  placeholder: "Enter Text",
+                                  errorText: null,
                                   controller: _remark,
+                                  onChanged: (value) => {},
                                   maxLines: Constant.MAX_LINE_3,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.deny(
-                                        StringsUtil.EMOJI_DENY_REGEX)
-                                  ],
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    FontWeight.w400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                  keyboardType: TextInputType.visiblePassword,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    hintText: StringsUtil.ENTER_TEXT,
-                                    hintStyle: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.GREYISH_BLUE,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                    filled: true,
-                                    fillColor: Constant.WHITE_PRIMARY,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.3,
-                                      ),
-                                    ),
-
-                                    // Focused Border (When clicked)
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Constant.GREEN_PRIMARY,
-                                        width: 1.5,
-                                      ),
-                                    ),
-
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF666666),
-                                        width: 0.2,
-                                      ),
-                                    ),
-
-                                    // Error Border
-                                    errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: Colors.red,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ),
                               SizedBox(
@@ -1805,3 +1344,4 @@ class ApprovedRequestDetailsState
     }
   }
 }
+//1808

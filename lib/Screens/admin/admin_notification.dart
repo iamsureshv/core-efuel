@@ -113,6 +113,17 @@ class _AdminNotificationScreenState
       );
     }
 
+    // ✅ Sort by createdTime in descending order
+    notifications.sort((a, b) {
+      try {
+        final dateA = _dateTimeFormat.parseStrict(a.createdTime ?? "");
+        final dateB = _dateTimeFormat.parseStrict(b.createdTime ?? "");
+        return dateB.compareTo(dateA); // Newest first
+      } catch (e) {
+        return 0;
+      }
+    });
+
     return ListView.builder(
       itemCount: notifications.length,
       padding: EdgeInsets.symmetric(
@@ -128,6 +139,38 @@ class _AdminNotificationScreenState
       },
     );
   }
+
+  // Widget _buildNotificationList(
+  //     BuildContext context, List<NotificationListModel> notifications) {
+  //   if (notifications.isEmpty) {
+  //     return Center(
+  //       child: Text(
+  //         "No Notification Available",
+  //         style: AppStyles.customTextStyle(
+  //           context,
+  //           Constant.BLACK_PRIMARY,
+  //           FontWeight.w500,
+  //           Constant.CONTAINER_SIZE_16,
+  //         ),
+  //       ),
+  //     );
+  //   }
+
+  //   return ListView.builder(
+  //     itemCount: notifications.length,
+  //     padding: EdgeInsets.symmetric(
+  //       vertical: Constant.SIZE_10,
+  //       horizontal: Constant.CONTAINER_SIZE_12,
+  //     ),
+  //     itemBuilder: (context, index) {
+  //       final item = notifications[index];
+  //       return GestureDetector(
+  //         onTap: () => _markNotificationAsRead(item.notificationId ?? 0),
+  //         child: _buildNotificationCard(context, item),
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildNotificationCard(
       BuildContext context, NotificationListModel item) {
@@ -171,7 +214,6 @@ class _AdminNotificationScreenState
               ),
             ),
           const SizedBox(height: 12),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -190,39 +232,6 @@ class _AdminNotificationScreenState
                 ),
             ],
           ),
-
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.end,
-          //   children: [
-          //     Text(
-          //       item.createdTime != null
-          //           ? DateFormat("dd/MM/yyyy")
-          //               .format(_dateTimeFormat.parse(item.createdTime!))
-          //           : '',
-          //       style: AppStyles.customTextStyle(
-          //         context,
-          //         Constant.BLACK_PRIMARY,
-          //         FontWeight.w400,
-          //         Constant.CONTAINER_SIZE_12,
-          //       ),
-          //     ),
-          //     const SizedBox(width: 5),
-          //     const VerticalDivider(width: 1, color: Colors.black26),
-          //     const SizedBox(width: 5),
-          //     Text(
-          //       item.createdTime != null
-          //           ? DateFormat("hh:mm a")
-          //               .format(_dateTimeFormat.parse(item.createdTime!))
-          //           : '',
-          //       style: AppStyles.customTextStyle(
-          //         context,
-          //         Constant.BLACK_PRIMARY,
-          //         FontWeight.w400,
-          //         Constant.CONTAINER_SIZE_12,
-          //       ),
-          //     ),
-          //   ],
-          // ),
         ],
       ),
     );

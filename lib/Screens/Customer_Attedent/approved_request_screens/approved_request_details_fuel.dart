@@ -201,10 +201,7 @@ class ApprovedRequestFuelDetailsState
             child: DottedBorder(
               borderType: BorderType.RRect,
               radius: Radius.circular(Constant.CONTAINER_SIZE_20),
-              dashPattern: [
-                Constant.SIZE_10,
-                Constant.SIZE_10
-              ],
+              dashPattern: [Constant.SIZE_10, Constant.SIZE_10],
               strokeCap: StrokeCap.round,
               color: Constant.BLACK_PRIMARY,
               child: Container(
@@ -369,7 +366,10 @@ class ApprovedRequestFuelDetailsState
     final fuelCreditDetails = ref.watch(getFuelCreditDetailsProvider(params));
     return Scaffold(
       appBar: CustomAppBar(
-        title: StringsUtil.APPROVED_REQUEST_TEXT,
+        title: isEdit
+            ? StringsUtil.EDIT_APPROVED_REQUEST_TEXT
+            : StringsUtil.APPROVED_REQUEST_TEXT,
+        // title: StringsUtil.APPROVED_REQUEST_TEXT,
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
@@ -512,9 +512,8 @@ class ApprovedRequestFuelDetailsState
                                 );
 
                                 return Container(
-                                  decoration:
-                                      AppStyles.cardContainerDecoration(
-                                          context),
+                                  decoration: AppStyles.cardContainerDecoration(
+                                      context),
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 5),
                                   padding: const EdgeInsets.only(top: 10),
@@ -713,9 +712,9 @@ class ApprovedRequestFuelDetailsState
                               height: Constant.SIZE_10,
                             ),
                             Container(
-                              decoration: AppStyles.cardContainerDecoration(
-                                  context),
-                               child: Column(
+                              decoration:
+                                  AppStyles.cardContainerDecoration(context),
+                              child: Column(
                                 children: [
                                   Align(
                                     alignment: Alignment.centerLeft,

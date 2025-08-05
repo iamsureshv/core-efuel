@@ -1,7 +1,9 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/approved_advance_salary.dart';
 
 class ViewSelecteUserSalaryScreen extends ConsumerStatefulWidget {
-  const ViewSelecteUserSalaryScreen({super.key});
+  const ViewSelecteUserSalaryScreen({super.key, required this.employess});
+  final EmployeeList employess;
 
   @override
   ConsumerState<ViewSelecteUserSalaryScreen> createState() =>
@@ -13,7 +15,6 @@ class _ViewSelecteUserSalaryScreenState
   bool isLoading = true;
   bool hasMoreData = true;
   final ScrollController _scrollController = ScrollController();
-  String selectedMonth = "All";
   bool _isInitialized = false;
   @override
   void initState() {
@@ -92,14 +93,20 @@ class _ViewSelecteUserSalaryScreenState
     }
   }
 
-  int loginUserId = 0;
+  int petrolPumpId = 0;
+  int userId = 0;
+  String customerName = "";
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    final empDetails = widget.employess;
 
     setState(() {
-      loginUserId = userId;
+      userId = empDetails.id ?? 0;
+      customerName = empDetails.fullName ?? "";
+      petrolPumpId = pumpId;
       _isInitialized = true;
     });
   }
@@ -108,211 +115,159 @@ class _ViewSelecteUserSalaryScreenState
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
+
     var params = jsonEncode({
-      "userId": loginUserId.toString(),
+      "userId": userId,
+      "petrolPumpId": petrolPumpId,
+      "partUrl": NetworkUrl.approvedAdvanceSalaryUrl
     });
-    final salaryDataAsync = ref.watch(getAdvanceSalaryListProvider(params));
-    return salaryDataAsync.when(
-      data: (salarydata) {
-        final List<AdvanceSalaryList> data = salarydata.advanceSalaryList ?? [];
 
-        if (data.isEmpty) {
-          return Center(
-              child: Text(
-            "No Data Available",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_500,
-              Constant.CONTAINER_SIZE_16,
-            ),
-          ));
-        }
+    final salaryDataAsync =
+        ref.watch(getApprovedAdvanceSalaryListProvider(params));
 
-        // Define the current year
-        int currentYear = DateTime.now().year;
-
-        // Step 1: Filter the data
-        List<AdvanceSalaryList> filteredData = data.where((item) {
-          if (item.requestedDate == null || item.requestedDate!.isEmpty) {
-            return false;
-          }
-          try {
-            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
-            String itemMonth = DateFormat("MMMM").format(date);
-            int itemYear = date.year;
-            if (selectedMonth == "All") {
-              return true;
-            }
-            // Include items that match the selected month and current year
-            return itemMonth == selectedMonth && itemYear == currentYear;
-          } catch (e) {
-            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
-            return false;
-          }
-        }).toList();
-
-        // Step 2: Group the filtered data by 'Month-Year'
-        Map<String, List<AdvanceSalaryList>> groupedData = {};
-        for (var item in filteredData) {
-          try {
-            DateTime date = DateFormat("dd-MM-yyyy").parse(item.requestedDate!);
-            String itemMonth = DateFormat("MMMM").format(date);
-            int itemYear = date.year;
-            String key = "$itemMonth-$itemYear";
-
-            if (!groupedData.containsKey(key)) {
-              groupedData[key] = [];
-            }
-            groupedData[key]!.add(item);
-          } catch (e) {
-            Utils.printLog("Date parsing error: ${item.requestedDate} - $e");
-          }
-        }
-
-        var sortedKeys = groupedData.keys.toList()
-          ..sort((a, b) {
-            DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
-            DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
-            return dateB.compareTo(dateA);
-          });
-
-        return groupedData.isEmpty
-            ? Center(
-                child: Text(
-                  'No data found for this $selectedMonth month',
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              )
-            : ListView(
-                padding: EdgeInsets.only(top: Constant.SIZE_08),
-                children: sortedKeys.expand((monthYear) {
-                  groupedData[monthYear]!.sort((a, b) {
-                    DateTime dateA =
-                        DateFormat("dd-MM-yyyy").parse(a.requestedDate!);
-                    DateTime dateB =
-                        DateFormat("dd-MM-yyyy").parse(b.requestedDate!);
-                    return dateB.compareTo(dateA);
-                  });
-
-                  return [
-                    Container(
-                      decoration:
-                          AppStyles.listCardHeaderContainerDecoration(context),
-                      margin: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            vertical: Constant.SIZE_10,
-                            horizontal: Constant.SIZE_10),
-                        child: Text(
-                          monthYear,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_18,
-                          ),
-                        ),
-                      ),
-                    ),
-                    ...groupedData[monthYear]!.map((item) {
-                      return GestureDetector(
-                        onTap: () {
-                          ref.invalidate(fuelAndNonFuelProvider);
-                          Utils.showAnimatedBottomDialog(
-                            context: context,
-                            header: "",
-                            child:
-                                ViewPendingAdvanceSalaryBottomSheet(data: item),
-                          );
-                        },
-                        child: Container(
-                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-                          padding: EdgeInsets.all(Constant.SIZE_10),
-                          decoration:
-                              AppStyles.listCardContainerDecoration(context),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.purpose!,
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_18,
-                                      ),
-                                    ),
-                                    if (item.requestedDate != null)
-                                      Text(
-                                        item.requestedDate!,
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_SECONDARY,
-                                          Constant.FONT_WEIGHT_500,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                    if (item.status != null)
-                                      Text(
-                                        item.status!,
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          handleColors(item.status!),
-                                          Constant.FONT_WEIGHT_500,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              if (item.requestedAmount != null)
-                                Text(
-                                  item.requestedAmount.toString(),
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_SECONDARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
-                              SizedBox(width: Constant.CONTAINER_SIZE_20),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: Constant.CONTAINER_SIZE_16,
-                                color: Constant.BLACK_SECONDARY,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ];
-                }).toList(),
-              );
-      },
-      loading: () => Center(
-        child: ColorLoader3(),
-      ),
-      error: (err, stack) => Center(
-        child: Text(
-          "$err",
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          customerName,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
+            FontWeight.w600,
+            Constant.CONTAINER_SIZE_24,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+        Expanded(
+          child: salaryDataAsync.when(
+            data: (salarydata) {
+              final List<ApprovedAdvanceSalaryList> data =
+                  salarydata.advanceSalaryList ?? [];
+
+              if (data.isEmpty) {
+                return Center(
+                  child: Text(
+                    "No Data Available",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20,
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                itemCount: data.length,
+                padding: EdgeInsets.only(top: Constant.SIZE_08),
+                itemBuilder: (context, index) {
+                  final item = data[index];
+
+                  return GestureDetector(
+                    onTap: () {
+                      final converted = convertToAdvanceSalaryList(item);
+
+                      Utils.showAnimatedBottomDialog(
+                        context: context,
+                        header: "",
+                        child: ViewPendingAdvanceSalaryBottomSheet(
+                            data: converted),
+                      );
+                    },
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                      padding: EdgeInsets.all(Constant.SIZE_10),
+                      decoration:
+                          AppStyles.listCardContainerDecoration(context),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.purpose ?? '-',
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_18,
+                                  ),
+                                ),
+                                if (item.requestedDate != null)
+                                  Text(
+                                    item.requestedDate!,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_SECONDARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                                if (item.status != null)
+                                  Text(
+                                    item.status!,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      handleColors(item.status!),
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_14,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (item.requestedAmount != null)
+                            Text(
+                              item.requestedAmount.toString(),
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_14,
+                              ),
+                            ),
+                          SizedBox(width: Constant.CONTAINER_SIZE_20),
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            size: Constant.CONTAINER_SIZE_16,
+                            color: Constant.BLACK_SECONDARY,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+            loading: () => Center(child: ColorLoader3()),
+            error: (err, stack) => Center(
+              child: Text(
+                "$err",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            ),
           ),
         ),
-      ),
+      ],
+    );
+  }
+
+  AdvanceSalaryList convertToAdvanceSalaryList(
+      ApprovedAdvanceSalaryList approved) {
+    return AdvanceSalaryList(
+      purpose: approved.purpose,
+      requestedDate: approved.requestedDate,
+      requestedAmount: approved.requestedAmount,
+      status: approved.status,
+      // map other fields accordingly
     );
   }
 }

@@ -69,7 +69,7 @@ class DensityRegisterNotifier extends StateNotifier<List<TankerData>> {
     final entry = updatedEntries[index];
 
     final updatedEntry = TankerDetailsRequests(
-      tankName: entry.tankName,
+      tankName: fieldName == 'tankNumber' ? newValue : entry.tankName,
       observedDensity:
           fieldName == "observedDensity" ? newValue : entry.observedDensity,
       observedTemp: fieldName == "observedTemp" ? newValue : entry.observedTemp,

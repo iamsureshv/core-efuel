@@ -223,8 +223,7 @@ class _CustomerAttendentDashboardScreenState
                         ),
                       ),
                       Container(
-                        decoration:
-                            AppStyles.cardContainerDecoration(context),
+                        decoration: AppStyles.cardContainerDecoration(context),
                         margin: const EdgeInsets.symmetric(
                             horizontal: 16.0, vertical: 10),
                         padding: const EdgeInsets.symmetric(
@@ -283,8 +282,7 @@ class _CustomerAttendentDashboardScreenState
                         ),
                       ),
                       Container(
-                        decoration:
-                            AppStyles.cardContainerDecoration(context),
+                        decoration: AppStyles.cardContainerDecoration(context),
                         margin: const EdgeInsets.symmetric(
                             horizontal: 16.0, vertical: 10),
                         child: Column(
@@ -317,25 +315,31 @@ class _CustomerAttendentDashboardScreenState
                                                   sum + (p.totalAmount ?? 0)))
                                       .toList();
 
-                                  final maxY = profitLossData
+                                  // final maxY = profitLossData
+                                  //     .reduce((a, b) => a > b ? a : b);
+
+                                  final rawMaxY = profitLossData
                                       .reduce((a, b) => a > b ? a : b);
+                                  final maxY = getRoundedMaxY(rawMaxY);
 
                                   return SingleChildScrollView(
                                     child: Column(
                                       children: [
                                         Container(
-                                          decoration: AppStyles
-                                              .cardContainerDecoration(
+                                          decoration:
+                                              AppStyles.cardContainerDecoration(
                                                   context),
                                           margin: const EdgeInsets.symmetric(
-                                              horizontal: 16.0, vertical: 10),
+                                            horizontal: 16.0,
+                                          ),
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 16, vertical: 10),
+                                            horizontal: 16,
+                                          ),
                                           child: Column(
                                             children: [
-                                              SizedBox(
-                                                  height: Constant
-                                                      .CONTAINER_SIZE_12),
+                                              // SizedBox(
+                                              //     height: Constant
+                                              //         .CONTAINER_SIZE_12),
                                               _ProfitLossChart(
                                                 months: months,
                                                 profitLossData: profitLossData,
@@ -374,6 +378,12 @@ class _CustomerAttendentDashboardScreenState
         ),
       ),
     );
+  }
+
+  double getRoundedMaxY(double value) {
+    if (value <= 0) return 10000;
+    double rounded = (value / 10000).ceil() * 10000;
+    return rounded > 50000 ? 50000 : rounded;
   }
 
   Widget _buildFilterRow(BuildContext context) {
@@ -1169,7 +1179,7 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
 
   @override
   Widget build(BuildContext context) {
-    final barWidth = 40.0;
+    const barWidth = 40.0;
     final baseMaxY = widget.maxY == 0 ? 10000 : widget.maxY;
     final roundedMaxY = ((baseMaxY / 30000).ceil()) * 30000;
 
@@ -1207,9 +1217,10 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     controller: _scrollController,
-                    child: SizedBox(
+                    child: Container(
                       width: widget.months.length * barWidth,
-                      height: Constant.CONTAINER_SIZE_200,
+                      height: Constant.CONTAINER_SIZE_220,
+                      padding: const EdgeInsets.only(top: 8, left: 8),
                       child: BarChart(
                         BarChartData(
                           alignment: BarChartAlignment.spaceAround,
@@ -1234,7 +1245,7 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                             leftTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                reservedSize: 40,
+                                // reservedSize: 40,
                                 interval: 30000,
                                 getTitlesWidget: (value, _) {
                                   if (value == 0) {
@@ -1266,6 +1277,9 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
+                                reservedSize:
+                                    20, // Add space even if not showing
+
                                 getTitlesWidget: (value, _) {
                                   final index = value.toInt();
                                   if (index >= widget.months.length) {

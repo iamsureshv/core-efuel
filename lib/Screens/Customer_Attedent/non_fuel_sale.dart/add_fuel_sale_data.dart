@@ -152,9 +152,8 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
                   _isLoading = false;
                 });
                 ref.invalidate(getNonFuelSaleListProvider);
+                ref.invalidate(dashboardNonFuelSaleProvider);
 
-                // ignore: use_build_context_synchronously
-                // NavUtil.onBackPressed(context);
                 NavUtil.navigateToWithReplacement(
                     // ignore: use_build_context_synchronously
                     context,
@@ -202,7 +201,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
           surfaceTintColor: Constant.transparent,
           backgroundColor: Constant.WHITE_SECONDARY,
           title: Text(
-            "Sell Non-fuel Sale",
+            "Non-fuel Sale",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,

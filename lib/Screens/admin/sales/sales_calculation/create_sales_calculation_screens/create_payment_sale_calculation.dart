@@ -306,7 +306,7 @@ class PaymentCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 8),
-          if (title != "Cash In Hand")
+          if (title != "Cash")
             DottedBoxCaptureButton(
               initialFile: imageFile,
               onImageSelected: onImageSelected,

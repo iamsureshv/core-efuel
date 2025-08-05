@@ -551,13 +551,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               .read(addEmployeeDetailsProvider(params).future);
                         }
 
-                        if (!mounted) return;
-
                         final message =
                             responseData.message ?? 'Something went wrong';
                         final statusCode = responseData.statusCode ?? 500;
-
-                        if (!mounted) return;
 
                         Utils.showToasts(
                           message,
@@ -608,23 +604,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         ),
       ),
     );
-  }
-
-  bool isPdfFile(File file) {
-    final extension = file.path.split('.').last.toLowerCase();
-    return extension == 'pdf';
-  }
-
-  Widget buildFilePreview(File? file) {
-    if (file == null) {
-      return SvgPicture.asset(ImageAndSvgUtils.IDENTITY_PROOF_SVG);
-    }
-
-    if (isPdfFile(file)) {
-      return const Icon(Icons.picture_as_pdf, size: 40, color: Colors.red);
-    } else {
-      return Image.file(file, fit: BoxFit.cover);
-    }
   }
 
   Widget _buildUploadSection({

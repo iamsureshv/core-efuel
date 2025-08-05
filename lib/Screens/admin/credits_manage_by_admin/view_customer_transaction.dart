@@ -347,7 +347,7 @@ class _TransactionDetailsScreenState
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Current Balance',
+                            'Current Dues',
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_SECONDARY,
@@ -357,7 +357,7 @@ class _TransactionDetailsScreenState
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '₹ ${customerData.currentBalance ?? ""}',
+                            '₹ ${Utils.formatAmountWithComma(customerData.dueAmount) ?? 0}',
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_SECONDARY,

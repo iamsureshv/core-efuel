@@ -197,115 +197,177 @@ class AdvanceSalaryListScreenState
       );
 
   Widget _buildEmployeeCard() {
+    String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
     var params = jsonEncode({
+      'date': formattedDate,
       'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.getCreditCustomerUrl,
+      'partUrl': NetworkUrl.allEmployeeUrl,
     });
-    return ref.watch(getCreditCustomerListProvider(params)).when(
-          data: (data) {
-            if (data.isEmpty) {
-              return const Center(child: Text("No Data Available"));
-            }
 
-            final filteredData = data.where((item) {
-              return (item.createdBy
-                          ?.toLowerCase()
-                          .contains(_searchWord.text) ??
-                      false) ||
-                  (item.customerName
-                          ?.toLowerCase()
-                          .contains(_searchWord.text) ??
-                      false);
-            }).toList();
+    final employeeList = ref.watch(getEmployeeListProvider(params));
 
-            if (filteredData.isEmpty) {
-              return Center(
-                child: Text(
-                  "No Data Found",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              );
-            }
+    return employeeList.when(
+      data: (data) {
+        final allEmployees = data.employeeList ?? [];
 
-            return AnimatedSwitcher(
-              duration: const Duration(milliseconds: 400),
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.1, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: Padding(
-                key: const ValueKey('customerList'),
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_16),
-                child: ListView.builder(
-                  itemCount: filteredData.length,
-                  itemBuilder: (context, index) {
-                    final customer = filteredData[index];
-                    var name = customer.customerName ?? '';
-                    var company = customer.companyName?.isNotEmpty == true
-                        ? customer.companyName
-                        : null;
-                    return Container(
-                      margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-                      decoration:
-                          AppStyles.listCardContainerDecoration(context),
-                      child: ListTile(
-                        title: Text(
-                          name,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_500,
-                            Constant.CONTAINER_SIZE_18,
-                          ),
-                        ),
-                        subtitle: company != null
-                            ? Text(
-                                company,
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_SECONDARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_14),
-                              )
-                            : null,
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          FocusScope.of(context).unfocus();
-                          ref.invalidate(getAdvanceSalaryListProvider);
-
-                          NavUtil.navigateToPushScreen(
-                              context, const ViewSelecteUserSalaryScreen());
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(
+        if (allEmployees.isEmpty) {
+          return Center(
             child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+              "No Employees Data Available",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_20,
+              ),
             ),
-          ),
+          );
+        }
+
+        List<EmployeeList> filteredEmployees = allEmployees.where(
+          (employee) {
+            final name = employee.fullName ?? '';
+            bool matchesSearch =
+                name.toLowerCase().contains(searchQuery.toLowerCase());
+            return matchesSearch;
+          },
+        ).toList();
+
+        if (filteredEmployees == null && filteredEmployees.isEmpty) {
+          return Center(
+            child: Text(
+              "No Employees Data Available",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_20,
+              ),
+            ),
+          );
+        }
+
+        return ListView.builder(
+          itemCount: filteredEmployees.length,
+          itemBuilder: (context, index) =>
+              _buildEmployeeDetailsCard(filteredEmployees[index]),
         );
+      },
+      loading: () => Center(child: ColorLoader3()),
+      error: (err, stack) => Center(
+        child: Text(
+          "$err",
+          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmployeeDetailsCard(EmployeeList employee) {
+    final userId = employee.id ?? 0;
+
+    final name = employee.fullName ?? '';
+    final designation = employee.designation ?? '';
+    final shiftStatus = employee.shiftStatus ?? '';
+    final image = employee.base64Image ?? '';
+
+    return Container(
+      decoration: AppStyles.listCardContainerDecoration(context),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: CircleAvatar(
+            backgroundColor: Colors.grey.shade200,
+            radius: 24,
+            child: ClipOval(child: _buildProfileImage(image)),
+          ),
+        ),
+        title: Text(
+          name,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_18,
+          ),
+        ),
+        subtitle: Text(
+          designation,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        onTap: () {
+          ref.invalidate(getApprovedAdvanceSalaryListProvider);
+
+          NavUtil.navigateToPushScreen(
+              context, ViewSelecteUserSalaryScreen(employess: employee, ));
+        },
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(width: 15),
+            SvgPicture.asset(
+              ImageAndSvgUtils.ARROW_FORWARD_IOS,
+              height: 14,
+              width: 14,
+              color: Constant.BLACK_SECONDARY,
+            ),
+            const SizedBox(width: 10),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileImage(String? base64Image) {
+    if (base64Image == null || base64Image.isEmpty) {
+      return _placeholderImage();
+    }
+
+    try {
+      // Clean and validate base64 string
+      final cleanedBase64 = base64Image.contains(',')
+          ? base64Image.split(',').last.trim()
+          : base64Image.trim();
+
+      // Some base64 encoders add newlines, remove them
+      final normalizedBase64 = cleanedBase64.replaceAll('\n', '');
+
+      final bytes = base64Decode(normalizedBase64);
+      if (bytes.isEmpty) throw Exception("Decoded image bytes are empty.");
+
+      return Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          debugPrint('Image.memory error: $error');
+          return _placeholderImage();
+        },
+      );
+    } catch (e) {
+      debugPrint('Image decoding error: $e');
+      return _placeholderImage();
+    }
+  }
+
+  Widget _placeholderImage() {
+    return Image.asset(
+      ImageAndSvgUtils.PLASEHOLDER_JPG,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+    );
   }
 
   Widget _buildAdvanceSalaryList() {

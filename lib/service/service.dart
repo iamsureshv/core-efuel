@@ -9,6 +9,7 @@ import 'package:efuelsoft/model/all_dg_fuel_and_expense_model.dart';
 import 'package:efuelsoft/model/all_transaction_type_model.dart';
 import 'package:efuelsoft/model/approvals_models/pending_expanses_approval_model.dart';
 import 'package:efuelsoft/model/approvals_models/sales_calculation_approval_model.dart';
+import 'package:efuelsoft/model/approved_advance_salary.dart';
 import 'package:efuelsoft/model/approved_request_list_model.dart';
 import 'package:efuelsoft/model/attendance_model.dart';
 import 'package:efuelsoft/model/certificate_list_model.dart';
@@ -866,6 +867,28 @@ class LoginService {
     }
   }
 
+  
+
+  Future<ApprovedAdvanceSalary> getApprovedAdvanceSalaryListServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var jsonResponse = json.decode(response);
+      ApprovedAdvanceSalary responseData =
+          ApprovedAdvanceSalary.fromJson(jsonResponse);
+      Utils.printLog("responseData in Service: $responseData");
+
+      Utils.printLog('Parsed JSON: In Services $responseData');
+
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
   Future<AdvanceSalaryListModel> getAdvanceSalaryListServices(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -873,12 +896,6 @@ class LoginService {
     var response = await presenter.getAPIData(partUrl);
 
     if (response != null) {
-      // List<dynamic> decodedData = json.decode(response);
-
-      // List<AdvanceSalaryListModel> responseData = decodedData
-      //     .map((item) => AdvanceSalaryListModel.fromJson(item))
-      //     .toList();
-
       var jsonResponse = json.decode(response);
       AdvanceSalaryListModel responseData =
           AdvanceSalaryListModel.fromJson(jsonResponse);

@@ -136,7 +136,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         children: [
           Expanded(
             child: Text(
-              "Shift Date & Time",
+              "Shift Date",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
