@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
@@ -59,7 +60,9 @@ Future<void> main() async {
     if (Utils.isiOSDevice) {
       await Firebase.initializeApp();
     } else {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
     }
   }
 
@@ -70,7 +73,7 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  FirebaseMessaging.instance.requestPermission();
+  //FirebaseMessaging.instance.requestPermission();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
   NotificationSettings settings = await messaging.requestPermission(
@@ -112,7 +115,7 @@ Future<void> main() async {
     }
   });
 
-                  FlutterNativeSplash.remove();
+  FlutterNativeSplash.remove();
 
   runApp(
     const ProviderScope(

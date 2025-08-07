@@ -397,24 +397,24 @@ class Utils {
       BuildContext context, File imgFile, Function(File) onImagePicked) async {
     final croppedFile = await ImageCropper().cropImage(
       sourcePath: imgFile.path,
-      aspectRatioPresets: Platform.isAndroid
-          ? [
-              CropAspectRatioPreset.square,
-              CropAspectRatioPreset.ratio3x2,
-              CropAspectRatioPreset.original,
-              CropAspectRatioPreset.ratio4x3,
-              CropAspectRatioPreset.ratio16x9
-            ]
-          : [
-              CropAspectRatioPreset.original,
-              CropAspectRatioPreset.square,
-              CropAspectRatioPreset.ratio3x2,
-              CropAspectRatioPreset.ratio4x3,
-              CropAspectRatioPreset.ratio5x3,
-              CropAspectRatioPreset.ratio5x4,
-              CropAspectRatioPreset.ratio7x5,
-              CropAspectRatioPreset.ratio16x9
-            ],
+      // aspectRatioPresets: Platform.isAndroid
+      //     ? [
+      //         CropAspectRatioPreset.square,
+      //         CropAspectRatioPreset.ratio3x2,
+      //         CropAspectRatioPreset.original,
+      //         CropAspectRatioPreset.ratio4x3,
+      //         CropAspectRatioPreset.ratio16x9
+      //       ]
+      //     : [
+      //         CropAspectRatioPreset.original,
+      //         CropAspectRatioPreset.square,
+      //         CropAspectRatioPreset.ratio3x2,
+      //         CropAspectRatioPreset.ratio4x3,
+      //         CropAspectRatioPreset.ratio5x3,
+      //         CropAspectRatioPreset.ratio5x4,
+      //         CropAspectRatioPreset.ratio7x5,
+      //         CropAspectRatioPreset.ratio16x9
+      //       ],
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: "Crop Image",
@@ -427,6 +427,12 @@ class Utils {
           lockAspectRatio: false,
           hideBottomControls: true,
           showCropGrid: false,
+          aspectRatioPresets: [
+            CropAspectRatioPreset.original,
+            CropAspectRatioPreset.square,
+            CropAspectRatioPreset.ratio4x3,
+            CropAspectRatioPresetCustom(),
+          ],
         ),
         IOSUiSettings(title: "Crop Image"),
       ],
@@ -1565,4 +1571,12 @@ class PopupMenuEntryData {
     required this.value,
     required this.onTap,
   });
+}
+
+class CropAspectRatioPresetCustom implements CropAspectRatioPresetData {
+  @override
+  (int, int)? get data => (2, 3);
+
+  @override
+  String get name => '2x3 (customized)';
 }
