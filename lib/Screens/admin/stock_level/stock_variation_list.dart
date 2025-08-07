@@ -100,7 +100,7 @@ class _MonthSection extends StatelessWidget {
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w400,
+              Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_16,
             ),
           ),
@@ -227,7 +227,6 @@ class _StockCard extends StatelessWidget {
     }
   }
 }
-
 
 class _MonthSelector extends StatefulWidget {
   const _MonthSelector();

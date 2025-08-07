@@ -21,8 +21,10 @@ class _DailySalesRegisterScreenState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -189,8 +191,8 @@ class _DailySalesRegisterScreenState
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_600,
-                                Constant.CONTAINER_SIZE_18,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_16,
                               ),
                             ),
                           ),

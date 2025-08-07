@@ -396,9 +396,9 @@ class _AddStockLevelBottomSheetState
         ? provider.validateStockLevel(
             context,
             fuelType,
-            _currentLevelController.text,
             _tankNumberController.text,
             _tankCapacityController.text,
+            _currentLevelController.text,
           )
         : provider.validateNonFuelStockLevel(
             context,

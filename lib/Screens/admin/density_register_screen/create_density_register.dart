@@ -264,11 +264,12 @@ class CreateDensityRegisterState
       observedList.length,
       (i) => TankerDetailsRequests(
         tankName: tankNames.length > i ? tankNames[i].text : '',
-        observedDensity:
-            (double.tryParse(observedList[i].text) ?? 0.0).toString(),
-        observedTemp: (double.tryParse(tempList[i].text) ?? 0.0).toString(),
-        densityAt15degCel:
-            (double.tryParse(correctedList[i].text) ?? 0.0).toString(),
+        observedDensity: observedList[i].text,
+        // (double.tryParse(observedList[i].text) ?? 0.0).toString(),
+        observedTemp: tempList[i].text,
+        // (double.tryParse(tempList[i].text) ?? 0.0).toString(),
+        densityAt15degCel: correctedList[i].text,
+        // (double.tryParse(correctedList[i].text) ?? 0.0).toString(),
       ),
     );
 
@@ -356,62 +357,56 @@ class CreateDensityRegisterState
     final entries = ref.read(densityRegisterProvider);
     final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
 
-    bool isImageMissing = entries.any(
-      (entry) {
-        final image = fuelTypeImages[entry.fuelType];
-        return image == null || !image.existsSync();
-      },
-    );
+    // Find fuel types missing images
+    final missingImageFuelTypes = entries
+        .where((entry) {
+          final image = fuelTypeImages[entry.fuelType];
+          return image == null || !image.existsSync();
+        })
+        .map((e) => e.fuelType)
+        .toList();
 
-    // Check if morningDensity fields are missing
-    bool isMorningDensityMissing = entries.any((entry) {
-      return entry.model.tankerDetailsRequests == null ||
-          entry.model.tankerDetailsRequests!.isEmpty ||
-          entry.model.tankerDetailsRequests!.any((tank) =>
-              tank.observedDensity == null ||
-              tank.observedDensity!.isEmpty ||
-              tank.observedTemp == null ||
-              tank.observedTemp!.isEmpty ||
-              tank.densityAt15degCel == null ||
-              tank.densityAt15degCel!.isEmpty);
-    });
+    final missingDensityFuelTypes = entries
+        .where((entry) {
+          final tankList = entry.model.tankerDetailsRequests;
+          return tankList == null ||
+              tankList.isEmpty ||
+              tankList.any((tank) {
+                final density = tank.observedDensity?.trim();
+                final temp = tank.observedTemp?.trim();
+                final density15 = tank.densityAt15degCel?.trim();
 
-    // Check for duplicate morningDensity combinations
-    bool hasDuplicateMorningDensity = false;
-    final seenDensityCombos = <String>{};
+                return density == null ||
+                    density.isEmpty ||
+                    // density == "0.0" ||
+                    temp == null ||
+                    temp.isEmpty ||
+                    // temp == "0.0" ||
+                    density15 == null ||
+                    density15.isEmpty;
+                // density15 == "0.0";
+              });
+        })
+        .map((e) => e.fuelType)
+        .toList();
 
-    for (final entry in entries) {
-      final tanks = entry.model.tankerDetailsRequests ?? [];
+    // Show combined validation message
+    if (!isValid ||
+        missingImageFuelTypes.isNotEmpty ||
+        missingDensityFuelTypes.isNotEmpty) {
+      String message = '';
 
-      for (final tank in tanks) {
-        final comboKey =
-            '${tank.observedDensity}-${tank.observedTemp}-${tank.densityAt15degCel}';
-
-        if (seenDensityCombos.contains(comboKey)) {
-          hasDuplicateMorningDensity = true;
-          break;
-        } else {
-          seenDensityCombos.add(comboKey);
-        }
+      if (missingDensityFuelTypes.isNotEmpty) {
+        message +=
+            'Please fill all mandatory fields for: ${missingDensityFuelTypes.join(", ")}.\n';
       }
 
-      if (hasDuplicateMorningDensity) break;
-    }
+      if (missingImageFuelTypes.isNotEmpty) {
+        message +=
+            'Please upload image(s) for: ${missingImageFuelTypes.join(", ")}.';
+      }
 
-    // Combined Validation
-    if (!isValid ||
-        isImageMissing ||
-        isMorningDensityMissing ||
-        hasDuplicateMorningDensity) {
-      Utils.showToasts(
-        isMorningDensityMissing
-            ? "Please fill all mandatory fields."
-            : hasDuplicateMorningDensity
-                ? "Duplicate morning density values are not allowed."
-                : "Please upload image for all fuel types.",
-        context,
-        ToastGravity.CENTER,
-      );
+      Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
       return;
     }
 
@@ -425,6 +420,55 @@ class CreateDensityRegisterState
       ),
     );
   }
+
+  // void navigateToNextScreen() {
+  //   updateNotifierData(selectedTabName);
+
+  //   final entries = ref.read(densityRegisterProvider);
+  //   final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
+
+  //   bool isImageMissing = entries.any(
+  //     (entry) {
+  //       final image = fuelTypeImages[entry.fuelType];
+  //       return image == null || !image.existsSync();
+  //     },
+  //   );
+
+  //   // Check if morningDensity fields are missing
+  //   bool isMorningDensityMissing = entries.any((entry) {
+  //     return entry.model.tankerDetailsRequests == null ||
+  //         entry.model.tankerDetailsRequests!.isEmpty ||
+  //         entry.model.tankerDetailsRequests!.any((tank) =>
+  //             tank.observedDensity == null ||
+  //             tank.observedDensity!.isEmpty ||
+  //             tank.observedTemp == null ||
+  //             tank.observedTemp!.isEmpty ||
+  //             tank.densityAt15degCel == null ||
+  //             tank.densityAt15degCel!.isEmpty);
+  //   });
+
+  //   // Combined Validation
+  //   if (!isValid || isImageMissing || isMorningDensityMissing) {
+  //     Utils.showToasts(
+  //       isMorningDensityMissing
+  //           ? "Please fill all mandatory fields."
+  //           : "Please upload image for all fuel types.",
+  //       context,
+  //       ToastGravity.CENTER,
+  //     );
+  //     return;
+  //   }
+
+  //   NavUtil.navigateToPushScreen(
+  //     context,
+  //     DensityPreviewPage(
+  //       isEdit: widget.isEdit,
+  //       fuelTypeImages: fuelTypeImages,
+  //       apiJson: entries,
+  //       fuelTabs: entries.map((e) => e.fuelType).toList(),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {

@@ -86,7 +86,7 @@ class _AddProductTypeAndNameBottomSheetState
 
   Widget _buildHeader() {
     return Text(
-      widget.header,
+      widget.header.replaceAll('*', ''),
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,

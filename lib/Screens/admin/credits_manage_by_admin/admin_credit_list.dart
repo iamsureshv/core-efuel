@@ -27,8 +27,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
-    setState(() {
+     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
     });
@@ -439,7 +438,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                               context,
                               Constant.BLACK_PRIMARY,
                               Constant.FONT_WEIGHT_400,
-                              18,
+                              Constant.CONTAINER_SIZE_16,
                             ),
                           ),
                         ),
@@ -691,7 +690,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   }
 
   Widget _buildSearchBar() {
-        final selectedFilters = ref.watch(originalFiltersProvider);
+    final selectedFilters = ref.watch(originalFiltersProvider);
 
     return TextField(
       inputFormatters: [
@@ -731,21 +730,20 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                         builder: (context) => const FilterBottomSheet(),
                       );
                     },
-                  ),                     
-                         if (selectedFilters.isNotEmpty) 
-
-                  Positioned(
-                    top: 12,
-                    right: 10,
-                    child: Container(
-                      width: 5,
-                      height: 5,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
+                  ),
+                  if (selectedFilters.isNotEmpty)
+                    Positioned(
+                      top: 12,
+                      right: 10,
+                      child: Container(
+                        width: 5,
+                        height: 5,
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               )
             : (_searchWord.text.isNotEmpty)

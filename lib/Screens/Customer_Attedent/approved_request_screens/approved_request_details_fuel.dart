@@ -72,120 +72,6 @@ class ApprovedRequestFuelDetailsState
     }
   }
 
-  Widget _buildTextField(
-    BuildContext context,
-    request,
-    TextEditingController controller,
-    String label, {
-    bool isReadOnly = false,
-    TextInputType keyboardType = TextInputType.text,
-    String hintText = '',
-    List<TextInputFormatter>? inputFormatters,
-  }) {
-    // Given Litres
-
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              label,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-          ),
-          const SizedBox(height: 5),
-          TextField(
-            controller: controller,
-            inputFormatters: inputFormatters,
-            keyboardType: keyboardType,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            onSubmitted: (value) {
-              setState(() {
-                isGivenLitersSubmitted[request.creditId.toString()] =
-                    value.trim().isNotEmpty;
-              });
-            },
-            onChanged: (value) {
-              setState(() {
-                final creditId = request.creditId.toString();
-                final approvedText =
-                    approvedLitersControllers[creditId]?.text ?? "0";
-
-                final approved = double.tryParse(approvedText) ?? 0;
-                final requested = double.tryParse(value.trim()) ?? 0;
-                if (!isEdit) {
-                  if (requested > approved) {
-                    Utils.showToasts(
-                      "Given Litres must be less than Approved Litres",
-                      context,
-                      ToastGravity.CENTER,
-                    );
-                    controller.clear();
-                  }
-                }
-              });
-            },
-            readOnly: isReadOnly,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
-              hintText: hintText.isEmpty ? 'Enter $label' : hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                Constant.GREYISH_BLUE,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-              filled: true,
-              fillColor: Constant.WHITE_SECONDARY,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Constant.GREEN_PRIMARY,
-                  width: 1.5,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2,
-                ),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red,
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildCaptureBox(
       String title, String subtitle, String vehicleNumber, int index) {
     // Determine the key for storing the image
@@ -196,8 +82,9 @@ class ApprovedRequestFuelDetailsState
         SizedBox(
           height: Constant.CONTAINER_SIZE_150,
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10.0,
+            ),
             child: DottedBorder(
               borderType: BorderType.RRect,
               radius: Radius.circular(Constant.CONTAINER_SIZE_20),
@@ -233,7 +120,10 @@ class ApprovedRequestFuelDetailsState
                               right: 5,
                               child: GestureDetector(
                                 onTap: () {
-                                  Utils.printLog("Bottom sheet closed ");
+                                  setState(() {
+                                    vehicleData[vehicleNumber]![imageKey] =
+                                        null;
+                                  });
                                 },
                                 child: Container(
                                   decoration: const BoxDecoration(
@@ -369,7 +259,6 @@ class ApprovedRequestFuelDetailsState
         title: isEdit
             ? StringsUtil.EDIT_APPROVED_REQUEST_TEXT
             : StringsUtil.APPROVED_REQUEST_TEXT,
-        // title: StringsUtil.APPROVED_REQUEST_TEXT,
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
@@ -516,7 +405,9 @@ class ApprovedRequestFuelDetailsState
                                       context),
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 5),
-                                  padding: const EdgeInsets.only(top: 10),
+                                  padding: const EdgeInsets.only(
+                                    top: 10,
+                                  ),
                                   child: Theme(
                                     data: Theme.of(context).copyWith(
                                         dividerColor: Colors.transparent),
@@ -564,118 +455,206 @@ class ApprovedRequestFuelDetailsState
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Row(
-                                                children: [
-                                                  Expanded(
-                                                    child: _buildTextField(
-                                                        context,
-                                                        request,
-                                                        driverFullNameControllers
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        Constant.SIZE_10),
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child:
+                                                          CommonTextFieldWidget(
+                                                        header: request
+                                                                    .fillType!
+                                                                    .trim() ==
+                                                                "JAR"
+                                                            ? "Recipient Name"
+                                                            : "Driver Full Name",
+                                                        placeholder:
+                                                            "Enter Text",
+                                                        errorText: null,
+                                                        controller: driverFullNameControllers
                                                             .putIfAbsent(
                                                                 request.creditId
                                                                     .toString(),
                                                                 () =>
                                                                     TextEditingController()),
+                                                        onChanged: (value) =>
+                                                            {},
                                                         isReadOnly: true,
-                                                        request.fillType!
-                                                                    .trim() ==
-                                                                "JAR"
-                                                            ? "Recipient Name"
-                                                            : "Driver Full Name"),
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  Expanded(
-                                                    child: _buildTextField(
-                                                      context,
-                                                      request,
-                                                      fuelTypeControllers
-                                                          .putIfAbsent(
-                                                              request.creditId
-                                                                  .toString(),
-                                                              () =>
-                                                                  TextEditingController()),
-                                                      isReadOnly: true,
-                                                      "Fuel Type",
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child:
+                                                          CommonTextFieldWidget(
+                                                        header: "Fuel Type",
+                                                        placeholder:
+                                                            "Enter Text",
+                                                        errorText: null,
+                                                        controller: fuelTypeControllers
+                                                            .putIfAbsent(
+                                                                request.creditId
+                                                                    .toString(),
+                                                                () =>
+                                                                    TextEditingController()),
+                                                        onChanged: (value) =>
+                                                            {},
+                                                        isReadOnly: true,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              Row(
-                                                children: [
-                                                  Expanded(
-                                                      child: _buildTextField(
-                                                    context,
-                                                    request,
-                                                    fillTypeControllers.putIfAbsent(
-                                                        request.creditId
-                                                            .toString(),
-                                                        () =>
-                                                            TextEditingController()),
-                                                    isReadOnly: true,
-                                                    "Fill Type",
-                                                  )),
-                                                  const SizedBox(width: 8),
-                                                  Expanded(
-                                                    child: _buildTextField(
-                                                      context,
-                                                      request,
-                                                      requestedLitersControllers
-                                                          .putIfAbsent(
-                                                              request.creditId
-                                                                  .toString(),
-                                                              () =>
-                                                                  TextEditingController()),
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      isReadOnly: !isEdit
-                                                          ? true
-                                                          : false,
-                                                      "Requested Litres",
+                                              SizedBox(
+                                                  height: Constant.SIZE_10),
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        Constant.SIZE_10),
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child:
+                                                          CommonTextFieldWidget(
+                                                        header: "Fill Type",
+                                                        placeholder:
+                                                            "Enter Text",
+                                                        errorText: null,
+                                                        controller: fillTypeControllers
+                                                            .putIfAbsent(
+                                                                request.creditId
+                                                                    .toString(),
+                                                                () =>
+                                                                    TextEditingController()),
+                                                        onChanged: (value) =>
+                                                            {},
+                                                        isReadOnly: true,
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child:
+                                                          CommonTextFieldWidget(
+                                                        header:
+                                                            "Requested Litres",
+                                                        placeholder:
+                                                            "Enter Number",
+                                                        errorText: null,
+                                                        controller: requestedLitersControllers
+                                                            .putIfAbsent(
+                                                                request.creditId
+                                                                    .toString(),
+                                                                () =>
+                                                                    TextEditingController()),
+                                                        onChanged: (value) =>
+                                                            {},
+                                                        isReadOnly: !isEdit
+                                                            ? true
+                                                            : false,
+                                                        isDecimalEnable: true,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              Row(
-                                                children: [
-                                                  Expanded(
-                                                    child: _buildTextField(
-                                                      context,
-                                                      request,
-                                                      approvedLitersControllers
-                                                          .putIfAbsent(
-                                                              request.creditId
-                                                                  .toString(),
-                                                              () =>
-                                                                  TextEditingController()),
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      isReadOnly: true,
-                                                      "Approved Litres",
+                                              SizedBox(
+                                                  height: Constant.SIZE_10),
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        Constant.SIZE_10),
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child:
+                                                          CommonTextFieldWidget(
+                                                        header:
+                                                            "Approved Litres",
+                                                        placeholder:
+                                                            "Enter Number",
+                                                        errorText: null,
+                                                        controller: approvedLitersControllers
+                                                            .putIfAbsent(
+                                                                request.creditId
+                                                                    .toString(),
+                                                                () =>
+                                                                    TextEditingController()),
+                                                        onChanged: (value) =>
+                                                            {},
+                                                        isReadOnly: true,
+                                                        isDecimalEnable: true,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  !isEdit
-                                                      ? Expanded(
-                                                          child: _buildTextField(
-                                                              context,
-                                                              request,
-                                                              givenLitersControllers
+                                                    const SizedBox(width: 8),
+                                                    !isEdit
+                                                        ? Expanded(
+                                                            child:
+                                                                CommonTextFieldWidget(
+                                                              header:
+                                                                  "Given Litres*",
+                                                              placeholder:
+                                                                  "Enter Number",
+                                                              errorText: null,
+                                                              controller: givenLitersControllers
                                                                   .putIfAbsent(
                                                                       request
                                                                           .creditId
                                                                           .toString(),
                                                                       () =>
                                                                           TextEditingController()),
-                                                              "Given Litres",
-                                                              keyboardType:
-                                                                  TextInputType
-                                                                      .number),
-                                                        )
-                                                      : Expanded(
-                                                          child: Container(),
-                                                        )
-                                                ],
+                                                              onChanged:
+                                                                  (value) {
+                                                                final creditId =
+                                                                    request
+                                                                        .creditId
+                                                                        .toString();
+                                                                final approvedText =
+                                                                    approvedLitersControllers[creditId]
+                                                                            ?.text ??
+                                                                        "0";
+
+                                                                final approved =
+                                                                    double.tryParse(
+                                                                            approvedText) ??
+                                                                        0;
+                                                                final requested =
+                                                                    double.tryParse(
+                                                                            value.trim()) ??
+                                                                        0;
+                                                                if (!isEdit) {
+                                                                  if (requested >
+                                                                      approved) {
+                                                                    Utils
+                                                                        .showToasts(
+                                                                      "Given Litres must be less than Approved Litres",
+                                                                      context,
+                                                                      ToastGravity
+                                                                          .CENTER,
+                                                                    );
+                                                                    givenLitersControllers
+                                                                        .putIfAbsent(
+                                                                            request.creditId
+                                                                                .toString(),
+                                                                            () =>
+                                                                                TextEditingController())
+                                                                        .clear();
+                                                                  }
+                                                                }
+                                                              },
+                                                              isDecimalEnable:
+                                                                  true,
+                                                            ),
+                                                          )
+                                                        : Expanded(
+                                                            child: Container(),
+                                                          )
+                                                  ],
+                                                ),
                                               ),
+                                              SizedBox(
+                                                  height: Constant
+                                                      .CONTAINER_SIZE_16),
                                               if (!isEdit)
                                                 Row(
                                                   children: [
@@ -826,11 +805,12 @@ class ApprovedRequestFuelDetailsState
         color: Constant.WHITE_PRIMARY,
         height: Constant.CONTAINER_SIZE_50,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_16, vertical: 4),
           child: isEdit
               ? ElevatedButton(
                   onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
-                  style: _buttonStyle(),
+                  style: AppStyles.alertBoxButtonStyle(),
                   child: Text(
                     StringsUtil.UPDATE_TEXT,
                     style: AppStyles.customTextStyle(
@@ -852,6 +832,8 @@ class ApprovedRequestFuelDetailsState
                                   calculateTotalAmountPerVehicle(data);
                               double totalAmount = vehicleAmountMap.values
                                   .fold(0.0, (sum, amount) => sum + amount);
+
+                              Utils.printLog("Calculated Amount $totalAmount");
 
                               return Text(
                                 'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
@@ -878,7 +860,7 @@ class ApprovedRequestFuelDetailsState
                     ElevatedButton(
                       onPressed: () =>
                           _onSubmit(context, ref, fuelCreditDetails),
-                      style: _buttonStyle(),
+                      style: AppStyles.alertBoxButtonStyle(),
                       child: Text(
                         StringsUtil.SUBMIT_TEXT,
                         style: AppStyles.customTextStyle(
@@ -913,16 +895,6 @@ class ApprovedRequestFuelDetailsState
     }
 
     return vehicleAmountMap;
-  }
-
-  ButtonStyle _buttonStyle() {
-    return ElevatedButton.styleFrom(
-      backgroundColor: Constant.GREEN_PRIMARY,
-      foregroundColor: Constant.WHITE_PRIMARY,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_10),
-      ),
-    );
   }
 
   double getFuelPrice(
@@ -1048,9 +1020,12 @@ class ApprovedRequestFuelDetailsState
         Utils.showCustomDialogueBox(
           // ignore: use_build_context_synchronously
           context: context,
-          title: "Confirm Submission?",
-          message:
-              "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+          title: isEdit
+              ? StringsUtil.CONFIRM_UPDATION
+              : StringsUtil.CONFIRM_SUBMISSION,
+          message: isEdit
+              ? StringsUtil.UPDATE_SUBMISSION_MSG
+              : StringsUtil.CONFIRM_SUBMISSION_MSG,
           onConfirm: () => _submitFuelCreditData(
             context,
             ref,
@@ -1129,4 +1104,4 @@ class ApprovedRequestFuelDetailsState
     return base64String;
   }
 }
-//1184
+//1126

@@ -378,37 +378,33 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: AppStyles.cardContainerDecoration(context),
       padding: const EdgeInsets.all(16),
-      child: Column(
+      child: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
             children: [
-              Text("UPI Payments",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_20)),
-              IconButton(
-                icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
-                onPressed: _addEntry,
-              ),
-            ],
-          ),
-          ListView.builder(
-            itemCount: upiEntries.length,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (upiEntries.length > 1)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (upiEntries.length > 1)
-                          IconButton(
+                  Text("UPI Payments",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_20)),
+                ],
+              ),
+              ListView.builder(
+                itemCount: upiEntries.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  return Stack(
+                    children: [
+                      if (upiEntries.length > 1 && index >= 1)
+                        Positioned(
+                          top: 0,
+                          right: -10,
+                          child: IconButton(
                             icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
                             onPressed: () {
                               setState(() {
@@ -417,55 +413,78 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                               });
                             },
                           ),
-                      ],
-                    ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: buildDropdownField(
-                          context,
-                          label: "UPI",
-                          selectedValue: upiEntries[index]['selectedUpi'] ?? "",
-                          selecedType: "upi_payment",
-                          errorText: null,
-                          onSelected: (value) {
-                            setState(() {
-                              upiEntries[index]['selectedUpi'] = value;
-                              _storeData();
-                            });
-                          },
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: CommonTextFieldWidget(
-                          header: "Amount",
-                          placeholder: "Enter Amount",
-                          controller: upiEntries[index]['amount'],
-                          errorText: null,
-                          onChanged: (_) => _storeData(),
-                          isNumberEnable: true,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (upiEntries.length > 1 && index >= 1)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                if (upiEntries.length > 1 && index >= 1)
+                                  const SizedBox(height: 24)
+                              ],
+                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: buildDropdownField(
+                                  context,
+                                  label: "UPI",
+                                  selectedValue:
+                                      upiEntries[index]['selectedUpi'] ?? "",
+                                  selecedType: "upi_payment",
+                                  errorText: null,
+                                  onSelected: (value) {
+                                    setState(() {
+                                      upiEntries[index]['selectedUpi'] = value;
+                                      _storeData();
+                                    });
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: CommonTextFieldWidget(
+                                  header: "Amount",
+                                  placeholder: "Enter Amount",
+                                  controller: upiEntries[index]['amount'],
+                                  errorText: null,
+                                  onChanged: (_) => _storeData(),
+                                  isNumberEnable: true,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          CommonTextFieldWidget(
+                            header: "Carry Forward",
+                            placeholder: "Enter Number",
+                            errorText: null,
+                            controller: upiEntries[index]['carryForward'],
+                            onChanged: (_) => _storeData(),
+                            isNumberEnable: true,
+                          ),
+                          const SizedBox(height: 8),
+                          DottedBoxCaptureButton(
+                            initialFile: upiEntries[index]['image'],
+                            onImageSelected: (file) => _setImage(index, file),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  CommonTextFieldWidget(
-                    header: "Carry Forward",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: upiEntries[index]['carryForward'],
-                    onChanged: (_) => _storeData(),
-                    isNumberEnable: true,
-                  ),
-                  const SizedBox(height: 8),
-                  DottedBoxCaptureButton(
-                    initialFile: upiEntries[index]['image'],
-                    onImageSelected: (file) => _setImage(index, file),
-                  ),
-                ],
-              );
-            },
+                  );
+                },
+              ),
+            ],
+          ),
+          Positioned(
+            top: -10,
+            right: -10,
+            child: IconButton(
+              icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+              onPressed: _addEntry,
+            ),
           ),
         ],
       ),
@@ -500,21 +519,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                 }
               : () {
                   ref.invalidate(searchQueryProvider);
-                  // showModalBottomSheet(
-                  //   backgroundColor: Constant.WHITE_PRIMARY,
-                  //   context: context,
-                  //   isScrollControlled: true,
-                  //   shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.vertical(
-                  //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                  //   builder: (context) => CommonDropdownBottomSheet(
-                  //     selectedType: selecedType,
-                  //     title: label,
-                  //     initialSelectedValue: selectedValue,
-                  //     onSelected: onSelected,
-                  //     isAddShow: true,
-                  //   ),
-                  // );
+
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "",

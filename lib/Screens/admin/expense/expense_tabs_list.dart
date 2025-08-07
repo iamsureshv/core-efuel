@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/admin/expense/others_tap_lists.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_expenses_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 enum StockTab { expanse, others }
 
@@ -34,7 +33,6 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -446,14 +444,15 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
-                    color: Constant.GREEN_SECONDARY,
+                    decoration:
+                        AppStyles.listCardHeaderContainerDecoration(context),
                     child: Text(
                       monthData.month ?? "Unknown Month",
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_18,
+                        Constant.CONTAINER_SIZE_16,
                       ),
                     ),
                   ),
@@ -461,7 +460,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                   ...monthData.expenseList?.map<Widget>((request) {
                         return Padding(
                           padding:
-                              EdgeInsets.symmetric(vertical: Constant.SIZE_10),
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_05),
                           child: Container(
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),

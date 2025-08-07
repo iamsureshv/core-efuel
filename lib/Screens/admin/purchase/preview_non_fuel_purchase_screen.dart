@@ -319,48 +319,106 @@ class _PreviewNonFuelPurchaseScreenState
   }
 
   Widget _buildDetails(Map<String, String> data) {
+    final entries = data.entries.toList();
+
     return Column(
-      children: data.entries.map((entry) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  entry.key,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                ),
-              ),
-              const Text(":"),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        entry.value,
-                        textAlign: TextAlign.right,
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
+      children: List.generate(entries.length, (index) {
+        final entry = entries[index];
+
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Left side key
+                  Expanded(
+                    child: Text(
+                      entry.key,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w400,
+                        Constant.CONTAINER_SIZE_14,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const Text(": "),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            entry.value,
+                            textAlign: TextAlign.right,
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            // Add divider except for the last item
+            if (index != entries.length - 1) const DividerWidget(),
+          ],
         );
-      }).toList(),
+      }),
     );
   }
+
+  // Widget _buildDetails(Map<String, String> data) {
+  //   return Column(
+  //     children: data.entries.map((entry) {
+  //       return Padding(
+  //         padding: const EdgeInsets.symmetric(vertical: 6),
+  //         child: Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             Expanded(
+  //               child: Text(
+  //                 entry.key,
+  //                 style: AppStyles.customTextStyle(
+  //                   context,
+  //                   Constant.BLACK_SECONDARY,
+  //                   FontWeight.w400,
+  //                   Constant.CONTAINER_SIZE_14,
+  //                 ),
+  //               ),
+  //             ),
+  //             const Text(":"),
+  //             Expanded(
+  //               child: Row(
+  //                 mainAxisAlignment: MainAxisAlignment.end,
+  //                 children: [
+  //                   Flexible(
+  //                     child: Text(
+  //                       entry.value,
+  //                       textAlign: TextAlign.right,
+  //                       style: AppStyles.customTextStyle(
+  //                         context,
+  //                         Constant.BLACK_PRIMARY,
+  //                         FontWeight.w500,
+  //                         Constant.CONTAINER_SIZE_16,
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //             if (index != entries.length - 1) const Divider(),
+  //           ],
+  //         ),
+  //       );
+  //     }).toList(),
+  //   );
+  // }
 }

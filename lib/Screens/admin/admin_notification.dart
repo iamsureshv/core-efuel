@@ -140,38 +140,6 @@ class _AdminNotificationScreenState
     );
   }
 
-  // Widget _buildNotificationList(
-  //     BuildContext context, List<NotificationListModel> notifications) {
-  //   if (notifications.isEmpty) {
-  //     return Center(
-  //       child: Text(
-  //         "No Notification Available",
-  //         style: AppStyles.customTextStyle(
-  //           context,
-  //           Constant.BLACK_PRIMARY,
-  //           FontWeight.w500,
-  //           Constant.CONTAINER_SIZE_16,
-  //         ),
-  //       ),
-  //     );
-  //   }
-
-  //   return ListView.builder(
-  //     itemCount: notifications.length,
-  //     padding: EdgeInsets.symmetric(
-  //       vertical: Constant.SIZE_10,
-  //       horizontal: Constant.CONTAINER_SIZE_12,
-  //     ),
-  //     itemBuilder: (context, index) {
-  //       final item = notifications[index];
-  //       return GestureDetector(
-  //         onTap: () => _markNotificationAsRead(item.notificationId ?? 0),
-  //         child: _buildNotificationCard(context, item),
-  //       );
-  //     },
-  //   );
-  // }
-
   Widget _buildNotificationCard(
       BuildContext context, NotificationListModel item) {
     return Container(

@@ -309,7 +309,10 @@ class AdvanceSalaryListScreenState
           ref.invalidate(getApprovedAdvanceSalaryListProvider);
 
           NavUtil.navigateToPushScreen(
-              context, ViewSelecteUserSalaryScreen(employess: employee, ));
+              context,
+              ViewSelecteUserSalaryScreen(
+                employess: employee,
+              ));
         },
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -482,7 +485,7 @@ class AdvanceSalaryListScreenState
                             context,
                             Constant.BLACK_PRIMARY,
                             Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_18,
+                            Constant.CONTAINER_SIZE_16,
                           ),
                         ),
                       ),

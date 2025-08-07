@@ -518,7 +518,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     vehicleController.addListener(updateVehicleData);
     litresController.addListener(updateVehicleData);
 
-    fetchFuelPricesOnce(); // Fetch once
+    fetchFuelPricesOnce();
   }
 
   @override
@@ -529,33 +529,64 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     super.dispose();
   }
 
-  void fetchFuelPricesOnce() {
+  Future<void> fetchFuelPricesOnce() async {
     if (hasFetchedPrices) return;
 
-    ref.read(getProductPriceListProvider("Fuel")).whenData((prices) {
+    try {
+      final prices = await ref.read(getProductPriceListProvider("Fuel").future);
+
+      if (prices.isEmpty) {
+        debugPrint("⚠️ No fuel prices returned.");
+        return;
+      }
+
       final map = {
         for (var p in prices)
           if (p.fuelType != null && p.price != null) p.fuelType!: p.price!
       };
 
+      final fetchedPrice = map[fuelType ?? ''] ?? 0.0;
+
       setState(() {
         _fuelPriceMap = map;
-        fuelPrice = _fuelPriceMap[fuelType ?? ''] ?? 0.0;
+        fuelPrice = fetchedPrice;
         hasFetchedPrices = true;
       });
 
-      updateVehicleData();
-    });
+      debugPrint('✅ Fuel prices fetched: $_fuelPriceMap');
+      debugPrint('✅ Fuel price set to: $fetchedPrice for type: $fuelType');
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        updateVehicleData();
+      });
+    } catch (e) {
+      debugPrint("❌ Error fetching fuel prices: $e");
+    }
   }
 
   void updateFuelPriceAndAmount() {
+    if (_fuelPriceMap.isEmpty) {
+      debugPrint('⚠️ Fuel prices not yet fetched. Skipping update.');
+      return;
+    }
+
+    final price = _fuelPriceMap[fuelType ?? ''] ?? 0.0;
+
     setState(() {
-      fuelPrice = _fuelPriceMap[fuelType ?? ''] ?? 0.0;
+      fuelPrice = price;
     });
+
+    debugPrint('🟡 Fuel type changed → $fuelType → new price: $fuelPrice');
     updateVehicleData();
   }
 
   void updateVehicleData() {
+    final litres = double.tryParse(litresController.text) ?? 0.0;
+    final calculatedAmount = calculateAmount();
+
+    debugPrint(
+        '🚗 Updating vehicle data → litres: $litres | price: $fuelPrice | amount: $calculatedAmount');
+
     final updatedModel = FuelCreditVehicleListModel(
       id: widget.vehicleData.id,
       driverFullName: driverController.text,
@@ -566,9 +597,9 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       creditId: widget.vehicleData.creditId,
       createdByUserId: widget.loginUserId,
       customerId: widget.customerId,
-      requestedLiters: double.tryParse(litresController.text) ?? 0.0,
+      requestedLiters: litres,
       fullTank: fullTank,
-      price: calculateAmount(),
+      price: calculatedAmount,
       assignedToUserId:
           (widget.userTypes == "ADMIN" || widget.userTypes == "MANAGER")
               ? int.tryParse(widget.selectedCustomerId ?? '') ?? 0
@@ -579,11 +610,17 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
   }
 
   double? calculateAmount() {
-    final litres = double.tryParse(litresController.text);
-    if (fuelType == null || fuelPrice == 0.0 || litres == null || fullTank) {
+    final litres = double.tryParse(litresController.text) ?? 0.0;
+
+    if (fuelType == null || fuelPrice == 0.0 || litres == 0.0 || fullTank) {
       return null;
     }
-    return litres * fuelPrice;
+
+    final amount = litres * fuelPrice;
+    debugPrint(
+        '🧮 Calculating amount → litres: $litres x price: $fuelPrice = $amount');
+
+    return amount;
   }
 
   @override
@@ -592,6 +629,8 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         ref.watch(fuelAndNonFuelProvider)[widget.vehicleData.id] ??
             FuelAndNonFuelState();
     final isJar = fillType?.toLowerCase() == "jar";
+
+    final amount = calculateAmount();
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
@@ -646,12 +685,24 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     label: "Fuel Type*",
                     selectedValue: fuelType ?? '',
                     selecedType: "fuel_type",
-                    onSelected: (val) {
-                      setState(() {
-                        fuelType = val;
-                      });
-                      updateFuelPriceAndAmount();
-                    },
+                    onSelected: hasFetchedPrices
+                        ? (val) {
+                            debugPrint("✅ Fuel type selected: $val");
+                            setState(() {
+                              fuelType = val;
+                            });
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              updateFuelPriceAndAmount();
+                            });
+                          }
+                        : (_) {
+                            debugPrint(
+                                "⚠️ Fuel prices not yet loaded. Please wait.");
+                            Utils.showToasts(
+                                "Fuel prices are still loading. Try again shortly.",
+                                context,
+                                ToastGravity.CENTER);
+                          },
                   ),
                 ),
               ],
@@ -676,7 +727,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           errorText: validationState.litersError,
                           controller: litresController,
                           isDecimalEnable: true,
-                          isReadOnly: fuelType == null ? true : false,
+                          isReadOnly: fuelType == null,
                         ),
                       )
                     : Expanded(
@@ -700,11 +751,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                         errorText: validationState.litersError,
                         controller: litresController,
                         isDecimalEnable: true,
-                        isReadOnly: fuelType == null
-                            ? true
-                            : fullTank == true
-                                ? true
-                                : false),
+                        isReadOnly: fuelType == null || fullTank),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -786,7 +833,9 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                             color: Constant.WHITE_SECONDARY,
                           ),
                           child: Text(
-                            "₹ ${calculateAmount()?.toStringAsFixed(2) ?? ""}",
+                            fuelPrice == 0.0 || amount == null
+                                ? "₹ --"
+                                : "₹ ${amount.toStringAsFixed(2)}",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,

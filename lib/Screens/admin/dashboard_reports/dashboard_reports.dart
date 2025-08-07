@@ -67,10 +67,13 @@ class _DashboardReportsScreenState
                 child: Builder(
                   builder: (context) {
                     if (selectedReport == "Sales & Purchase") {
+                      ref.invalidate(dashboardSalesAndPurchaseFuelProvider);
                       return const SalesAndPurchaseReportsScreen();
                     } else if (selectedReport == "Profit & Loss") {
+                      ref.invalidate(dashboardProfitAndLossProvider);
                       return const ProfitAndLossReportsScreen();
                     } else if (selectedReport == "Credit & Payment") {
+                      ref.invalidate(dashboardCreditAndPaymentProvider);
                       return const CreditAndPaymentReportsScreen();
                     } else {
                       return const Center(

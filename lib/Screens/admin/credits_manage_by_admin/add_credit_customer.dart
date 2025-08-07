@@ -330,12 +330,15 @@ class _AddCreditCustomerScreenState
                               children: [
                                 Column(
                                   children: [
+                                    if (vehicleList.length > 1 && i != 0)
+                                      SizedBox(
+                                          height: Constant.CONTAINER_SIZE_20),
                                     Row(
                                       children: [
                                         Expanded(
                                           child: _buildDropdownCard(
                                             context,
-                                            title: "Vehicle Type*",
+                                            title: "Vehicle Type",
                                             items: ListUtil.vehicleTypeList,
                                             selectedValue:
                                                 vehicleList[i].vehicleType ??
@@ -363,7 +366,7 @@ class _AddCreditCustomerScreenState
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: CommonTextFieldWidget(
-                                            header: "Vehicle Number*",
+                                            header: "Vehicle Number",
                                             placeholder: "Enter Number",
                                             errorText: formState
                                                         .vehicleNumberErrors
@@ -394,7 +397,7 @@ class _AddCreditCustomerScreenState
                                         Expanded(
                                           child: _buildDropdownCard(
                                             context,
-                                            title: "Fuel Type*",
+                                            title: "Fuel Type",
                                             items: ListUtil.vehicleTypeList,
                                             selectedValue:
                                                 vehicleList[i].fuelType ??
@@ -420,8 +423,7 @@ class _AddCreditCustomerScreenState
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: CommonTextFieldWidget(
-                                            header:
-                                                "Tank Capacity ( in Litre)*",
+                                            header: "Tank Capacity ( in Litre)",
                                             placeholder: "Enter Number",
                                             errorText: formState
                                                         .tankCapacityErrors
@@ -451,13 +453,13 @@ class _AddCreditCustomerScreenState
                                       const DividerWidget(),
                                   ],
                                 ),
-                                if (vehicleList.length > 1 && i != 0 && i != 1)
+                                if (vehicleList.length > 1 && i != 0)
                                   Positioned(
-                                    top: -17,
+                                    top: -10,
                                     right: -10,
                                     child: IconButton(
                                       onPressed: () => removeNozzleInput(i),
-                                      icon: const Icon(Icons.close,
+                                      icon:  SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG,
                                           color: Constant.BLACK_PRIMARY),
                                     ),
                                   ),
@@ -938,8 +940,8 @@ class _AddCreditCustomerScreenState
                           : isPdf
                               ? const Icon(Icons.picture_as_pdf,
                                   size: 36, color: Colors.red)
-                              : Image.file(imageFile,      height: 50,
-                        width: 50, fit: BoxFit.cover),
+                              : Image.file(imageFile,
+                                  height: 50, width: 50, fit: BoxFit.cover),
                       // child: Image.file(
                       //   imageFile,
                       //   height: 50,

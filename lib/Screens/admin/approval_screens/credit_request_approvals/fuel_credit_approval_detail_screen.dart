@@ -134,8 +134,8 @@ class _FuelCreditApprovalDetailScreenState
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            TextButton(
-              onPressed: () => NavUtil.navigateToPushScreen(
+            GestureDetector(
+              onTap: () => NavUtil.navigateToPushScreen(
                   context,
                   TransactionDetailsScreen(
                     idViewOnly: true,
@@ -149,6 +149,7 @@ class _FuelCreditApprovalDetailScreenState
                       Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_14)),
             ),
+            const SizedBox(height: 5),
             Text(Utils.toSlashDateFormat(details.createdDate ?? ""),
                 style: AppStyles.customTextStyle(
                     context,

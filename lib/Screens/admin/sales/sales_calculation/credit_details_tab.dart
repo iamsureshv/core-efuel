@@ -26,9 +26,10 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
   }
 
   void _showBottomDetails(BuildContext context, Map<String, dynamic> entry) {
-    Utils.printLog("$entry");
-    final List fuel = entry['fuel'] ?? [];
-    final List nonFuel = entry['non_fuel'] ?? [];
+    final List<Map<String, dynamic>> fuel =
+        List<Map<String, dynamic>>.from(entry['fuel'] ?? []);
+    final List<Map<String, dynamic>> nonFuel =
+        List<Map<String, dynamic>>.from(entry['non_fuel'] ?? []);
 
     showModalBottomSheet(
       context: context,
@@ -44,19 +45,49 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
             children: [
               const Icon(Icons.horizontal_rule, size: 30),
               const SizedBox(height: 10),
-              ...fuel.map((item) => _buildDetailRow(
+              if (fuel.isNotEmpty) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
                     "Fuel",
-                    item.toString(),
-                    "",
-                    context,
-                  )),
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...fuel.map((item) => _buildDetailRow(
+                      "${item['name']?.toString() ?? ''} (${item['quantity']?.toString() ?? '0'})",
+                      item['description']?.toString() ?? '',
+                      "₹ ${item['price']?.toString() ?? '0'}",
+                      context,
+                    )),
+              ],
               if (fuel.isNotEmpty && nonFuel.isNotEmpty) const Divider(),
-              ...nonFuel.map((item) => _buildDetailRow(
+              if (nonFuel.isNotEmpty) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
                     "Non-fuel",
-                    item.toString(),
-                    "",
-                    context,
-                  )),
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...nonFuel.map((item) => _buildDetailRow(
+                      item['name']?.toString() ?? '',
+                      "${item['description']?.toString() ?? ''} (${item['quantity']?.toString() ?? '0'})",
+                      "₹ ${item['price']?.toString() ?? '0'}",
+                      context,
+                    )),
+              ],
             ],
           ),
         );
@@ -64,59 +95,75 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
     );
   }
 
-  Widget _buildDetailRow(
-      String title, String subtitle, String amount, BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Text(
-                subtitle,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_14,
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Text(":", style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                amount,
-                textAlign: TextAlign.right,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-      ],
-    );
-  }
+  // void _showBottomDetails(BuildContext context, Map<String, dynamic> entry) {
+  //   final List<Map<String, dynamic>> fuel =
+  //       List<Map<String, dynamic>>.from(entry['fuel'] ?? []);
+  //   final List<Map<String, dynamic>> nonFuel =
+  //       List<Map<String, dynamic>>.from(entry['non_fuel'] ?? []);
+
+  //   showModalBottomSheet(
+  //     context: context,
+  //     backgroundColor: Constant.WHITE_PRIMARY,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  //     ),
+  //     builder: (context) {
+  //       return Padding(
+  //         padding: const EdgeInsets.all(16),
+  //         child: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             const Icon(Icons.horizontal_rule, size: 30),
+  //             const SizedBox(height: 10),
+  //             if (fuel.isNotEmpty) ...[
+  //               Align(
+  //                 alignment: Alignment.centerLeft,
+  //                 child: Text(
+  //                   "Fuel",
+  //                   style: AppStyles.customTextStyle(
+  //                     context,
+  //                     Constant.BLACK_PRIMARY,
+  //                     Constant.FONT_WEIGHT_600,
+  //                     Constant.CONTAINER_SIZE_16,
+  //                   ),
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 8),
+  //               ...fuel.map((item) => _buildDetailRow(
+  //                     "${item['name']} (${item['quantity']})",
+  //                     item['description'] ?? '',
+  //                     "₹ ${item['price']}",
+  //                     context,
+  //                   )),
+  //             ],
+  //             if (fuel.isNotEmpty && nonFuel.isNotEmpty) const Divider(),
+  //             if (nonFuel.isNotEmpty) ...[
+  //               Align(
+  //                 alignment: Alignment.centerLeft,
+  //                 child: Text(
+  //                   "Non-fuel",
+  //                   style: AppStyles.customTextStyle(
+  //                     context,
+  //                     Constant.BLACK_PRIMARY,
+  //                     Constant.FONT_WEIGHT_600,
+  //                     Constant.CONTAINER_SIZE_16,
+  //                   ),
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 8),
+  //               ...nonFuel.map((item) => _buildDetailRow(
+  //                     item['name'],
+  //                     "${item['description']} (${item['quantity']})",
+  //                     "₹ ${item['price']}",
+  //                     context,
+  //                   )),
+  //             ],
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildCard({
     required BuildContext context,
@@ -158,7 +205,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                           Expanded(
                             flex: 3,
                             child: Text(
-                              entry["name"] ?? '',
+                              entry["name"]?.toString() ?? '',
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
@@ -178,7 +225,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 Text(
-                                  "₹ ${entry["amount"] ?? 0}",
+                                  "₹ ${entry["amount"]?.toString() ?? '0'}",
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
@@ -206,6 +253,143 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
       ),
     );
   }
+
+  Widget _buildDetailRow(
+      String title, String subtitle, String amount, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+          ),
+        ],
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            const Spacer(),
+            const Text(":", style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(width: 4),
+            Text(
+              amount,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  // Widget _buildCard({
+  //   required BuildContext context,
+  //   required String title,
+  //   required List<Map<String, dynamic>> entries,
+  //   bool showArrow = false,
+  // }) {
+  //   return Container(
+  //     decoration: AppStyles.cardContainerDecoration(context),
+  //     margin: const EdgeInsets.only(bottom: 16),
+  //     child: Padding(
+  //       padding: const EdgeInsets.all(16.0),
+  //       child: Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Text(
+  //             title,
+  //             style: AppStyles.customTextStyle(
+  //               context,
+  //               Constant.BLACK_PRIMARY,
+  //               Constant.FONT_WEIGHT_600,
+  //               Constant.CONTAINER_SIZE_20,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 12),
+  //           ...List.generate(entries.length, (index) {
+  //             final entry = entries[index];
+  //             return Column(
+  //               children: [
+  //                 InkWell(
+  //                   onTap: showArrow
+  //                       ? () => _showBottomDetails(context, entry)
+  //                       : null,
+  //                   child: Padding(
+  //                     padding: const EdgeInsets.symmetric(vertical: 6),
+  //                     child: Row(
+  //                       crossAxisAlignment: CrossAxisAlignment.start,
+  //                       children: [
+  //                         Expanded(
+  //                           flex: 3,
+  //                           child: Text(
+  //                             entry["name"] ?? '',
+  //                             style: AppStyles.customTextStyle(
+  //                               context,
+  //                               Constant.BLACK_PRIMARY,
+  //                               Constant.FONT_WEIGHT_400,
+  //                               Constant.CONTAINER_SIZE_14,
+  //                             ),
+  //                           ),
+  //                         ),
+  //                         const Padding(
+  //                           padding: EdgeInsets.symmetric(horizontal: 4),
+  //                           child: Text(":",
+  //                               style: TextStyle(fontWeight: FontWeight.bold)),
+  //                         ),
+  //                         Expanded(
+  //                           flex: 3,
+  //                           child: Row(
+  //                             mainAxisAlignment: MainAxisAlignment.end,
+  //                             children: [
+  //                               Text(
+  //                                 "₹ ${entry["amount"] ?? 0}",
+  //                                 style: AppStyles.customTextStyle(
+  //                                   context,
+  //                                   Constant.BLACK_PRIMARY,
+  //                                   Constant.FONT_WEIGHT_500,
+  //                                   Constant.CONTAINER_SIZE_16,
+  //                                 ),
+  //                               ),
+  //                               if (showArrow) const SizedBox(width: 5),
+  //                               if (showArrow)
+  //                                 const Icon(Icons.chevron_right, size: 18),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ),
+  //                 ),
+  //                 if (index < entries.length - 1)
+  //                   const Divider(height: 16, thickness: 1),
+  //               ],
+  //             );
+  //           }),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd/MM/yyyy');

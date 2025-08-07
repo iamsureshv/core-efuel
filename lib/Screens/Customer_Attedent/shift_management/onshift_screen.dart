@@ -284,7 +284,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
             context,
             Constant.BLACK_PRIMARY,
             Constant.FONT_WEIGHT_400,
-            Constant.CONTAINER_SIZE_18,
+            Constant.CONTAINER_SIZE_16,
           ),
         ),
       );

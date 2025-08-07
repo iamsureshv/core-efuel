@@ -97,8 +97,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                   alignment: Alignment.topLeft,
                   child: _buildTabButtons(),
                 ),
-                if (selectedTabIndex == 1 || selectedTabIndex == 2)
-                  SizedBox(height: Constant.SIZE_05),
+                SizedBox(height: Constant.CONTAINER_SIZE_10),
                 if (selectedTabIndex == 2)
                   Row(
                     children: [
@@ -541,7 +540,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           context,
                           Constant.BLACK_PRIMARY,
                           Constant.FONT_WEIGHT_400,
-                          18,
+                          Constant.CONTAINER_SIZE_16,
                         ),
                       ),
                     ),
@@ -871,7 +870,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               context,
               Constant.BLACK_PRIMARY,
               Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_18,
+              Constant.CONTAINER_SIZE_16,
             ),
           ),
         ),

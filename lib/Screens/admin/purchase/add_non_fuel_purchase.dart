@@ -580,11 +580,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           children: [
                             if (nozzleInputs.length > 1 && i >= 1)
                               Positioned(
-                                top: -10,
-                                right: -10,
+                                top: 0,
+                                right: 0,
                                 child: IconButton(
-                                  icon: const Icon(Icons.close,
-                                      color: Constant.RED_PRIMARY),
+                                  icon: SvgPicture.asset(
+                                      ImageAndSvgUtils.CLOSE_SVG,
+                                      color: Constant.BLACK_PRIMARY),
                                   onPressed: () => _removeNozzleInput(i),
                                 ),
                               ),
@@ -592,6 +593,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                               padding: const EdgeInsets.all(14),
                               child: Column(
                                 children: [
+                                  if (nozzleInputs.length > 1 && i >= 1)
+                                    const SizedBox(height: 10),
                                   Row(
                                     children: [
                                       Expanded(

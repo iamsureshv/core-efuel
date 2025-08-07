@@ -712,8 +712,8 @@ class _TransactionDetailsScreenState
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_18,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_16,
                       ),
                     ),
                   ),
@@ -844,8 +844,8 @@ class _TransactionDetailsScreenState
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_18,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_16,
                       ),
                     ),
                   ),

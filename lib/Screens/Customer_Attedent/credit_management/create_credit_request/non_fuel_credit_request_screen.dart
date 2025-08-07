@@ -494,30 +494,24 @@ class _ProductFormState extends ConsumerState<ProductForm> {
 
   @override
   void dispose() {
-    // _debounce?.cancel();
     uomController.dispose();
     super.dispose();
   }
 
-  // Timer? _debounce;
-
   void _updateProductDebounced() {
-    // if (_debounce?.isActive ?? false) _debounce?.cancel();
-    // _debounce = Timer(const Duration(milliseconds: 500), () {
-      final newQuantity = double.tryParse(uomController.text) ?? 0.0;
-      final newProduct = NonFuelProduct(
-        creditId: widget.isEdit ? widget.product.creditId : uuid.v4(),
-        productCategory: productCategory ?? '',
-        productName: productName ?? '',
-        productType: productType ?? '',
-        uomQuantity: newQuantity,
-        price: _calculateAmount(),
-      );
+    final newQuantity = double.tryParse(uomController.text) ?? 0.0;
+    final newProduct = NonFuelProduct(
+      creditId: widget.isEdit ? widget.product.creditId : uuid.v4(),
+      productCategory: productCategory ?? '',
+      productName: productName ?? '',
+      productType: productType ?? '',
+      uomQuantity: newQuantity,
+      price: _calculateAmount(),
+    );
 
-      if (widget.product != newProduct) {
-        widget.onUpdate(newProduct);
-      }
-    // });
+    if (widget.product != newProduct) {
+      widget.onUpdate(newProduct);
+    }
   }
 
   double _getPricePerUnit() {

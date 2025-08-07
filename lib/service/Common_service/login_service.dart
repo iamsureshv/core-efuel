@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/booliean_approved_request.dart';
 
 /**
  * class LoginService
@@ -32,6 +33,22 @@ class LoginService {
     if (response != null) {
       final data = json.decode(response);
       var dropdownData = DropdownData.fromJson(data);
+
+      return dropdownData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<BoolieanApprovedRequest> getBoleanApprovedServices(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      final data = json.decode(response);
+      var dropdownData = BoolieanApprovedRequest.fromJson(data);
 
       return dropdownData;
     } else {

@@ -28,6 +28,7 @@ class _CommonDropdownBottomSheetState
   bool _isLoading = false;
   bool showEdit = false;
   int petrolPumpId = 0;
+  int? selectedIndex; // Add this to your state
 
   @override
   void initState() {
@@ -117,13 +118,16 @@ class _CommonDropdownBottomSheetState
                   .contains(widget.selectedType))
                 IconButton(
                   icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
-                      color: Constant.BLACK_PRIMARY),
+                      height: 18, color: Constant.BLACK_PRIMARY),
                   onPressed: () => setState(() => showEdit = true),
                 ),
               if (["product_type", "product_category", "product_name"]
                   .contains(widget.selectedType))
                 IconButton(
-                  icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
+                  icon: SvgPicture.asset(
+                    "assets/svgs/add_plus.svg",
+                    height: 20,
+                  ),
                   onPressed: _handleAddNewItem,
                 ),
             ],
@@ -170,7 +174,11 @@ class _CommonDropdownBottomSheetState
               parts.length > 1 && parts[1].toLowerCase() == 'true';
 
           return ListTile(
-            onTap: () => setState(() => tempSelectedValue = item),
+            onTap: () => setState(() {
+              selectedIndex = index;
+              tempSelectedValue = filteredData[index].split('#')[0];
+            }),
+            // onTap: () => setState(() => selectedIndex = index),
             title: Text(
               item,
               style: AppStyles.customTextStyle(
@@ -181,9 +189,21 @@ class _CommonDropdownBottomSheetState
               ),
             ),
             leading: CustomRadioButton(
-              value: item,
-              groupValue: tempSelectedValue ?? '',
-              onChanged: (value) => setState(() => tempSelectedValue = value),
+              value: index.toString(),
+              groupValue: selectedIndex.toString(),
+              onChanged: (value) {
+                final parsedIndex = int.tryParse(value ?? "");
+                if (parsedIndex != null && parsedIndex < filteredData.length) {
+                  setState(() {
+                    selectedIndex = parsedIndex;
+                    tempSelectedValue = filteredData[parsedIndex].split('#')[0];
+                  });
+                }
+              },
+              // onChanged: (value) {
+              //   Utils.printLog("$value");
+              //   setState(() => selectedIndex = int.tryParse(value ?? ""));
+              // },
               borderWidth: 1.5,
               size: Constant.CONTAINER_SIZE_24,
               selectedColor: Constant.GREEN_PRIMARY,
@@ -267,13 +287,19 @@ class _CommonDropdownBottomSheetState
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed:
-            (tempSelectedValue != null && tempSelectedValue!.trim().isNotEmpty)
-                ? () {
-                    widget.onSelected(tempSelectedValue!);
-                    NavUtil.onBackPressed(context);
-                  }
-                : null,
+        onPressed: (selectedIndex != null)
+            ? () {
+                widget.onSelected(tempSelectedValue ?? '');
+                NavUtil.onBackPressed(context);
+              }
+            : null,
+        // onPressed:
+        //     (tempSelectedValue != null && tempSelectedValue!.trim().isNotEmpty)
+        //         ? () {
+        //             widget.onSelected(tempSelectedValue!);
+        //             NavUtil.onBackPressed(context);
+        //           }
+        //         : null,
         style: AppStyles.alertBoxButtonStyle(),
         child: Text(
           StringsUtil.CONTINUE_LABEL,

@@ -111,13 +111,15 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         _buildRow("Observed Density",
-                                            tanks[i].observedDensity),
+                                            tanks[i].observedDensity ?? "0.0"),
                                         const DividerWidget(),
                                         _buildRow("Observed Temp",
-                                            tanks[i].observedTemp),
+                                            tanks[i].observedTemp ?? "0.0"),
                                         const DividerWidget(),
-                                        _buildRow("Density at 15°C",
-                                            tanks[i].densityAt15degCel),
+                                        _buildRow(
+                                            "Density at 15°C",
+                                            tanks[i].densityAt15degCel ??
+                                                "0.0"),
                                       ],
                                     ),
                                   ),

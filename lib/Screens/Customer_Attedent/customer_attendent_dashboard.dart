@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
 import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
@@ -16,7 +17,6 @@ class _CustomerAttendentDashboardScreenState
 
   final CalendarFormat _calendarFormat = CalendarFormat.month;
 
-  // Available years for the dropdown
   final List<int> _years = List.generate(11, (index) => 2020 + index);
   File? selectedImage;
   int loginUserId = 0;
@@ -47,7 +47,6 @@ class _CustomerAttendentDashboardScreenState
     if (pic != null && pic.isNotEmpty) {
       profileImage = MemoryImage(base64Decode(pic));
     }
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -64,6 +63,9 @@ class _CustomerAttendentDashboardScreenState
     fetchLoginUserDetails();
     Future.microtask(() {
       ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
+      ref
+          .read(booleanApprovedReuestProvider.notifier)
+          .fetchBooleanApprovedData(petrolPumpId, loginUserId);
     });
   }
 

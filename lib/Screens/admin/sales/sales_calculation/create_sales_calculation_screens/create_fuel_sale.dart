@@ -77,10 +77,10 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
-  // bool isDataLoaded = false;
   bool isNozzle = false;
   final Map<String, List<File>> receiptImagesByTab = {};
 
@@ -480,7 +480,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                   Constant.BLACK_PRIMARY, FontWeight.w600, 20),
                             ),
                           ),
-
                           IconButton(
                             onPressed: () {
                               showDialog(
@@ -563,14 +562,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             icon: SvgPicture.asset(
                                 ImageAndSvgUtils.DESCRIPTION_SVG),
                           ),
-
-                          // IconButton(
-                          //   onPressed: () {
-                          //     showDialog(context: context, builder: builder)
-                          //   },
-                          //   icon: SvgPicture.asset(
-                          //       ImageAndSvgUtils.DESCRIPTION_SVG),
-                          // ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -1053,8 +1044,13 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     );
   }
 
+  bool _isInitialized = false;
+
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final cachedData = ref.watch(salesCalculationCacheProvider);
 
     if (widget.isEdit) {
@@ -1064,6 +1060,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         cachedData.unitResponses,
       );
     }
+    // if(!ini)
 
     // 🔁 Normal fetch for non-edit mode
     final tabParams = jsonEncode({

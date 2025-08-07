@@ -96,6 +96,7 @@ class _ViewSelecteUserSalaryScreenState
   int petrolPumpId = 0;
   int userId = 0;
   String customerName = "";
+  String customerRole = "";
 
   fetchLoginUserDetails() async {
     final pumpId =
@@ -106,6 +107,8 @@ class _ViewSelecteUserSalaryScreenState
     setState(() {
       userId = empDetails.id ?? 0;
       customerName = empDetails.fullName ?? "";
+      customerRole = empDetails.designation ?? "";
+
       petrolPumpId = pumpId;
       _isInitialized = true;
     });
@@ -136,6 +139,16 @@ class _ViewSelecteUserSalaryScreenState
             Constant.BLACK_PRIMARY,
             FontWeight.w600,
             Constant.CONTAINER_SIZE_24,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          customerRole,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_18,
           ),
           overflow: TextOverflow.ellipsis,
         ),
@@ -230,9 +243,9 @@ class _ViewSelecteUserSalaryScreenState
                               ),
                             ),
                           SizedBox(width: Constant.CONTAINER_SIZE_20),
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            size: Constant.CONTAINER_SIZE_16,
+                          SvgPicture.asset(
+                            ImageAndSvgUtils.ARROW_FORWARD_IOS,
+                            height: Constant.CONTAINER_SIZE_16,
                             color: Constant.BLACK_SECONDARY,
                           ),
                         ],

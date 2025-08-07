@@ -52,89 +52,16 @@ class FuelVehicleTile extends StatelessWidget {
               _buildRowsKeyValue(context, "Amount", request.price.toString()),
               SizedBox(height: Constant.SIZE_05),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    "Approve Liters*",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      FontWeight.w400,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextField(
+                padding: const EdgeInsets.all(12.0),
+                child: CommonTextFieldWidget(
+                  header: "Approve Liters*",
+                  placeholder: StringsUtil.ENTER_NUMBER,
+                  errorText: null,
                   controller: controller,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: Constant.CONTAINER_SIZE_10,
-                      horizontal: Constant.CONTAINER_SIZE_10,
-                    ),
-                    hintText: StringsUtil.ENTER_NUMBER,
-                    hintStyle: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREYISH_BLUE,
-                      FontWeight.w400,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
-                    filled: true,
-                    fillColor: Constant.WHITE_SECONDARY,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        Constant.CONTAINER_SIZE_10,
-                      ),
-                      borderSide: const BorderSide(
-                        color: Constant.BLACK_SECONDARY,
-                        width: 0.3,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        Constant.CONTAINER_SIZE_10,
-                      ),
-                      borderSide: const BorderSide(
-                        color: Constant.GREEN_PRIMARY,
-                        width: 1.5,
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        Constant.CONTAINER_SIZE_10,
-                      ),
-                      borderSide: const BorderSide(
-                        color: Constant.BLACK_SECONDARY,
-                        width: 0.2,
-                      ),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        Constant.CONTAINER_SIZE_10,
-                      ),
-                      borderSide: const BorderSide(
-                        color: Constant.RED_PRIMARY,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
                   onChanged: (value) {
                     final approved = double.tryParse(value.trim()) ?? 0.0;
                     final requested = request.requestedLitres ?? 0.0;
-
+                
                     if (approved > requested) {
                       controller.clear();
                       Utils.showToasts(
@@ -144,6 +71,8 @@ class FuelVehicleTile extends StatelessWidget {
                       );
                     }
                   },
+                  isTransparent: true,
+                  isDecimalEnable: true,
                 ),
               ),
             ],

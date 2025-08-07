@@ -218,9 +218,9 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             return matchesMonth && matchesStatus && matchesSearch;
           }).toList()
             ?..sort((a, b) => DateFormat("dd-MM-yyyy")
-                .parse(b.invoiceDate ?? "01-01-1970")
+                .parse(b.createdDate ?? "01-01-1970")
                 .compareTo(DateFormat("dd-MM-yyyy")
-                    .parse(a.invoiceDate ?? "01-01-1970")));
+                    .parse(a.createdDate ?? "01-01-1970")));
 
           return monthData.copyWith(purchaseList: filteredPurchases);
         })

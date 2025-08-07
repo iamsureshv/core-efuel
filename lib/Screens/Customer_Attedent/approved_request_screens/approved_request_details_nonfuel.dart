@@ -647,7 +647,7 @@ class ApprovedRequestDetailsState
                                                               style:
                                                                   OutlinedButton
                                                                       .styleFrom(
-                                                                side:const BorderSide(
+                                                                side: const BorderSide(
                                                                     color: Constant
                                                                         .GREEN_PRIMARY),
                                                                 shape: RoundedRectangleBorder(
@@ -1077,11 +1077,12 @@ class ApprovedRequestDetailsState
         color: Constant.WHITE_PRIMARY,
         height: Constant.CONTAINER_SIZE_50,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_16, vertical: 4),
           child: isEdit
               ? ElevatedButton(
                   onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
-                  style: _buttonStyle(),
+                  style: AppStyles.alertBoxButtonStyle(),
                   child: Text(
                     StringsUtil.UPDATE_TEXT,
                     style: AppStyles.customTextStyle(
@@ -1129,7 +1130,7 @@ class ApprovedRequestDetailsState
                     ElevatedButton(
                       onPressed: () =>
                           _onSubmit(context, ref, fuelCreditDetails),
-                      style: _buttonStyle(),
+                      style: AppStyles.alertBoxButtonStyle(),
                       child: Text(
                         StringsUtil.SUBMIT_TEXT,
                         style: AppStyles.customTextStyle(
@@ -1164,16 +1165,6 @@ class ApprovedRequestDetailsState
     }
 
     return vehicleAmountMap;
-  }
-
-  ButtonStyle _buttonStyle() {
-    return ElevatedButton.styleFrom(
-      backgroundColor: Constant.GREEN_PRIMARY,
-      foregroundColor: Constant.WHITE_PRIMARY,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_10),
-      ),
-    );
   }
 
   void _onSubmit(
@@ -1260,9 +1251,10 @@ class ApprovedRequestDetailsState
         Utils.showCustomDialogueBox(
           // ignore: use_build_context_synchronously
           context: context,
-          title: "Confirm Submission?",
-          message:
-              "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+          title: isEdit ? StringsUtil.CONFIRM_UPDATION : "Confirm Submission?",
+          message: isEdit
+              ? StringsUtil.UPDATE_SUBMISSION_MSG
+              : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
           onConfirm: () => _submitFuelCreditData(
             context,
             ref,

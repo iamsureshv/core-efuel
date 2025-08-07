@@ -1227,8 +1227,7 @@ class Utils {
     );
   }
 
-
-   static String formatAmountWithComma(dynamic amount) {
+  static String formatAmountWithComma(dynamic amount) {
     final formatter = NumberFormat('#,##0.##');
     return formatter.format(amount);
   }
@@ -1493,17 +1492,23 @@ class Utils {
             NavUtil.navigateToPushScreen(context, const DashboardScreen());
             break;
           case 1:
+            ref.invalidate(dashboardSalesAndPurchaseFuelProvider);
+
             NavUtil.navigateToPushScreen(
                 context, const DashboardReportsScreen());
             break;
           case 2:
+            ref.invalidate(getEmployeeListProvider);
             NavUtil.navigateToPushScreen(context, const EmployeesScreen());
             break;
           case 3:
+            ref.invalidate(getCreditCustomerListProvider);
             NavUtil.navigateToPushScreen(
                 context, const AdminCreditListScreen());
             break;
           case 4:
+            ref.invalidate(getPurchaseListProvider);
+
             NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
             break;
         }
