@@ -148,6 +148,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		System.err.println("SalesCalculationNozzleResponse get successfully");
 
 		List<Integer> nozzleIds = nozzleDetails.stream().map(SalesCalculationNozzleResponse::getNozzleId)
+				.distinct()
 				.collect(Collectors.toList());
 		System.err.println("NOZZEL IDS"+nozzleIds);
 
@@ -162,15 +163,19 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	public Map<Integer, Double> getNearestClosingReadingsMap(List<Integer> nozzleIds, String date) {
 		List<Object[]> result = nozzleReadingRepository.findNearestClosingReadings(nozzleIds, date);
+
 		Map<Integer, Double> readingMap = result.stream()
 				.collect(Collectors.toMap(
 						row -> ((Number) row[0]).intValue(),
-						row -> ((Number) row[1]).doubleValue(),
-						(existing, replacement) -> existing
+						row -> row[1] != null ? ((Number) row[1]).doubleValue() : 0.0,
+						(existing, replacement) -> existing // or choose another strategy
 				));
 
 		return nozzleIds.stream()
-				.collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
+				.collect(Collectors.toMap(
+						id -> id,
+						id -> readingMap.getOrDefault(id, 0.0)
+				));
 	}
 
 

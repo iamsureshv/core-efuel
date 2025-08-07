@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
+import com.efuel.model.AdvanceSalary;
 import com.efuel.model.Customer;
 import com.efuel.response.*;
 import com.efuel.service.CreditService;
@@ -284,7 +285,7 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
             @RequestPart(value = "customerDetail", required = true) String customerDetailInput,
             @RequestPart(value = "identityProofFile", required = false) MultipartFile identityProofFile,
             @RequestPart(value = "blankChequeFile", required = false) MultipartFile blankChequeFile,
-            @RequestPart(value = "vehicles", required = false) String vehiclesJson) {
+            @RequestPart(value = "vehicles") String vehiclesJson) {
 
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -589,6 +590,33 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
     }
 
 
+    @GetMapping("/approvedadvancesalaries")
+    public ResponseEntity<?> getApprovedAdvanceSalaries(@RequestParam Integer userId,
+                                                        @RequestParam Integer petrolPumpId) {
+        try {
+            List<AdvanceSalaryResponse> response = creditService.getApprovedAdvanceSalaryList(userId, petrolPumpId);
+            Map<String, Object> result = new HashMap<>();
+
+            if (CollectionUtils.isNotEmpty(response)) {
+                result.put("status", EfuelConstants.STATUS_SUCCESS);
+                result.put("message", "Approved advance salaries fetched successfully.");
+                result.put("advance_salary_list", response);
+                return ResponseEntity.ok(result);
+            }
+
+            result.put("status", EfuelConstants.STATUS_SUCCESS);
+            result.put("message", "No approved advance salaries found.");
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("status", EfuelConstants.ERROR);
+            error.put("message", "An error occurred while fetching approved salaries.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+
 
     @GetMapping("/products")
     public ResponseEntity<?> getProductsByCategory(
@@ -672,6 +700,5 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
                 .contentLength(excelBytes.length)
                 .body(resource);
     }
-
 
 }

@@ -49,6 +49,7 @@ import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
+import java.time.temporal.TemporalAccessor;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -345,6 +346,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             userNoticeMappingRepository.save(mapping);
         }
     }
+
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
         List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
@@ -352,19 +354,41 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
                 .toList();
 
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
+        DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
+        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
                 .map(exp -> {
-                    String expenseDate = exp.getExpenseDate();
+                    String expenseDateStr = exp.getExpenseDate();
 
-                    if (expenseDate == null || expenseDate.isBlank()) {
-                        expenseDate = EfuelUtil.changeCurrentTimeToDateFromGmtToIST();
+                    if (expenseDateStr == null || expenseDateStr.isBlank()) {
+                        expenseDateStr = EfuelUtil.changeCurrentTimeToDateFromGmtToIST();
                     }
 
-                    LocalDate parsedDate = LocalDate.parse(expenseDate, inputFormatter);
-                    String formattedDate = parsedDate.format(outputFormatter);
+                    LocalDate date = null;
+                    try {
+                        try {
+                            TemporalAccessor accessor = formatter1.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            if (accessor instanceof LocalDateTime ldt) {
+                                date = ldt.toLocalDate();
+                            } else if (accessor instanceof LocalDate ld) {
+                                date = ld;
+                            }
+                        } catch (Exception e1) {
+                            TemporalAccessor accessor = formatter2.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            if (accessor instanceof LocalDateTime ldt) {
+                                date = ldt.toLocalDate();
+                            } else if (accessor instanceof LocalDate ld) {
+                                date = ld;
+                            }
+                        }
+                    } catch (Exception e) {
+                        throw new RuntimeException("Invalid date format: " + expenseDateStr);
+                    }
+
+                    String formattedDate = date.format(outputFormatter);
+
                     return new OtherExpenseResponse(
                             exp.getTitle(),
                             exp.getTotalAmount(),
@@ -387,7 +411,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(entry -> new MonthlyOtherExpenseResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
-
 
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);

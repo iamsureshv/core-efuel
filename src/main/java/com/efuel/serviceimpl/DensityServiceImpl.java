@@ -162,8 +162,11 @@ public class DensityServiceImpl implements DensityService {
 
 			String fuelType = request.getDensityDetailsRequest().getFuelType();
 			String date = request.getDensityDetailsRequest().getDate();
+			System.err.println(date);
+			System.err.println(fuelType);
 
-			Optional<DensityDetails> existing = densityDetailsRepository.findByFuelTypeAndStoreDate(fuelType, date);
+
+			Optional<DensityDetails> existing = densityDetailsRepository.findByFuelTypeAndStoreDateAndPetrolPumpId(fuelType, date, request.getDensityDetailsRequest().getPetrolpumpId());
 			if (existing.isPresent()) {
 				throw new IllegalArgumentException(
 						"Record with fuelType '" + fuelType + "' and date '" + date + "' already exists.");
@@ -233,7 +236,7 @@ public class DensityServiceImpl implements DensityService {
 			postDecantationDensityCheckRepository.save(postCheck);
 		}
 
-		return Map.of(EfuelConstants.MESSAGE, "All density details saved successfully.");
+		return Map.of(EfuelConstants.MESSAGE, "Density details saved successfully.");
 	}
 
 
@@ -326,7 +329,7 @@ public class DensityServiceImpl implements DensityService {
 			postDecantationDensityCheckRepository.save(post);
 		}
 
-		return Map.of(EfuelConstants.MESSAGE, "All density details updated successfully.");
+		return Map.of(EfuelConstants.MESSAGE, "Density details updated successfully.");
 	}
 
 

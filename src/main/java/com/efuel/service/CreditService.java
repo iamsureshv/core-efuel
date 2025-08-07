@@ -82,4 +82,6 @@ public interface CreditService {
     Map<String, Object> getGivenCredit(Integer customerId);
 
     byte[] generateFuelAndNonFuelCreditExcel(Integer petrolPumpId, String startDate, String endDate);
+
+    List<AdvanceSalaryResponse> getApprovedAdvanceSalaryList(Integer userId, Integer petrolPumpId);
 }

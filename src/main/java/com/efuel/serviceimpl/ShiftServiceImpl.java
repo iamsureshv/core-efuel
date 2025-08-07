@@ -474,22 +474,24 @@ public class ShiftServiceImpl implements ShiftService {
         notificationDetails.setPetrolPumpId(leaveInput.getPetrolPumpId());
         notificationDetailsRepository.save(notificationDetails);
 
+        Integer roleId = user.getRole().getId();
         Integer targetRoleId = null;
-        if (user.getRole().getId() == 1) {
-            targetRoleId = 2;
-        } else if (user.getRole().getId() == 2) {
+
+        if (roleId == 1 || roleId == 2) {
             targetRoleId = 3;
         }
 
         if (targetRoleId == null) {
-            log.warn("No target role defined for user role {}", user.getRole().getId());
+            log.warn("No target role defined for user role {}", roleId);
             return;
         }
 
-        LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, leaveInput.getPetrolPumpId(),todaysDate);
+        LocalDateTime today = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 
-        if (recipients.isEmpty()) {
+        List<User> recipients = userRepository.findUsersForLeaveNotification(
+                targetRoleId, leaveInput.getPetrolPumpId(), today);
+
+        if (recipients == null || recipients.isEmpty()) {
             log.warn("No recipients found with role {} at petrolPumpId {}", targetRoleId, leaveInput.getPetrolPumpId());
             return;
         }
@@ -499,28 +501,25 @@ public class ShiftServiceImpl implements ShiftService {
             notification.setTitle("Leave Request Submitted");
             notification.setBody("Hi " + recipient.getFullName() + ", a leave request has been submitted by " + user.getFullName());
 
-            List<String> safeDeviceTokens = Stream.of(recipient.getDeviceId())
+            List<String> deviceTokens = Stream.of(recipient.getDeviceId())
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
 
-            if (safeDeviceTokens.isEmpty()) {
+            if (deviceTokens.isEmpty()) {
                 log.warn("No valid device tokens for user {}", recipient.getFullName());
                 continue;
             }
 
-            notification.setDeviceTokens(safeDeviceTokens);
-
-            Map<String, String> dataMap = Map.of(
+            notification.setDeviceTokens(deviceTokens);
+            notification.setData(Map.of(
                     "leaveType", leaveInput.getLeaveType(),
                     "status", EfuelConstants.PENDING,
                     "userId", String.valueOf(user.getId()),
                     "notificationId", String.valueOf(notificationDetails.getId())
-            );
-            notification.setData(dataMap);
+            ));
 
-            log.info("Sending push notification to: {}", recipient.getFullName());
-            String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
-            log.info("Push Notification Result: {}", notificationResponse);
+            String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+            log.info("Push Notification sent to {}: {}", recipient.getFullName(), result);
 
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(recipient.getId());
@@ -530,6 +529,7 @@ public class ShiftServiceImpl implements ShiftService {
             userNoticeMappingRepository.save(mapping);
         }
     }
+
 
 
     @Override
@@ -689,10 +689,59 @@ public class ShiftServiceImpl implements ShiftService {
 
         attendance.setStatus(approve ? EfuelConstants.LEAVE : EfuelConstants.REJECTED);
         attendanceDetailsRepository.save(attendance);
+        sendLeaveDecisionNotification(leave, admin, approve, remarks);
 
         log.info("Leave Status Updated: " + leave.getStatus());
     }
 
+
+    private void sendLeaveDecisionNotification(Leaves leave, User admin, boolean approved, String remarks) {
+        User requester = leave.getUser();
+        String statusText = approved ? "Approved" : "Rejected";
+        String message = approved
+                ? "Your leave request has been approved."
+                : "Your leave request has been rejected. Remarks: " + remarks;
+
+        // Save notification
+        NotificationDetails notification = new NotificationDetails();
+        notification.setTitle("Leave Request " + statusText);
+        notification.setSubject(message);
+        notification.setNotificationType("LEAVE");
+        notification.setStatus(EfuelConstants.PENDING);
+        notification.setPetrolPumpId(leave.getPetrolPumpId());
+        notificationDetailsRepository.save(notification);
+
+        // Save user-notice mapping
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setSenderId(admin.getId());
+        mapping.setReceiverId(requester.getId());
+        mapping.setNotificationId(notification.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
+
+        // Send Push Notification
+        if (requester.getDeviceId() != null && !requester.getDeviceId().isEmpty()) {
+            NotificationRequestNew pushRequest = new NotificationRequestNew();
+            pushRequest.setTitle("Leave Request " + statusText);
+            pushRequest.setBody(message);
+            pushRequest.setDeviceTokens(List.of(requester.getDeviceId()));
+
+            Map<String, String> data = new HashMap<>();
+            data.put("leaveId", leave.getId().toString());
+            data.put("status", leave.getStatus());
+            data.put("notificationId", notification.getId().toString());
+            pushRequest.setData(data);
+
+            try {
+                String result = PushNotificationService.sendNotificationToMultipleDevices(pushRequest);
+                log.info("Push notification sent to user {}: {}", requester.getId(), result);
+            } catch (Exception e) {
+                log.error("Failed to send push notification to user {}: {}", requester.getId(), e.getMessage());
+            }
+        } else {
+            log.warn("No device ID for user {}, skipping push notification.", requester.getId());
+        }
+    }
 
     public void updateByLeaveId(Integer leaveId, LeaveInput leaveInput) {
         Leaves leave = leaveRepository.findById(leaveId)

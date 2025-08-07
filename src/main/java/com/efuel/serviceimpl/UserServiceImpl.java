@@ -39,6 +39,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.efuel.model.PetrolPumpEmployee.*;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -102,7 +104,7 @@ public class UserServiceImpl implements UserService {
         user.setCompanyName(request.getCompanyName());
         User savedUser = userRepository.save(user);
         PetrolPump petrolPump = petrolPumpRepository.findById(request.getPetrolPumpId()).orElseThrow(() -> new RuntimeException("Petrol pump not found"));
-        PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
+        PetrolPumpEmployee petrolPumpEmployee = builder()
                 .petrolPumpId(request.getPetrolPumpId())
                 .employeeId(savedUser.getId()).build();
         petrolPumpEmployeeRepository.save(petrolPumpEmployee);
@@ -618,7 +620,7 @@ public class UserServiceImpl implements UserService {
                     .userId(announcementInput.getUserId())
                     .build();
             announcementRepository.save(announcement);
-            sendAnnouncementNotification(announcementInput.getUserId(), announcementInput.getPetrolPumpId(), announcementInput.getDescription());
+            sendAnnouncementNotification( announcementInput.getPetrolPumpId(),announcementInput.getDescription(),announcementInput.getUserId() );
             return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on creating announcement for staff {}", e.getMessage());
@@ -626,57 +628,58 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private void sendAnnouncementNotification(Integer senderUserId, Integer petrolPumpId, String description) {
+    public void sendAnnouncementNotification(Integer petrolPumpId, String message, Integer senderUserId) {
         try {
-            User senderUser = userRepository.findById(senderUserId)
-                    .orElseThrow(() -> new RuntimeException("Sender not found: " + senderUserId));
+            List<User> recipients = userRepository.findUsersByPetrolPumpId(petrolPumpId,senderUserId);
 
-            List<User> recipients = userRepository.findUsersByPetrolPumpId(petrolPumpId);
             if (recipients.isEmpty()) {
-                log.warn("No users found at petrol pump ID: {}", petrolPumpId);
+                log.warn("No users found to send announcement for pump ID: {}", petrolPumpId);
                 return;
             }
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("New Announcement");
+            notification.setSubject(message);
+            notification.setNotificationType("ANNOUNCEMENT");
+            notification.setStatus("Pending");
+            notification.setPetrolPumpId(petrolPumpId);
+            notification = notificationDetailsRepository.save(notification);
 
-            String title = "New Announcement";
-            String body = String.format("New announcement by %s: %s", senderUser.getFullName(), description);
+            List<UserNoticeMapping> mappings = new ArrayList<>();
+            List<String> deviceTokens = new ArrayList<>();
 
-            NotificationDetails notificationDetails = new NotificationDetails();
-            notificationDetails.setTitle(title);
-            notificationDetails.setSubject(body);
-            notificationDetails.setNotificationType("ANNOUNCEMENT");
-            notificationDetails.setStatus("Pending");
-            notificationDetails.setPetrolPumpId(petrolPumpId);
-            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+            for (User user : recipients) {
+                if (user.getId().equals(senderUserId)) continue;
 
-            List<UserNoticeMapping> mappingList = new ArrayList<>();
-            for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
-                mapping.setReceiverId(recipient.getId());
-                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setReceiverId(user.getId());
+                mapping.setNotificationId(notification.getId());
                 mapping.setIsRead(false);
-                mappingList.add(mapping);
-            }
-            userNoticeMappingRepository.saveAll(mappingList);
+                mappings.add(mapping);
 
-            List<String> deviceTokens = recipients.stream()
-                    .map(User::getDeviceId)
-                    .filter(Objects::nonNull)
-                    .toList();
+                if (user.getDeviceId() != null && !user.getDeviceId().isEmpty()) {
+                    deviceTokens.add(user.getDeviceId());
+                }
+            }
+
+            userNoticeMappingRepository.saveAll(mappings);
 
             if (!deviceTokens.isEmpty()) {
                 NotificationRequestNew request = new NotificationRequestNew();
-                request.setTitle(title);
-                request.setBody(body);
+                request.setTitle("New Announcement");
+                request.setBody(message);
                 request.setDeviceTokens(deviceTokens);
+
                 String result = PushNotificationService.sendNotificationToMultipleDevices(request);
-                log.info("Push notification result: {}", result);
+                log.info("Push notification sent. Result: {}", result);
             } else {
-                log.warn("No device tokens found for petrol pump ID: {}", petrolPumpId);
+                log.warn("No device tokens available to send push notification.");
             }
 
+            log.info("Announcement notification sent to {} users for pump ID {}", mappings.size(), petrolPumpId);
+
         } catch (Exception e) {
-            log.error("Error sending announcement notification: {}", e.getMessage(), e);
+            log.error("Failed to send announcement notification: {}", e.getMessage(), e);
         }
     }
 
@@ -757,7 +760,6 @@ public class UserServiceImpl implements UserService {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
             if (input != null) {
-                // fetch user (admin or manager) who is adding this employee
                 User createdBy = userRepository.findById(input.getAdminId())
                         .orElseThrow(() -> new RuntimeException("User (Admin/Manager) not found"));
 
@@ -826,7 +828,7 @@ public class UserServiceImpl implements UserService {
 
                 User savedUser = userRepository.save(user);
 
-                PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
+                PetrolPumpEmployee petrolPumpEmployee = builder()
                         .employeeId(savedUser.getId())
                         .petrolPumpId(input.getPetrolPumpId())
                         .build();
@@ -1176,19 +1178,39 @@ public class UserServiceImpl implements UserService {
             if (petrolPumpId == null || notificationType == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(() -> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID + petrolPumpId));
+
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID + petrolPumpId));
+
             if (notificationType.equalsIgnoreCase(Optional.ofNullable(petrolPump.getNotificationType()).orElse(""))) {
                 throw new RuntimeException("Your given notification type and existing notification type is same please provide different notification type");
             }
+
             petrolPump.setNotificationType(notificationType);
             petrolPumpRepository.save(petrolPump);
-            return Map.of(EfuelConstants.MESSAGE, "notification sets successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            NotificationDetails details = new NotificationDetails();
+            details.setTitle("Notification Updated");
+            details.setSubject("Updated to: " + notificationType);
+            details.setNotificationType(notificationType);
+            details.setStatus("ACTIVE");
+            details.setPetrolPumpId(petrolPumpId);
+            notificationDetailsRepository.save(details);
+
+            List<NotificationDetails> recentNotifications =
+                    notificationDetailsRepository.findByPetrolPumpIdOrderByCreatedTimeDesc(petrolPumpId);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Notification set successfully",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                    "recentNotifications", recentNotifications
+            );
+
         } catch (Exception e) {
             log.error("Error on setting notification for density register: {}", e.getMessage());
             throw e;
         }
     }
-
     @Override
     public Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception {
         try {
@@ -1292,7 +1314,7 @@ public class UserServiceImpl implements UserService {
                 }
             }
         }
-
+        responses.sort((n1, n2) -> n2.getCreatedTime().compareTo(n1.getCreatedTime()));
         if (responses.isEmpty()) {
             return List.of(new NotificationResponse(0, "Info", "No matching notifications for petrol pump.", "", false, ""));
         }
@@ -1313,22 +1335,48 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> updatePassword(PasswordInput passwordInput) {
         try {
-            if (passwordInput == null || passwordInput.getNewPassword() == null || passwordInput.getConfirmPassword() == null || passwordInput.getUserId() == null){
+            if (passwordInput == null ||
+                    passwordInput.getNewPassword() == null ||
+                    passwordInput.getConfirmPassword() == null ||
+                    passwordInput.getUserId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findById(passwordInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-            if (passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())){
-                user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
-                user.setFirstTimeLogin(false);
-                userRepository.save(user);
-                return Map.of(EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            User user = userRepository.findById(passwordInput.getUserId())
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+            // Check if new password and confirm password match
+            if (!passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "New password and Confirm password do not match",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "New password and Confirm password is not same", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            // Check if new password is same as existing password
+            if (passwordEncoder.matches(passwordInput.getNewPassword(), user.getPassword())) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "New password cannot be same as the current password",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
+            }
+
+            // Save new password
+            user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
+            user.setFirstTimeLogin(false);
+            userRepository.save(user);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
             log.error("Error on updating password: {}", e.getMessage());
             throw e;
         }
     }
+
 
 //    @Override
 //    public Map<String, Object> sendOtp(String emailId) {
@@ -1425,54 +1473,50 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput) {
+    public Map<String, Object> resetPassword(ResetPasswordInput input) {
+        Map<String, Object> response = new HashMap<>();
         try {
-            if (resetPasswordInput == null
-                    || resetPasswordInput.getNewPassword() == null
-                    || resetPasswordInput.getConfirmNewPassword() == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            if (input == null ||
+                    input.getNewPassword() == null ||
+                    input.getConfirmNewPassword() == null) {
+                throw new RuntimeException("Please provide all the required details");
             }
 
-            User user = null;
-
-            if (resetPasswordInput.getEmailId() != null && !resetPasswordInput.getEmailId().isEmpty()) {
-                user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElse(null);
+            if (!input.getNewPassword().equals(input.getConfirmNewPassword())) {
+                throw new RuntimeException("Passwords do not match");
             }
 
-            if (user == null && resetPasswordInput.getMobileNumber() != null && !resetPasswordInput.getMobileNumber().isEmpty()) {
-                user = userRepository.findByMobile(resetPasswordInput.getMobileNumber()).orElse(null);
+            User user;
+
+            // Case 1: Admin (use emailId)
+            if (input.getEmailId() != null && !input.getEmailId().isBlank()) {
+                user = userRepository.findByEmailId(input.getEmailId())
+                        .orElseThrow(() -> new RuntimeException("Invalid Email ID"));
+            }
+            // Case 2: Manager or Customer Attendant (use userId)
+            else if (input.getUserId() != null) {
+                user = userRepository.findById(input.getUserId())
+                        .orElseThrow(() -> new RuntimeException("User not found with given ID"));
+            } else {
+                throw new RuntimeException("Please provide either emailId or userId");
             }
 
-            if (user == null) {
-                throw new RuntimeException(EfuelConstants.USER_NOT_FOUND);
+            // Set the new encoded password
+            user.setPassword(passwordEncoder.encode(input.getNewPassword()));
+
+            // Set firstTimeLogin = true for Manager or Attendant
+            int roleId = user.getRole().getId();
+            if (roleId == 1 || roleId == 2) {
+                user.setFirstTimeLogin(true);
             }
 
-            if (!resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
-                SecurityContextHolder.clearContext();
-                RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-                if (requestAttributes instanceof ServletRequestAttributes servletRequestAttributes) {
-                    HttpSession session = servletRequestAttributes.getRequest().getSession(false);
-                    if (session != null) {
-                        session.invalidate();
-                    }
-                }
-                return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.",
-                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }
-
-            if (passwordEncoder.matches(resetPasswordInput.getNewPassword(), user.getPassword())) {
-                throw new RuntimeException("New password must be different from old password.");
-            }
-
-
-            user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
             userRepository.save(user);
 
-            return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.",
-                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            response.put("message", "Password reset successful");
+            return response;
 
-        } catch (Exception e) {
-            log.error("Error on reset password: {}", e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Error in resetPassword: {}", e.getMessage());
             throw e;
         }
     }

@@ -119,14 +119,13 @@ public class StockController {
             Map<String, Object> response = stockService.createNonFuelStock(nonFuelStockInput);
             return ResponseEntity.ok(response);
 
-        }catch (RuntimeException e){
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }
+        } catch (RuntimeException e){
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
+
 
     /*
      * This api for update non-fuel stock

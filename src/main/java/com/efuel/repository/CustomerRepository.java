@@ -26,4 +26,6 @@ public interface CustomerRepository extends JpaRepository<Customer,Integer> {
 
     @Query("Select c from Customer c where c.status = 'ACTIVE' AND c.petrolPumpId = :petrolPumpId")
     List<Customer> findAllStatusActiveCustomerByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+    Optional<Customer> findByIdAndStatus(Integer customerId, String active);
 }

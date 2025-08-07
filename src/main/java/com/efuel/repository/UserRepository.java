@@ -131,8 +131,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	User findByIdAndDeviceIdNotNull(Integer userId);
 
-	@Query("SELECT u FROM User u WHERE u.id IN (SELECT p.employeeId FROM PetrolPumpEmployee p WHERE p.petrolPumpId = :petrolPumpId)")
-	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+	@Query("SELECT u FROM User u WHERE u.id IN (SELECT p.employeeId FROM PetrolPumpEmployee p WHERE p.petrolPumpId = :petrolPumpId) AND u.id <> :senderId")
+	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("senderId") Integer senderId);
 
 
 	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, ppe.petrolPumpId, s.subscriptionEndDate) " +
@@ -156,4 +156,14 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<AttendantListResponse> findAttendantsByPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
+	@Query(value = "SELECT u.* FROM users_detail u " +
+			"LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +
+			"LEFT JOIN shift_details s ON s.user_id = u.id AND s.shift_start_time = :today AND s.status = 'Ongoing' " +
+			"WHERE u.role_id = :targetRoleId " +
+			"AND (u.role_id = 3 OR (pe.petrol_pump_id = :petrolPumpId AND s.petrol_pump_id = :petrolPumpId)) " +
+			"AND TRIM(UPPER(u.status)) = 'ACTIVE'",
+			nativeQuery = true)
+	List<User> findUsersForLeaveNotification(@Param("targetRoleId") Integer targetRoleId,
+											 @Param("petrolPumpId") Integer petrolPumpId,
+											 @Param("today") LocalDateTime today);
 }

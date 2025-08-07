@@ -140,7 +140,8 @@ public class CreditServiceImpl implements CreditService {
                 customerId = request.getCustomerId();
             }
 
-            Customer customer = customerRepository.findById(request.getCustomerId())
+            Customer customer = customerRepository
+                    .findByIdAndStatus(request.getCustomerId(), "ACTIVE")
                     .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
 
             VehicleDetails vehicleDetails = new VehicleDetails();
@@ -490,6 +491,7 @@ public class CreditServiceImpl implements CreditService {
 
 
     private boolean isValidRole(Integer roleId) {
+
         return roleId == 1 || roleId == 2 || roleId == 3;
     }
 
@@ -586,12 +588,17 @@ public class CreditServiceImpl implements CreditService {
             creditRepository.save(creditDetails);
             log.info("Credit status updated: {} for Credit ID: {}", creditDetails.getStatus(), creditDetails.getId());
 
-            User creditCreator = userRepository.findByFullName(creditDetails.getCreatedBy())
-                    .orElse(null);
-
-            if (creditCreator != null) {
-                sendCreditApprovalNotification(creditCreator, creditDetails.getStatus(), creditDetails.getId(),creditDetails.getPetrolPumpId());
+            User creditCreator = creditDetails.getUser();
+            if (creditCreator == null) {
+                throw new RuntimeException("Credit creator (User) not found for Credit ID: " + creditDetails.getId());
             }
+            sendCreditApprovalNotification(
+                    creditCreator,
+                    creditDetails.getStatus(),
+                    creditDetails.getId(),
+                    creditDetails.getPetrolPumpId()
+            );
+
         }
 
 
@@ -776,9 +783,9 @@ public class CreditServiceImpl implements CreditService {
                         .filter(cd -> CreditRequestType.NON_FUEL.equals(cd.getCreditRequestType()))
                         .map(cd -> {
                             Map<String, Object> productMap = new LinkedHashMap<>();
-                            productMap.put(EfuelConstants.PRODUCT_CATEGORY, cd.getProductDetails().getProductCategory());
-                            productMap.put(EfuelConstants.PRODUCT_NAME, cd.getProductDetails().getProductName());
-                            productMap.put(EfuelConstants.PRODUCT_TYPE, cd.getProductDetails().getProductType());
+                            productMap.put(EfuelConstants.PRODUCTCATEGORY, cd.getProductDetails().getProductCategory());
+                            productMap.put(EfuelConstants.PRODUCTNAME, cd.getProductDetails().getProductName());
+                            productMap.put(EfuelConstants.PRODUCTTYPE, cd.getProductDetails().getProductType());
                             productMap.put(EfuelConstants.PRICE, cd.getProductDetails().getPrice());
                             productMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getProductDetails().getPetrolPumpId());
                             productMap.put(EfuelConstants.PRODUCT_ID,cd.getProductDetails().getId());
@@ -812,12 +819,9 @@ public class CreditServiceImpl implements CreditService {
         Optional<Customer> existingCustomerByCompanyName = customerRepository.findByCompanyName(request.getCompanyName());
         Optional<Customer> existingCustomerByPhoneNumber = customerRepository.findByPhoneNumber(request.getPhoneNumber());
 
-        if (existingCustomerByCompanyName.isPresent()) {
-            throw new IllegalArgumentException(EfuelConstants.CUSTOMER_WITH_COMPANY_NAME + request.getCompanyName() + EfuelConstants.EXISTS);
-        }
 
         if (existingCustomerByPhoneNumber.isPresent()) {
-            throw new IllegalArgumentException(EfuelConstants.CUSTOMER_WITH_COMPANY_NAME + request.getPhoneNumber() + EfuelConstants.EXISTS);
+            throw new IllegalArgumentException(EfuelConstants.CUSTOMER_WITH_PHONE_NUMBER + request.getPhoneNumber() + EfuelConstants.EXISTS);
         }
 
         Customer customer = new Customer();
@@ -901,19 +905,26 @@ public class CreditServiceImpl implements CreditService {
 
 
     private ApprovedResponse mapToApprovedResponse(CreditDetails creditDetails) {
-
-
         Customer customer = creditDetails.getCustomer();
 
         String customerName = (customer != null) ? customer.getName() : null;
-        Integer customerId=(customer!=null)?customer.getId():null;
-        Integer petrolPumpId =creditDetails.getPetrolPumpId();
+        Integer customerId = (customer != null) ? customer.getId() : null;
+        Integer petrolPumpId = creditDetails.getPetrolPumpId();
         String approvedBy = creditDetails.getApprovedBy();
-        String status=creditDetails.getStatus();
-        Date createdDate = (creditDetails.getCreatedDate() != null) ? creditDetails.getCreatedDate() : new Date();
-        Date approvedDate = creditDetails.getApprovedDate();
-        String creditRequestType = (creditDetails.getCreditRequestType() != null) ? creditDetails.getCreditRequestType().name() : "N/A";
+        String status = creditDetails.getStatus();
+        String creditRequestType = (creditDetails.getCreditRequestType() != null)
+                ? creditDetails.getCreditRequestType().name()
+                : "N/A";
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+
+        String createdDateStr = creditDetails.getCreatedDate() != null
+                ? creditDetails.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+                : null;
+
+        String approvedDateStr = creditDetails.getApprovedDate() != null
+                ? creditDetails.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+                : null;
 
         return new ApprovedResponse(
                 customerName,
@@ -921,18 +932,19 @@ public class CreditServiceImpl implements CreditService {
                 petrolPumpId,
                 approvedBy,
                 status,
-                createdDate,
-                approvedDate,
+                createdDateStr,
+                approvedDateStr,
                 creditRequestType
         );
     }
 
+
     private String getMonthFromApprovedDate(ApprovedResponse response) {
-        LocalDate date = LocalDate.parse(
-                response.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-                DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        LocalDate date = LocalDate.parse(response.getApprovedDate(), formatter);
         return date.format(DateTimeFormatter.ofPattern("MMMM-yyyy"));
     }
+
 
     @Override
     @Transactional
@@ -1537,9 +1549,12 @@ public class CreditServiceImpl implements CreditService {
                 .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
                         cd.getCreatedBy() + "|" +
                         cd.getApprovedBy() + "|" +
-                        cd.getCreatedDate().toInstant()
+                        (cd.getApprovedDate() != null
+                                ? cd.getApprovedDate().toInstant()
                                 .atZone(ZoneId.systemDefault())
-                                .toLocalDateTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))));
+                                .toLocalDateTime()
+                                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))
+                                : "")));
 
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToConsolidatedResponse)
@@ -2380,20 +2395,24 @@ public class CreditServiceImpl implements CreditService {
         commonProducts.stream()
                 .map(NonFuelProducts::getProductName)
                 .filter(Objects::nonNull)
+                .map(name -> name.split("#")[0].trim())  // Remove "#true" or similar
                 .forEach(productNames::add);
         pumpSpecificProducts.stream()
                 .map(ProductsDetails::getProductName)
                 .filter(Objects::nonNull)
+                .map(name -> name.split("#")[0].trim())  // Remove "#true" or similar
                 .forEach(productNames::add);
 
         Set<String> productTypes = new LinkedHashSet<>();
         commonProducts.stream()
                 .map(NonFuelProducts::getProductType)
                 .filter(Objects::nonNull)
+                .map(type -> type.split("#")[0].trim())
                 .forEach(productTypes::add);
         pumpSpecificProducts.stream()
                 .map(ProductsDetails::getProductType)
                 .filter(Objects::nonNull)
+                .map(type -> type.split("#")[0].trim())
                 .forEach(productTypes::add);
 
         response.put(EfuelConstants.PRODUCT_NAME, String.join(", ", productNames));
@@ -2425,6 +2444,7 @@ public class CreditServiceImpl implements CreditService {
         }
 
     }
+
 
 
     private AdvanceSalaryResponse mapToAdvanceSalaryResponse(AdvanceSalary advanceSalary) {
@@ -2724,6 +2744,20 @@ public class CreditServiceImpl implements CreditService {
         } catch (IOException e) {
             throw new RuntimeException("Failed to generate credit Excel report", e);
         }
+    }
+
+    @Override
+    public List<AdvanceSalaryResponse> getApprovedAdvanceSalaryList(Integer userId, Integer petrolPumpId) {
+        if (userId == null || petrolPumpId == null) {
+            throw new IllegalArgumentException("Both userId and petrolPumpId must be provided.");
+        }
+
+        List<AdvanceSalary> approvedSalaries = advanceSalaryRepository
+                .findByUserIdAndPetrolPumpIdAndStatus(userId, petrolPumpId, EfuelConstants.APPROVED);
+
+        return approvedSalaries.stream()
+                .map(this::mapToAdvanceSalaryResponse)
+                .collect(Collectors.toList());
     }
 
 

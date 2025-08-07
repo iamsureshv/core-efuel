@@ -21,7 +21,7 @@ public class EfuelConstants {
 	public static final String INVALID_REQUEST_TYPE ="Invalid request type" ;
 	public static final String DUPLICATE_VEHICLE_NUMBER ="Duplicate vehicle number found " ;
 	public static final String INVALID_FILL_TYPE ="Invalid fill type" ;
-	public static final String CREDIT_SUCCESSFULL ="Credits initiated successfully" ;
+	public static final String CREDIT_SUCCESSFULL ="Credit initiated successfully" ;
 	public static final String ERROR_CREDIT_INITIATING ="Error credit initiating." ;
 	public static final String NO_DATA_FOUND = "No data found for the given criteria.";
 	public static final String UNEXPECTED_ERORR_OCCURED ="An unexpected error occurred." ;
@@ -211,7 +211,7 @@ public class EfuelConstants {
 	public static String DRIVER ="driver" ;
 	public static String CREDIT_REQUEST_NOT_FOUND = "Credit request not found for customerId: ";
 	public static String EXISTS ="' already exists." ;
-	public static String CUSTOMER_WITH_COMPANY_NAME ="A customer with the company name '" ;
+	public static String CUSTOMER_WITH_PHONE_NUMBER ="A customer with the phone number '" ;
 	public static String ADMIN_CAN_ADD ="Only admin users can add credit customers." ;
 	public static String USER_NOT_FOUND ="User not found" ;
 	public static String PRODUCT_DETAILS = "productDetails";

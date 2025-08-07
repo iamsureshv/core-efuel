@@ -13,14 +13,15 @@ import java.util.Date;
 @AllArgsConstructor
 @EqualsAndHashCode(exclude = "createdDate")
 public class ApprovedResponse {
+
 	private String customerName;
 	private Integer customerId;
 	private Integer petrolPumpId;
 	private String approvedBy;
 	private String status;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private Date createdDate;
+	private String createdDate;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private Date approvedDate;
+	private String approvedDate;
 	private String creditRequestType;
 }

@@ -531,34 +531,18 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<String> newDropdownValues = new ArrayList<>();
 
 		for (NonFuelStockInput input : nonFuelInputs) {
-			String category = input.getCategory() != null ? input.getCategory().trim() : null;
-			String type = input.getProductType() != null ? input.getProductType().trim() : null;
-			String name = input.getProductName() != null ? input.getProductName().trim() : null;
+			String value = switch (key) {
+				case "productCategory" -> input.getCategory();
+				case "productType" -> input.getProductType();
+				case "productName" -> input.getProductName();
+				default -> null;
+			};
 
-			// Handle Category
-			if (category != null && !category.isBlank()) {
-				String baseCat = category.toLowerCase();
-				if (!existingBaseValues.contains(baseCat)) {
-					newDropdownValues.add(category + "#true");
-					existingBaseValues.add(baseCat);
-				}
-			}
-
-			// Handle Product Type
-			if (type != null && !type.isBlank()) {
-				String baseType = type.toLowerCase();
-				if (!existingBaseValues.contains(baseType)) {
-					newDropdownValues.add(type + "#true");
-					existingBaseValues.add(baseType);
-				}
-			}
-
-			// Handle Product Name
-			if (name != null && !name.isBlank()) {
-				String baseName = name.toLowerCase();
-				if (!existingBaseValues.contains(baseName)) {
-					newDropdownValues.add(name + "#true");
-					existingBaseValues.add(baseName);
+			if (value != null && !value.isBlank()) {
+				String base = value.trim().toLowerCase();
+				if (!existingBaseValues.contains(base)) {
+					newDropdownValues.add(value.trim() + "#true");
+					existingBaseValues.add(base);
 				}
 			}
 		}
