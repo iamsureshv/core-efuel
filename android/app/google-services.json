@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "234306508050",
+    "project_id": "e-fuelsoft",
+    "storage_bucket": "e-fuelsoft.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:234306508050:android:590b5f2a55a4adf744cfcb",
+        "android_client_info": {
+          "package_name": "com.ksnalabs.efuelsoft"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUkPHyJ9Mv9wjtS09iizoWQmLqbSIhff8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

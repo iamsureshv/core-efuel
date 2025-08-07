@@ -1,0 +1,76 @@
+{
+    "credit_customer_list": [
+        {
+            "id": 1,
+            "customerName": "Suresh",
+            "companyName": "Capgemin",
+            "createdDate": "2025-03-07",
+            "createdBy": "Poojitha",
+            "creditReqType": "FUEL"
+        },
+        {
+            "id": 2,
+            "customerName": "Satish",
+            "companyName": "Schider Electronic",
+            "createdDate": "2025-03-06",
+            "createdBy": "Rajendra M",
+            "creditReqType": "NON_FUEL"
+        },
+        {
+            "id": 4,
+            "customerName": "Biswajitha",
+            "companyName": "Microsoft",
+            "createdDate": "2025-03-07",
+            "createdBy": "Shreedhar",
+            "creditReqType": "NON_FUEL"
+        },
+        {
+            "id": 7,
+            "customerName": "Siddhant",
+            "companyName": "EFuel Pvt Ltd",
+            "createdDate": null,
+            "createdBy": null,
+            "creditReqType": null
+        },
+        {
+            "id": 8,
+            "customerName": "Girija",
+            "companyName": "Petrol Pvt Ltd",
+            "createdDate": null,
+            "createdBy": null,
+            "creditReqType": null
+        },
+        {
+            "id": 9,
+            "customerName": "Ramesh",
+            "companyName": "Ramesh Enterprises",
+            "createdDate": null,
+            "createdBy": null,
+            "creditReqType": null
+        },
+        {
+            "id": 12,
+            "customerName": "Akash",
+            "companyName": "Gagana Enterprises",
+            "createdDate": null,
+            "createdBy": null,
+            "creditReqType": null
+        },
+        {
+            "id": 13,
+            "customerName": "Shreedhar",
+            "companyName": "SUN Enterprises",
+            "createdDate": "2025-03-07",
+            "createdBy": "Shreedhar",
+            "creditReqType": "NON_FUEL"
+        },
+        {
+            "id": 14,
+            "customerName": "Abhishek",
+            "companyName": "Abhi Enterprises",
+            "createdDate": "2025-03-07",
+            "createdBy": "Shreedhar",
+            "creditReqType": "FUEL"
+        }
+    ]
+}

@@ -1,0 +1,293 @@
+import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+
+class NonFuelPurchasePreviewScreen extends ConsumerWidget {
+  const NonFuelPurchasePreviewScreen({super.key, required this.purchaseId});
+
+  final int purchaseId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    var params = jsonEncode({
+      "purchaseId": purchaseId,
+      "requestedType": "Non-fuel",
+      "partUrl": NetworkUrl.viewPurchaseUrl
+    });
+    final fuelDataAsync = ref.watch(viewNonFuelPurchaseProvider(params));
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
+        title: Center(
+          child: Text(
+            "Purchase Details",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w600,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            NavUtil.onBackPressed(context);
+          },
+        ),
+        actions: [
+          IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+            onPressed: () {
+              fuelDataAsync.when(
+                data: (fuelList) {
+                  final fuelData = fuelList.first;
+                  return NavUtil.navigateToPushScreen(
+                    context,
+                    PurchaseTabScreen(
+                        nonFuelData: fuelData,
+                        isEdit: true,
+                        isSelected: PurchaseStockTab.nonFuel),
+                  );
+                },
+                loading: () => Container(),
+                error: (err, stack) => Text(
+                  "0.0",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: fuelDataAsync.when(
+          data: (fuelList) {
+            if (fuelList.isEmpty) {
+              return const Center(child: Text("No data available."));
+            }
+
+            final fuelData = fuelList.first;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _buildSectionCard(
+                    context: context,
+                    title: 'Invoice PDF',
+                    child: GestureDetector(
+                      onTap: () {
+                        NavUtil.navigateToPushScreen(context,
+                            ImagePreviewPage(imageUrls: [fuelData.invoicePdf]));
+                      },
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
+                            color: Constant.BLACK_SECONDARY,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              (fuelData.invoicePdfFileName ?? 'N/A')
+                                  .split("\\")
+                                  .last,
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                FontWeight.w400,
+                                Constant.CONTAINER_SIZE_14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  _buildSectionCard(
+                    context: context,
+                    title: 'Invoice Details',
+                    child: Column(
+                      children: [
+                        _buildKeyValueRow(context, 'Vendor',
+                            fuelData.nonFuelData?.vendorName ?? 'N/A'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(context, 'Invoice Date',
+                            fuelData.nonFuelData?.invoiceDate ?? 'N/A'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(context, 'Invoice Number',
+                            fuelData.nonFuelData?.invoiceNo ?? 'N/A'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(context, 'Delivery Date',
+                            fuelData.nonFuelData?.deliveryDate ?? 'N/A'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Round Off',
+                            fuelData.nonFuelData?.roundOff
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Gross Amount',
+                            fuelData.nonFuelData?.grossAmount
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Schema Discount',
+                            fuelData.nonFuelData?.schemaDiscount
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Taxable Amount',
+                            fuelData.nonFuelData?.taxableAmount
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'CGST',
+                            fuelData.nonFuelData?.cgst?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'SGST',
+                            fuelData.nonFuelData?.sgst?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Net Total',
+                            fuelData.nonFuelData?.netTotal
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                        const DividerWidget(),
+                        _buildKeyValueRow(
+                            context,
+                            'Invoice Amount',
+                            fuelData.nonFuelData?.invoiceAmount
+                                    ?.toStringAsFixed(2) ??
+                                '0.00'),
+                      ],
+                    ),
+                  ),
+                  _buildSectionCard(
+                    context: context,
+                    title: 'Product Details',
+                    child: Column(
+                      children: (fuelData.productDetails ?? [])
+                          .map<Widget>((product) {
+                        return Column(
+                          children: [
+                            _buildKeyValueRow(context, 'Category',
+                                product.productCategory ?? 'N/A'),
+                            _buildKeyValueRow(
+                                context, 'Type', product.productType ?? 'N/A'),
+                            _buildKeyValueRow(
+                                context, 'Name', product.productName ?? 'N/A'),
+                            _buildKeyValueRow(context, 'Quantity',
+                                product.uomQuantity?.toString() ?? '0'),
+                            _buildKeyValueRow(context, 'Price',
+                                product.price?.toStringAsFixed(2) ?? '0.00'),
+                            const Divider(),
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+          loading: () => Center(child: ColorLoader3()),
+          error: (error, stack) =>
+              Center(child: Text('Error: ${error.toString()}')),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionCard(
+      {required String title,
+      required Widget child,
+      required BuildContext context}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: AppStyles.listCardContainerDecoration(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_20,
+              ),
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKeyValueRow(BuildContext context, String label, dynamic value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(
+                    value.toString(),
+                    textAlign: TextAlign.right,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

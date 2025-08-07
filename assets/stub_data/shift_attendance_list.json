@@ -1,0 +1,112 @@
+{
+    "attendence": [
+        {
+            "id": 175,
+            "status": "Pending",
+            "startDate": "20-01-2025 00:00",
+            "endDate": "26-01-2025 00:00"
+        },
+        {
+            "id": 176,
+            "status": "Pending",
+            "startDate": "20-02-2025 00:00",
+            "endDate": "21-02-2025 00:00"
+        },
+        {
+            "id": 178,
+            "status": "Pending",
+            "startDate": "30-04-2025 00:00",
+            "endDate": "01-05-2025 00:00"
+        },
+        {
+            "id": 179,
+            "status": "Pending",
+            "startDate": "30-05-2025 00:00",
+            "endDate": "31-05-2025 00:00"
+        },
+        {
+            "id": 181,
+            "status": "Rejected",
+            "startDate": "30-04-2025 00:00",
+            "endDate": "30-04-2025 00:00"
+        },
+        {
+            "id": 183,
+            "status": "Leave",
+            "startDate": "20-04-2025 00:00",
+            "endDate": "20-04-2025 00:00"
+        },
+        {
+            "id": 182,
+            "status": "Leave",
+            "startDate": "22-04-2025 00:00",
+            "endDate": "24-04-2025 00:00"
+        },
+        {
+            "id": 184,
+            "status": "Present",
+            "startDate": "28-02-2025 16:30",
+            "endDate": "28-02-2025 22:30"
+        },
+        {
+            "id": 185,
+            "status": "Pending",
+            "startDate": "10-05-2025 00:00",
+            "endDate": "11-05-2025 23:59"
+        },
+        {
+            "id": 190,
+            "status": "Present",
+            "startDate": "03-03-2025 11:56",
+            "endDate": "03-03-2025 11:57"
+        },
+        {
+            "id": 194,
+            "status": "Ongoing",
+            "startDate": "03-03-2025 14:08",
+            "endDate": null
+        },
+        {
+            "id": 195,
+            "status": "Pending",
+            "startDate": "03-04-2025 00:00",
+            "endDate": "04-04-2025 23:59"
+        },
+        {
+            "id": 189,
+            "status": "Rejected",
+            "startDate": "06-03-2025 00:00",
+            "endDate": "06-03-2025 00:00"
+        },
+        {
+            "id": 180,
+            "status": "Leave",
+            "startDate": "03-05-2025 00:00",
+            "endDate": "04-05-2025 00:00"
+        },
+        {
+            "id": 196,
+            "status": "Present",
+            "startDate": "03-03-2025 14:16",
+            "endDate": "03-03-2025 14:17"
+        },
+        {
+            "id": 197,
+            "status": "Pending",
+            "startDate": "05-03-2025 00:00",
+            "endDate": "05-03-2025 00:00"
+        },
+        {
+            "id": 198,
+            "status": "Pending",
+            "startDate": "10-03-2025 00:00",
+            "endDate": "12-03-2025 23:59"
+        },
+        {
+            "id": 199,
+            "status": "Pending",
+            "startDate": "03-06-2025 00:00",
+            "endDate": "04-06-2025 23:59"
+        }
+    ]
+}

@@ -1,0 +1,660 @@
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/nonfuel_stockDetails_model.dart';
+import 'package:efuelsoft/model/shift_time.dart';
+
+class InitialSetupPreviewScreen extends ConsumerStatefulWidget {
+  const InitialSetupPreviewScreen({super.key});
+
+  @override
+  InitialSetupPreviewState createState() => InitialSetupPreviewState();
+}
+
+class InitialSetupPreviewState
+    extends ConsumerState<InitialSetupPreviewScreen> {
+  bool _isLoading = false;
+
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final userId = await SharedPreferenceUtils.getIntValuesSF('USERID');
+    final pumpId = await SharedPreferenceUtils.getIntValuesSF('PETROLPUMPID');
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pumpDetails = ref.read(pumpDetailsProvider);
+    final fuelState = ref.read(fuelSelectionProvider);
+    final fuelStorageState = ref.read(fuelTankProvider);
+    final nonFuelStockItems = ref.read(nonFuelStockProvider);
+    final shiftTimes = ref.watch(shiftTimeProvider);
+    final fuelPriceList = ref.read(fuelPriceProvider);
+    final dealerMargins = ref.read(dealerMarginProvider);
+    final approvalState = ref.read(approvalProvider);
+    final latitude = ref.watch(latitudeProvider);
+    final longitude = ref.watch(longitudeProvider);
+    return Scaffold(
+      appBar: CustomAppBar(
+        title: "Preview",
+        backgroundColor: Constant.WHITE_SECONDARY,
+        leading: IconButton(
+          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          onPressed: () {
+            NavUtil.onBackPressed(context);
+          },
+        ),
+      ),
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                buildSectionCard("1. Pump Details", [
+                  infoTileDetail(
+                      context,
+                      "What is the name of your petrol pump?",
+                      pumpDetails.pumpName),
+                  infoTileDetail(
+                      context, "Who is your petrol Supplier?", pumpDetails.omc),
+                  Text(
+                    "Where is your petrol pump located?",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
+                  ),
+                  infoTile(context, "State", pumpDetails.state),
+                  const DividerWidget(),
+                  infoTile(context, "City", pumpDetails.city),
+                  const DividerWidget(),
+                  infoTile(context, "Street", pumpDetails.address),
+                  const DividerWidget(),
+                  infoTile(context, "Zip Code", pumpDetails.zipCode),
+                ]),
+                buildSectionCard("2. Fuel Types Available", [
+                  Text(
+                    "What types of fuel do you  sell at this station?",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
+                  ),
+                  ...fuelState.selectedFuelItems.map((item) => SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        item,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16),
+                      ))),
+                  if (fuelState.customFuelOthers.isNotEmpty)
+                    infoTile(context, "Others",
+                        fuelState.customFuelOthers.join(', ')),
+                ]),
+                buildSectionCard("3. Non-fuel Products", [
+                  Text(
+                    "Which additional products or services do you offer?",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
+                  ),
+                  ...fuelState.selectedNonFuelItems.map((item) => SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        item,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16),
+                      ))),
+                  if (fuelState.customNonFuelOthers.isNotEmpty)
+                    infoTile(context, "Others",
+                        fuelState.customNonFuelOthers.join(', ')),
+                ]),
+                buildSectionCard("4. Fuel Storage and Capacity", [
+                  Text(
+                    "What is the capacity of each fuel tank at your station?",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
+                  ),
+                  SizedBox(
+                    height: Constant.SIZE_05,
+                  ),
+                  ...fuelStorageState.map((tank) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          infoTile(context, "Fuel Type", tank.fuelType),
+                          const DividerWidget(),
+                          infoTile(context, "Tank No", tank.tankNo.toString()),
+                          const DividerWidget(),
+                          infoTile(context, "Tank Capacity", tank.tankCapacity),
+                          const DividerWidget(),
+                          infoTile(context, "Available Fuel in tank",
+                              tank.availableFuel),
+                          const DividerWidget(),
+                        ],
+                      )),
+                ]),
+                buildSectionCard("5. Non-Fuel Stock Details", [
+                  Text(
+                    "What types of non fuel stock do you need to store?",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14),
+                  ),
+                  SizedBox(
+                    height: Constant.SIZE_05,
+                  ),
+                  ...nonFuelStockItems.map((item) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          infoTile(context, "Product Category",
+                              item.selectedCategory ?? 'N/A'),
+                          const DividerWidget(),
+                          infoTile(context, "Product Name",
+                              item.selectedBrand ?? 'N/A'),
+                          const DividerWidget(),
+                          infoTile(context, "Product Type", item.productType),
+                          const DividerWidget(),
+                          infoTile(context, "Current Stock Level",
+                              item.stockQuantity),
+                          const DividerWidget(),
+                          infoTile(
+                              context,
+                              "Expiration Date",
+                              item.expirationDate
+                                      ?.toLocal()
+                                      .toString()
+                                      .split(' ')[0] ??
+                                  'N/A'),
+                          const DividerWidget(),
+                        ],
+                      )),
+                ]),
+
+                buildSectionCard("6. Operational Hours", [
+                  ...shiftTimes.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final shift = entry.value;
+                    final start = shift.startTime?.format(context) ?? "N/A";
+                    final end = shift.endTime?.format(context) ?? "N/A";
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                            "What are the operating hours for the Shift ${index + 1}?",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_14)),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                start,
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16),
+                              ),
+                            ),
+                            Text(
+                              "|",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_SECONDARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_16),
+                            ),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.topRight,
+                                child: Text(
+                                  end,
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const DividerWidget(),
+                        const SizedBox(height: 12),
+                      ],
+                    );
+                  }),
+                ]),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: buildSectionCard(
+                    "7. Fuel Prices",
+                    [
+                      ...fuelPriceList.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final price = entry.value;
+
+                        return Column(
+                          children: [
+                            infoTile(
+                                context, "Fuel Type", price.fuelType ?? ""),
+                            infoTile(context, "Price", "₹ ${price.price.text}"),
+                            if (index != fuelPriceList.length - 1)
+                              const DividerWidget(),
+                          ],
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: buildSectionCard("8. Sales Margins", [
+                    if ((dealerMargins.margins['MS'] ?? '').isNotEmpty)
+                      infoTile(context, "MS", dealerMargins.margins['MS']!),
+                    if ((dealerMargins.margins['MS'] ?? '').isNotEmpty)
+                      const DividerWidget(),
+                    if ((dealerMargins.margins['XP95'] ?? '').isNotEmpty)
+                      infoTile(context, "XP95", dealerMargins.margins['XP95']!),
+                    if ((dealerMargins.margins['XP95'] ?? '').isNotEmpty)
+                      const DividerWidget(),
+                    if ((dealerMargins.margins['HSD'] ?? '').isNotEmpty)
+                      infoTile(context, "HSD", dealerMargins.margins['HSD']!),
+                    if ((dealerMargins.margins['HSD'] ?? '').isNotEmpty)
+                      const DividerWidget(),
+                    if ((dealerMargins.margins['XG'] ?? '').isNotEmpty)
+                      infoTile(context, "XG", dealerMargins.margins['XG']!),
+                    if ((dealerMargins.margins['XG'] ?? '').isNotEmpty)
+                      const DividerWidget(),
+                    if ((dealerMargins.margins['CNG'] ?? '').isNotEmpty)
+                      infoTile(context, "CNG", dealerMargins.margins['CNG']!),
+                    if ((dealerMargins.margins['CNG'] ?? '').isNotEmpty)
+                      const DividerWidget(),
+                    if ((dealerMargins.margins['LPG'] ?? '').isNotEmpty)
+                      infoTile(context, "LPG", dealerMargins.margins['LPG']!),
+                  ]),
+                ),
+
+                // Admin Approvals
+                SizedBox(
+                  width: double.infinity,
+                  child: buildSectionCard("9. Admin Approvals", [
+                    Text(
+                      "Select whether approval is mandatory for these tasks",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...[
+                      ...approvalState.selectedApproval,
+                      ...approvalState.selectedCustomApproval
+                    ].map(
+                      (task) => Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(
+                            width: 0.5,
+                            color: Color(0xFFC6C6C6),
+                          )),
+                        ),
+                        child: Text(
+                          task,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: buildSectionCard("10. Transactions", [
+                    Text(
+                      "Which payment methods do you want to enable for transactions?",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...[
+                      ...approvalState.selectedTransaction,
+                      ...approvalState.selectedCustomTransaction
+                    ].map(
+                      (method) => Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(
+                            width: 0.5,
+                            color: Color(0xFFC6C6C6),
+                          )),
+                        ),
+                        child: Text(
+                          method,
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+
+                const SizedBox(height: 30),
+              ],
+            ),
+          ),
+          if (_isLoading) Center(child: ColorLoader3())
+        ],
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6),
+        child: SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () async {
+              setState(() {
+                _isLoading = true;
+              });
+              try {
+                final fuelState = ref.read(fuelSelectionProvider);
+                final fuelStorageState = ref.read(fuelTankProvider);
+                final nonFuelStockItems = ref.read(nonFuelStockProvider);
+                final shiftTimes = ref.watch(shiftTimeProvider);
+                final fuelPriceList = ref.read(fuelPriceProvider);
+                final dealerMargins = ref.read(dealerMarginProvider);
+                final approvalState = ref.read(approvalProvider);
+
+                final operationHours =
+                    _buildOperationHours(shiftTimes, context);
+                final fuelStorage = _buildFuelStorage(fuelStorageState);
+                final nonFuelStock = _buildNonFuelStock(nonFuelStockItems);
+                final fuelPrices = _buildFuelPrices(fuelPriceList);
+                final dealerMarginList =
+                    _buildDealerMargins(dealerMargins.margins);
+
+                final body = {
+                  "request": {
+                    "petrolPumpName": pumpDetails.pumpName,
+                    "petrolPumpId": petrolPumpId,
+                    "OMC": pumpDetails.omc ?? "",
+                    "longitude": longitude ?? "",
+                    "latitude": latitude ?? "",
+                    "address": pumpDetails.address,
+                    "state": pumpDetails.state,
+                    "city": pumpDetails.city,
+                    "zipCode": pumpDetails.zipCode,
+                    "companyEmail": pumpDetails.email,
+                    "userId": loginUserId,
+                  },
+                  "fuelTypes": fuelState.selectedFuelItems.join(','),
+                  "nonFuelProducts": fuelState.selectedNonFuelItems.join(','),
+                  "fuelStorage": fuelStorage,
+                  "nonFuelStock": nonFuelStock,
+                  "operationHours": [operationHours],
+                  "fuelPrice": fuelPrices,
+                  "dealerMargin": dealerMarginList,
+                  "adminApprovals": [
+                    ...approvalState.selectedApproval,
+                    ...approvalState.selectedCustomApproval,
+                  ].join(','),
+                  "paymentMethod": [
+                    ...approvalState.selectedTransaction,
+                    ...approvalState.selectedCustomTransaction,
+                  ].join(','),
+                };
+
+                Utils.printLog("Submitting JSON data: $body");
+
+                final params = {
+                  "jsonData": body,
+                  "url": NetworkUrl.createInitialSetup,
+                };
+
+                final response =
+                    await ref.read(initialSetupRequestProvider(params).future);
+
+                if ((response.message ?? '').isNotEmpty ||
+                    (response.error ?? '').isNotEmpty) {
+                  Utils.showToasts(
+                    response.message ?? response.error ?? "",
+                    // ignore: use_build_context_synchronously
+                    context,
+                    ToastGravity.CENTER,
+                  );
+                  setState(() {
+                    _isLoading = false;
+                  });
+
+                  NavUtil.clearAndNavigateTo(
+                    // ignore: use_build_context_synchronously
+                    context,
+                    const DispensingUnitListScreen(isFirstTime: true),
+                  );
+                }
+              } catch (e, stackTrace) {
+                debugPrint("Error during submission: $e");
+                debugPrintStack(stackTrace: stackTrace);
+                setState(() {
+                  _isLoading = false;
+                });
+
+                Utils.showToast(
+                    "Something went wrong. Please check your entries.");
+              }
+            },
+            child: Text(
+              "Submit",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Map<String, dynamic> _buildOperationHours(
+      List<ShiftTime> shiftTimes, BuildContext context) {
+    return {
+      "shift1Start": shiftTimes[0].startTime?.format(context) ?? "",
+      "shift1End": shiftTimes[0].endTime?.format(context) ?? "",
+      "shift2Start": shiftTimes[1].startTime?.format(context) ?? "",
+      "shift2End": shiftTimes[1].endTime?.format(context) ?? "",
+      "shift3Start": shiftTimes[2].startTime?.format(context) ?? "",
+      "shift3End": shiftTimes[2].endTime?.format(context) ?? "",
+    };
+  }
+
+  List<Map<String, dynamic>> _buildFuelStorage(List<FuelTank> tanks) {
+    return tanks
+        .where((tank) =>
+            int.tryParse(tank.tankNo) != null &&
+            int.tryParse(tank.tankCapacity) != null &&
+            int.tryParse(tank.availableFuel) != null)
+        .map((tank) => {
+              "fuelType": tank.fuelType,
+              "tankNumber": int.tryParse(tank.tankNo) ?? 0,
+              "tankCapacity": int.tryParse(tank.tankCapacity) ?? 0,
+              "currentStock": int.tryParse(tank.availableFuel) ?? 0,
+            })
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _buildNonFuelStock(
+      List<NonFuelStockItemModel> items) {
+    return items
+        .where((item) =>
+            int.tryParse(item.stockQuantity) != null &&
+            int.tryParse(item.price) != null)
+        .map((item) => {
+              "category": item.selectedCategory,
+              "productType": item.productType,
+              "productName": item.selectedBrand,
+              "quantity": int.tryParse(item.stockQuantity) ?? 0,
+              "expirationDate": item.expirationDate?.toIso8601String(),
+              "price": int.tryParse(item.price) ?? 0,
+            })
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _buildFuelPrices(List<FuelPriceModel> prices) {
+    return prices
+        .where((p) => p.price.text.isNotEmpty)
+        .map((p) => {
+              "fuelType": p.fuelType,
+              "price": p.price.text,
+            })
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _buildDealerMargins(Map<String, String> margins) {
+    return margins.entries
+        .where((entry) =>
+            entry.value.isNotEmpty && double.tryParse(entry.value) != null)
+        .map((entry) => {
+              "fuelType": entry.key,
+              "number": double.tryParse(entry.value),
+            })
+        .toList();
+  }
+
+  Widget buildSectionCard(String sectionTitle, List<Widget> content) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: AppStyles.cardContainerDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            sectionTitle,
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
+          ),
+          const SizedBox(height: 12),
+          ...content,
+        ],
+      ),
+    );
+  }
+
+  Widget infoTile(BuildContext context, String title, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+              child: Text(
+            title,
+            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+                Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+          )),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                value?.isNotEmpty == true ? value! : "N/A",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget infoTileDetail(BuildContext context, String title, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14)),
+          Text(
+            value?.isNotEmpty == true ? value! : "N/A",
+            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          ),
+          const DividerWidget()
+        ],
+      ),
+    );
+  }
+}

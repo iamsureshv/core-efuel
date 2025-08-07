@@ -1,0 +1,167 @@
+import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
+final GlobalKey<NavigatorState> navigatorKey =
+    GlobalKey(debugLabel: "Main Navigator");
+String routeToGo = '/';
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
+void initializeNotifications() async {
+  const AndroidInitializationSettings initializationSettingsAndroid =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(
+    initializationSettings,
+    onDidReceiveNotificationResponse: (NotificationResponse response) async {
+      print('payload ${response.payload}');
+      Map<String, dynamic> payloadMap = response.payload is String
+          ? jsonDecode(response.payload as String)
+          : response.payload as Map<String, dynamic>;
+
+      String filePath = payloadMap['action'] ?? '';
+      print('FILE PATH  $filePath');
+
+      if (filePath.isNotEmpty) {
+        bool permissionStatus;
+        final deviceInfo = await DeviceInfoPlugin().androidInfo;
+
+        if (deviceInfo.version.sdkInt > 32) {
+          permissionStatus = await Permission.photos.request().isGranted;
+        } else {
+          permissionStatus = await Permission.storage.request().isGranted;
+        }
+        debugPrint('permission : $permissionStatus');
+        final file = File(filePath);
+        if (await file.exists() && permissionStatus) {
+          Utils.printLog("File exists, attempting to open.");
+        } else {
+          Utils.printLog("File does not exist at path: $filePath");
+        }
+      } else {
+        Utils.printLog("Invalid file path.");
+      }
+    },
+  );
+}
+
+@pragma('vm:entry-point')
+Future<void> main() async {
+  // WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
+
+  if (Firebase.apps.isEmpty) {
+    if (Utils.isiOSDevice) {
+      await Firebase.initializeApp();
+    } else {
+      await Firebase.initializeApp();
+    }
+  }
+
+  HttpOverrides.global = MyHttpOverrides();
+
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  FirebaseMessaging.instance.requestPermission();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
+
+  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    print('User granted permission');
+  } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
+    print('User granted provisional permission');
+  } else {
+    print('User declined or has not accepted permission');
+  }
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Constant.GREEN_PRIMARY,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.light,
+    ),
+  );
+
+  FirebaseMessaging.onBackgroundMessage(
+    PushNotificationDetails.backgroundMessageHandler,
+  );
+
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('Got a message whilst in the foreground!');
+    if (message.data != null) {
+      print('Notification Title: ${message.notification?.title}');
+      print('Notification Body: ${message.notification?.body}');
+      PushNotificationDetails.backgroundMessageHandler(message);
+    }
+  });
+
+                  FlutterNativeSplash.remove();
+
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
+}
+
+class MyHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+  }
+}
+
+class MyApp extends ConsumerStatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  _MyAppState createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
+      initialRoute: '/',
+      onGenerateRoute: (RouteSettings settings) {
+        switch (settings.name) {
+          case '/':
+            return MaterialPageRoute(builder: (_) => const SplashScreen());
+          case '/login':
+            return MaterialPageRoute(builder: (_) => const LoginScreen());
+          case '/admin':
+            return MaterialPageRoute(builder: (_) => const DashboardScreen());
+          case '/customer':
+            return MaterialPageRoute(
+                builder: (_) => const CustomerAttendentDashboardScreen());
+          case '/super':
+            return MaterialPageRoute(
+                builder: (_) => const SuperAdminDashboardScreen());
+          default:
+            return MaterialPageRoute(builder: (_) => const LoginScreen());
+        }
+      },
+    );
+  }
+}

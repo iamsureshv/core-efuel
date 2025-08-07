@@ -1,0 +1,148 @@
+{
+    "credit_and_payment": {
+        "totalCredit": 500000.0,
+        "totalPayment": 200000.0,
+        "monthWiseRecordsResponses": [
+            {
+                "month": "January",
+                "creditCustomerName": "Ravi",
+                "creditAmount": 10000.0,
+                "paymentAmount": 5000.0
+            },
+            {
+                "month": "February",
+                "creditCustomerName": "Anita",
+                "creditAmount": 20000.0,
+                "paymentAmount": 7000.0
+            },
+            {
+                "month": "March",
+                "creditCustomerName": "Kumar",
+                "creditAmount": 15000.0,
+                "paymentAmount": 6000.0
+            },
+            {
+                "month": "April",
+                "creditCustomerName": "Meena",
+                "creditAmount": 18000.0,
+                "paymentAmount": 8000.0
+            },
+            {
+                "month": "May",
+                "creditCustomerName": "Biswajitha",
+                "creditAmount": 15100.0,
+                "paymentAmount": 29369.75
+            },
+            {
+                "month": "May",
+                "creditCustomerName": "Biswajitha",
+                "creditAmount": 43580.0,
+                "paymentAmount": 0.0
+            },
+            {
+                "month": "May",
+                "creditCustomerName": "null",
+                "creditAmount": 0.0,
+                "paymentAmount": 9106.75
+            },
+            {
+                "month": "June",
+                "creditCustomerName": "Satish",
+                "creditAmount": 140560.0,
+                "paymentAmount": 0.0
+            },
+            {
+                "month": "June",
+                "creditCustomerName": "null",
+                "creditAmount": 112080.0,
+                "paymentAmount": 0.0
+            },
+            {
+                "month": "June",
+                "creditCustomerName": "null",
+                "creditAmount": 0.0,
+                "paymentAmount": 10.0
+            },
+            {
+                "month": "July",
+                "creditCustomerName": "Divya",
+                "creditAmount": 22000.0,
+                "paymentAmount": 11000.0
+            },
+            {
+                "month": "August",
+                "creditCustomerName": "Ajay",
+                "creditAmount": 25000.0,
+                "paymentAmount": 9000.0
+            },
+            {
+                "month": "September",
+                "creditCustomerName": "Neha",
+                "creditAmount": 17000.0,
+                "paymentAmount": 8000.0
+            },
+            {
+                "month": "October",
+                "creditCustomerName": "Vikas",
+                "creditAmount": 30000.0,
+                "paymentAmount": 15000.0
+            },
+            {
+                "month": "November",
+                "creditCustomerName": "Alok",
+                "creditAmount": 21000.0,
+                "paymentAmount": 14000.0
+            },
+            {
+                "month": "December",
+                "creditCustomerName": "Sneha",
+                "creditAmount": 19000.0,
+                "paymentAmount": 9000.0
+            }
+        ],
+        "creditResponses": [
+            {
+                "creditCustomerName": "Biswajitha",
+                "creditAmount": 14000.0,
+                "creditDate": "19/05/2025"
+            },
+            {
+                "creditCustomerName": "Girija",
+                "creditAmount": 1100.0,
+                "creditDate": "05/05/2025"
+            },
+            {
+                "creditCustomerName": "Satish",
+                "creditAmount": 140000.0,
+                "creditDate": "04/06/2025"
+            },
+            {
+                "creditCustomerName": "Suresh",
+                "creditAmount": 560.0,
+                "creditDate": "04/06/2025"
+            }
+        ],
+        "paymentDashboardResponses": [
+            {
+                "creditCustomerName": "John Doe",
+                "paymentAmount": 23666.75,
+                "createdDate": "30-05-2025 15:05"
+            },
+            {
+                "creditCustomerName": "Ramesh",
+                "paymentAmount": 3752.25,
+                "createdDate": "30-05-2025 15:05"
+            },
+            {
+                "creditCustomerName": "Suraj",
+                "paymentAmount": 4302.25,
+                "createdDate": "30-05-2025 15:09"
+            },
+            {
+                "creditCustomerName": "Suresh",
+                "paymentAmount": 1400.75,
+                "createdDate": "30-05-2025 15:08"
+            }
+        ]
+    }
+}

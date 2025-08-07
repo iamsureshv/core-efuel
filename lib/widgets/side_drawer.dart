@@ -1,0 +1,414 @@
+import 'package:efuelsoft/Screens/admin/profile/login_user_profile.dart';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
+
+class DrawerScreen extends ConsumerStatefulWidget {
+  const DrawerScreen({
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  ConsumerState<DrawerScreen> createState() => _DrawerScreenState();
+}
+
+class _DrawerScreenState extends ConsumerState<DrawerScreen> {
+  String userName = "";
+  String userType = "";
+  String userEmail = "";
+  String userProfile = "";
+  List<DrawerOption> options = [];
+  late ImageProvider profileImage =
+      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+
+  @override
+  void initState() {
+    super.initState();
+    _getUserProfile();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    setState(() {
+      if (profile != null && profile.isNotEmpty) {
+        profileImage = MemoryImage(base64Decode(profile));
+      } else {
+        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+      }
+    });
+  }
+
+  Future<void> _getUserProfile() async {
+    final roles =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    final name =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERNAME);
+    final email =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.EMAILID);
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+
+    ImageProvider resolvedImage =
+        const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+
+    if (profile != null && profile.isNotEmpty) {
+      try {
+        final decodedBytes = base64Decode(profile);
+        resolvedImage = MemoryImage(decodedBytes);
+      } catch (e) {
+        debugPrint("Invalid profile image, using placeholder: $e");
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        userType = roles ?? '';
+        userName = name ?? "";
+        userEmail = email ?? "";
+        profileImage = resolvedImage;
+
+        options = _buildDrawerOptions();
+      });
+    }
+  }
+
+  List<DrawerOption> _buildDrawerOptions() {
+    return [
+      if (userType != "ADMIN")
+        DrawerOption(
+          label: "Shift",
+          svgPath: "assets/svgs/On shift.svg",
+          screen: const OnShiftScreen(),
+        ),
+      DrawerOption(
+          label: "Daily Compliances",
+          svgPath: "assets/svgs/Complioance.svg",
+          screen: const DailyCompalianceList()),
+      DrawerOption(
+          label: "Expense",
+          svgPath: "assets/svgs/rupee.svg",
+          screen: const ExpanseTabsScreen()),
+      DrawerOption(
+          label: "CSO Report",
+          svgPath: "assets/svgs/Report.svg",
+          screen: const CSOReportsList()),
+      DrawerOption(
+          label: "Audit Report",
+          svgPath: "assets/svgs/Audit.svg",
+          screen: const AllAuditReportsList()),
+      DrawerOption(
+          label: "Profit & Loss",
+          svgPath: "assets/svgs/profit_loss.svg",
+          screen: const ProfitAndLostList()),
+      DrawerOption(
+          label: "Competitor",
+          svgPath: "assets/svgs/Competitor.svg",
+          screen: const CompetitorAnalysisScreen()),
+      DrawerOption(
+          label: "Announcement",
+          svgPath: "assets/svgs/announcement.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Adavance Salary",
+          svgPath: "assets/svgs/Advance Loan.svg",
+          screen: const AdvanceSalaryListScreen()),
+      DrawerOption(
+          label: "Certificate",
+          svgPath: "assets/svgs/Certificate.svg",
+          screen: const CertificateList()),
+      DrawerOption(
+          label: "GST Report",
+          svgPath: "assets/svgs/Gst report.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Income Tax",
+          svgPath: "assets/svgs/Income Tax.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Dispensing Unit",
+          svgPath: "assets/svgs/dispensing unit.svg",
+          screen: const DispensingUnitListScreen(isFirstTime: false)),
+      DrawerOption(
+          label: "Fuel Price",
+          svgPath: "assets/svgs/Fuel Drop.svg",
+          screen: const DashboardScreen()),
+      DrawerOption(
+          label: "Sales Margin",
+          svgPath: "assets/svgs/Dealer Margin.svg",
+          screen: const DashboardScreen()),
+    ];
+  }
+
+  final List<String> creditRequestList = [
+    "Monthly Expense",
+    "Monthly Proof of Expense",
+  ];
+
+  String? selectedCreditRequest;
+
+  @override
+  Widget build(BuildContext context) {
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Constant.WHITE_SECONDARY,
+        appBar: CustomAppBar(
+          title: "Menu",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          leading: IconButton(
+            onPressed: () {
+              NavUtil.navigateToPushScreen(context, const DashboardScreen());
+            },
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
+        ),
+        body: SizedBox(
+          width: double.infinity,
+          child: Drawer(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(Constant.SIZE_00, Constant.SIZE_00,
+                  Constant.SIZE_03, Constant.SIZE_03),
+              color: Constant.WHITE_SECONDARY,
+              child: Column(
+                children: [
+                  GestureDetector(
+                    onTap: () => NavUtil.navigateToPushScreen(
+                        context, const LoginUserProfileScreen()),
+                    child: Container(
+                      color: Constant.GREEN_SECONDARY,
+                      child: Padding(
+                        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(width: Constant.SIZE_10),
+                            CircleAvatar(
+                                radius: Constant.CONTAINER_SIZE_16,
+                                backgroundImage: profileImage),
+                            SizedBox(width: Constant.CONTAINER_SIZE_16),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      userName.isNotEmpty ? userName : "",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_18),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      "Valid until: 10/10/2025",
+                                      style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_SECONDARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                                alignment: Alignment.centerRight,
+                                child: SvgPicture.asset(
+                                    ImageAndSvgUtils.ARROW_FORWARD_IOS)),
+                            SizedBox(
+                              width: Constant.CONTAINER_SIZE_22,
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: Constant.SIZE_10,
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: options.length,
+                      itemBuilder: (context, index) {
+                        return Container(
+                          color: Constant.WHITE_SECONDARY,
+                          child: ListTile(
+                            title: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      margin: const EdgeInsets.only(left: 14),
+                                      child: SvgPicture.asset(
+                                        options[index].svgPath,
+                                      ),
+                                    ),
+                                    SizedBox(width: Constant.CONTAINER_SIZE_16),
+                                    Expanded(
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          options[index].label,
+                                          style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_500,
+                                              Constant.CONTAINER_SIZE_16),
+                                        ),
+                                      ),
+                                    ),
+                                    Align(
+                                        alignment: Alignment.centerRight,
+                                        child: SvgPicture.asset(ImageAndSvgUtils
+                                            .ARROW_FORWARD_IOS)),
+                                  ],
+                                ),
+                                if (index != options.length - 1)
+                                  const Divider(),
+
+                                // const Divider()
+                              ],
+                            ),
+                            onTap: () {
+                              if (options[index].label == "Announcement") {
+                                Utils.showAnimatedBottomDialog(
+                                  context: context,
+                                  header: "Announcement",
+                                  child: const AnnounceMentBottomSheet(
+                                    header: "Announcement",
+                                    isEdit: false,
+                                  ),
+                                );
+                              } else if (options[index].label == "GST Report") {
+                                showModalBottomSheet(
+                                  context: context,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(24)),
+                                  ),
+                                  isScrollControlled: true,
+                                  builder: (context) =>
+                                      const DateRangeBottomSheet(
+                                          header: "GST Report",
+                                          screenFrom: "gstReport"),
+                                );
+                              } else if (options[index].label == "Income Tax") {
+                                showSelectionBottomSheet(
+                                  context: context,
+                                  title: "Income Tax",
+                                  items: creditRequestList,
+                                  selectedValue: selectedCreditRequest,
+                                  selectedFilter: selectedCreditRequest != null
+                                      ? true
+                                      : false,
+                                  onItemSelected: (value) {
+                                    Utils.printLog(
+                                        "Selected Income Tax $value");
+
+                                    setState(() {
+                                      selectedCreditRequest = value;
+                                    });
+
+                                    Future.delayed(
+                                        const Duration(milliseconds: 50), () {
+                                      if (selectedCreditRequest ==
+                                          "Monthly Expense") {
+                                        showModalBottomSheet(
+                                          context: context,
+                                          shape: const RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.vertical(
+                                                top: Radius.circular(24)),
+                                          ),
+                                          isScrollControlled: true,
+                                          builder: (context) =>
+                                              const DateRangeBottomSheet(
+                                                  header: "Monthly Expense",
+                                                  screenFrom:
+                                                      "Monthly Expense"),
+                                        );
+                                      } else {
+                                        Utils.printLog("Welcofe");
+                                        showModalBottomSheet(
+                                          context: context,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.vertical(
+                                                top: Radius.circular(Constant
+                                                    .CONTAINER_SIZE_24)),
+                                          ),
+                                          isScrollControlled: true,
+                                          builder: (context) =>
+                                              const DateRangeBottomSheet(
+                                                  header:
+                                                      "Monthly Proof of Expense",
+                                                  screenFrom:
+                                                      "Monthly Proof of Expense"),
+                                        );
+                                      }
+                                    });
+                                  },
+                                );
+                              } else if (options[index].label == "Fuel Price") {
+                                Utils.showAnimatedBottomDialog(
+                                  context: context,
+                                  header: "Fuel Price",
+                                  child: const FuelPriceBottomSheet(
+                                    header: "Fuel Price",
+                                    isEdit: false,
+                                  ),
+                                );
+                              } else if (options[index].label ==
+                                  "Sales Margin") {
+                                ref.invalidate(sellerMarginProvider);
+                                Utils.showAnimatedBottomDialog(
+                                  context: context,
+                                  header: "Sales Margin",
+                                  child: const DealerMarginBottomSheet(
+                                    header: "Sales Margin",
+                                    isEdit: false,
+                                  ),
+                                );
+                              } else {
+                                NavUtil.navigateToPushScreen(
+                                    context, options[index].screen);
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Model class for Drawer Option
+class DrawerOption {
+  final String label;
+  final String svgPath;
+  final Widget screen;
+
+  DrawerOption(
+      {required this.label, required this.svgPath, required this.screen});
+}
