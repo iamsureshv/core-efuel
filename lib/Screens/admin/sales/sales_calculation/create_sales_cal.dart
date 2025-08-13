@@ -5,6 +5,7 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/credit_details_tab.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/expenses_details_tab.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/create_sales_calculation_provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -269,8 +270,13 @@ class _SalesCalculationPageState
                   final isValid = await _validateDispensingUnitData(context);
 
                   if (!isValid) {
-                    Utils.showToast(
-                        "Please complete all required fields before continuing.");
+                    // Utils.showToast(
+                    //     "Please complete all required fields before continuing.");
+                     Utils.showToasts(
+      "Please complete all required fields before continuing.",
+      context,
+      ToastGravity.CENTER,
+    );
                     return;
                   }
                 }
@@ -322,9 +328,14 @@ class _SalesCalculationPageState
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
     final provider = ref.read(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-
+    Utils.printLog("  fuelSaleRequests :: $fuelSaleRequests");
     if (fuelSaleRequests.isEmpty) {
-      Utils.showToast("Please enter fuel sale details first.");
+      // Utils.showToast("Please enter fuel sale details first.");
+                  Utils.showToasts(
+      "Please enter fuel sale details first.",
+      context,
+      ToastGravity.CENTER,
+    );
       return false;
     }
 
@@ -338,29 +349,32 @@ class _SalesCalculationPageState
       final readings = request.nozzleReadings;
 
       if (!hasImage) {
-        Utils.showToast("Please upload receipt image for unit $unit");
+        // Utils.showToast("Please upload receipt image for unit $unit");
+        Utils.showToasts("Please upload receipt image for unit $unit", context, ToastGravity.CENTER);
         return false;
       }
 
-      if (!hasDate) {
-        Utils.showToast("Please select a date for unit $unit");
+      if (!hasDate) { Utils.showToasts("Please select a date for unit $unit", context, ToastGravity.CENTER);
+        // Utils.showToast("Please select a date for unit $unit");
         return false;
       }
 
       if (!hasTime) {
-        Utils.showToast("Please select a time for unit $unit");
+        Utils.showToasts("Please select a time for unit $unit", context, ToastGravity.CENTER);
+        // Utils.showToast("Please select a time for unit $unit");
         return false;
       }
 
       if (readings == null || readings.isEmpty) {
-        Utils.showToast("Please enter nozzle readings for unit $unit");
+        Utils.showToasts("Please enter nozzle readings for unit $unit", context, ToastGravity.CENTER);
+        // Utils.showToast("Please enter nozzle readings for unit $unit");
         return false;
       }
 
       for (var reading in readings) {
         if (reading.closingReading == null || reading.closingReading == 0.0) {
-          Utils.showToast(
-              "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+          // Utils.showToast("Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+            Utils.showToasts("Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit", context, ToastGravity.CENTER);
           return false;
         }
       }
@@ -369,34 +383,5 @@ class _SalesCalculationPageState
     return true;
   }
 
-  // Future<bool> _validateDispensingUnitData(BuildContext context) async {
-  //   final provider = ref.read(salesCalculationProvider);
-  //   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-
-  //   for (var request in fuelSaleRequests) {
-  //     final unit = request.dispensingUnit;
-
-  //     final hasImage =
-  //         request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
-  //     final hasDate = request.date != null && request.date!.isNotEmpty;
-  //     final hasTime = request.time != null && request.time!.isNotEmpty;
-
-  //     final readings = request.nozzleReadings;
-
-  //     if (!hasImage || !hasDate || !hasTime || readings!.isEmpty) {
-  //       return false;
-  //     }
-
-  //     for (var reading in readings) {
-  //       if (reading.closingReading == null ||
-  //           reading.cumulativeVolume == null ||
-  //           reading.closingReading! <= 0 ||
-  //           reading.cumulativeVolume! <= 0) {
-  //         return false;
-  //       }
-  //     }
-  //   }
-
-  //   return true;
-  // }
+  
 }

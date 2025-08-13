@@ -10,6 +10,8 @@ class StringsUtil {
   static const CONFIRM_SUBMISSION = 'Confirm Submission?';
   static const UPDATE_SUBMISSION = 'Update Submission?';
   static const CONFIRM_UPDATION = 'Confirm Updation';
+  static const INSTRACTION = 'Instructions';
+
 
   static const VIEW_ALL = 'View All';
 

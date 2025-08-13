@@ -138,6 +138,12 @@ class Constant {
   static const Color GREYISH_BLUE = Color(0xFFC6C6C6);
   static const Color TAB_COLOR = Color(0xFFECECEC);
 
+
+  // CustomerAttedanceDashboard Color
+
+  static const Color PRESENT_ATTEDANCE = Color(0xFF009345);
+  static const Color LEAVE_ATTEDANCE = Color(0xFF59C290);
+  static const Color APPROVED_ATTEDANCE = Color(0xFFEAF7F1);
   
 
   //Font Weight

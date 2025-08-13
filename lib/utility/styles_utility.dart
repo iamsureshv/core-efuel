@@ -98,7 +98,7 @@ class AppStyles {
   static BoxDecoration listCardContainerDecoration(BuildContext context) {
     return BoxDecoration(
       color: Constant.WHITE_PRIMARY,
-      borderRadius: BorderRadius.circular(Constant.SIZE_06),
+      borderRadius: BorderRadius.circular(Constant.SIZE_08),
       boxShadow: [
         BoxShadow(
           color: Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),

@@ -403,7 +403,7 @@ class CreateDensityRegisterState
 
       if (missingImageFuelTypes.isNotEmpty) {
         message +=
-            'Please upload image(s) for: ${missingImageFuelTypes.join(", ")}.';
+            'Please upload image for: ${missingImageFuelTypes.join(", ")}.';
       }
 
       Utils.showToasts(message.trim(), context, ToastGravity.CENTER);

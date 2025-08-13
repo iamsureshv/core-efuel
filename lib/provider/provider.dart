@@ -729,7 +729,7 @@ final getFuelCreditDetailsProvider =
         '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditId=$creditId&creditReqType=$requestType&createdDate=$date';
   } else {
     url =
-        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
   }
 
   if (networkConnected) {

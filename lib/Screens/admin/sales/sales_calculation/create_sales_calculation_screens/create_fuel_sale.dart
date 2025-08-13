@@ -1,11 +1,9 @@
 import 'dart:math';
-
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
-
 import 'package:efuelsoft/model/dispensingUnitDetails.dart' as dispense;
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart'
     as sales;
@@ -104,23 +102,111 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   String scannedText = '';
   List<Map<String, String>> parsedResults = [];
 
+  // Future<void> captureReceipt(
+  //     String selectedDispenseUnit, List<dynamic> data, bool isEdit) async {
+  //   final provider = ref.read(salesCalculationProvider);
+  //   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+  //   final XFile? image = await picker1.pickImage(source: ImageSource.camera);
+  //   if (image != null) {
+  //     setState(() {
+  //       _receiptImages[selectedDispenseUnit]!.add(File(image.path));
+  //       // ref.watch(salesCalculationProvider)
+  //     });
+  //     await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
+  //   } else {
+  //     Utils.showToasts(
+  //       "No image captured.",
+  //       // ignore: use_build_context_synchronously
+  //       context,
+  //       ToastGravity.CENTER,
+  //     );
+  //   }
+  // }
+
+
   Future<void> captureReceipt(
-      String selectedDispenseUnit, List<dynamic> data, bool isEdit) async {
-    final XFile? image = await picker1.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      setState(() {
-        _receiptImages[selectedDispenseUnit]!.add(File(image.path));
-      });
-      await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
-    } else {
-      Utils.showToasts(
-        "No image captured.",
-        // ignore: use_build_context_synchronously
-        context,
-        ToastGravity.CENTER,
-      );
-    }
+  String selectedDispenseUnit,
+  List<dynamic> data,
+  bool isEdit,
+) async {
+  final provider = ref.read(salesCalculationProvider);
+  final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+
+  final XFile? image = await picker1.pickImage(source: ImageSource.camera);
+  if (image != null) {
+    setState(() {
+      _receiptImages[selectedDispenseUnit] ??= [];
+      _receiptImages[selectedDispenseUnit]!.add(File(image.path));
+    });
+
+    // ✅ Call OCR or text processing if needed
+    await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
+
+    // ✅ Get the matching ID from existing requests (fallback to 0 if not found)
+    final matchingRequest = fuelSaleRequests.firstWhere(
+      (req) => req.dispensingUnit == selectedDispenseUnit,
+      orElse: () => FuelSaleRequests(id: 0), // fallback if not present
+    );
+
+    final int id = matchingRequest.id??0;
+
+    // ✅ Now update the fuel sale request with new image and existing data
+    await _updateFuelSaleRequest(
+      id: id,
+      dispensingUnit: selectedDispenseUnit,
+    );
+  } else {
+    Utils.showToasts(
+      "No image captured.",
+      context,
+      ToastGravity.CENTER,
+    );
   }
+}
+
+Future<void> _updateFuelSaleRequest({
+  required int id,
+  required String dispensingUnit,
+}) async {
+  final currentState = ref.read(salesCalculationProvider);
+  final existingList = currentState.fuelSaleRequests ?? [];
+
+  final nozzleReadings = readingsByUnit[dispensingUnit] ?? [];
+
+  String? base64String;
+  if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+    Uint8List imageBytes =
+        await _receiptImages[dispensingUnit]!.first.readAsBytes();
+    base64String = base64Encode(imageBytes);
+  }
+
+  final String? date = _dateControllers[dispensingUnit]?.text;
+  final String? time = _timeControllers[dispensingUnit]?.text;
+
+  final updatedRequest = FuelSaleRequests(
+    id: id,
+    dispensingUnit: dispensingUnit,
+    date: date,
+    time: time,
+    receiptCopy: base64String,
+    nozzleReadings: nozzleReadings,
+  );
+
+  final updatedList = [...existingList];
+  final existingIdx = updatedList.indexWhere(
+    (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+  );
+
+  if (existingIdx >= 0) {
+    updatedList[existingIdx] = updatedRequest;
+  } else {
+    updatedList.add(updatedRequest);
+  }
+
+  ref.read(salesCalculationProvider.notifier).updateFuelSaleRequests(updatedList);
+}
+
+
 
   Future<void> processText(
     String imagePath,
@@ -482,82 +568,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                           ),
                           IconButton(
                             onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) => AlertDialog(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Instructions',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            FontWeight.w600,
-                                            20),
-                                      ),
-                                      IconButton(
-                                          onPressed: () {
-                                            NavUtil.onBackPressed(context);
-                                          },
-                                          icon: SvgPicture.asset(
-                                              ImageAndSvgUtils.CANCEL_ICON))
-                                    ],
-                                  ),
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        ' Make sure the receipt is placed flat and well-lit.',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_SECONDARY,
-                                            FontWeight.w400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        ' Ensure the reading values are clearly visible.',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_SECONDARY,
-                                            FontWeight.w400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        ' Capture the entire receipt including headers.',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_SECONDARY,
-                                            FontWeight.w400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        ' Avoid blurry or cropped images.',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_SECONDARY,
-                                            FontWeight.w400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        ' Use "Choose" to upload if you already have a photo.',
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_SECONDARY,
-                                            FontWeight.w400,
-                                            Constant.CONTAINER_SIZE_16),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
+                              _openExcelUploadDialog();
                             },
                             icon: SvgPicture.asset(
                                 ImageAndSvgUtils.DESCRIPTION_SVG),
@@ -749,6 +760,104 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openExcelUploadDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => FuelInputDialog(
+        fuelType: '',
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Row
+              Row(
+                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Padding(
+                    padding:  EdgeInsets.symmetric(horizontal:    8.0),
+                    child: Text(
+                      // 'Instructions',
+                      StringsUtil.INSTRACTION,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w600,
+                        20,
+                      ),
+                    ),
+                  ),
+                
+                ],
+              ),
+              const SizedBox(height: 12),
+                _buildInstruction(
+                    context,
+                    'Make sure the receipt is placed flat and well-lit.',
+                  ),
+                  _buildInstruction(
+                    context,
+                    'Ensure the reading values are clearly visible.',
+                  ),
+                  _buildInstruction(
+                    context,
+                    'Capture the entire receipt including headers.',
+                  ),
+                  _buildInstruction(
+                    context,
+                    'Avoid blurry or cropped images.',
+                  ),
+                  _buildInstruction(
+                    context,
+                    'Use "Choose" to upload if you already have a photo.',
+                  ),
+              // Instructional Texts
+              // Column(
+              //   crossAxisAlignment: CrossAxisAlignment.start,
+              //   children: [
+              //     _buildInstruction(
+              //       context,
+              //       'Make sure the receipt is placed flat and well-lit.',
+              //     ),
+              //     _buildInstruction(
+              //       context,
+              //       'Ensure the reading values are clearly visible.',
+              //     ),
+              //     _buildInstruction(
+              //       context,
+              //       'Capture the entire receipt including headers.',
+              //     ),
+              //     _buildInstruction(
+              //       context,
+              //       'Avoid blurry or cropped images.',
+              //     ),
+              //     _buildInstruction(
+              //       context,
+              //       'Use "Choose" to upload if you already have a photo.',
+              //     ),
+              //   ],
+              // ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInstruction(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        "* ${text}",
+        style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+            FontWeight.w400, Constant.CONTAINER_SIZE_16),
       ),
     );
   }

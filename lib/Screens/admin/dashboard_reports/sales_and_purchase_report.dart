@@ -129,7 +129,7 @@ class _SalesAndPurchaseReportsScreenState
           child: Column(
             children: [
               SizedBox(
-                height: 38,
+                height: 32,
                 child: Row(
                   children: [
                     Expanded(
@@ -490,7 +490,7 @@ class _SalesAndPurchaseReportsScreenState
 
   Widget _buildTabHeader(BuildContext context) {
     return SizedBox(
-      height: 38,
+      height: 32,
       child: Row(
         children: StockTab.values.map((tab) {
           final isSelected = selectedStockTab == tab;

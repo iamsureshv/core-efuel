@@ -206,47 +206,50 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
         onTap: () => _navigateToSaleScreen(context, sale),
         child: Container(
           decoration: AppStyles.listCardContainerDecoration(context),
-          child: ListTile(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  sale["date"] ?? "",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-                Text(
-                  sale["user"] ?? "N/A",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                ),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (sale["status"] != null &&
-                    (sale["status"] as String).isNotEmpty)
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: ListTile(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    sale["status"] ?? "",
+                    sale["date"] ?? "",
                     style: AppStyles.customTextStyle(
                       context,
-                      _getStatusColor(sale["status"]),
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                  Text(
+                    sale["user"] ?? "N/A",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
                       Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
-                SizedBox(width: Constant.SIZE_05),
-                SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
-              ],
+                ],
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (sale["status"] != null &&
+                      (sale["status"] as String).isNotEmpty)
+                    Text(
+                      sale["status"] ?? "",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        _getStatusColor(sale["status"]),
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  SizedBox(width: Constant.SIZE_05),
+                  SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                ],
+              ),
             ),
           ),
         ),

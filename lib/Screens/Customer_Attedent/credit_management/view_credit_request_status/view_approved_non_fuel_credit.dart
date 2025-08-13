@@ -18,7 +18,8 @@ class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
   final int id;
   final int creditId;
   final String name;
-  final String date;
+  final String createddate;
+  final String approveddate;
   final String company;
   final List<int> creditIds;
   final String status;
@@ -27,7 +28,8 @@ class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
     required this.id,
     required this.creditId,
     required this.name,
-    required this.date,
+    required this.createddate,
+    required this.approveddate,
     required this.company,
     required this.creditIds,
     required this.status,
@@ -44,7 +46,7 @@ class CreditPendingApprovalState
   @override
   void initState() {
     super.initState();
-    Utils.printLog("${widget.name}  ${widget.date}");
+    Utils.printLog("${widget.name}  ${widget.approveddate}");
   }
 
   String _formatDate(String date) {
@@ -80,7 +82,7 @@ class CreditPendingApprovalState
       'partUrl': widget.status == "Approved"
           ? "efuel/credit/getcreditdetailsafterapprove?"
           : "efuel/credit/getcreditdetailsafterapprove?",
-      'createdDate': _formatApiDate(widget.date),
+      'approvedDate': _formatApiDate(widget.approveddate),
       'creditReqType': "NON_FUEL"
     });
     final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
@@ -120,7 +122,7 @@ class CreditPendingApprovalState
                                 Constant.CONTAINER_SIZE_24),
                           ),
                           Text(
-                            _formatDate(widget.date),
+                            _formatDate(widget.approveddate),
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,

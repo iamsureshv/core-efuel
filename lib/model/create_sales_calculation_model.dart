@@ -118,6 +118,9 @@ class FuelSaleRequests {
         nozzleReadings!.add(new NozzleReadings.fromJson(v));
       });
     }
+
+
+    
   }
 
   Map<String, dynamic> toJson() {
@@ -131,6 +134,11 @@ class FuelSaleRequests {
           this.nozzleReadings!.map((v) => v.toJson()).toList();
     }
     return data;
+  }
+
+   @override
+  String toString() {
+    return 'FuelSaleRequests(id: $id, dispensingUnit: $dispensingUnit, receiptCopy: $receiptCopy, date: $date, time: $time, nozzleReadings: $nozzleReadings)';
   }
 }
 

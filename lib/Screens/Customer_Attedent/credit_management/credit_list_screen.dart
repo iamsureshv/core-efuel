@@ -342,7 +342,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       // }
                     },
                     child: Container(
-                      margin: const EdgeInsets.only(bottom: 10),
+                      margin: const EdgeInsets.symmetric(vertical:  8),
                       padding: const EdgeInsets.all(10),
                       decoration:
                           AppStyles.listCardContainerDecoration(context),
@@ -582,7 +582,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "Default Name",
-                                    date: item.createdDate ?? "Default Date",
+                                     createddate: item.createdDate ?? "Default Date",
+                                    approveddate: item.approvedDate ?? "Default Date",
                                     company: item.companyName ?? "Company Name",
                                   ),
                                 );
@@ -597,7 +598,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     id: item.customerId!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName!,
-                                    date: item.createdDate!,
+                                    approvedDate: item.approvedDate!,
                                     company: item.companyName!,
                                     status: item.status!,
                                   ),
@@ -619,7 +620,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "Default Name",
-                                    date: item.createdDate ?? "Default Date",
+                                    createddate: item.createdDate ?? "Default Date",
+                                    approveddate: item.approvedDate ?? "Default Date",
                                     company: item.companyName ?? "Company Name",
                                   ),
                                 );
@@ -681,7 +683,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                       id: item.customerId!,
                                       creditIds: item.creditIds!,
                                       name: item.customerName!,
-                                      date: item.createdDate!,
+                                      approvedDate: item.approvedDate!,
                                       company: item.companyName!,
                                       status: item.status!),
                                 );

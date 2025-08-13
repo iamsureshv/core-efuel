@@ -457,11 +457,14 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                     ),
                   ),
                   // Expenses List
+                  SizedBox(height: Constant.SIZE_05),
                   ...monthData.expenseList?.map<Widget>((request) {
                         return Padding(
                           padding:
                               EdgeInsets.symmetric(vertical: Constant.SIZE_05),
+                              
                           child: Container(
+                            margin: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),
                             child: ListTile(
@@ -487,6 +490,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                       Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
+                                  
                                 ],
                               ),
                               trailing: SvgPicture.asset(

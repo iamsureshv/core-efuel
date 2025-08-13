@@ -12,7 +12,7 @@ import 'package:intl/intl.dart';
 
 class ViewApprovedCreditFuel extends ConsumerStatefulWidget {
   final String name;
-  final String date;
+  final String approvedDate;
   final String company;
   final int id;
   final String status;
@@ -21,7 +21,7 @@ class ViewApprovedCreditFuel extends ConsumerStatefulWidget {
   const ViewApprovedCreditFuel({
     required this.id,
     required this.name,
-    required this.date,
+    required this.approvedDate,
     required this.company,
     required this.status,
     required this.creditIds,
@@ -60,7 +60,7 @@ class ViewApprovedCreditFuelState
     var params = jsonEncode({
       'id': widget.id.toString(),
       'creditIds': widget.creditIds,
-      'createdDate': _formatApiDate(widget.date),
+      'createdDate': _formatApiDate(widget.approvedDate),
       'partUrl': widget.status == "Approved"
           ? "efuel/credit/getcreditdetailsafterapprove?"
           : "efuel/credit/fuelcreditapproveddetails?",
@@ -260,15 +260,18 @@ class ViewApprovedCreditFuelState
                 },
                 loading: () => Center(child: ColorLoader3()),
                 error: (err, stack) => Center(
-                    child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                )),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                                        "${err}",
+                                        style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                                        ),
+                                      ),
+                    )),
               ),
               if (_isLoading) SizedBox(child: ColorLoader3())
             ],

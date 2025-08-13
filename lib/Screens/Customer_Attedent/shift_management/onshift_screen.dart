@@ -457,40 +457,34 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
+            Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      Utils.toSlashDateFormat(shift.startDate!),
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                  ],
-                ),
                 Text(
-                    shift.status! == "Pending"
-                        ? "Admin hasn’t approved yet"
-                        : shift.status! == "Rejected"
-                            ? "Admin rejected the leave request"
-                            : "",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        shift.status! == "Pending"
-                            ? Constant.BLACK_PRIMARY
-                            : statusColor,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16)),
+                  Utils.toSlashDateFormat(shift.startDate!),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
               ],
             ),
+            Text(
+                shift.status! == "Pending"
+                    ? "Admin hasn’t approved yet"
+                    : shift.status! == "Rejected"
+                        ? "Admin rejected the leave request"
+                        : "",
+                style: AppStyles.customTextStyle(
+                    context,
+                    shift.status! == "Pending"
+                        ? Constant.BLACK_PRIMARY
+                        : statusColor,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16)),
             Text(
               shift.status! == "Pending"
                   ? "Requested for leave"

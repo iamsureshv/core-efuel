@@ -1,3 +1,15 @@
+import java.util.Properties
+import java.io.FileInputStream
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties()
+
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -30,27 +42,29 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+    
+   signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+            storeFile = file(keystoreProperties["storeFile"] as String)
+            storePassword = keystoreProperties["storePassword"] as String
+        }
+    }
 
 
      buildTypes {
-        release {
-            // Enables code shrinking, obfuscation, and optimization
-            isMinifyEnabled = true
-            // Enables resource shrinking, which removes unused resources
-            isShrinkResources = true
-            // Specifies the ProGuard rules file for code shrinking
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            // Configure your signing config if available
-            // signingConfig = signingConfigs.getByName("release")
+    release {
+    signingConfig = signingConfigs.getByName("release")
+    isMinifyEnabled = true
+    isShrinkResources = true
+    proguardFiles(
+      getDefaultProguardFile("proguard-android-optimize.txt"),
+      "proguard-rules.pro"
+    )
+  }
+}
 
-             ndk {
-            debugSymbolLevel = "none"
-        }
-        }
-    }
 }
 
 flutter {
@@ -63,4 +77,3 @@ dependencies {
     implementation("com.google.gms:google-services:4.3.15")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
-

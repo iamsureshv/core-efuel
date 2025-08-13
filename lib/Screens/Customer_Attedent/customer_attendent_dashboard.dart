@@ -903,11 +903,11 @@ class _CustomerAttendentDashboardScreenState
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        _buildLegendItem(context, "Present", Colors.green),
+        _buildLegendItem(context, "Present",  Constant.PRESENT_ATTEDANCE),
         const SizedBox(width: 12),
-        _buildLegendItem(context, "Leave", Colors.lightGreen),
+        _buildLegendItem(context, "Leave", Constant.LEAVE_ATTEDANCE),
         const SizedBox(width: 12),
-        _buildLegendItem(context, "Approved leave", Colors.greenAccent),
+        _buildLegendItem(context, "Approved leave", Constant.APPROVED_ATTEDANCE),
       ],
     );
   }
@@ -1071,11 +1071,11 @@ class _CustomerAttendentDashboardScreenState
             // If today, apply the todayTextStyle and todayDecoration manually
             return _buildCell(day, const Color(0xFF268F5D), true);
           } else if (presentDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, const Color(0xFF268F5D)); // Present days
+            return _buildCell(day, Constant.PRESENT_ATTEDANCE); // Present days
           } else if (leaveDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, const Color(0xFF59C290)); // Leave days
+            return _buildCell(day, Constant.LEAVE_ATTEDANCE); // Leave days
           } else if (approvedLeaveDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, Colors.red); // Approved leave
+            return _buildCell(day, Constant.APPROVED_ATTEDANCE); // Approved leave
           }
           return null;
         },

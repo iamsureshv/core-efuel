@@ -208,7 +208,7 @@ class Utils {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.CENTER,
         timeInSecForIosWeb: Constant.MAX_LINE_1,
-        backgroundColor: Constant.containerColor,
+        backgroundColor: Constant.BLACK_SECONDARY,
         textColor: Constant.WHITE_PRIMARY,
         fontSize: Constant.CONTAINER_SIZE_16);
   }

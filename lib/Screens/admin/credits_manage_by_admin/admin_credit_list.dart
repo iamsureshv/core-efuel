@@ -483,8 +483,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         creditIds: item.creditIds!,
                                         name:
                                             item.customerName ?? "Default Name",
-                                        date:
-                                            item.createdDate ?? "Default Date",
+                                            createddate:
+                                            item.createdDate ?? "N/A",
+                                            approveddate: item.approvedDate??"",
                                         company:
                                             item.companyName ?? "Company Name",
                                       ),
@@ -500,7 +501,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         id: item.customerId!,
                                         creditIds: item.creditIds!,
                                         name: item.customerName!,
-                                        date: item.createdDate!,
+                                        approvedDate: item.approvedDate!,
                                         company: item.companyName!,
                                         status: item.status!,
                                       ),
@@ -522,11 +523,12 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         status: item.status!,
                                         creditIds: item.creditIds!,
                                         name:
-                                            item.customerName ?? "Default Name",
-                                        date:
-                                            item.createdDate ?? "Default Date",
+                                            item.customerName ?? "N/A",
+                                        createddate:
+                                            item.createdDate ?? "N/A",
+                                            approveddate: item.approvedDate??"",
                                         company:
-                                            item.companyName ?? "Company Name",
+                                            item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -595,7 +597,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           id: item.customerId!,
                                           creditIds: item.creditIds!,
                                           name: item.customerName!,
-                                          date: item.createdDate!,
+                                          approvedDate: item.approvedDate!,
                                           company: item.companyName!,
                                           status: item.status!),
                                     );
