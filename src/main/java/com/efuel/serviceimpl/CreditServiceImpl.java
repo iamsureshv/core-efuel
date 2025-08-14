@@ -415,32 +415,110 @@ public class CreditServiceImpl implements CreditService {
         return EfuelConstants.NON_FUEL_CREDIT_SUCCESSSFULL;
     }
 
+//    private void sendCreditNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType) {
+//        try {
+//            User senderUser = userRepository.findById(senderUserId)
+//                    .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
+//
+//            int senderRoleId = senderUser.getRole().getId();
+//            Integer targetRoleId = null;
+//
+//            if (senderRoleId == 1) {
+//                targetRoleId = 2;
+//            } else if (senderRoleId == 2) {
+//                targetRoleId = 3;
+//            } else {
+//                log.info("Admin created the credit. No approval or notification needed.");
+//                return;
+//            }
+//
+//            LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+//            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId,todaysDate);
+//            if (recipients == null || recipients.isEmpty()) {
+//                log.warn("No user found with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+//                return;
+//            }
+//
+//            String title = "New Credit Request - " + creditRequestType.name();
+//            String body = String.format("User %s has initiated a %s credit at petrol pump ID %d. Approval required.",
+//                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
+//
+//            NotificationDetails notificationDetails = new NotificationDetails();
+//            notificationDetails.setTitle(title);
+//            notificationDetails.setSubject(body);
+//            notificationDetails.setNotificationType("CREDIT_REQUEST");
+//            notificationDetails.setStatus("Pending");
+//            notificationDetails.setPetrolPumpId(petrolPumpId);
+//            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+//
+//            log.info("Sending credit notification for approval to role ID: {}", targetRoleId);
+//
+//            List<UserNoticeMapping> mappings = new ArrayList<>();
+//
+//            for (User recipient : recipients) {
+//                UserNoticeMapping mapping = new UserNoticeMapping();
+//                mapping.setSenderId(senderUserId);
+//                mapping.setReceiverId(recipient.getId());
+//                mapping.setNotificationId(notificationDetails.getId());
+//                mapping.setIsRead(false);
+//                mappings.add(mapping);
+//            }
+//            userNoticeMappingRepository.saveAll(mappings);
+//            List<String> deviceTokens = recipients.stream()
+//                    .map(User::getDeviceId)
+//                    .filter(Objects::nonNull)
+//                    .toList();
+//
+//            if (deviceTokens.isEmpty()) {
+//                log.warn("No device tokens found for users with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+//                return;
+//            }
+//
+//            NotificationRequestNew request = new NotificationRequestNew();
+//            request.setTitle(title);
+//            request.setBody(body);
+//            request.setDeviceTokens(deviceTokens);
+//
+//            log.info("Sending push notification to devices: {}", deviceTokens);
+//            String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+//            log.info("Push notification result: {}", result);
+//
+//        } catch (Exception e) {
+//            log.error("Error sending credit notification: {}", e.getMessage(), e);
+//        }
+//    }
+
+
     private void sendCreditNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType) {
         try {
             User senderUser = userRepository.findById(senderUserId)
                     .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
 
             int senderRoleId = senderUser.getRole().getId();
-            Integer targetRoleId = null;
+            List<Integer> targetRoleIds = new ArrayList<>();
 
             if (senderRoleId == 1) {
-                targetRoleId = 2;
+                // Cashier/Attendant → Manager + Admin
+                targetRoleIds.add(2);
+                targetRoleIds.add(3);
             } else if (senderRoleId == 2) {
-                targetRoleId = 3;
+                // Manager → Admin only
+                targetRoleIds.add(3);
             } else {
                 log.info("Admin created the credit. No approval or notification needed.");
                 return;
             }
 
-            LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-            List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, petrolPumpId,todaysDate);
+            LocalDateTime todaysDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+
+            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId, todaysDate);
             if (recipients == null || recipients.isEmpty()) {
-                log.warn("No user found with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+                log.warn("No users found with roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
                 return;
             }
 
             String title = "New Credit Request - " + creditRequestType.name();
-            String body = String.format("User %s has initiated a %s credit at petrol pump ID %d. Approval required.",
+            String body = String.format("User %s has initiated a %s credit. Approval required.",
                     senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
 
             NotificationDetails notificationDetails = new NotificationDetails();
@@ -451,10 +529,9 @@ public class CreditServiceImpl implements CreditService {
             notificationDetails.setPetrolPumpId(petrolPumpId);
             notificationDetails = notificationDetailsRepository.save(notificationDetails);
 
-            log.info("Sending credit notification for approval to role ID: {}", targetRoleId);
+            log.info("Sending credit notification for approval to roles: {}", targetRoleIds);
 
             List<UserNoticeMapping> mappings = new ArrayList<>();
-
             for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
@@ -464,13 +541,15 @@ public class CreditServiceImpl implements CreditService {
                 mappings.add(mapping);
             }
             userNoticeMappingRepository.saveAll(mappings);
+
             List<String> deviceTokens = recipients.stream()
                     .map(User::getDeviceId)
                     .filter(Objects::nonNull)
+                    .filter(token -> !token.isEmpty())
                     .toList();
 
             if (deviceTokens.isEmpty()) {
-                log.warn("No device tokens found for users with role {} at petrol pump ID: {}", targetRoleId, petrolPumpId);
+                log.warn("No device tokens found for roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
                 return;
             }
 
@@ -478,6 +557,7 @@ public class CreditServiceImpl implements CreditService {
             request.setTitle(title);
             request.setBody(body);
             request.setDeviceTokens(deviceTokens);
+
 
             log.info("Sending push notification to devices: {}", deviceTokens);
             String result = PushNotificationService.sendNotificationToMultipleDevices(request);
@@ -487,7 +567,6 @@ public class CreditServiceImpl implements CreditService {
             log.error("Error sending credit notification: {}", e.getMessage(), e);
         }
     }
-
 
 
     private boolean isValidRole(Integer roleId) {
@@ -610,49 +689,46 @@ public class CreditServiceImpl implements CreditService {
 
 
     public void sendCreditApprovalNotification(User sender, String creditStatus, Integer creditId, Integer petrolPumpId) {
-        if (sender == null || sender.getDeviceId() == null || sender.getDeviceId().isEmpty()) {
+        if (sender == null) {
             return;
         }
 
-        List<User> receivers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+        // Fetch credit request
+        CreditDetails creditRequest = creditRepository.findById(creditId)
+                .orElseThrow(() -> new RuntimeException("Credit request not found for ID: " + creditId));
 
-        if (receivers == null || receivers.isEmpty()) {
+        // The attendant who created the credit
+        User attendant = creditRequest.getUser();
+        if (attendant == null || attendant.getDeviceId() == null || attendant.getDeviceId().isEmpty()) {
+            log.warn("No attendant found or device ID missing for credit ID: {}", creditId);
             return;
         }
+
+        // Create notification
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle("Credit " + creditStatus);
-        notification.setSubject("Credit request (ID: " + creditId + ") has been " + creditStatus.toLowerCase() + ".");
+        notification.setSubject("Your credit request has been " + creditStatus.toLowerCase() + ".");
         notification.setNotificationType("CREDIT_APPROVAL");
         notification.setStatus(EfuelConstants.PENDING);
         notification.setPetrolPumpId(petrolPumpId);
         notificationDetailsRepository.save(notification);
 
-        List<UserNoticeMapping> mappings = new ArrayList<>();
-        List<String> deviceTokens = new ArrayList<>();
+        // Create mapping
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setSenderId(sender.getId()); // Approver
+        mapping.setReceiverId(attendant.getId()); // Attendant
+        mapping.setNotificationId(notification.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
 
-        for (User receiver : receivers) {
-            if (receiver.getDeviceId() != null && !receiver.getDeviceId().isEmpty()) {
-                UserNoticeMapping mapping = new UserNoticeMapping();
-                mapping.setSenderId(sender.getId());
-                mapping.setReceiverId(receiver.getId());
-                mapping.setNotificationId(notification.getId());
-                mapping.setIsRead(false);
-
-                mappings.add(mapping);
-                deviceTokens.add(receiver.getDeviceId());
-            }
-        }
-        userNoticeMappingRepository.saveAll(mappings);
-
-
-        if (!deviceTokens.isEmpty()) {
-            NotificationRequestNew notificationRequest = new NotificationRequestNew();
-            notificationRequest.setTitle(notification.getTitle());
-            notificationRequest.setBody(notification.getSubject());
-            notificationRequest.setDeviceTokens(deviceTokens);
-            PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
-        }
+        // Send push notification
+        NotificationRequestNew notificationRequest = new NotificationRequestNew();
+        notificationRequest.setTitle(notification.getTitle());
+        notificationRequest.setBody(notification.getSubject());
+        notificationRequest.setDeviceTokens(List.of(attendant.getDeviceId()));
+        PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
     }
+
 
 
 
@@ -815,8 +891,6 @@ public class CreditServiceImpl implements CreditService {
         if (!isAdmin) {
             throw new AccessDeniedException(EfuelConstants.ADMIN_CAN_ADD);
         }
-
-        Optional<Customer> existingCustomerByCompanyName = customerRepository.findByCompanyName(request.getCompanyName());
         Optional<Customer> existingCustomerByPhoneNumber = customerRepository.findByPhoneNumber(request.getPhoneNumber());
 
 
@@ -1499,19 +1573,25 @@ public class CreditServiceImpl implements CreditService {
         if (customerId == null || creditReqType == null || creditReqType.trim().isEmpty()) {
             throw new IllegalArgumentException("customerId and creditReqType are mandatory.");
         }
+
         User user = null;
         if (userId != null) {
             user = userRepository.findById(userId)
                     .orElseThrow(() -> new ResourceNotFoundException(EfuelConstants.USER_NOT_FOUND));
         }
+
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
                 customerId, CreditRequestType.valueOf(creditReqType));
 
         System.out.println("Total Records Retrieved: " + creditDetailsList.size());
+
+        // Filter APPROVED only
         creditDetailsList = creditDetailsList.stream()
                 .filter(cd -> EfuelConstants.APPROVED.equalsIgnoreCase(cd.getStatus()))
                 .collect(Collectors.toList());
         System.out.println("After APPROVED Filter: " + creditDetailsList.size());
+
+        // Filter by user if provided
         if (userId != null) {
             String userFullName = user.getFullName();
             creditDetailsList = creditDetailsList.stream()
@@ -1520,24 +1600,31 @@ public class CreditServiceImpl implements CreditService {
             System.out.println("After CreatedBy Filter: " + creditDetailsList.size());
         }
 
+        // Filter by approved date if provided
         if (approvedDate != null && !approvedDate.isEmpty()) {
+            String normalizedDate = approvedDate.trim().replaceAll("\\s+", " ");
+            SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+
             try {
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-                LocalDateTime filterDate = LocalDateTime.parse(approvedDate, formatter);
+                // Convert input string to Date
+                Date filterDate = sdf.parse(normalizedDate);
 
                 creditDetailsList = creditDetailsList.stream()
                         .filter(cd -> {
                             if (cd.getApprovedDate() == null) return false;
-                            LocalDateTime approvedDateTime = cd.getApprovedDate().toInstant()
-                                    .atZone(ZoneId.systemDefault())
-                                    .toLocalDateTime();
-                            return approvedDateTime.format(formatter).equals(filterDate.format(formatter));
+
+                            // Truncate both dates to minutes
+                            String entityDateFormatted = sdf.format(cd.getApprovedDate());
+                            String filterDateFormatted = sdf.format(filterDate);
+
+                            return entityDateFormatted.equals(filterDateFormatted);
                         })
                         .collect(Collectors.toList());
 
-                System.out.println("After ApprovedDate Filter: " + creditDetailsList.size());
-            } catch (DateTimeParseException e) {
-                throw new IllegalArgumentException("Invalid date format. Use 'dd-MM-yyyy HH:mm'.");
+            } catch (ParseException e) {
+                throw new IllegalArgumentException(
+                        "Invalid date format. Use 'dd-MM-yyyy HH:mm' with a space between date and time."
+                );
             }
         }
 
@@ -1545,25 +1632,22 @@ public class CreditServiceImpl implements CreditService {
             throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
         }
 
+// Group results using Date directly
+        SimpleDateFormat groupFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
                         cd.getCreatedBy() + "|" +
                         cd.getApprovedBy() + "|" +
-                        (cd.getApprovedDate() != null
-                                ? cd.getApprovedDate().toInstant()
-                                .atZone(ZoneId.systemDefault())
-                                .toLocalDateTime()
-                                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))
-                                : "")));
+                        (cd.getApprovedDate() != null ? groupFormat.format(cd.getApprovedDate()) : "")));
 
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToConsolidatedResponse)
                 .collect(Collectors.toList());
+
+
     }
 
-
-
-    private Map<String, Object> mapToConsolidatedResponse(List<CreditDetails> creditDetailsList) {
+        private Map<String, Object> mapToConsolidatedResponse(List<CreditDetails> creditDetailsList) {
         Map<String, Object> responseMap = new LinkedHashMap<>();
 
         if (!creditDetailsList.isEmpty()) {
@@ -1873,7 +1957,13 @@ public class CreditServiceImpl implements CreditService {
             System.out.println("AdvanceSalary Entity: " + advanceSalary);
 
             advanceSalaryRepository.save(advanceSalary);
-            sendAdvanceSalaryNotificationToAdmins(user, advanceSalaryInput.getPetrolPumpId(), advanceSalaryInput.getPurpose());
+            sendAdvanceSalaryNotificationToAdmins(
+                    user,
+                    advanceSalaryInput.getPetrolPumpId(),
+                    advanceSalaryInput.getPurpose(),
+                    advanceSalaryInput.getRequestedAmount(),
+                    LocalDateTime.now()
+            );
             System.out.println("AdvanceSalary saved successfully!");
         } catch (Exception e) {
             System.err.println("Error occurred while saving AdvanceSalary: " + e.getMessage());
@@ -1882,13 +1972,17 @@ public class CreditServiceImpl implements CreditService {
         }
     }
 
-    public void sendAdvanceSalaryNotificationToAdmins(User sender, Integer petrolPumpId, String purpose) {
+    public void sendAdvanceSalaryNotificationToAdmins(User sender, Integer petrolPumpId, String purpose, Double requestedAmount, LocalDateTime requestedDate) {
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
 
-        if (CollectionUtils.isNotEmpty(adminUsers)) {
+        if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No Admin users found. Notification not sent.");
             return;
         }
+
+        // Format the date & time like: 27/11/2024 | 10:23 am
+        String formattedDateTime = requestedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy | hh:mm a"));
+
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("Advance Salary Request");
         notificationDetails.setSubject("Advance salary requested by " + sender.getFullName() + " for: " + purpose);
@@ -1896,28 +1990,42 @@ public class CreditServiceImpl implements CreditService {
         notificationDetails.setStatus(EfuelConstants.PENDING);
         notificationDetails.setPetrolPumpId(petrolPumpId);
         notificationDetailsRepository.save(notificationDetails);
+
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("Advance Salary Request");
-        notification.setBody("Advance salary request from " + sender.getFullName());
+
+        // 👇 This will match the format shown in your UI
+        String messageBody = String.format(
+                "%s\nHe has requested an advance salary of ₹%.2f. Please review and take appropriate action.\n%s",
+                sender.getFullName(),
+                requestedAmount,
+                formattedDateTime
+        );
+        notification.setBody(messageBody);
 
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
                 .filter(Objects::nonNull)
+                .filter(token -> !token.trim().isEmpty())
                 .collect(Collectors.toList());
-        notification.setDeviceTokens(deviceTokens);
 
-        Map<String, String> dataMap = Map.of(
-                "status", EfuelConstants.PENDING,
-                "userId", String.valueOf(sender.getId()),
-                "notificationId", String.valueOf(notificationDetails.getId())
-        );
-        notification.setData(dataMap);
+        if (CollectionUtils.isEmpty(deviceTokens)) {
+            log.warn("No device tokens available. Push notification will not be sent.");
+        } else {
+            notification.setDeviceTokens(deviceTokens);
 
-        String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
-        log.info("Push Notification Result: {}", notificationResponse);
+            Map<String, String> dataMap = Map.of(
+                    "status", EfuelConstants.PENDING,
+                    "userId", String.valueOf(sender.getId()),
+                    "notificationId", String.valueOf(notificationDetails.getId())
+            );
+            notification.setData(dataMap);
+
+            String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
+            log.info("Push Notification Result: {}", notificationResponse);
+        }
 
         List<UserNoticeMapping> mappings = new ArrayList<>();
-
         for (User admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(admin.getId());
@@ -1930,7 +2038,6 @@ public class CreditServiceImpl implements CreditService {
 
         log.info("Advance salary notification created and mapped for all Admins.");
     }
-
 
     @Override
     public List<Map<String, Object>> getCreditDetails(Integer customerId, String creditReqType, Integer creditId,Integer petrolPumpId, String statusGroup, YearMonth month) {

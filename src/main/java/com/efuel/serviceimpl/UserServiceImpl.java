@@ -1501,6 +1501,7 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException("Please provide either emailId or userId");
             }
 
+
             // Set the new encoded password
             user.setPassword(passwordEncoder.encode(input.getNewPassword()));
 
@@ -1514,12 +1515,16 @@ public class UserServiceImpl implements UserService {
 
             response.put("message", "Password reset successful");
             return response;
+//            NotificationForLogout(input.getUserId());
 
         } catch (RuntimeException e) {
             log.error("Error in resetPassword: {}", e.getMessage());
             throw e;
         }
     }
+
+
+
 
 
     @Override

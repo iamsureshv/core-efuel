@@ -34,10 +34,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -527,13 +524,15 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     public List<MonthlyPurchaseResponse> getMonthlyPurchases(Integer petrolPumpId) {
         List<PurchaseDetails> allPurchases = purchaseRepository.getPurchasesByPetrolPump(petrolPumpId);
-        Map<String, List<PurchaseListResponse>> groupedPurchases = new HashMap<>();
+
+        allPurchases.sort(Comparator.comparing(PurchaseDetails::getCreatedTime).reversed());
+
+        Map<YearMonth, List<PurchaseListResponse>> groupedPurchases = new TreeMap<>(
+                Comparator.reverseOrder()
+        );
 
         for (PurchaseDetails purchase : allPurchases) {
-            String month = purchase.getCreatedTime()
-                    .getMonth()
-                    .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-            String monthYear = month + "-" + purchase.getCreatedTime().getYear();
+            YearMonth ym = YearMonth.from(purchase.getCreatedTime());
 
             PurchaseListResponse purchaseListInput = new PurchaseListResponse(
                     purchase.getVendorName(),
@@ -544,13 +543,18 @@ public class PurchaseServiceImpl implements PurchaseService {
             );
 
             groupedPurchases
-                    .computeIfAbsent(monthYear, k -> new ArrayList<>())
+                    .computeIfAbsent(ym, k -> new ArrayList<>())
                     .add(purchaseListInput);
         }
 
         List<MonthlyPurchaseResponse> monthlyPurchases = new ArrayList<>();
-        for (Map.Entry<String, List<PurchaseListResponse>> entry : groupedPurchases.entrySet()) {
-            monthlyPurchases.add(new MonthlyPurchaseResponse(entry.getKey(), entry.getValue()));
+        for (Map.Entry<YearMonth, List<PurchaseListResponse>> entry : groupedPurchases.entrySet()) {
+            entry.getValue().sort(Comparator.comparing(PurchaseListResponse::getInvoiceDate).reversed());
+
+            String monthName = entry.getKey().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            String monthYear = monthName + "-" + entry.getKey().getYear();
+
+            monthlyPurchases.add(new MonthlyPurchaseResponse(monthYear, entry.getValue()));
         }
 
         return monthlyPurchases;

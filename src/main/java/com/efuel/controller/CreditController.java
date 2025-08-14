@@ -140,6 +140,11 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
                                               @RequestParam(required = false) Integer creditId,
                                               @RequestParam(required = false) Integer petrolPumpId) {
         try {
+            if (customerId == null || creditReqType == null || createdDate == null) {
+                return ResponseEntity.badRequest()
+                        .body(Collections.singletonMap(EfuelConstants.ERROR, "Missing required parameters: customerId, creditReqType, createdDate."));
+            }
+
             List<Map<String, Object>> creditDetails = creditService.getCreditDetailsByUserOrCustomer(userId, customerId, creditReqType, createdDate,creditId,petrolPumpId);
             return ResponseEntity.ok(creditDetails);
         } catch (IllegalArgumentException e) {
@@ -422,21 +427,52 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
     public ResponseEntity<?> getCreditDetailsAfterApprove(
             @RequestParam(required = false) Integer userId,
             @RequestParam(required = false) Integer customerId,
-            @RequestParam String creditReqType,
+            @RequestParam(required = false) String creditReqType,
             @RequestParam(required = false) String approvedDate
     ) {
         try {
-            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsAfterApproveByUserOrCustomer(
-                    userId, customerId, creditReqType, approvedDate);
+
+            if (creditReqType == null || creditReqType.trim().isEmpty() ||
+                    approvedDate == null || approvedDate.trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(Collections.singletonMap(EfuelConstants.ERROR,
+                                "Missing required parameters: creditReqType, approvedDate."));
+            }
+            String finalApprovedDate = Optional.ofNullable(approvedDate)
+                    .map(String::trim)
+                    .filter(date -> !date.isEmpty())
+                    .orElse(null);
+
+            List<Map<String, Object>> creditDetails =
+                    creditService.getCreditDetailsAfterApproveByUserOrCustomer(
+                            userId, customerId, creditReqType, finalApprovedDate
+                    );
+            System.err.println(creditDetails);
+            if (creditDetails.isEmpty()) {
+                throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
+            }
             return ResponseEntity.ok(creditDetails);
+
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            e.printStackTrace();
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            e.printStackTrace();  // print full stack trace in console
+            String cleanMessage = Optional.ofNullable(e.getMessage())
+                    .map(msg -> msg.contains("(Service:") ? msg.substring(0, msg.indexOf("(Service:")).trim() : msg)
+                    .orElse("Unknown error");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, cleanMessage));
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+            e.printStackTrace();  // print full stack trace in console
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
         }
     }
+
 
 
     @PutMapping("/updatecreditsforfuel")

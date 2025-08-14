@@ -925,27 +925,53 @@ public class UserController {
         }
     }
 
+//    @PostMapping("/logout")
+//    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
+//        try {
+//            if (authentication != null && authentication.isAuthenticated()) {
+//                String username = authentication.getName();
+//                log.info("Attempting logout for user: {}", username);
+//
+//                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
+//
+//                if (optionalUser.isPresent()) {
+//                    User user = optionalUser.get();
+//                    userRepository.save(user);
+//                    log.info("Device ID cleared for user: {}", user.getId());
+//                } else {
+//                    log.warn("User not found during logout: {}", username);
+//                }
+//            } else {
+//                log.warn("Authentication is null or not authenticated");
+//            }
+//
+//            SecurityContextHolder.clearContext();
+//
+//            return ResponseEntity.ok(Map.of(
+//                    EfuelConstants.MESSAGE, "User logged out successfully",
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            ));
+//        } catch (Exception e) {
+//            log.error("Error occurred during logout: {}", e.getMessage(), e);
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+//                    EfuelConstants.MESSAGE, "Logout failed",
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+//            ));
+//        }
+//    }
+
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
         try {
             if (authentication != null && authentication.isAuthenticated()) {
                 String username = authentication.getName();
                 log.info("Attempting logout for user: {}", username);
-
-                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
-
-                if (optionalUser.isPresent()) {
-                    User user = optionalUser.get();
-                    user.setDeviceId(null);
-                    userRepository.save(user);
-                    log.info("Device ID cleared for user: {}", user.getId());
-                } else {
-                    log.warn("User not found during logout: {}", username);
-                }
+                // No DB update, just clear context
             } else {
                 log.warn("Authentication is null or not authenticated");
             }
 
+            // Clear security context to logout user session
             SecurityContextHolder.clearContext();
 
             return ResponseEntity.ok(Map.of(
@@ -960,6 +986,7 @@ public class UserController {
             ));
         }
     }
+
 
 
 }

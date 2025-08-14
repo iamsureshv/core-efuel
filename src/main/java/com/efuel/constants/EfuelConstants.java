@@ -134,6 +134,8 @@ public class EfuelConstants {
 	public static final String PRODUCTCATEGORY = "productCategory";
 	public static final String PRODUCTTYPE ="productType" ;
 	public static final String PRODUCTNAME ="productName" ;
+    public static final String ANOTHER_DEVICE_LOGGED_IN = "anotherDeviceLoggedIn";
+	public static final String USER_ID ="userId" ;
 	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
