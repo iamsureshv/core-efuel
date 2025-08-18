@@ -15,6 +15,7 @@ class NetworkUrl {
   static const String validateOTPUrl = "efuel/auth/validateOtp";
   static const String resetPasswordUrl = "efuel/auth/resetPassword";
   static const String logoutApiUrl = "efuel/user/logout";
+  static const String duplicatedeviceLogout = "efuel/auth/forcelogout";
 
   // ------------------- User / Profile -------------------
   static const String profileUrl = "efuel/user/getadminprofiledetails";

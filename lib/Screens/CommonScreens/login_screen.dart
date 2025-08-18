@@ -423,6 +423,102 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  void _showAlreadyLoggedInDialog({
+    required BuildContext context,
+    required VoidCallback onConfirm,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent tap outside to dismiss
+      builder: (context) {
+        return Dialog(
+          insetPadding: EdgeInsets.all(16),
+          backgroundColor: Constant.WHITE_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8.0),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Already Logged In',
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'You are already logged in on another device,Logging in here will automatically log out your previous session, Do you want to continue?',
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_16),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Cancel Button
+                    OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Constant.GREEN_PRIMARY,
+                        side: BorderSide(color: Constant.GREEN_PRIMARY),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.GREEN_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Continue Button
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onConfirm();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Constant.GREEN_PRIMARY,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        // elevation: 4,
+                      ),
+                      child: Text(
+                        'Continue & Log In',
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.WHITE_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _handleLogin() async {
     FocusScope.of(context).unfocus();
 
@@ -449,29 +545,84 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       };
 
       final responseData = await ref.read(loginDetailProvider(params).future);
-
-      if (responseData.token?.isNotEmpty == true) {
-        await _saveUserData(responseData);
-
-        _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
-            responseData.isFirstTimeLogin, responseData.userId!);
-
-        setState(() => _isLoading = false);
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+      Utils.printLog(
+          "Duplicate :::::::::::${responseData.alreadyLoggedInDeviceId ?? ""}");
+      if (responseData.anotherDeviceLoggedIn == true) {
+        // Utils.showToast("${responseData.message ?? ""}");
+        _showAlreadyLoggedInDialog(
+            context: context,
+            onConfirm: () {
+              // NavUtil.onBackPressed(context);
+              _handleduplicateLogin(responseData.userId ?? 0);
+            });
+        Utils.printLog(
+            "Duplicate :::${responseData.anotherDeviceLoggedIn ?? ""}");
       } else {
-        // if (responseData.statusCode == 409) {
-        //   Utils.showCustomDialogueBox(
-        //     // ignore: use_build_context_synchronously
-        //     context: context,
-        //     title: "Confirm Logout?",
-        //     message: "${responseData.message}",
-        //     onConfirm: _submitAnnouncementSafely,
-        //   );
-        // } else {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
-        // }
+        if (responseData.token?.isNotEmpty == true) {
+          await _saveUserData(responseData);
+
+          _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
+              responseData.isFirstTimeLogin, responseData.userId!);
+
+          setState(() => _isLoading = false);
+          // ignore: use_build_context_synchronously
+          Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+        } else {
+          Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+          // }
+        }
+      }
+    } catch (e) {
+      Utils.printLog('Error in Login: $e');
+      setState(() => _isLoading = false);
+      // ignore: use_build_context_synchronously
+      Utils.showToasts(e.toString(), context, ToastGravity.CENTER);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _handleduplicateLogin(int userID) async {
+    FocusScope.of(context).unfocus();
+
+    setState(() => _isLoading = true);
+
+    try {
+      final params = {
+        'jsonData': {
+          "deviceId": token,
+          "userId": 83,
+          // "deviceId":"c_DU60t9Tsu7aPe1qIKKRz:APA91bHNt3TWZKD7VB-rWYh5J0OOUOi69b8HR1PgkagT3mAapCdnzpxpXTaiEvLAo2AmyjGqH_oyB9pTY8poPOljukqNpk9H9ukfg8_GpT_MvzFkYcKzxYo"
+        },
+        'url': NetworkUrl.duplicatedeviceLogout,
+      };
+
+      final responseData = await ref.read(loginDetailProvider(params).future);
+      Utils.printLog(
+          "Duplicate :::::::::::${responseData.alreadyLoggedInDeviceId ?? ""}");
+      if (responseData.anotherDeviceLoggedIn == true) {
+        // Utils.showToast("${responseData.message ?? ""}");
+        _showAlreadyLoggedInDialog(
+            context: context,
+            onConfirm: () {
+              // NavUtil.onBackPressed(context);
+            });
+        Utils.printLog(
+            "Duplicate :::${responseData.anotherDeviceLoggedIn ?? ""}");
+      } else {
+        if (responseData.token?.isNotEmpty == true) {
+          await _saveUserData(responseData);
+
+          _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
+              responseData.isFirstTimeLogin, responseData.userId!);
+
+          setState(() => _isLoading = false);
+          // ignore: use_build_context_synchronously
+          Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+        } else {
+          Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
+          // }
+        }
       }
     } catch (e) {
       Utils.printLog('Error in Login: $e');

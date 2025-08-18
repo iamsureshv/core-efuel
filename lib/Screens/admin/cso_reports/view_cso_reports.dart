@@ -257,17 +257,17 @@ class _ViewCSOReportScreenState extends ConsumerState<ViewCSOReportScreen> {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Text(
-                    "CSO Report Details",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_18),
-                  ),
-                ),
+                // Padding(
+                //   padding: const EdgeInsets.all(12.0),
+                //   child: Text(
+                //     "CSO Report Details",
+                //     style: AppStyles.customTextStyle(
+                //         context,
+                //         Constant.BLACK_PRIMARY,
+                //         FontWeight.w500,
+                //         Constant.CONTAINER_SIZE_18),
+                //   ),
+                // ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12.0),
                   child: Column(

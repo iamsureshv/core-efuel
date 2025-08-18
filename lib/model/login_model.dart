@@ -1,61 +1,71 @@
 class Login {
-  String? token;
-  int? userId;
-  String? message;
-  String? email;
-  String? name;
-  int? petrolpumpId;
-  String? profilePicture;
-  String? role;
-  bool? isSubscribed;
-  bool? isFirstTimeLogin;
-  String? mobileNumber;
-  int? statusCode;
+  final String? token;
+  final int? userId;
+  final String? message;
+  final String? email;
+  final String? name;
+  final int? petrolpumpId;
+  final String? profilePicture;
+  final String? subscriptionEndDate;
+  final String? role;
+  final bool? isSubscribed;
+  final bool? isFirstTimeLogin;
+  final String? mobileNumber;
+  final String? alreadyLoggedInDeviceId;
+  final bool? anotherDeviceLoggedIn;
 
-  Login(
-      {this.token,
-      this.userId,
-      this.message,
-      this.email,
-      this.name,
-      this.petrolpumpId,
-      this.profilePicture,
-      this.role,
-      this.isSubscribed,
-      this.isFirstTimeLogin,
-      this.mobileNumber,
-      this.statusCode});
+  Login({
+    this.token,
+    this.userId,
+    this.message,
+    this.email,
+    this.name,
+    this.petrolpumpId,
+    this.profilePicture,
+    this.subscriptionEndDate,
+    this.role,
+    this.isSubscribed,
+    this.isFirstTimeLogin,
+    this.mobileNumber,
+    this.alreadyLoggedInDeviceId,
+    this.anotherDeviceLoggedIn,
+  });
 
-  Login.fromJson(Map<String, dynamic> json) {
-    token = json["token"];
-    userId = json["userId"];
-    message = json["message"];
-    email = json["email"];
-    name = json["name"];
-    petrolpumpId = json["petrolpumpId"];
-    profilePicture = json["profilePicture"];
-    role = json["role"];
-    isSubscribed = json["isSubscribed"];
-    isFirstTimeLogin = json["isFirstTimeLogin"];
-    mobileNumber = json["mobileNumber"];
-    statusCode = json["statusCode"];
+  factory Login.fromJson(Map<String, dynamic> json) {
+    return Login(
+      token: json["token"],
+      userId: json["userId"],
+      message: json["message"],
+      email: json["email"],
+      name: json["name"],
+      petrolpumpId: json["petrolpumpId"],
+      profilePicture: json["profilePicture"],
+      subscriptionEndDate: json["subscriptionEndDate"],
+      role: json["role"],
+      isSubscribed: json["isSubscribed"],
+      isFirstTimeLogin: json["isFirstTimeLogin"],
+      mobileNumber: json["mobileNumber"],
+      alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"],
+      anotherDeviceLoggedIn: json["anotherDeviceLoggedIn"] ?? false,
+    );
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> _data = <String, dynamic>{};
-    _data["token"] = token;
-    _data["userId"] = userId;
-    _data["message"] = message;
-    _data["email"] = email;
-    _data["name"] = name;
-    _data["petrolpumpId"] = petrolpumpId;
-    _data["profilePicture"] = profilePicture;
-    _data["role"] = role;
-    _data["isSubscribed"] = isSubscribed;
-    _data["isFirstTimeLogin"] = isFirstTimeLogin;
-    _data["mobileNumber"] = mobileNumber;
-    _data["statusCode"] = statusCode;
-
-    return _data;
+    return {
+      "token": token,
+      "userId": userId,
+      "message": message,
+      "email": email,
+      "name": name,
+      "petrolpumpId": petrolpumpId,
+      "profilePicture": profilePicture,
+      "subscriptionEndDate": subscriptionEndDate,
+      "role": role,
+      "isSubscribed": isSubscribed,
+      "isFirstTimeLogin": isFirstTimeLogin,
+      "mobileNumber": mobileNumber,
+      "alreadyLoggedInDeviceId": alreadyLoggedInDeviceId,
+      "anotherDeviceLoggedIn": anotherDeviceLoggedIn,
+    };
   }
 }

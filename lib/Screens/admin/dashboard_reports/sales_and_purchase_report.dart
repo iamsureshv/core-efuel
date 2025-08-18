@@ -10,7 +10,6 @@ class SalesAndPurchaseReportsScreen extends ConsumerStatefulWidget {
 }
 
 enum StockTab { fuel, nonFuel }
-
 enum SalesTab { sales, purchase }
 
 class _SalesAndPurchaseReportsScreenState
@@ -26,6 +25,9 @@ class _SalesAndPurchaseReportsScreenState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+
+  bool isInitialized = false; // Flag to ensure default is set only once
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +81,22 @@ class _SalesAndPurchaseReportsScreenState
           Expanded(
             child: salesAndPurchaseAsyncValue.when(
               data: (data) {
+                if (!isInitialized && selectedStockTab == StockTab.fuel) {
+                  final model = _getTypedModel(data);
+                  if ((model.monthlyData?.isNotEmpty ?? false) &&
+                      selectedFuelType.isEmpty) {
+                    final firstFuelType = model.monthlyData?.first.fuelType ?? '';
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) {
+                        setState(() {
+                          selectedFuelType = firstFuelType;
+                          isInitialized = true;
+                        });
+                      }
+                    });
+                  }
+                }
+
                 return SingleChildScrollView(
                     child: buildMainContainer(context, data));
               },
@@ -97,7 +115,7 @@ class _SalesAndPurchaseReportsScreenState
         : data as SalesAndPurchaseNonFuelModel;
   }
 
-  Widget buildMainContainer(BuildContext context, data) {
+  Widget buildMainContainer(BuildContext context, dynamic data) {
     final model = _getTypedModel(data);
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -115,7 +133,7 @@ class _SalesAndPurchaseReportsScreenState
               SizedBox(height: Constant.SIZE_10),
               _buildFilterRow(context),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
-              _buildFuelChartAndList(context, model)
+              _buildFuelChartAndList(context, model),
             ],
           ),
         ),
@@ -124,7 +142,6 @@ class _SalesAndPurchaseReportsScreenState
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
-          // height: 25,
           padding: EdgeInsets.all(Constant.SIZE_10),
           child: Column(
             children: [
@@ -162,12 +179,14 @@ class _SalesAndPurchaseReportsScreenState
                     Expanded(
                       child: TextButton(
                         onPressed: () {
-                          setState(() => selectedSalesTab = SalesTab.purchase);
+                          setState(
+                              () => selectedSalesTab = SalesTab.purchase);
                         },
                         style: TextButton.styleFrom(
-                          backgroundColor: selectedSalesTab == SalesTab.purchase
-                              ? Constant.GREEN_PRIMARY
-                              : Colors.transparent,
+                          backgroundColor:
+                              selectedSalesTab == SalesTab.purchase
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                                 Constant.CONTAINER_SIZE_50),
@@ -235,7 +254,6 @@ class _SalesAndPurchaseReportsScreenState
       purchaseData.add(entry.purchaseKl ?? 0.0);
     }
 
-    // Transactions filtering
     final filteredList = model.dailyTransactions
             ?.where((tx) {
               String fuelType = '';
@@ -251,9 +269,11 @@ class _SalesAndPurchaseReportsScreenState
 
               final matchesType = selectedStockTab == StockTab.fuel
                   ? selectedFuelType.trim().isEmpty ||
-                      fuelType == selectedFuelType.toLowerCase().trim()
+                      fuelType ==
+                          selectedFuelType.toLowerCase().trim()
                   : selectedProductType.trim().isEmpty ||
-                      productType == selectedProductType.toLowerCase().trim();
+                      productType ==
+                          selectedProductType.toLowerCase().trim();
 
               final matchesMonth = selectedMonth == null ||
                   (tx.date != null &&
@@ -275,101 +295,6 @@ class _SalesAndPurchaseReportsScreenState
     return _buildTransactionList(context, filteredList);
   }
 
-  // Widget buildFilterTransaction(BuildContext context, dynamic data) {
-  //   final model = _getTypedModel(data);
-  //   List<dynamic> filteredMonthly;
-
-  //   if (selectedStockTab == StockTab.fuel) {
-  //     final String selectedType = selectedFuelType;
-  //     filteredMonthly = data.monthlyData?.where((e) {
-  //           final typeMatch = (e.fuelType ?? '').toLowerCase().trim() ==
-  //               selectedType.toLowerCase().trim();
-  //           final monthMatch =
-  //               selectedMonth == null || e.month == selectedMonth;
-  //           return typeMatch && monthMatch;
-  //         }).toList() ??
-  //         [];
-  //   } else {
-  //     final String selectedType = selectedProductType;
-  //     filteredMonthly = data.monthlyData?.where((e) {
-  //           final typeMatch = (e.productType ?? '').toLowerCase().trim() ==
-  //               selectedType.toLowerCase().trim();
-  //           final monthMatch =
-  //               selectedMonth == null || e.month == selectedMonth;
-  //           return typeMatch && monthMatch;
-  //         }).toList() ??
-  //         [];
-  //   }
-
-  //   final salesData = <double>[];
-  //   final purchaseData = <double>[];
-  //   final months = <String>[];
-
-  //   for (var entry in filteredMonthly) {
-  //     months.add(entry.month ?? '');
-  //     salesData.add(entry.salesKl ?? 0.0);
-  //     purchaseData.add(entry.purchaseKl ?? 0.0);
-  //   }
-
-  //   // final filteredList = model.dailyTransactions
-  //   //         ?.where((tx) {
-  //   //           final type = tx.type?.toLowerCase();
-
-  //   //           final matchesType = selectedStockTab == StockTab.fuel
-  //   //               ? (tx.fuelType?.toLowerCase().trim() ?? '') ==
-  //   //                   selectedFuelType.toLowerCase().trim()
-  //   //               : (tx.productType?.toLowerCase().trim() ?? '') ==
-  //   //                   selectedProductType.toLowerCase().trim();
-
-  //   //           final matchesMonth = selectedMonth == null ||
-  //   //               (tx.date != null &&
-  //   //                   _extractMonthName(tx.date!) == selectedMonth);
-
-  //   //           final isCorrectTab = selectedSalesTab == SalesTab.sales
-  //   //               ? ['sale', 'sales'].contains(type)
-  //   //               : type == 'purchase';
-
-  //   //           return isCorrectTab && matchesType && matchesMonth;
-  //   //         })
-  //   //         .map((e) => {
-  //   //               "date": e.date ?? '',
-  //   //               "amount": "${e.quantityKl ?? 0.0} KL",
-  //   //             })
-  //   //         .toList() ??
-  //   //     [];
-
-  //   final filteredList = model.dailyTransactions
-  //           ?.where((tx) {
-  //             final type = tx.type?.toLowerCase();
-
-  //             final matchesType = selectedStockTab == StockTab.fuel
-  //                 ? (selectedFuelType.trim().isEmpty ||
-  //                     (tx.fuelType?.toLowerCase().trim() ?? '') ==
-  //                         selectedFuelType.toLowerCase().trim())
-  //                 : (selectedProductType.trim().isEmpty ||
-  //                     (tx.productType?.toLowerCase().trim() ?? '') ==
-  //                         selectedProductType.toLowerCase().trim());
-
-  //             final matchesMonth = selectedMonth == null ||
-  //                 (tx.date != null &&
-  //                     _extractMonthName(tx.date!) == selectedMonth);
-
-  //             final isCorrectTab = selectedSalesTab == SalesTab.sales
-  //                 ? ['sale', 'sales'].contains(type)
-  //                 : type == 'purchase';
-
-  //             return isCorrectTab && matchesType && matchesMonth;
-  //           })
-  //           .map((e) => {
-  //                 "date": e.date ?? '',
-  //                 "amount": "${e.quantityKl ?? 0.0} KL",
-  //               })
-  //           .toList() ??
-  //       [];
-
-  //   return _buildTransactionList(context, filteredList);
-  // }
-
   String _extractMonthName(String dateString) {
     try {
       final parts = dateString.split('/');
@@ -381,7 +306,7 @@ class _SalesAndPurchaseReportsScreenState
     }
   }
 
-  Widget buildTotalQuantity(BuildContext context, data) {
+  Widget buildTotalQuantity(BuildContext context, dynamic data) {
     final model = _getTypedModel(data);
 
     return Row(
@@ -392,7 +317,8 @@ class _SalesAndPurchaseReportsScreenState
             decoration: BoxDecoration(
               color: Constant.WHITE_PRIMARY,
               border: Border.all(color: Constant.GREEN_PRIMARY),
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              borderRadius:
+                  BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
             child: Column(
               children: [
@@ -421,7 +347,7 @@ class _SalesAndPurchaseReportsScreenState
                     ),
                     SizedBox(width: Constant.SIZE_05),
                     Text(
-                      "${model.totalSalesKl.toString()} KL" ?? "",
+                      "${model.totalSalesKl.toString()} KL",
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.GREEN_PRIMARY,
@@ -441,7 +367,8 @@ class _SalesAndPurchaseReportsScreenState
             decoration: BoxDecoration(
               color: Constant.WHITE_PRIMARY,
               border: Border.all(color: Constant.RED_PRIMARY),
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              borderRadius:
+                  BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
             child: Column(
               children: [
@@ -480,6 +407,8 @@ class _SalesAndPurchaseReportsScreenState
                     ),
                   ],
                 ),
+
+
               ],
             ),
           ),
@@ -500,8 +429,9 @@ class _SalesAndPurchaseReportsScreenState
                 setState(() => selectedStockTab = tab);
               },
               style: TextButton.styleFrom(
-                backgroundColor:
-                    isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
+                backgroundColor: isSelected
+                    ? Constant.GREEN_PRIMARY
+                    : Colors.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius:
                       BorderRadius.circular(Constant.CONTAINER_SIZE_50),
@@ -511,7 +441,9 @@ class _SalesAndPurchaseReportsScreenState
                 tab == StockTab.fuel ? 'Fuel' : 'Non-Fuel',
                 style: AppStyles.customTextStyle(
                   context,
-                  isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+                  isSelected
+                      ? Constant.WHITE_PRIMARY
+                      : Constant.BLACK_PRIMARY,
                   FontWeight.w500,
                   Constant.CONTAINER_SIZE_16,
                 ),
@@ -525,10 +457,9 @@ class _SalesAndPurchaseReportsScreenState
 
   Widget _buildFilterRow(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        selectedStockTab.name == "fuel"
+        selectedStockTab == StockTab.fuel
             ? Expanded(
                 child: buildDropdownField(
                   context,
@@ -536,7 +467,8 @@ class _SalesAndPurchaseReportsScreenState
                   selectedValue: selectedFuelType,
                   selecedType: "fuel_type",
                   errorText: null,
-                  onSelected: (val) => setState(() => selectedFuelType = val),
+                  onSelected: (val) =>
+                      setState(() => selectedFuelType = val),
                 ),
               )
             : Expanded(
@@ -575,34 +507,30 @@ class _SalesAndPurchaseReportsScreenState
               selectedYear = value;
             }),
           ),
-        )
+        ),
       ],
     );
   }
 
-  Widget _buildFuelChartAndList(BuildContext context, data) {
+  Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
     List<dynamic> filteredMonthly;
 
     if (selectedStockTab == StockTab.fuel) {
       final String selectedType = selectedFuelType.trim().toLowerCase();
-      debugPrint('Selected fuel type: $selectedType');
-
       filteredMonthly = data.monthlyData?.where((e) {
             final fuelType = (e.fuelType ?? '').toLowerCase().trim();
             final bool typeMatch =
                 selectedType.isEmpty || fuelType == selectedType;
             final bool monthMatch =
                 selectedMonth == null || e.month == selectedMonth;
-
             return typeMatch && monthMatch;
           }).toList() ??
           [];
     } else {
-      // Filter by product type and month
-      final String selectedType = selectedProductType;
+      final String selectedType = selectedProductType.toLowerCase().trim();
       filteredMonthly = data.monthlyData?.where((e) {
             final typeMatch = (e.productType ?? '').toLowerCase().trim() ==
-                selectedType.toLowerCase().trim();
+                selectedType;
             final monthMatch =
                 selectedMonth == null || e.month == selectedMonth;
             return typeMatch && monthMatch;
@@ -620,20 +548,11 @@ class _SalesAndPurchaseReportsScreenState
       purchaseData.add(entry.purchaseKl ?? 0.0);
     }
 
-    // final maxY = [
-    //   ...salesData,
-    //   ...purchaseData,
-    // ].fold<double>(0.0, (max, value) => value > max ? value : max);
-
     final rawMaxY = [
       ...salesData,
       ...purchaseData,
     ].fold<double>(0.0, (max, value) => value > max ? value : max);
-
-// Round up to the next multiple of 20
     final roundedMaxY = (rawMaxY / 20).ceil() * 20;
-
-// Cap it at 100
     final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
 
     return Column(
@@ -643,79 +562,85 @@ class _SalesAndPurchaseReportsScreenState
     );
   }
 
-  Widget _buildBarChart(
-    BuildContext context,
-    List<double> salesData,
-    List<double> purchaseData,
-    List<String> months,
-    double maxY,
-  ) {
-    return AspectRatio(
-      aspectRatio: 1.7,
-      child: BarChart(
-        BarChartData(
-          alignment: BarChartAlignment.spaceAround,
-          maxY: maxY == 0 ? 10 : maxY * 1.2, // Dynamic scale
-          barTouchData: BarTouchData(enabled: false),
-          borderData: FlBorderData(show: false),
-          gridData: const FlGridData(show: false),
-          titlesData: FlTitlesData(
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 28,
-                getTitlesWidget: (value, _) => Text(
-                  value.toInt().toString(),
-                  style: TextStyle(fontSize: Constant.SIZE_10),
-                ),
-                interval: maxY == 0 ? 1 : (maxY / 4),
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                getTitlesWidget: (value, _) {
-                  if (value.toInt() >= months.length) {
-                    return const SizedBox();
-                  }
-                  return Padding(
-                    padding: EdgeInsets.only(top: Constant.SIZE_04),
-                    child: Text(
-                      months[value.toInt()].substring(0, 3),
-                      style: TextStyle(fontSize: Constant.CONTAINER_SIZE_12),
-                    ),
-                  );
-                },
-              ),
-            ),
-            rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          ),
-          barGroups: List.generate(months.length, (i) {
-            return BarChartGroupData(x: i, barRods: [
-              BarChartRodData(
-                toY: salesData[i],
-                color: Constant.GREEN_PRIMARY,
-                width: Constant.SIZE_10,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              BarChartRodData(
-                toY: purchaseData[i],
-                color: Constant.BLACK_PRIMARY,
-                width: Constant.SIZE_10,
-                borderRadius: BorderRadius.circular(Constant.SIZE_04),
-              ),
-            ]);
-          }),
-        ),
-      ),
-    );
-  }
 
-  Widget _buildTransactionList(BuildContext context, displayList) {
-    if (displayList.isEmpty) {
+
+
+  Widget _buildBarChart(
+  BuildContext context,
+  List<double> salesData,
+  List<double> purchaseData,
+  List<String> months,
+  double maxY,
+) {
+  return AspectRatio(
+    aspectRatio: 1.7,
+    child: BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.start, 
+        groupsSpace: 20, 
+        maxY: maxY == 0 ? 10 : maxY * 1.2,
+        barTouchData: BarTouchData(enabled: false),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 28,
+              getTitlesWidget: (value, _) => Text(
+                value.toInt().toString(),
+                style: TextStyle(fontSize: Constant.SIZE_10),
+              ),
+              interval: maxY == 0 ? 1 : maxY / 4,
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, _) {
+                final index = value.toInt();
+                if (index >= months.length) return const SizedBox();
+                return Padding(
+                  padding: EdgeInsets.only(top: Constant.SIZE_04),
+                  child: Text(
+                    months[index].substring(0, 3),
+                    style: TextStyle(fontSize: Constant.CONTAINER_SIZE_12),
+                  ),
+                );
+              },
+            ),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+        ),
+        barGroups: List.generate(months.length, (i) {
+          return BarChartGroupData(x: i, barRods: [
+            BarChartRodData(
+              toY: salesData[i],
+              color: Constant.GREEN_PRIMARY,
+              width: Constant.SIZE_08,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            BarChartRodData(
+              toY: purchaseData[i],
+              color: Constant.BLACK_PRIMARY,
+              width: Constant.SIZE_08, 
+              borderRadius: BorderRadius.circular(Constant.SIZE_04),
+            ),
+          ]);
+        }),
+      ),
+    ),
+  );
+}
+
+
+  Widget _buildTransactionList(BuildContext context, List<dynamic> list) {
+    if (list.isEmpty) {
       return Padding(
         padding: EdgeInsets.all(Constant.SIZE_10),
         child: Text(
@@ -732,11 +657,11 @@ class _SalesAndPurchaseReportsScreenState
 
     return ListView.separated(
       shrinkWrap: true,
-      itemCount: displayList.length,
+      itemCount: list.length,
       physics: const NeverScrollableScrollPhysics(),
       separatorBuilder: (_, __) => const DividerWidget(),
       itemBuilder: (context, index) {
-        final item = displayList[index];
+        final item = list[index];
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -744,22 +669,26 @@ class _SalesAndPurchaseReportsScreenState
               child: Text(
                 item['date'] ?? '',
                 style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14),
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
               ),
             ),
-            const Text(":"),
+            const Text(" : "),
             Expanded(
               child: Align(
                 alignment: Alignment.topRight,
-                child: Text(item['amount'] ?? '',
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16)),
+                child: Text(
+                  item['amount'] ?? '',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
               ),
             ),
           ],
@@ -782,32 +711,19 @@ class _SalesAndPurchaseReportsScreenState
     );
   }
 
-  Widget buildDropdownField(BuildContext context,
-      {required String label,
-      required String selectedValue,
-      required String selecedType,
-      required String? errorText,
-      required Function(String) onSelected}) {
+  Widget buildDropdownField(
+    BuildContext context, {
+    required String label,
+    required String selectedValue,
+    required String selecedType,
+    required String? errorText,
+    required Function(String) onSelected,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
           onTap: () {
-            // showModalBottomSheet(
-            //   backgroundColor: Constant.WHITE_PRIMARY,
-            //   context: context,
-            //   isScrollControlled: false,
-            //   shape: RoundedRectangleBorder(
-            //       borderRadius: BorderRadius.vertical(
-            //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-            //   builder: (context) => CommonDropdownBottomSheet(
-            //     selectedType: selecedType,
-            //     title: label,
-            //     initialSelectedValue: selectedValue,
-            //     onSelected: onSelected,
-            //   ),
-            // );
-
             Utils.showAnimatedBottomDialog(
               context: context,
               header: "",
@@ -821,8 +737,9 @@ class _SalesAndPurchaseReportsScreenState
           },
           child: Container(
             padding: EdgeInsets.symmetric(
-                horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.SIZE_10),
+              horizontal: Constant.CONTAINER_SIZE_12,
+              vertical: Constant.SIZE_10,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
@@ -883,8 +800,11 @@ class _SalesAndPurchaseReportsScreenState
           },
           child: Container(
             padding: EdgeInsets.symmetric(
-                horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.SIZE_10),
+
+
+              horizontal: Constant.CONTAINER_SIZE_12,
+              vertical: Constant.SIZE_10,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
@@ -896,14 +816,17 @@ class _SalesAndPurchaseReportsScreenState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(selectedValue ?? title,
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_14),
-                      textAlign: TextAlign.left,
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    selectedValue ?? title,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                    textAlign: TextAlign.left,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 GestureDetector(
                   onTap: () {

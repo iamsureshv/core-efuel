@@ -106,6 +106,16 @@ Future<void> main() async {
     PushNotificationDetails.backgroundMessageHandler,
   );
 
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print('Notification tapped while app in background');
+    if (message.data.isNotEmpty) {
+        PushNotificationDetails.backgroundMessageHandler(message);
+     
+    }
+  });
+
+
+
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     print('Got a message whilst in the foreground!');
     if (message.data != null) {
