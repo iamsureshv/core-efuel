@@ -30,7 +30,7 @@ public interface PurchaseService {
 
     byte[] generateExcel(List<PurchaseDetails> purchases) throws IOException;
 
-    List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Long petrolPumpId);
+    List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Integer petrolPumpId);
 
     ResponseEntity<byte[]> fetchFile(String fileName);
 }

@@ -268,7 +268,7 @@ public class ShiftServiceImpl implements ShiftService {
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle(roleName + " Shift " + eventType);
         notification.setSubject(roleName + " " + attendant.getFullName() + " has " + eventType.toLowerCase() + " their shift.");
-        notification.setNotificationType("SHIFT_" + eventType.toUpperCase());
+        notification.setNotificationType("SHIFT " + eventType.toUpperCase());
         notification.setStatus("Pending");
         notification.setPetrolPumpId(petrolPumpId);
 
@@ -789,6 +789,47 @@ public class ShiftServiceImpl implements ShiftService {
 
 
 
+//    @Transactional
+//    public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
+//        List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
+//        List<PendingFuelApprovalResponse> responses = fuelApprovalRepository.getPendingFuelApproval(petrolPumpId);
+//
+//        List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
+//
+//
+//        if (CollectionUtils.isNotEmpty(pendingLeaves)) {
+//            leaveResponses = pendingLeaves.stream()
+//                    .filter(leave -> leave.getCreatedDate() != null)
+//                    .map(leave -> PendingLeaveResponse.builder()
+//                            .leaveId(leave.getId())
+//                            .type(leave.getLeaveType())
+//                            .startTime(leave.getStartTime())
+//                            .endTime(leave.getEndTime())
+//                            .purpose(leave.getPurpose())
+//                            .status(leave.getStatus())
+//                            .employeeName(leave.getUser().getFullName())
+//                            .role(leave.getUser().getRole().getRoleName().name())
+//                            .build())
+//                    .collect(Collectors.toList());
+//        }
+//
+////        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
+////            fuelResponses = fuelApprovals.stream()
+////                    .filter(fuel -> fuel.getCreatedTime() != null)
+////                    .map(fuel -> PendingFuelApprovalResponse.builder()
+////                            .id(fuel.getId())
+////                            .fuelType(fuel.getFuelType())
+////                            .price(fuel.getPrice())
+////                            .petrolPumpId(fuel.getPetrolPumpId())
+////                            .status(fuel.getStatus())
+////                            .remark(fuel.getRemark())
+////                            .build())
+////                    .collect(Collectors.toList());
+////        }
+//
+//        return new CombinedPendingRequestsResponse(leaveResponses, responses);
+//    }
+
     @Transactional
     public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
         List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
@@ -796,10 +837,10 @@ public class ShiftServiceImpl implements ShiftService {
 
         List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
 
-
         if (CollectionUtils.isNotEmpty(pendingLeaves)) {
             leaveResponses = pendingLeaves.stream()
                     .filter(leave -> leave.getCreatedDate() != null)
+                    .sorted((l1, l2) -> l2.getCreatedDate().compareTo(l1.getCreatedDate())) // latest first
                     .map(leave -> PendingLeaveResponse.builder()
                             .leaveId(leave.getId())
                             .type(leave.getLeaveType())
@@ -813,22 +854,9 @@ public class ShiftServiceImpl implements ShiftService {
                     .collect(Collectors.toList());
         }
 
-//        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
-//            fuelResponses = fuelApprovals.stream()
-//                    .filter(fuel -> fuel.getCreatedTime() != null)
-//                    .map(fuel -> PendingFuelApprovalResponse.builder()
-//                            .id(fuel.getId())
-//                            .fuelType(fuel.getFuelType())
-//                            .price(fuel.getPrice())
-//                            .petrolPumpId(fuel.getPetrolPumpId())
-//                            .status(fuel.getStatus())
-//                            .remark(fuel.getRemark())
-//                            .build())
-//                    .collect(Collectors.toList());
-//        }
-
         return new CombinedPendingRequestsResponse(leaveResponses, responses);
     }
+
     private ShiftResponse createShiftResponse(Shift shift) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 

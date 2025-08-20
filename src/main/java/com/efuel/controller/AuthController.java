@@ -7,6 +7,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.RetrieveImageHelper;
+import com.efuel.input.ForceLogoutRequest;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -184,48 +185,48 @@ public class AuthController {
 
 
 	@PostMapping("/forcelogout")
-	public ResponseEntity<?> forceLogout(@RequestParam Integer userId, @RequestParam String deviceId) {
+	public ResponseEntity<?> forceLogout(@RequestBody ForceLogoutRequest forceLogoutRequest) {
 		try {
-			Optional<User> optionalUser = userRepository.findById(userId);
-			if (optionalUser.isEmpty()) {
-				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
-			}
+			UserPetrolPumpIdResponse userPumpResp = userRepository
+					.findByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId())
+					.orElseThrow(() -> new RuntimeException("User not found"));
 
-			User user = optionalUser.get();
+			User user = userRepository.findById(forceLogoutRequest.getUserId())
+					.orElseThrow(() -> new RuntimeException("User not found"));
 
-			String oldDeviceId = user.getDeviceId(); // keep old deviceId before replacing
-
-			// ✅ Step 1: Send push notification to old device
+			String oldDeviceId = user.getDeviceId();
 			if (oldDeviceId != null && !oldDeviceId.isEmpty()) {
 				NotificationRequestNew notificationRequest = new NotificationRequestNew();
 				notificationRequest.setTitle("Force Logout");
 				notificationRequest.setBody("You have been logged out because you logged in from another device.");
 				notificationRequest.setDeviceTokens(List.of(oldDeviceId));
-				Map<String,String> data=Map.of("action","logout");
-				notificationRequest.setData(data);
-				log.info("Sending force logout notification to deviceId: {}", oldDeviceId);
+				notificationRequest.setData(Map.of("action", "logout"));
+
+				log.info("Sending force logout notification to old deviceId: {}", oldDeviceId);
 				PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
 			}
 
-			// ✅ Step 2: Replace deviceId in DB
-			user.setDeviceId(deviceId); // replace with new device id
+			user.setDeviceId(forceLogoutRequest.getDeviceId());
 			userRepository.save(user);
 
-			// ✅ Step 3: Build response
+			UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmailId());
+			String token = jwtUtil.generateToken(userDetails);
+
 			AuthResponse authResponse = new AuthResponse();
-			authResponse.setToken(null);
+			authResponse.setToken(token);
 			authResponse.setUserId(user.getId());
-			authResponse.setMessage("User has been forcefully logged out from old device.");
-			authResponse.setEmail(null);
-			authResponse.setName(null);
-			authResponse.setPetrolpumpId(null);
-			authResponse.setProfilePicture(null);
-			authResponse.setSubscriptionEndDate(null);
-			authResponse.setRole(null);
-			authResponse.setIsSubscribed(null);
-			authResponse.setIsFirstTimeLogin(null);
-			authResponse.setMobileNumber(null);
+			authResponse.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
+			authResponse.setEmail(user.getEmailId());
+			authResponse.setName(user.getFullName());
+			authResponse.setProfilePicture(
+					retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture())
+			);
+			authResponse.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
+			authResponse.setRole(user.getRole() != null ? user.getRole().getRoleName().name() : null);
+			authResponse.setIsSubscribed(user.getIsSubscribed());
+			authResponse.setIsFirstTimeLogin(user.getFirstTimeLogin());
+			authResponse.setMobileNumber(user.getMobile());
+			authResponse.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 			authResponse.setAlreadyLoggedInDeviceId(null);
 			authResponse.setAnotherDeviceLoggedIn(null);
 
@@ -236,6 +237,7 @@ public class AuthController {
 					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Logout failed: " + ex.getMessage()));
 		}
 	}
+
 
 
 	@PostMapping("/sendOtp")

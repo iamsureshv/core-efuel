@@ -22,14 +22,11 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	Optional<User> findByEmailId(String emailId);
 
-	@Query("SELECT u FROM User u WHERE u.emailId = :emailOrMobile OR u.mobile = :emailOrMobile")
-	Optional<User> findByEmailIdOrMobile(String emailOrMobile);
-
-	@Query(value = "SELECT u.id, u.email_id, u.full_name, u.mobile, u.company_name, "
-			+ "u.address, u.profile_picture, u.gender, u.status, r.role_name " + "FROM users_detail u "
-			+ "JOIN roles r ON u.role_id = r.id " + "LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id "
-			+ "WHERE pe.petrol_pump_id = :petrolPumpId", nativeQuery = true)
-	List<Object[]> getRawEmployeeData(@Param("petrolPumpId") Integer petrolPumpId);
+//	@Query(value = "SELECT u.id, u.email_id, u.full_name, u.mobile, u.company_name, "
+//			+ "u.address, u.profile_picture, u.gender, u.status, r.role_name " + "FROM users_detail u "
+//			+ "JOIN roles r ON u.role_id = r.id " + "LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id "
+//			+ "WHERE pe.petrol_pump_id = :petrolPumpId", nativeQuery = true)
+//	List<Object[]> getRawEmployeeData(@Param("petrolPumpId") Integer petrolPumpId);
 
 	@Query("SELECT u.mobile FROM User u WHERE u.mobile IN :mobiles")
 	List<String> findExistingMobiles(@Param("mobiles") List<String> mobiles);
@@ -184,4 +181,29 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<User> findByRoleIdsAndPetrolPumpId(@Param("targetRoleIds") List<Integer> targetRoleIds,
 											@Param("petrolPumpId") Integer petrolPumpId,
 											@Param("todaysDate") LocalDateTime todaysDate);
+	@Query("""
+SELECT new com.efuel.response.UserPetrolPumpIdResponse(
+    u,
+    pp.id,
+    sd.subscriptionEndDate
+)
+FROM User u
+LEFT JOIN PetrolPumpEmployee ppe 
+    ON ppe.employeeId = u.id
+LEFT JOIN PetrolPump pp 
+    ON ppe.petrolPumpId = pp.id
+LEFT JOIN SubscriptionDetails sd 
+    ON sd.petrolPumpId = pp.id
+WHERE u.id = :userId
+""")
+	Optional<UserPetrolPumpIdResponse> findByUserIdWithPetrolPumpAndSubscription(@Param("userId") Integer userId);
+
+
+		@Query(value = "SELECT COUNT(*) FROM shift_details s " +
+				"WHERE s.user_id = :userId " +
+				"AND s.petrol_pump_id = :petrolPumpId " +
+				"AND s.status = 'Ongoing'", nativeQuery = true)
+		int isUserInOngoingShift(@Param("userId") Integer userId,
+								 @Param("petrolPumpId") Integer petrolPumpId);
+
 }

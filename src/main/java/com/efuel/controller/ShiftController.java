@@ -123,7 +123,7 @@ public class ShiftController {
                 return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted successfully!"));
             } else if (userId != null) {
                 shiftService.deleteByUserId(userId);
-                return ResponseEntity.ok(Collections.singletonMap("message", "Leave records deleted successfully for user ID: "));
+                return ResponseEntity.ok(Collections.singletonMap("message", "Leave records deleted successfully! "));
             } else {
                 throw new IllegalArgumentException("Either leaveId or userId must be provided.");
             }

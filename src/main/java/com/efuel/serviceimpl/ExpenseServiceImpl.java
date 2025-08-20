@@ -8,14 +8,8 @@ import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AddOtherExpensesInput;
 import com.efuel.input.DGFuelingInput;
-import com.efuel.model.ExpenseDetails;
-import com.efuel.model.NotificationDetails;
-import com.efuel.model.User;
-import com.efuel.model.UserNoticeMapping;
-import com.efuel.repository.ExpenseRepository;
-import com.efuel.repository.NotificationDetailsRepository;
-import com.efuel.repository.UserNoticeMappingRepository;
-import com.efuel.repository.UserRepository;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
 import com.efuel.util.EfuelUtil;
@@ -46,6 +40,7 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -59,6 +54,7 @@ import java.util.stream.Collectors;
 public class ExpenseServiceImpl implements ExpenseService {
     private final UploadImageHelper uploadImageHelper;
     private final ExpenseRepository expenseRepository;
+    private final AdminApprovalsRepository adminApprovalsRepository;
     private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
@@ -76,6 +72,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
             expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
             expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
+
             Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
             if (optionalUser.isEmpty()) {
                 throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
@@ -83,11 +80,9 @@ public class ExpenseServiceImpl implements ExpenseService {
 
             User user = optionalUser.get();
             Integer roleId = user.getRole().getId();
-            System.out.println(roleId);
+
             if (roleId == 3) {
                 expenseDetails.setStatus(EfuelConstants.APPROVED);
-            } else if (roleId == 1) {
-                expenseDetails.setStatus(EfuelConstants.PENDING);
             } else {
                 expenseDetails.setStatus(EfuelConstants.PENDING);
             }
@@ -95,6 +90,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+
             if (receiptImage != null && !receiptImage.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
                 if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
@@ -104,18 +100,32 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
 
             expenseRepository.save(expenseDetails);
-            notifyAdminOnDGFuelCreatedByManager(user,expenseDetails);
+
+            // ✅ Check approval setting before notifying
+            Optional<AdminApprovals> approvalOpt =
+                    adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
+                            dgFuellingInput.getPetrolPumpId(),
+                            EfuelConstants.DG_FUEL // "DG Fueling"
+                    );
+
+            if (approvalOpt.isPresent()) {
+                notifyAdminOnDGFuelCreatedByManager(user, expenseDetails);
+            } else {
+                log.info("DG Fueling notification skipped: No active approval found for petrolPumpId={}", dgFuellingInput.getPetrolPumpId());
+            }
 
         } catch (Exception e) {
-            throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage());
+            throw new RuntimeException("Error while saving DG fueling data: " + e.getMessage(), e);
         }
     }
+
 
     public void notifyAdminOnDGFuelCreatedByManager(User manager, ExpenseDetails expenseDetails) {
         if (manager.getRole().getId() == 3) {
             log.info("Admin created DG Fuel entry. No notification sent.");
             return;
         }
+
 
         List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
         if (CollectionUtils.isEmpty(adminUsers)) {
@@ -214,7 +224,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             result.forEach(row -> System.out.println("Fetched Record: " + Arrays.toString(row)));
 
             Map<String, List<DGFuelingResponse>> groupedByMonth = result.stream()
-                    .map(row -> new Object[] {
+                    .map(row -> new Object[]{
                             row[0].toString().trim().replaceAll("\\s+", "-"),
                             new DGFuelingResponse(
                                     row[7].toString(),
@@ -230,8 +240,23 @@ public class ExpenseServiceImpl implements ExpenseService {
                             arr -> (String) arr[0],
                             Collectors.mapping(arr -> (DGFuelingResponse) arr[1], Collectors.toList())
                     ));
+
             List<MonthlyDGFuelingResponse> finalResponse = groupedByMonth.entrySet().stream()
-                    .map(entry -> new MonthlyDGFuelingResponse(entry.getKey(), entry.getValue()))
+                    .map(entry -> {
+                        List<DGFuelingResponse> sortedList = entry.getValue().stream()
+                                .sorted(Comparator.comparing(
+                                        DGFuelingResponse::getCreatedDate,
+                                        Comparator.reverseOrder()
+                                ))
+                                .collect(Collectors.toList());
+                        return new MonthlyDGFuelingResponse(entry.getKey(), sortedList);
+                    })
+                    .sorted((m1, m2) -> {
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy", Locale.ENGLISH);
+                        YearMonth ym1 = YearMonth.parse(m1.getMonth(), formatter);
+                        YearMonth ym2 = YearMonth.parse(m2.getMonth(), formatter);
+                        return ym2.compareTo(ym1); // Descending
+                    })
                     .collect(Collectors.toList());
 
             System.out.println("Final Response Data: " + finalResponse);
@@ -257,6 +282,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+
         Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
         if (optionalUser.isEmpty()) {
             throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
@@ -264,12 +290,9 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         User user = optionalUser.get();
         Integer roleId = user.getRole().getId();
-        System.out.println(roleId);
 
         if (roleId == 3) {
             expenseDetails.setStatus(EfuelConstants.APPROVED);
-        } else if (roleId == 1) {
-            expenseDetails.setStatus(EfuelConstants.PENDING);
         } else {
             expenseDetails.setStatus(EfuelConstants.PENDING);
         }
@@ -285,8 +308,19 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
 
         expenseRepository.save(expenseDetails);
-        notifyAdminOnExpenseCreatedByManager(user,expenseDetails, expenseDetails.getExpenseType());
+        Optional<AdminApprovals> approvalOpt =
+                adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
+                        expenseDetails.getPetrolPumpId(),
+                        expenseDetails.getExpenseType()
+                );
+
+        if (approvalOpt.isPresent() && Boolean.TRUE.equals(approvalOpt.get().getIsActive())) {
+            notifyAdminOnExpenseCreatedByManager(user, expenseDetails, expenseDetails.getExpenseType());
+        } else {
+            log.info("Approval for {} expense not mandatory or inactive. Skipping notification.", expenseDetails.getExpenseType());
+        }
     }
+
 
 
     public void notifyAdminOnExpenseCreatedByManager(User manager, ExpenseDetails expenseDetails, String expenseType) {

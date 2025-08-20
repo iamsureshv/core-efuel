@@ -162,28 +162,37 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
 
      */
     @PutMapping("/creditapprove")
-    public ResponseEntity<?> approveCredit(@RequestParam(required = false) Integer customerId,
+    public ResponseEntity<?> approveCredit(@RequestParam Integer customerId,
                                            @RequestBody(required = false) List<CreditApproveInput> approvals,
                                            @RequestParam(required = false) String remarks,
                                            @RequestParam boolean approve,
                                            @RequestParam Integer approverId) {
         try {
-            if (!approve && (remarks == null || remarks.isEmpty())) {
+            System.err.println("enter into approve credit");
+            // For rejection → remarks mandatory
+            if (!approve && (remarks == null || remarks.trim().isEmpty())) {
                 throw new RuntimeException("Remarks are mandatory for rejection.");
             }
 
-            System.out.println("Approvals received: " + approvals);
+            // For rejection → allow caller to only pass creditId(s) in body
+            // But do NOT auto-create DTOs from customerId
+            if (!approve && (approvals == null || approvals.isEmpty())) {
+                throw new RuntimeException("At least one creditId must be provided for rejection.");
+            }
+
             creditService.approveCredit(customerId, approvals, remarks, approve, approverId);
+
             String successMessage = approve ? EfuelConstants.CREDIT_APPROVED : EfuelConstants.CREDIT_REJECTED;
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
         } catch (RuntimeException e) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put(EfuelConstants.MESSAGE, e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
     }
+
+
 
 
 

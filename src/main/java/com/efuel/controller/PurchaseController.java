@@ -216,7 +216,7 @@ public class PurchaseController {
     public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,
-            @RequestParam(value = "petrolPumpId", required = false) Long petrolPumpId
+            @RequestParam(value = "petrolPumpId", required = false) Integer petrolPumpId
     ) throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
