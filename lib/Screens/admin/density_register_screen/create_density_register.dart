@@ -421,55 +421,6 @@ class CreateDensityRegisterState
     );
   }
 
-  // void navigateToNextScreen() {
-  //   updateNotifierData(selectedTabName);
-
-  //   final entries = ref.read(densityRegisterProvider);
-  //   final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
-
-  //   bool isImageMissing = entries.any(
-  //     (entry) {
-  //       final image = fuelTypeImages[entry.fuelType];
-  //       return image == null || !image.existsSync();
-  //     },
-  //   );
-
-  //   // Check if morningDensity fields are missing
-  //   bool isMorningDensityMissing = entries.any((entry) {
-  //     return entry.model.tankerDetailsRequests == null ||
-  //         entry.model.tankerDetailsRequests!.isEmpty ||
-  //         entry.model.tankerDetailsRequests!.any((tank) =>
-  //             tank.observedDensity == null ||
-  //             tank.observedDensity!.isEmpty ||
-  //             tank.observedTemp == null ||
-  //             tank.observedTemp!.isEmpty ||
-  //             tank.densityAt15degCel == null ||
-  //             tank.densityAt15degCel!.isEmpty);
-  //   });
-
-  //   // Combined Validation
-  //   if (!isValid || isImageMissing || isMorningDensityMissing) {
-  //     Utils.showToasts(
-  //       isMorningDensityMissing
-  //           ? "Please fill all mandatory fields."
-  //           : "Please upload image for all fuel types.",
-  //       context,
-  //       ToastGravity.CENTER,
-  //     );
-  //     return;
-  //   }
-
-  //   NavUtil.navigateToPushScreen(
-  //     context,
-  //     DensityPreviewPage(
-  //       isEdit: widget.isEdit,
-  //       fuelTypeImages: fuelTypeImages,
-  //       apiJson: entries,
-  //       fuelTabs: entries.map((e) => e.fuelType).toList(),
-  //     ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
@@ -482,72 +433,91 @@ class CreateDensityRegisterState
 
     final densityResponse = ref.watch(getTankAndFuleDensityDetails(params));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title:
-            widget.isEdit ? "Edit Density Register" : "Create Density Register",
-        backgroundColor: Constant.WHITE_SECONDARY,
-        leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+    return WillPopScope(
+      onWillPop: () async {
+        await Utils.showCustomDialogueBox(
+          context: context,
+          title: StringsUtil.UNDO_HEADER,
+          message: StringsUtil.UNDO_MESSAGE,
+          onConfirm: () => NavUtil.onBackPressed(context),
+        );
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: widget.isEdit
+              ? "Edit Density Register"
+              : "Create Density Register",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          leading: IconButton(
+            onPressed: () async {
+              await Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () => NavUtil.onBackPressed(context),
+              );
+            },
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
         ),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8.0),
-            child: _buildTabButtons(),
-          ),
-          Expanded(
-            child: densityResponse.when(
-              loading: () => Center(child: ColorLoader3()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (tankData) {
-                final tankList = tankData.tankFuelList
-                        ?.where((tank) => tank.fuelType == selectedTabName)
-                        .toList() ??
-                    [];
-
-                if (tankList.isEmpty) {
-                  return const Center(child: Text("No tank data available"));
-                }
-
-                initializeTankControllers(selectedTabName, tankList.length);
-                populateTankNumberControllers(selectedTabName, tankList);
-
-                return SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _buildMorningDensitySection(selectedTabName, tankList),
-                      _buildReceiptSection(selectedTabName),
-                      _buildPreDecantationSection(selectedTabName),
-                      _buildPostDecantationSection(selectedTabName),
-                      _buildRemarksSection(selectedTabName),
-                      _buildImageUploadSection(selectedTabName),
-                    ],
-                  ),
-                );
-              },
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: _buildTabButtons(),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Constant.GREEN_PRIMARY,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.SIZE_10),
+            Expanded(
+              child: densityResponse.when(
+                loading: () => Center(child: ColorLoader3()),
+                error: (e, _) => Center(child: Text('Error: $e')),
+                data: (tankData) {
+                  final tankList = tankData.tankFuelList
+                          ?.where((tank) => tank.fuelType == selectedTabName)
+                          .toList() ??
+                      [];
+
+                  if (tankList.isEmpty) {
+                    return const Center(child: Text("No tank data available"));
+                  }
+
+                  initializeTankControllers(selectedTabName, tankList.length);
+                  populateTankNumberControllers(selectedTabName, tankList);
+
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        _buildMorningDensitySection(selectedTabName, tankList),
+                        _buildReceiptSection(selectedTabName),
+                        _buildPreDecantationSection(selectedTabName),
+                        _buildPostDecantationSection(selectedTabName),
+                        _buildRemarksSection(selectedTabName),
+                        _buildImageUploadSection(selectedTabName),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          onPressed: navigateToNextScreen,
-          child: Text(
-            widget.isEdit ? "Save Changes" : StringsUtil.CONTINUE_LABEL,
-            style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+          ],
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
+              ),
+            ),
+            onPressed: navigateToNextScreen,
+            child: Text(
+              widget.isEdit ? "Save Changes" : StringsUtil.CONTINUE_LABEL,
+              style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
+            ),
           ),
         ),
       ),

@@ -204,7 +204,7 @@ class _AddStockLevelBottomSheetState
                 child: buildDropdownField(
                   context,
                   label: "Fuel Type*",
-                  selectedValue: fuelType ?? "",
+                  selectedValue: fuelType,
                   selecedType: "fuel_type",
                   onSelected: (val) {
                     ref.read(fuelAndNonFuelStockProvider).setFuelType(val);
@@ -238,7 +238,7 @@ class _AddStockLevelBottomSheetState
                     fuelProvider.setTankCapacity(value);
                     setState(() {});
                   },
-                  isNumberEnable: true,
+                  isDecimalEnable: true,
                   isReadOnly: widget.isEdit ? true : false,
                 ),
               ),
@@ -267,7 +267,7 @@ class _AddStockLevelBottomSheetState
 
                     setState(() {});
                   },
-                  isNumberEnable: true,
+                  isDecimalEnable: true,
                 ),
               ),
             ],
@@ -334,7 +334,7 @@ class _AddStockLevelBottomSheetState
                   errorText: nonFuelProvider.uomQuantityError,
                   controller: _uomQuantityController,
                   onChanged: (value) => nonFuelProvider.setUomQuantity(value),
-                  isNumberEnable: true,
+                  isDecimalEnable: true,
                 ),
               ),
             ],
@@ -360,7 +360,8 @@ class _AddStockLevelBottomSheetState
                   errorText: nonFuelProvider.priceError,
                   controller: _priceController,
                   onChanged: (value) => nonFuelProvider.setPrice(value),
-                  isNumberEnable: true,
+                  isDecimalEnable: true,
+                  isLastField: true,
                 ),
               ),
             ],
@@ -389,6 +390,7 @@ class _AddStockLevelBottomSheetState
   }
 
   Future<void> _handleSubmit() async {
+    FocusScope.of(context).unfocus();
     final provider = ref.read(fuelAndNonFuelStockProvider);
     final isFuel = selectedLeaveType == "Fuel Stock";
 
@@ -434,10 +436,10 @@ class _AddStockLevelBottomSheetState
     Utils.showCustomDialogueBox(
       context: context,
       title: widget.isEdit
-          ? StringsUtil.CONFIRM_UPDATION
+          ? StringsUtil.CONFIRM_UPDATE_HEADER
           : StringsUtil.CONFIRM_SUBMISSION,
       message: widget.isEdit
-          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          ? StringsUtil.CONFIRM_UPDATE_MSG
           : StringsUtil.CONFIRM_SUBMISSION_MSG,
       onConfirm: _submitStockData,
     );

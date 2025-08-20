@@ -249,7 +249,7 @@ class PaymentCard extends StatelessWidget {
           Text(title,
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (showTwoFields)
             Row(
               children: [
@@ -263,7 +263,7 @@ class PaymentCard extends StatelessWidget {
                     isNumberEnable: true,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: CommonTextFieldWidget(
                     header: "Amount",
@@ -290,7 +290,7 @@ class PaymentCard extends StatelessWidget {
                   ),
                 ),
                 if (showCarryForward) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "Carry Forward",
@@ -305,7 +305,7 @@ class PaymentCard extends StatelessWidget {
                 ],
               ],
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           if (title != "Cash")
             DottedBoxCaptureButton(
               initialFile: imageFile,
@@ -443,7 +443,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: CommonTextFieldWidget(
                                   header: "Amount",
@@ -456,7 +456,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           CommonTextFieldWidget(
                             header: "Carry Forward",
                             placeholder: "Enter Number",
@@ -465,7 +465,9 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                             onChanged: (_) => _storeData(),
                             isNumberEnable: true,
                           ),
-                          const SizedBox(height: 8),
+                          // const SizedBox(height: 8),
+                          const SizedBox(height: 16),
+
                           DottedBoxCaptureButton(
                             initialFile: upiEntries[index]['image'],
                             onImageSelected: (file) => _setImage(index, file),
@@ -632,7 +634,7 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
                 onPressed: _takePicture,
                 icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
                 label: Text(
-                  "Capture",
+                  "Upload Image",
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.GREEN_PRIMARY,

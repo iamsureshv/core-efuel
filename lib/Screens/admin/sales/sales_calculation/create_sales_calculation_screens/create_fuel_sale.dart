@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
@@ -9,6 +10,9 @@ import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_m
     as sales;
 
 final totalSaleAmountProvider = StateProvider<double>((ref) => 0.0);
+final openingBalanceProvider = StateProvider<double>((ref) => 0.0);
+final fuelSaleResponsesProvider =
+    StateProvider<List<FuelSaleResponses>>((ref) => []);
 
 class CreateFuelsaleData extends ConsumerStatefulWidget {
   const CreateFuelsaleData(
@@ -123,90 +127,89 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   //   }
   // }
 
-
   Future<void> captureReceipt(
-  String selectedDispenseUnit,
-  List<dynamic> data,
-  bool isEdit,
-) async {
-  final provider = ref.read(salesCalculationProvider);
-  final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+    String selectedDispenseUnit,
+    List<dynamic> data,
+    bool isEdit,
+  ) async {
+    final provider = ref.read(salesCalculationProvider);
+    final fuelSaleRequests = provider.fuelSaleRequests ?? [];
 
-  final XFile? image = await picker1.pickImage(source: ImageSource.camera);
-  if (image != null) {
-    setState(() {
-      _receiptImages[selectedDispenseUnit] ??= [];
-      _receiptImages[selectedDispenseUnit]!.add(File(image.path));
-    });
+    final XFile? image = await picker1.pickImage(source: ImageSource.camera);
+    if (image != null) {
+      setState(() {
+        _receiptImages[selectedDispenseUnit] ??= [];
+        _receiptImages[selectedDispenseUnit]!.add(File(image.path));
+      });
 
-    // ✅ Call OCR or text processing if needed
-    await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
+      // ✅ Call OCR or text processing if needed
+      await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
 
-    // ✅ Get the matching ID from existing requests (fallback to 0 if not found)
-    final matchingRequest = fuelSaleRequests.firstWhere(
-      (req) => req.dispensingUnit == selectedDispenseUnit,
-      orElse: () => FuelSaleRequests(id: 0), // fallback if not present
-    );
+      // ✅ Get the matching ID from existing requests (fallback to 0 if not found)
+      final matchingRequest = fuelSaleRequests.firstWhere(
+        (req) => req.dispensingUnit == selectedDispenseUnit,
+        orElse: () => FuelSaleRequests(id: 0), // fallback if not present
+      );
 
-    final int id = matchingRequest.id??0;
+      final int id = matchingRequest.id ?? 0;
 
-    // ✅ Now update the fuel sale request with new image and existing data
-    await _updateFuelSaleRequest(
+      // ✅ Now update the fuel sale request with new image and existing data
+      await _updateFuelSaleRequest(
+        id: id,
+        dispensingUnit: selectedDispenseUnit,
+      );
+    } else {
+      Utils.showToasts(
+        "No image captured.",
+        context,
+        ToastGravity.CENTER,
+      );
+    }
+  }
+
+  Future<void> _updateFuelSaleRequest({
+    required int id,
+    required String dispensingUnit,
+  }) async {
+    final currentState = ref.read(salesCalculationProvider);
+    final existingList = currentState.fuelSaleRequests ?? [];
+
+    final nozzleReadings = readingsByUnit[dispensingUnit] ?? [];
+
+    String? base64String;
+    if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+      Uint8List imageBytes =
+          await _receiptImages[dispensingUnit]!.first.readAsBytes();
+      base64String = base64Encode(imageBytes);
+    }
+
+    final String? date = _dateControllers[dispensingUnit]?.text;
+    final String? time = _timeControllers[dispensingUnit]?.text;
+
+    final updatedRequest = FuelSaleRequests(
       id: id,
-      dispensingUnit: selectedDispenseUnit,
+      dispensingUnit: dispensingUnit,
+      date: date,
+      time: time,
+      receiptCopy: base64String,
+      nozzleReadings: nozzleReadings,
     );
-  } else {
-    Utils.showToasts(
-      "No image captured.",
-      context,
-      ToastGravity.CENTER,
+
+    final updatedList = [...existingList];
+    final existingIdx = updatedList.indexWhere(
+      (req) => req.dispensingUnit == dispensingUnit && req.date == date,
     );
+
+    if (existingIdx >= 0) {
+      updatedList[existingIdx] = updatedRequest;
+    } else {
+      updatedList.add(updatedRequest);
+    }
+
+    ref
+        .read(salesCalculationProvider.notifier)
+        .updateFuelSaleRequests(updatedList);
   }
-}
-
-Future<void> _updateFuelSaleRequest({
-  required int id,
-  required String dispensingUnit,
-}) async {
-  final currentState = ref.read(salesCalculationProvider);
-  final existingList = currentState.fuelSaleRequests ?? [];
-
-  final nozzleReadings = readingsByUnit[dispensingUnit] ?? [];
-
-  String? base64String;
-  if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-    Uint8List imageBytes =
-        await _receiptImages[dispensingUnit]!.first.readAsBytes();
-    base64String = base64Encode(imageBytes);
-  }
-
-  final String? date = _dateControllers[dispensingUnit]?.text;
-  final String? time = _timeControllers[dispensingUnit]?.text;
-
-  final updatedRequest = FuelSaleRequests(
-    id: id,
-    dispensingUnit: dispensingUnit,
-    date: date,
-    time: time,
-    receiptCopy: base64String,
-    nozzleReadings: nozzleReadings,
-  );
-
-  final updatedList = [...existingList];
-  final existingIdx = updatedList.indexWhere(
-    (req) => req.dispensingUnit == dispensingUnit && req.date == date,
-  );
-
-  if (existingIdx >= 0) {
-    updatedList[existingIdx] = updatedRequest;
-  } else {
-    updatedList.add(updatedRequest);
-  }
-
-  ref.read(salesCalculationProvider.notifier).updateFuelSaleRequests(updatedList);
-}
-
-
 
   Future<void> processText(
     String imagePath,
@@ -782,7 +785,7 @@ Future<void> _updateFuelSaleRequest({
                 // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding:  EdgeInsets.symmetric(horizontal:    8.0),
+                    padding: EdgeInsets.symmetric(horizontal: 8.0),
                     child: Text(
                       // 'Instructions',
                       StringsUtil.INSTRACTION,
@@ -794,56 +797,29 @@ Future<void> _updateFuelSaleRequest({
                       ),
                     ),
                   ),
-                
                 ],
               ),
               const SizedBox(height: 12),
-                _buildInstruction(
-                    context,
-                    'Make sure the receipt is placed flat and well-lit.',
-                  ),
-                  _buildInstruction(
-                    context,
-                    'Ensure the reading values are clearly visible.',
-                  ),
-                  _buildInstruction(
-                    context,
-                    'Capture the entire receipt including headers.',
-                  ),
-                  _buildInstruction(
-                    context,
-                    'Avoid blurry or cropped images.',
-                  ),
-                  _buildInstruction(
-                    context,
-                    'Use "Choose" to upload if you already have a photo.',
-                  ),
-              // Instructional Texts
-              // Column(
-              //   crossAxisAlignment: CrossAxisAlignment.start,
-              //   children: [
-              //     _buildInstruction(
-              //       context,
-              //       'Make sure the receipt is placed flat and well-lit.',
-              //     ),
-              //     _buildInstruction(
-              //       context,
-              //       'Ensure the reading values are clearly visible.',
-              //     ),
-              //     _buildInstruction(
-              //       context,
-              //       'Capture the entire receipt including headers.',
-              //     ),
-              //     _buildInstruction(
-              //       context,
-              //       'Avoid blurry or cropped images.',
-              //     ),
-              //     _buildInstruction(
-              //       context,
-              //       'Use "Choose" to upload if you already have a photo.',
-              //     ),
-              //   ],
-              // ),
+              _buildInstruction(
+                context,
+                'Make sure the receipt is placed flat and well-lit.',
+              ),
+              _buildInstruction(
+                context,
+                'Ensure the reading values are clearly visible.',
+              ),
+              _buildInstruction(
+                context,
+                'Capture the entire receipt including headers.',
+              ),
+              _buildInstruction(
+                context,
+                'Avoid blurry or cropped images.',
+              ),
+              _buildInstruction(
+                context,
+                'Use "Choose" to upload if you already have a photo.',
+              ),
             ],
           ),
         ),
@@ -954,80 +930,156 @@ Future<void> _updateFuelSaleRequest({
             isError = true;
             volumeController.text = '';
             amountController.text = '';
+            print("❌ Error: Closing reading $close is less than Opening $open");
+            return;
+          }
+
+          isError = false;
+          final volume = close - open;
+          final amount = volume * pricePerLiter;
+          volumeController.text = volume.toStringAsFixed(2);
+          amountController.text = amount.toStringAsFixed(2);
+          print(
+              "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
+
+          final reading = NozzleReadings(
+            nozzleId: int.tryParse(nozzle) ?? 0,
+            openingReading: open,
+            closingReading: close,
+            saleVolume: volume,
+            saleAmount: amount,
+          );
+
+          readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+          final idx = readingsByUnit[dispensingUnit]!
+              .indexWhere((r) => r.nozzleId == reading.nozzleId);
+          if (idx >= 0) {
+            readingsByUnit[dispensingUnit]![idx] = reading;
           } else {
-            isError = false;
-            final volume = close - open;
-            final amount = volume * pricePerLiter;
-            volumeController.text = volume.toStringAsFixed(2);
-            amountController.text = amount.toStringAsFixed(2);
+            readingsByUnit[dispensingUnit]!.add(reading);
+          }
+          print(
+              "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
 
-            final reading = NozzleReadings(
-              nozzleId: int.tryParse(nozzle) ?? 0,
-              openingReading: open,
-              closingReading: close,
-              saleVolume: volume,
-              saleAmount: amount,
-            );
+          String? base64String;
+          if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+            Uint8List imageBytes =
+                await _receiptImages[dispensingUnit]!.first.readAsBytes();
+            base64String = base64Encode(imageBytes);
+          }
 
-            readingsByUnit.putIfAbsent(dispensingUnit, () => []);
-            final idx = readingsByUnit[dispensingUnit]!
-                .indexWhere((r) => r.nozzleId == reading.nozzleId);
-            if (idx >= 0) {
-              readingsByUnit[dispensingUnit]![idx] = reading;
-            } else {
-              readingsByUnit[dispensingUnit]!.add(reading);
+          final String? date = _dateControllers[dispensingUnit]?.text;
+          final String? time = _timeControllers[dispensingUnit]?.text;
+
+          final fuelRequest = FuelSaleRequests(
+            id: id,
+            dispensingUnit: dispensingUnit,
+            date: date,
+            time: time,
+            receiptCopy: base64String,
+            nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+          );
+
+          final currentState = ref.read(salesCalculationProvider);
+          final existingList = currentState.fuelSaleRequests ?? [];
+
+          final existingIdx = existingList.indexWhere(
+            (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+          );
+
+          if (existingIdx >= 0) {
+            final updatedList = [...existingList];
+            updatedList[existingIdx] = fuelRequest;
+            ref
+                .read(salesCalculationProvider.notifier)
+                .updateFuelSaleRequests(updatedList);
+          } else {
+            final updatedList = [...existingList, fuelRequest];
+            ref.read(salesCalculationProvider.notifier).setOpeningBalance(
+                double.tryParse(widget.openingBalance) ?? 0.0);
+            ref
+                .read(salesCalculationProvider.notifier)
+                .updateFuelSaleRequests(updatedList);
+          }
+          print("✅ Step 3: Stored FuelSaleRequests for unit=$dispensingUnit");
+
+          // Total Sale Calculation
+          double totalSaleAmount = 0.0;
+          for (final unit in readingsByUnit.values) {
+            for (final reading in unit) {
+              totalSaleAmount += reading.saleAmount ?? 0.0;
             }
+          }
+          ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+          print("✅ Step 4: TotalSaleAmount=$totalSaleAmount");
 
-            String? base64String;
-            if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-              Uint8List imageBytes =
-                  await _receiptImages[dispensingUnit]!.first.readAsBytes();
-              base64String = base64Encode(imageBytes);
-            }
+          // ✅ Step 5: Group Responses by Nozzle
+          print("Step 5: Starting grouping...");
 
-            final String? date = _dateControllers[dispensingUnit]?.text;
-            final String? time = _timeControllers[dispensingUnit]?.text;
+          final grouped = <String, dynamic>{};
+          final nozzleList = (existingList ?? []) as List;
+          print(
+              "🔎 Available nozzle IDs from API: ${nozzleList.map((n) => n['nozzleId']).toList()}");
 
-            final fuelRequest = FuelSaleRequests(
-              id: id,
-              dispensingUnit: dispensingUnit,
-              date: date,
-              time: time,
-              receiptCopy: base64String,
-              nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
-            );
+          for (final unit in readingsByUnit.values) {
+            for (final r in unit) {
+              final nozzleData = nozzleList.firstWhere(
+                (n) => int.tryParse(n['nozzleId'].toString()) == r.nozzleId,
+                orElse: () => <String, dynamic>{},
+              );
 
-            final currentState = ref.read(salesCalculationProvider);
-            final existingList = currentState.fuelSaleRequests ?? [];
+              if (nozzleData.isNotEmpty) {
+                final nozzleId = nozzleData['nozzleId'].toString();
+                final nozzleName = nozzleData['nozzleName'].toString();
 
-            final existingIdx = existingList.indexWhere(
-              (req) => req.dispensingUnit == dispensingUnit && req.date == date,
-            );
+                print(
+                    "✅ Found match → nozzleId=$nozzleId, nozzleName=$nozzleName, response.nozzleId=${r.nozzleId}");
 
-            if (existingIdx >= 0) {
-              final updatedList = [...existingList];
-              updatedList[existingIdx] = fuelRequest;
-              ref
-                  .read(salesCalculationProvider.notifier)
-                  .updateFuelSaleRequests(updatedList);
-            } else {
-              final updatedList = [...existingList, fuelRequest];
-              ref.read(salesCalculationProvider.notifier).setOpeningBalance(
-                  double.tryParse(widget.openingBalance) ?? 0.0);
-              ref
-                  .read(salesCalculationProvider.notifier)
-                  .updateFuelSaleRequests(updatedList);
-            }
-
-            double totalSaleAmount = 0.0;
-            for (final unit in readingsByUnit.values) {
-              for (final reading in unit) {
-                totalSaleAmount += reading.saleAmount ?? 0.0;
+                grouped.putIfAbsent(
+                    nozzleId,
+                    () => {
+                          'nozzleName': nozzleName,
+                          'readings': <NozzleReadings>[],
+                        });
+                grouped[nozzleId]['readings'].add(r);
+              } else {
+                print("❌ No match for response.nozzleId=${r.nozzleId}");
               }
             }
-            ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
           }
-        }
+
+          // Convert to FuelSaleResponses list
+          final List<FuelSaleResponses> updatedGroupedList = [];
+          grouped.forEach((_, data) {
+            final readings = data['readings'] as List<NozzleReadings>;
+            double qty = 0;
+            double amount = 0;
+
+            for (var r in readings) {
+              qty += r.saleVolume ?? 0;
+              amount += r.saleAmount ?? 0;
+            }
+
+            updatedGroupedList.add(FuelSaleResponses(
+              fuelType: data['nozzleName'],
+              quantity: qty,
+              salesAmount: amount,
+            ));
+          });
+
+          ref.read(fuelSaleResponsesProvider.notifier).state =
+              updatedGroupedList;
+
+          print(
+              "✅ Step 5: Grouped Responses Count=${updatedGroupedList.length}");
+          for (var response in updatedGroupedList) {
+            print(
+                "📌 FuelType=${response.fuelType}, Qty=${response.quantity}, SalesAmount=${response.salesAmount}");
+          }
+        } 
+
+        ref.read(openingBalanceProvider.notifier).state =
+            double.tryParse(widget.openingBalance) ?? 0.0;
 
         // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
         if (!isOcrValueSet) {

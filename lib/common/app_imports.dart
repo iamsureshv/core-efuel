@@ -227,3 +227,4 @@ export 'package:efuelsoft/Screens/Customer_Attedent/non_fuel_sale.dart/sales_det
 export 'package:efuelsoft/Screens/admin/profile/approve_settings_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/admin/profile/notification_settings_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/admin/profile/transaction_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/non_fuel_sale_chart.dart';

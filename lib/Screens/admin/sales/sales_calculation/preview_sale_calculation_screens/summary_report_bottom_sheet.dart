@@ -1,3 +1,5 @@
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SummaryReportBottomSheet extends ConsumerStatefulWidget {
@@ -141,14 +143,33 @@ class _SummaryReportBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final formattedDate = getFormattedDate(yesterday);
+    // final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    // final formattedDate = getFormattedDate(yesterday);
 
-    final params = jsonEncode({
-      'partUrl':
-          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=$formattedDate",
-    });
-    final closingData = ref.watch(getSummaryReportProvider(params));
+    // final params = jsonEncode({
+    //   'partUrl':
+    //       "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=$formattedDate",
+    // });
+    // final closingData = ref.watch(getSummaryReportProvider(params));
+    final openingBalance = ref.watch(openingBalanceProvider);
+    final fuelSales = ref.watch(fuelSaleResponsesProvider);
+    final totalGiven = ref.watch(totalCreditGivenProvider);
+    final totalReceived = ref.watch(totalCreditReceivedProvider);
+    final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
+
+    Text("Credit Given: $totalGiven");
+    Text("Credit Received: $totalReceived");
+    Text("Advance Salary: $totalAdvance");
+
+    final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
+    final totalExpenses = ref.watch(totalExpenseAmountProvider);
+
+    final totalPayment = ref.watch(totalPaymentAmountProvider);
+
+    final totalExpanse = totalDgFuel - totalExpenses;
+
+    final totalSale =
+        (totalDgFuel + totalExpenses) - (totalPayment + openingBalance);
 
     return Stack(
       children: [
@@ -169,78 +190,79 @@ class _SummaryReportBottomSheetState
                     Constant.CONTAINER_SIZE_20),
               ),
               const SizedBox(height: 16),
-              closingData.when(
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(child: Text('Error: $err')),
-                data: (response) {
-                  final data = response.data;
+              SingleChildScrollView(
+                // padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildKeyValueRow(
+                        'Opening Balance', formatAmount(openingBalance),
+                        isHighlighted: true),
+                    const SizedBox(height: 10),
 
-                  if (data == null) {
-                    return const Center(child: Text('No data available'));
-                  }
+                    // Fuel Sales
+                    Text("Fuel Sales",
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16)),
+                    const SizedBox(height: 6),
+                    // ...?data.fuelSaleResponses?.map((fuel) => _buildKeyValueRow(
+                    //       "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                    //       formatAmount(fuel.salesAmount),
+                    //     )),
+                    ...fuelSales.map((fuel) => _buildKeyValueRow(
+                          "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                          formatAmount(fuel.salesAmount),
+                        )),
+                    const SizedBox(height: 10),
 
-                  return SingleChildScrollView(
-                    // padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildKeyValueRow('Opening Balance',
-                            formatAmount(data.openingBalance),
-                            isHighlighted: true),
-                        const SizedBox(height: 10),
+                    // // Non-fuel Sales
+                    // Text("Non-fuel Sales",
+                    //     style: AppStyles.customTextStyle(
+                    //         context,
+                    //         Constant.BLACK_PRIMARY,
+                    //         Constant.FONT_WEIGHT_500,
+                    //         Constant.CONTAINER_SIZE_16)),
+                    // const SizedBox(height: 6),
+                    // ...?data.nonFuelSaleResponses
+                    //     ?.map((item) => _buildKeyValueRow(
+                    //           "${item.productCategory} (${item.uomQty})",
+                    //           formatAmount(item.total),
+                    //         )),
+                    // const SizedBox(height: 10),
 
-                        // Fuel Sales
-                        Text("Fuel Sales",
-                            style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_500,
-                                Constant.CONTAINER_SIZE_16)),
-                        const SizedBox(height: 6),
-                        ...?data.fuelSaleResponses
-                            ?.map((fuel) => _buildKeyValueRow(
-                                  "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
-                                  formatAmount(fuel.salesAmount),
-                                )),
-                        const SizedBox(height: 10),
+                    _buildKeyValueRow(
+                        'Credit Payment Received', formatAmount(totalReceived)),
+                    const Divider(),
 
-                        // Non-fuel Sales
-                        Text("Non-fuel Sales",
-                            style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_500,
-                                Constant.CONTAINER_SIZE_16)),
-                        const SizedBox(height: 6),
-                        ...?data.nonFuelSaleResponses
-                            ?.map((item) => _buildKeyValueRow(
-                                  "${item.productCategory} (${item.uomQty})",
-                                  formatAmount(item.total),
-                                )),
-                        const SizedBox(height: 10),
+                    _buildKeyValueRow(
+                        'Credit Given', '-${formatAmount(totalGiven)}'),
+                    const Divider(),
 
-                        _buildKeyValueRow('Credit Payment Received',
-                            formatAmount(data.creditPaymentReceived)),
-                        _buildKeyValueRow('Credit Given',
-                            '-${formatAmount(data.creditGiven)}'),
-                        _buildKeyValueRow(
-                            'Expenses', '-${formatAmount(data.expenses)}'),
-                        const Divider(),
-                        _buildKeyValueRow(
-                            'Online Payment', formatAmount(data.onlinePayment)),
-                        _buildKeyValueRow('Online Total (Without Payment)',
-                            formatAmount(data.onlinePaymentWithoutTotal)),
-                        const Divider(),
-                        _buildKeyValueRow(
-                            'Total Sales', formatAmount(data.total),
-                            isHighlighted: true),
-                        _buildKeyValueRow('Closing Balance',
-                            formatAmount(data.closingBalance),
-                            isHighlighted: true),
-                      ],
-                    ),
-                  );
-                },
+                    _buildKeyValueRow(
+                        'Expenses', '-${formatAmount(totalExpanse)}'),
+                    const Divider(),
+
+                    // _buildKeyValueRow('Online Total (Without Payment)',
+                    //     formatAmount(data.onlinePaymentWithoutTotal)),
+                    _buildKeyValueRow('Total Sales', formatAmount(totalSale),
+                        isHighlighted: true),
+
+                    const Divider(),
+
+                    _buildKeyValueRow('Total Online Payment / Cash in Hand',
+                        formatAmount(totalPayment),
+                        isHighlighted: true),
+                    const Divider(),
+
+                    _buildKeyValueRow(
+                        'Total sale (-) Total Online Payment / Cash in Hand',
+                        formatAmount(totalSale - totalPayment),
+                        isHighlighted: true),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -251,8 +273,7 @@ class _SummaryReportBottomSheetState
                     backgroundColor: Constant.GREEN_PRIMARY,
                     foregroundColor: Constant.WHITE_PRIMARY,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(Constant.SIZE_10),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                   onPressed: submitData,

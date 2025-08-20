@@ -115,7 +115,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
           svgPath: "assets/svgs/announcement.svg",
           screen: const DashboardScreen()),
       DrawerOption(
-          label: "Adavance Salary",
+          label: "Advance Salary",
           svgPath: "assets/svgs/Advance Loan.svg",
           screen: const AdvanceSalaryListScreen()),
       DrawerOption(
@@ -279,13 +279,16 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                             .ARROW_FORWARD_IOS)),
                                   ],
                                 ),
-                                if (index != options.length - 1)
-                                  const Divider(),
-
-                                // const Divider()
+                                if (index != options.length - 1) ...[
+                                  SizedBox(
+                                    height: Constant.SIZE_10,
+                                  ),
+                                  const DividerWidget(),
+                                ]
                               ],
                             ),
                             onTap: () {
+                              ref.invalidate(getAdvanceSalaryListProvider);
                               if (options[index].label == "Announcement") {
                                 Utils.showAnimatedBottomDialog(
                                   context: context,
@@ -384,6 +387,13 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                   ),
                                 );
                               } else {
+                                if (options[index].label == "Dispensing Unit") {
+                                  // ref.invalidate(
+                                  //     getDispensingUnitListProvider);
+                                } else if (options[index].label ==
+                                    "Advance Salary") {
+                                  ref.invalidate(getAdvanceSalaryListProvider);
+                                }
                                 NavUtil.navigateToPushScreen(
                                     context, options[index].screen);
                               }

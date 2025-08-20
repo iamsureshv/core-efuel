@@ -37,60 +37,106 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   }
 
   Widget _buildSelectedTabBarPreview(List<String> tabOptions) {
-    return Container(
-      color: Constant.WHITE_SECONDARY,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: tabOptions.map((section) {
-            final bool isSelected = section == selectedFuelType;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(tabOptions.length, (index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: _buildTabButton(tabOptions[index], index),
+          );
+        }),
+      ),
+    );
+  }
 
-            return GestureDetector(
-              onTap: () {
-                if (!isSelected) {
-                  setState(() {
-                    selectedFuelType = section;
-                  });
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: Container(
-                  height: Constant.CONTAINER_SIZE_40,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Constant.BLACK_PRIMARY
-                        : Constant.transparent,
-                    borderRadius:
-                        BorderRadius.circular(Constant.SIZE_10),
-                    border: Border.all(
-                      color: Constant.GREYISH_BLUE,
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Text(
-                        section,
-                        style: AppStyles.customTextStyle(
-                          context,
-                          isSelected ? Colors.white : Constant.BLACK_SECONDARY,
-                          Constant.FONT_WEIGHT_500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
+  Widget _buildTabButton(String title, int index) {
+    final bool isSelected = title == selectedFuelType;
+    return GestureDetector(
+      onTap: () {
+        if (!isSelected) {
+          setState(() {
+            selectedFuelType = title;
+          });
+        }
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_13,
+          vertical: Constant.SIZE_08,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
+          border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
+        ),
+        child: Text(
+          title,
+          style: AppStyles.customTextStyle(
+            context,
+            isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
         ),
       ),
     );
   }
+
+  // Widget _buildSelectedTabBarPreview(List<String> tabOptions) {
+  //   return SingleChildScrollView(
+  //     scrollDirection: Axis.horizontal,
+  //     child: Row(
+  //       children: tabOptions.map((section) {
+  //         final bool isSelected = section == selectedFuelType;
+
+  //         return Padding(
+  //           padding: const EdgeInsets.only(right: 8.0),
+  //           child: GestureDetector(
+  //             onTap: () {
+
+  //             },
+  //             child: Padding(
+  //               padding: EdgeInsets.symmetric(
+  //                 horizontal: Constant.CONTAINER_SIZE_13,
+  //                 vertical: Constant.SIZE_08,
+  //               ),
+  //               child: Container(
+  //                 decoration: BoxDecoration(
+  //                   color: isSelected
+  //                       ? Constant.BLACK_PRIMARY
+  //                       : Constant.transparent,
+  //                   borderRadius: BorderRadius.circular(Constant.SIZE_10),
+  //                   border: Border.all(
+  //                     color: Constant.GREYISH_BLUE,
+  //                     width: 0.5,
+  //                   ),
+  //                 ),
+  //                 // decoration: BoxDecoration(
+  //                 //   color: isSelected
+  //                 //       ? Constant.BLACK_PRIMARY
+  //                 //       : Constant.transparent,
+  //                 //   borderRadius: BorderRadius.circular(Constant.SIZE_10),
+  //                 //   border:
+  //                 //       Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
+  //                 // ),
+  //                 child: Text(
+  //                   section,
+  //                   style: AppStyles.customTextStyle(
+  //                     context,
+  //                     isSelected ? Colors.white : Constant.BLACK_SECONDARY,
+  //                     Constant.FONT_WEIGHT_500,
+  //                     Constant.CONTAINER_SIZE_16,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         );
+  //       }).toList(),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -157,10 +203,99 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
           final fuelData = selectedData.fuelData!;
 
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [_buildSelectedTabBarPreview(fuelTabs)],
+              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: _buildSelectedTabBarPreview(fuelTabs),
+              ),
+              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.date ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w600,
+                              Constant.CONTAINER_SIZE_24,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            widget.createdby ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              FontWeight.w400,
+                              Constant.CONTAINER_SIZE_18,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    GestureDetector(
+                      onTap: () {
+                        NavUtil.navigateToPushScreen(
+                          context,
+                          ImagePreviewPage(imageUrls: [fuelData.base64Image]),
+                        );
+                      },
+                      child: Text(
+                        StringsUtil.VIEW_IMAGES,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.GREEN_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                      ),
+                    ),
+
+                    // GestureDetector(
+                    //   onTap: () {
+                    //     if (base64Image != null && base64Image.isNotEmpty) {
+                    //       NavUtil.navigateToPushScreen(
+                    //         context,
+                    //         ImagePreviewPage(
+                    //           imageUrls:[] ,
+                    //         ),
+                    //       );
+                    //     }
+                    //   },
+                    //   child: Text(StringsUtil.VIEW_IMAGES,
+                    //       style: AppStyles.customTextStyle(
+                    //           context,
+                    //           Constant.GREEN_PRIMARY,
+                    //           Constant.FONT_WEIGHT_500,
+                    //           Constant.CONTAINER_SIZE_14)),
+                    // ),
+
+                    // GestureDetector(
+                    //   onTap: () => NavUtil.navigateToPushScreen(
+                    //       context,
+                    //       const ImagePreviewPage(
+                    //         imageUrls: [],
+                    //       )),
+                    //   child: Text(StringsUtil.VIEW_IMAGES,
+                    //       style: AppStyles.customTextStyle(
+                    //           context,
+                    //           Constant.GREEN_PRIMARY,
+                    //           Constant.FONT_WEIGHT_500,
+                    //           Constant.CONTAINER_SIZE_14)),
+                    // ),
+                  ],
+                ),
               ),
               Expanded(
                 child: ListView(
@@ -273,12 +408,13 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _buildSectionCard(
-                      context,
-                      title: "Remarks",
-                      child: Text(fuelData.remark ?? '-',
-                          style: Theme.of(context).textTheme.bodyMedium),
-                    ),
+                    if (fuelData.remark != null && fuelData.remark!.isNotEmpty)
+                      _buildSectionCard(
+                        context,
+                        title: "Remarks",
+                        child: Text(fuelData.remark ?? '-',
+                            style: Theme.of(context).textTheme.bodyMedium),
+                      ),
                   ],
                 ),
               ),

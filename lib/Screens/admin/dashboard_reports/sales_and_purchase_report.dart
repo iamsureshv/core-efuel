@@ -627,7 +627,7 @@ class _SalesAndPurchaseReportsScreenState
             ),
             BarChartRodData(
               toY: purchaseData[i],
-              color: Constant.BLACK_PRIMARY,
+              color: Constant.RED_PRIMARY,
               width: Constant.SIZE_08, 
               borderRadius: BorderRadius.circular(Constant.SIZE_04),
             ),

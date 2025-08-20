@@ -20,16 +20,19 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
-
+  String userRole = '';
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
-     setState(() {
+    setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = role;
     });
   }
 
@@ -172,20 +175,24 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          backgroundColor: Constant.GREEN_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-          ),
-          foregroundColor: Constant.WHITE_PRIMARY,
-          onPressed: () {
-            NavUtil.navigateToPushScreen(
-              context,
-              const AddCreditCustomerScreen(isEdit: false),
-            );
-          },
-          child: const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
-        ),
+        floatingActionButton: userRole == "ADMIN"
+            ? FloatingActionButton(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                ),
+                foregroundColor: Constant.WHITE_PRIMARY,
+                onPressed: () {
+                  NavUtil.navigateToPushScreen(
+                    context,
+                    const AddCreditCustomerScreen(isEdit: false),
+                  );
+                },
+                child: const Icon(Icons.add,
+                    size: 24, weight: 26, opticalSize: 29),
+              )
+            : const SizedBox.shrink(),
         bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
       ),
     );
@@ -483,9 +490,8 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         creditIds: item.creditIds!,
                                         name:
                                             item.customerName ?? "Default Name",
-                                            createddate:
-                                            item.createdDate ?? "N/A",
-                                            approveddate: item.approvedDate??"",
+                                        createddate: item.createdDate ?? "N/A",
+                                        approveddate: item.approvedDate ?? "",
                                         company:
                                             item.companyName ?? "Company Name",
                                       ),
@@ -522,13 +528,10 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         creditId: 0,
                                         status: item.status!,
                                         creditIds: item.creditIds!,
-                                        name:
-                                            item.customerName ?? "N/A",
-                                        createddate:
-                                            item.createdDate ?? "N/A",
-                                            approveddate: item.approvedDate??"",
-                                        company:
-                                            item.companyName ?? "N/A",
+                                        name: item.customerName ?? "N/A",
+                                        createddate: item.createdDate ?? "N/A",
+                                        approveddate: item.approvedDate ?? "",
+                                        company: item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -573,7 +576,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                   case "Fuel":
                                     Utils.printLog("I'm in Pending Fuel;");
                                     ref.invalidate(
-                                        getFuelCreditDetailsProvider);
+                                        getApprovalFuelCreditDetailsProvider);
                                     NavUtil.navigateToPushScreen(
                                       context,
                                       CreditPendingApprovedFuel(

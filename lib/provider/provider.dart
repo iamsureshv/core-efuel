@@ -281,8 +281,8 @@ final getCreditListProvider =
   } else {
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
-}); 
-      
+});
+
 final getApprovedAdvanceSalaryListProvider =
     FutureProvider.family<ApprovedAdvanceSalary, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
@@ -291,8 +291,6 @@ final getApprovedAdvanceSalaryListProvider =
   int userId = decodedParams['userId'] ?? 0;
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String partUrl = decodedParams['partUrl'] ?? "";
-
- 
 
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<ApprovedAdvanceSalary>(
@@ -710,6 +708,38 @@ final getApprovedFuelCreditDetailsProvider =
   }
 });
 
+final getApprovalFuelCreditDetailsProvider =
+    FutureProvider.family<List<ViewFuelCreditPendingApprovalModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String date = decodedParams['createdDate'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+
+  // String url = '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var responseData =
+          await loginService.getFuelPendingCreditDetailsService(url);
+
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getFuelCreditDetailsProvider =
     FutureProvider.family<List<ViewFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
@@ -729,7 +759,7 @@ final getFuelCreditDetailsProvider =
         '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditId=$creditId&creditReqType=$requestType&createdDate=$date';
   } else {
     url =
-        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
   }
 
   if (networkConnected) {
@@ -1978,7 +2008,7 @@ final getNonFuelApprovedCreditDetailsProvider =
   String date = decodedParams['createdDate'] ?? '';
 
   String url =
-      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
   Utils.printLog("URL Get Credit Details :::::  $url");
 
   if (networkConnected) {
@@ -2868,7 +2898,7 @@ final rejectApprovalProvider =
       String url = '';
 
       url =
-          '${NetworkUrl.BASE_URL}efuel/creditapprove?customerId=$selectedCustomerId&remarks=$remarks&approve=false&approverId=$adminId';
+          '${NetworkUrl.BASE_URL}efuel/credit/creditapprove?customerId=$selectedCustomerId&remarks=$remarks&approve=false&approverId=$adminId';
 
       var responseData =
           await loginService.updatePutAPiServices(url, jsonEncode(body));
@@ -4353,6 +4383,26 @@ final dashboardProfitAndLossProvider =
 });
 
 final dashboardNonFuelSaleProvider =
+    FutureProvider.family<NonFuelSaleChartModel, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getDashboardNonFuelSaleService(url);
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final booleanApprovedRequestProvider =
     FutureProvider.family<NonFuelSaleChartModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);

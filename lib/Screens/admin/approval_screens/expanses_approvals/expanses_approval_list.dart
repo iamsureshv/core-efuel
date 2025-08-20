@@ -46,12 +46,52 @@ class ExpansesApprovalListListState
       child: creditListAsync.when(
         loading: () => Center(child: ColorLoader3()),
         error: (err, stack) => _buildErrorMessage(context, err.toString()),
-        data: (creditList) {
-          final items = creditList.expenseData;
+        // data: (creditList) {
+        //   final items = creditList.expenseData ?? [];
 
-          if (items == null || items.isEmpty) {
+        //   if (items.isEmpty) {
+        //     return _buildNoDataMessage(context);
+        //   }
+
+        //   // 🔥 Sort by date (latest first)
+        //   items.sort((a, b) {
+        //     final dateA =
+        //         DateTime.tryParse(a.expenseDate ?? '') ?? DateTime(1900);
+        //     final dateB =
+        //         DateTime.tryParse(b.expenseDate ?? '') ?? DateTime(1900);
+        //     return dateB.compareTo(dateA); // descending
+        //   });
+
+        //   return ListView.separated(
+        //     padding: EdgeInsets.all(Constant.SIZE_06),
+        //     itemCount: items.length,
+        //     separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
+        //     itemBuilder: (context, index) {
+        //       final item = items[index];
+        //       return _buildCreditPaymentTile(context, item);
+        //     },
+        //   );
+        // },
+
+        data: (creditList) {
+          final items = creditList.expenseData ?? [];
+
+          if (items.isEmpty) {
             return _buildNoDataMessage(context);
           }
+
+          final formatter = DateFormat("dd/MM/yyyy");
+
+          // 🔥 Sort by parsed date (latest first)
+          items.sort((a, b) {
+            final dateA = (a.expenseDate != null && a.expenseDate!.isNotEmpty)
+                ? formatter.parse(a.expenseDate!)
+                : DateTime(1900);
+            final dateB = (b.expenseDate != null && b.expenseDate!.isNotEmpty)
+                ? formatter.parse(b.expenseDate!)
+                : DateTime(1900);
+            return dateB.compareTo(dateA); // descending order
+          });
 
           return ListView.separated(
             padding: EdgeInsets.all(Constant.SIZE_06),
@@ -76,6 +116,16 @@ class ExpansesApprovalListListState
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (item.title?.isEmpty ?? true)
+              Text(
+                "DG Fueling",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_18,
+                ),
+              ),
             if (item.title?.isNotEmpty ?? false)
               Text(
                 item.title!,

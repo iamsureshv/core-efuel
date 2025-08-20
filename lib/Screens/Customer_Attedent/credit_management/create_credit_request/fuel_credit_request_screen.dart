@@ -210,7 +210,7 @@ class _FuelCreditRequestScreenState
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
         title: Text(
-          "Fuel Credit Request",
+          widget.isEdit ? "Edit Fuel Credit Request" : "Fuel Credit Request",
           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
               FontWeight.w600, Constant.CONTAINER_SIZE_20),
         ),
@@ -536,7 +536,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       final prices = await ref.read(getProductPriceListProvider("Fuel").future);
 
       if (prices.isEmpty) {
-        debugPrint("⚠️ No fuel prices returned.");
+        // debugPrint("⚠️ No fuel prices returned.");
         return;
       }
 
@@ -553,8 +553,8 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         hasFetchedPrices = true;
       });
 
-      debugPrint('✅ Fuel prices fetched: $_fuelPriceMap');
-      debugPrint('✅ Fuel price set to: $fetchedPrice for type: $fuelType');
+      // debugPrint('✅ Fuel prices fetched: $_fuelPriceMap');
+      // debugPrint('✅ Fuel price set to: $fetchedPrice for type: $fuelType');
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         updateVehicleData();
@@ -566,7 +566,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
 
   void updateFuelPriceAndAmount() {
     if (_fuelPriceMap.isEmpty) {
-      debugPrint('⚠️ Fuel prices not yet fetched. Skipping update.');
+      // debugPrint('R Fuel prices not yet fetched. Skipping update.');
       return;
     }
 
@@ -576,7 +576,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       fuelPrice = price;
     });
 
-    debugPrint('🟡 Fuel type changed → $fuelType → new price: $fuelPrice');
+    // debugPrint('🟡 Fuel type changed → $fuelType → new price: $fuelPrice');
     updateVehicleData();
   }
 
@@ -584,8 +584,8 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     final litres = double.tryParse(litresController.text) ?? 0.0;
     final calculatedAmount = calculateAmount();
 
-    debugPrint(
-        '🚗 Updating vehicle data → litres: $litres | price: $fuelPrice | amount: $calculatedAmount');
+    // debugPrint(
+    //     '🚗 Updating vehicle data → litres: $litres | price: $fuelPrice | amount: $calculatedAmount');
 
     final updatedModel = FuelCreditVehicleListModel(
       id: widget.vehicleData.id,
@@ -617,8 +617,8 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     }
 
     final amount = litres * fuelPrice;
-    debugPrint(
-        '🧮 Calculating amount → litres: $litres x price: $fuelPrice = $amount');
+    // debugPrint(
+    //     '🧮 Calculating amount → litres: $litres x price: $fuelPrice = $amount');
 
     return amount;
   }
@@ -643,7 +643,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
             Row(
               children: [
                 Text(
-                  "${widget.index + 1}  ${fillType ?? "Vehicle"}",
+                  "${widget.index + 1}.  ${fillType ?? "Vehicle"}",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

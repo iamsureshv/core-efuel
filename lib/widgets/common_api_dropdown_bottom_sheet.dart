@@ -28,13 +28,42 @@ class _CommonDropdownBottomSheetState
   bool _isLoading = false;
   bool showEdit = false;
   int petrolPumpId = 0;
-  int? selectedIndex; // Add this to your state
+  int? selectedIndex;
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   tempSelectedValue = widget.initialSelectedValue;
+  //   _searchWord = TextEditingController();
+  //   Utils.printLog("Selected Dropdown Type ${widget.selectedType}");
+  //   _fetchPetrolPumpId();
+  // }
 
   @override
   void initState() {
     super.initState();
-    tempSelectedValue = widget.initialSelectedValue;
     _searchWord = TextEditingController();
+    tempSelectedValue = widget.initialSelectedValue;
+
+    // Prefill selectedIndex based on initialSelectedValue
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final dropdownData = ref.read(dropdownProvider);
+      final dropdownItems =
+          Utils.getDropdownItems(widget.selectedType, dropdownData);
+
+      final index = dropdownItems.indexWhere((element) {
+        final item = element.split('#')[0];
+        return item == widget.initialSelectedValue;
+      });
+
+      if (index != -1) {
+        setState(() {
+          selectedIndex = index;
+          tempSelectedValue = dropdownItems[index].split('#')[0];
+        });
+      }
+    });
+
     Utils.printLog("Selected Dropdown Type ${widget.selectedType}");
     _fetchPetrolPumpId();
   }

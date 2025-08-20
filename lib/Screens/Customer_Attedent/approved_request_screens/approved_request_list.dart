@@ -69,11 +69,19 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
       itemBuilder: (context, index) {
         final monthData = data[index];
 
+        // ✅ Sort approvedRequests by approvedDate (latest first)
+        final sortedRequests = List.from(monthData.approvedRequests ?? []);
+        sortedRequests.sort((a, b) {
+          final dateA = DateFormat("dd-MM-yyyy HH:mm").parse(a.approvedDate);
+          final dateB = DateFormat("dd-MM-yyyy HH:mm").parse(b.approvedDate);
+          return dateB.compareTo(dateA); // descending
+        });
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildMonthHeader(monthData.month ?? "Unknown Month", context),
-            ...?monthData.approvedRequests?.map((request) => RequestCard(
+            ...sortedRequests.map((request) => RequestCard(
                   creditId: request.creditId ?? 0,
                   customerId: request.customerId ?? 0,
                   name: request.customerName ?? "Unknown Customer",

@@ -233,14 +233,15 @@ class _ClosingVolumeBottomSheetState
         notifier.setFuelTypeAmount(key, value);
       }
     }
-
-    Utils.showCustomDialogueBox(
-      context: context,
-      title: "Confirm Update",
-      message:
-          "Please ensure the sales margin details entered are accurate. Do you want to proceed?",
-      onConfirm: () => _submitToApi(fuelTypes),
-    );
+    _submitToApi(fuelTypes);
+//TODO
+    // Utils.showCustomDialogueBox(
+    //   context: context,
+    //   title: "Confirm Update",
+    //   message:
+    //       "Please ensure the sales margin details entered are accurate. Do you want to proceed?",
+    //   onConfirm: () => _submitToApi(fuelTypes),
+    // );
   }
 
   Future<void> _submitToApi(List<ClosingVolumeFuelTypeModel> fuelTypes) async {
@@ -320,5 +321,3 @@ extension ClosingVolumeMapper on ClosingVolumeResponses {
     );
   }
 }
-
-

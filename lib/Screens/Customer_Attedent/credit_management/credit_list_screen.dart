@@ -342,7 +342,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                       // }
                     },
                     child: Container(
-                      margin: const EdgeInsets.symmetric(vertical:  8),
+                      margin: const EdgeInsets.symmetric(vertical: 8),
                       padding: const EdgeInsets.all(10),
                       decoration:
                           AppStyles.listCardContainerDecoration(context),
@@ -582,8 +582,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "Default Name",
-                                     createddate: item.createdDate ?? "Default Date",
-                                    approveddate: item.approvedDate ?? "Default Date",
+                                    createddate:
+                                        item.createdDate ?? "Default Date",
+                                    approveddate:
+                                        item.approvedDate ?? "Default Date",
                                     company: item.companyName ?? "Company Name",
                                   ),
                                 );
@@ -620,8 +622,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "Default Name",
-                                    createddate: item.createdDate ?? "Default Date",
-                                    approveddate: item.approvedDate ?? "Default Date",
+                                    createddate:
+                                        item.createdDate ?? "Default Date",
+                                    approveddate:
+                                        item.approvedDate ?? "Default Date",
                                     company: item.companyName ?? "Company Name",
                                   ),
                                 );
@@ -662,7 +666,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
                               case "Fuel":
                                 Utils.printLog("I'm in Pending Fuel;");
-                                ref.invalidate(getFuelCreditDetailsProvider);
+                                ref.invalidate(getApprovalFuelCreditDetailsProvider);
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   CreditPendingApprovedFuel(
@@ -954,6 +958,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   final searchQueryProvider = StateProvider<String>((ref) => '');
 
   Widget _buildSearchBar() {
+    final selectedFilters = ref.watch(originalFiltersProvider);
+
     return TextField(
       inputFormatters: [
         FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX)
@@ -973,24 +979,60 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         ),
 
         suffixIcon: selectedTabIndex == 1
-            ? IconButton(
-                icon: SvgPicture.asset(
-                  ImageAndSvgUtils.FILTER_SVG,
-                  color: Constant.BLACK_SECONDARY,
-                ),
-                onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(16),
+            ? Stack(
+                children: [
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      ImageAndSvgUtils.FILTER_SVG,
+                      color: Constant.BLACK_SECONDARY,
+                    ),
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(16),
+                          ),
+                        ),
+                        builder: (context) => const FilterBottomSheet(),
+                      );
+                    },
+                  ),
+                  if (selectedFilters.isNotEmpty)
+                    Positioned(
+                      top: 12,
+                      right: 10,
+                      child: Container(
+                        width: 5,
+                        height: 5,
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
-                    builder: (context) => const FilterBottomSheet(),
-                  );
-                },
+                ],
               )
+            // IconButton(
+            //     icon: SvgPicture.asset(
+            //       ImageAndSvgUtils.FILTER_SVG,
+            //       color: Constant.BLACK_SECONDARY,
+            //     ),
+            //     onPressed: () {
+            //       showModalBottomSheet(
+            //         context: context,
+            //         isScrollControlled: true,
+            //         shape: const RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.vertical(
+            //             top: Radius.circular(16),
+            //           ),
+            //         ),
+            //         builder: (context) => const FilterBottomSheet(),
+            //       );
+            //     },
+            //   )
+
             : (_searchWord.text.isNotEmpty)
                 ? IconButton(
                     icon: SvgPicture.asset(

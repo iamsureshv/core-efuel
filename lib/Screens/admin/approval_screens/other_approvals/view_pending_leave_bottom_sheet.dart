@@ -159,7 +159,7 @@ class _ViewPendingApprovalBottomSheetState
             style: AppStyles.alertBoxButtonStyle(),
             onPressed: _isLoading ? null : () => _approveLeave(context),
             child: Text(
-              StringsUtil.APPROVED_TEXT,
+              StringsUtil.APPROVE_TEXT,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,

@@ -12,13 +12,16 @@ class StringsUtil {
   static const CONFIRM_UPDATION = 'Confirm Updation';
   static const INSTRACTION = 'Instructions';
 
-
   static const VIEW_ALL = 'View All';
 
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
   static const UPDATE_SUBMISSION_MSG =
       'Do you want to update this data? Make sure all fields are filled accurately before proceeding.';
+
+  static const CONFIRM_UPDATE_HEADER = "Confirm Update?";
+  static const CONFIRM_UPDATE_MSG =
+      "Updating the stock will overwrite the current records. Please double-check the details before proceeding.";
 
   //Login
   static const LOGIN_USER = "loginUser";
@@ -160,6 +163,7 @@ class StringsUtil {
   static const TOTAL_AMOUNT = "Total Amount";
   static const STOCK_TEXT = "Stock";
   static const VIEW_DETAILS = "View Details";
+  static const VIEW_IMAGES = "View Image";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT = "Approved Request";

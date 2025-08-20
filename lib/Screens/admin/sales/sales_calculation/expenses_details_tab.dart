@@ -1,4 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
+final totalDgFuelAmountProvider = StateProvider<double>((ref) => 0.0);
+final totalExpenseAmountProvider = StateProvider<double>((ref) => 0.0);
+final totalAdvanceSalaryExpenseProvider = StateProvider<double>((ref) => 0.0);
 
 class FuelAndExpenseScreen extends ConsumerStatefulWidget {
   const FuelAndExpenseScreen({super.key, required this.saleDate});

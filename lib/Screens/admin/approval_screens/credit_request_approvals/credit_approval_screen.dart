@@ -199,11 +199,15 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
           NonFuelCreditApprovalDetailScreen(
               id: id, date: date, loginUserId: loginUserId));
     } else if (type == "FUEL") {
+      ref.invalidate(getApprovalFuelCreditDetailsProvider);
       NavUtil.navigateToPushScreen(
           context,
           FuelCreditApprovalDetailScreen(
               id: id, date: date, loginUserId: loginUserId));
     } else {
+      ref.invalidate(getAdvanceSalaryListProvider);
+
+      //
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,

@@ -83,10 +83,12 @@ class _ViewOtherExpensesBottomSheetState
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 _buildDescriptionSection(context, data.description ?? ""),
-                const DividerWidget(),
-                const SizedBox(height: 24),
-                _buildImagePreview(context, data),
-                const SizedBox(height: 32),
+                if (data.billImage == null) ...[
+                  const DividerWidget(),
+                  const SizedBox(height: 24),
+                  _buildImagePreview(context, data),
+                  const SizedBox(height: 32),
+                ],
                 if (widget.status != "Approved" || userRole == "ADMIN")
                   _buildEditButton(context, data),
                 if (widget.status != "Approved" || userRole == "ADMIN")
@@ -185,6 +187,8 @@ class _ViewOtherExpensesBottomSheetState
   }
 
   Widget _buildImagePreview(BuildContext context, dynamic data) {
+    if (data.billImage == null) return const SizedBox();
+
     return GestureDetector(
       onTap: () => NavUtil.navigateToPushScreen(
         context,

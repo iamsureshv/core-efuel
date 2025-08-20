@@ -21,7 +21,6 @@ class NetworkUrl {
   static const String profileUrl = "efuel/user/getadminprofiledetails";
   static const String updateProfileUrl = "efuel/user/updateadminprofile";
   static const String setPasswordUrl = "efuel/user/updatePassword";
-  // static const String setPasswordUrl = "efuel/auth/resetPassword";
 
   // ------------------- Employee -------------------
   static const String addEmployeeUrl = "efuel/user/addemployee";
@@ -276,4 +275,6 @@ class NetworkUrl {
   // ------------------- Notifications -------------------
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
+    static const String booleanApprovedRequestUrl = "efuel/user/booleanapprovedrequest";
+  
 }

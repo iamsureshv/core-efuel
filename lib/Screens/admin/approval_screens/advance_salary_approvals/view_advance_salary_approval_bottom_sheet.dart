@@ -126,7 +126,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
 
     return CommonTextFieldWidget(
       header: "Approve Amount*",
-      placeholder: StringsUtil.ENTER_TEXT,
+      placeholder: StringsUtil.ENTER_NUMBER,
       errorText: validationState.firstFieldError,
       controller: _remarksController,
       onChanged: (value) {
@@ -169,7 +169,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
 
                     if (!isValid) {
                       Utils.showToasts(
-                          "Please enter remarks", context, ToastGravity.CENTER);
+                          "Please enter approve amount", context, ToastGravity.CENTER);
                       return;
                     }
                     Utils.showCustomDialogueBox(
@@ -181,7 +181,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
                     );
                   },
             child: Text(
-              StringsUtil.APPROVED_TEXT,
+              StringsUtil.APPROVE_TEXT,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),
@@ -257,8 +257,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
         'partUrl': NetworkUrl.approveAdvanceSalaryUrl
       };
 
-      Utils.printLog("Json Params $params");
-
+ 
       final response =
           await ref.read(approveAdvanceSalaryProvider(params).future);
 
@@ -282,7 +281,8 @@ class ViewAdvanceSalaryApprovalBottomSheetState
 
       if (statusCode == 200) {
         ref.invalidate(getCreditAndSalaryApprovalListProvider);
-         NavUtil.onBackPressed(context);
+        // ref.invalidate(getAdvanceSalaryListProvider);
+        NavUtil.onBackPressed(context);
       }
     } catch (e) {
       setState(() => _isLoading = false);

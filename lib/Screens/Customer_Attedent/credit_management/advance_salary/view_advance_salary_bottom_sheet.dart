@@ -20,9 +20,12 @@ class _ViewPendingAdvanceSalaryBottomSheetState
       children: [
         _buildBottomSheetContent(context),
         if (_isLoading)
-          SizedBox(
-              height: Constant.CONTAINER_SIZE_350,
-              child: Center(child: ColorLoader3())),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(child: ColorLoader3()),
+            ),
+          ),
       ],
     );
   }
@@ -82,6 +85,11 @@ class _ViewPendingAdvanceSalaryBottomSheetState
           _buildLabelValue("Requested Amount",
               widget.data.requestedAmount?.toString() ?? ""),
           _buildDivider(),
+          if (widget.data.approvedAmount != null) ...[
+            _buildLabelValue("Approved Amount",
+                widget.data.approvedAmount?.toString() ?? ""),
+            _buildDivider(),
+          ],
           Text("Purpose",
               style: AppStyles.customTextStyle(context, Colors.grey,
                   Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14)),
@@ -100,7 +108,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text("Advances Salary",
+        Text("Advances Salary Details",
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
         if (widget.data.status == "Pending")

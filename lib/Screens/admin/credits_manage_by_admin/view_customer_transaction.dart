@@ -32,6 +32,7 @@ class _TransactionDetailsScreenState
   int loginUserId = 0;
   int petrolPumpId = 0;
   bool _isInitialized = false;
+  String userRole = '';
   @override
   void initState() {
     super.initState();
@@ -48,10 +49,13 @@ class _TransactionDetailsScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = role;
       _isInitialized = true;
     });
   }
@@ -71,7 +75,7 @@ class _TransactionDetailsScreenState
         ref.watch(getCreditCustomerDetailsProvider(params));
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // backgroundColor: Colors.white,
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -92,7 +96,7 @@ class _TransactionDetailsScreenState
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 6.0),
-            child: viewSelected && !widget.idViewOnly
+            child: viewSelected && !widget.idViewOnly && userRole == 'ADIMN'
                 ? Utils.buildPopupMenus(
                     context: context,
                     color: Constant.BLACK_PRIMARY,

@@ -23,10 +23,10 @@ class ImageAndSvgUtils {
   static const CLOSE_SVG = "assets/svgs/close.svg";
   static const CRETIFICATE_SVG = "assets/svgs/certificates.svg";
   static const CREDIT_APPROVE1_SVG = "assets/svgs/Credit approve.svg";
-    static const APPROVE1_SVG = "assets/svgs/approve_credit.svg";
+  static const APPROVE1_SVG = "assets/svgs/approve_credit.svg";
 
   static const CREDIT_APPROVE_SVG = "assets/svgs/credit_approve.svg";
-  static const CREDIT_APPROVE2_SVG = "assets/svgs/dboard_approve.svg";  
+  static const CREDIT_APPROVE2_SVG = "assets/svgs/dboard_approve.svg";
   static const CREDIT_CARD_SVG = "assets/svgs/credit_card.svg";
   static const CREDIT_ICON = "assets/svgs/credit_icon.svg";
   static const CREDIT_CUSTOMER_ICON = "assets/svgs/credit_customer.svg";
@@ -38,7 +38,6 @@ class ImageAndSvgUtils {
   static const DOWNLOAD_IOS = "assets/svgs/download.svg";
   static const PASSWORD_IOS = "assets/svgs/Change password.svg";
 
-  
   static const EDIT_SVG = "assets/svgs/edit.svg";
   static const EMPLOYEES_ICON = "assets/svgs/employees.svg";
   static const EYE_CLOSE_SVG = "assets/svgs/eye_close.svg";
@@ -60,6 +59,8 @@ class ImageAndSvgUtils {
   static const PERSION_SHIFT_SVG = "assets/svgs/person_shift.svg";
   static const POLICE_VERIFICATION_SVG = "assets/svgs/police_verification.svg";
   static const PURCHASE_ICON = "assets/svgs/Purchase.svg";
+  static const RUPEE_SVG = "assets/svgs/rupes.svg";
+
   static const SALES_SVG = "assets/svgs/sales.svg";
   static const SEARCH_SVG = "assets/svgs/search.svg";
   static const SETTING_SVG = "assets/svgs/setting.svg";

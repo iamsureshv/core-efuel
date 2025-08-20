@@ -184,7 +184,10 @@ class _NonFuelCreditRequestScreenState
   AppBar _buildAppBar() => AppBar(
         backgroundColor: Constant.WHITE_SECONDARY,
         surfaceTintColor: Constant.transparent,
-        title: Text("Non-fuel Credit Request",
+        title: Text(
+            widget.isEdit
+                ? "Edit Non-fuel Credit Request"
+                : "Non-fuel Credit Request",
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 FontWeight.w600, Constant.CONTAINER_SIZE_20)),
         leading: IconButton(
@@ -686,7 +689,6 @@ class _NonFuelCreditRequestScreenState
 //   }
 // }
 
-
 class ProductForm extends ConsumerStatefulWidget {
   final NonFuelProduct product;
   final bool isEdit;
@@ -710,7 +712,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? productCategory;
   String? productName;
   String? productType;
-   String? productCreditId;
+  String? productCreditId;
 
   Timer? _debounce;
 
@@ -727,8 +729,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   //   //     : const Uuid().v4();
   // }
 
-
-    @override
+  @override
   void initState() {
     super.initState();
     uomController = TextEditingController(
@@ -939,4 +940,3 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     );
   }
 }
-

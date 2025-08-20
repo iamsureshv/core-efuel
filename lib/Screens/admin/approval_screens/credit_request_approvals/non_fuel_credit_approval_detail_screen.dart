@@ -135,6 +135,8 @@ class NonFuelApprovedRequestFuelDetailsState
                             ),
                           ),
                           Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               GestureDetector(
                                 onTap: () => NavUtil.navigateToPushScreen(
@@ -154,7 +156,8 @@ class NonFuelApprovedRequestFuelDetailsState
                               ),
                               SizedBox(height: Constant.SIZE_05),
                               Text(
-                                data.first.createdDate ?? "",
+                                Utils.toSlashDateFormat(
+                                    data.first.createdDate ?? ""),
                                 style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_SECONDARY,
@@ -551,7 +554,7 @@ class NonFuelApprovedRequestFuelDetailsState
                           );
                         });
                   },
-                  child: Text(StringsUtil.APPROVED_TEXT,
+                  child: Text(StringsUtil.APPROVE_TEXT,
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.WHITE_PRIMARY,

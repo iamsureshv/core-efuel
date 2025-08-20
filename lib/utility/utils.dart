@@ -1188,6 +1188,8 @@ class Utils {
                   children: [
                     OutlinedButton(
                       onPressed: () {
+                        FocusScope.of(context).unfocus();
+
                         NavUtil.onBackPressed(context);
                       },
                       style: AppStyles.outlineButtonStyle(),
@@ -1231,6 +1233,15 @@ class Utils {
         );
       },
     );
+  }
+
+  static  Future<String> encodeImageToBase64(File? file) async {
+    if (file == null || !file.existsSync()) return "";
+
+    Uint8List imageBytes = await file.readAsBytes();
+    String base64String = base64Encode(imageBytes);
+
+    return base64String;
   }
 
   static String formatAmountWithComma(dynamic amount) {

@@ -45,9 +45,11 @@ class RejectedPendingApprovalBottomSheetState
         children: [
           _buildBottomSheetContent(context),
           if (_isLoading)
-            SizedBox(
-                height: Constant.CONTAINER_SIZE_350,
-                child: Center(child: ColorLoader3())),
+            Positioned.fill(
+                child: Container(
+              color: Constant.transparent,
+              child: ColorLoader3(),
+            )),
           _buildCloseButton(context),
         ],
       ),
@@ -186,7 +188,7 @@ class RejectedPendingApprovalBottomSheetState
     final remarks = _remarksController.text.trim();
 
     if (remarks.isEmpty) {
-      Utils.showToast("Please enter remarks");
+      Utils.showToasts("Please enter remarks", context, ToastGravity.CENTER);
       return;
     }
 
@@ -208,8 +210,6 @@ class RejectedPendingApprovalBottomSheetState
         'status': "false",
         'remarks': remarks,
       };
-
-      Utils.printLog("Json Params $params");
 
       final response = await ref.read(rejectApprovalProvider(params).future);
 

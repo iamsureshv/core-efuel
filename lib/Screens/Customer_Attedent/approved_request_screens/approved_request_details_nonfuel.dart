@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
 import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
+import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -1314,6 +1315,8 @@ class ApprovedRequestDetailsState
           _isLoading = false;
         });
         ref.invalidate(getApprovedRequestProvider);
+                ref.invalidate(booleanApprovedReuestProvider);
+
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously
           context: context,

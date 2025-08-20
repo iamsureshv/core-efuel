@@ -217,8 +217,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       centerTitle: true,
       actions: [
         GestureDetector(
-          onTap: () => NavUtil.navigateToPushScreen(
-              context, const LoginUserProfileScreen()),
+          onTap: () {
+            ref.invalidate(getProfileDetailsProvider);
+            NavUtil.navigateToPushScreen(
+                context, const LoginUserProfileScreen());
+          },
           child: CircleAvatar(radius: 16, backgroundImage: profileImage),
         ),
         const SizedBox(width: 16),

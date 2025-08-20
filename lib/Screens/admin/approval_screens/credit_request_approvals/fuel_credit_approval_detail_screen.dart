@@ -36,7 +36,8 @@ class _FuelCreditApprovalDetailScreenState
       'createdDate': _formatApiDate(widget.date),
       'creditReqType': "FUEL",
     });
-    final creditDetailsAsync = ref.watch(getFuelCreditDetailsProvider(params));
+    final creditDetailsAsync =
+        ref.watch(getApprovalFuelCreditDetailsProvider(params));
 
     return Scaffold(
       appBar: _buildAppBar(context),
@@ -270,9 +271,9 @@ class _FuelCreditApprovalDetailScreenState
 
           final value =
               _quantityControllers[request.creditId.toString()]?.text ?? '';
-          final quantity = int.tryParse(value);
+          final quantity = double.tryParse(value);
 
-          if (quantity == null || quantity <= 0) {
+          if (quantity == null || quantity <= 0.0) {
             Utils.showToasts("Please enter a valid liters for all items.",
                 context, ToastGravity.CENTER);
             return;
@@ -317,11 +318,13 @@ class _FuelCreditApprovalDetailScreenState
                     : response.error;
 
                 if (message != null && message.isNotEmpty) {
+                  // ignore: use_build_context_synchronously
                   NavUtil.onBackPressed(context);
                   ref.invalidate(getCreditAndSalaryApprovalListProvider);
                   ref.invalidate(getApprovedRequestProvider);
                   ref.invalidate(getShiftLitProvider);
 
+                  // ignore: use_build_context_synchronously
                   Utils.showToasts(message, context, ToastGravity.CENTER);
                 }
 
@@ -333,7 +336,7 @@ class _FuelCreditApprovalDetailScreenState
           },
         );
       },
-      child: Text(StringsUtil.APPROVED_TEXT,
+      child: Text(StringsUtil.APPROVE_TEXT,
           style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
               FontWeight.w500, Constant.CONTAINER_SIZE_16)),
     );

@@ -61,16 +61,27 @@ class RevenueCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            "₹ Total Revenue",
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_500,
-                              screenWidth * 0.035,
-                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                ImageAndSvgUtils.RUPEE_SVG,
+                                height: screenHeight * 0.015,
+                                width: screenHeight * 0.015,
+                              ),
+                              Text(
+                                "  Total Revenue",
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_SECONDARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  screenWidth * 0.035,
+                                ),
+                              ),
+                            ],
                           ),
                           SizedBox(height: screenHeight * 0.005),
                           Text(

@@ -68,7 +68,7 @@ class CreditPendingApprovedFuelState
       'creditReqType': "FUEL"
     });
 
-    final creditDetials = ref.watch(getFuelCreditDetailsProvider(params));
+    final creditDetials = ref.watch(getApprovalFuelCreditDetailsProvider(params));
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -264,8 +264,8 @@ class CreditPendingApprovedFuelState
                             }
                             final item = data.first.vehicleDetails![index];
                             return Container(
-                              decoration: AppStyles.cardContainerDecoration(
-                                  context),
+                              decoration:
+                                  AppStyles.cardContainerDecoration(context),
                               margin: const EdgeInsets.all(5),
                               child: Theme(
                                 data: Theme.of(context)
@@ -388,13 +388,18 @@ class CreditPendingApprovedFuelState
                     );
                   },
                   style: AppStyles.outlineButtonStyle(),
-                  child: Text(
-                    "Edit",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.GREEN_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+                      SizedBox(width: Constant.SIZE_05),
+                      Text("Edit",
+                          style: AppStyles.customTextStyle(
+                              context,
+                              Constant.GREEN_PRIMARY,
+                              Constant.FONT_WEIGHT_500,
+                              Constant.CONTAINER_SIZE_16)),
+                    ],
                   ),
                 ),
               ),

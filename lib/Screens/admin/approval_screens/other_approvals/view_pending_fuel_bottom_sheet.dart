@@ -161,7 +161,7 @@ class _ViewPendingFuelBottomSheetState
             ),
             onPressed: _isLoading ? null : () => _handleApproval(context),
             child: Text(
-              StringsUtil.APPROVED_TEXT,
+              StringsUtil.APPROVE_TEXT,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,

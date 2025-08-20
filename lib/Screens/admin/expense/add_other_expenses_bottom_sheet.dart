@@ -107,8 +107,8 @@ class _AddOtherDGFuellingBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      minTime: DateTime(2000),
-      maxTime: now,
+      minTime: now.subtract(const Duration(days: 365)),
+      maxTime: now.add(const Duration(days: 365)),
       currentTime: now,
       showTitleActions: true,
       theme: const picker.DatePickerTheme(containerHeight: 210.0),
@@ -157,14 +157,11 @@ class _AddOtherDGFuellingBottomSheetState
     Utils.showCustomDialogueBox(
       context: context,
       title: widget.isEdit
-          ? StringsUtil.UPDATE_SUBMISSION
+          ? StringsUtil.CONFIRM_UPDATE_HEADER
           : StringsUtil.CONFIRM_SUBMISSION,
       message: widget.isEdit
           ? StringsUtil.UPDATE_SUBMISSION_MSG
           : StringsUtil.CONFIRM_SUBMISSION_MSG,
-      // title: "Confirm Submission?",
-      // message:
-      //     "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
       onConfirm: () async {
         setState(() => isLoading = true);
 

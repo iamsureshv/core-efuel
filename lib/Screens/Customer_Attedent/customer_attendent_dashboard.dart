@@ -1,7 +1,7 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/approve_indecator.dart';
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
-import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
   const CustomerAttendentDashboardScreen({super.key});
@@ -13,11 +13,8 @@ class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
 
 class _CustomerAttendentDashboardScreenState
     extends ConsumerState<CustomerAttendentDashboardScreen> {
-  DateTime _selectedDay = DateTime.now();
-
+  DateTime? _selectedDay = DateTime.now();
   final CalendarFormat _calendarFormat = CalendarFormat.month;
-
-  final List<int> _years = List.generate(11, (index) => 2020 + index);
   File? selectedImage;
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -26,6 +23,9 @@ class _CustomerAttendentDashboardScreenState
   String userRole = "";
   String userNumber = "";
   String? selectedMonth;
+  String? selectedYear = DateTime.now().year.toString();
+  bool _isInitialized = false;
+
   late ImageProvider profileImage =
       const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
 
@@ -54,19 +54,23 @@ class _CustomerAttendentDashboardScreenState
       userName = name;
       userNumber = phone;
       userRole = role;
+      _isInitialized = true;
     });
+
+        if (_isInitialized) {
+          
+    ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
+    ref
+        .read(booleanApprovedReuestProvider.notifier)
+        .fetchBooleanApprovedData(petrolPumpId, loginUserId);
+    }
+
   }
 
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
-    Future.microtask(() {
-      ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
-      ref
-          .read(booleanApprovedReuestProvider.notifier)
-          .fetchBooleanApprovedData(petrolPumpId, loginUserId);
-    });
   }
 
   @override
@@ -91,7 +95,6 @@ class _CustomerAttendentDashboardScreenState
 
   DateTime _focusedDay = DateTime.now();
   String _selectedMonth = DateFormat.MMMM().format(DateTime.now());
-  final int _selectedYear = DateTime.now().year;
   bool _isLoading = false;
   List<DateTime> presentDays = [];
   List<DateTime> leaveDays = [];
@@ -99,6 +102,9 @@ class _CustomerAttendentDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.dboardNonFuelSaleUrl,
@@ -107,9 +113,10 @@ class _CustomerAttendentDashboardScreenState
     final profitAndLossAsyncValue =
         ref.watch(dashboardNonFuelSaleProvider(params));
 
+
     final params2 = jsonEncode({
       'userId': loginUserId,
-      'year': _selectedYear.toString(),
+      'year': selectedYear,
       'month': _selectedMonth,
       'partUrl': NetworkUrl.dboardAttendanceUrl,
     });
@@ -317,9 +324,6 @@ class _CustomerAttendentDashboardScreenState
                                                   sum + (p.totalAmount ?? 0)))
                                       .toList();
 
-                                  // final maxY = profitLossData
-                                  //     .reduce((a, b) => a > b ? a : b);
-
                                   final rawMaxY = profitLossData
                                       .reduce((a, b) => a > b ? a : b);
                                   final maxY = getRoundedMaxY(rawMaxY);
@@ -339,10 +343,7 @@ class _CustomerAttendentDashboardScreenState
                                           ),
                                           child: Column(
                                             children: [
-                                              // SizedBox(
-                                              //     height: Constant
-                                              //         .CONTAINER_SIZE_12),
-                                              _ProfitLossChart(
+                                              NonFuelSaleChart(
                                                 months: months,
                                                 profitLossData: profitLossData,
                                                 maxY: maxY,
@@ -421,6 +422,7 @@ class _CustomerAttendentDashboardScreenState
     required String title,
     required List<String> items,
     required String? selectedValue,
+    bool? showBorder = true,
     required bool? selectedFilter,
     required Function(String) onItemSelected,
   }) {
@@ -444,10 +446,12 @@ class _CustomerAttendentDashboardScreenState
                 vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_08),
-              border: Border.all(
-                color: Constant.BLACK_SECONDARY,
-                width: 0.3,
-              ),
+              border: showBorder == true
+                  ? Border.all(
+                      color: Constant.BLACK_SECONDARY,
+                      width: 0.3,
+                    )
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -842,6 +846,9 @@ class _CustomerAttendentDashboardScreenState
       {bool showBadge = false}) {
     return GestureDetector(
       onTap: () {
+        if (title == "Shift") {
+          ref.invalidate(getShiftLitProvider);
+        }
         ref.invalidate(selectedCreditRequestTypeProvider);
         ref.invalidate(selectedCreditStockProvider);
         ref.invalidate(selectedCreditMonthProvider);
@@ -880,19 +887,7 @@ class _CustomerAttendentDashboardScreenState
                 ],
               ),
             ),
-            if (showBadge)
-              Positioned(
-                top: 10,
-                right: 12,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+            if (showBadge) const BooleanApprovedIndicator(),
           ],
         ),
       ),
@@ -903,11 +898,12 @@ class _CustomerAttendentDashboardScreenState
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        _buildLegendItem(context, "Present",  Constant.PRESENT_ATTEDANCE),
+        _buildLegendItem(context, "Present", Constant.PRESENT_ATTEDANCE),
         const SizedBox(width: 12),
         _buildLegendItem(context, "Leave", Constant.LEAVE_ATTEDANCE),
         const SizedBox(width: 12),
-        _buildLegendItem(context, "Approved leave", Constant.APPROVED_ATTEDANCE),
+        _buildLegendItem(
+            context, "Approved leave", Constant.APPROVED_ATTEDANCE),
       ],
     );
   }
@@ -930,57 +926,77 @@ class _CustomerAttendentDashboardScreenState
       mainAxisSize: MainAxisSize.min,
       children: [
         Expanded(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: RoleDropdown<int>(
-              roles: _years,
-              placeholder: DateTime.now().year.toString(),
-              display: (year) => year.toString(),
-              getId: (year) => year.toString(),
-              selectedValueProvider: selectedYearProvider,
+          flex: 1,
+          child: SizedBox(
+            height: Constant.CONTAINER_SIZE_40,
+            child: _buildSelectionField(
+              context: context,
+              title: "Select Year",
+              items: ListUtil.yearList,
+              selectedValue: selectedYear,
+              showBorder: false,
+              selectedFilter: selectedYear != null ? true : false,
+              onItemSelected: (value) {
+                Utils.printLog("Selected Year $value");
+                setState(() {
+                  selectedYear = value;
+
+                  _focusedDay = DateTime(
+                      int.tryParse(selectedYear ?? '') ?? DateTime.now().year,
+                      1,
+                      1);
+
+                  _selectedDay = null;
+                  _selectedMonth = DateFormat.MMMM().format(_focusedDay);
+                });
+              },
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
+        Expanded(
+          flex: 3,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                  child: const Icon(
+                    Icons.chevron_left,
+                    color: Constant.BLACK_PRIMARY,
+                  ),
+                  onTap: () {
+                    setState(() {
+                      _focusedDay =
+                          DateTime(_focusedDay.year, _focusedDay.month - 1);
+                      _selectedMonth = DateFormat.MMMM().format(_focusedDay);
+                    });
+                  }),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 1.0),
+                child: Text(
+                  _getMonthName(_focusedDay.month),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w400,
+                      Constant.CONTAINER_SIZE_14),
+                ),
+              ),
+              GestureDetector(
                 child: const Icon(
-                  Icons.chevron_left,
+                  Icons.chevron_right,
                   color: Constant.BLACK_PRIMARY,
                 ),
                 onTap: () {
                   setState(() {
                     _focusedDay =
-                        DateTime(_focusedDay.year, _focusedDay.month - 1);
+                        DateTime(_focusedDay.year, _focusedDay.month + 1);
                     _selectedMonth = DateFormat.MMMM().format(_focusedDay);
                   });
-                }),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 1.0),
-              child: Text(
-                _getMonthName(_focusedDay.month),
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14),
+                },
               ),
-            ),
-            GestureDetector(
-              child: const Icon(
-                Icons.chevron_right,
-                color: Constant.BLACK_PRIMARY,
-              ),
-              onTap: () {
-                setState(() {
-                  _focusedDay =
-                      DateTime(_focusedDay.year, _focusedDay.month + 1);
-                });
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -997,6 +1013,7 @@ class _CustomerAttendentDashboardScreenState
       selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
       startingDayOfWeek: StartingDayOfWeek.sunday,
       headerVisible: false,
+      availableGestures: AvailableGestures.none,
       daysOfWeekStyle: DaysOfWeekStyle(
         decoration: BoxDecoration(
           color: const Color(0xFFACE1C7),
@@ -1075,7 +1092,8 @@ class _CustomerAttendentDashboardScreenState
           } else if (leaveDays.any((d) => isSameDay(d, day))) {
             return _buildCell(day, Constant.LEAVE_ATTEDANCE); // Leave days
           } else if (approvedLeaveDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, Constant.APPROVED_ATTEDANCE); // Approved leave
+            return _buildCell(
+                day, Constant.APPROVED_ATTEDANCE); // Approved leave
           }
           return null;
         },
@@ -1139,253 +1157,6 @@ class _CustomerAttendentDashboardScreenState
           Constant.CONTAINER_SIZE_16,
         ),
       ),
-    );
-  }
-}
-
-class _ProfitLossChart extends StatefulWidget {
-  final List<String> months;
-  final List<double?> profitLossData;
-  final double maxY;
-  final int? selectedIndex;
-  final Function(int) onMonthSelected;
-
-  _ProfitLossChart({
-    required this.months,
-    required this.profitLossData,
-    required this.maxY,
-    required this.selectedIndex,
-    required this.onMonthSelected,
-  });
-
-  @override
-  State<_ProfitLossChart> createState() => _ProfitLossChartState();
-}
-
-class _ProfitLossChartState extends State<_ProfitLossChart> {
-  final ScrollController _scrollController = ScrollController();
-
-  bool _atEnd = false;
-
-  void _toggleScroll() {
-    final double scrollAmount = _scrollController.position.maxScrollExtent;
-    _scrollController.animateTo(
-      _atEnd ? 0 : scrollAmount,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeInOut,
-    );
-    setState(() {
-      _atEnd = !_atEnd;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const barWidth = 40.0;
-    final baseMaxY = widget.maxY == 0 ? 10000 : widget.maxY;
-    final roundedMaxY = ((baseMaxY / 30000).ceil()) * 30000;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Rotated Y-axis label
-            Container(
-              height: Constant.CONTAINER_SIZE_200,
-              alignment: Alignment.center,
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Text(
-                  'Amount',
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: Constant.SIZE_05),
-
-            // Horizontal scrollable chart with arrow icon
-            Expanded(
-              child: Stack(
-                children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    controller: _scrollController,
-                    child: Container(
-                      width: widget.months.length * barWidth,
-                      height: Constant.CONTAINER_SIZE_220,
-                      padding: const EdgeInsets.only(top: 8, left: 8),
-                      child: BarChart(
-                        BarChartData(
-                          alignment: BarChartAlignment.spaceAround,
-                          maxY: roundedMaxY.toDouble(),
-                          minY: 0,
-                          barTouchData: BarTouchData(
-                            enabled: true,
-                            touchTooltipData: BarTouchTooltipData(),
-                            touchCallback: (event, response) {
-                              if (!event.isInterestedForInteractions ||
-                                  response?.spot == null) return;
-                              final index =
-                                  response!.spot!.touchedBarGroupIndex;
-                              if (index >= 0 && index < widget.months.length) {
-                                widget.onMonthSelected(index);
-                              }
-                            },
-                          ),
-                          borderData: FlBorderData(show: false),
-                          gridData: const FlGridData(show: false),
-                          titlesData: FlTitlesData(
-                            leftTitles: AxisTitles(
-                              sideTitles: SideTitles(
-                                showTitles: true,
-                                // reservedSize: 40,
-                                interval: 30000,
-                                getTitlesWidget: (value, _) {
-                                  if (value == 0) {
-                                    return Text(
-                                      '0',
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_12,
-                                      ),
-                                    );
-                                  } else if (value % 30000 == 0) {
-                                    return Text(
-                                      '${(value / 1000).toInt()}k',
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_12,
-                                      ),
-                                    );
-                                  } else {
-                                    return const SizedBox.shrink();
-                                  }
-                                },
-                              ),
-                            ),
-                            bottomTitles: AxisTitles(
-                              sideTitles: SideTitles(
-                                showTitles: true,
-                                reservedSize:
-                                    20, // Add space even if not showing
-
-                                getTitlesWidget: (value, _) {
-                                  final index = value.toInt();
-                                  if (index >= widget.months.length) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  final isSelected =
-                                      widget.selectedIndex == index;
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Text(
-                                      widget.months[index].substring(0, 3),
-                                      style: TextStyle(
-                                        fontSize: Constant.CONTAINER_SIZE_12,
-                                        fontWeight: isSelected
-                                            ? Constant.FONT_WEIGHT_500
-                                            : Constant.FONT_WEIGHT_500,
-                                        color: isSelected
-                                            ? Constant.GREEN_PRIMARY
-                                            : Constant.BLACK_PRIMARY,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            rightTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                            topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                          ),
-                          barGroups: List.generate(
-                            widget.months.length,
-                            (i) {
-                              final value = widget.profitLossData[i];
-                              final isSelected = i == widget.selectedIndex;
-                              final isProfit = (value ?? 0) >= 0;
-
-                              return BarChartGroupData(
-                                x: i,
-                                barsSpace: 4,
-                                barRods: [
-                                  BarChartRodData(
-                                    toY: value ?? 0,
-                                    width: isSelected ? 14 : 10,
-                                    borderRadius: BorderRadius.circular(4),
-                                    color: isProfit
-                                        ? Constant.GREEN_PRIMARY
-                                        : Constant.RED_PRIMARY,
-                                    rodStackItems: isSelected
-                                        ? [
-                                            BarChartRodStackItem(
-                                              0,
-                                              value ?? 0,
-                                              Colors.black.withOpacity(
-                                                  0.1), // light highlight underlay
-                                            ),
-                                          ]
-                                        : [],
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Toggle scroll button
-
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: GestureDetector(
-                      onTap: _toggleScroll,
-                      child: _atEnd
-                          ? const ShimmerArrows(
-                              spacing: 1,
-                              direction: ShimmerArrowDirection.backward)
-                          : const ShimmerArrows(
-                              spacing: 1,
-                              direction: ShimmerArrowDirection.forward),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: Constant.CONTAINER_SIZE_30,
-          child: Center(
-            child: Text(
-              'Months',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

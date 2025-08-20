@@ -457,7 +457,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
+            Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -470,21 +470,22 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                     Constant.CONTAINER_SIZE_16,
                   ),
                 ),
+                if (shift.status == "Pending")
+                  Text(
+                      shift.status! == "Pending"
+                          ? "Admin hasn’t approved yet"
+                          : shift.status! == "Rejected"
+                              ? "Admin rejected the leave request"
+                              : "",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          shift.status! == "Pending"
+                              ? Constant.BLACK_PRIMARY
+                              : statusColor,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16)),
               ],
             ),
-            Text(
-                shift.status! == "Pending"
-                    ? "Admin hasn’t approved yet"
-                    : shift.status! == "Rejected"
-                        ? "Admin rejected the leave request"
-                        : "",
-                style: AppStyles.customTextStyle(
-                    context,
-                    shift.status! == "Pending"
-                        ? Constant.BLACK_PRIMARY
-                        : statusColor,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16)),
             Text(
               shift.status! == "Pending"
                   ? "Requested for leave"

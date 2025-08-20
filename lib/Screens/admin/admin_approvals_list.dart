@@ -4,7 +4,7 @@ import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approval
 import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/expanses_approval_list.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/other_approval_screen.dart';
 import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/sales_calculation_approvals.dart';
- import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminApprovalScreen extends ConsumerStatefulWidget {
   const AdminApprovalScreen({super.key});
@@ -314,6 +314,8 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                                 ),
                               ),
                               builder: (context) {
+                                ref.invalidate(
+                                    commonFormFieldsValidationProvider);
                                 return ViewAdvanceSalaryApprovalBottomSheet(
                                     requestData: item);
                               },

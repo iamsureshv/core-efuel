@@ -207,7 +207,7 @@ class _ViewPendingExpanseBottomSheetState
                         style: AppStyles.alertBoxButtonStyle(),
                         onPressed: _isLoading ? null : _approvePayment,
                         child: Text(
-                          "Approve",
+                          StringsUtil.APPROVE_TEXT,
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,

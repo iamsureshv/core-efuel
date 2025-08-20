@@ -146,7 +146,7 @@ class _DealerMarginBottomSheetState
                   final error =
                       ref.watch(sellerMarginProvider).fuelTypeErrors[fuelType];
                   return CommonTextFieldWidget(
-                    header: fuelType,
+                    header: "$fuelType*",
                     placeholder: StringsUtil.ENTER_AMOUNT,
                     errorText: error,
                     controller: _controllers[fuelType]!,

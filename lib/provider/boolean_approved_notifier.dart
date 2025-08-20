@@ -1,5 +1,4 @@
 import 'package:efuelsoft/model/booliean_approved_request.dart';
-import 'package:efuelsoft/model/common_dropdown_model.dart';
 import 'package:efuelsoft/service/Common_service/login_service.dart';
 import 'package:efuelsoft/utility/network_url.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -19,6 +18,7 @@ class BooleanApprovedNotifier extends StateNotifier<BoolieanApprovedRequest?> {
       String url =
           '${NetworkUrl.BASE_URL}efuel/user/booleanapprovedrequest?petrolPumpId=$petrolPumpId&userId=$loginUserId';
       state = await loginService.getBoleanApprovedServices(url);
+      Utils.printLog('Boolean Approved Data: ${state?.toJson()}');
     } catch (e) {
       Utils.printLog('Error in fetching dropdown data: $e');
       throw ('Failed to load dropdown data');

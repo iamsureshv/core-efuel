@@ -180,13 +180,6 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                 selectedTab == StockTab.currentStock
                     ? {
                         ref.read(editnonfuelsaleCal.notifier).state = true,
-                        // NavUtil.navigateToPushScreen(
-                        //   context,
-                        //   CreateSalesCalculationPage(
-                        //     isEdit: false,
-                        //     openingBalance:widget.
-                        //   ),
-                        // )
                       }
                     : NavUtil.navigateToPushScreen(
                         context,

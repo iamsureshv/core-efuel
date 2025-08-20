@@ -374,6 +374,7 @@ class AdvanceSalaryListScreenState
   }
 
   Widget _buildAdvanceSalaryList() {
+    
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
