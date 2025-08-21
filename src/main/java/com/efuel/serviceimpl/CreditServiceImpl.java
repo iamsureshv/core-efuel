@@ -2007,8 +2007,6 @@ public class CreditServiceImpl implements CreditService {
             advanceSalary.setRequestedAmount(advanceSalaryInput.getRequestedAmount());
             advanceSalary.setUser(user);
 
-            System.out.println("AdvanceSalary Entity: " + advanceSalary);
-
             advanceSalaryRepository.save(advanceSalary);
             sendAdvanceSalaryNotificationToAdmins(
                     user,
