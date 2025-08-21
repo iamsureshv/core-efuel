@@ -128,7 +128,7 @@ class _CertificateDetailsScreenState
         if (base64Data?.isNotEmpty == true) {
           NavUtil.navigateToPushScreen(
             context,
-            ImagePreviewPage(imageUrls: [base64Data!]),
+            ImagePreviewPage(imageUrls: [base64Data??""]),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(

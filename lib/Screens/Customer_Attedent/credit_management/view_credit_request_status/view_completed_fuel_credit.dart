@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -40,8 +41,8 @@ class ViewCompletedCreditFuelState
   String? selectedVehicle;
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy").format(parsedDate);
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
+      return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
@@ -131,7 +132,7 @@ class ViewCompletedCreditFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.symmetric(horizontal:   8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -145,12 +146,29 @@ class ViewCompletedCreditFuelState
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
+
+                          Padding(
+                        padding:  EdgeInsets.symmetric(horizontal:   8.0 ,vertical: 4 ),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate!),
+                          data.first.createdBy??"",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatDate(data.first.createdDate??"").split(' ').first,
+                            // Utils.toSlashDateFormat(data.first.createdDate??""),
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -261,14 +279,33 @@ class ViewCompletedCreditFuelState
                                     ),
                                     buildRowsKeyValue("Litres",
                                         item.requestedLitres.toString()),
+                                                const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                     buildRowsKeyValue("Amoujjjjnt",
+                                        item.price.toString()),
+                                        if (  widget.status=="Completed" )             const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                      if ( widget.status=="Completed" )         buildRowsKeyValue("Given Litres",
+                                        item.approvedLitres.toString()),
                                     const SizedBox(
                                       height: 8,
                                     ),
+
                                     GestureDetector(
                                       onTap: () {
+                                          Utils.printLog(" driver photo :: ${  item.driverPhoto}   ::::: ${  item.receiptPhoto}");
+
+
                                         List<String> imageList = [
+                                       
                                           item.driverPhoto ?? "",
-                                          item.receiptPhoto ?? ""
+                                          // item.receiptPhoto ?? ""
                                         ];
                                         NavUtil.navigateToPushScreen(
                                             context,

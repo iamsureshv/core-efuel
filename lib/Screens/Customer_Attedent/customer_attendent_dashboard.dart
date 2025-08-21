@@ -57,14 +57,12 @@ class _CustomerAttendentDashboardScreenState
       _isInitialized = true;
     });
 
-        if (_isInitialized) {
-          
-    ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
-    ref
-        .read(booleanApprovedReuestProvider.notifier)
-        .fetchBooleanApprovedData(petrolPumpId, loginUserId);
+    if (_isInitialized) {
+      ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
+      ref
+          .read(booleanApprovedReuestProvider.notifier)
+          .fetchBooleanApprovedData(petrolPumpId, loginUserId);
     }
-
   }
 
   @override
@@ -112,7 +110,6 @@ class _CustomerAttendentDashboardScreenState
 
     final profitAndLossAsyncValue =
         ref.watch(dashboardNonFuelSaleProvider(params));
-
 
     final params2 = jsonEncode({
       'userId': loginUserId,
@@ -257,9 +254,12 @@ class _CustomerAttendentDashboardScreenState
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
                                       presentDays.add(parsedDate);
-                                    } else if (status.status ==
-                                        "Leave Pending") {
-                                      leaveDays.add(parsedDate);
+                                    } else if (status.status == "Leave") {
+                                      if (parsedDate.isAfter(DateTime.now())) {
+                                        approvedLeaveDays.add(parsedDate);
+                                      }if(parsedDate.isBefore(DateTime.now())){
+                                         leaveDays.add(parsedDate);
+                                      } 
                                     } else if (status.status ==
                                         "Approved Leave") {
                                       approvedLeaveDays.add(parsedDate);
@@ -401,7 +401,7 @@ class _CustomerAttendentDashboardScreenState
             child: _buildSelectionField(
               context: context,
               title: "Month",
-              items: ["All", ...allMonths], // "All" option added
+              items: ["All", ...allMonths],
               selectedValue: selectedMonth ?? "All",
               selectedFilter: selectedMonth != null,
               onItemSelected: (value) {
@@ -1010,9 +1010,11 @@ class _CustomerAttendentDashboardScreenState
       lastDay: DateTime.utc(2030, 12, 31),
       focusedDay: _focusedDay,
       calendarFormat: _calendarFormat,
-      selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+      // Disable day selection by always returning false here
+      selectedDayPredicate: (_) => false,
       startingDayOfWeek: StartingDayOfWeek.sunday,
       headerVisible: false,
+      // Disable all gestures (no tap, swipe, etc)
       availableGestures: AvailableGestures.none,
       daysOfWeekStyle: DaysOfWeekStyle(
         decoration: BoxDecoration(
@@ -1033,16 +1035,9 @@ class _CustomerAttendentDashboardScreenState
       calendarStyle: CalendarStyle(
         cellMargin: EdgeInsets.zero,
         cellPadding: EdgeInsets.zero,
-        selectedDecoration: const BoxDecoration(
-          color: Color(0xFF268F5D),
-          shape: BoxShape.rectangle,
-        ),
-        selectedTextStyle: TextStyle(
-          fontFamily: 'outfit',
-          color: const Color(0xFFFFFFFF),
-          fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
-        ),
+        // No selected decoration because no selection
+        selectedDecoration: BoxDecoration(),
+        selectedTextStyle: TextStyle(),
         outsideTextStyle: TextStyle(
           fontFamily: 'outfit',
           color: Constant.GREYISH_BLUE,
@@ -1050,8 +1045,9 @@ class _CustomerAttendentDashboardScreenState
           fontWeight: FontWeight.w400,
         ),
         todayTextStyle: TextStyle(
+          // Remove any special today text style
           fontFamily: 'outfit',
-          color: const Color(0xFFFFFFFF),
+          color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
           fontWeight: FontWeight.w400,
         ),
@@ -1073,10 +1069,7 @@ class _CustomerAttendentDashboardScreenState
           fontSize: Constant.CONTAINER_SIZE_12,
           fontWeight: FontWeight.w400,
         ),
-        todayDecoration: const BoxDecoration(
-          color: Constant.blue,
-          shape: BoxShape.rectangle,
-        ),
+        todayDecoration: BoxDecoration(), // Remove today decoration
         defaultDecoration: BoxDecoration(
           shape: BoxShape.rectangle,
           borderRadius: BorderRadius.circular(10),
@@ -1084,28 +1077,49 @@ class _CustomerAttendentDashboardScreenState
       ),
       calendarBuilders: CalendarBuilders(
         defaultBuilder: (context, day, focusedDay) {
-          if (isSameDay(day, DateTime.now())) {
-            // If today, apply the todayTextStyle and todayDecoration manually
-            return _buildCell(day, const Color(0xFF268F5D), true);
-          } else if (presentDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, Constant.PRESENT_ATTEDANCE); // Present days
+          // Show colors only for Present, Leave, Approved Leave days
+          if (presentDays.any((d) => isSameDay(d, day))) {
+            return _buildCell(day, Constant.PRESENT_ATTEDANCE);
           } else if (leaveDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(day, Constant.LEAVE_ATTEDANCE); // Leave days
+            return _buildCell(day, Constant.LEAVE_ATTEDANCE);
           } else if (approvedLeaveDays.any((d) => isSameDay(d, day))) {
-            return _buildCell(
-                day, Constant.APPROVED_ATTEDANCE); // Approved leave
+            return _buildCell(day, Constant.APPROVED_ATTEDANCE);
           }
+          // For all other days, just show default (no special decoration)
           return null;
         },
       ),
-      onDaySelected: (selectedDay, focusedDay) {
-        setState(() {
-          _selectedDay = selectedDay;
-          _focusedDay = focusedDay;
-        });
-      },
+      // Remove onDaySelected callback to disable taps
     );
   }
+
+// Custom function to build highlighted cells
+  // Widget _buildCell(DateTime day, Color color) {
+  //   return Center(
+  //     child: Container(
+  //       margin: EdgeInsets.zero,
+  //       padding: EdgeInsets.zero,
+  //       width: 50,
+  //       height: 50,
+  //       decoration: BoxDecoration(
+  //         color: color,
+  //         shape: BoxShape.rectangle,
+  //         borderRadius: BorderRadius.circular(10),
+  //       ),
+  //       child: Center(
+  //         child: Text(
+  //           '${day.day}',
+  //           style: AppStyles.customTextStyle(
+  //             context,
+  //             const Color(0xFFFFFFFF),
+  //             FontWeight.w400,
+  //             Constant.CONTAINER_SIZE_12,
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
 // Custom function to build highlighted cells
   Widget _buildCell(DateTime day, Color color, [bool isToday = false]) {
@@ -1131,7 +1145,7 @@ class _CustomerAttendentDashboardScreenState
                   )
                 : AppStyles.customTextStyle(
                     context,
-                    const Color(0xFFFFFFFF),
+                  color ==Constant.APPROVED_ATTEDANCE ? Constant.BLACK_PRIMARY :  const Color(0xFFFFFFFF),
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_12,
                   ),

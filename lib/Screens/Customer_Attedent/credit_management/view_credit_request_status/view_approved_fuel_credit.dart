@@ -39,8 +39,8 @@ class ViewApprovedCreditFuelState
   String? selectedVehicle;
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy").format(parsedDate);
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
+    return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
@@ -117,7 +117,7 @@ class ViewApprovedCreditFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.symmetric(horizontal:   8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -131,12 +131,28 @@ class ViewApprovedCreditFuelState
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
+
+                          Padding(
+                        padding:  EdgeInsets.symmetric(horizontal:   8.0 ,vertical: 4 ),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate!),
+                            _formatDate(data.first.createdBy??""),
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatDate(data.first.createdDate??"").split(' ').first,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -146,7 +162,7 @@ class ViewApprovedCreditFuelState
                           ),
                         ),
                       ),
-                      // const SizedBox(height: 10),
+                      const SizedBox(height: 5),
                       Container(
                         height: 50,
                         margin: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -188,6 +204,7 @@ class ViewApprovedCreditFuelState
                           ],
                         ),
                       ),
+                      SizedBox(height: Constant.SIZE_05,),
                       Expanded(
                         child: ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -247,6 +264,20 @@ class ViewApprovedCreditFuelState
                                     ),
                                     buildRowsKeyValue("Litres",
                                         item.requestedLitres.toString()),
+                                           const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                     buildRowsKeyValue("Amount",
+                                        item.price.toString()),
+                              if (  widget.status=="Completed Fuel" )             const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                      if ( widget.status=="Completed Fuel" )         buildRowsKeyValue("Given Litres",
+                                        item.approvedLitres.toString()),
                                     const SizedBox(height: 16),
                                   ],
                                 ),

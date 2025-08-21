@@ -42,8 +42,8 @@ class CreditPendingApprovedFuelState
   String? selectedVehicle;
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy").format(parsedDate);
+      final DateTime parsedDate = DateFormat("ddd/MM/yyyy HH:mm").parse(date);
+      return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
@@ -222,7 +222,7 @@ class CreditPendingApprovedFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.symmetric( horizontal:    8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -236,12 +236,27 @@ class CreditPendingApprovedFuelState
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
+                          Padding(
+                           padding: const EdgeInsets.symmetric( horizontal:    8.0 , vertical: 4),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate!),
+                            data.first.createdBy ?? "",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              Constant.FONT_WEIGHT_500,
+                              Constant.CONTAINER_SIZE_16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric( horizontal:    8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatDate(data.first.createdDate??"").split(' ').first,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -330,6 +345,18 @@ class CreditPendingApprovedFuelState
                                       item.price == 0.0
                                           ? "Full Tank"
                                           : item.requestedLitres.toString(),
+                                    ),
+
+
+
+                                     const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Divider(),
+                                    ),
+                                    buildRowsKeyValue(
+                                      "Amount",
+                                      item.price.toString(),
                                     ),
                                   ],
                                 ),

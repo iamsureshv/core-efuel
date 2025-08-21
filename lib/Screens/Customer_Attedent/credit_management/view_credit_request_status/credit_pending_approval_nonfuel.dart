@@ -47,8 +47,8 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
 
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy").format(parsedDate);
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
+      return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
@@ -188,15 +188,23 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.name,
+                            widget.name??"",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
                                 Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                           ),
+                           Text(
+                            data.first.createdBy??"",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16),
+                          ),
                           Text(
-                            _formatDate(widget.date),
+                            _formatDate(widget.date).split(' ').first,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,

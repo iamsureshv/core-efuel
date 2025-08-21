@@ -51,17 +51,13 @@ class CreditPendingApprovalState
 
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy").format(parsedDate);
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
+return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
   }
-  // @override
-  // void didChangeDependencies() {
-  //   // TODO: implement didChangeDependencies
-  //   super.didChangeDependencies();
-  // }
+
 
   String _formatApiDate(String date) {
     try {
@@ -79,13 +75,11 @@ class CreditPendingApprovalState
       'creditId': '',
       'creditIds': widget.creditIds,
       'name': widget.status,
-      'partUrl': widget.status == "Approved"
-          ? "efuel/credit/getcreditdetailsafterapprove?"
-          : "efuel/credit/getcreditdetailsafterapprove?",
-      'approvedDate': _formatApiDate(widget.approveddate),
+      'partUrl':  "efuel/credit/getcreditdetailsafterapprove?",
+      'createdDate': _formatApiDate(widget.approveddate),
       'creditReqType': "NON_FUEL"
     });
-    final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
+    final productDetials = ref.watch(getNonFuelApprovalCreditDetails(params));
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -107,7 +101,12 @@ class CreditPendingApprovalState
             children: [
               Center(
                 child: productDetials.when(
+                    
                   data: (data) {
+                 final String totalAmount=     data.first.productDetails!
+                                      .map((e) => e.price)
+                                      .reduce((a, b) => a! + b!)
+                                      .toString();
                     return Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -121,8 +120,16 @@ class CreditPendingApprovalState
                                 Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                           ),
+                           Text(
+                            data.first.createdBy??"",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                Constant.FONT_WEIGHT_400,
+                                Constant.CONTAINER_SIZE_16),
+                          ),
                           Text(
-                            _formatDate(widget.approveddate),
+                            _formatDate(widget.approveddate).split(' ').first,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -130,7 +137,7 @@ class CreditPendingApprovalState
                                 Constant.CONTAINER_SIZE_16),
                           ),
                           const SizedBox(height: 16),
-                          _buildTotalAmountCard(),
+                          _buildTotalAmountCard(totalAmount),
                           const SizedBox(height: 16),
                           _buildVehicleDetailsCard(data),
                           const SizedBox(height: 16),
@@ -166,7 +173,7 @@ class CreditPendingApprovalState
     );
   }
 
-  Widget _buildTotalAmountCard() {
+  Widget _buildTotalAmountCard(String amount) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -190,8 +197,8 @@ class CreditPendingApprovalState
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                "1000",
-                // "₹ ${creditData["totalAmount"] as String}",
+                // "1000",
+                "₹ ${amount}",
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
@@ -231,12 +238,17 @@ class CreditPendingApprovalState
               alignment: Alignment.center,
               child: GestureDetector(
                 onTap: () {
+
+                  
+                  Utils.printLog("driver Photo : ${driver.first.driverPhoto}  reciept number : ${  driver.first.receiptPhoto }");
                   List<String> imageList = [
                     driver.first.driverPhoto ?? "",
-                    driver.first.receiptPhoto ?? ""
+                   
                   ];
+             String      driverImage= driver.first.driverPhoto ?? "";
+
                   NavUtil.navigateToPushScreen(
-                      context, ImagePreviewPage(imageUrls: imageList));
+                      context, ImagePreviewPage(imageUrls: [driverImage]));
                 },
                 child: Text(
                   "View Photo",

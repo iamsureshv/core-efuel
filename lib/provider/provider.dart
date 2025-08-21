@@ -2027,6 +2027,37 @@ final getNonFuelApprovedCreditDetailsProvider =
   }
 });
 
+final getNonFuelApprovalCreditDetails =
+    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String requestType = decodedParams['creditReqType'] ?? '';
+  String partUrl = decodedParams['partUrl'] ?? '';
+  String id = decodedParams['id'] ?? '';
+  String date = decodedParams['createdDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
+  Utils.printLog("URL Get Credit Details :::::  $url");
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.read(loginApiProvider);
+
+      var responseData =
+          await loginService.getNonFuelPendingCreditDetailsService(url);
+
+      return responseData;
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
 final getNonFuelCreditDetailsProvider =
     FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
