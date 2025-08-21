@@ -1025,8 +1025,11 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
                 if (!start.isBefore(firstDay) && !start.isAfter(lastDay)) {
                     String dateStr = start.format(dateFormatter);
                     if (!statusMap.containsKey(dateStr)) {
-                        String leaveStatus = leave.getStatus() != null ? "Leave " + leave.getStatus() : "Leave Applied";
-                        statusMap.put(dateStr, leaveStatus);
+                        if(leave.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
+                            statusMap.put(dateStr, "Leave Applied");
+                        } else {
+                            statusMap.put(dateStr, "Leave");
+                        }
                     }
                 }
                 start = start.plusDays(1);

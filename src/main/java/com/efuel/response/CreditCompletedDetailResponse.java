@@ -15,7 +15,6 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditCompletedDetailResponse {
     private String customerName;
     private String createdBy;
@@ -28,5 +27,7 @@ public class CreditCompletedDetailResponse {
     private Date approvedDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private LocalDateTime completedDate;
+    private String driverPhoto;
+    private String receiptPhoto;
     private List<VehicleDetailResponse> vehicleDetails;
 }

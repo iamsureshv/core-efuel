@@ -20,7 +20,8 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
 
     @Query("SELECT s FROM Shift s WHERE s.user.id = :userId " +
             "AND s.shiftStartTime >= :startDate " +
-            "AND s.shiftEndTime <= :endDate")
+            "AND s.shiftEndTime <= :endDate " +
+            "ORDER BY s.shiftStartTime DESC")
     List<Shift> findShiftsByUserAndDateRange(@Param("userId") Integer userId,
                                              @Param("startDate") LocalDateTime startDate,
                                              @Param("endDate") LocalDateTime endDate);
