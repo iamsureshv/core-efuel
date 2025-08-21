@@ -882,6 +882,21 @@ public class UserController {
     }
 
 
+    @GetMapping("/managerlist")
+    public ResponseEntity<?> getManager(@RequestParam Integer petrolPumpId) {
+        try {
+            List<AttendantListResponse> attendants = petrolPumpService.getManagerByPumpId(petrolPumpId);
+            if (attendants.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("message", "No customer attendants found."));
+            }
+            return ResponseEntity.ok(attendants);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("message", "Failed to fetch attendants"));
+        }
+    }
 
 
 

@@ -40,4 +40,6 @@ public interface PetrolPumpService {
 	List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId);
 
 	List<AttendantListResponse> getCustomerAttendantsByPumpId(Integer petrolPumpId);
+
+	List<AttendantListResponse> getManagerByPumpId(Integer petrolPumpId);
 }

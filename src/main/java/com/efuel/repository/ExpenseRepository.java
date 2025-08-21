@@ -61,7 +61,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     @Query("""
     SELECT new com.efuel.response.ExpenseDetailsResponse(
             e.id,
-            null,
+            e.expenseType,
             e.title,
             e.totalAmount,
             e.description,

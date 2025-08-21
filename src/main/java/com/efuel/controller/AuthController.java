@@ -188,7 +188,7 @@ public class AuthController {
 	public ResponseEntity<?> forceLogout(@RequestBody ForceLogoutRequest forceLogoutRequest) {
 		try {
 			UserPetrolPumpIdResponse userPumpResp = userRepository
-					.findByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId())
+					.findTop1ByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId())
 					.orElseThrow(() -> new RuntimeException("User not found"));
 
 			User user = userRepository.findById(forceLogoutRequest.getUserId())

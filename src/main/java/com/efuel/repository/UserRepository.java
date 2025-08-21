@@ -188,22 +188,24 @@ SELECT new com.efuel.response.UserPetrolPumpIdResponse(
     sd.subscriptionEndDate
 )
 FROM User u
-LEFT JOIN PetrolPumpEmployee ppe 
-    ON ppe.employeeId = u.id
-LEFT JOIN PetrolPump pp 
-    ON ppe.petrolPumpId = pp.id
-LEFT JOIN SubscriptionDetails sd 
-    ON sd.petrolPumpId = pp.id
+LEFT JOIN PetrolPumpEmployee ppe ON ppe.employeeId = u.id
+LEFT JOIN PetrolPump pp ON ppe.petrolPumpId = pp.id
+LEFT JOIN SubscriptionDetails sd ON sd.petrolPumpId = pp.id
 WHERE u.id = :userId
+ORDER BY sd.subscriptionEndDate DESC
 """)
-	Optional<UserPetrolPumpIdResponse> findByUserIdWithPetrolPumpAndSubscription(@Param("userId") Integer userId);
+	Optional<UserPetrolPumpIdResponse> findTop1ByUserIdWithPetrolPumpAndSubscription(@Param("userId") Integer userId);
 
-
-		@Query(value = "SELECT COUNT(*) FROM shift_details s " +
+	@Query(value = "SELECT COUNT(*) FROM shift_details s " +
 				"WHERE s.user_id = :userId " +
 				"AND s.petrol_pump_id = :petrolPumpId " +
 				"AND s.status = 'Ongoing'", nativeQuery = true)
 		int isUserInOngoingShift(@Param("userId") Integer userId,
 								 @Param("petrolPumpId") Integer petrolPumpId);
 
+	@Query("SELECT new com.efuel.response.AttendantListResponse(u.id, u.fullName) " +
+			"FROM User u " +
+			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
+			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 1")
+	List<AttendantListResponse> findManagersByPumpId(Integer petrolPumpId);
 }
