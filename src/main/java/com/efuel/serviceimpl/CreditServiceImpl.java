@@ -5,6 +5,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.exceptions.EfuelException;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
+import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.*;
 import com.efuel.model.*;
@@ -67,6 +68,7 @@ public class CreditServiceImpl implements CreditService {
     private final FuelStockRepository fuelStockRepository;
     private final FuelDetailsTableRepository fuelDetailsTableRepository;
     private final NonFuelProductsRepository nonFuelProductsRepository;
+    private final RetrieveImageHelper retrieveImageHelper;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -1331,7 +1333,12 @@ public class CreditServiceImpl implements CreditService {
                 response.setPetrolPumpId(creditDetails.getPetrolPumpId());
                 response.setApprovedDate(creditDetails.getApprovedDate());
                 response.setAssignedToUserId(creditDetails.getAssignedToUserId());
-
+                response.setDriverPhoto(
+                        creditDetails.getDriverPhoto() != null ?
+                                retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getDriverPhoto()) : null);
+                response.setReceiptPhoto(
+                        creditDetails.getReceiptPhoto() != null ?
+                                retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getReceiptPhoto()) :null);
                 List<VehicleDetailResponse> vehicleDetailsList = new ArrayList<>();
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                 if (vehicleDetails != null) {
