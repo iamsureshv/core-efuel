@@ -670,7 +670,7 @@ class Utils {
     required BuildContext context,
     required String header,
     required Widget child,
-    String fuelType = 'Ravi',
+    String fuelType = '',
     bool dismissible = true,
   }) {
     showGeneralDialog(
@@ -707,140 +707,6 @@ class Utils {
       },
     );
   }
-
-  // static void showAnimatedBottomDialog({
-  //   required BuildContext context,
-  //   required String header,
-  //   required Widget child,
-  //   String fuelType = 'Ravi',
-  //   bool dismissible = true,
-  // }) {
-  //   showGeneralDialog(
-  //     context: context,
-  //     barrierDismissible: dismissible,
-  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  //     barrierColor: Colors.black54,
-  //     transitionDuration: const Duration(milliseconds: 500),
-  //     pageBuilder: (context, animation, secondaryAnimation) {
-  //       return Material(
-  //         type: MaterialType.transparency,
-  //         child: Stack(
-  //           children: [
-  //             Positioned(
-  //               bottom: 0,
-  //               left: 0,
-  //               right: 0,
-  //               child: FuelInputDialog(
-  //                 fuelType: fuelType,
-  //                 child: child,
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       );
-  //     },
-  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
-  //       final curvedAnimation = CurvedAnimation(
-  //         parent: animation,
-  //         curve: Curves.easeOutBack,
-  //       );
-
-  //       return SlideTransition(
-  //         position: Tween<Offset>(
-  //           begin: const Offset(0, 1), // Off-screen bottom
-  //           end: Offset.zero,
-  //         ).animate(curvedAnimation),
-  //         child: FadeTransition(
-  //           opacity: curvedAnimation,
-  //           child: child,
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
-  // static void showAnimatedBottomDialog({
-  //   required BuildContext context,
-  //   required String header,
-  //   required Widget child,
-  //   String fuelType = 'Ravi',
-  //   bool dismissible = true,
-  // }) {
-  //   showGeneralDialog(
-  //     context: context,
-  //     barrierDismissible: dismissible,
-  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  //     barrierColor: Colors.black54,
-  //     transitionDuration: const Duration(milliseconds: 1000),
-  //     pageBuilder: (context, animation, secondaryAnimation) {
-  //       return Align(
-  //         alignment: Alignment.bottomCenter,
-  //         child: Material(
-  //           color: Colors.transparent,
-  //           child: FuelInputDialog(
-  //             fuelType: fuelType,
-  //             child: child,
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
-  //       final curvedAnimation = CurvedAnimation(
-  //         parent: animation,
-  //         curve: Curves.easeOutBack,
-  //       );
-
-  //       return SlideTransition(
-  //         position: Tween<Offset>(
-  //           begin: const Offset(0, 1), // From bottom
-  //           end: Offset.zero,
-  //         ).animate(curvedAnimation),
-  //         child: FadeTransition(
-  //           opacity: curvedAnimation,
-  //           child: child,
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
-  // static void showAnimatedBottomDialog({
-  //   required BuildContext context,
-  //   required String header,
-  //   required Widget child,
-  //   String fuelType = 'Ravi',
-  //   bool dismissible = true,
-  // }) {
-  //   showGeneralDialog(
-  //     context: context,
-  //     barrierDismissible: dismissible,
-  //     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  //     barrierColor: Colors.black54,
-  //     transitionDuration: const Duration(milliseconds: 300),
-  //     pageBuilder: (context, animation, secondaryAnimation) {
-  //       return Center(
-  //         child: Material(
-  //           color: Colors.transparent,
-  //           child: FuelInputDialog(
-  //             fuelType: fuelType,
-  //             child: child,
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //     transitionBuilder: (context, animation, secondaryAnimation, child) {
-  //       final curvedValue = Curves.easeOut.transform(animation.value) - 1.0;
-
-  //       return Transform.translate(
-  //         offset: Offset(0, curvedValue * -300),
-  //         child: Opacity(
-  //           opacity: animation.value,
-  //           child: child,
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
 
   static showToasts(String msg, BuildContext context, position,
       {int durationInSeconds = 4}) {
@@ -1235,7 +1101,7 @@ class Utils {
     );
   }
 
-  static  Future<String> encodeImageToBase64(File? file) async {
+  static Future<String> encodeImageToBase64(File? file) async {
     if (file == null || !file.existsSync()) return "";
 
     Uint8List imageBytes = await file.readAsBytes();

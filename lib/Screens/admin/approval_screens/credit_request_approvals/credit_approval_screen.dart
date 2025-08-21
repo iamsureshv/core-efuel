@@ -91,9 +91,8 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          item.customerName?.isNotEmpty == true
-              ? item.customerName!
-              : 'Advance Salary',
+          // item.customerName?.isNotEmpty == true
+          item.customerName ?? "",
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,

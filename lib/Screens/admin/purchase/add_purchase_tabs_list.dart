@@ -4,6 +4,7 @@ import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
+import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 
 enum PurchaseStockTab { fuel, nonFuel }
 
@@ -45,16 +46,33 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
     }
   }
 
+  bool isInvoiceDataEntered(Map<String, dynamic> data) {
+    return (data['vendorName']?.toString().trim().isNotEmpty ?? false) ||
+        (data['invoiceDate']?.toString().trim().isNotEmpty ?? false) ||
+        (data['deliveryDate']?.toString().trim().isNotEmpty ?? false) ||
+        (data['invoiceNo']?.toString().trim().isNotEmpty ?? false) ||
+        (data['roundOff']?.toString().trim().isNotEmpty ?? false) ||
+        ((data['invoiceAmount'] ?? 0) != 0.0);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final jsonInvoiceData = ref.read(invoiceProvider).toJson();
+    Utils.printLog("Json Invoice Data: $jsonInvoiceData");
+    final hasEnteredData = isInvoiceDataEntered(jsonInvoiceData);
+
     return WillPopScope(
       onWillPop: () async {
-        await Utils.showCustomDialogueBox(
-          context: context,
-          title: StringsUtil.UNDO_HEADER,
-          message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () => NavUtil.onBackPressed(context),
-        );
+        if (hasEnteredData) {
+          await Utils.showCustomDialogueBox(
+            context: context,
+            title: StringsUtil.UNDO_HEADER,
+            message: StringsUtil.UNDO_MESSAGE,
+            onConfirm: () => NavUtil.onBackPressed(context),
+          );
+        } else {
+          NavUtil.onBackPressed(context);
+        }
         return false;
       },
       child: Scaffold(
@@ -62,15 +80,19 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
         appBar: CustomAppBar(
           leading: IconButton(
             onPressed: () => {
-              Utils.showCustomDialogueBox(
-                context: context,
-                title: StringsUtil.UNDO_HEADER,
-                message: StringsUtil.UNDO_MESSAGE,
-                onConfirm: () {
-                  NavUtil.navigateToPushScreen(
-                      context, const PurchaseListScreen());
-                },
-              ),
+              if (hasEnteredData)
+                {
+                  Utils.showCustomDialogueBox(
+                    context: context,
+                    title: StringsUtil.UNDO_HEADER,
+                    message: StringsUtil.UNDO_MESSAGE,
+                    onConfirm: () => NavUtil.onBackPressed(context),
+                  ),
+                }
+              else
+                {
+                  NavUtil.onBackPressed(context),
+                }
             },
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
@@ -208,73 +230,4 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
     return list;
   }
-}
-
-// class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-//   const DottedBoxCaptureButton({super.key});
-
-//   @override
-//   ConsumerState<DottedBoxCaptureButton> createState() =>
-//       _DottedBoxCaptureButtonState();
-// }
-
-// class _DottedBoxCaptureButtonState
-//     extends ConsumerState<DottedBoxCaptureButton> {
-//   @override
-//   Widget build(BuildContext context) {
-//     return DottedBorder(
-//       color: Colors.grey,
-//       strokeWidth: 1,
-//       dashPattern: [6, 3],
-//       borderType: BorderType.RRect,
-//       radius: const Radius.circular(12),
-//       child: Container(
-//         padding: const EdgeInsets.all(16),
-//         width: double.infinity,
-//         decoration: BoxDecoration(
-//           borderRadius: BorderRadius.circular(12),
-//         ),
-//         child: Column(
-//           children: [
-//             Text(
-//               "Please upload the invoice for this purchase",
-//               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-//                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
-//               textAlign: TextAlign.center,
-//             ),
-//             Text(
-//               "Supported formats: PDF maximum size 5MB",
-//               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-//                   FontWeight.w400, Constant.CONTAINER_SIZE_14),
-//               textAlign: TextAlign.center,
-//             ),
-//             const SizedBox(height: 12),
-//             SizedBox(
-//               width: double.infinity,
-//               child: OutlinedButton.icon(
-//                 onPressed: () {
-//                   pickPdfFile(
-//                     context,
-//                   );
-//                 },
-//                 icon: SvgPicture.asset(ImageAndSvgUtils.UPLOAD_SVG),
-//                 label: Text(
-//                   "Upload Invoice",
-//                   style: AppStyles.customTextStyle(
-//                       context,
-//                       Constant.GREEN_PRIMARY,
-//                       Constant.FONT_WEIGHT_500,
-//                       Constant.CONTAINER_SIZE_14),
-//                 ),
-//                 style: AppStyles.outlineButtonStyle(),
-//               ),
-//             )
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
- 
-// }
-// 
+} 

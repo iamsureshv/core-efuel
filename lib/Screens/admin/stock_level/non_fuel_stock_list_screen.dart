@@ -112,7 +112,16 @@ class _NonFuelStockGroupedViewState
         .toList();
 
     if (filteredGroups.isEmpty) {
-      return const Center(child: Text("No matching products found"));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            "No products found",
+            style: AppStyles.customTextStyle(
+                context, Constant.BLACK_PRIMARY, FontWeight.w500, 20),
+          ),
+        ),
+      );
     }
 
     final safeIndex = selectedCategoryIndex >= filteredGroups.length
@@ -209,7 +218,8 @@ class _NonFuelStockGroupedViewState
             quantity: product.quantity ?? 0,
             price: "₹ ${product.price?.toStringAsFixed(0) ?? '0'}",
             onEdit: () => _openBottomSheet(product),
-            onRemove: () => _confirmDelete(product.id,product.productType, product.productName),
+            onRemove: () => _confirmDelete(
+                product.id, product.productType, product.productName),
           );
         },
       ),

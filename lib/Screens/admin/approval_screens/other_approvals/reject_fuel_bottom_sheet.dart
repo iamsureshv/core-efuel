@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 class RejectFuelBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -31,7 +30,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final validationState = ref.watch(addExpensesProvider);
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       children: [
@@ -91,14 +90,16 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
     );
   }
 
-  Widget _buildRemarksField(dynamic validationState) {
+  Widget _buildRemarksField(CommonFieldsValidationNotifier validationState) {
     return CommonTextFieldWidget(
       header: StringsUtil.REMARKS_TEXT,
       placeholder: StringsUtil.ENTER_TEXT,
-      errorText: validationState.descriptionError,
+      errorText: validationState.firstFieldError,
       controller: _remarksController,
       onChanged: (value) {
-        ref.read(addExpensesProvider.notifier).setDescription(value);
+        ref
+            .read(commonFormFieldsValidationProvider.notifier)
+            .setfirstField(value);
       },
       isNumberEnable: false,
       maxLength: 200,
@@ -127,14 +128,29 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
         SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
-            onPressed: _handleReject,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.RED_PRIMARY,
-              minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            onPressed: _isLoading
+                ? null
+                : () {
+                    final isValid = ref
+                        .read(commonFormFieldsValidationProvider.notifier)
+                        .validateSingleFiels(context, _remarksController.text);
+
+                    if (!isValid) {
+                      Utils.showToasts(
+                          "Please enter remarks", context, ToastGravity.CENTER);
+                      return;
+                    }
+                    Utils.showCustomDialogueBox(
+                      context: context,
+                      isRemove: true,
+                      isReject: true,
+                      title: "Confirm Rejection",
+                      message:
+                          "Are you sure want to reject the request? This action cannot be undone.",
+                      onConfirm: () => _handleRejection(context),
+                    );
+                  },
+            style: AppStyles.alertDeleteBoxButtonStyle(),
             child: Text(
               StringsUtil.REJECT,
               style: AppStyles.customTextStyle(
@@ -150,41 +166,52 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
     );
   }
 
-  Future<void> _handleReject() async {
-    final isValid = ref
-        .read(addExpensesProvider.notifier)
-        .validateCertificates(context, _remarksController.text);
-
-    if (!isValid) {
-      Utils.showToasts("Please enter remarks", context, ToastGravity.CENTER);
-      return;
-    }
-
-    final isConnected =
-        await ref.read(networkProvider.notifier).isNetworkAvailable();
-    if (!isConnected) {
-      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-      return;
-    }
+  Future<void> _handleRejection(BuildContext context) async {
+    final remarks = _remarksController.text.trim();
+    FocusScope.of(context).unfocus();
 
     setState(() => _isLoading = true);
 
-    final params = {
-      "partUrl":
-          "${NetworkUrl.approveOrRejectFuelUrl}?id=$paymentId&status=Rejected&remark=${_remarksController.text}",
-    };
+    final isConnected =
+        await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+    if (!isConnected) {
+      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+      setState(() => _isLoading = false);
+      return;
+    }
 
     try {
-      final response = await ref.read(postApiThroughUrlProvider(params).future);
-      if (response != null) {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(response.message!, context, ToastGravity.CENTER);
-        ref.invalidate(getCreditPaymentApprovalListProvider);
+      final params = {
+        "url":
+            "${NetworkUrl.approveOrRejectFuelUrl}?id=$paymentId&status=Rejected&remark=$remarks",
+      };
+      Utils.printLog("Json Params $params");
+
+      final response = await ref.read(updateTransactionProvider(params).future);
+      final message = (response.message?.isNotEmpty ?? false)
+          ? response.message
+          : response.error;
+
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+          message ?? "Something went wrong",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER);
+
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
+        ref.invalidate(getApprovalListProvider);
         // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);
       }
     } catch (e) {
-      Utils.printLog("Error during rejection: $e");
+      Utils.printLog('Error rejecting approval: $e');
     } finally {
       setState(() => _isLoading = false);
     }

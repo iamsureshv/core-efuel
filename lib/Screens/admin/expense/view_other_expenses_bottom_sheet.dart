@@ -234,7 +234,7 @@ class _ViewOtherExpensesBottomSheetState
             barrierDismissible: false,
             barrierColor: Constant.BLACK_PRIMARY,
             builder: (_) => FuelInputDialog(
-              fuelType: 'Ravi',
+              fuelType: '',
               child: AddOtherDGFuellingBottomSheet(
                 data: data,
                 header: "Edit Expense",

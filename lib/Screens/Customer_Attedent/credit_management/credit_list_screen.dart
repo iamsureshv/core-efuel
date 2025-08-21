@@ -581,12 +581,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     creditId: 0,
                                     status: item.status!,
                                     creditIds: item.creditIds!,
-                                    name: item.customerName ?? "Default Name",
+                                    name: item.customerName ?? "N/A",
                                     createddate:
-                                        item.createdDate ?? "Default Date",
+                                        item.createdDate ?? "N/A",
                                     approveddate:
-                                        item.approvedDate ?? "Default Date",
-                                    company: item.companyName ?? "Company Name",
+                                        item.approvedDate ?? "N/A",
+                                    company: item.companyName ?? "N/A",
                                   ),
                                 );
                                 break;
@@ -621,12 +621,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     creditId: 0,
                                     status: item.status!,
                                     creditIds: item.creditIds!,
-                                    name: item.customerName ?? "Default Name",
+                                    name: item.customerName ?? "N/A",
                                     createddate:
-                                        item.createdDate ?? "Default Date",
+                                        item.createdDate ?? "N/A",
                                     approveddate:
-                                        item.approvedDate ?? "Default Date",
-                                    company: item.companyName ?? "Company Name",
+                                        item.approvedDate ?? "N/A",
+                                    company: item.companyName ?? "N/A",
                                   ),
                                 );
                                 break;

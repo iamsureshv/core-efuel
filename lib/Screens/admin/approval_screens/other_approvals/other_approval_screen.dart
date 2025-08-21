@@ -160,20 +160,20 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     ),
                   ),
                   Text(
-                    fuel.price.toString(),
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
-                  ),
-                  Text(
-                    fuel.status,
+                    fuel.createdBy ?? '',
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
                       FontWeight.w400,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                  Text(
+                    fuel.date ?? '',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      FontWeight.w500,
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),

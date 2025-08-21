@@ -83,61 +83,6 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
     );
   }
 
-  // Widget _buildSelectedTabBarPreview(List<String> tabOptions) {
-  //   return SingleChildScrollView(
-  //     scrollDirection: Axis.horizontal,
-  //     child: Row(
-  //       children: tabOptions.map((section) {
-  //         final bool isSelected = section == selectedFuelType;
-
-  //         return Padding(
-  //           padding: const EdgeInsets.only(right: 8.0),
-  //           child: GestureDetector(
-  //             onTap: () {
-
-  //             },
-  //             child: Padding(
-  //               padding: EdgeInsets.symmetric(
-  //                 horizontal: Constant.CONTAINER_SIZE_13,
-  //                 vertical: Constant.SIZE_08,
-  //               ),
-  //               child: Container(
-  //                 decoration: BoxDecoration(
-  //                   color: isSelected
-  //                       ? Constant.BLACK_PRIMARY
-  //                       : Constant.transparent,
-  //                   borderRadius: BorderRadius.circular(Constant.SIZE_10),
-  //                   border: Border.all(
-  //                     color: Constant.GREYISH_BLUE,
-  //                     width: 0.5,
-  //                   ),
-  //                 ),
-  //                 // decoration: BoxDecoration(
-  //                 //   color: isSelected
-  //                 //       ? Constant.BLACK_PRIMARY
-  //                 //       : Constant.transparent,
-  //                 //   borderRadius: BorderRadius.circular(Constant.SIZE_10),
-  //                 //   border:
-  //                 //       Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
-  //                 // ),
-  //                 child: Text(
-  //                   section,
-  //                   style: AppStyles.customTextStyle(
-  //                     context,
-  //                     isSelected ? Colors.white : Constant.BLACK_SECONDARY,
-  //                     Constant.FONT_WEIGHT_500,
-  //                     Constant.CONTAINER_SIZE_16,
-  //                   ),
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         );
-  //       }).toList(),
-  //     ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     final params = jsonEncode({
@@ -243,7 +188,6 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         ],
                       ),
                     ),
-
                     GestureDetector(
                       onTap: () {
                         NavUtil.navigateToPushScreen(
@@ -261,39 +205,6 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         ),
                       ),
                     ),
-
-                    // GestureDetector(
-                    //   onTap: () {
-                    //     if (base64Image != null && base64Image.isNotEmpty) {
-                    //       NavUtil.navigateToPushScreen(
-                    //         context,
-                    //         ImagePreviewPage(
-                    //           imageUrls:[] ,
-                    //         ),
-                    //       );
-                    //     }
-                    //   },
-                    //   child: Text(StringsUtil.VIEW_IMAGES,
-                    //       style: AppStyles.customTextStyle(
-                    //           context,
-                    //           Constant.GREEN_PRIMARY,
-                    //           Constant.FONT_WEIGHT_500,
-                    //           Constant.CONTAINER_SIZE_14)),
-                    // ),
-
-                    // GestureDetector(
-                    //   onTap: () => NavUtil.navigateToPushScreen(
-                    //       context,
-                    //       const ImagePreviewPage(
-                    //         imageUrls: [],
-                    //       )),
-                    //   child: Text(StringsUtil.VIEW_IMAGES,
-                    //       style: AppStyles.customTextStyle(
-                    //           context,
-                    //           Constant.GREEN_PRIMARY,
-                    //           Constant.FONT_WEIGHT_500,
-                    //           Constant.CONTAINER_SIZE_14)),
-                    // ),
                   ],
                 ),
               ),

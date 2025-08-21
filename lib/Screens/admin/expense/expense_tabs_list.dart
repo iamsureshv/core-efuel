@@ -462,14 +462,15 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                         return Padding(
                           padding:
                               EdgeInsets.symmetric(vertical: Constant.SIZE_05),
-                              
                           child: Container(
-                            margin: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
+                            margin: EdgeInsets.symmetric(
+                                vertical: Constant.SIZE_05),
                             decoration:
                                 AppStyles.listCardContainerDecoration(context),
                             child: ListTile(
                               title: Text(
-                                request.createdBy ?? "",
+                                Utils.toSlashDateFormat(
+                                    request.createdDate ?? ""),
                                 style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
@@ -481,8 +482,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    Utils.toSlashDateFormat(
-                                        request.createdDate ?? ""),
+                                    request.createdBy ?? "",
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_SECONDARY,
@@ -490,7 +490,6 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                       Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
-                                  
                                 ],
                               ),
                               trailing: SvgPicture.asset(

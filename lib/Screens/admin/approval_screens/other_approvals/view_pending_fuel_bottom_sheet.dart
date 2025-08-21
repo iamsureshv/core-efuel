@@ -21,11 +21,20 @@ class ViewPendingFuelBottomSheet extends ConsumerStatefulWidget {
 class _ViewPendingFuelBottomSheetState
     extends ConsumerState<ViewPendingFuelBottomSheet> {
   bool _isLoading = false;
+  FuelApprovalModel? fuel;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    final fuelData = widget.data;
+    if (fuelData != null) {
+      fuel = fuelData;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final fuelData = widget.data;
-
     return Stack(
       children: [
         Padding(
@@ -38,38 +47,65 @@ class _ViewPendingFuelBottomSheetState
               children: [
                 const DragIndicatorWidget(),
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
-                Text(
-                  "Leave Request",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w600,
-                    Constant.CONTAINER_SIZE_20,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "${fuel?.fuelType ?? ""} Fuel Price Changes",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w600,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: Constant.SIZE_05),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildInfoRow(
                   context,
                   label: "Manager Name",
-                  value: fuelData?.status ?? '',
+                  value: fuel?.createdBy ?? '',
                 ),
                 const DividerWidget(),
                 _buildInfoRow(
                   context,
-                  label: StringsUtil.FROM,
-                  value: fuelData?.price.toString() ?? '',
+                  label: "Date",
+                  value: fuel?.date ?? '',
                 ),
                 const DividerWidget(),
                 _buildInfoRow(
                   context,
-                  label: StringsUtil.TO,
-                  value: fuelData?.price.toString() ?? '',
+                  label: "Before Fuel Price",
+                  value: fuel?.price.toString() ?? '',
                 ),
                 const DividerWidget(),
                 _buildInfoRow(
                   context,
-                  label: StringsUtil.PURPOSE_OF_LEAVE,
-                  value: fuelData?.remark ?? '',
+                  label: "After Fuel Price",
+                  value: fuel?.price.toString() ?? '',
+                ),
+                const DividerWidget(),
+                Text(
+                  "Description",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                SizedBox(height: Constant.SIZE_05),
+                Text(
+                  fuel?.remark ?? '',
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
                 ),
                 SizedBox(height: Constant.CONTAINER_SIZE_15),
                 _buildActionButtons(context),
@@ -89,28 +125,31 @@ class _ViewPendingFuelBottomSheetState
 
   Widget _buildInfoRow(BuildContext context,
       {required String label, required String value}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_SECONDARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
           ),
-        ),
-        Text(
-          value,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
+          Text(
+            value,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -149,17 +188,19 @@ class _ViewPendingFuelBottomSheetState
         // Approve Button
         Expanded(
           child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              minimumSize: Size(
-                double.infinity,
-                Constant.CONTAINER_SIZE_50,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
-            onPressed: _isLoading ? null : () => _handleApproval(context),
+            style: AppStyles.alertBoxButtonStyle(),
+            onPressed: _isLoading
+                ? null
+                : () {
+                    Utils.showCustomDialogueBox(
+                      context: context,
+                      title: "Confirm Approval",
+                      message:
+                          "Are you sure you want to approve this? This action cannot be undone.",
+                      onConfirm: () => _handleApproval(context),
+                    );
+                  },
+            // onPressed: _isLoading ? null : () => _handleApproval(context),
             child: Text(
               StringsUtil.APPROVE_TEXT,
               style: AppStyles.customTextStyle(
@@ -191,12 +232,12 @@ class _ViewPendingFuelBottomSheetState
     }
 
     final params = {
-      "partUrl":
+      "url":
           "${NetworkUrl.approveOrRejectFuelUrl}?id=${fuelData.id}&status=Approved",
     };
 
     try {
-      final response = await ref.read(postApiThroughUrlProvider(params).future);
+      final response = await ref.read(updateTransactionProvider(params).future);
 
       final message = (response.message?.isNotEmpty ?? false)
           ? response.message
@@ -216,6 +257,7 @@ class _ViewPendingFuelBottomSheetState
 
       if (statusCode == 200) {
         ref.invalidate(getApprovalListProvider);
+
         // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);
       }

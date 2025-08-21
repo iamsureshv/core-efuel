@@ -489,7 +489,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         status: item.status!,
                                         creditIds: item.creditIds!,
                                         name:
-                                            item.customerName ?? "Default Name",
+                                            item.customerName ?? "N/A",
                                         createddate: item.createdDate ?? "N/A",
                                         approveddate: item.approvedDate ?? "",
                                         company:
@@ -564,11 +564,11 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         id: item.customerId ?? 0,
                                         creditId: 0,
                                         name:
-                                            item.customerName ?? "Default Name",
+                                            item.customerName ?? "N/A",
                                         date:
-                                            item.createdDate ?? "Default Date",
+                                            item.createdDate ?? "N/A",
                                         company:
-                                            item.companyName ?? "Company Name",
+                                            item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -583,11 +583,11 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         id: item.customerId ?? 0,
                                         creditId: 0,
                                         name:
-                                            item.customerName ?? "Default Name",
+                                            item.customerName ?? "N/A",
                                         date:
-                                            item.createdDate ?? "Default Date",
+                                            item.createdDate ?? "N/A",
                                         company:
-                                            item.companyName ?? "Company Name",
+                                            item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;

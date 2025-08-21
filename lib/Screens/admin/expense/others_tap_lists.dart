@@ -201,7 +201,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
               barrierDismissible: false,
               barrierColor: Colors.black54,
               builder: (context) => FuelInputDialog(
-                fuelType: 'Ravi',
+                fuelType: '',
                 child: ViewOtherExpensesBottomSheet(
                   id: expense.expenseId ?? 0,
                   header: "",

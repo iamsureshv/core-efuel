@@ -323,7 +323,6 @@ class _AddOtherDGFuellingBottomSheetState
               child: Row(
                 children: [
                   SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                  // const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(

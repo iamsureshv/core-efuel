@@ -76,7 +76,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        NavUtil.onBackPressed(context);
+        NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
       child: Scaffold(

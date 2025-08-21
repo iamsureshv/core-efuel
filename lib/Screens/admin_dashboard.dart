@@ -157,15 +157,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// ✅ Always visible, non-scrolling top section
                 _buildTopSection(screenHeight, ref),
-
-                /// ✅ Scrollable content below
                 Expanded(
                   child: SingleChildScrollView(
                     physics: isSmallDevice
-                        ? AlwaysScrollableScrollPhysics()
-                        : NeverScrollableScrollPhysics(),
+                        ? const AlwaysScrollableScrollPhysics()
+                        : const NeverScrollableScrollPhysics(),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: horizontalPadding,
@@ -197,14 +194,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   AppBar _buildAppBar() {
     return AppBar(
       leading: IconButton(
-        icon: const Icon(Icons.menu, color: Colors.white),
+        icon: const Icon(Icons.menu, color: Constant.WHITE_PRIMARY),
         onPressed: () {
           NavUtil.navigateToPushScreen(context, const DrawerScreen());
-          // if (_scaffoldKey.currentState!.isDrawerOpen) {
-          //   _scaffoldKey.currentState!.openEndDrawer();
-          // } else {
-          //   _scaffoldKey.currentState!.openDrawer();
-          // }
         },
       ),
       surfaceTintColor: Constant.transparent,

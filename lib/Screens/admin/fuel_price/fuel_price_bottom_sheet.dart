@@ -28,7 +28,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   bool _isLoading = false;
   String selectedTabName = "";
   int selectedTabIndex = 0;
-  String userRole = "";
+  // String userRole = "";
   bool _isInitialized = false;
   @override
   void initState() {
@@ -42,8 +42,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID) ??
             0;
-    userRole =
-        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    // userRole =
+    //     await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     _isInitialized = true;
     setState(() {});
   }
@@ -134,16 +134,16 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                 Constant.CONTAINER_SIZE_20,
               ),
             ),
-            if (userRole == "ADMIN")
-              GestureDetector(
-                onTap: () => setState(() {
-                  isShowEdit = true;
-                }),
-                child: SvgPicture.asset(
-                  ImageAndSvgUtils.EDIT_SVG,
-                  color: Constant.GREEN_PRIMARY,
-                ),
+            // if (userRole == "ADMIN")
+            GestureDetector(
+              onTap: () => setState(() {
+                isShowEdit = true;
+              }),
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.EDIT_SVG,
+                color: Constant.GREEN_PRIMARY,
               ),
+            ),
           ],
         ),
       );

@@ -42,7 +42,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -731,7 +730,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (context) => FuelInputDialog(
-        fuelType: 'Ravi',
+        fuelType: '',
         child: FuelInputBottomSheet(
           fuelType: fuelType,
           existingId: existing?.id,

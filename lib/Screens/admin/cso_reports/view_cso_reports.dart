@@ -111,7 +111,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                       child: TextButton(
                         onPressed: () {
                           ref.invalidate(selectedImageProvider);
-                      
+
                           setState(
                               () => selectedTab = ViewReportPeriod.firstHalf);
                         },
@@ -143,9 +143,9 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                         onPressed: () {
                           ref.invalidate(selectedImageProvider);
                           ref.invalidate(fuelListProvider);
-                      
-                          setState(() =>
-                              selectedTab = ViewReportPeriod.secondHalf);
+
+                          setState(
+                              () => selectedTab = ViewReportPeriod.secondHalf);
                         },
                         style: TextButton.styleFrom(
                           backgroundColor:
@@ -206,7 +206,7 @@ class _ViewCSOReportScreenState extends ConsumerState<ViewCSOReportScreen> {
         color: Constant.WHITE_SECONDARY,
         child: widget.fuelData!.when(
           data: (data) {
-            if (data == null) {
+            if (data == null && data.csoDetailResponse == null) {
               return Center(
                 child: Text(
                   "No Data Found",

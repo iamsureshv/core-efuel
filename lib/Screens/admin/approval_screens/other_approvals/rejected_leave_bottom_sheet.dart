@@ -180,34 +180,6 @@ class _RejectedPendingApprovalBottomSheetState
     );
   }
 
-  Widget _buildCloseButton(BuildContext context) {
-    return Positioned(
-      top: -Constant.CONTAINER_SIZE_50,
-      right: Constant.CONTAINER_SIZE_12,
-      child: GestureDetector(
-        onTap: () => Navigator.pop(context),
-        child: Container(
-          padding: EdgeInsets.all(Constant.SIZE_08),
-          decoration: BoxDecoration(
-            color: Constant.WHITE_PRIMARY,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Constant.BLACK_PRIMARY,
-                blurRadius: Constant.SIZE_05,
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.close,
-            size: Constant.CONTAINER_SIZE_24,
-            color: Constant.BLACK_PRIMARY,
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _handleRejection(BuildContext context) async {
     final remarks = _remarksController.text.trim();
     FocusScope.of(context).unfocus();

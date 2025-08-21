@@ -79,9 +79,18 @@ class _ViewLeavePendingBottomSheetState
   Widget _buildContent(
       BuildContext context, List<ViewLeaveAndPendingModel> shiftList) {
     if (shiftList.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 350,
-        child: Center(child: Text("No shift data available")),
+        child: Center(
+            child: Text(
+          "No data available",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        )),
       );
     }
 
@@ -272,12 +281,14 @@ class _ViewLeavePendingBottomSheetState
           Utils.printLog("Final Message: $message");
 
           if (message!.isNotEmpty) {
+            // ignore: use_build_context_synchronously
             Utils.showToasts(message, context, ToastGravity.CENTER);
           }
 
           ref.invalidate(getShiftLitProvider);
           if (mounted) {
             setState(() => _isLoading = false);
+            // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
         } catch (e) {
