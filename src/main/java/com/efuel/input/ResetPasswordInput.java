@@ -13,6 +13,10 @@ public class ResetPasswordInput {
 
     private String emailId;
 
+    private Integer userId;
+
+    private String mobileNumber;
+
     private String newPassword;
 
     private String confirmNewPassword;

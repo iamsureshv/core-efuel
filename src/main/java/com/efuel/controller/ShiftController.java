@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/shift")
 @Slf4j
 @RequiredArgsConstructor
 public class ShiftController {
@@ -120,10 +120,10 @@ public class ShiftController {
         try {
             if (leaveId != null) {
                 shiftService.deleteByLeaveId(leaveId);
-                return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted successfully! Leave ID: " + leaveId));
+                return ResponseEntity.ok(Collections.singletonMap("message", "Leave record deleted successfully!"));
             } else if (userId != null) {
                 shiftService.deleteByUserId(userId);
-                return ResponseEntity.ok(Collections.singletonMap("message", "Leave records deleted successfully for user ID: " + userId));
+                return ResponseEntity.ok(Collections.singletonMap("message", "Leave records deleted successfully! "));
             } else {
                 throw new IllegalArgumentException("Either leaveId or userId must be provided.");
             }

@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PaymentReportResponse {
 
+    private Integer paymentId;
+    private String status;
     private String fullName;
     private Double amount;
     private String date;

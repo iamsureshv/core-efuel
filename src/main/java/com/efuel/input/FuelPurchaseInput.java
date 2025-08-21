@@ -22,6 +22,7 @@ public class FuelPurchaseInput {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private String deliveryDate;
     private String invoiceNo;
+    private Double invoiceAmount;
     private Double roundOff;
     private Integer petrolPumpId;
     private List<FuelTypeInput> fuelTypes;

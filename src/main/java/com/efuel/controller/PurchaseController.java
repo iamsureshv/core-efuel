@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/purchase")
 @Slf4j
 @RequiredArgsConstructor
 public class PurchaseController {
@@ -152,6 +152,11 @@ public class PurchaseController {
         }
     }
 
+    @GetMapping("/viewimage")
+    public ResponseEntity<byte[]> getFile(@RequestParam String fileName) {
+        return purchaseService.fetchFile(fileName);
+    }
+
     @PutMapping(value = "/updatefuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateFuelPurchase(
             @RequestPart("fuelData") String fuelDataJson,
@@ -211,7 +216,7 @@ public class PurchaseController {
     public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,
-            @RequestParam(value = "petrolPumpId", required = false) Long petrolPumpId
+            @RequestParam(value = "petrolPumpId", required = false) Integer petrolPumpId
     ) throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 

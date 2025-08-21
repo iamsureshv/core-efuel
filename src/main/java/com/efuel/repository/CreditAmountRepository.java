@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface CreditAmountRepository extends JpaRepository<CreditAmount,Integer> {
 
@@ -42,4 +43,5 @@ public interface CreditAmountRepository extends JpaRepository<CreditAmount,Integ
                                         @Param("sixMonthsAgo") LocalDate sixMonthsAgo);
 
 
+    List<CreditAmount> findByCustomerIdAndPetrolPumpIdIn(Integer customerId, Set<Integer> petrolPumpIds);
 }

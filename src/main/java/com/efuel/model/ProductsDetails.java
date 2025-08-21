@@ -29,7 +29,7 @@ public class ProductsDetails {
     private String quantity;
 
     @Column(name = "price")
-    private String price;
+    private Double price;
 
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;

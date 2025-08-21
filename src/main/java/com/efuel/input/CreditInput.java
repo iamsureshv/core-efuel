@@ -15,10 +15,11 @@ public class CreditInput {
     private Integer creditId;
     private String driverFullName;
     private String vehicleNumber;
-    private String createdBy;
+//    private String createdBy;
+    private Integer assignedToUserId;
     private Integer petrolPumpId;
     private Integer customerId;
-    private String createdByEmailId;
+    private Integer createdByUserId;
     private Double totalAmount;
 
 }

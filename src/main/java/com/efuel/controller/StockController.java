@@ -119,14 +119,13 @@ public class StockController {
             Map<String, Object> response = stockService.createNonFuelStock(nonFuelStockInput);
             return ResponseEntity.ok(response);
 
-        }catch (RuntimeException e){
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }
+        } catch (RuntimeException e){
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
+
 
     /*
      * This api for update non-fuel stock
@@ -313,7 +312,7 @@ public class StockController {
         return stockService.getDailySalesRegiterDeails(saleDate, petrolPumpId);
     }
 
-    @GetMapping("/download-dsr-sales")
+    @GetMapping("/downloaddsr")
     public ResponseEntity<ByteArrayResource> downloadDSRAndSalesCalculation(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,
@@ -323,14 +322,12 @@ public class StockController {
         LocalDate startDate = LocalDate.parse(startDateStr.trim(), formatter);
         LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
 
-        // ✅ Get sales for DSR
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
         List<LocalDate> dateList = startDate.datesUntil(endDate.plusDays(1)).collect(Collectors.toList());
 
         byte[] dsrBytes = stockService.generateDSRExcel(sales);
         byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
 
-        // ✅ Create ZIP file with both Excels
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
             ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");

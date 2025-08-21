@@ -5,6 +5,7 @@ import com.efuel.input.FuelPurchaseInput;
 import com.efuel.input.NonFuelPurchaseInput;
 import com.efuel.model.PurchaseDetails;
 import com.efuel.response.MonthlyPurchaseResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,5 +30,7 @@ public interface PurchaseService {
 
     byte[] generateExcel(List<PurchaseDetails> purchases) throws IOException;
 
-    List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Long petrolPumpId);
+    List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Integer petrolPumpId);
+
+    ResponseEntity<byte[]> fetchFile(String fileName);
 }

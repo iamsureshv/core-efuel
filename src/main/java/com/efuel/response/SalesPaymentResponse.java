@@ -12,7 +12,9 @@ import lombok.Setter;
 public class SalesPaymentResponse {
 
     private String paymentType;
+    private Double carryForward;
     private Double amount;
+    private Double utrNo;
     private String paymentImage;
     private String paymentImageFile;
 }

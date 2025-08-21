@@ -3,6 +3,7 @@ package com.efuel.service;
 import com.efuel.input.*;
 import com.efuel.model.SubscriptionDetails;
 import com.efuel.model.User;
+import com.efuel.response.CreditRequestResponse;
 import com.efuel.response.NotificationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -97,4 +98,7 @@ public interface UserService {
     Map<String, Object> getAllPendingSubscriptionApproval();
 
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
+
+
+    CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId);
 }

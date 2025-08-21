@@ -20,12 +20,20 @@ public class CustomUserDetailsService implements UserDetailsService {
 
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		User user = userRepository.findByEmailIdOrMobile(username, username)
-				.filter(u -> u.getStatus().equalsIgnoreCase("active")) // optional status check
+		String normalizedUsername = (username != null && username.contains("@"))
+				? username.toLowerCase()
+				: username;
+		User user = userRepository.findByEmailIdIgnoreCaseOrMobile(normalizedUsername, normalizedUsername)
+				.filter(u -> u.getStatus().equalsIgnoreCase("active"))
 				.orElseThrow(() -> new UsernameNotFoundException("Active user not found"));
-		return new org.springframework.security.core.userdetails.User(user.getEmailId() != null ? user.getEmailId() : user.getMobile(), user.getPassword(),
+
+		return new org.springframework.security.core.userdetails.User(
+				user.getEmailId() != null ? user.getEmailId().toLowerCase() : user.getMobile(),
+				user.getPassword(),
 				List.of(new SimpleGrantedAuthority(user.getRole().getRoleName().name())));
 	}
+
+
 
 
 }

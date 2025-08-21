@@ -6,6 +6,7 @@ import com.efuel.model.User;
 import com.efuel.response.CreditGivenResponse;
 import com.efuel.response.FuelCreditResponse;
 import com.efuel.response.NonFuelCreditResponse;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -85,7 +86,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     List<CreditDetails> findPendingCreditsByCustomerId(Integer customerId);
 
-    Optional<CreditDetails> findByIdAndCustomerIdAndVehicleDetails_PetrolPumpId(Integer creditId, Integer customerId, Integer petrolPumpId);
+    Optional<CreditDetails> findByIdAndCustomer_IdAndPetrolPumpId(Integer id, Integer customerId, Integer petrolPumpId);
 
     Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
     List<CreditDetails> findByIdInAndCustomerId(List<Integer> creditIds, Integer customerId);
@@ -217,5 +218,13 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
     List<CreditDetails> findByPetrolPumpIdAndStatusAndCreatedDateBetween(
             Integer petrolPumpId, String status, Timestamp startDate, Timestamp endDate);
+
+
+
+    @Query("SELECT COUNT(c) > 0 FROM CreditDetails c JOIN c.user u " +
+            "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId " +
+            "AND u.role.id = 2 AND c.isApprovedRequest = true")
+    boolean existsApprovedRequest(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
+
 
 }

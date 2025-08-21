@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -222,6 +223,35 @@ public class ReportServiceImpl implements ReportService {
             return "Invalid input data";
         }
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate fromDate = LocalDate.parse(requestInput.getFromDate(), formatter);
+        LocalDate toDate = LocalDate.parse(requestInput.getToDate(), formatter);
+
+        // Rule 1: fromDate and toDate should not be same
+        if (fromDate.isEqual(toDate)) {
+            return "From and To date cannot be the same";
+        }
+
+        // Rule 2: Max allowed range is 15 days
+        long daysBetween = ChronoUnit.DAYS.between(fromDate, toDate);
+        if (daysBetween >= 15) {
+            return "Date range cannot exceed 15 days";
+        }
+
+        // Rule 3: Must be in same month and fall within 1-15 or 16-end
+        if (fromDate.getMonthValue() != toDate.getMonthValue() ||
+                fromDate.getYear() != toDate.getYear()) {
+            return "From and To dates must be in the same month and year";
+        }
+
+        int startDay = fromDate.getDayOfMonth();
+        int endDay = toDate.getDayOfMonth();
+
+        if (!((startDay >= 1 && endDay <= 15) || (startDay >= 16 && endDay <= fromDate.lengthOfMonth()))) {
+            return "Date range must be within either 1st–15th or 16th–end of the month";
+        }
+
+        // Check for existing report
         List<CSOReport> existingReports = reportRepository.findByPetrolPumpIdAndFromDateBetween(
                 requestInput.getPetrolPumpId(), requestInput.getFromDate(), requestInput.getToDate());
 

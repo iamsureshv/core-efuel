@@ -19,6 +19,8 @@ public class DispensingUnitResponse {
 
     private String dispensingUnitImage;
 
+    private String  dispensingUnitImageName;
+
     private List<NozzleResponse> nozzleResponses;
 
 }

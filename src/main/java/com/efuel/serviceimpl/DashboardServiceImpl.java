@@ -17,9 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -468,22 +466,17 @@ public class DashboardServiceImpl implements DashboardService {
             }
 
             if (year != null){
-                // Step 1: Generate all months of that year
                 List<String> allMonths = new ArrayList<>();
                 for (int i = 1; i <= 12; i++) {
                     YearMonth ym = YearMonth.of(Integer.parseInt(year), i);
                     String formatted = ym.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + ym.getYear();
                     allMonths.add(formatted);
                 }
-
-                // Step 2: Fetch matching records
                 List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndYear(petrolPumpId, year);
 
-                // Step 3: Map them for quick access
                 Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
                         .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
 
-                // Step 4: Prepare response
                 List<Map<String, Object>> resultList = new ArrayList<>();
 
                 for (String month : allMonths) {
@@ -513,7 +506,6 @@ public class DashboardServiceImpl implements DashboardService {
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
                 );
             }else {
-                // Step 1: Get last 6 months (latest first)
                 List<String> finalMonthList = new ArrayList<>();
                 YearMonth currentMonth = YearMonth.now();
                 for (int i = 12; i >= 0; i--) {
@@ -522,10 +514,8 @@ public class DashboardServiceImpl implements DashboardService {
                     finalMonthList.add(formatted);
                 }
 
-                // Step 2: Fetch ProfitLoss data by those months
                 List<ProfitLoss> profitLossList = profitLossRepository.findByPetrolPumpIdAndMonthYearIn(petrolPumpId, finalMonthList);
 
-                // Step 3: Map <monthYear, ProfitLoss>
                 Map<String, ProfitLoss> profitLossMap = profitLossList.stream()
                         .collect(Collectors.toMap(ProfitLoss::getMonthYear, pl -> pl));
                 List<Map<String, Object>> profitLossData = new ArrayList<>();
@@ -669,8 +659,8 @@ public class DashboardServiceImpl implements DashboardService {
             monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
                     formattedMonth,
                     fuelType,
-                    salesKl,
-                    purchaseKl
+                    roundToThreeDecimalPlaces(salesKl),
+                    roundToThreeDecimalPlaces(purchaseKl)
             ));
         }
         return monthlyResponses;
@@ -687,11 +677,13 @@ public class DashboardServiceImpl implements DashboardService {
 
         Map<String, Double> salesMap = new HashMap<>();
         Map<String, Double> purchaseMap = new HashMap<>();
-
-        // Collect sales
         for (Object[] record : salesRecords) {
-            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
-            LocalDate saleDate = sqlDateObj.toLocalDate();
+//            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
+//            LocalDate saleDate = sqlDateObj.toLocalDate();
+            java.util.Date utilDate = (java.util.Date) record[0];
+            Instant instant = Instant.ofEpochMilli(utilDate.getTime());
+            LocalDate saleDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+
             if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(saleDate.getYear()).equals(yearFilter)) continue;
             String formattedDate = saleDate.format(outputFormatter);
 
@@ -712,8 +704,6 @@ public class DashboardServiceImpl implements DashboardService {
 
             salesMap.merge(key, quantityKl, Double::sum);
         }
-
-        // Collect purchases
         for (PurchaseDetails purchase : purchases) {
             LocalDate purchaseDate = purchase.getCreatedTime().toLocalDate();
             if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(purchaseDate.getYear()).equals(yearFilter)) continue;
@@ -730,7 +720,6 @@ public class DashboardServiceImpl implements DashboardService {
             }
         }
 
-        // Merge both maps
         Set<String> allKeys = new TreeSet<>();
         allKeys.addAll(salesMap.keySet());
         allKeys.addAll(purchaseMap.keySet());
