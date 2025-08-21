@@ -12,7 +12,7 @@ import com.efuel.model.DensityDetails;
 
 public interface DensityDetailsRepository extends JpaRepository<DensityDetails, Integer> {
 
-	Optional<DensityDetails> findByFuelTypeAndStoreDate(String fuelType, String date);
+	Optional<DensityDetails> findByFuelTypeAndStoreDateAndPetrolPumpId(String fuelType, String date, Integer petrolPumpId);
 
 	@Query(value = "SELECT * FROM density_details " + "WHERE created_time >= CURRENT_DATE - INTERVAL '5 MONTH' "
 			+ "AND density_details.petrolpump_id = :petrolPumpId", nativeQuery = true)

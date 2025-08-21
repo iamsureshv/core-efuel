@@ -31,7 +31,7 @@ public class ExpenseController {
     @PostMapping("/adddgfuel")
     public ResponseEntity<Map<String, String>> addDgFuel(
             @RequestPart("dgFuellingInput") String dgFuellingInputJson,
-            @RequestPart("receiptImage") MultipartFile receiptImage) {
+            @RequestPart(value = "receiptImage",required = false) MultipartFile receiptImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             DGFuelingInput dgFuellingInput = objectMapper.readValue(dgFuellingInputJson, DGFuelingInput.class);
@@ -39,11 +39,11 @@ public class ExpenseController {
             expenseService.saveDGFuelling(dgFuellingInput, receiptImage);
 
             Map<String, String> response = new HashMap<>();
-            response.put("message", "dg fuel added successfully");
+            response.put("message", "DG fuel added successfully");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("message", "Failed to add dg fuel: " + e.getMessage());
+            errorResponse.put("message", "Failed to add DG fuel: " + e.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }
@@ -90,7 +90,7 @@ public class ExpenseController {
     @PostMapping("/addotherexpenses")
     public ResponseEntity<Map<String, String>> addOtherExpenses(
             @RequestPart("otherExpensesInput") String otherExpensesInputJson,
-            @RequestPart("billImage") List<MultipartFile> billImage) {
+            @RequestPart(value = "billImage",required = false)  List<MultipartFile> billImage) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             AddOtherExpensesInput otherExpensesInput = objectMapper.readValue(otherExpensesInputJson, AddOtherExpensesInput.class);

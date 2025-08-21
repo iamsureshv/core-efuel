@@ -3,6 +3,7 @@ package com.efuel.controller;
 import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
+import com.efuel.model.AdvanceSalary;
 import com.efuel.model.Customer;
 import com.efuel.response.*;
 import com.efuel.service.CreditService;
@@ -32,7 +33,7 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @RestController
-@RequestMapping("/efuel")
+@RequestMapping("/efuel/credit")
 @Slf4j
 public class CreditController {
 
@@ -45,22 +46,32 @@ public class CreditController {
     /*
     This API i created to get the price of the each fuel types.
      */
+
     @GetMapping("/pricedetails")
-    public ResponseEntity<?> getDetailsByReqType(@RequestParam String reqType, @RequestParam Integer petrolPumpId) {
-        if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails(petrolPumpId);
-            return new ResponseEntity<>(fuelDetails, HttpStatus.OK);
-        } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
-            List<Map<String, Object>> productDetails = creditService.getAllProductDetails(petrolPumpId);
-            return new ResponseEntity<>(productDetails, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(EfuelConstants.INVALID_REQUEST_TYPE, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<?> getDetailsByReqType(
+            @RequestParam String reqType,
+            @RequestParam(required = false) Integer petrolPumpId) {
+        try {
+            if (EfuelConstants.FUEL.equalsIgnoreCase(reqType)) {
+                List<Map<String, Object>> fuelDetails = creditService.getAllFuelDetails(petrolPumpId);
+                return ResponseEntity.ok(fuelDetails);
+            } else if (EfuelConstants.NON_FUEL.equalsIgnoreCase(reqType)) {
+                List<Map<String, Object>> productDetails = creditService.getAllProductDetails(petrolPumpId);
+                return ResponseEntity.ok(productDetails);
+            } else {
+                return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.INVALID_REQUEST_TYPE));
+            }
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
+
     /*
    In this API  CA has to create the credits for manager/owner and he need to approve.During credit creation he used the
    details like customer name and vehicles details.
     */
+
     @PostMapping("/fuelcredit")
     public ResponseEntity<?> initiateCreditForFuel(@RequestBody List<FuelTypeCreditInput> requests) {
         try {
@@ -95,26 +106,28 @@ public class CreditController {
 In this If customer attendant creates the credits it need to approve by manager/admin. If the credit created by
 manager means it need to approve by admin, this method to create for non fuel credit.
  */
-    @PostMapping("/nonfuelcredit")
-    public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
-        try {
-            creditService.initiateCreditForNonFuel(requests);
-            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
-        } catch (RuntimeException e) {
-            String message = e.getMessage();
-            if (e.getMessage().contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-            } else if (e.getMessage().contains(EfuelConstants.INVALID_FUEL_TYPE) || e.getMessage().contains(EfuelConstants.INVALID_FILL_TYPE)) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-            }else if (message.contains(EfuelConstants.UNAUTHORIZED_CREATOR)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Collections.singletonMap(EfuelConstants.ERROR, message));
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERROR_CREDIT_INITIATING));
-            }
+@PostMapping("/nonfuelcredit")
+public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeInput> requests) {
+    try {
+        creditService.initiateCreditForNonFuel(requests);
+        return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
+    } catch (RuntimeException e) {
+        String message = e.getMessage();
+        if (message.contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else if (message.contains(EfuelConstants.INVALID_FUEL_TYPE) || message.contains(EfuelConstants.INVALID_FILL_TYPE)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else if (message.contains(EfuelConstants.UNAUTHORIZED_CREATOR)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap(EfuelConstants.ERROR, message));
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, message));
         }
     }
+
+}
+
+
 
     /*
     This API will help to get the credit details,when customer attendant and manager credit creates it will be in a pending status.
@@ -127,6 +140,11 @@ manager means it need to approve by admin, this method to create for non fuel cr
                                               @RequestParam(required = false) Integer creditId,
                                               @RequestParam(required = false) Integer petrolPumpId) {
         try {
+            if (customerId == null || creditReqType == null || createdDate == null) {
+                return ResponseEntity.badRequest()
+                        .body(Collections.singletonMap(EfuelConstants.ERROR, "Missing required parameters: customerId, creditReqType, createdDate."));
+            }
+
             List<Map<String, Object>> creditDetails = creditService.getCreditDetailsByUserOrCustomer(userId, customerId, creditReqType, createdDate,creditId,petrolPumpId);
             return ResponseEntity.ok(creditDetails);
         } catch (IllegalArgumentException e) {
@@ -144,28 +162,37 @@ manager means it need to approve by admin, this method to create for non fuel cr
 
      */
     @PutMapping("/creditapprove")
-    public ResponseEntity<?> approveCredit(@RequestParam(required = false) Integer customerId,
+    public ResponseEntity<?> approveCredit(@RequestParam Integer customerId,
                                            @RequestBody(required = false) List<CreditApproveInput> approvals,
                                            @RequestParam(required = false) String remarks,
                                            @RequestParam boolean approve,
                                            @RequestParam Integer approverId) {
         try {
-            if (!approve && (remarks == null || remarks.isEmpty())) {
+            System.err.println("enter into approve credit");
+            // For rejection → remarks mandatory
+            if (!approve && (remarks == null || remarks.trim().isEmpty())) {
                 throw new RuntimeException("Remarks are mandatory for rejection.");
             }
 
-            System.out.println("Approvals received: " + approvals);
+            // For rejection → allow caller to only pass creditId(s) in body
+            // But do NOT auto-create DTOs from customerId
+            if (!approve && (approvals == null || approvals.isEmpty())) {
+                throw new RuntimeException("At least one creditId must be provided for rejection.");
+            }
+
             creditService.approveCredit(customerId, approvals, remarks, approve, approverId);
+
             String successMessage = approve ? EfuelConstants.CREDIT_APPROVED : EfuelConstants.CREDIT_REJECTED;
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
         } catch (RuntimeException e) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put(EfuelConstants.MESSAGE, e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
     }
+
+
 
 
 
@@ -193,8 +220,6 @@ manager means it need to approve by admin, this method to create for non fuel cr
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.ERORR_DELETING_CREDITS));
         }
     }
-
-
 
     @GetMapping("/search")
     public ResponseEntity<?> searchCustomers(@RequestParam(required = false) String name,
@@ -274,7 +299,7 @@ manager means it need to approve by admin, this method to create for non fuel cr
             @RequestPart(value = "customerDetail", required = true) String customerDetailInput,
             @RequestPart(value = "identityProofFile", required = false) MultipartFile identityProofFile,
             @RequestPart(value = "blankChequeFile", required = false) MultipartFile blankChequeFile,
-            @RequestPart(value = "vehicles", required = false) String vehiclesJson) {
+            @RequestPart(value = "vehicles") String vehiclesJson) {
 
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -318,7 +343,6 @@ manager means it need to approve by admin, this method to create for non fuel cr
 
             @RequestPart(value = "receiptPhotos", required = false) List<MultipartFile> receiptPhotos,
             @RequestParam(required = false) String remarks) {
-
 
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -412,21 +436,52 @@ manager means it need to approve by admin, this method to create for non fuel cr
     public ResponseEntity<?> getCreditDetailsAfterApprove(
             @RequestParam(required = false) Integer userId,
             @RequestParam(required = false) Integer customerId,
-            @RequestParam String creditReqType,
+            @RequestParam(required = false) String creditReqType,
             @RequestParam(required = false) String approvedDate
     ) {
         try {
-            List<Map<String, Object>> creditDetails = creditService.getCreditDetailsAfterApproveByUserOrCustomer(
-                    userId, customerId, creditReqType, approvedDate);
+
+            if (creditReqType == null || creditReqType.trim().isEmpty() ||
+                    approvedDate == null || approvedDate.trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(Collections.singletonMap(EfuelConstants.ERROR,
+                                "Missing required parameters: creditReqType, approvedDate."));
+            }
+            String finalApprovedDate = Optional.ofNullable(approvedDate)
+                    .map(String::trim)
+                    .filter(date -> !date.isEmpty())
+                    .orElse(null);
+
+            List<Map<String, Object>> creditDetails =
+                    creditService.getCreditDetailsAfterApproveByUserOrCustomer(
+                            userId, customerId, creditReqType, finalApprovedDate
+                    );
+            System.err.println(creditDetails);
+            if (creditDetails.isEmpty()) {
+                throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
+            }
             return ResponseEntity.ok(creditDetails);
+
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            e.printStackTrace();
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+            e.printStackTrace();  // print full stack trace in console
+            String cleanMessage = Optional.ofNullable(e.getMessage())
+                    .map(msg -> msg.contains("(Service:") ? msg.substring(0, msg.indexOf("(Service:")).trim() : msg)
+                    .orElse("Unknown error");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, cleanMessage));
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
+            e.printStackTrace();  // print full stack trace in console
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, "An unexpected error occurred"));
         }
     }
+
 
 
     @PutMapping("/updatecreditsforfuel")
@@ -441,6 +496,7 @@ manager means it need to approve by admin, this method to create for non fuel cr
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, "Error updating credit details."));
         }
     }
@@ -579,6 +635,33 @@ manager means it need to approve by admin, this method to create for non fuel cr
     }
 
 
+    @GetMapping("/approvedadvancesalaries")
+    public ResponseEntity<?> getApprovedAdvanceSalaries(@RequestParam Integer userId,
+                                                        @RequestParam Integer petrolPumpId) {
+        try {
+            List<AdvanceSalaryResponse> response = creditService.getApprovedAdvanceSalaryList(userId, petrolPumpId);
+            Map<String, Object> result = new HashMap<>();
+
+            if (CollectionUtils.isNotEmpty(response)) {
+                result.put("status", EfuelConstants.STATUS_SUCCESS);
+                result.put("message", "Approved advance salaries fetched successfully.");
+                result.put("advance_salary_list", response);
+                return ResponseEntity.ok(result);
+            }
+
+            result.put("status", EfuelConstants.STATUS_SUCCESS);
+            result.put("message", "No approved advance salaries found.");
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("status", EfuelConstants.ERROR);
+            error.put("message", "An error occurred while fetching approved salaries.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+
 
     @GetMapping("/products")
     public ResponseEntity<?> getProductsByCategory(
@@ -662,6 +745,5 @@ manager means it need to approve by admin, this method to create for non fuel cr
                 .contentLength(excelBytes.length)
                 .body(resource);
     }
-
 
 }

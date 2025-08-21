@@ -7,6 +7,7 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.RetrieveImageHelper;
+import com.efuel.input.ForceLogoutRequest;
 import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -15,6 +16,7 @@ import com.efuel.service.StockService;
 import com.efuel.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,49 +75,46 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
 		try {
-			if (request.getEmailOrMobile() == null || request.getEmailOrMobile().trim().isEmpty() ||
-					request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+			// Validate input
+			if (!isValidLoginRequest(request)) {
 				return ResponseEntity.badRequest()
 						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
 			}
 
-			UserPetrolPumpIdResponse userPetrolPumpIdResponse = userRepository.findByEmailIdOrMobileWithPetrolPumpId(request.getEmailOrMobile()).orElse(null);
-			if (userPetrolPumpIdResponse == null) {
+			String emailOrMobile = normalizeEmailIfNeeded(request.getEmailOrMobile());
+
+			// Single DB fetch for both user and petrol pump details
+			UserPetrolPumpIdResponse userPumpResp = userRepository
+					.findByEmailIdOrMobileWithPetrolPumpId(emailOrMobile)
+					.orElse(null);
+
+			if (userPumpResp == null) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
 						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
 			}
-			User user = userPetrolPumpIdResponse.getUser();
 
-			log.info("Authenticating with emailOrMobile={}, password={}, deviceId={}",
-					request.getEmailOrMobile(), request.getPassword(), request.getDeviceId());
+			User user = userPumpResp.getUser();
 
-			Authentication authentication = authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(request.getEmailOrMobile(), request.getPassword()));
+			// Authenticate once
+			authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())
+			);
 
-			UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailOrMobile());
-			String token = jwtUtil.generateToken(userDetails);
+			// Check and handle deviceId conflict
+			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
+			if (deviceConflictResponse != null) {
+				return deviceConflictResponse;
+			}
 
-			AuthResponse response = new AuthResponse();
-			response.setToken(token);
-			response.setEmail(user.getEmailId());
-			response.setName(user.getFullName());
-			response.setUserId(user.getId());
-			response.setRole(user.getRole().getRoleName().name());
-			response.setPetrolpumpId(userPetrolPumpIdResponse.getPetrolPumpId());
-			response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
-			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
-			response.setIsSubscribed(user.getIsSubscribed());
-			response.setSubscriptionEndDate(userPetrolPumpIdResponse.getSubscriptionEndDate());
-			response.setMobileNumber(user.getMobile());
-			response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
-
-			if (user.getDeviceId() == null || !user.getDeviceId().equals(request.getDeviceId())) {
-				log.info("Updating deviceId from {} to {}", user.getDeviceId(), request.getDeviceId());
+			// Update deviceId if needed
+			if (request.getDeviceId() != null && !request.getDeviceId().equals(user.getDeviceId())) {
 				user.setDeviceId(request.getDeviceId());
 				userRepository.save(user);
 			}
 
-			return ResponseEntity.ok(response);
+			// Build login response
+			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
+
 		} catch (BadCredentialsException ex) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
@@ -123,6 +122,119 @@ public class AuthController {
 			ex.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed: " + ex.getMessage()));
+		}
+	}
+
+	private boolean isValidLoginRequest(AuthRequest request) {
+		return request.getEmailOrMobile() != null && !request.getEmailOrMobile().trim().isEmpty()
+				&& request.getPassword() != null && !request.getPassword().trim().isEmpty();
+	}
+
+	private String normalizeEmailIfNeeded(String emailOrMobile) {
+		if (emailOrMobile.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+			return emailOrMobile.toLowerCase();
+		}
+		return emailOrMobile;
+	}
+
+	private ResponseEntity<?> handleDeviceConflict(String requestDeviceId, User user) {
+		if (requestDeviceId != null && user.getDeviceId() != null && !requestDeviceId.equals(user.getDeviceId())) {
+			AuthResponse response = new AuthResponse();
+			response.setToken(null);
+			response.setUserId(user.getId());
+			response.setMessage("User already logged in on another device. Do you want to continue logging in here?");
+			response.setEmail(null);
+			response.setName(null);
+			response.setPetrolpumpId(null);
+			response.setProfilePicture(null);
+			response.setSubscriptionEndDate(null);
+			response.setRole(null);
+			response.setIsSubscribed(null);
+			response.setIsFirstTimeLogin(null);
+			response.setMobileNumber(null);
+			response.setAlreadyLoggedInDeviceId(user.getDeviceId());
+			response.setAnotherDeviceLoggedIn(true);
+
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+		}
+		return null;
+	}
+
+	private AuthResponse buildAuthResponse(User user, UserPetrolPumpIdResponse userPumpResp, String username) throws Exception {
+		UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+		String token = jwtUtil.generateToken(userDetails);
+
+		AuthResponse response = new AuthResponse();
+		response.setToken(token);
+		response.setEmail(user.getEmailId());
+		response.setName(user.getFullName());
+		response.setUserId(user.getId());
+		response.setRole(user.getRole().getRoleName().name());
+		response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
+		response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
+		response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+		response.setAlreadyLoggedInDeviceId(null);
+		response.setAnotherDeviceLoggedIn(null);
+		response.setIsSubscribed(user.getIsSubscribed());
+		response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
+		response.setMobileNumber(user.getMobile());
+		response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
+		return response;
+	}
+
+
+
+	@PostMapping("/forcelogout")
+	public ResponseEntity<?> forceLogout(@RequestBody ForceLogoutRequest forceLogoutRequest) {
+		try {
+			UserPetrolPumpIdResponse userPumpResp = userRepository
+					.findByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId())
+					.orElseThrow(() -> new RuntimeException("User not found"));
+
+			User user = userRepository.findById(forceLogoutRequest.getUserId())
+					.orElseThrow(() -> new RuntimeException("User not found"));
+
+			String oldDeviceId = user.getDeviceId();
+			if (oldDeviceId != null && !oldDeviceId.isEmpty()) {
+				NotificationRequestNew notificationRequest = new NotificationRequestNew();
+				notificationRequest.setTitle("Force Logout");
+				notificationRequest.setBody("You have been logged out because you logged in from another device.");
+				notificationRequest.setDeviceTokens(List.of(oldDeviceId));
+				notificationRequest.setData(Map.of("action", "logout"));
+
+				log.info("Sending force logout notification to old deviceId: {}", oldDeviceId);
+				PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
+			}
+
+			user.setDeviceId(forceLogoutRequest.getDeviceId());
+			userRepository.save(user);
+
+			UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmailId());
+			String token = jwtUtil.generateToken(userDetails);
+
+			AuthResponse authResponse = new AuthResponse();
+			authResponse.setToken(token);
+			authResponse.setUserId(user.getId());
+			authResponse.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
+			authResponse.setEmail(user.getEmailId());
+			authResponse.setName(user.getFullName());
+			authResponse.setProfilePicture(
+					retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture())
+			);
+			authResponse.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
+			authResponse.setRole(user.getRole() != null ? user.getRole().getRoleName().name() : null);
+			authResponse.setIsSubscribed(user.getIsSubscribed());
+			authResponse.setIsFirstTimeLogin(user.getFirstTimeLogin());
+			authResponse.setMobileNumber(user.getMobile());
+			authResponse.setPetrolpumpId(userPumpResp.getPetrolPumpId());
+			authResponse.setAlreadyLoggedInDeviceId(null);
+			authResponse.setAnotherDeviceLoggedIn(null);
+
+			return ResponseEntity.ok(authResponse);
+
+		} catch (Exception ex) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Logout failed: " + ex.getMessage()));
 		}
 	}
 
@@ -179,6 +291,9 @@ public class AuthController {
 			}
 			else if (e.getMessage().equalsIgnoreCase(EfuelConstants.USER_NOT_FOUND)){
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+			}
+			else if (e.getMessage().equalsIgnoreCase("New password must be different from old password.")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
 			}
 			else {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
@@ -519,31 +634,6 @@ public class AuthController {
 
 
 
-
-	@PostMapping(value = "/logout")
-	public Map<String, Object> logout(HttpServletRequest request,
-									  HttpServletResponse response) {
-		try {
-			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-			if (auth != null && auth.isAuthenticated()) {
-				new SecurityContextLogoutHandler().logout(request, response, auth);
-			}
-
-			return Map.of(
-					EfuelConstants.MESSAGE, "User logged out successfully",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-			);
-		} catch (Exception e) {
-			// Log the exception
-			log.error("Error occurred during logout: {}", e.getMessage(), e);
-
-			return Map.of(
-					EfuelConstants.MESSAGE, "Logout failed",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-			);
-		}
-	}
 
 
 

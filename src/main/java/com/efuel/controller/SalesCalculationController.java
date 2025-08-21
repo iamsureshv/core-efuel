@@ -149,11 +149,30 @@ public class SalesCalculationController {
 	public ResponseEntity<?> getPaymentDetails(@RequestParam Integer petrolPumpId,
 											   @RequestParam String date) {
 		try {
-			List<SalesPaymentResponse> response = salesCalculationService.getPaymentDetails(petrolPumpId, date);
+			if (petrolPumpId == null || petrolPumpId <= 0) {
+				return ResponseEntity.badRequest()
+						.body(Collections.singletonMap("error", "Invalid Petrol Pump ID"));
+			}
+
+			DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+			LocalDate parsedDate;
+			try {
+				parsedDate = LocalDate.parse(date, inputFormatter);
+			} catch (DateTimeParseException e) {
+				return ResponseEntity.badRequest()
+						.body(Collections.singletonMap("error", "Invalid date format. Use dd/MM/yyyy."));
+			}
+
+			String formattedDate = parsedDate.format(dbFormatter);
+
+			List<SalesPaymentResponse> response = salesCalculationService.getPaymentDetails(petrolPumpId, formattedDate);
 
 			if (response == null || response.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap("error", "Payment details not found for the given criteria."));
+						.body(Collections.singletonMap("error",
+								"Payment details not found for Petrol Pump ID: " + petrolPumpId + " on date: " + formattedDate));
 			}
 
 			return ResponseEntity.ok(response);
@@ -165,24 +184,37 @@ public class SalesCalculationController {
 
 
 	@GetMapping("/reportsummary")
-	public ResponseEntity<?> getSummaryReport(@RequestParam Integer petrolPumpId,
-											  @RequestParam String date) {
+	public ResponseEntity<?> getSummaryReport(
+			@RequestParam Integer petrolPumpId,
+			@RequestParam String date) {
+
 		try {
 			if (petrolPumpId == null || petrolPumpId <= 0) {
-				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid Petrol Pump ID"));
+				return ResponseEntity.badRequest()
+						.body(Collections.singletonMap("error", "Invalid Petrol Pump ID"));
 			}
-			DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+			DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+			LocalDate parsedDate;
 			try {
-				LocalDate parsedDate = LocalDate.parse(date, inputFormatter);
+				parsedDate = LocalDate.parse(date, inputFormatter);
 			} catch (DateTimeParseException e) {
-				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid date format. Use dd-MM-yyyy."));
+				return ResponseEntity.badRequest()
+						.body(Collections.singletonMap("error", "Invalid date format. Use dd/MM/yyyy."));
 			}
-			SummaryReportResponse response = salesCalculationService.getSummaryReport(petrolPumpId, date);
+
+			String formattedDate = parsedDate.format(dbFormatter);
+
+			SummaryReportResponse response = salesCalculationService.getSummaryReport(petrolPumpId, formattedDate);
 
 			if (response == null) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.body(Collections.singletonMap("error", "No summary report found for Petrol Pump ID: " + petrolPumpId + " on date: " + date));
+						.body(Collections.singletonMap("error",
+								"No summary report found for Petrol Pump ID: " + petrolPumpId + " on date: " + formattedDate));
 			}
+
 			Map<String, Object> successResponse = new HashMap<>();
 			successResponse.put("status", "success");
 			successResponse.put("data", response);
@@ -193,6 +225,7 @@ public class SalesCalculationController {
 					.body(Collections.singletonMap("error", "Failed to fetch summary report: " + e.getMessage()));
 		}
 	}
+
 
 
 	@PutMapping("/editsalescalculation")

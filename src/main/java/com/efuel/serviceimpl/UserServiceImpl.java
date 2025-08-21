@@ -9,6 +9,7 @@ import com.efuel.response.*;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import com.efuel.util.PasswordGenerator;
+import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +21,12 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
@@ -33,6 +38,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.efuel.model.PetrolPumpEmployee.*;
 
 @Slf4j
 @Service
@@ -51,6 +58,7 @@ public class UserServiceImpl implements UserService {
     private final DispensingUnitRepository dispensingUnitRepository;
     private final NozzleRepository nozzleRepository;
     private final UploadImageHelper uploadImageHelper;
+    private final CreditRepository creditRepository;
     private final CertificateRepository certificateRepository;
     private final ComplianceRepository complianceRepository;
     private final SaleRepository saleRepository;
@@ -96,7 +104,7 @@ public class UserServiceImpl implements UserService {
         user.setCompanyName(request.getCompanyName());
         User savedUser = userRepository.save(user);
         PetrolPump petrolPump = petrolPumpRepository.findById(request.getPetrolPumpId()).orElseThrow(() -> new RuntimeException("Petrol pump not found"));
-        PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
+        PetrolPumpEmployee petrolPumpEmployee = builder()
                 .petrolPumpId(request.getPetrolPumpId())
                 .employeeId(savedUser.getId()).build();
         petrolPumpEmployeeRepository.save(petrolPumpEmployee);
@@ -157,17 +165,6 @@ public class UserServiceImpl implements UserService {
             for (NozzleInput nozzleInput : input.getNozzleInputs()) {
                 Integer nozzleNumber = nozzleInput.getNozzleNumber();
                 String fuelType = nozzleInput.getFuelType();
-
-                if (nozzleNumberToFuelType.containsKey(nozzleNumber)) {
-                    if (!nozzleNumberToFuelType.get(nozzleNumber).equals(fuelType)) {
-                        throw new RuntimeException("Duplicate nozzle number with different fuel types found: nozzle number "
-                                + nozzleNumber);
-                    } else {
-                        throw new RuntimeException("Duplicate nozzle number found: nozzle number " + nozzleNumber);
-                    }
-                } else {
-                    nozzleNumberToFuelType.put(nozzleNumber, fuelType);
-                }
             }
 
             // Create new DispensingUnit entity
@@ -235,7 +232,7 @@ public class UserServiceImpl implements UserService {
                         log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
                     }
 
-                    return new DispensingUnitResponse(id, unitSerialNo, base64Image, new ArrayList<>());
+                    return new DispensingUnitResponse(id, unitSerialNo, base64Image,unitImage, new ArrayList<>());
                 });
 
                 if (nozzleId != null) {
@@ -263,7 +260,7 @@ public class UserServiceImpl implements UserService {
             }
             DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
             dispensingUnitRepository.delete(dispensingUnit);
-            return Map.of(EfuelConstants.MESSAGE, "dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting dispensing unit data: {}", e.getMessage());
             throw e;
@@ -623,7 +620,7 @@ public class UserServiceImpl implements UserService {
                     .userId(announcementInput.getUserId())
                     .build();
             announcementRepository.save(announcement);
-            sendAnnouncementNotification(announcementInput.getUserId(), announcementInput.getPetrolPumpId(), announcementInput.getDescription());
+            sendAnnouncementNotification( announcementInput.getPetrolPumpId(),announcementInput.getDescription(),announcementInput.getUserId() );
             return Map.of(EfuelConstants.MESSAGE, "Announcement created successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on creating announcement for staff {}", e.getMessage());
@@ -631,57 +628,58 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private void sendAnnouncementNotification(Integer senderUserId, Integer petrolPumpId, String description) {
+    public void sendAnnouncementNotification(Integer petrolPumpId, String message, Integer senderUserId) {
         try {
-            User senderUser = userRepository.findById(senderUserId)
-                    .orElseThrow(() -> new RuntimeException("Sender not found: " + senderUserId));
+            List<User> recipients = userRepository.findUsersByPetrolPumpId(petrolPumpId,senderUserId);
 
-            List<User> recipients = userRepository.findUsersByPetrolPumpId(petrolPumpId);
             if (recipients.isEmpty()) {
-                log.warn("No users found at petrol pump ID: {}", petrolPumpId);
+                log.warn("No users found to send announcement for pump ID: {}", petrolPumpId);
                 return;
             }
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("New Announcement");
+            notification.setSubject(message);
+            notification.setNotificationType("ANNOUNCEMENT");
+            notification.setStatus("Pending");
+            notification.setPetrolPumpId(petrolPumpId);
+            notification = notificationDetailsRepository.save(notification);
 
-            String title = "New Announcement";
-            String body = String.format("New announcement by %s: %s", senderUser.getFullName(), description);
+            List<UserNoticeMapping> mappings = new ArrayList<>();
+            List<String> deviceTokens = new ArrayList<>();
 
-            NotificationDetails notificationDetails = new NotificationDetails();
-            notificationDetails.setTitle(title);
-            notificationDetails.setSubject(body);
-            notificationDetails.setNotificationType("ANNOUNCEMENT");
-            notificationDetails.setStatus("Pending");
-            notificationDetails.setPetrolPumpId(petrolPumpId);
-            notificationDetails = notificationDetailsRepository.save(notificationDetails);
+            for (User user : recipients) {
+                if (user.getId().equals(senderUserId)) continue;
 
-            List<UserNoticeMapping> mappingList = new ArrayList<>();
-            for (User recipient : recipients) {
                 UserNoticeMapping mapping = new UserNoticeMapping();
                 mapping.setSenderId(senderUserId);
-                mapping.setReceiverId(recipient.getId());
-                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setReceiverId(user.getId());
+                mapping.setNotificationId(notification.getId());
                 mapping.setIsRead(false);
-                mappingList.add(mapping);
-            }
-            userNoticeMappingRepository.saveAll(mappingList);
+                mappings.add(mapping);
 
-            List<String> deviceTokens = recipients.stream()
-                    .map(User::getDeviceId)
-                    .filter(Objects::nonNull)
-                    .toList();
+                if (user.getDeviceId() != null && !user.getDeviceId().isEmpty()) {
+                    deviceTokens.add(user.getDeviceId());
+                }
+            }
+
+            userNoticeMappingRepository.saveAll(mappings);
 
             if (!deviceTokens.isEmpty()) {
                 NotificationRequestNew request = new NotificationRequestNew();
-                request.setTitle(title);
-                request.setBody(body);
+                request.setTitle("New Announcement");
+                request.setBody(message);
                 request.setDeviceTokens(deviceTokens);
+
                 String result = PushNotificationService.sendNotificationToMultipleDevices(request);
-                log.info("Push notification result: {}", result);
+                log.info("Push notification sent. Result: {}", result);
             } else {
-                log.warn("No device tokens found for petrol pump ID: {}", petrolPumpId);
+                log.warn("No device tokens available to send push notification.");
             }
 
+            log.info("Announcement notification sent to {} users for pump ID {}", mappings.size(), petrolPumpId);
+
         } catch (Exception e) {
-            log.error("Error sending announcement notification: {}", e.getMessage(), e);
+            log.error("Failed to send announcement notification: {}", e.getMessage(), e);
         }
     }
 
@@ -762,9 +760,17 @@ public class UserServiceImpl implements UserService {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
             if (input != null) {
-                User admin = userRepository.findById(input.getAdminId()).orElseThrow(() -> new RuntimeException("Admin not found"));
-                String adminEmail = admin.getEmailId();
-                System.err.println(adminEmail);
+                User createdBy = userRepository.findById(input.getAdminId())
+                        .orElseThrow(() -> new RuntimeException("User (Admin/Manager) not found"));
+
+                Integer creatorRoleId = createdBy.getRole().getId();
+                if (!(creatorRoleId == 1 || creatorRoleId == 3)) {
+                    throw new RuntimeException("Unauthorized: Only Admin or Manager can add employees.");
+                }
+
+                String creatorEmail = createdBy.getEmailId();
+                System.err.println(creatorEmail);
+
                 final String password = "Welcome@123";
                 User user = User.builder()
                         .mobile(input.getPhone())
@@ -774,47 +780,77 @@ public class UserServiceImpl implements UserService {
                         .fullName(input.getFullName())
                         .bloodGroup(input.getBloodGroup())
                         .dateOfJoining(input.getDateOfJoin())
-                        .profilePicture(uploadImageHelper.saveBase64Image(input.getProfileBase64()))
+                        .profilePicture(
+                                input.getProfileBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getProfileBase64())
+                                        : null
+                        )
                         .panCardNo(input.getPanCardInput().getPanNo())
-                        .panCardDoc(uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64()))
+                        .panCardDoc(
+                                input.getPanCardInput() != null && input.getPanCardInput().getPanBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64())
+                                        : null
+                        )
                         .aadharCardNo(input.getAadharInput().getAddharNo())
-                        .aadharCardDoc(uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64()))
-                        .bankPassbook(uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64()))
-                        .policeVerificationDoc(uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64()))
+                        .aadharCardDoc(
+                                input.getAadharInput() != null && input.getAadharInput().getAddharBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64())
+                                        : null
+                        )
+                        .bankPassbook(
+                                input.getBankPassbookInput() != null && input.getBankPassbookInput().getBankPassbookBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64())
+                                        : null
+                        )
+                        .policeVerificationDoc(
+                                input.getPoliceVerificationInput() != null && input.getPoliceVerificationInput().getPoliceVerificationBase64() != null
+                                        ? uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64())
+                                        : null
+                        )
+
                         .password(passwordEncoder.encode(password))
                         .status(EfuelConstants.STATUS_ACTIVE)
                         .isSubscribed(true)
-                        .firstTimeLogin(false)
+                        .firstTimeLogin(true)
                         .build();
 
                 if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Manager)) {
-                    Role role = roleRepository.findById(1).orElseThrow(() -> new RuntimeException("Role Not found"));
+                    Role role = roleRepository.findById(1)
+                            .orElseThrow(() -> new RuntimeException("Role not found for Manager"));
                     user.setRole(role);
+                } else if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
+                    Role role = roleRepository.findById(2)
+                            .orElseThrow(() -> new RuntimeException("Role not found for Customer Attendant"));
+                    user.setRole(role);
+                } else {
+                    throw new RuntimeException("Invalid designation. Must be 'Manager' or 'Customer Attendant'.");
                 }
 
-                if (input.getDesignation().equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
-                    Role role = roleRepository.findById(2).orElseThrow(() -> new RuntimeException("Role Not found"));
-                    user.setRole(role);
-                }
+                User savedUser = userRepository.save(user);
 
-                User saveUser = userRepository.save(user);
-
-                PetrolPumpEmployee petrolPumpEmployee = PetrolPumpEmployee.builder()
-                        .employeeId(user.getId())
+                PetrolPumpEmployee petrolPumpEmployee = builder()
+                        .employeeId(savedUser.getId())
                         .petrolPumpId(input.getPetrolPumpId())
                         .build();
                 petrolPumpEmployeeRepository.save(petrolPumpEmployee);
 
-                String messageBody = "Hii, This password: " + password + " is for Employee: " + saveUser.getFullName();
-                String messageSubject = saveUser.getFullName() + "'s password details";
+                String messageBody = "Hi, This password: " + password + " is for Employee: " + savedUser.getFullName();
+                String messageSubject = savedUser.getFullName() + "'s password details";
 
-//                mailHelper.sendEmailForPass(adminEmail,messageBody,messageSubject);
+//          mailHelper.sendEmailForPass(creatorEmail, messageBody, messageSubject);
 
-                return Map.of(EfuelConstants.MESSAGE, "Employee added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Employee added successfully",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "Please provide valid details for adding a employee.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Please provide valid details for adding an employee.",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+            );
         } catch (Exception e) {
-            log.error("Error on adding employee to a petrol pump: {}", e.getMessage());
+            log.error("Error on adding employee to a petrol pump: {}", e.getMessage(), e);
             throw e;
         }
     }
@@ -866,27 +902,38 @@ public class UserServiceImpl implements UserService {
                     String profileFileName = uploadImageHelper.saveBase64Image(base64);
                     employee.setProfilePicture(profileFileName);
                 });
-                Optional.ofNullable(input.getPanCardInput().getPanNo()).ifPresent(employee::setPanCardNo);
-                Optional.ofNullable(input.getPanCardInput().getPanBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
-                    String panDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setPanCardDoc(panDocName);
+                Optional.ofNullable(input.getPanCardInput()).ifPresent(panCardInput -> {
+                    Optional.ofNullable(panCardInput.getPanNo()).ifPresent(employee::setPanCardNo);
+                    Optional.ofNullable(panCardInput.getPanBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
+                        String panDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setPanCardDoc(panDocName);
+                    });
                 });
-                Optional.ofNullable(input.getAadharInput().getAddharNo()).ifPresent(employee::setAadharCardNo);
-                Optional.ofNullable(input.getAadharInput().getAddharBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
-                    String aadharDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setAadharCardDoc(aadharDocName);
+
+                Optional.ofNullable(input.getAadharInput()).ifPresent(aadharInput -> {
+                    Optional.ofNullable(aadharInput.getAddharNo()).ifPresent(employee::setAadharCardNo);
+                    Optional.ofNullable(aadharInput.getAddharBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
+                        String aadharDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setAadharCardDoc(aadharDocName);
+                    });
                 });
-                Optional.ofNullable(input.getBankPassbookInput().getBankPassbookBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
-                    String bankDocName = uploadImageHelper.saveBase64Image(base64);
-                    employee.setBankPassbook(bankDocName);
+
+                Optional.ofNullable(input.getBankPassbookInput()).ifPresent(bankPassbookInput -> {
+                    Optional.ofNullable(bankPassbookInput.getBankPassbookBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
+                        String bankDocName = uploadImageHelper.saveBase64Image(base64);
+                        employee.setBankPassbook(bankDocName);
+                    });
                 });
-                Optional.ofNullable(input.getPoliceVerificationInput().getPoliceVerificationBase64()).ifPresent(base64 -> {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
-                    String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
-                    employee.setPoliceVerificationDoc(policeVerificationDoc);
+
+                Optional.ofNullable(input.getPoliceVerificationInput()).ifPresent(policeVerificationInput -> {
+                    Optional.ofNullable(policeVerificationInput.getPoliceVerificationBase64()).ifPresent(base64 -> {
+                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
+                        String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
+                        employee.setPoliceVerificationDoc(policeVerificationDoc);
+                    });
                 });
 
                 userRepository.save(employee);
@@ -1008,8 +1055,6 @@ public class UserServiceImpl implements UserService {
 
             try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 Sheet sheet = workbook.createSheet("Employee Attendance");
-
-                // Create header row
                 Row headerRow = sheet.createRow(0);
                 String[] headers = {"Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"};
                 for (int i = 0; i < headers.length; i++) {
@@ -1133,19 +1178,39 @@ public class UserServiceImpl implements UserService {
             if (petrolPumpId == null || notificationType == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId).orElseThrow(() -> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID + petrolPumpId));
+
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.PETROL_PUMP_NOT_FOUND_FOR_THIS_ID + petrolPumpId));
+
             if (notificationType.equalsIgnoreCase(Optional.ofNullable(petrolPump.getNotificationType()).orElse(""))) {
                 throw new RuntimeException("Your given notification type and existing notification type is same please provide different notification type");
             }
+
             petrolPump.setNotificationType(notificationType);
             petrolPumpRepository.save(petrolPump);
-            return Map.of(EfuelConstants.MESSAGE, "notification sets successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            NotificationDetails details = new NotificationDetails();
+            details.setTitle("Notification Updated");
+            details.setSubject("Updated to: " + notificationType);
+            details.setNotificationType(notificationType);
+            details.setStatus("ACTIVE");
+            details.setPetrolPumpId(petrolPumpId);
+            notificationDetailsRepository.save(details);
+
+            List<NotificationDetails> recentNotifications =
+                    notificationDetailsRepository.findByPetrolPumpIdOrderByCreatedTimeDesc(petrolPumpId);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Notification set successfully",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                    "recentNotifications", recentNotifications
+            );
+
         } catch (Exception e) {
             log.error("Error on setting notification for density register: {}", e.getMessage());
             throw e;
         }
     }
-
     @Override
     public Map<String, Object> getCustomerProfileDetails(Integer petrolPumpId, Integer customerId) throws Exception {
         try {
@@ -1249,7 +1314,7 @@ public class UserServiceImpl implements UserService {
                 }
             }
         }
-
+        responses.sort((n1, n2) -> n2.getCreatedTime().compareTo(n1.getCreatedTime()));
         if (responses.isEmpty()) {
             return List.of(new NotificationResponse(0, "Info", "No matching notifications for petrol pump.", "", false, ""));
         }
@@ -1270,21 +1335,48 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<String, Object> updatePassword(PasswordInput passwordInput) {
         try {
-            if (passwordInput == null || passwordInput.getNewPassword() == null || passwordInput.getConfirmPassword() == null || passwordInput.getUserId() == null){
+            if (passwordInput == null ||
+                    passwordInput.getNewPassword() == null ||
+                    passwordInput.getConfirmPassword() == null ||
+                    passwordInput.getUserId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            User user = userRepository.findById(passwordInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-            if (passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())){
-                user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
-                userRepository.save(user);
-                return Map.of(EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            User user = userRepository.findById(passwordInput.getUserId())
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+            // Check if new password and confirm password match
+            if (!passwordInput.getNewPassword().equals(passwordInput.getConfirmPassword())) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "New password and Confirm password do not match",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "New password and Confirm password is not same", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            // Check if new password is same as existing password
+            if (passwordEncoder.matches(passwordInput.getNewPassword(), user.getPassword())) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "New password cannot be same as the current password",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
+            }
+
+            // Save new password
+            user.setPassword(passwordEncoder.encode(passwordInput.getNewPassword()));
+            user.setFirstTimeLogin(false);
+            userRepository.save(user);
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "New password created successfully! Please use it for future logins",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
             log.error("Error on updating password: {}", e.getMessage());
             throw e;
         }
     }
+
 
 //    @Override
 //    public Map<String, Object> sendOtp(String emailId) {
@@ -1381,23 +1473,59 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Map<String, Object> resetPassword(ResetPasswordInput resetPasswordInput) {
+    public Map<String, Object> resetPassword(ResetPasswordInput input) {
+        Map<String, Object> response = new HashMap<>();
         try {
-            if (resetPasswordInput == null || resetPasswordInput.getEmailId() == null || resetPasswordInput.getNewPassword() == null || resetPasswordInput.getConfirmNewPassword() == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            if (input == null ||
+                    input.getNewPassword() == null ||
+                    input.getConfirmNewPassword() == null) {
+                throw new RuntimeException("Please provide all the required details");
             }
-            User user = userRepository.findByEmailId(resetPasswordInput.getEmailId()).orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-            if (resetPasswordInput.getNewPassword().equals(resetPasswordInput.getConfirmNewPassword())) {
-                user.setPassword(passwordEncoder.encode(resetPasswordInput.getNewPassword()));
-                userRepository.save(user);
-                return Map.of(EfuelConstants.MESSAGE, "Password has been changed successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            if (!input.getNewPassword().equals(input.getConfirmNewPassword())) {
+                throw new RuntimeException("Passwords do not match");
             }
-            return Map.of(EfuelConstants.MESSAGE, "New password and confirm password must be same.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-        } catch (Exception e) {
-            log.error("Error on reset password: {}", e.getMessage());
+
+            User user;
+
+            // Case 1: Admin (use emailId)
+            if (input.getEmailId() != null && !input.getEmailId().isBlank()) {
+                user = userRepository.findByEmailId(input.getEmailId())
+                        .orElseThrow(() -> new RuntimeException("Invalid Email ID"));
+            }
+            // Case 2: Manager or Customer Attendant (use userId)
+            else if (input.getUserId() != null) {
+                user = userRepository.findById(input.getUserId())
+                        .orElseThrow(() -> new RuntimeException("User not found with given ID"));
+            } else {
+                throw new RuntimeException("Please provide either emailId or userId");
+            }
+
+
+            // Set the new encoded password
+            user.setPassword(passwordEncoder.encode(input.getNewPassword()));
+
+            // Set firstTimeLogin = true for Manager or Attendant
+            int roleId = user.getRole().getId();
+            if (roleId == 1 || roleId == 2) {
+                user.setFirstTimeLogin(true);
+            }
+
+            userRepository.save(user);
+
+            response.put("message", "Password reset successful");
+            return response;
+//            NotificationForLogout(input.getUserId());
+
+        } catch (RuntimeException e) {
+            log.error("Error in resetPassword: {}", e.getMessage());
             throw e;
         }
     }
+
+
+
+
 
     @Override
     public Map<String, Object> editCustomerAttendanceProfilePic(String profileData, MultipartFile file) throws Exception {
@@ -1507,6 +1635,15 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    @Override
+    public CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId) {
+        boolean approved = creditRepository.existsApprovedRequest(petrolPumpId, userId);
+        return new CreditRequestResponse(approved);
+    }
+
+
+
 }
 
 

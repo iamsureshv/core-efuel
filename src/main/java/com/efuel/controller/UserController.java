@@ -3,20 +3,24 @@ package com.efuel.controller;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.User;
+import com.efuel.repository.UserRepository;
+import com.efuel.response.AttendantListResponse;
+import com.efuel.response.CreditRequestResponse;
+import com.efuel.response.FuelPriceResponse;
 import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @RestController
@@ -28,6 +32,7 @@ public class UserController {
     public static final String YOUR_GIVEN_STATUS_AND_EXISTING_STATUS_IS_SAME_PLEASE_PROVIDE_DIFFERENT_STATUS = "Your given status and existing status is same please provide different status";
     private final UserService userService;
     private final PetrolPumpService petrolPumpService;
+    private final UserRepository userRepository;
 
 
     Map<String, Object> response = new HashMap<>();
@@ -104,7 +109,6 @@ public class UserController {
             }
         }
     }
-
 
     /*
     This API works in the case of getting all the attendance details of an employee in excel format
@@ -292,7 +296,6 @@ public class UserController {
             }
         }
     }
-
 
     /*
     This api for update certificate of petrol pump
@@ -483,13 +486,22 @@ public class UserController {
         try {
             Map<String, Object> response = userService.addEmployee(employeedetails);
             return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
-            log.info(e.getMessage());
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+        } catch (DataIntegrityViolationException ex) {
+            log.error("Duplicate entry error: {}", ex.getMessage(), ex);
+            if (ex.getMostSpecificCause().getMessage().contains("users_detail_mobile_key")) {
+                return ResponseEntity.status(HttpStatus.CONFLICT) // 409 Conflict
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, "Mobile number already exists."));
             }
-            else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, "Data integrity error occurred."));
+        } catch (RuntimeException e) {
+            log.info(e.getMessage());
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
     }
@@ -681,24 +693,36 @@ public class UserController {
         }
     }
 
+    @GetMapping("/fuelpricedetails")
+    public ResponseEntity<List<FuelPriceResponse>> getFuelTypesAndPricesByPump(
+            @RequestParam Integer petrolPumpId) {
+
+        List<FuelPriceResponse> fuelDetails = petrolPumpService.getFuelTypesAndPricesByPump(petrolPumpId);
+        return ResponseEntity.ok(fuelDetails);
+    }
+
+
 
     /*
    This api raise a update request for fuel price of a petrol pump
   */
     @PutMapping("/updatefuelprice")
-    public ResponseEntity<?> updateFuelPrice(@RequestBody FuelPriceInput fuelPriceInput) throws Exception {
+    public ResponseEntity<?> updateFuelPrice(@RequestBody List<FuelPriceInput> fuelPriceInputs) {
         try {
-            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInput);
+            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInputs);
             return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
+        } catch (RuntimeException e) {
             log.info(e.getMessage());
-            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
-            }else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
     }
+
 
 
     /*
@@ -841,7 +865,25 @@ public class UserController {
         }
     }
 
-    // Add this to your appropriate controller class
+    @GetMapping("/customerattendancelist")
+    public ResponseEntity<?> getCustomerAttendant(@RequestParam Integer petrolPumpId) {
+        try {
+            List<AttendantListResponse> attendants = petrolPumpService.getCustomerAttendantsByPumpId(petrolPumpId);
+            if (attendants.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("message", "No customer attendants found."));
+            }
+            return ResponseEntity.ok(attendants);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("message", "Failed to fetch attendants"));
+        }
+    }
+
+
+
+
 
     @PutMapping("/subscription/approve")
     public ResponseEntity<?> approveSubscription(@RequestBody SubscriptionDetailsInput subscriptionDetailsInput) {
@@ -862,4 +904,89 @@ public class UserController {
             }
         }
     }
+
+
+    @GetMapping("/booleanapprovedrequest")
+    public ResponseEntity<?> getCreditRequest(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam Integer userId) {
+
+        try {
+            CreditRequestResponse response = userService.getCreditRequest(petrolPumpId, userId);
+
+            return ResponseEntity.ok(response);
+
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap("message", "No credit requests found."));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+//    @PostMapping("/logout")
+//    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
+//        try {
+//            if (authentication != null && authentication.isAuthenticated()) {
+//                String username = authentication.getName();
+//                log.info("Attempting logout for user: {}", username);
+//
+//                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
+//
+//                if (optionalUser.isPresent()) {
+//                    User user = optionalUser.get();
+//                    userRepository.save(user);
+//                    log.info("Device ID cleared for user: {}", user.getId());
+//                } else {
+//                    log.warn("User not found during logout: {}", username);
+//                }
+//            } else {
+//                log.warn("Authentication is null or not authenticated");
+//            }
+//
+//            SecurityContextHolder.clearContext();
+//
+//            return ResponseEntity.ok(Map.of(
+//                    EfuelConstants.MESSAGE, "User logged out successfully",
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            ));
+//        } catch (Exception e) {
+//            log.error("Error occurred during logout: {}", e.getMessage(), e);
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+//                    EfuelConstants.MESSAGE, "Logout failed",
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+//            ));
+//        }
+//    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
+        try {
+            if (authentication != null && authentication.isAuthenticated()) {
+                String username = authentication.getName();
+                log.info("Attempting logout for user: {}", username);
+                // No DB update, just clear context
+            } else {
+                log.warn("Authentication is null or not authenticated");
+            }
+
+            // Clear security context to logout user session
+            SecurityContextHolder.clearContext();
+
+            return ResponseEntity.ok(Map.of(
+                    EfuelConstants.MESSAGE, "User logged out successfully",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            ));
+        } catch (Exception e) {
+            log.error("Error occurred during logout: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    EfuelConstants.MESSAGE, "Logout failed",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+            ));
+        }
+    }
+
+
+
 }

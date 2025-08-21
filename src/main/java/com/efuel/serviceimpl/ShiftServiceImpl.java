@@ -71,46 +71,45 @@ public class ShiftServiceImpl implements ShiftService {
         if (!expectedMonth.equalsIgnoreCase(shiftRequest.getMonth().split("-")[0])) {
             throw new IllegalArgumentException("Enter correct month. The month should be: " + expectedMonth);
         }
-        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
-                .orElse(null);
+//        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
+//                .orElse(null);
 
-        if (lastShift != null && lastShift.getShiftEndTime() != null) {
-            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
+//        if (lastShift != null && lastShift.getShiftEndTime() != null) {
+//            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
 
-            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
-            if (gapInSeconds < 8 * 3600) {
-                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
-                        + (gapInSeconds / 3600) + " hours, "
-                        + ((gapInSeconds % 3600) / 60) + " minutes, "
-                        + (gapInSeconds % 60) + " seconds.");
-            }
-        }
-
-        LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();
-        if (shiftStartTime.isAfter(LocalTime.of(23, 0))) {
-            throw new IllegalArgumentException("You already completed assigned shift");
-        }
-
+//            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
+//            if (gapInSeconds < 8 * 3600) {
+//                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
+//                        + (gapInSeconds / 3600) + " hours, "
+//                        + ((gapInSeconds % 3600) / 60) + " minutes, "
+//                        + (gapInSeconds % 60) + " seconds.");
+//            }
+//        }
+//
+//        LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();
+//        if (shiftStartTime.isAfter(LocalTime.of(23, 0))) {
+//            throw new IllegalArgumentException("You already completed assigned shift");
+//        }
+//
         User user = userRepository.findById(shiftRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
-        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
-
-        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
-                user,
-                shiftRequest.getShiftStart(),
-                shiftEnd
-        );
-
-        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
-                user,
-                shiftRequest.getShiftStart(),
-                shiftEnd
-        );
-
-        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
-        }
+//
+//        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
+//        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
+//                user,
+//                shiftRequest.getShiftStart(),
+//                shiftEnd
+//        );
+//
+//        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
+//                user,
+//                shiftRequest.getShiftStart(),
+//                shiftEnd
+//        );
+//
+//        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
+//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
+//        }
 
         Shift shift = new Shift();
         shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
@@ -264,23 +263,23 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     public void saveAndNotifyShiftEvent(User attendant, Integer petrolPumpId, String eventType, Shift shift) {
+        String roleName = attendant.getRole() != null ? String.valueOf(attendant.getRole().getRoleName()) : "User";
+
         NotificationDetails notification = new NotificationDetails();
-        notification.setTitle("Customer Attendant Shift " + eventType);
-        notification.setSubject("Attendant " + attendant.getFullName() + " has " + eventType.toLowerCase() + " their shift.");
-        notification.setNotificationType("SHIFT_" + eventType.toUpperCase());
+        notification.setTitle(roleName + " Shift " + eventType);
+        notification.setSubject(roleName + " " + attendant.getFullName() + " has " + eventType.toLowerCase() + " their shift.");
+        notification.setNotificationType("SHIFT " + eventType.toUpperCase());
         notification.setStatus("Pending");
         notification.setPetrolPumpId(petrolPumpId);
 
         NotificationDetails savedNotification = notificationDetailsRepository.save(notification);
 
         List<User> petrolPumpAdmins = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-
         if (CollectionUtils.isEmpty(petrolPumpAdmins)) {
             log.warn("No petrol pump admin found for petrol pump ID: {}", petrolPumpId);
             return;
         }
 
-        // Prepare all mappings in a list
         List<UserNoticeMapping> mappings = new ArrayList<>();
         for (User admin : petrolPumpAdmins) {
             UserNoticeMapping mapping = new UserNoticeMapping();
@@ -297,8 +296,6 @@ public class ShiftServiceImpl implements ShiftService {
                 .filter(token -> token != null && !token.isBlank())
                 .toList();
 
-        log.info("Admin device tokens: {}", adminDeviceTokens);
-
         if (!adminDeviceTokens.isEmpty()) {
             NotificationRequestNew request = new NotificationRequestNew();
             request.setTitle(notification.getTitle());
@@ -306,6 +303,7 @@ public class ShiftServiceImpl implements ShiftService {
             request.setDeviceTokens(adminDeviceTokens);
             request.setData(Map.of(
                     "attendantName", attendant.getFullName(),
+                    "roleName", roleName,
                     "eventType", eventType,
                     "notificationId", String.valueOf(savedNotification.getId())
             ));
@@ -313,6 +311,7 @@ public class ShiftServiceImpl implements ShiftService {
             log.info("Push Notification Result: {}", result);
         }
     }
+
 
 
     private ShiftResponse createShiftResponse(Shift shift, boolean isShiftStart, boolean isShiftEnd) {
@@ -377,9 +376,6 @@ public class ShiftServiceImpl implements ShiftService {
         if (EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
             if (leaveInput.getStartTime() == null || leaveInput.getEndTime() == null) {
                 throw new IllegalArgumentException("Start time and end time are required for FULL_DAY leave.");
-            }
-            if (leaveInput.getStartTime().isEqual(leaveInput.getEndTime())) {
-                throw new IllegalArgumentException("Start time and end time cannot be the same for FULL_DAY leave.");
             }
         }
         log.info("Processing leave request: startTime=" + leaveInput.getStartTime() + ", endTime=" + leaveInput.getEndTime());
@@ -478,22 +474,24 @@ public class ShiftServiceImpl implements ShiftService {
         notificationDetails.setPetrolPumpId(leaveInput.getPetrolPumpId());
         notificationDetailsRepository.save(notificationDetails);
 
+        Integer roleId = user.getRole().getId();
         Integer targetRoleId = null;
-        if (user.getRole().getId() == 1) {
-            targetRoleId = 2;
-        } else if (user.getRole().getId() == 2) {
+
+        if (roleId == 1 || roleId == 2) {
             targetRoleId = 3;
         }
 
         if (targetRoleId == null) {
-            log.warn("No target role defined for user role {}", user.getRole().getId());
+            log.warn("No target role defined for user role {}", roleId);
             return;
         }
 
-        LocalDateTime todaysDate=EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-        List<User> recipients = userRepository.findByRoleIdAndPetrolPumpId(targetRoleId, leaveInput.getPetrolPumpId(),todaysDate);
+        LocalDateTime today = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 
-        if (recipients.isEmpty()) {
+        List<User> recipients = userRepository.findUsersForLeaveNotification(
+                targetRoleId, leaveInput.getPetrolPumpId(), today);
+
+        if (recipients == null || recipients.isEmpty()) {
             log.warn("No recipients found with role {} at petrolPumpId {}", targetRoleId, leaveInput.getPetrolPumpId());
             return;
         }
@@ -503,28 +501,25 @@ public class ShiftServiceImpl implements ShiftService {
             notification.setTitle("Leave Request Submitted");
             notification.setBody("Hi " + recipient.getFullName() + ", a leave request has been submitted by " + user.getFullName());
 
-            List<String> safeDeviceTokens = Stream.of(recipient.getDeviceId())
+            List<String> deviceTokens = Stream.of(recipient.getDeviceId())
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
 
-            if (safeDeviceTokens.isEmpty()) {
+            if (deviceTokens.isEmpty()) {
                 log.warn("No valid device tokens for user {}", recipient.getFullName());
                 continue;
             }
 
-            notification.setDeviceTokens(safeDeviceTokens);
-
-            Map<String, String> dataMap = Map.of(
+            notification.setDeviceTokens(deviceTokens);
+            notification.setData(Map.of(
                     "leaveType", leaveInput.getLeaveType(),
                     "status", EfuelConstants.PENDING,
                     "userId", String.valueOf(user.getId()),
                     "notificationId", String.valueOf(notificationDetails.getId())
-            );
-            notification.setData(dataMap);
+            ));
 
-            log.info("Sending push notification to: {}", recipient.getFullName());
-            String notificationResponse = PushNotificationService.sendNotificationToMultipleDevices(notification);
-            log.info("Push Notification Result: {}", notificationResponse);
+            String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
+            log.info("Push Notification sent to {}: {}", recipient.getFullName(), result);
 
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(recipient.getId());
@@ -534,6 +529,7 @@ public class ShiftServiceImpl implements ShiftService {
             userNoticeMappingRepository.save(mapping);
         }
     }
+
 
 
     @Override
@@ -693,10 +689,59 @@ public class ShiftServiceImpl implements ShiftService {
 
         attendance.setStatus(approve ? EfuelConstants.LEAVE : EfuelConstants.REJECTED);
         attendanceDetailsRepository.save(attendance);
+        sendLeaveDecisionNotification(leave, admin, approve, remarks);
 
         log.info("Leave Status Updated: " + leave.getStatus());
     }
 
+
+    private void sendLeaveDecisionNotification(Leaves leave, User admin, boolean approved, String remarks) {
+        User requester = leave.getUser();
+        String statusText = approved ? "Approved" : "Rejected";
+        String message = approved
+                ? "Your leave request has been approved."
+                : "Your leave request has been rejected. Remarks: " + remarks;
+
+        // Save notification
+        NotificationDetails notification = new NotificationDetails();
+        notification.setTitle("Leave Request " + statusText);
+        notification.setSubject(message);
+        notification.setNotificationType("LEAVE");
+        notification.setStatus(EfuelConstants.PENDING);
+        notification.setPetrolPumpId(leave.getPetrolPumpId());
+        notificationDetailsRepository.save(notification);
+
+        // Save user-notice mapping
+        UserNoticeMapping mapping = new UserNoticeMapping();
+        mapping.setSenderId(admin.getId());
+        mapping.setReceiverId(requester.getId());
+        mapping.setNotificationId(notification.getId());
+        mapping.setIsRead(false);
+        userNoticeMappingRepository.save(mapping);
+
+        // Send Push Notification
+        if (requester.getDeviceId() != null && !requester.getDeviceId().isEmpty()) {
+            NotificationRequestNew pushRequest = new NotificationRequestNew();
+            pushRequest.setTitle("Leave Request " + statusText);
+            pushRequest.setBody(message);
+            pushRequest.setDeviceTokens(List.of(requester.getDeviceId()));
+
+            Map<String, String> data = new HashMap<>();
+            data.put("leaveId", leave.getId().toString());
+            data.put("status", leave.getStatus());
+            data.put("notificationId", notification.getId().toString());
+            pushRequest.setData(data);
+
+            try {
+                String result = PushNotificationService.sendNotificationToMultipleDevices(pushRequest);
+                log.info("Push notification sent to user {}: {}", requester.getId(), result);
+            } catch (Exception e) {
+                log.error("Failed to send push notification to user {}: {}", requester.getId(), e.getMessage());
+            }
+        } else {
+            log.warn("No device ID for user {}, skipping push notification.", requester.getId());
+        }
+    }
 
     public void updateByLeaveId(Integer leaveId, LeaveInput leaveInput) {
         Leaves leave = leaveRepository.findById(leaveId)
@@ -744,6 +789,47 @@ public class ShiftServiceImpl implements ShiftService {
 
 
 
+//    @Transactional
+//    public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
+//        List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
+//        List<PendingFuelApprovalResponse> responses = fuelApprovalRepository.getPendingFuelApproval(petrolPumpId);
+//
+//        List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
+//
+//
+//        if (CollectionUtils.isNotEmpty(pendingLeaves)) {
+//            leaveResponses = pendingLeaves.stream()
+//                    .filter(leave -> leave.getCreatedDate() != null)
+//                    .map(leave -> PendingLeaveResponse.builder()
+//                            .leaveId(leave.getId())
+//                            .type(leave.getLeaveType())
+//                            .startTime(leave.getStartTime())
+//                            .endTime(leave.getEndTime())
+//                            .purpose(leave.getPurpose())
+//                            .status(leave.getStatus())
+//                            .employeeName(leave.getUser().getFullName())
+//                            .role(leave.getUser().getRole().getRoleName().name())
+//                            .build())
+//                    .collect(Collectors.toList());
+//        }
+//
+////        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
+////            fuelResponses = fuelApprovals.stream()
+////                    .filter(fuel -> fuel.getCreatedTime() != null)
+////                    .map(fuel -> PendingFuelApprovalResponse.builder()
+////                            .id(fuel.getId())
+////                            .fuelType(fuel.getFuelType())
+////                            .price(fuel.getPrice())
+////                            .petrolPumpId(fuel.getPetrolPumpId())
+////                            .status(fuel.getStatus())
+////                            .remark(fuel.getRemark())
+////                            .build())
+////                    .collect(Collectors.toList());
+////        }
+//
+//        return new CombinedPendingRequestsResponse(leaveResponses, responses);
+//    }
+
     @Transactional
     public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
         List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
@@ -751,10 +837,10 @@ public class ShiftServiceImpl implements ShiftService {
 
         List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
 
-
         if (CollectionUtils.isNotEmpty(pendingLeaves)) {
             leaveResponses = pendingLeaves.stream()
                     .filter(leave -> leave.getCreatedDate() != null)
+                    .sorted((l1, l2) -> l2.getCreatedDate().compareTo(l1.getCreatedDate())) // latest first
                     .map(leave -> PendingLeaveResponse.builder()
                             .leaveId(leave.getId())
                             .type(leave.getLeaveType())
@@ -768,22 +854,9 @@ public class ShiftServiceImpl implements ShiftService {
                     .collect(Collectors.toList());
         }
 
-//        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
-//            fuelResponses = fuelApprovals.stream()
-//                    .filter(fuel -> fuel.getCreatedTime() != null)
-//                    .map(fuel -> PendingFuelApprovalResponse.builder()
-//                            .id(fuel.getId())
-//                            .fuelType(fuel.getFuelType())
-//                            .price(fuel.getPrice())
-//                            .petrolPumpId(fuel.getPetrolPumpId())
-//                            .status(fuel.getStatus())
-//                            .remark(fuel.getRemark())
-//                            .build())
-//                    .collect(Collectors.toList());
-//        }
-
         return new CombinedPendingRequestsResponse(leaveResponses, responses);
     }
+
     private ShiftResponse createShiftResponse(Shift shift) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -911,7 +984,7 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
 
         Month month;
         try {
-            month = Month.valueOf(monthName.toUpperCase()); // Converts "May" → Month.MAY
+            month = Month.valueOf(monthName.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new RuntimeException("Invalid month name: " + monthName);
         }
@@ -924,12 +997,9 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
 
         LocalDateTime startOfMonth = firstDay.atStartOfDay();
         LocalDateTime endOfMonth = lastDay.atTime(23, 59, 59);
-
-        // Fetch attendance records
         List<AttendanceDetails> attendanceList = attendanceDetailsRepository
                 .findByUserIdAndStartDateBetween(userId, startOfMonth, endOfMonth);
 
-        // Only record attendance dates if status is valid
         for (AttendanceDetails att : attendanceList) {
             if (att.getStartDate() != null) {
                 String dateStr = att.getStartDate().toLocalDate().format(dateFormatter);
@@ -942,7 +1012,6 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
             }
         }
 
-        // Fetch leaves
         List<Leaves> leavesList = leaveRepository
                 .findByUserIdAndStartTimeBetween(userId, startOfMonth, endOfMonth);
 
@@ -962,7 +1031,6 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
             }
         }
 
-        // Prepare final list
         List<Map<String, String>> statusList = statusMap.entrySet().stream()
                 .map(entry -> {
                     Map<String, String> map = new HashMap<>();

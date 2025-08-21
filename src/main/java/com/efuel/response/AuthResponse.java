@@ -25,4 +25,6 @@ public class AuthResponse {
     private Boolean isSubscribed;
 	private Boolean isFirstTimeLogin;
 	private String mobileNumber;
+	private String alreadyLoggedInDeviceId;
+	private Boolean anotherDeviceLoggedIn;
 }

@@ -14,7 +14,8 @@
 	<properties>
 		<java.version>17</java.version>
         <kotlin.version>1.9.24</kotlin.version>
-    </properties>
+		<springdoc-openapi-starter-webmvc-ui.version>2.5.0</springdoc-openapi-starter-webmvc-ui.version>
+	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -158,6 +159,14 @@
             <version>${kotlin.version}</version>
             <scope>test</scope>
         </dependency>
+
+		<!-- Swagger/OpenAPI support for Spring Boot 3 -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc-openapi-starter-webmvc-ui.version}</version>
+		</dependency>
+
 
 		<dependency>
 			<groupId>com.google.firebase</groupId>

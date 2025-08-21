@@ -110,19 +110,15 @@ public class AuditServiceImpl implements AuditService {
 
             String auditType = input.getAuditReportType();
             String auditDocName = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
-
-            // Fixed types with remarks
             Set<String> fixedTypesWithRemarks = Set.of(
                     "Dhurva Audit", "Sales Officer Inspection", "DU Maintenance Report", "Electrical Audit Report"
             );
 
-            // Fixed types without remarks
             Set<String> fixedTypesWithoutRemarks = Set.of(
                     "Monthly GST Certificate", "Monthly TDS Certificate",
                     "Income Tax Forms and Receipt", "Yearly Professional Tax"
             );
 
-            // Check if auditType is valid
             boolean isValidFixedType = fixedTypesWithRemarks.contains(auditType) || fixedTypesWithoutRemarks.contains(auditType);
             boolean isValidCustomType = customAuditTypeNameRepository.existsByReportNameAndPetrolPumpId(auditType, input.getPetrolPumpId());
 

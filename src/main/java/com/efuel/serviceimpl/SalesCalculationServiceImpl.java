@@ -148,6 +148,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		System.err.println("SalesCalculationNozzleResponse get successfully");
 
 		List<Integer> nozzleIds = nozzleDetails.stream().map(SalesCalculationNozzleResponse::getNozzleId)
+				.distinct()
 				.collect(Collectors.toList());
 		System.err.println("NOZZEL IDS"+nozzleIds);
 
@@ -162,15 +163,19 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	public Map<Integer, Double> getNearestClosingReadingsMap(List<Integer> nozzleIds, String date) {
 		List<Object[]> result = nozzleReadingRepository.findNearestClosingReadings(nozzleIds, date);
+
 		Map<Integer, Double> readingMap = result.stream()
 				.collect(Collectors.toMap(
 						row -> ((Number) row[0]).intValue(),
-						row -> ((Number) row[1]).doubleValue(),
-						(existing, replacement) -> existing
+						row -> row[1] != null ? ((Number) row[1]).doubleValue() : 0.0,
+						(existing, replacement) -> existing // or choose another strategy
 				));
 
 		return nozzleIds.stream()
-				.collect(Collectors.toMap(id -> id, id -> readingMap.getOrDefault(id, 0.0)));
+				.collect(Collectors.toMap(
+						id -> id,
+						id -> readingMap.getOrDefault(id, 0.0)
+				));
 	}
 
 
@@ -319,6 +324,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					.paymentImage(payment.getPaymentImage())
 					.paymentType(payment.getPaymentType())
 					.amount(payment.getAmount())
+					.carryForward(payment.getCarryForward())
 					.utrNo(payment.getUtrNo())
 					.salesCalculationId(saleCalculationId)
 					.petrolPumpId(petrolPumpId)
@@ -490,16 +496,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							.build();
 					fuelStockLogRepository.save(newLog);
 				}
-
-				// ✅ Update FuelStock's current stock
 				fuelStock.setCurrentStock(closingVolume);
 				fuelStockRepository.save(fuelStock);
 			}
 		}
 		return "Closing volume stored successfully.";
 	}
-
-
 
 
 	@Transactional
@@ -554,7 +556,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				DispensingUnitSaleResponse sale = new DispensingUnitSaleResponse();
 				sale.setNozzleId(nozzleId);
-				sale.setNozzleNo((Integer) obj[6]);
+				sale.setNozzleNumber((Integer) obj[6]);
 				sale.setOpeningNozzleReading((Double) obj[1]);
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
@@ -582,8 +584,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					unitResponse.setReceiptCopy(null);
 				}
 			}
-
-			// Set date and time
 			if (fuelSale.getDate() != null && fuelSale.getDate().contains(" ")) {
 				String[] parts = fuelSale.getDate().split(" ");
 				if (parts.length == 2) {
@@ -619,6 +619,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		return payments.stream().map(payment -> {
 			SalesPaymentResponse response = new SalesPaymentResponse();
 			response.setPaymentType(payment.getPaymentType());
+			response.setUtrNo(payment.getUtrNo());
+			response.setCarryForward(payment.getCarryForward());
 			response.setAmount(payment.getAmount());
 			response.setPaymentImageFile(payment.getPaymentImage());
 

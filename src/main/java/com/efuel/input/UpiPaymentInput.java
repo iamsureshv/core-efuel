@@ -11,7 +11,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UpiPaymentInput {
     private String paymentType;
-    private String upi;
     private Double amount;
     private Double carryForward;
     private String paymentImage;

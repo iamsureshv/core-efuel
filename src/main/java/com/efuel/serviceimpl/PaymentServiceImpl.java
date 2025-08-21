@@ -34,10 +34,14 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Map<String, Object> confirmPayment(PaymentInput paymentInput) {
         try {
-            if (isAValidPaymentInput(paymentInput)){
+            if (isAValidPaymentInput(paymentInput)) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            if (paymentInput.getRoleId() == 1){
+
+            int roleId = paymentInput.getRoleId();
+            log.info("Role ID received: {}", roleId);
+
+            if (roleId == 1) {
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())
@@ -47,12 +51,14 @@ public class PaymentServiceImpl implements PaymentService {
                         .status(EfuelConstants.PENDING)
                         .creditCustomerId(paymentInput.getCreditCustomerId())
                         .petrolPumpId(paymentInput.getPetrolPumpId())
-                        .userId(paymentInput.getUserId()).build();
+                        .userId(paymentInput.getUserId())
+                        .build();
 
-                Payment savePayment = paymentRepository.save(payment);
-                return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully. Awaiting for admin approval", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }
-            if (paymentInput.getRoleId() == 3){
+                paymentRepository.save(payment);
+
+                return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully.",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            } else if (roleId == 3) {
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())
@@ -62,21 +68,29 @@ public class PaymentServiceImpl implements PaymentService {
                         .status(EfuelConstants.APPROVED)
                         .creditCustomerId(paymentInput.getCreditCustomerId())
                         .petrolPumpId(paymentInput.getPetrolPumpId())
-                        .userId(paymentInput.getUserId()).build();
-                Payment savePayment = paymentRepository.save(payment);
-                Customer customer = customerRepository.findById(paymentInput.getCreditCustomerId()).orElseThrow(()-> new RuntimeException("Customer not found"));
+                        .userId(paymentInput.getUserId())
+                        .build();
+
+                paymentRepository.save(payment);
+
+                Customer customer = customerRepository.findById(paymentInput.getCreditCustomerId())
+                        .orElseThrow(() -> new RuntimeException("Customer not found"));
+
                 customer.setLimitAmount(customer.getLimitAmount() - paymentInput.getAmount());
                 customerRepository.save(customer);
-                return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+                return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            } else {
+                throw new RuntimeException("Invalid role ID provided.");
             }
 
-
         } catch (Exception e) {
-            log.error("error occur on confirm payment: {}",e.getMessage());
+            log.error("error occur on confirm payment: {}", e.getMessage());
             throw e;
         }
-        return Map.of();
     }
+
 
     @Override
     public Map<String, Object> getAllPaymentReceived(Integer petrolPumpId, Integer customerId) {
@@ -154,6 +168,37 @@ public class PaymentServiceImpl implements PaymentService {
             log.error("Error on approve or reject credit payment details: {}", e.getMessage());
             throw e;
         }
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> updatePayment(Integer paymentId, PaymentInput paymentInput) {
+        Payment existingPayment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+        existingPayment.setPaymentType(paymentInput.getPaymentType());
+        existingPayment.setDate(paymentInput.getDate());
+        existingPayment.setAmount(paymentInput.getAmount());
+        existingPayment.setTransactionNumber(paymentInput.getTransactionNumber());
+        existingPayment.setRemark(paymentInput.getRemark());
+        existingPayment.setCreditCustomerId(paymentInput.getCreditCustomerId());
+        existingPayment.setPetrolPumpId(paymentInput.getPetrolPumpId());
+        existingPayment.setUserId(paymentInput.getUserId());
+        existingPayment.setStatus(paymentInput.getStatus());
+
+        paymentRepository.save(existingPayment);
+
+        return Map.of(EfuelConstants.MESSAGE, "Payment updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> deletePayment(Integer paymentId) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+
+        paymentRepository.delete(payment);
+
+        return Map.of(EfuelConstants.MESSAGE, "Payment deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
     }
 
     private static boolean isAValidPaymentInput(PaymentInput paymentInput) {

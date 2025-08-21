@@ -21,7 +21,7 @@ public class EfuelConstants {
 	public static final String INVALID_REQUEST_TYPE ="Invalid request type" ;
 	public static final String DUPLICATE_VEHICLE_NUMBER ="Duplicate vehicle number found " ;
 	public static final String INVALID_FILL_TYPE ="Invalid fill type" ;
-	public static final String CREDIT_SUCCESSFULL ="Credits initiated successfully" ;
+	public static final String CREDIT_SUCCESSFULL ="Credit initiated successfully" ;
 	public static final String ERROR_CREDIT_INITIATING ="Error credit initiating." ;
 	public static final String NO_DATA_FOUND = "No data found for the given criteria.";
 	public static final String UNEXPECTED_ERORR_OCCURED ="An unexpected error occurred." ;
@@ -131,7 +131,12 @@ public class EfuelConstants {
 	public static final String SUBSCRIPTION_REQUEST_NOT_FOUND = "Subscription request not found";
 	public static final String SUBSCRIPTION_DETAILS_NOT_FOUND = "Subscription details not found";
     public static final String INVALID_USER_ID = "Invalid user id";
-    public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+	public static final String PRODUCTCATEGORY = "productCategory";
+	public static final String PRODUCTTYPE ="productType" ;
+	public static final String PRODUCTNAME ="productName" ;
+    public static final String ANOTHER_DEVICE_LOGGED_IN = "anotherDeviceLoggedIn";
+	public static final String USER_ID ="userId" ;
+	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;
@@ -208,7 +213,7 @@ public class EfuelConstants {
 	public static String DRIVER ="driver" ;
 	public static String CREDIT_REQUEST_NOT_FOUND = "Credit request not found for customerId: ";
 	public static String EXISTS ="' already exists." ;
-	public static String CUSTOMER_WITH_COMPANY_NAME ="A customer with the company name '" ;
+	public static String CUSTOMER_WITH_PHONE_NUMBER ="A customer with the phone number '" ;
 	public static String ADMIN_CAN_ADD ="Only admin users can add credit customers." ;
 	public static String USER_NOT_FOUND ="User not found" ;
 	public static String PRODUCT_DETAILS = "productDetails";
@@ -216,7 +221,7 @@ public class EfuelConstants {
 	public static String PRODUCT_NAME ="product_name" ;
 	public static String PRODUCT_TYPE ="product_type" ;
 	public static String PRODUCT_ID ="productId" ;
-	public static String PRODUCT_CATEGORY ="productCategory" ;
+	public static String PRODUCT_CATEGORY ="product_category" ;
 	public static String VEHICLE_DETAILS ="vehicleDetails" ;
 	public static String REQUESTED_LITRES ="requestedLitres" ;
 	public static String PRICE = "price";

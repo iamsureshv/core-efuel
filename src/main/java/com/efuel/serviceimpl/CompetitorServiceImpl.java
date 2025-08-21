@@ -82,14 +82,15 @@ public class CompetitorServiceImpl implements CompetitorService {
             if (petrolPumpId == null || primaryCompetitorName == null || secondaryCompetitorName == null){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            if (primaryCompetitorName.equalsIgnoreCase(secondaryCompetitorName)) {
+                throw new RuntimeException("Primary and Secondary competitor names must not be the same.");
+            }
             LocalDate endDate = LocalDate.now();
             LocalDate startDate = endDate.minusMonths(6);
 
             List<CompetitorResponse> rawData = competitorRepository.getMonthlyCompetitorPerformance(
                     petrolPumpId, primaryCompetitorName, secondaryCompetitorName, startDate, endDate
             );
-
-            // Merge data per month+fuel
             Map<String, CompetitorResponse> mergedMap = new LinkedHashMap<>();
 
             for (CompetitorResponse entry : rawData) {

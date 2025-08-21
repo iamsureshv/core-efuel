@@ -4,6 +4,8 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
+import com.efuel.response.AttendantListResponse;
+import com.efuel.response.FuelPriceResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
@@ -13,21 +15,21 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static org.apache.poi.ss.formula.DataValidationEvaluator.ValidationEnum.FORMULA;
 
 @Slf4j
 @Service
@@ -121,7 +123,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.role(adminRole)
 					.status("ACTIVE")
 					.password(encoder.encode("1234567"))
-					.isSubscribed(Boolean.TRUE)
+					.isSubscribed(Boolean.FALSE)
 					.build();
 			usersToSave.add(user);
 		}
@@ -176,7 +178,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		if (req.getRequest() == null) {
 			throw new IllegalArgumentException("Pump details are missing in request.");
 		}
-
 		PetrolPumpRequest pumpRequest = req.getRequest();
 		PetrolPump pump;
 
@@ -258,17 +259,44 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
 			stock.setPetrolPumpId(savedPump.getId());
 			return stock;
-		}).collect(Collectors.toList());
-
-		List<FuelStock> savedFuelStock = fuelStockRepository.saveAll(fuelStocks);
-		List<FuelStockLog> fuelStockLogs = savedFuelStock.stream().map(input -> {
-			FuelStockLog log = new FuelStockLog();
-			log.setFuelStockId(input.getId());
-			log.setCurrentStock(input.getCurrentStock());
-			log.setTankNumber(input.getTankNumber());
-			return log;
 		}).toList();
-		fuelStockLogRepository.saveAll(fuelStockLogs);
+
+		List<FuelStock> existingFuelStocks = fuelStockRepository.findByPetrolPumpId(savedPump.getId());
+		Set<String> existingFuelKeys = existingFuelStocks.stream()
+				.map(fs -> fs.getFuelType() + "|" + fs.getTankNumber())
+				.collect(Collectors.toSet());
+
+		List<FuelStock> newFuelStocks = fuelInputs.stream()
+				.filter(input -> !existingFuelKeys.contains(input.getFuelType() + "|" + input.getTankNumber()))
+				.map(input -> {
+					FuelStock stock = new FuelStock();
+					stock.setFuelType(input.getFuelType());
+					stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+					stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+					stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+					stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+					stock.setPetrolPumpId(savedPump.getId());
+					return stock;
+				}).toList();
+
+		if (!newFuelStocks.isEmpty()) {
+			fuelStockRepository.saveAll(newFuelStocks);
+
+			List<FuelStockLog> stockLogs = newFuelStocks.stream().map(stock -> {
+				FuelStockLog log = new FuelStockLog();
+				log.setFuelStockId(stock.getId());
+				log.setTankNumber(stock.getTankNumber());
+				log.setOpeningStock(stock.getCurrentStock());
+
+				log.setClosingStock(stock.getCurrentStock());
+				log.setCurrentStock(stock.getCurrentStock());
+				log.setReceipt(stock.getCurrentStock());
+				return log;
+			}).toList();
+
+			fuelStockLogRepository.saveAll(stockLogs);
+		}
+
 
 		List<Tank> tanks = fuelInputs.stream().map(input -> {
 			Tank tank = new Tank();
@@ -315,21 +343,28 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
 
 		updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
+		List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
+		Set<String> existingNonFuelKeys = existingNonFuelStocks.stream()
+				.map(nfs -> nfs.getProductCategory() + "|" + nfs.getProductType() + "|" + nfs.getProductName())
+				.collect(Collectors.toSet());
 
 		List<NonFuelStock> nonFuelStocks = new ArrayList<>();
 		List<ProductsDetails> additionalProducts = new ArrayList<>();
 
 		for (NonFuelStockInput input : nonFuelInputs) {
-			NonFuelStock nonFuelStock = new NonFuelStock();
-			nonFuelStock.setProductCategory(input.getCategory());
-			nonFuelStock.setProductName(input.getProductName());
-			nonFuelStock.setProductType(input.getProductType());
-			nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
-			nonFuelStock.setExpiryDay(input.getExpirationDate());
-			nonFuelStock.setPrice(input.getPrice());
-			nonFuelStock.setPetrolPumpId(savedPump.getId());
-			nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
-			nonFuelStocks.add(nonFuelStock);
+			String key = input.getCategory() + "|" + input.getProductType() + "|" + input.getProductName();
+			if (!existingNonFuelKeys.contains(key)) {
+				NonFuelStock nonFuelStock = new NonFuelStock();
+				nonFuelStock.setProductCategory(input.getCategory());
+				nonFuelStock.setProductName(input.getProductName());
+				nonFuelStock.setProductType(input.getProductType());
+				nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
+				nonFuelStock.setExpiryDay(input.getExpirationDate());
+				nonFuelStock.setPrice(input.getPrice());
+				nonFuelStock.setPetrolPumpId(savedPump.getId());
+				nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
+				nonFuelStocks.add(nonFuelStock);
+			}
 
 			ProductsDetails existingProduct = productsDetailsRepository
 					.findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
@@ -346,7 +381,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				product.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
 				product.setQuantity(String.valueOf(input.getQuantity()));
 				product.setPetrolPumpId(savedPump.getId());
-				product.setPrice(String.valueOf(input.getPrice()));
+				product.setPrice(input.getPrice());
 				additionalProducts.add(product);
 			} else {
 				if (existingProduct.getProductType() == null || existingProduct.getProductType().isBlank()) {
@@ -356,14 +391,18 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					existingProduct.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
 				}
 				existingProduct.setQuantity(String.valueOf(input.getQuantity()));
-				existingProduct.setPrice(String.valueOf(input.getPrice()));
+				existingProduct.setPrice(input.getPrice());
 				productsDetailsRepository.save(existingProduct);
 			}
-
 		}
 
-		nonfuelStockRepository.saveAll(nonFuelStocks);
-		productsDetailsRepository.saveAll(additionalProducts);
+		if (!nonFuelStocks.isEmpty()) {
+			nonfuelStockRepository.saveAll(nonFuelStocks);
+		}
+		if (!additionalProducts.isEmpty()) {
+			productsDetailsRepository.saveAll(additionalProducts);
+		}
+
 
 		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
 		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
@@ -492,39 +531,22 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		List<String> newDropdownValues = new ArrayList<>();
 
 		for (NonFuelStockInput input : nonFuelInputs) {
-			String category = input.getCategory() != null ? input.getCategory().trim() : null;
-			String type = input.getProductType() != null ? input.getProductType().trim() : null;
-			String name = input.getProductName() != null ? input.getProductName().trim() : null;
+			String value = switch (key) {
+				case "productCategory" -> input.getCategory();
+				case "productType" -> input.getProductType();
+				case "productName" -> input.getProductName();
+				default -> null;
+			};
 
-			// Handle Category
-			if (category != null && !category.isBlank()) {
-				String baseCat = category.toLowerCase();
-				if (!existingBaseValues.contains(baseCat)) {
-					newDropdownValues.add(category + "#true");
-					existingBaseValues.add(baseCat);
-				}
-			}
-
-			// Handle Product Type
-			if (type != null && !type.isBlank()) {
-				String baseType = type.toLowerCase();
-				if (!existingBaseValues.contains(baseType)) {
-					newDropdownValues.add(type + "#true");
-					existingBaseValues.add(baseType);
-				}
-			}
-
-			// Handle Product Name
-			if (name != null && !name.isBlank()) {
-				String baseName = name.toLowerCase();
-				if (!existingBaseValues.contains(baseName)) {
-					newDropdownValues.add(name + "#true");
-					existingBaseValues.add(baseName);
+			if (value != null && !value.isBlank()) {
+				String base = value.trim().toLowerCase();
+				if (!existingBaseValues.contains(base)) {
+					newDropdownValues.add(value.trim() + "#true");
+					existingBaseValues.add(base);
 				}
 			}
 		}
 
-		// Only append if there are new values
 		if (!newDropdownValues.isEmpty()) {
 			String existingValue = dropdown.getValue() != null ? dropdown.getValue().trim() : "";
 			String combinedValue = Stream.concat(
@@ -578,68 +600,99 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
-	@Transactional
 	@Override
-	public Map<String, Object> updateFuelPrice(FuelPriceInput fuelPriceInput) {
-        try {
-			if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
-					|| fuelPriceInput.getFuelType() == null
-					|| fuelPriceInput.getPetrolPumpId() == null || fuelPriceInput.getUserId() == null){
-				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-			}
+	public Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInputs) {
+		Set<String> processedKeys = new HashSet<>();
+		List<String> updatedFuelTypes = new ArrayList<>();
 
-			User user = userRepository.findById(fuelPriceInput.getUserId()).orElseThrow(()-> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
-			if (user.getRole().getId() == 1){
-				FuelApproval oldFuelApproval = fuelApprovalRepository.findByFuelTypeAndPetrolPumpIdAndStatusPending(fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
-				if (oldFuelApproval != null){
-					throw new RuntimeException("You have already raise request for this fuelType: "+ fuelPriceInput.getFuelType());
+		for (FuelPriceInput fuelPriceInput : fuelPriceInputs) {
+			try {
+				if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
+						|| fuelPriceInput.getFuelType() == null
+						|| fuelPriceInput.getPetrolPumpId() == null
+						|| fuelPriceInput.getUserId() == null) {
+					throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 				}
-				System.err.println(user.getRole().getId());
-				FuelApproval fuelApproval = FuelApproval.builder()
-						.price(fuelPriceInput.getPrice())
-						.fuelType(fuelPriceInput.getFuelType())
-						.remark(fuelPriceInput.getRemark())
-						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-						.userId(fuelPriceInput.getUserId())
-						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-						.status(EfuelConstants.PENDING)
-						.build();
-				fuelApprovalRepository.save(fuelApproval);
-				return Map.of(EfuelConstants.MESSAGE,"Approval request has been submitted for admin review", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}
-			else if (user.getRole().getId() == 3 && fuelPriceInput.getId() == null){
-				FuelApproval fuelApproval = FuelApproval.builder()
-						.price(fuelPriceInput.getPrice())
-						.fuelType(fuelPriceInput.getFuelType())
-						.remark(fuelPriceInput.getRemark())
-						.status(EfuelConstants.APPROVED)
-						.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-						.userId(fuelPriceInput.getUserId())
-						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10))
-						.build();
-				FuelApproval saveFuelApproval = fuelApprovalRepository.save(fuelApproval);
-				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelApproval.getPetrolPumpId());
-				if (fuelDetailsTable != null){
-					fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
-					fuelDetailsTableRepository.save(fuelDetailsTable);
-					return Map.of(EfuelConstants.MESSAGE,"Fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-				} else {
-					throw new RuntimeException("Fuel details not found for this petrol pump");
-				}
-			}else if (user.getRole().getId() == 3) {
-				FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(()-> new RuntimeException("Fuel update request not found"));
-				fuelApproval.setPrice(fuelPriceInput.getPrice());
-				fuelApprovalRepository.save(fuelApproval);
-				return Map.of(EfuelConstants.MESSAGE,"admin change the fuel price, please approve or reject", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}else {
-				return Map.of(EfuelConstants.MESSAGE,"Please provide valid role", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}
 
-        } catch (Exception e) {
-			log.error("Error on updating fuel price: {}", e.getMessage());
-            throw e;
-        }
-    }
+				String uniqueKey = fuelPriceInput.getFuelType() + "-" + fuelPriceInput.getPetrolPumpId();
+
+				if (processedKeys.contains(uniqueKey)) {
+					continue;
+				}
+
+				processedKeys.add(uniqueKey);
+
+				User user = userRepository.findById(fuelPriceInput.getUserId())
+						.orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+				if (user.getRole().getId() == 1) {
+					FuelApproval existingApproval = fuelApprovalRepository
+							.findByFuelTypeAndPetrolPumpIdAndStatusPending(
+									fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
+					if (existingApproval != null) {
+						throw new RuntimeException("You have already raised a request for fuelType: "
+								+ fuelPriceInput.getFuelType());
+					}
+
+					FuelApproval approval = FuelApproval.builder()
+							.price(fuelPriceInput.getPrice())
+							.fuelType(fuelPriceInput.getFuelType())
+							.remark(fuelPriceInput.getRemark())
+							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+							.userId(fuelPriceInput.getUserId())
+							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+							.status(EfuelConstants.PENDING)
+							.build();
+					fuelApprovalRepository.save(approval);
+
+					updatedFuelTypes.add(fuelPriceInput.getFuelType());
+				}
+
+				else if (user.getRole().getId() == 3) {
+					FuelApproval approval = FuelApproval.builder()
+							.price(fuelPriceInput.getPrice())
+							.fuelType(fuelPriceInput.getFuelType())
+							.remark(fuelPriceInput.getRemark())
+							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
+							.userId(fuelPriceInput.getUserId())
+							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+							.status(EfuelConstants.APPROVED)
+							.build();
+					fuelApprovalRepository.save(approval);
+
+					FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository
+							.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelPriceInput.getPetrolPumpId());
+					if (fuelDetailsTable != null) {
+						fuelDetailsTable.setPrice(fuelPriceInput.getPrice());
+						fuelDetailsTableRepository.save(fuelDetailsTable);
+
+						updatedFuelTypes.add(fuelPriceInput.getFuelType());
+					} else {
+						throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
+					}
+				}
+
+			} catch (Exception e) {
+				log.error("Error on updating fuel price: {}", e.getMessage());
+				return Map.of(
+						EfuelConstants.MESSAGE, e.getMessage(),
+						EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+				);
+			}
+		}
+
+		if (updatedFuelTypes.isEmpty()) {
+			return Map.of(
+					EfuelConstants.MESSAGE, "No fuel prices were updated.",
+					EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+			);
+		} else {
+			return Map.of(
+					EfuelConstants.MESSAGE, "Fuel prices updated successfully for: " + String.join(", ", updatedFuelTypes),
+					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+			);
+		}
+	}
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -708,11 +761,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			for (SellerMarginInput input : sellerMarginInputs) {
 				SellerMargin margin = existingMap.get(input.getFuelType());
 				if (margin != null) {
-					// Update existing
 					margin.setNumber(input.getNumber());
 					updateSellerMargin.add(margin);
 				} else {
-					// New insert
 					SellerMargin newMargin = new SellerMargin();
 					newMargin.setFuelType(input.getFuelType());
 					newMargin.setNumber(input.getNumber());
@@ -736,7 +787,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	@Override
 	@Transactional(rollbackOn = Exception.class)
 	public boolean updateDropdownValue(String key, String oldValue, String newValue, Integer pumpId) {
-		// 1. Update NonFuelStock table
 		switch (key) {
 			case "product_category" -> {
 				nonFuelStockRepository.updateProductCategory(pumpId, oldValue.replace("#true", ""), newValue.replace("#true", ""));
@@ -753,7 +803,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 		}
 
-		// 2. Update in dropdown table
 		Optional<PetrolPumpDropDown> dropDownOpt =
 				petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
 
@@ -819,7 +868,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				dropdown.setValue(String.join(",", updatedValues));
 				petrolPumpDropDownRepository.save(dropdown);
 
-				// Delete from ProductsDetails only
 				switch (key.toLowerCase()) {
 					case "product_category" -> {
 						productsDetailsRepository.deleteByProductCategoryAndPetrolPumpId(value.concat("#true"), pumpId);
@@ -843,6 +891,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	public List<FuelPriceResponse> getFuelTypesAndPricesByPump(Integer petrolPumpId) {
+		return fuelDetailsTableRepository.findFuelTypesAndPricesByPetrolPumpId(petrolPumpId);
+	}
+
+	@Override
+	public List<AttendantListResponse> getCustomerAttendantsByPumpId(Integer petrolPumpId) {
+		return userRepository.findAttendantsByPumpId(petrolPumpId);
+	}
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {

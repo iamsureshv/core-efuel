@@ -162,8 +162,11 @@ public class DensityServiceImpl implements DensityService {
 
 			String fuelType = request.getDensityDetailsRequest().getFuelType();
 			String date = request.getDensityDetailsRequest().getDate();
+			System.err.println(date);
+			System.err.println(fuelType);
 
-			Optional<DensityDetails> existing = densityDetailsRepository.findByFuelTypeAndStoreDate(fuelType, date);
+
+			Optional<DensityDetails> existing = densityDetailsRepository.findByFuelTypeAndStoreDateAndPetrolPumpId(fuelType, date, request.getDensityDetailsRequest().getPetrolpumpId());
 			if (existing.isPresent()) {
 				throw new IllegalArgumentException(
 						"Record with fuelType '" + fuelType + "' and date '" + date + "' already exists.");
@@ -205,7 +208,7 @@ public class DensityServiceImpl implements DensityService {
 			// Save Receipt Details
 			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
 			ReceiptDetails receipt = new ReceiptDetails();
-			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+			receipt.setReceiptQuantity(receiptReq.getReceiptQuantity());
 			receipt.setChamber1(receiptReq.getChamber1());
 			receipt.setChamber2(receiptReq.getChamber2());
 			receipt.setChamber3(receiptReq.getChamber3());
@@ -233,7 +236,7 @@ public class DensityServiceImpl implements DensityService {
 			postDecantationDensityCheckRepository.save(postCheck);
 		}
 
-		return Map.of(EfuelConstants.MESSAGE, "All density details saved successfully.");
+		return Map.of(EfuelConstants.MESSAGE, "Density details saved successfully.");
 	}
 
 
@@ -296,7 +299,7 @@ public class DensityServiceImpl implements DensityService {
 			ReciptDetailsreq receiptReq = request.getReciptDetailsReq();
 			ReceiptDetails receipt = receiptDetailsRepository.findByDensityDetailsId(densityId)
 					.orElse(new ReceiptDetails());
-			receipt.setReceiptQuantity(receiptReq.getReceiptQuanitity());
+			receipt.setReceiptQuantity(receiptReq.getReceiptQuantity());
 			receipt.setChamber1(receiptReq.getChamber1());
 			receipt.setChamber2(receiptReq.getChamber2());
 			receipt.setChamber3(receiptReq.getChamber3());
@@ -326,7 +329,7 @@ public class DensityServiceImpl implements DensityService {
 			postDecantationDensityCheckRepository.save(post);
 		}
 
-		return Map.of(EfuelConstants.MESSAGE, "All density details updated successfully.");
+		return Map.of(EfuelConstants.MESSAGE, "Density details updated successfully.");
 	}
 
 
@@ -482,17 +485,13 @@ public class DensityServiceImpl implements DensityService {
 
 			int lastDay;
 			if (i == 0) {
-				// For current month, start from today's day
 				lastDay = today.getDayOfMonth();
 			} else {
-				// For past months, go till end of that month
 				lastDay = yearMonth.lengthOfMonth();
 			}
-
-			// Reverse order of days in the month, restricted by 'lastDay'
 			for (int day = lastDay; day >= 1; day--) {
 				LocalDate date = yearMonth.atDay(day);
-				String dateStr = date.format(formatter); // format to dd/MM/yyyy
+				String dateStr = date.format(formatter);
 
 				Optional<DensityDetails> match = allDensity.stream().filter(d -> dateStr.equals(d.getStoreDate()))
 						.findFirst();
@@ -589,29 +588,22 @@ public class DensityServiceImpl implements DensityService {
 			if (density.getImage() != null) {
 				res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
 			}
-
-			// Pre-decantation
 			preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(pre -> {
 				PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
 				BeanUtils.copyProperties(pre, preRes);
 				res.setPreDecantation(preRes);
 			});
-
-			// Post-decantation
 			postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(post -> {
 				PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
 				BeanUtils.copyProperties(post, postRes);
 				res.setPostDecantation(postRes);
 			});
-
-			// Receipt
 			receiptDetailsRepository.findByDensityDetailsId(density.getId()).ifPresent(receipt -> {
 				ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
 				BeanUtils.copyProperties(receipt, receiptRes);
 				res.setReceiptDetails(receiptRes);
 			});
 
-			// Tankers
 			List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
 			List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
 				TankerDetailsResponse tRes = new TankerDetailsResponse();
@@ -619,8 +611,6 @@ public class DensityServiceImpl implements DensityService {
 				return tRes;
 			}).collect(Collectors.toList());
 			res.setTankerDetails(tankerResponses);
-
-			// Add to final formatted list
 			Map<String, Object> fuelEntry = new LinkedHashMap<>();
 			fuelEntry.put("fuelTypeTab", density.getFuelType());
 			fuelEntry.put("fuelData", res);
@@ -646,8 +636,8 @@ public class DensityServiceImpl implements DensityService {
 
 		Map<Integer, PreDecantationDensityCheck> preMap = preDecantationDensityCheckRepository
 				.findByDensityDetailsIdIn(densityIds).stream()
-				.collect(Collectors.toMap(PreDecantationDensityCheck::getDensityDetailsId, // key mapper
-						Function.identity() // value mapper
+				.collect(Collectors.toMap(PreDecantationDensityCheck::getDensityDetailsId,
+						Function.identity()
 				));
 
 		Map<Integer, PostDecantationCheck> postMap = postDecantationDensityCheckRepository
@@ -660,7 +650,6 @@ public class DensityServiceImpl implements DensityService {
 		Map<Integer, List<TankerDetails>> tankerMap = tankerDetailsRepository.findByDensitydetailsIdIn(densityIds)
 				.stream().collect(Collectors.groupingBy(t -> Integer.valueOf(t.getDensitydetailsId())));
 
-		// Map to response
 		return densities.stream().map(density -> {
 			DensityDetailsResponse res = new DensityDetailsResponse();
 			BeanUtils.copyProperties(density, res);
@@ -702,10 +691,8 @@ public class DensityServiceImpl implements DensityService {
 		LocalDate startDate = LocalDate.parse(startDateStr, formatter);
 		LocalDate endDate = LocalDate.parse(endDateStr, formatter);
 
-		// Fetch all records for the given petrolPumpId
 		List<DensityDetails> all = densityDetailsRepository.findByPetrolPumpId(petrolPumpId);
 
-		// Filter by date range
 		List<DensityDetails> filtered = all.stream().filter(d -> {
 			try {
 				LocalDate date = LocalDate.parse(d.getStoreDate(), formatter);
@@ -776,9 +763,7 @@ public class DensityServiceImpl implements DensityService {
 					row.createCell(13).setCellValue(d.getCreatedTime() != null ? d.getCreatedTime().toString() : "");
 					row.createCell(14).setCellValue(d.getUpdatedTime() != null ? d.getUpdatedTime().toString() : "");
 				} catch (Exception rowEx) {
-					// Optionally log the error and continue with next row
-					// e.g., logger.warn("Failed to write row for DensityDetails ID: {}", d.getId(), rowEx);
-				}
+									}
 			}
 
 			workbook.write(out);
