@@ -214,7 +214,11 @@ public class StockServiceImpl implements StockService {
                 nonFuelStockRepository.save(newNonFuelStock);
                 return Map.of(EfuelConstants.MESSAGE, "Non-fuel stock added successfully");
             }else {
-                throw new RuntimeException("The stock details is already available for this product name "+nonFuelStockInput.getProductName()+" if you want then update the stock");
+                oldFuelStock.setQuantity(oldFuelStock.getQuantity()+ nonFuelStockInput.getQuantity());
+                oldFuelStock.setPrice(nonFuelStockInput.getPrice());
+                oldFuelStock.setExpiryDay(nonFuelStockInput.getExpirationDate());
+                nonFuelStockRepository.save(oldFuelStock);
+                return Map.of(EfuelConstants.MESSAGE, "The stock details are already available for this product, so the quantity has been updated successfully");
             }
 
         }catch (Exception e){
