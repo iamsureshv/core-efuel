@@ -20,6 +20,7 @@ public class CreditCompletedDetailResponse {
     private String createdBy;
     private Integer petrolPumpId;
     private Integer assignedToUserId;
+    private String assignedToUserName;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private Date createdDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")

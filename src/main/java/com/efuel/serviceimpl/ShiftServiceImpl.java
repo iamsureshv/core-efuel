@@ -301,6 +301,7 @@ public class ShiftServiceImpl implements ShiftService {
             request.setTitle(notification.getTitle());
             request.setBody(notification.getSubject());
             request.setDeviceTokens(adminDeviceTokens);
+            request.setData(Map.of("action",eventType.toUpperCase()));
             request.setData(Map.of(
                     "attendantName", attendant.getFullName(),
                     "roleName", roleName,
@@ -512,6 +513,7 @@ public class ShiftServiceImpl implements ShiftService {
 
             notification.setDeviceTokens(deviceTokens);
             notification.setData(Map.of(
+                    "action","Leave Request Submitted",
                     "leaveType", leaveInput.getLeaveType(),
                     "status", EfuelConstants.PENDING,
                     "userId", String.valueOf(user.getId()),
@@ -725,8 +727,8 @@ public class ShiftServiceImpl implements ShiftService {
             pushRequest.setTitle("Leave Request " + statusText);
             pushRequest.setBody(message);
             pushRequest.setDeviceTokens(List.of(requester.getDeviceId()));
-
             Map<String, String> data = new HashMap<>();
+            data.put("action", approved ? "APPROVED" : "REJECTED");
             data.put("leaveId", leave.getId().toString());
             data.put("status", leave.getStatus());
             data.put("notificationId", notification.getId().toString());

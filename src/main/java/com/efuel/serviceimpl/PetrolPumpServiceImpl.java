@@ -900,6 +900,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		return userRepository.findAttendantsByPumpId(petrolPumpId);
 	}
 
+	@Override
+	public List<AttendantListResponse> getManagerByPumpId(Integer petrolPumpId) {
+		return userRepository.findManagersByPumpId(petrolPumpId);	}
+
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {
 		List<PetrolPumpExcelDto> list = new ArrayList<>();

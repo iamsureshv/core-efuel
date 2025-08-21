@@ -154,6 +154,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("DG Fuel Expense Submitted");
         notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
+        notification.setData(Map.of("action", "DG Fuel Expense Created"));
         notification.setDeviceTokens(deviceTokens);
         notification.setData(Map.of(
                 "type", "DG_FUEL",
@@ -347,6 +348,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle(expenseType + " Expense Submitted");
         notification.setBody(manager.getFullName() + " submitted a " + expenseType + " expense pending your approval.");
+        notification.setData(Map.of("action", "Credit Created"));
 
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
@@ -761,6 +763,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         notification.setTitle(title);
         notification.setBody(body);
         notification.setDeviceTokens(List.of(manager.getDeviceId()));
+        notification.setData(Map.of("action", action.toUpperCase()));
+
         notification.setData(Map.of(
                 "type", "EXPENSE_" + action.toUpperCase(),
                 "status", action.toUpperCase(),

@@ -1289,38 +1289,46 @@ public class UserServiceImpl implements UserService {
         }
 
         List<UserNoticeMapping> allNotices = userNoticeMappingRepository.findByReceiverId(userId);
-
         if (allNotices.isEmpty()) {
             return List.of(new NotificationResponse(0, "Info", "No notifications found for this user.", "", false, ""));
         }
 
-        List<NotificationResponse> responses = new ArrayList<>();
+        // Collect all notification IDs
+        List<Integer> notificationIds = allNotices.stream()
+                .map(UserNoticeMapping::getNotificationId)
+                .toList();
 
-        for (UserNoticeMapping mapping : allNotices) {
-            Optional<NotificationDetails> optionalDetails = notificationDetailsRepository.findById(mapping.getNotificationId());
+        // Fetch all NotificationDetails for the user + petrolPumpId in one query
+        List<NotificationDetails> notificationDetailsList =
+                notificationDetailsRepository.findByIdsAndPetrolPumpId(notificationIds, petrolPumpId);
 
-            if (optionalDetails.isPresent()) {
-                NotificationDetails details = optionalDetails.get();
-
-                if (details.getPetrolPumpId().equals(petrolPumpId)) {
-                    NotificationResponse responseDto = new NotificationResponse();
-                    responseDto.setNotificationId(mapping.getNotificationId());
-                    responseDto.setTitle(details.getTitle());
-                    responseDto.setSubject(details.getSubject());
-                    responseDto.setStatus(details.getStatus());
-                    responseDto.setIsRead(mapping.getIsRead());
-                    responseDto.setCreatedTime(details.getCreatedTime());
-                    responses.add(responseDto);
-                }
-            }
-        }
-        responses.sort((n1, n2) -> n2.getCreatedTime().compareTo(n1.getCreatedTime()));
-        if (responses.isEmpty()) {
+        if (notificationDetailsList.isEmpty()) {
             return List.of(new NotificationResponse(0, "Info", "No matching notifications for petrol pump.", "", false, ""));
         }
 
+        // Map details by ID for fast lookup
+        Map<Integer, NotificationDetails> detailsMap = notificationDetailsList.stream()
+                .collect(Collectors.toMap(NotificationDetails::getId, nd -> nd));
+
+        List<NotificationResponse> responses = allNotices.stream()
+                .filter(mapping -> detailsMap.containsKey(mapping.getNotificationId()))
+                .map(mapping -> {
+                    NotificationDetails details = detailsMap.get(mapping.getNotificationId());
+                    return new NotificationResponse(
+                            mapping.getNotificationId(),
+                            details.getTitle(),
+                            details.getSubject(),
+                            details.getStatus(),
+                            mapping.getIsRead(),
+                            details.getCreatedTime()
+                    );
+                })
+                .sorted((n1, n2) -> n2.getCreatedTime().compareTo(n1.getCreatedTime()))
+                .toList();
+
         return responses;
     }
+
 
 
     @Transactional

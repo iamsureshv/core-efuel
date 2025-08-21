@@ -580,7 +580,7 @@ public class CreditServiceImpl implements CreditService {
             request.setTitle(title);
             request.setBody(body);
             request.setDeviceTokens(deviceTokens);
-
+            request.setData(Map.of("action", "Credit Created"));
 
             log.info("Sending push notification to devices: {}", deviceTokens);
             String result = PushNotificationService.sendNotificationToMultipleDevices(request);
@@ -747,7 +747,6 @@ public class CreditServiceImpl implements CreditService {
             return;
         }
 
-        // Create & persist notification
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle("Credit " + creditStatus);
         notification.setSubject("Your credit request has been " + creditStatus.toLowerCase() + ".");
@@ -774,6 +773,8 @@ public class CreditServiceImpl implements CreditService {
         NotificationRequestNew notificationRequest = new NotificationRequestNew();
         notificationRequest.setTitle(notification.getTitle());
         notificationRequest.setBody(notification.getSubject());
+        notificationRequest.setData(Map.of("action",creditStatus.toUpperCase() ));
+
         notificationRequest.setDeviceTokens(List.of(deviceId));
 
         try {
@@ -1333,12 +1334,21 @@ public class CreditServiceImpl implements CreditService {
                 response.setPetrolPumpId(creditDetails.getPetrolPumpId());
                 response.setApprovedDate(creditDetails.getApprovedDate());
                 response.setAssignedToUserId(creditDetails.getAssignedToUserId());
+
+                if (creditDetails.getAssignedToUserId() != null) {
+                    String assignedUserName = userRepository.findById(creditDetails.getAssignedToUserId())
+                            .map(User::getFullName)
+                            .orElse("Unknown");
+                    response.setAssignedToUserName(assignedUserName);
+                }
+
                 response.setDriverPhoto(
                         creditDetails.getDriverPhoto() != null ?
                                 retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getDriverPhoto()) : null);
                 response.setReceiptPhoto(
                         creditDetails.getReceiptPhoto() != null ?
                                 retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getReceiptPhoto()) :null);
+
                 List<VehicleDetailResponse> vehicleDetailsList = new ArrayList<>();
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                 if (vehicleDetails != null) {
@@ -1715,7 +1725,7 @@ public class CreditServiceImpl implements CreditService {
             responseMap.put(EfuelConstants.CUSTOMER_NAME, sample.getCustomer().getName());
             responseMap.put(EfuelConstants.CUSTOMER_ID, sample.getCustomer().getId());
             responseMap.put(EfuelConstants.APPROVED_BY, sample.getApprovedBy());
-
+            responseMap.put(EfuelConstants.CREATED_BY,sample.getCreatedBy());
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             LocalDateTime createdDate = sample.getCreatedDate().toInstant()
