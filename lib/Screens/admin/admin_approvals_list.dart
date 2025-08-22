@@ -74,6 +74,12 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tabindex=ref.watch(selectedTabIndexProvider);
+    setState((){
+if(tabindex!=0){
+  selectedTabIndex=tabindex;
+}
+    });
     return WillPopScope(
       onWillPop: () async {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());

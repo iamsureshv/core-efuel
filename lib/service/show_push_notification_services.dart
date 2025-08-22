@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/main.dart';
+import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -7,8 +10,8 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
 class PushNotificationDetails {
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
+  // static final GlobalKey<NavigatorState> navigatorKey =
+  //     GlobalKey<NavigatorState>();
 
   /// Foreground/Background/Tapped handler
   static Future<void> handleNotification(RemoteMessage message) async {
@@ -69,13 +72,17 @@ class PushNotificationDetails {
 
   /// 🚀 Navigate to screen based on action
   static void _navigateBasedOnAction(String action) {
-    debugPrint("➡️ Navigating with action: $action");
+    debugPrint("➡️ Navigating with action: $action $navigatorKey");
 
     // Normalize for comparison
     final normalized = action.trim().toLowerCase();
-
+ Utils.printLog(" normalized :::: Action $normalized");
     switch (normalized) {
       // === Existing routes ===
+       case 'logout':
+        navigatorKey.currentState?.pushNamed('/login');
+      
+        break;
       case 'login':
         navigatorKey.currentState?.pushNamed('/login');
         break;
