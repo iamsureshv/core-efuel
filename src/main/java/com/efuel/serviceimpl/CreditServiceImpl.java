@@ -518,8 +518,6 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException(" You have not started the shift. Credit cannot be initiated without shift start!.");
             }
         }
-
-
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND_FOR_THIS_ID + customerId));
 
