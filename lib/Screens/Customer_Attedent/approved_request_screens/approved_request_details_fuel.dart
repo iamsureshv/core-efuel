@@ -40,6 +40,7 @@ class ApprovedRequestFuelDetailsState
   double totalPrice = 0.0;
   bool _isLoading = false;
   Map<String, List<String>> vehicleImages = {};
+  Map<String, String> originalRequestedLiters = {};
 
   String? selectedVehicle;
   Map<String, double> _fuelPriceMap = {}; // fuelType (UPPER) -> price
@@ -210,12 +211,23 @@ class ApprovedRequestFuelDetailsState
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
-            Utils.showCustomDialogueBox(
-              context: context,
-              title: StringsUtil.UNDO_HEADER,
-              message: StringsUtil.UNDO_MESSAGE,
-              onConfirm: () => NavUtil.onBackPressed(context),
-            );
+            if (isEdit) {
+              return _handleBackNavigation();
+            }
+
+            bool imagesEmpty = vehicleImages.isEmpty;
+            bool remarkEmpty = _remark.text.trim().isEmpty;
+
+            if (!imagesEmpty || !remarkEmpty) {
+              Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () => NavUtil.onBackPressed(context),
+              );
+            } else {
+              NavUtil.onBackPressed(context);
+            }
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -310,6 +322,34 @@ class ApprovedRequestFuelDetailsState
       ),
       bottomNavigationBar: _buildBottomBar(
           context, ref, fuelCreditDetails), // uses price map + live updates
+    );
+  }
+
+  void _handleBackNavigation() {
+    bool hasData = requestedLitersControllers.values.any(
+      (controller) => controller.text.trim().isNotEmpty,
+    );
+
+    if (!hasData) {
+      // No data entered → show toast
+      Utils.showToasts(
+        "Please add the given required liters",
+        context,
+        ToastGravity.CENTER,
+      );
+      return;
+    }
+
+    // If we reach here, there is data → show confirmation
+    Utils.showCustomDialogueBox(
+      context: context,
+      title: StringsUtil.UNDO_HEADER,
+      message: StringsUtil.UNDO_MESSAGE,
+      onConfirm: () {
+        setState(() {
+          isEdit = false;
+        });
+      },
     );
   }
 
@@ -850,6 +890,10 @@ class ApprovedRequestFuelDetailsState
         request.creditId.toString(),
         () => TextEditingController(
             text: request.requestedLitres?.toString() ?? ""));
+
+    originalRequestedLiters = requestedLitersControllers.map(
+      (key, controller) => MapEntry(key, controller.text),
+    );
     approvedLitersControllers.putIfAbsent(
         request.creditId.toString(),
         () => TextEditingController(
