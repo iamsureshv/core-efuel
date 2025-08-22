@@ -34,6 +34,7 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
   @override
   Widget build(BuildContext context) {
     final requestParams = jsonEncode({'petrolPumpId': petrolPumpId});
+
     final approvedRequests =
         ref.watch(getApprovedRequestProvider(requestParams));
 
@@ -41,7 +42,7 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
       appBar: CustomAppBar(
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () => NavUtil.navigateToWithReplacement(
+          onPressed: () => NavUtil.navigateToPushScreen(
               context, const CustomerAttendentDashboardScreen()),
         ),
         title: StringsUtil.APPROVED_REQUEST_TEXT,
@@ -69,7 +70,6 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
       itemBuilder: (context, index) {
         final monthData = data[index];
 
-        // ✅ Sort approvedRequests by approvedDate (latest first)
         final sortedRequests = List.from(monthData.approvedRequests ?? []);
         sortedRequests.sort((a, b) {
           final dateA = DateFormat("dd-MM-yyyy HH:mm").parse(a.approvedDate);
