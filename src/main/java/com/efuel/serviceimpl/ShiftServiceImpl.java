@@ -728,7 +728,7 @@ public class ShiftServiceImpl implements ShiftService {
             pushRequest.setBody(message);
             pushRequest.setDeviceTokens(List.of(requester.getDeviceId()));
             Map<String, String> data = new HashMap<>();
-            data.put("action", approved ? "APPROVED" : "REJECTED");
+            data.put("action", String.valueOf(approved));
             data.put("leaveId", leave.getId().toString());
             data.put("status", leave.getStatus());
             data.put("notificationId", notification.getId().toString());

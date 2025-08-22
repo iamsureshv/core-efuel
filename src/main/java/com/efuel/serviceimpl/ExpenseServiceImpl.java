@@ -105,7 +105,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             Optional<AdminApprovals> approvalOpt =
                     adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
                             dgFuellingInput.getPetrolPumpId(),
-                            EfuelConstants.DG_FUEL // "DG Fueling"
+                            EfuelConstants.DG_FUELLING
                     );
 
             if (approvalOpt.isPresent()) {
@@ -311,8 +311,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseRepository.save(expenseDetails);
         Optional<AdminApprovals> approvalOpt =
                 adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
-                        expenseDetails.getPetrolPumpId(),
-                        expenseDetails.getExpenseType()
+                        otherExpensesInput.getPetrolPumpId(),
+                        EfuelConstants.OTHER_EXPENSE
                 );
 
         if (approvalOpt.isPresent() && Boolean.TRUE.equals(approvalOpt.get().getIsActive())) {
@@ -348,7 +348,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle(expenseType + " Expense Submitted");
         notification.setBody(manager.getFullName() + " submitted a " + expenseType + " expense pending your approval.");
-        notification.setData(Map.of("action", "Credit Created"));
+        notification.setData(Map.of("action", "Other Expense Created"));
 
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
@@ -763,7 +763,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         notification.setTitle(title);
         notification.setBody(body);
         notification.setDeviceTokens(List.of(manager.getDeviceId()));
-        notification.setData(Map.of("action", action.toUpperCase()));
+        notification.setData(Map.of("action", action));
 
         notification.setData(Map.of(
                 "type", "EXPENSE_" + action.toUpperCase(),

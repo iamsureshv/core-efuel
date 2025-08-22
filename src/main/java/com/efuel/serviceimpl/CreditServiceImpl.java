@@ -23,6 +23,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -40,6 +41,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -74,87 +76,205 @@ public class CreditServiceImpl implements CreditService {
     private String uploadPath;
 
 
-    @Transactional(rollbackOn = Exception.class)
+//    @Transactional(rollbackOn = Exception.class)
+//    @Override
+//    public String initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
+//        Set<String> vehicleNumbers = new HashSet<>();
+//        double totalAmount = 0.0;
+//        Integer customerId = null;
+//
+//        if (requests == null || requests.isEmpty()) {
+//            throw new RuntimeException("Fuel credit request list cannot be empty.");
+//        }
+//
+//        FuelTypeCreditInput firstRequest = requests.get(0);
+//        Integer petrolPumpId = firstRequest.getPetrolPumpId();
+//        Integer createdByUserId = firstRequest.getCreatedByUserId();
+//
+//        User createdByUser = userRepository.findById(createdByUserId)
+//                .orElseThrow(() -> new RuntimeException("Creator not found with ID: " + createdByUserId));
+//        int roleId = createdByUser.getRole().getId();
+//
+//    // ✅ Check shift only for attendants (role_id = 2)
+//        if (roleId == 2) {
+//            int ongoingShiftCount = userRepository.isUserInOngoingShift(createdByUserId, petrolPumpId);
+//            if (ongoingShiftCount == 0) {
+//                throw new RuntimeException("User " + createdByUser.getFullName() + " is not in an ongoing shift. Credit cannot be initiated.");
+//            }
+//        }
+//
+//        boolean isAdmin = createdByUser.getRole().getId() == 3;
+//        String status = isAdmin ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
+//
+//        for (FuelTypeCreditInput request : requests) {
+//
+//            if (EfuelConstants.VEHICLE.equalsIgnoreCase(request.getFillType())) {
+//                if (request.getVehicleNumber() == null || request.getVehicleNumber().isEmpty()) {
+//                    throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_REQUIRED);
+//                }
+//                if (request.getDriverFullName() == null || request.getDriverFullName().isEmpty()) {
+//                    throw new RuntimeException(EfuelConstants.DRIVER_NAME_REQUIRED);
+//                }
+//                if (!vehicleNumbers.add(request.getVehicleNumber())) {
+//                    throw new RuntimeException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
+//                }
+//            }
+//
+//            if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
+//                if (request.getRecipientName() == null || request.getRecipientName().isEmpty()) {
+//                    throw new RuntimeException(EfuelConstants.RECIPIENT_NAME_REQUIRED);
+//                }
+//                if (request.getVehicleNumber() != null) {
+//                    throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR);
+//                }
+//            }
+//
+//            try {
+//                FuelType.valueOf(request.getFuelType().toUpperCase());
+//            } catch (IllegalArgumentException e) {
+//                throw new RuntimeException(EfuelConstants.INVALID_FUEL_TYPE + request.getFuelType());
+//            }
+//
+//            List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+//                    request.getPetrolPumpId(), request.getFuelType().toUpperCase());
+//
+//            if (fuelStocks.isEmpty()) {
+//                throw new RuntimeException("Fuel stock not found for type: " + request.getFuelType());
+//            }
+//
+//            FuelStock fuelStock = fuelStocks.get(0);
+//            double available = fuelStock.getCurrentStock() != null ? fuelStock.getCurrentStock() : 0.0;
+//
+//            if (request.getRequestedLiters() > available) {
+//                throw new RuntimeException("Insufficient fuel stock for " + request.getFuelType()
+//                        + ". Available: " + available + "L, Requested: " + request.getRequestedLiters() + "L");
+//            }
+//
+//            if (customerId == null) {
+//                customerId = request.getCustomerId();
+//            }
+//
+//            Customer customer = customerRepository
+//                    .findByIdAndStatus(request.getCustomerId(), "ACTIVE")
+//                    .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
+//
+//            VehicleDetails vehicleDetails = new VehicleDetails();
+//            vehicleDetails.setAmount(request.getPrice());
+//            vehicleDetails.setFuelType(FuelType.valueOf(request.getFuelType().toUpperCase()));
+//            vehicleDetails.setFillType(request.getFillType().toUpperCase());
+//            vehicleDetails.setRequestedLitres(request.getRequestedLiters());
+//            vehicleDetails.setApprovedLitres(request.getRequestedLiters());
+//            vehicleDetails.setFullTank(request.getFullTank());
+//            vehicleDetails.setPetrolPumpId(request.getPetrolPumpId());
+//            vehicleDetails.setVehicleNumber(request.getVehicleNumber());
+//            vehicleDetails.setCustomer(customer);
+//
+//            CreditDetails creditDetails = new CreditDetails();
+//            creditDetails.setDriverName(request.getDriverFullName());
+//            creditDetails.setVehicleNumber(request.getVehicleNumber());
+//            creditDetails.setCreatedBy(createdByUser.getFullName());
+//            creditDetails.setCustomer(customer);
+//            creditDetails.setAssignedToUserId(request.getAssignedToUserId());
+//            creditDetails.setUser(createdByUser);
+//            creditDetails.setStatus(status);
+//            creditDetails.setPetrolPumpId(request.getPetrolPumpId());
+//            creditDetails.setCreditRequestType(CreditRequestType.FUEL);
+//            creditDetails.setCreatedDate(new Date());
+//            creditDetails.setCreditAmount(request.getPrice());
+//
+//            if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
+//                creditDetails.setRecipientName(request.getRecipientName());
+//            }
+//
+//            creditDetails.setVehicleDetails(vehicleDetails);
+//
+//            if (isAdmin) {
+//                creditDetails.setApprovedBy(createdByUser.getFullName());
+//                creditDetails.setApprovedDate(new Date());
+//            }
+//            creditDetails.setIsApprovedRequest(isAdmin);
+//
+//            creditRepository.save(creditDetails);
+//            vehicleRepository.save(vehicleDetails);
+//
+//            totalAmount += request.getPrice();
+//
+//            log.info("Successfully created fuel credit for customer ID: {}", customer.getId());
+//        }
+//        CreditAmount creditAmount = new CreditAmount();
+//        creditAmount.setTotalCreditGivenAmount(totalAmount);
+//        creditAmount.setPetrolPumpId(petrolPumpId);
+//        creditAmount.setCustomerId(customerId);
+//        creditAmount.setStatus(status);
+//        creditAmountRepository.save(creditAmount);
+//
+//        sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL);
+//
+//        return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
+//    }
+
+    @Transactional
     @Override
     public String initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
-        Set<String> vehicleNumbers = new HashSet<>();
-        double totalAmount = 0.0;
-        Integer customerId = null;
+        long startTime = System.currentTimeMillis();
 
         if (requests == null || requests.isEmpty()) {
             throw new RuntimeException("Fuel credit request list cannot be empty.");
         }
 
+        Set<String> vehicleNumbers = new HashSet<>();
+        double totalAmount = 0.0;
+
         FuelTypeCreditInput firstRequest = requests.get(0);
         Integer petrolPumpId = firstRequest.getPetrolPumpId();
         Integer createdByUserId = firstRequest.getCreatedByUserId();
 
+        // ✅ Fetch user once
         User createdByUser = userRepository.findById(createdByUserId)
                 .orElseThrow(() -> new RuntimeException("Creator not found with ID: " + createdByUserId));
         int roleId = createdByUser.getRole().getId();
 
-    // ✅ Check shift only for attendants (role_id = 2)
-        if (roleId == 2) {
-            int ongoingShiftCount = userRepository.isUserInOngoingShift(createdByUserId, petrolPumpId);
-            if (ongoingShiftCount == 0) {
-                throw new RuntimeException("User " + createdByUser.getFullName() + " is not in an ongoing shift. Credit cannot be initiated.");
-            }
+        // ✅ Validate shift in memory (single query)
+        if (roleId == 2 && userRepository.isUserInOngoingShift(createdByUserId, petrolPumpId) == 0) {
+            throw new RuntimeException("User " + createdByUser.getFullName() + " is not in an ongoing shift.");
         }
 
-        boolean isAdmin = createdByUser.getRole().getId() == 3;
+        boolean isAdmin = (roleId == 3);
         String status = isAdmin ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
 
+        // ✅ Fetch all fuel stocks in one query
+        List<String> fuelTypes = requests.stream()
+                .map(r -> r.getFuelType().toUpperCase())
+                .distinct()
+                .toList();
+
+        Map<String, FuelStock> fuelStockMap = fuelStockRepository
+                .findByPetrolPumpIdAndFuelTypeIn(petrolPumpId, fuelTypes)
+                .stream()
+                .collect(Collectors.toMap(FuelStock::getFuelType, fs -> fs, (a, b) -> a));
+
+        // ✅ Fetch customer once
+        Integer customerId = firstRequest.getCustomerId();
+        Customer customer = customerRepository
+                .findByIdAndStatus(customerId, "ACTIVE")
+                .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
+
+        List<CreditDetails> creditList = new ArrayList<>();
+        List<VehicleDetails> vehicleList = new ArrayList<>();
+
+        // ✅ Build all objects in memory (fast)
         for (FuelTypeCreditInput request : requests) {
+            validateRequest(request, vehicleNumbers);
 
-            if (EfuelConstants.VEHICLE.equalsIgnoreCase(request.getFillType())) {
-                if (request.getVehicleNumber() == null || request.getVehicleNumber().isEmpty()) {
-                    throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_REQUIRED);
-                }
-                if (request.getDriverFullName() == null || request.getDriverFullName().isEmpty()) {
-                    throw new RuntimeException(EfuelConstants.DRIVER_NAME_REQUIRED);
-                }
-                if (!vehicleNumbers.add(request.getVehicleNumber())) {
-                    throw new RuntimeException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
-                }
-            }
-
-            if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
-                if (request.getRecipientName() == null || request.getRecipientName().isEmpty()) {
-                    throw new RuntimeException(EfuelConstants.RECIPIENT_NAME_REQUIRED);
-                }
-                if (request.getVehicleNumber() != null) {
-                    throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR);
-                }
-            }
-
-            try {
-                FuelType.valueOf(request.getFuelType().toUpperCase());
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException(EfuelConstants.INVALID_FUEL_TYPE + request.getFuelType());
-            }
-
-            List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
-                    request.getPetrolPumpId(), request.getFuelType().toUpperCase());
-
-            if (fuelStocks.isEmpty()) {
+            FuelStock fuelStock = fuelStockMap.get(request.getFuelType().toUpperCase());
+            if (fuelStock == null) {
                 throw new RuntimeException("Fuel stock not found for type: " + request.getFuelType());
             }
 
-            FuelStock fuelStock = fuelStocks.get(0);
             double available = fuelStock.getCurrentStock() != null ? fuelStock.getCurrentStock() : 0.0;
-
             if (request.getRequestedLiters() > available) {
-                throw new RuntimeException("Insufficient fuel stock for " + request.getFuelType()
-                        + ". Available: " + available + "L, Requested: " + request.getRequestedLiters() + "L");
+                throw new RuntimeException("Insufficient fuel stock for " + request.getFuelType());
             }
-
-            if (customerId == null) {
-                customerId = request.getCustomerId();
-            }
-
-            Customer customer = customerRepository
-                    .findByIdAndStatus(request.getCustomerId(), "ACTIVE")
-                    .orElseThrow(() -> new RuntimeException(EfuelConstants.NO_CUSTOMER_FOUND));
 
             VehicleDetails vehicleDetails = new VehicleDetails();
             vehicleDetails.setAmount(request.getPrice());
@@ -163,7 +283,7 @@ public class CreditServiceImpl implements CreditService {
             vehicleDetails.setRequestedLitres(request.getRequestedLiters());
             vehicleDetails.setApprovedLitres(request.getRequestedLiters());
             vehicleDetails.setFullTank(request.getFullTank());
-            vehicleDetails.setPetrolPumpId(request.getPetrolPumpId());
+            vehicleDetails.setPetrolPumpId(petrolPumpId);
             vehicleDetails.setVehicleNumber(request.getVehicleNumber());
             vehicleDetails.setCustomer(customer);
 
@@ -175,30 +295,31 @@ public class CreditServiceImpl implements CreditService {
             creditDetails.setAssignedToUserId(request.getAssignedToUserId());
             creditDetails.setUser(createdByUser);
             creditDetails.setStatus(status);
-            creditDetails.setPetrolPumpId(request.getPetrolPumpId());
+            creditDetails.setPetrolPumpId(petrolPumpId);
             creditDetails.setCreditRequestType(CreditRequestType.FUEL);
             creditDetails.setCreatedDate(new Date());
             creditDetails.setCreditAmount(request.getPrice());
-
             if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
                 creditDetails.setRecipientName(request.getRecipientName());
             }
-
             creditDetails.setVehicleDetails(vehicleDetails);
-
             if (isAdmin) {
                 creditDetails.setApprovedBy(createdByUser.getFullName());
                 creditDetails.setApprovedDate(new Date());
             }
             creditDetails.setIsApprovedRequest(isAdmin);
 
-            creditRepository.save(creditDetails);
-            vehicleRepository.save(vehicleDetails);
+            creditList.add(creditDetails);
+            vehicleList.add(vehicleDetails);
 
             totalAmount += request.getPrice();
-
-            log.info("Successfully created fuel credit for customer ID: {}", customer.getId());
         }
+
+        // ✅ Batch save (ensure JDBC batch enabled in application.properties)
+        vehicleRepository.saveAll(vehicleList);
+        creditRepository.saveAll(creditList);
+
+        // ✅ Save credit amount
         CreditAmount creditAmount = new CreditAmount();
         creditAmount.setTotalCreditGivenAmount(totalAmount);
         creditAmount.setPetrolPumpId(petrolPumpId);
@@ -206,10 +327,54 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setStatus(status);
         creditAmountRepository.save(creditAmount);
 
-        sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL);
+        // ✅ Send notification asynchronously after commit
+        CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL));
 
+        log.info("Total execution time: {} ms", (System.currentTimeMillis() - startTime));
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
     }
+
+    private void validateRequest(FuelTypeCreditInput request, Set<String> vehicleNumbers) {
+        if (EfuelConstants.VEHICLE.equalsIgnoreCase(request.getFillType())) {
+            if (request.getVehicleNumber() == null || request.getVehicleNumber().isEmpty()) {
+                throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_REQUIRED);
+            }
+            if (request.getDriverFullName() == null || request.getDriverFullName().isEmpty()) {
+                throw new RuntimeException(EfuelConstants.DRIVER_NAME_REQUIRED);
+            }
+            if (!vehicleNumbers.add(request.getVehicleNumber())) {
+                throw new RuntimeException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
+            }
+        }
+
+        if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
+            if (request.getRecipientName() == null || request.getRecipientName().isEmpty()) {
+                throw new RuntimeException(EfuelConstants.RECIPIENT_NAME_REQUIRED);
+            }
+            if (request.getVehicleNumber() != null) {
+                throw new RuntimeException(EfuelConstants.VEHICLE_NUMBER_NOT_ALLOWED_FOR_JAR);
+            }
+        }
+
+        try {
+            FuelType.valueOf(request.getFuelType().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException(EfuelConstants.INVALID_FUEL_TYPE + request.getFuelType());
+        }
+    }
+
+    /**
+     * Make notification sending asynchronous
+     */
+    @Async
+    public void sendCreditNotificationAsync(Integer userId, Integer petrolPumpId, CreditRequestType type) {
+        try {
+            sendCreditNotification(userId, petrolPumpId, type);
+        } catch (Exception e) {
+            log.error("Failed to send credit notification asynchronously", e);
+        }
+    }
+
 
 //    @Transactional(rollbackOn = Exception.class)
 //    public String initiateCreditForNonFuel(List<NonFuelTypeInput> requests) {
@@ -2061,7 +2226,7 @@ public class CreditServiceImpl implements CreditService {
 
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("Advance Salary Request");
-
+        notification.setData(Map.of("action","Advance Salary Request"));
         DecimalFormat df = new DecimalFormat("###.##");
         String formattedAmount = "₹" + df.format(requestedAmount);
 
@@ -2361,13 +2526,13 @@ public class CreditServiceImpl implements CreditService {
         }
 
         advanceSalaryRepository.save(advanceSalary);
-        sendAdvanceSalaryResponseNotificationToUser(approver, advanceSalary);
+        sendAdvanceSalaryResponseNotificationToUser(approver, advanceSalary,isApproved);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", isApproved ? "Advance salary approved successfully!" : "Advance salary rejected successfully!");
         return response;
     }
 
-    public void sendAdvanceSalaryResponseNotificationToUser(User approver, AdvanceSalary advanceSalary) {
+    public void sendAdvanceSalaryResponseNotificationToUser(User approver, AdvanceSalary advanceSalary,Boolean isApproved) {
         User requester = advanceSalary.getUser();
 
         if (requester.getDeviceId() == null) {
@@ -2389,6 +2554,7 @@ public class CreditServiceImpl implements CreditService {
 
         notification.setDeviceTokens(Collections.singletonList(requester.getDeviceId()));
         Map<String, String> dataMap = Map.of(
+                "action", String.valueOf(isApproved),
                 "status", advanceSalary.getStatus(),
                 "requestId", String.valueOf(advanceSalary.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())

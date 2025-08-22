@@ -27,6 +27,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -187,13 +188,20 @@ public class AuthController {
 	@PostMapping("/forcelogout")
 	public ResponseEntity<?> forceLogout(@RequestBody ForceLogoutRequest forceLogoutRequest) {
 		try {
-			UserPetrolPumpIdResponse userPumpResp = userRepository
-					.findTop1ByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId())
-					.orElseThrow(() -> new RuntimeException("User not found"));
+			// Fetch user and subscription info
+			List<UserPetrolPumpIdResponse> userPumpList = userRepository
+					.findAllByUserIdWithPetrolPumpAndSubscription(forceLogoutRequest.getUserId());
+
+			if (userPumpList.isEmpty()) {
+				throw new RuntimeException("User not found or no subscription");
+			}
+
+			UserPetrolPumpIdResponse userPumpResp = userPumpList.get(0);
 
 			User user = userRepository.findById(forceLogoutRequest.getUserId())
 					.orElseThrow(() -> new RuntimeException("User not found"));
 
+			// Send force logout notification to old device
 			String oldDeviceId = user.getDeviceId();
 			if (oldDeviceId != null && !oldDeviceId.isEmpty()) {
 				NotificationRequestNew notificationRequest = new NotificationRequestNew();
@@ -206,12 +214,22 @@ public class AuthController {
 				PushNotificationService.sendNotificationToMultipleDevices(notificationRequest);
 			}
 
+			// Update user with new device ID
 			user.setDeviceId(forceLogoutRequest.getDeviceId());
 			userRepository.save(user);
 
-			UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmailId());
+			// Create UserDetails manually to avoid querying DB again
+			UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+					user.getEmailId() != null ? user.getEmailId() : user.getMobile(),
+					user.getPassword(),
+					List.of(new SimpleGrantedAuthority(
+							user.getRole() != null ? user.getRole().getRoleName().name() : "USER"
+					))
+			);
+
 			String token = jwtUtil.generateToken(userDetails);
 
+			// Prepare response
 			AuthResponse authResponse = new AuthResponse();
 			authResponse.setToken(token);
 			authResponse.setUserId(user.getId());
