@@ -361,7 +361,7 @@ class _FuelCreditApprovalDetailScreenState
             top: Radius.circular(Constant.CONTAINER_SIZE_16)),
       ),
       builder: (_) =>
-          RejectedApprovalBottomSheet(id: id, requestData: requestData),
+          RejectedApprovalBottomSheet(id: id, requestData: requestData, remarks: _remarkController.text),
     );
   }
 }

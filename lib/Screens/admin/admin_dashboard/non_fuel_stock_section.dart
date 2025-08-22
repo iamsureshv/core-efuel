@@ -4,11 +4,13 @@ import 'package:efuelsoft/common/app_imports.dart';
 class NonFuelStockSection extends ConsumerWidget {
   final int petrolPumpId;
   final bool addButton;
+  final BoxConstraints constraints;
 
   const NonFuelStockSection({
     super.key,
     required this.petrolPumpId,
     this.addButton = false,
+    required this.constraints,
   });
 
   @override
@@ -17,10 +19,9 @@ class NonFuelStockSection extends ConsumerWidget {
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allNonFuelStockUrl,
     });
-
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-
+    final screenHeight = constraints.maxHeight; // 👈 use constraints
+    final screenWidth = constraints.maxWidth; // 👈 use constraints
+   
     // Responsive measurements
     final horizontalPadding = screenWidth * 0.04;
     final verticalPadding = screenHeight * 0.02;
@@ -39,10 +40,7 @@ class NonFuelStockSection extends ConsumerWidget {
     final nonFuelStocksAsync = ref.watch(getNonFuelStockLevelsProvider(params));
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        // horizontal: horizontalPadding,
-        vertical: verticalPadding * 0.5, // header spacing
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,7 +53,6 @@ class NonFuelStockSection extends ConsumerWidget {
             fontSizeHeader,
             fontSizeViewAll,
           ),
-
           nonFuelStocksAsync.when(
             data: (stockList) {
               final fuelList = stockList.nonFuelStockList;
@@ -101,77 +98,19 @@ class NonFuelStockSection extends ConsumerWidget {
                       ),
                     ),
                   if (fuelList == null || fuelList.isEmpty)
-                    Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: verticalPadding * 2.0),
-                      child: Center(
-                          child: _noDataMessage(
-                              context, fontSizeQuantity, verticalPadding)),
-                    ),
+                    Center(
+                        child: _noDataMessage(
+                            context, fontSizeQuantity, verticalPadding)),
                 ],
               );
             },
-            loading: () => Padding(
-              padding: EdgeInsets.symmetric(vertical: verticalPadding * 2.0),
-              child: Center(child: ColorLoader3()),
-            ),
+            loading: () => Center(child: ColorLoader3()),
             error: (err, stack) => Padding(
               padding: EdgeInsets.symmetric(vertical: verticalPadding * 2.0),
               child:
                   _errorWidget(context, err, fontSizeSubtitle, verticalPadding),
             ),
           ),
-
-          // nonFuelStocksAsync.when(
-          //   data: (stockList) {
-          //     final fuelList = stockList.nonFuelStockList;
-          //     if (fuelList == null || fuelList.isEmpty) {
-          //       return Center(
-          //         child: _noDataMessage(
-          //             context, fontSizeQuantity, verticalPadding),
-          //       );
-          //     }
-
-          //     return SingleChildScrollView(
-          //       scrollDirection: Axis.horizontal,
-          //       padding: EdgeInsets.symmetric(vertical: verticalPadding),
-          //       child: Row(
-          //         children: [
-          //           ...fuelList.expand<Widget>((item) =>
-          //               item.productType?.map((ptype) {
-          //                 final name = ptype.productType ?? '';
-          //                 final qty =
-          //                     ptype.product?.first.quantity?.toInt() ?? 0;
-          //                 return _buildStockCard(
-          //                   context,
-          //                   item.category ?? '',
-          //                   name,
-          //                   qty,
-          //                   cardWidth,
-          //                   cardPadding,
-          //                   smallSpacing,
-          //                   fontSizeTitle,
-          //                   fontSizeSubtitle,
-          //                   fontSizeQuantity,
-          //                   cardSpacing,
-          //                 );
-          //               }) ??
-          //               []),
-          //           if (addButton)
-          //             _buildAddButton(
-          //               context,
-          //               cardWidth,
-          //               cardPadding,
-          //               cardSpacing,
-          //             ),
-          //         ],
-          //       ),
-          //     );
-          //   },
-          //   loading: () => Center(child: ColorLoader3()),
-          //   error: (err, stack) =>
-          //       _errorWidget(context, err, fontSizeSubtitle, verticalPadding),
-          // ),
         ],
       ),
     );

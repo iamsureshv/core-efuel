@@ -578,7 +578,11 @@ class NonFuelApprovedRequestFuelDetailsState
             top: Radius.circular(Constant.CONTAINER_SIZE_16)),
       ),
       builder: (context) {
-        return RejectedApprovalBottomSheet(id: id, requestData: requestData);
+        return RejectedApprovalBottomSheet(
+          id: id,
+          requestData: requestData,
+          remarks: _remarkController.text.trim(),
+        );
       },
     );
   }

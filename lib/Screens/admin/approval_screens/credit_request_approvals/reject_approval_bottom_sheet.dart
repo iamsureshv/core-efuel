@@ -6,10 +6,12 @@ class RejectedApprovalBottomSheet extends ConsumerStatefulWidget {
     super.key,
     required this.id,
     required this.requestData,
+    required this.remarks,
   });
 
   final int id;
   final List<Map<String, dynamic>> requestData;
+  final String remarks;
 
   @override
   RejectedPendingApprovalBottomSheetState createState() =>
@@ -31,7 +33,7 @@ class RejectedPendingApprovalBottomSheetState
   Future<void> _fetchLoginUserDetails() async {
     loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    Utils.printLog("Login User ID $loginUserId");
+    _remarksController.text = widget.remarks;
     if (mounted) setState(() {});
   }
 

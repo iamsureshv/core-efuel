@@ -4,17 +4,19 @@ import 'package:efuelsoft/widgets/dotted_horizontal_line.dart';
 class RevenueCard extends ConsumerWidget {
   final int petrolPumpId;
   final String selectedView;
+  final BoxConstraints constraints;
 
   const RevenueCard({
     super.key,
     required this.petrolPumpId,
     required this.selectedView,
+    required this.constraints,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = constraints.maxHeight;
+    final screenWidth = constraints.maxWidth;
 
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,

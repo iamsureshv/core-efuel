@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
@@ -738,6 +739,13 @@ class Utils {
       fadeDuration: const Duration(milliseconds: 500),
       toastDuration: Duration(seconds: durationInSeconds),
     );
+  }
+
+  static double textScaleFactor(BuildContext context,
+      {double maxTextScaleFactor = 2}) {
+    final width = MediaQuery.of(context).size.width;
+    double val = (width / 1400) * maxTextScaleFactor;
+    return max(1, min(val, maxTextScaleFactor));
   }
 
   /**

@@ -58,6 +58,7 @@ class _TransactionDetailsScreenState
       userRole = role;
       _isInitialized = true;
     });
+    Utils.printLog("$userRole");
   }
 
   @override

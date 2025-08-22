@@ -92,7 +92,7 @@ if(tabindex!=0){
           leading: IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
             onPressed: () {
-              NavUtil.onBackPressed(context);
+              NavUtil.navigateToPushScreen(context, const DashboardScreen());
             },
           ),
         ),

@@ -58,88 +58,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   final screenHeight = MediaQuery.of(context).size.height;
-  //   final screenWidth = MediaQuery.of(context).size.width;
-
-  //   // Define proportional padding and spacing
-  //   final horizontalPadding = screenWidth * 0.04; // ~16 on 400px width
-  //   final verticalPadding = screenHeight * 0.02; // ~16 on 800px height
-  //   final sectionSpacing = screenHeight * 0.02; // ~16 spacing between sections
-  //   final smallSpacing = screenHeight * 0.0125; // ~10
-
-  //   if (!_isInitialized) {
-  //     return Center(child: ColorLoader3());
-  //   }
-
-  //   return WillPopScope(
-  //     onWillPop: () async {
-  //       Utils.showExitConfirmationDialog(context);
-  //       return false;
-  //     },
-  //     child: Scaffold(
-  //       key: _scaffoldKey,
-  //       backgroundColor: Constant.WHITE_SECONDARY,
-  //       appBar: _buildAppBar(),
-  //       drawer: DrawerScreen(buildRef: ref),
-  //       body: LayoutBuilder(
-  //         builder: (context, constraints) {
-  //           final isSmallDevice = constraints.maxHeight < 700;
-
-  //           final mainContent = Container(
-  //             color: Constant.WHITE_SECONDARY,
-  //             width: double.infinity,
-  //             child: Column(
-  //               crossAxisAlignment: CrossAxisAlignment.start,
-  //               children: [
-  //                 _buildTopSection(screenHeight, ref),
-  //                 Padding(
-  //                   padding: EdgeInsets.symmetric(
-  //                     horizontal: horizontalPadding,
-  //                     vertical: verticalPadding,
-  //                   ),
-  //                   child: Column(
-  //                     crossAxisAlignment: CrossAxisAlignment.start,
-  //                     children: [
-  //                       SizedBox(height: smallSpacing),
-  //                       _buildFeatureButtons(),
-  //                       SizedBox(height: sectionSpacing),
-  //                       FuelStockSection(petrolPumpId: petrolPumpId),
-  //                       SizedBox(height: sectionSpacing),
-  //                       NonFuelStockSection(petrolPumpId: petrolPumpId),
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           );
-
-  //           return isSmallDevice
-  //               ? SingleChildScrollView(child: mainContent)
-  //               : mainContent;
-  //         },
-  //       ),
-  //       bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
-  //     ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    // Padding and spacing based on screen size
-    final horizontalPadding = screenWidth * 0.04;
-    final verticalPadding = screenHeight * 0.02;
-    final sectionSpacing = screenHeight * 0.02;
-    final smallSpacing = screenHeight * 0.0125;
-
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
-
     return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
@@ -149,44 +72,62 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         key: _scaffoldKey,
         backgroundColor: Constant.WHITE_SECONDARY,
         appBar: _buildAppBar(),
-        // drawer: DrawerScreen(buildRef: ref),
+        bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final isSmallDevice = constraints.maxHeight < 700;
+            final sectionSpacing = constraints.maxHeight * 0.02;
+            final smallSpacing = constraints.maxHeight * 0.0125;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopSection(screenHeight, ref),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: isSmallDevice
-                        ? const AlwaysScrollableScrollPhysics()
-                        : const NeverScrollableScrollPhysics(),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: horizontalPadding,
-                        vertical: verticalPadding,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: smallSpacing),
-                          _buildFeatureButtons(),
-                          SizedBox(height: sectionSpacing),
-                          FuelStockSection(petrolPumpId: petrolPumpId),
-                          SizedBox(height: sectionSpacing),
-                          NonFuelStockSection(petrolPumpId: petrolPumpId),
-                        ],
-                      ),
+            return SizedBox(
+              height: constraints.maxHeight,
+              width: constraints.maxWidth,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    color: Colors.blue,
+                    height: constraints.maxHeight * 0.25, // 30% of screen
+                    width: double.infinity,
+                    child: Column(
+                      children: [
+                        _buildTopSection(constraints, ref), // pass constraints
+                        SizedBox(height: smallSpacing),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  Container(
+                    color: Colors.red,
+                    height: constraints.maxHeight * 0.45,
+                    width: double.infinity,
+                    child: Column(
+                      children: [
+                        SizedBox(height: sectionSpacing),
+                        _buildFeatureButtons(constraints),
+                        SizedBox(height: sectionSpacing),
+                        FuelStockSection(
+                            petrolPumpId: petrolPumpId,
+                            constraints: constraints),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    color: Colors.green,
+                    height: constraints.maxHeight * 0.3,
+                    width: double.infinity,
+                    child: Column(
+                      children: [
+                        SizedBox(height: sectionSpacing),
+                        NonFuelStockSection(
+                            petrolPumpId: petrolPumpId,
+                            constraints: constraints),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         ),
-        bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
       ),
     );
   }
@@ -230,13 +171,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildTopSection(double screenHeight, WidgetRef ref) {
+  Widget _buildTopSection(BoxConstraints constraints, WidgetRef ref) {
     return SizedBox(
-      height: screenHeight * 0.22,
+      height: constraints.maxHeight * 0.22, // 22% of parent height
       child: Stack(
         children: [
           Container(
-            height: screenHeight * 0.13,
+            height: constraints.maxHeight * 0.13, // 13% of parent height
             color: Constant.GREEN_PRIMARY,
           ),
           Positioned(
@@ -244,49 +185,54 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             right: 16,
             bottom: 0,
             top: 2,
-            child: _buildRevenueCard(context),
+            child: _buildRevenueCard(context, constraints),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFeatureButtons() => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: ListUtil.featureItems.map((feature) {
-          return Column(
-            children: [
-              Container(
-                height: Constant.CONTAINER_SIZE_70,
-                width: Constant.CONTAINER_SIZE_75,
-                decoration: BoxDecoration(
-                  color: feature['color']!,
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_20),
-                ),
-                child: IconButton(
-                  icon: SvgPicture.asset(
-                    feature['icon']!,
-                    height: 28,
-                    width: 28,
-                  ),
-                  onPressed: () => _navigateToFeature(feature['label']!),
-                ),
+  Widget _buildFeatureButtons(BoxConstraints constraints) {
+    final buttonSize = constraints.maxHeight * 0.1;
+    final iconSize = constraints.maxHeight * 0.04;
+    final fontSize = constraints.maxHeight * 0.025;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: ListUtil.featureItems.map((feature) {
+        return Column(
+          children: [
+            Container(
+              height: buttonSize,
+              width: buttonSize,
+              decoration: BoxDecoration(
+                color: feature['color']!,
+                borderRadius: BorderRadius.circular(buttonSize * 0.3),
               ),
-              const SizedBox(height: 5),
-              Text(
-                feature['label']!,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_16,
+              child: IconButton(
+                icon: SvgPicture.asset(
+                  feature['icon']!,
+                  height: iconSize,
+                  width: iconSize,
                 ),
+                onPressed: () => _navigateToFeature(feature['label']!),
               ),
-            ],
-          );
-        }).toList(),
-      );
+            ),
+            const SizedBox(height: 5),
+            Text(
+              feature['label']!,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                fontSize,
+              ),
+            ),
+          ],
+        );
+      }).toList(),
+    );
+  }
 
   void _navigateToFeature(String label) {
     switch (label) {
@@ -309,32 +255,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
   }
 
-  Widget _buildRevenueCard(BuildContext context) {
+  Widget _buildRevenueCard(BuildContext context, BoxConstraints constraints) {
     final selectedView = ref.watch(revenueViewTypeProvider);
+    double cardPadding = constraints.maxWidth < 400 ? 12.0 : 24.0;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        double cardPadding = constraints.maxWidth < 400 ? 12.0 : 24.0;
-
-        return Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(
-              horizontal: cardPadding, vertical: Constant.SIZE_02),
-          decoration: AppStyles.loginContainer(context),
-          child: Column(
-            children: [
-              SizedBox(height: Constant.CONTAINER_SIZE_12),
-              _buildToggleButtons(context, selectedView),
-              Expanded(
-                child: RevenueCard(
-                  petrolPumpId: petrolPumpId,
-                  selectedView: selectedView,
-                ),
-              ),
-            ],
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+          horizontal: cardPadding, vertical: Constant.SIZE_02),
+      decoration: AppStyles.loginContainer(context),
+      child: Column(
+        children: [
+          SizedBox(height: Constant.CONTAINER_SIZE_12),
+          _buildToggleButtons(context, selectedView),
+          Expanded(
+            child: RevenueCard(
+              petrolPumpId: petrolPumpId,
+              selectedView: selectedView,
+              constraints: constraints,
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 

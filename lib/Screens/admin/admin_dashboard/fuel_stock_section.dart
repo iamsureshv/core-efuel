@@ -4,11 +4,13 @@ import 'package:efuelsoft/common/app_imports.dart';
 class FuelStockSection extends ConsumerStatefulWidget {
   final int petrolPumpId;
   final bool addButton;
+  final BoxConstraints constraints;
 
   const FuelStockSection({
     super.key,
     required this.petrolPumpId,
     this.addButton = false,
+    required this.constraints,
   });
 
   @override
@@ -18,10 +20,13 @@ class FuelStockSection extends ConsumerStatefulWidget {
 class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = widget.constraints.maxHeight; // 👈 use constraints
+    final screenWidth = widget.constraints.maxWidth; // 👈 use constraints
+
     final fontSizeHeader = screenWidth * 0.06;
     final fontSizeViewAll = screenWidth * 0.035;
+    final verticalPadding = screenHeight * 0.02;
+
     final params = jsonEncode({
       'petrolPumpId': widget.petrolPumpId,
       'partUrl': NetworkUrl.allFuelStockUrl,
@@ -29,46 +34,83 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
 
     final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(params));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeader(
-          context,
-          "Fuel Stock",
-          () {
-            NavUtil.navigateToPushScreen(context, const StockLevelsScreen());
-          },
-          fontSizeHeader,
-          fontSizeViewAll,
-        ),
-        fuelStockLevel.when(
-          data: (stockList) {
-            final fuelList = stockList.fuelStockList;
-            if (fuelList == null || fuelList.isEmpty) {
-              return _noDataMessage(
-                  context, "No fuel stock data available", screenHeight);
-            }
+    return Container(
+      // color: Constant.GREEN_PRIMARY,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            _buildHeader(
+              context,
+              "Fuel Stock",
+              () {
+                NavUtil.navigateToPushScreen(
+                    context, const StockLevelsScreen());
+              },
+              fontSizeHeader,
+              fontSizeViewAll,
+            ),
+            fuelStockLevel.when(
+                data: (stockList) {
+                  final fuelList = stockList.fuelStockList;
+                  if (fuelList == null || fuelList.isEmpty) {
+                    return SizedBox(
+                      height: screenHeight *
+                          0.3, // or use Expanded if inside Column
+                      child: Center(
+                        child: _noDataMessage(
+                          context,
+                          "No fuel stock data available",
+                          screenHeight,
+                        ),
+                      ),
+                    );
+                  }
 
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(
-                vertical: screenHeight * 0.01,
-                // horizontal: screenWidth * 0.01,
-              ),
-              child: Row(
-                children: [
-                  ...fuelList.map((item) => _buildStockCard(
-                      context, item, screenWidth, screenHeight)),
-                  if (widget.addButton)
-                    _buildAddButton(context, screenWidth, screenHeight),
-                ],
-              ),
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => _errorWidget(context, err, screenHeight),
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(
+                      vertical: screenHeight * 0.01,
+                    ),
+                    child: Row(
+                      children: [
+                        ...fuelList.map((item) => _buildStockCard(
+                              context,
+                              item,
+                              screenWidth,
+                              screenHeight,
+                            )),
+                        if (widget.addButton)
+                          _buildAddButton(context, screenWidth, screenHeight),
+                      ],
+                    ),
+                  );
+                },
+                loading: () => Padding(
+                      padding:
+                          EdgeInsets.symmetric(vertical: screenHeight * 0.035),
+                      child: Center(child: ColorLoader3()),
+                    ),
+                error: (err, stack) => Column(
+                      children: [
+                        Container(
+                          // height: double.minPositive,
+                          // color: Colors.red.withOpacity(0.1),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                                vertical: screenHeight * 0.035),
+                            child: Center(
+                              child: _errorWidget(context, err, screenHeight),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ))
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -85,6 +127,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
             title,
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_600, fontSizeTitle),
+            textScaler: TextScaler.linear(
+              Utils.textScaleFactor(context), // your existing method
+            ),
+            // textScaleFactor: Utils.textScaleFactor(context),
           ),
           GestureDetector(
             onTap: onTap,
@@ -92,6 +138,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               StringsUtil.VIEW_ALL,
               style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY,
                   Constant.FONT_WEIGHT_400, fontSizeViewAll),
+              textScaler: TextScaler.linear(
+                Utils.textScaleFactor(context), // your existing method
+              ),
+              // textScaleFactor: Utils.textScaleFactor(context),
             ),
           ),
         ],
@@ -117,7 +167,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                   context,
                   Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_500,
-                  screenWidth * 0.045,
+                  screenWidth * 0.050,
+                ),
+                textScaler: TextScaler.linear(
+                  Utils.textScaleFactor(context), // your existing method
                 ),
               ),
               Text(
@@ -126,7 +179,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                   context,
                   Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_400,
-                  screenWidth * 0.03,
+                  screenWidth * 0.035,
+                ),
+                textScaler: TextScaler.linear(
+                  Utils.textScaleFactor(context), // your existing method
                 ),
               ),
             ],
@@ -139,6 +195,9 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               Constant.BLACK_PRIMARY,
               Constant.FONT_WEIGHT_600,
               screenWidth * 0.055,
+            ),
+            textScaler: TextScaler.linear(
+              Utils.textScaleFactor(context), // your existing method
             ),
           ),
         ],
@@ -159,6 +218,9 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               Constant.FONT_WEIGHT_500,
               screenHeight * 0.025,
             ),
+            textScaler: TextScaler.linear(
+              Utils.textScaleFactor(context), // your existing method
+            ),
           ),
         ),
       );
@@ -174,6 +236,9 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               Constant.RED_PRIMARY,
               Constant.FONT_WEIGHT_500,
               screenHeight * 0.02,
+            ),
+            textScaler: TextScaler.linear(
+              Utils.textScaleFactor(context), // your existing method
             ),
           ),
         ),
