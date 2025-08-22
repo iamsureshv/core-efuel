@@ -7,6 +7,7 @@ import com.efuel.util.EfuelUtil;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@BatchSize(size = 1000)
 public class PetrolPump {
 
 	@Id

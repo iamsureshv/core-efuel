@@ -7,6 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.apache.poi.util.Internal;
+import org.hibernate.annotations.BatchSize;
+import org.springframework.boot.autoconfigure.batch.BatchDataSource;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -57,6 +60,9 @@ public class CreditDetails {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "vehicles_id")
+    private Integer vehiclesId;
+
     @Column(name = "driver_photo")
     private String driverPhoto;
 
@@ -88,18 +94,22 @@ public class CreditDetails {
 
     @ManyToOne
     @JoinColumn(name = "customer_id",nullable = false)
+    @BatchSize(size = 1000)
     private Customer customer;
 
     @ManyToOne
-    @JoinColumn(name = "vehicles_id")
+    @JoinColumn(name = "vehicles_id", referencedColumnName = "id", insertable=false, updatable=false)
+    @BatchSize(size = 1000)
     private VehicleDetails vehicleDetails;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "products_id", referencedColumnName = "id")
+    @BatchSize(size = 1000)
     private ProductDetails productDetails;
 
     @ManyToOne
     @JoinColumn(name = "users_detail_id")
+    @BatchSize(size = 1000)
     private User user;
 
 }

@@ -103,24 +103,30 @@ public class User {
 
 	@ManyToOne
 	@JoinColumn(name = "role_id")
-	private Role role;
+    @BatchSize(size = 1000)
+    private Role role;
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<Shift> shifts;
+    @BatchSize(size = 1000)
+    private List<Shift> shifts;
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<Leaves> leaves;
+    @BatchSize(size = 1000)
+    private List<Leaves> leaves;
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	private List<AttendanceDetails> attendanceDetails;
+    @BatchSize(size = 1000)
+    private List<AttendanceDetails> attendanceDetails;
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<CreditDetails> creditDetails;
+    @BatchSize(size = 1000)
+    private List<CreditDetails> creditDetails;
 
 	@OneToMany(mappedBy = "user")
 	@JsonIgnore
-	private List<Sale> sales;
+    @BatchSize(size = 1000)
+    private List<Sale> sales;
 
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;

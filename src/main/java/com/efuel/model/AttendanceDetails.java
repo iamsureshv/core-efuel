@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -37,11 +38,13 @@ public class AttendanceDetails {
 	@ManyToOne
 	@JoinColumn(name = "user_id", nullable = false)
 	@JsonBackReference
-	private User user;
+    @BatchSize(size = 1000)
+    private User user;
 
 	@ManyToOne
 	@JoinColumn(name = "leave_id", nullable = true)
-	private Leaves leave;
+    @BatchSize(size = 1000)
+    private Leaves leave;
 
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;

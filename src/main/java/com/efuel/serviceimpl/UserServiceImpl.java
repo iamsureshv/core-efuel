@@ -77,6 +77,7 @@ public class UserServiceImpl implements UserService {
     private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final SuperAdminSubscriptionApprovalRepository superAdminSubscriptionApprovalRepository;
 //    private final SmsSenderHelper smsSenderHelper;
+    private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
 
@@ -1195,7 +1196,45 @@ public class UserServiceImpl implements UserService {
             details.setNotificationType(notificationType);
             details.setStatus("ACTIVE");
             details.setPetrolPumpId(petrolPumpId);
-            notificationDetailsRepository.save(details);
+            NotificationDetails saveNotificationDetails = notificationDetailsRepository.save(details);
+
+            if (saveNotificationDetails.getNotificationType().equalsIgnoreCase(EfuelConstants.EVERY_DAY)){
+                DensityRegisterNotificationSetting setting = densityRegisterNotificationSettingRepository.findByPetrolPumpId(petrolPumpId)
+                        .orElse(null);
+                if (setting == null) {
+                    setting = new DensityRegisterNotificationSetting();
+                    setting.setPetrolPumpId(petrolPumpId);
+                    setting.setNotificationIntervalInDays(1);
+                } else {
+                    setting.setNotificationIntervalInDays(1);
+                }
+                densityRegisterNotificationSettingRepository.save(setting);
+            }
+
+            if (saveNotificationDetails.getNotificationType().equalsIgnoreCase(EfuelConstants.ONCE_IN_THREE_DAY)){
+                DensityRegisterNotificationSetting setting = densityRegisterNotificationSettingRepository.findByPetrolPumpId(petrolPumpId)
+                        .orElse(null);
+                if (setting == null) {
+                    setting = new DensityRegisterNotificationSetting();
+                    setting.setPetrolPumpId(petrolPumpId);
+                    setting.setNotificationIntervalInDays(3);
+                } else {
+                    setting.setNotificationIntervalInDays(3);
+                }
+                densityRegisterNotificationSettingRepository.save(setting);
+            }
+            if (saveNotificationDetails.getNotificationType().equalsIgnoreCase(EfuelConstants.ONCE_IN_SEVEN_DAY)){
+                DensityRegisterNotificationSetting setting = densityRegisterNotificationSettingRepository.findByPetrolPumpId(petrolPumpId)
+                        .orElse(null);
+                if (setting == null) {
+                    setting = new DensityRegisterNotificationSetting();
+                    setting.setPetrolPumpId(petrolPumpId);
+                    setting.setNotificationIntervalInDays(7);
+                } else {
+                    setting.setNotificationIntervalInDays(7);
+                }
+                densityRegisterNotificationSettingRepository.save(setting);
+            }
 
             List<NotificationDetails> recentNotifications =
                     notificationDetailsRepository.findByPetrolPumpIdOrderByCreatedTimeDesc(petrolPumpId);

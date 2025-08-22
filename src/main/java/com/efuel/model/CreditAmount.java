@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -47,10 +48,12 @@ public class CreditAmount {
     private LocalDateTime updatedDate;
 
     @OneToMany(cascade = CascadeType.ALL)
+    @BatchSize(size = 1000)
     private List<DipLog> dipLogs;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", insertable = false, updatable = false)
+    @BatchSize(size = 1000)
     private Customer customer;
 
     @PrePersist

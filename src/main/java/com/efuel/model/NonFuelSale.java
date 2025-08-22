@@ -4,6 +4,7 @@ import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -61,6 +62,7 @@ public class NonFuelSale {
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
+    @BatchSize(size = 1000)
     private User user;
 
     @PrePersist

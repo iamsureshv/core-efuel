@@ -24,6 +24,12 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
                                      @Param("status") String status);
 
 
+    @Query("""
+            SELECT l FROM Leaves l
+            WHERE l.status = :status
+            AND l.petrolPumpId = :petrolPumpId
+            ORDER BY l.startTime DESC
+            """)
     List<Leaves> findByStatusAndPetrolPumpId(String status, Integer petrolPumpId);
 
     List<Leaves> findByUserIdAndStartTimeBetween(Integer userId, LocalDateTime localDateTime, LocalDateTime localDateTime1);

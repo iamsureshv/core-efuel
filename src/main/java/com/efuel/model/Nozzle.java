@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 @Builder
 @Getter
 @Setter
+@BatchSize(size = 1000)
 public class Nozzle {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,7 +41,8 @@ public class Nozzle {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "dispensing_unit_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
-	private DispensingUnit dispensingUnit;
+    @BatchSize(size = 1000)
+    private DispensingUnit dispensingUnit;
 
 	@PrePersist
 	protected void onCreate() {

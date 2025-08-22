@@ -3,6 +3,7 @@ package com.efuel.model;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "fuel_stock_log")
@@ -46,6 +47,7 @@ public class FuelStockLog {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fuel_stock_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
+    @BatchSize(size = 1000)
     private FuelStock fuelStock;
 
     @PrePersist
