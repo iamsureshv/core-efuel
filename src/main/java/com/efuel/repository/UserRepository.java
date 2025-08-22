@@ -194,7 +194,7 @@ LEFT JOIN SubscriptionDetails sd ON sd.petrolPumpId = pp.id
 WHERE u.id = :userId
 ORDER BY sd.subscriptionEndDate DESC
 """)
-	Optional<UserPetrolPumpIdResponse> findTop1ByUserIdWithPetrolPumpAndSubscription(@Param("userId") Integer userId);
+	List<UserPetrolPumpIdResponse> findAllByUserIdWithPetrolPumpAndSubscription(@Param("userId") Integer userId);
 
 	@Query(value = "SELECT COUNT(*) FROM shift_details s " +
 				"WHERE s.user_id = :userId " +

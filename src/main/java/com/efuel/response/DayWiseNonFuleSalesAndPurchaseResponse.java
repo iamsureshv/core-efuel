@@ -15,5 +15,5 @@ public class DayWiseNonFuleSalesAndPurchaseResponse {
     private String date;
     private String productType;
     private String type;
-    private double quantityKl;
+    private double quantity;
 }
