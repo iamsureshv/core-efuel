@@ -164,6 +164,10 @@ void initializeNotifications() async {
         navigatorKey.currentState?.pushNamed('/notifictions');
         break;
 
+         case 'SHIFT STARTED':
+        navigatorKey.currentState?.pushNamed('/notifictions');
+        break;
+
            case 'Leave Request Submitted':
         navigatorKey.currentState?.pushNamed('/adminapprovals');
         break;

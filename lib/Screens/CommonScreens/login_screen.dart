@@ -662,6 +662,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     await SharedPreferenceUtils.saveDataInSF(StringsUtil.TOKEN, response.token);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.PETROLPUMPID, response.petrolpumpId);
+    ref.read(storePetrolPumpIdProvider.notifier).state =
+        response.petrolpumpId ?? 0;
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERID, response.userId);
     await SharedPreferenceUtils.saveDataInSF(

@@ -480,6 +480,7 @@ final getApprovedRequestProvider =
       Map<String, dynamic> decodedParams = jsonDecode(params);
 
       int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+      Utils.printLog("Petrol pump Id : ${petrolPumpId}");
       String url =
           '${NetworkUrl.BASE_URL}efuel/credit/approved?petrolPumpId=$petrolPumpId';
       if (NetworkUrl.STUB_DATA) {
@@ -4560,6 +4561,8 @@ final selectedPendingNonFuelCreditProvider =
 
 final selectedNonFuelSaleProvider =
     StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
+
+final storePetrolPumpIdProvider = StateProvider<int?>((ref) => 0);
 
 final longitudeProvider = StateProvider<double?>((ref) => null);
 final latitudeProvider = StateProvider<double?>((ref) => null);

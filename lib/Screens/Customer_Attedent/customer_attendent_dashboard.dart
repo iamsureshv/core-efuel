@@ -257,9 +257,10 @@ class _CustomerAttendentDashboardScreenState
                                     } else if (status.status == "Leave") {
                                       if (parsedDate.isAfter(DateTime.now())) {
                                         approvedLeaveDays.add(parsedDate);
-                                      }if(parsedDate.isBefore(DateTime.now())){
-                                         leaveDays.add(parsedDate);
-                                      } 
+                                      }
+                                      if (parsedDate.isBefore(DateTime.now())) {
+                                        leaveDays.add(parsedDate);
+                                      }
                                     } else if (status.status ==
                                         "Approved Leave") {
                                       approvedLeaveDays.add(parsedDate);
@@ -856,7 +857,10 @@ class _CustomerAttendentDashboardScreenState
         ref.invalidate(selectedStatusProvider);
         ref.invalidate(selectedsearchData);
         ref.invalidate(selectedPendingCreditProvider);
+        Utils.printLog("message get approve invlidate before");
         ref.invalidate(getApprovedRequestProvider);
+
+        Utils.printLog("message get approve invlidate after");
         NavUtil.navigateToPushScreen(context, screen);
       },
       child: Container(
@@ -1145,7 +1149,9 @@ class _CustomerAttendentDashboardScreenState
                   )
                 : AppStyles.customTextStyle(
                     context,
-                  color ==Constant.APPROVED_ATTEDANCE ? Constant.BLACK_PRIMARY :  const Color(0xFFFFFFFF),
+                    color == Constant.APPROVED_ATTEDANCE
+                        ? Constant.BLACK_PRIMARY
+                        : const Color(0xFFFFFFFF),
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_12,
                   ),

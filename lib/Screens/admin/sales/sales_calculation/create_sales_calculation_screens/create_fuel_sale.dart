@@ -106,27 +106,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   String scannedText = '';
   List<Map<String, String>> parsedResults = [];
 
-  // Future<void> captureReceipt(
-  //     String selectedDispenseUnit, List<dynamic> data, bool isEdit) async {
-  //   final provider = ref.read(salesCalculationProvider);
-  //   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-  //   final XFile? image = await picker1.pickImage(source: ImageSource.camera);
-  //   if (image != null) {
-  //     setState(() {
-  //       _receiptImages[selectedDispenseUnit]!.add(File(image.path));
-  //       // ref.watch(salesCalculationProvider)
-  //     });
-  //     await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
-  //   } else {
-  //     Utils.showToasts(
-  //       "No image captured.",
-  //       // ignore: use_build_context_synchronously
-  //       context,
-  //       ToastGravity.CENTER,
-  //     );
-  //   }
-  // }
-
   Future<void> captureReceipt(
     String selectedDispenseUnit,
     List<dynamic> data,
@@ -134,37 +113,43 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   ) async {
     final provider = ref.read(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+    final picker = ImagePicker();
 
-    final XFile? image = await picker1.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      setState(() {
-        _receiptImages[selectedDispenseUnit] ??= [];
-        _receiptImages[selectedDispenseUnit]!.add(File(image.path));
-      });
+    // Call your Utils.takePicture method
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: false,
+      (croppedImage) async {
+        if (croppedImage != null) {
+          setState(() {
+            _receiptImages[selectedDispenseUnit] ??= [];
+            _receiptImages[selectedDispenseUnit]!.add(File(croppedImage.path));
+          });
 
-      // ✅ Call OCR or text processing if needed
-      await processText(image.path, selectedDispenseUnit, data, isEdit: isEdit);
+          await processText(croppedImage.path, selectedDispenseUnit, data,
+              isEdit: isEdit);
 
-      // ✅ Get the matching ID from existing requests (fallback to 0 if not found)
-      final matchingRequest = fuelSaleRequests.firstWhere(
-        (req) => req.dispensingUnit == selectedDispenseUnit,
-        orElse: () => FuelSaleRequests(id: 0), // fallback if not present
-      );
+          final matchingRequest = fuelSaleRequests.firstWhere(
+            (req) => req.dispensingUnit == selectedDispenseUnit,
+            orElse: () => FuelSaleRequests(id: 0),
+          );
 
-      final int id = matchingRequest.id ?? 0;
+          final int id = matchingRequest.id ?? 0;
 
-      // ✅ Now update the fuel sale request with new image and existing data
-      await _updateFuelSaleRequest(
-        id: id,
-        dispensingUnit: selectedDispenseUnit,
-      );
-    } else {
-      Utils.showToasts(
-        "No image captured.",
-        context,
-        ToastGravity.CENTER,
-      );
-    }
+          await _updateFuelSaleRequest(
+            id: id,
+            dispensingUnit: selectedDispenseUnit,
+          );
+        } else {
+          Utils.showToasts(
+            "No image captured.",
+            context,
+            ToastGravity.CENTER,
+          );
+        }
+      },
+    );
   }
 
   Future<void> _updateFuelSaleRequest({
@@ -1076,7 +1061,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             print(
                 "📌 FuelType=${response.fuelType}, Qty=${response.quantity}, SalesAmount=${response.salesAmount}");
           }
-        } 
+        }
 
         ref.read(openingBalanceProvider.notifier).state =
             double.tryParse(widget.openingBalance) ?? 0.0;
