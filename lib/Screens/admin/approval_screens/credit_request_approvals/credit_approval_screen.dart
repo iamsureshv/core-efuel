@@ -203,20 +203,6 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
           context,
           FuelCreditApprovalDetailScreen(
               id: id, date: date, loginUserId: loginUserId));
-    } else {
-      ref.invalidate(getAdvanceSalaryListProvider);
-
-      //
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-              top: Radius.circular(Constant.CONTAINER_SIZE_16)),
-        ),
-        builder: (context) =>
-            ViewAdvanceSalaryApprovalBottomSheet(requestData: item),
-      );
-    }
+    } 
   }
 }

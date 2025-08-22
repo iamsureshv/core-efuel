@@ -4538,6 +4538,7 @@ final editnonfuelsaleCal = StateProvider<bool>((ref) => false);
 
 final bottomNavigationProvider = StateProvider<int>((ref) => 0);
 final intialsetupindex = StateProvider<int>((ref) => 0);
+final selectedTabIndexProvider = StateProvider<int>((ref) => 0);
 
 final bottomDrawerProvider = StateProvider<bool>((ref) => false);
 
