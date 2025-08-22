@@ -4,6 +4,7 @@ import com.efuel.util.EfuelUtil;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 @Builder
 @Getter
 @Setter
+@BatchSize(size = 1000)
 public class FuelStock {
 
     @Id

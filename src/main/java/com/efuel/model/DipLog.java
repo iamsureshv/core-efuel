@@ -3,6 +3,7 @@ package com.efuel.model;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @Getter
 @Setter
+@BatchSize(size = 1000)
 public class DipLog {
 
 

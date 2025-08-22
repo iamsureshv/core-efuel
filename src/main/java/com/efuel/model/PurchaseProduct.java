@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -39,6 +40,7 @@ public class PurchaseProduct {
 
     @ManyToOne
     @JoinColumn(name = "purchase_id")
+    @BatchSize(size = 1000)
     private PurchaseDetails purchaseDetails;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")

@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -16,6 +18,7 @@ import java.util.Date;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@BatchSize(size = 1000)
 public class Leaves {
 
 	@Id
@@ -39,7 +42,8 @@ public class Leaves {
 	private Integer petrolPumpId;
 	@ManyToOne
 	@JoinColumn(name = "user_id")
-	private User user;
+    @BatchSize(size = 1000)
+    private User user;
 	@Column(name = "remarks")
 	private String remarks;
 	@Column(name = "created_date", nullable = false)

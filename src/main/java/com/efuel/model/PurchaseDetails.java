@@ -19,6 +19,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@BatchSize(size = 1000)
 public class PurchaseDetails {
 
     @Id
@@ -72,6 +73,7 @@ public class PurchaseDetails {
     private Double invoiceAmount;
 
     @ManyToOne
+    @BatchSize(size = 1000)
     @JoinColumn(name = "petrol_pump_id", referencedColumnName = "id")
     private PetrolPump petrolPump;
 

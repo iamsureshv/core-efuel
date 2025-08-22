@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "vehicle_details_table")
@@ -49,6 +50,7 @@ public class VehicleDetailsTable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(referencedColumnName = "id", updatable = false, nullable = false, insertable = false)
     @JsonIgnore
+    @BatchSize(size = 1000)
     private Customer customer;
 
     @PrePersist

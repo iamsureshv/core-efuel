@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 
@@ -49,7 +50,7 @@ public class NozzleReading extends BaseModel {
 
 
     @ManyToOne
-//    @JsonIgnore
+    @BatchSize(size = 1000)
     @JoinColumn(name = "nozzle_id", insertable = false, nullable = false, updatable = false, referencedColumnName = "id")
     private Nozzle nozzle;
 

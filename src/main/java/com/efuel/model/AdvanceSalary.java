@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.efuel.util.EfuelUtil;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "advanced_salary")
@@ -36,7 +37,8 @@ public class AdvanceSalary {
 
 	@ManyToOne
 	@JoinColumn(name = "user_id", nullable = false)
-	private User user;
+    @BatchSize(size = 1000)
+    private User user;
 
 	@Column(name = "status")
 	private String status;

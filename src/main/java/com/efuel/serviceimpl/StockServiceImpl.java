@@ -264,12 +264,18 @@ public class StockServiceImpl implements StockService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             if (stockType.equalsIgnoreCase(EfuelConstants.FUEL)){
-                FuelStock oldFuelStock = fuelStockRepository.findById(id).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+                FuelStock oldFuelStock = fuelStockRepository.findById(id).orElse(null);
+                if (oldFuelStock == null){
+                    return Map.of(EfuelConstants.MESSAGE, "fuel stock not found");
+                }
                 fuelStockRepository.delete(oldFuelStock);
                 return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
             }
             if (stockType.equalsIgnoreCase(EfuelConstants.NON_FUEL)){
-                NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(id).orElseThrow(() -> new RuntimeException("Fuel stock not found"));
+                NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(id).orElse(null);
+                if (oldNonFuelStock == null){
+                    return Map.of(EfuelConstants.MESSAGE, "non-fuel stock not found");
+                }
                 nonFuelStockRepository.delete(oldNonFuelStock);
                 return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
             }
