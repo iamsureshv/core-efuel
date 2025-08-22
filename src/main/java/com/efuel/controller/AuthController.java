@@ -632,6 +632,12 @@ public class AuthController {
 		userNoticeMappingRepository.saveAll(userNoticMapingList);
 	}
 
+    @Scheduled(cron = "0 0 0 * * *") // Runs every day at midnight
+    @Transactional
+    public void oneDayIntervalNotification(){
+        
+    }
+
 
 
 

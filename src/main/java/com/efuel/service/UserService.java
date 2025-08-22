@@ -99,6 +99,7 @@ public interface UserService {
 
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
 
-
     CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId);
+
+
 }
