@@ -154,11 +154,12 @@ public class ExpenseServiceImpl implements ExpenseService {
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("DG Fuel Expense Submitted");
         notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
-        notification.setData(Map.of("action", "DG Fuel Expense Created"));
+//        notification.setData(Map.of("action", "DG Fuel Expense Created"));
         notification.setDeviceTokens(deviceTokens);
         notification.setData(Map.of(
                 "type", "DG_FUEL",
                 "status", EfuelConstants.PENDING,
+                "action","DGFuelCreatedByManager",
                 "expenseId", String.valueOf(expenseDetails.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())
         ));
@@ -348,7 +349,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle(expenseType + " Expense Submitted");
         notification.setBody(manager.getFullName() + " submitted a " + expenseType + " expense pending your approval.");
-        notification.setData(Map.of("action", "Other Expense Created"));
+       // notification.setData(Map.of(EfuelConstants.ACTION, "Other Expense Created"));
 
         List<String> deviceTokens = adminUsers.stream()
                 .map(User::getDeviceId)
@@ -364,6 +365,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         notification.setDeviceTokens(deviceTokens);
         notification.setData(Map.of(
+                "action","notifyAdminOnExpenseCreatedByManager",
                 "type", expenseType.toUpperCase(),
                 "status", EfuelConstants.PENDING,
                 "expenseId", String.valueOf(expenseDetails.getId()),
@@ -763,10 +765,11 @@ public class ExpenseServiceImpl implements ExpenseService {
         notification.setTitle(title);
         notification.setBody(body);
         notification.setDeviceTokens(List.of(manager.getDeviceId()));
-        notification.setData(Map.of("action", action));
+//        notification.setData(Map.of(EfuelConstants.ACTION, action));
 
         notification.setData(Map.of(
                 "type", "EXPENSE_" + action.toUpperCase(),
+                "action","EXPENSE_"+action.toUpperCase(),
                 "status", action.toUpperCase(),
                 "expenseId", String.valueOf(expenseDetails.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())
