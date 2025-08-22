@@ -10,6 +10,7 @@ import com.efuel.input.SalesCalculationInput;
 import com.efuel.response.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/efuel/salesCalculation")
 @RequiredArgsConstructor
 public class SalesCalculationController {
-	private final SaleCalculationService salesCalculationService;
-
+    private final SaleCalculationService salesCalculationService;
 	@GetMapping("/last-six-months")
 	public ResponseEntity<Map<String, List<Map<String, Object>>>> getLastSixMonthsSalesReport(
 			@RequestParam Integer petrolPumpId) {

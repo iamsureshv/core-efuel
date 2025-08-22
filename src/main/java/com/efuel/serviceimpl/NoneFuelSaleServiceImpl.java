@@ -159,6 +159,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             request.setTitle(title);
             request.setBody(body);
             request.setDeviceTokens(deviceTokens);
+            request.setData(Map.of("action","NonFuelSaleNotification"));
 
             log.info("Sending push notification to devices: {}", deviceTokens);
             String result = PushNotificationService.sendNotificationToMultipleDevices(request);

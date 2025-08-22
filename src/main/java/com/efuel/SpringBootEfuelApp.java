@@ -17,16 +17,5 @@ public class SpringBootEfuelApp {
 		System.out.println("Started EFUEL application!!!");
 		System.out.println(LocalDateTime.now().withNano(0).withSecond(0));
 		System.out.println(LocalDateTime.now().getDayOfWeek());
-
-//		String filePath = "C://Efuel_Postman//debug.txt";
-//
-//		try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-//			String line;
-//			while ((line = reader.readLine()) != null) {
-//				System.out.println(line);
-//			}
-//		} catch (IOException e) {
-//			e.printStackTrace();
-//		}
 	}
 }

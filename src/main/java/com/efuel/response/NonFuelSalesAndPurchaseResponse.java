@@ -12,8 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NonFuelSalesAndPurchaseResponse {
-    private double totalSalesKl;
-    private double totalPurchaseKl;
+    private double totalSalesQuantity;
+    private double totalPurchaseQuantity;
     private List<MonthWiseNonFuleSalesAndPurchaseResponse> monthlyData;
     private List<DayWiseNonFuleSalesAndPurchaseResponse> dailyTransactions;
 
