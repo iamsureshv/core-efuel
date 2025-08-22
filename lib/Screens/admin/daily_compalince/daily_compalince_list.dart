@@ -282,7 +282,7 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (context) => FuelInputDialog(
-        fuelType: 'Ravi',
+        fuelType: '',
         child: AddComplainsBottomSheet(header: filename, isEdit: false),
       ),
     );

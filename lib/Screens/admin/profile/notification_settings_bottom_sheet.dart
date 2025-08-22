@@ -1,28 +1,15 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class NotificationSettingsBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
-  final CertificateData? data;
+  final String notificationType;
 
   const NotificationSettingsBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
-    this.data,
+    required this.notificationType,
   });
 
   @override
@@ -43,18 +30,22 @@ class _NotificationSettingsBottomSheetState
     'Once in 7 days',
   ];
 
-  
   int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+    _selectedOption = widget.notificationType.isNotEmpty
+        ? widget.notificationType
+        : _notificationOptions.first;
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     Utils.printLog("Login User ID $userId");
     setState(() {
@@ -151,8 +142,7 @@ class _NotificationSettingsBottomSheetState
                                               : responseData.error ??
                                                   "Something went wrong";
 
-                                      // ref.invalidate(
-                                      //     getAllDgFuelAndExpenseProvider);
+                                      ref.invalidate(getProfileDetailsProvider);
 
                                       Utils.showToasts(
                                         message!,
@@ -166,7 +156,7 @@ class _NotificationSettingsBottomSheetState
                                       });
 
                                       // ignore: use_build_context_synchronously
-                                      // NavUtil.onBackPressed(context);
+                                      NavUtil.onBackPressed(context);
                                     } catch (e) {
                                       Utils.printLog("API error: $e");
                                       Utils.showToasts(

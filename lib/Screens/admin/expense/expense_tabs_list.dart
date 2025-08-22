@@ -225,7 +225,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
               barrierDismissible: false,
               barrierColor: Colors.black54,
               builder: (context) => const FuelInputDialog(
-                fuelType: 'Ravi',
+                fuelType: '',
                 child: AddOtherDGFuellingBottomSheet(
                     header: "Add Expense", isEdit: false),
               ),
@@ -248,7 +248,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (context) => FuelInputDialog(
-        fuelType: 'Ravi',
+        fuelType: '',
         child: AddDGFuellingBottomSheet(header: filename, isEdit: false),
       ),
     );
@@ -501,7 +501,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                   barrierDismissible: false,
                                   barrierColor: Colors.black54,
                                   builder: (context) => FuelInputDialog(
-                                    fuelType: 'Ravi',
+                                    fuelType: '',
                                     child: ViewDGFuellingBottomSheet(
                                       id: request.expenseId ?? 0,
                                       header: request.status == "Approved"

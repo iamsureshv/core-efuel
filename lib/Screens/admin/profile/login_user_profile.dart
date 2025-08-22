@@ -73,15 +73,33 @@ class LoginUserProfileScreenState
         ),
         centerTitle: true,
         actions: [
-          IconButton(
-            onPressed: () {
-              NavUtil.navigateToPushScreen(context, const SettingsScreen());
-            },
-            icon: SvgPicture.asset(
-              ImageAndSvgUtils.SETTING_SVG,
-              color: Constant.WHITE_PRIMARY,
+          Padding(
+            padding: EdgeInsets.only(right: Constant.SIZE_06),
+            child: userProfileDetails.whenOrNull(
+              data: (data) {
+                if (data.userProfileResponse?.profileResponse == null) {
+                  return Container();
+                }
+
+                final profileResponse =
+                    data.userProfileResponse?.profileResponse;
+                return IconButton(
+                  onPressed: () {
+                    NavUtil.navigateToPushScreen(
+                      context,
+                      SettingsScreen(
+                          notificationType:
+                              profileResponse?.notificationType ?? ""),
+                    );
+                  },
+                  icon: SvgPicture.asset(
+                    ImageAndSvgUtils.SETTING_SVG,
+                    color: Constant.WHITE_PRIMARY,
+                  ),
+                );
+              },
             ),
-          )
+          ),
         ],
       ),
       body: SafeArea(

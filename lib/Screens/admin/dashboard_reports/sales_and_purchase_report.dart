@@ -41,14 +41,6 @@ class _SalesAndPurchaseReportsScreenState
     selectedMonth = ListUtil.monthList[currentMonthIndex];
   }
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   fetchLoginUserDetails();
-  //   int currentMonthIndex = DateTime.now().month - 1;
-  //   selectedMonth = ListUtil.monthList[currentMonthIndex];
-  // }
-
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
@@ -96,22 +88,22 @@ class _SalesAndPurchaseReportsScreenState
           Expanded(
             child: salesAndPurchaseAsyncValue.when(
               data: (data) {
-                if (!isInitialized && selectedStockTab == StockTab.fuel) {
-                  final model = _getTypedModel(data);
-                  if ((model.monthlyData?.isNotEmpty ?? false) &&
-                      selectedFuelType.isEmpty) {
-                    final firstFuelType =
-                        model.monthlyData?.first.fuelType ?? '';
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) {
-                        setState(() {
-                          selectedFuelType = firstFuelType;
-                          isInitialized = true;
-                        });
-                      }
-                    });
-                  }
-                }
+                // if (!isInitialized && selectedStockTab == StockTab.fuel) {
+                //   final model = _getTypedModel(data);
+                //   if ((model.monthlyData?.isNotEmpty ?? false) &&
+                //       selectedFuelType.isEmpty) {
+                //     final firstFuelType =
+                //         model.monthlyData?.first.fuelType ?? '';
+                //     WidgetsBinding.instance.addPostFrameCallback((_) {
+                //       if (mounted) {
+                //         setState(() {
+                //           selectedFuelType = firstFuelType;
+                //           isInitialized = true;
+                //         });
+                //       }
+                //     });
+                //   }
+                // }
 
                 return SingleChildScrollView(
                     child: buildMainContainer(context, data));
@@ -526,21 +518,189 @@ class _SalesAndPurchaseReportsScreenState
     );
   }
 
+//   Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
+//   List<dynamic> filteredMonthly;
+
+//   if (selectedStockTab == StockTab.fuel) {
+//     final String selectedType = selectedFuelType.trim().toLowerCase();
+
+//     // If "All" fuel types selected → take everything
+//     filteredMonthly = data.monthlyData?.where((e) {
+//           final bool monthMatch =
+//               selectedMonth == 'All' || e.month == selectedMonth;
+//           return monthMatch;
+//         }).toList() ??
+//         [];
+
+//     // Group by month (sum sales & purchases across fuel types)
+//     if (selectedType.isEmpty || selectedType == "all") {
+//       final Map<String, Map<String, double>> grouped = {};
+//       for (var entry in filteredMonthly) {
+//         final month = entry.month ?? "Unknown";
+//         grouped.putIfAbsent(month, () => {"sales": 0.0, "purchase": 0.0});
+//         grouped[month]!["sales"] =
+//             (grouped[month]!["sales"] ?? 0) + (entry.salesKl ?? 0.0);
+//         grouped[month]!["purchase"] =
+//             (grouped[month]!["purchase"] ?? 0) + (entry.purchaseKl ?? 0.0);
+//       }
+
+//       filteredMonthly = grouped.entries.map((e) {
+//         return {
+//           "month": e.key,
+//           "salesKl": e.value["sales"],
+//           "purchaseKl": e.value["purchase"],
+//         };
+//       }).toList();
+//     } else {
+//       // If specific fuel type is selected
+//       filteredMonthly = filteredMonthly.where((e) {
+//         final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+//         return fuelType == selectedType;
+//       }).toList();
+//     }
+//   } else {
+//     // Non-fuel stock logic (unchanged)
+//     final String selectedType = selectedProductType.toLowerCase().trim();
+//     filteredMonthly = data.monthlyData?.where((e) {
+//           final typeMatch =
+//               (e.productType ?? '').toLowerCase().trim() == selectedType;
+//           final monthMatch = selectedMonth == null || e.month == selectedMonth;
+//           return typeMatch && monthMatch;
+//         }).toList() ??
+//         [];
+//   }
+
+//   final salesData = <double>[];
+//   final purchaseData = <double>[];
+//   final months = <String>[];
+
+//   for (var entry in filteredMonthly) {
+//     months.add(entry["month"] ?? entry.month ?? '');
+//     salesData.add(entry["salesKl"] ?? entry.salesKl ?? 0.0);
+//     purchaseData.add(entry["purchaseKl"] ?? entry.purchaseKl ?? 0.0);
+//   }
+
+//   // Calculate max Y axis
+//   final rawMaxY = [
+//     ...salesData,
+//     ...purchaseData,
+//   ].fold<double>(0.0, (max, value) => value > max ? value : max);
+//   final roundedMaxY = (rawMaxY / 20).ceil() * 20;
+//   final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
+
+//   return Column(
+//     children: [
+//       _buildBarChart(context, salesData, purchaseData, months, maxY),
+//     ],
+//   );
+// }
+
+//   Widget _buildBarChart(
+//     BuildContext context,
+//     List<double> salesData,
+//     List<double> purchaseData,
+//     List<String> months,
+//     double maxY,
+//   ) {
+//     return AspectRatio(
+//       aspectRatio: 1.7,
+//       child: BarChart(
+//         BarChartData(
+//           alignment: BarChartAlignment.start,
+//           groupsSpace: 20,
+//           maxY: maxY == 0 ? 10 : maxY * 1.2,
+//           barTouchData: BarTouchData(enabled: false),
+//           borderData: FlBorderData(show: false),
+//           gridData: const FlGridData(show: false),
+//           titlesData: FlTitlesData(
+//             leftTitles: AxisTitles(
+//               sideTitles: SideTitles(
+//                 showTitles: true,
+//                 reservedSize: 28,
+//                 getTitlesWidget: (value, _) => Text(
+//                   value.toInt().toString(),
+//                   style: TextStyle(fontSize: Constant.SIZE_10),
+//                 ),
+//                 interval: maxY == 0 ? 1 : maxY / 4,
+//               ),
+//             ),
+//             bottomTitles: AxisTitles(
+//               sideTitles: SideTitles(
+//                 showTitles: true,
+//                 getTitlesWidget: (value, _) {
+//                   final index = value.toInt();
+//                   if (index >= months.length) return const SizedBox();
+//                   return Padding(
+//                     padding: EdgeInsets.only(top: Constant.SIZE_04),
+//                     child: Text(
+//                       months[index].substring(0, 3),
+//                       style: TextStyle(fontSize: Constant.CONTAINER_SIZE_12),
+//                     ),
+//                   );
+//                 },
+//               ),
+//             ),
+//             rightTitles: const AxisTitles(
+//               sideTitles: SideTitles(showTitles: false),
+//             ),
+//             topTitles: const AxisTitles(
+//               sideTitles: SideTitles(showTitles: false),
+//             ),
+//           ),
+//           barGroups: List.generate(months.length, (i) {
+//             final salesValue =
+//                 (i < salesData.length && salesData[i] > 0) ? salesData[i] : 0.1;
+//             final purchaseValue =
+//                 (i < purchaseData.length && purchaseData[i] > 0)
+//                     ? purchaseData[i]
+//                     : 0.1;
+
+//             // Cap values so they don't exceed maxY
+//             final cappedSales = math.min(salesValue, maxY);
+//             final cappedPurchase = math.min(purchaseValue, maxY);
+
+//             return BarChartGroupData(x: i, barRods: [
+//               BarChartRodData(
+//                 toY: cappedSales,
+//                 color: Constant.GREEN_PRIMARY,
+//                 width: Constant.SIZE_08,
+//                 borderRadius: BorderRadius.circular(4),
+//               ),
+//               BarChartRodData(
+//                 toY: cappedPurchase,
+//                 color: Constant.RED_PRIMARY,
+//                 width: Constant.SIZE_08,
+//                 borderRadius: BorderRadius.circular(Constant.SIZE_04),
+//               ),
+//             ]);
+//           }),
+//         ),
+//       ),
+//     );
+//   }
+
   Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
     List<dynamic> filteredMonthly;
 
     if (selectedStockTab == StockTab.fuel) {
       final String selectedType = selectedFuelType.trim().toLowerCase();
+
       filteredMonthly = data.monthlyData?.where((e) {
-            final fuelType = (e.fuelType ?? '').toLowerCase().trim();
-            final bool typeMatch =
-                selectedType.isEmpty || fuelType == selectedType;
             final bool monthMatch =
                 selectedMonth == 'All' || e.month == selectedMonth;
-            return typeMatch && monthMatch;
+            return monthMatch;
           }).toList() ??
           [];
+
+      // If "All" → don’t merge, just keep all fuel types
+      if (!(selectedType.isEmpty || selectedType == "all")) {
+        filteredMonthly = filteredMonthly.where((e) {
+          final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+          return fuelType == selectedType;
+        }).toList();
+      }
     } else {
+      // Non-fuel stock
       final String selectedType = selectedProductType.toLowerCase().trim();
       filteredMonthly = data.monthlyData?.where((e) {
             final typeMatch =
@@ -557,11 +717,12 @@ class _SalesAndPurchaseReportsScreenState
     final months = <String>[];
 
     for (var entry in filteredMonthly) {
-      months.add(entry.month ?? '');
+      months.add(entry.month ?? ''); // keep duplicates for chart grouping
       salesData.add(entry.salesKl ?? 0.0);
       purchaseData.add(entry.purchaseKl ?? 0.0);
     }
 
+    // Compute Y axis max
     final rawMaxY = [
       ...salesData,
       ...purchaseData,
@@ -605,22 +766,64 @@ class _SalesAndPurchaseReportsScreenState
                 interval: maxY == 0 ? 1 : maxY / 4,
               ),
             ),
+            // bottomTitles: AxisTitles(
+            //   sideTitles: SideTitles(
+            //     showTitles: true,
+            //     getTitlesWidget: (value, _) {
+            //       final index = value.toInt();
+            //       if (index >= months.length) return const SizedBox();
+
+            //       // ✅ Only show month name once, hide duplicates
+            //       final currentMonth = months[index];
+            //       final previousMonth = index > 0 ? months[index - 1] : null;
+
+            //       if (previousMonth == currentMonth) {
+            //         return const SizedBox(); // hide duplicate
+            //       }
+
+            //       return Padding(
+            //         padding: EdgeInsets.only(top: Constant.SIZE_04),
+            //         child: Text(
+            //           currentMonth.substring(0, 3),
+            //           style: TextStyle(fontSize: Constant.CONTAINER_SIZE_12),
+            //         ),
+            //       );
+            //     },
+            //   ),
+            // ),
+
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
                 getTitlesWidget: (value, _) {
                   final index = value.toInt();
                   if (index >= months.length) return const SizedBox();
+
+                  final currentMonth = months[index];
+
+                  // Find the first & last index of this month
+                  final firstIndex = months.indexOf(currentMonth);
+                  final lastIndex = months.lastIndexOf(currentMonth);
+
+                  // Compute middle index
+                  final middleIndex = ((firstIndex + lastIndex) / 2).round();
+
+                  // Show month only in the middle
+                  if (index != middleIndex) {
+                    return const SizedBox();
+                  }
+
                   return Padding(
                     padding: EdgeInsets.only(top: Constant.SIZE_04),
                     child: Text(
-                      months[index].substring(0, 3),
+                      currentMonth.substring(0, 3),
                       style: TextStyle(fontSize: Constant.CONTAINER_SIZE_12),
                     ),
                   );
                 },
               ),
             ),
+
             rightTitles: const AxisTitles(
               sideTitles: SideTitles(showTitles: false),
             ),
@@ -636,7 +839,6 @@ class _SalesAndPurchaseReportsScreenState
                     ? purchaseData[i]
                     : 0.1;
 
-            // Cap values so they don't exceed maxY
             final cappedSales = math.min(salesValue, maxY);
             final cappedPurchase = math.min(purchaseValue, maxY);
 

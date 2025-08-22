@@ -82,11 +82,11 @@ class _ViewDGFuellingBottomSheetState
                 widget.status != "Approved"
                     ? _buildFuelDetailsForm(context)
                     : _buildFuelDetailsInListForm(context),
-                if (data.dgFuelReceiptFile == null) ...[
+                if (data.dgFuelReceiptFile != null) ...[
                   const SizedBox(height: 24),
                   _buildImagePreview(context, data),
-                  const SizedBox(height: 24),
                 ],
+                const SizedBox(height: 24),
                 if (widget.status != "Approved" || userRole == "ADMIN")
                   _buildEditButton(context, data),
                 if (widget.status != "Approved" || userRole == "ADMIN")

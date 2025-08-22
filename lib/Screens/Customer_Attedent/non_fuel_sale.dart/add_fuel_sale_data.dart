@@ -39,7 +39,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
         uomQty: null,
         paymentType: "",
         petrolPumpId: petrolPumpId,
-        total: 0.0,
+        total: null,
       ));
     });
   }
@@ -61,7 +61,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
         uomQty: null,
         paymentType: "",
         petrolPumpId: petrolPumpId,
-        total: 0.0,
+        total: null,
       ));
     });
   }
@@ -76,7 +76,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
 
   double calculateTotalAmount() {
     return productList.fold(0.0, (sum, product) {
-      return sum + product.total! ?? 0.0;
+      return sum + product.total!;
     });
   }
 

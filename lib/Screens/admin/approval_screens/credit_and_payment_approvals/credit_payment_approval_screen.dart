@@ -150,7 +150,7 @@ class CreditPaymentApprovalListState
   Widget _buildNoDataMessage(BuildContext context) {
     return Center(
       child: Text(
-        'No credit requests available.',
+        'No credit payment requests available',
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,

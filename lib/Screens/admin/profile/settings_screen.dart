@@ -1,7 +1,9 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, required this.notificationType});
+
+  final String notificationType;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -41,9 +43,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Notification Settings",
-                    child: const NotificationSettingsBottomSheet(
+                    child: NotificationSettingsBottomSheet(
                       header: "Notification Settings",
                       isEdit: false,
+                      notificationType: widget.notificationType,
                     ),
                   );
                 },

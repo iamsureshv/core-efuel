@@ -70,7 +70,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                     barrierDismissible: false,
                     barrierColor: Colors.black54,
                     builder: (context) => FuelInputDialog(
-                      fuelType: 'Ravi',
+                      fuelType: '',
                       child: AddComplainsBottomSheet(
                           header: "Edit Toilet Maintenance Record",
                           data: data.complianceList,
