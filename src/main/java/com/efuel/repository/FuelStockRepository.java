@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -108,7 +109,10 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
             @Param("startDate") String startDate,
             @Param("endDate") String endDate);
 
-//    List<FuelStock> findByPetrolPumpIdAndFuelTypeIn(Integer petrolPumpId, List<String> fuelTypes);
+    @Query("SELECT fs FROM FuelStock fs WHERE fs.petrolPumpId = :petrolPumpId AND fs.fuelType IN :fuelTypes")
+    List<FuelStock> findByPetrolPumpIdAndFuelTypeIn(@Param("petrolPumpId") Integer petrolPumpId, @Param("fuelTypes") List<String> fuelTypes);
 
     List<FuelStock> findByPetrolPumpId(Integer petrolPumpId);
+
+//    Collection<Object> findByPetrolPumpIdAndFuelTypes(Integer petrolPumpId, List<String> fuelTypes);
 }
