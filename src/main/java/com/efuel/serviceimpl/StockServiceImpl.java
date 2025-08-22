@@ -53,7 +53,6 @@ public class StockServiceImpl implements StockService {
     private final RetrieveImageHelper retrieveImageHelper;
     private final TankRepository tankRepository;
     private final SaleCalculationRepository saleCalculationRepository;
-    private final SalesCalculationServiceImpl salesCalculationService;
     private final PaymentRepository paymentRepository;
     private final CreditRepository creditRepository;
     private final ExpenseRepository expenseRepository;

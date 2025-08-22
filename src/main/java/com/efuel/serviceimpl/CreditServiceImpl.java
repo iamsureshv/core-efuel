@@ -913,7 +913,7 @@ public class CreditServiceImpl implements CreditService {
         }
 
         NotificationDetails notification = new NotificationDetails();
-        notification.setTitle("Credit " + creditStatus);
+        notification.setTitle("CREDIT " + creditStatus.toUpperCase());
         notification.setSubject("Your credit request has been " + creditStatus.toLowerCase() + ".");
         notification.setNotificationType("CREDIT_APPROVAL");
         notification.setStatus(EfuelConstants.PENDING);
@@ -938,7 +938,7 @@ public class CreditServiceImpl implements CreditService {
         NotificationRequestNew notificationRequest = new NotificationRequestNew();
         notificationRequest.setTitle(notification.getTitle());
         notificationRequest.setBody(notification.getSubject());
-        notificationRequest.setData(Map.of("action",creditStatus.toUpperCase() ));
+        notificationRequest.setData(Map.of("action","CREDIT"+creditStatus.toUpperCase() ));
 
         notificationRequest.setDeviceTokens(List.of(deviceId));
 
@@ -2534,7 +2534,12 @@ public class CreditServiceImpl implements CreditService {
 
     public void sendAdvanceSalaryResponseNotificationToUser(User approver, AdvanceSalary advanceSalary,Boolean isApproved) {
         User requester = advanceSalary.getUser();
-
+        String actionStatus=null;
+        if(isApproved){
+            actionStatus = "APPROVED";
+        }
+        else
+            actionStatus = "REJECTED";
         if (requester.getDeviceId() == null) {
             log.warn("Requester has no device ID. Skipping push notification.");
             return;
@@ -2554,7 +2559,7 @@ public class CreditServiceImpl implements CreditService {
 
         notification.setDeviceTokens(Collections.singletonList(requester.getDeviceId()));
         Map<String, String> dataMap = Map.of(
-                "action", String.valueOf(isApproved),
+                "action","ADVANCE SALARY "+actionStatus,
                 "status", advanceSalary.getStatus(),
                 "requestId", String.valueOf(advanceSalary.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId())
