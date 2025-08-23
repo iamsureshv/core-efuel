@@ -140,10 +140,10 @@ public class EfuelConstants {
     public static final String EVERY_DAY = "Every Day";
     public static final String ONCE_IN_THREE_DAY = "Once in 3 days";
     public static final String ONCE_IN_SEVEN_DAY = "Once in 7 days";
+    public static final String DENSITY_REGISTER_REMINDER = "density_register_reminder";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static final String DG_FUELLING ="DG Fueling" ;
 	public static final String OTHER_EXPENSE ="Other Expense" ;
-	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;
 	public static String NOZZLE_ID =", Nozzle ID: " ;
 	public static String SALES_CALCULATION_WITH_ID ="SalesCalculation with ID " ;

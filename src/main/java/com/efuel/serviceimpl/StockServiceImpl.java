@@ -198,7 +198,7 @@ public class StockServiceImpl implements StockService {
             if (isValidNonFuelStockInput(nonFuelStockInput)){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            NonFuelStock oldFuelStock = nonFuelStockRepository.findByProductNameAndPetrolPumpId(nonFuelStockInput.getProductName(), nonFuelStockInput.getPetrolPumpId());
+            NonFuelStock oldFuelStock = nonFuelStockRepository. findByProductNameAndPetrolPumpId(nonFuelStockInput.getProductName(), nonFuelStockInput.getPetrolPumpId());
             if (oldFuelStock == null){
                 NonFuelStock newNonFuelStock = NonFuelStock.builder()
                         .price(nonFuelStockInput.getPrice())
@@ -267,7 +267,9 @@ public class StockServiceImpl implements StockService {
                 if (oldFuelStock == null){
                     return Map.of(EfuelConstants.MESSAGE, "fuel stock not found");
                 }
-                fuelStockRepository.delete(oldFuelStock);
+                // soft delete by changing status to inactive
+                oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+                fuelStockRepository.save(oldFuelStock);
                 return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
             }
             if (stockType.equalsIgnoreCase(EfuelConstants.NON_FUEL)){
@@ -275,7 +277,9 @@ public class StockServiceImpl implements StockService {
                 if (oldNonFuelStock == null){
                     return Map.of(EfuelConstants.MESSAGE, "non-fuel stock not found");
                 }
-                nonFuelStockRepository.delete(oldNonFuelStock);
+                // soft delete by changing status to inactive
+                oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
+                nonFuelStockRepository.save(oldNonFuelStock);
                 return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
             }
             throw new RuntimeException("please provide valid stock type");
