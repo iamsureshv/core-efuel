@@ -14,6 +14,7 @@ import com.efuel.repository.*;
 import com.efuel.response.UserPetrolPumpIdResponse;
 import com.efuel.service.StockService;
 import com.efuel.service.UserService;
+import com.efuel.util.EfuelUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
@@ -45,7 +46,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/efuel/auth")
 @RequiredArgsConstructor
 public class AuthController {
-	@Autowired
+    @Autowired
 	private UserRepository userRepository;
 
 	@Autowired
@@ -68,6 +69,7 @@ public class AuthController {
 	private final PushNotificationService pushNotificationService;
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
 
 
 
@@ -650,9 +652,222 @@ public class AuthController {
 		userNoticeMappingRepository.saveAll(userNoticMapingList);
 	}
 
+    // Runs every day at 10 am
+    @Scheduled(cron = "0 0 10 * * *")
+    @Transactional
+    public void oneDayIntervalNotification(){
+        List<DensityRegisterNotificationSetting> notificationSettings = densityRegisterNotificationSettingRepository.findByNotificationIntervalInDays(1);
+        if (CollectionUtils.isEmpty(notificationSettings)){
+            System.err.println("No one day interval notification settings found");
+        }
 
+        Set<Integer> petrolPumpIds = notificationSettings.stream()
+                .map(DensityRegisterNotificationSetting::getPetrolPumpId)
+                .collect(Collectors.toSet());
 
+        if (CollectionUtils.isEmpty(petrolPumpIds)) {
+            System.err.println("No petrol pump ids found for one day interval notification");
+        }
+        List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
 
+        List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+                adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
+        );
+        Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+                .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+        Date today = new Date();
+        for (DensityRegisterNotificationSetting setting : notificationSettings) {
+            Integer petrolPumpId = setting.getPetrolPumpId();
+            List<User> usersForPump = adminManagerUsers.stream()
+                    .filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+                    .toList();
+
+            List<String> deviceTokens = usersForPump.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+
+            if (deviceTokens.isEmpty()) continue;
+
+            String body = "Please remember to fill the density register for today (" + today + ").";
+
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("Density Register Reminder");
+            notification.setSubject(body);
+            notification.setNotificationType("DensityRegister");
+            notification.setStatus("Active");
+            notification.setPetrolPumpId(petrolPumpId);
+            notification = notificationDetailsRepository.save(notification);
+
+            List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+            for (User user : usersForPump) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setReceiverId(user.getId());
+                mapping.setSenderId(null);
+                mapping.setIsRead(false);
+                mapping.setNotificationId(notification.getId());
+                userNoticMapingList.add(mapping);
+            }
+            userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+            NotificationRequestNew pushNotification = new NotificationRequestNew();
+            pushNotification.setDeviceTokens(deviceTokens);
+            pushNotification.setTitle(notification.getTitle());
+            pushNotification.setBody(body);
+            pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.DENSITY_REGISTER_REMINDER));
+            PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+
+            // update DensityRegisterNotificationSetting updatedAt
+            setting.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            densityRegisterNotificationSettingRepository.save(setting);
+        }
+
+    }
+
+    // Run every 3day at 10 am
+    @Scheduled(cron = "0 0 10 */3 * *")
+    @Transactional
+    public void threeDayIntervalNotification() {
+        List<DensityRegisterNotificationSetting> notificationSettings = densityRegisterNotificationSettingRepository.findByNotificationIntervalInDays(3);
+        if (CollectionUtils.isEmpty(notificationSettings)) {
+            System.err.println("No 3 days interval notification settings found");
+        }
+
+        Set<Integer> petrolPumpIds = notificationSettings.stream()
+                .map(DensityRegisterNotificationSetting::getPetrolPumpId)
+                .collect(Collectors.toSet());
+
+        if (CollectionUtils.isEmpty(petrolPumpIds)) {
+            System.err.println("No petrol pump ids found for 3 days interval notification");
+        }
+        List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+        List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+                adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
+        );
+        Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+                .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+        Date today = new Date();
+        for (DensityRegisterNotificationSetting setting : notificationSettings) {
+            Integer petrolPumpId = setting.getPetrolPumpId();
+            List<User> usersForPump = adminManagerUsers.stream()
+                    .filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+                    .toList();
+
+            List<String> deviceTokens = usersForPump.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+
+            if (deviceTokens.isEmpty()) continue;
+
+            String body = "Please remember to fill the density register for today (" + today + ").";
+
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("Density Register Reminder");
+            notification.setSubject(body);
+            notification.setNotificationType("DensityRegister");
+            notification.setStatus("Active");
+            notification.setPetrolPumpId(petrolPumpId);
+            notification = notificationDetailsRepository.save(notification);
+
+            List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+            for (User user : usersForPump) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setReceiverId(user.getId());
+                mapping.setSenderId(null);
+                mapping.setIsRead(false);
+                mapping.setNotificationId(notification.getId());
+                userNoticMapingList.add(mapping);
+            }
+            userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+            NotificationRequestNew pushNotification = new NotificationRequestNew();
+            pushNotification.setDeviceTokens(deviceTokens);
+            pushNotification.setTitle(notification.getTitle());
+            pushNotification.setBody(body);
+            pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.DENSITY_REGISTER_REMINDER));
+            PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+
+            // update DensityRegisterNotificationSetting updatedAt
+            setting.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            densityRegisterNotificationSettingRepository.save(setting);
+        }
+    }
+
+    // Run every 7day at 10 am
+    @Scheduled(cron = "0 0 10 */7 * *")
+    @Transactional
+    public void sevenDayIntervalNotification() {
+        List<DensityRegisterNotificationSetting> notificationSettings = densityRegisterNotificationSettingRepository.findByNotificationIntervalInDays(7);
+        if (CollectionUtils.isEmpty(notificationSettings)) {
+            System.err.println("No 7 days interval notification settings found");
+        }
+
+        Set<Integer> petrolPumpIds = notificationSettings.stream()
+                .map(DensityRegisterNotificationSetting::getPetrolPumpId)
+                .collect(Collectors.toSet());
+
+        if (CollectionUtils.isEmpty(petrolPumpIds)) {
+            System.err.println("No petrol pump ids found for 7 days interval notification");
+        }
+        List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+        List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+                adminManagerUsers.stream().map(User::getId).collect(Collectors.toSet())
+        );
+        Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+                .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+        Date today = new Date();
+        for (DensityRegisterNotificationSetting setting : notificationSettings) {
+            Integer petrolPumpId = setting.getPetrolPumpId();
+            List<User> usersForPump = adminManagerUsers.stream()
+                    .filter(user -> petrolPumpId.equals(employeeToPumpMap.get(user.getId())))
+                    .toList();
+
+            List<String> deviceTokens = usersForPump.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+
+            if (deviceTokens.isEmpty()) continue;
+
+            String body = "Please remember to fill the density register for today (" + today + ").";
+
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("Density Register Reminder");
+            notification.setSubject(body);
+            notification.setNotificationType("DensityRegister");
+            notification.setStatus("Active");
+            notification.setPetrolPumpId(petrolPumpId);
+            notification = notificationDetailsRepository.save(notification);
+
+            List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+            for (User user : usersForPump) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setReceiverId(user.getId());
+                mapping.setSenderId(null);
+                mapping.setIsRead(false);
+                mapping.setNotificationId(notification.getId());
+                userNoticMapingList.add(mapping);
+            }
+            userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+            NotificationRequestNew pushNotification = new NotificationRequestNew();
+            pushNotification.setDeviceTokens(deviceTokens);
+            pushNotification.setTitle(notification.getTitle());
+            pushNotification.setBody(body);
+            pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.DENSITY_REGISTER_REMINDER));
+            PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+
+            // update DensityRegisterNotificationSetting updatedAt
+            setting.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            densityRegisterNotificationSettingRepository.save(setting);
+        }
+    }
 
 
 }

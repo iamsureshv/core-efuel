@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -263,7 +264,8 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     public void saveAndNotifyShiftEvent(User attendant, Integer petrolPumpId, String eventType, Shift shift) {
-        String roleName = attendant.getRole() != null ? String.valueOf(attendant.getRole().getRoleName()) : "User";
+//        String roleName = attendant.getRole() != null ? String.valueOf(attendant.getRole().getRoleName()) : "User";
+        String roleName = getRoleName(attendant);
 
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle(roleName + " Shift " + eventType);
@@ -314,6 +316,21 @@ public class ShiftServiceImpl implements ShiftService {
         }
     }
 
+    @NotNull
+    private static String getRoleName(User attendant) {
+        String roleName = null;
+        if (attendant.getRole() != null) {
+            String roleEnum = attendant.getRole().getRoleName().name(); // Assuming RoleName is an Enum
+            switch (roleEnum) {
+                case "CUSTOMER_ATTENDANT" -> roleName = "Customer Attendant";
+                case "MANAGER" -> roleName = "Manager";
+                default -> roleName = roleEnum.substring(0, 1).toUpperCase() + roleEnum.substring(1).toLowerCase();
+            }
+        } else {
+            roleName =" User";
+        }
+        return roleName;
+    }
 
 
     private ShiftResponse createShiftResponse(Shift shift, boolean isShiftStart, boolean isShiftEnd) {
@@ -691,6 +708,8 @@ public class ShiftServiceImpl implements ShiftService {
                 .orElseThrow(() -> new RuntimeException("Attendance details not found for leave ID: " + leaveId));
 
         attendance.setStatus(approve ? EfuelConstants.LEAVE : EfuelConstants.REJECTED);
+        // store date dd-MM-yyyy format in string in setDate()
+        attendance.setDate(leave.getStartTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
         attendanceDetailsRepository.save(attendance);
         sendLeaveDecisionNotification(leave, admin, approve, remarks);
 

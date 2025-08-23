@@ -60,8 +60,8 @@ public class CreditDetails {
     @Column(name = "status")
     private String status;
 
-    @Column(name = "vehicles_id")
-    private Integer vehiclesId;
+//    @Column(name = "vehicles_id")
+//    private Integer vehiclesId;
 
     @Column(name = "driver_photo")
     private String driverPhoto;
@@ -98,7 +98,7 @@ public class CreditDetails {
     private Customer customer;
 
     @ManyToOne
-    @JoinColumn(name = "vehicles_id", referencedColumnName = "id", insertable=false, updatable=false)
+    @JoinColumn(name = "vehicles_id", referencedColumnName = "id")
     @BatchSize(size = 1000)
     private VehicleDetails vehicleDetails;
 
