@@ -47,7 +47,10 @@ void initializeNotifications() async {
     final action = (message.data['action'] ?? '').toString();
     final title = message.data['title'] ?? '';
     final body = message.data['body'] ?? '';
-
+ if (message.data['action'] == 'logout') {
+  await handleNotification(message.data['action']);
+ 
+}
     // Local notification payload
     Map<String, dynamic> payload = {
       'action': action,
@@ -164,7 +167,7 @@ void initializeNotifications() async {
         navigatorKey.currentState?.pushNamed('/notifictions');
         break;
 
-         case 'SHIFT STARTED':
+         case ' SHIFT STARTED':
         navigatorKey.currentState?.pushNamed('/notifictions');
         break;
 
@@ -245,18 +248,19 @@ Future<void> main() async {
   //   PushNotificationDetails.backgroundMessageHandler,
   // );
 
-  FirebaseMessaging.onBackgroundMessage(
-  (RemoteMessage message) async {
-    debugPrint('🔄 Background message received');
-//  handleNotification(message);
- if (message.data['action'] == 'logout') {
-  await handleNotification(message.data['action']);
-  await backgroundMessageHandler(message); 
-} else {
-  await backgroundMessageHandler(message); 
-}
-  }
-);
+//   FirebaseMessaging.onBackgroundMessage(
+//   (RemoteMessage message) async {
+//     debugPrint('🔄 Background message received');
+// //  handleNotification(message);
+//  if (message.data['action'] == 'logout') {
+//   await handleNotification(message.data['action']);
+//   await backgroundMessageHandler(message); 
+// } else {
+//   await backgroundMessageHandler(message); 
+// }
+//   }
+// );
+FirebaseMessaging.onBackgroundMessage(backgroundMessageHandler);
 
   // Tap when app is in background
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
