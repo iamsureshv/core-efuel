@@ -201,8 +201,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		String formatedDate = date.replace('/', '-');
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate parsedDate = LocalDate.parse(formatedDate, formatter);
-		LocalDateTime startOfDay = parsedDate.atStartOfDay();
-		LocalDateTime endOfDay = parsedDate.plusDays(1).atStartOfDay();
 		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, formatedDate);
 		List<DGFuelingResponse> dgFuelingList = expenses.stream()
 				.filter(e -> EfuelConstants.DG_FUEL.equalsIgnoreCase(e.getExpenseType()))
@@ -228,22 +226,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					return dto;
 				}).collect(Collectors.toList());
 		response.setOtherExpenses(otherExpenses);
-
-		List<AdvanceSalary> advanceSalaries = advanceSalaryRepository.findByPetrolPumpIdAndDate(petrolPumpId, startOfDay, endOfDay);
-
-		List<AdvanceSalaryResponse> advanceSalaryDtos = advanceSalaries.stream()
-				.map(a -> {
-					AdvanceSalaryResponse dto = new AdvanceSalaryResponse();
-					dto.setId(a.getId());
-					dto.setUserName(a.getUser().getFullName());
-					dto.setUserId(a.getUser().getId());
-					dto.setPetrolPumpId(a.getPetrolPumpId());
-					dto.setRequestedAmount(a.getRequestedAmount());
-					dto.setRequestedDate(a.getDate());
-					dto.setPurpose(a.getPurpose());
-					return dto;
-				}).collect(Collectors.toList());
-		response.setAdvanceSalary(advanceSalaryDtos);
 
 		return response;
 	}
