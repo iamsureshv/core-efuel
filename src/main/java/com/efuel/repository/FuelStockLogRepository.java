@@ -93,7 +93,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStockId= :fuelStockId AND f.tankNumber= :tankNumber")
     Optional<FuelStockLog> findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(@Param("fuelStockId") Integer fuelStockId, @Param("tankNumber") Integer tankNumber);
 
-    @Query("SELECT f.id, f.tankNumber, f.fuelType FROM FuelStock f  WHERE f.petrolPumpId = :petrolPumpId")
+    @Query("SELECT f.id, f.tankNumber, f.fuelType FROM FuelStock f  WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'ACTIVE'")
     List<Object[]> findTankNumberAndFuelTypeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
