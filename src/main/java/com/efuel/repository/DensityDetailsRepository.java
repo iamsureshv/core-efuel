@@ -1,5 +1,6 @@
 package com.efuel.repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,4 +34,7 @@ public interface DensityDetailsRepository extends JpaRepository<DensityDetails, 
 			@Param("petrolPumpId") Integer petrolPumpId,
 			@Param("startDate") LocalDateTime startDate,
 			@Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT DISTINCT d.petrolPumpId FROM DensityDetails d WHERE d.storeDate = :todayDate")
+    List<Integer> findAllPetrolPumpIdsByStoreDate(String todayDate);
 }
