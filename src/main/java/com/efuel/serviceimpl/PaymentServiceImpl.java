@@ -60,7 +60,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 // push notification to admin for approval can be added here
 
-                List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
+                List<User> adminManagerUsers = userRepository.findAllAdminByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
 
                 String body = "A new payment of amount " + paymentInput.getAmount() + " is pending approval.";
 
