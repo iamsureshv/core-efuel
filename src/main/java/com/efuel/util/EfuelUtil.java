@@ -278,44 +278,48 @@ public class EfuelUtil {
         }
     }
 
-
     public static Map<String, Object> buildMonthDateList(Set<String> dates) {
         // Formatters
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        // Parse and sort dates
-        Set<LocalDate> sortedDates = dates.stream()
+        // Parse dates into LocalDate
+        List<LocalDate> parsedDates = dates.stream()
                 .map(dateStr -> LocalDateTime.parse(dateStr, inputFormatter).toLocalDate())
                 .sorted()
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+                .toList();
 
-        // Handle empty input
-        if (sortedDates.isEmpty()) {
-            return Collections.emptyMap();
+        if (parsedDates.isEmpty()) {
+            return Map.of("months", Collections.emptyList());
         }
 
-        // Get month and year from first date
-        LocalDate referenceDate = sortedDates.iterator().next();
-        String monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                + "-" + referenceDate.getYear();
+        // Group by Month-Year, but use SET to remove duplicates
+        Map<String, Set<LocalDate>> grouped = parsedDates.stream()
+                .collect(Collectors.groupingBy(
+                        d -> d.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + d.getYear(),
+                        LinkedHashMap::new,
+                        Collectors.toCollection(TreeSet::new) // TreeSet keeps unique + sorted
+                ));
 
-        // Build date_list
-        List<Map<String, String>> dateList = sortedDates.stream()
-                .map(d -> {
-                    Map<String, String> map = new HashMap<>();
-                    map.put("date", d.format(outputFormatter));
-                    return map;
-                })
-                .collect(Collectors.toList());
+        // Build list of months with date_list
+        List<Map<String, Object>> monthsList = new ArrayList<>();
+        for (Map.Entry<String, Set<LocalDate>> entry : grouped.entrySet()) {
+            Map<String, Object> monthData = new HashMap<>();
+            monthData.put("month", entry.getKey());
 
-        // Final response
-        Map<String, Object> response = new HashMap<>();
-        response.put("month", monthYear);
-        response.put("date_list", dateList);
+            List<Map<String, String>> dateList = entry.getValue().stream()
+                    .map(d -> Map.of("date", d.format(outputFormatter)))
+                    .toList();
 
-        return response;
+            monthData.put("date_list", dateList);
+            monthsList.add(monthData);
+        }
+
+        return Map.of("months", monthsList);
     }
+
+
+
 
 
 
