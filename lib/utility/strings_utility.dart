@@ -14,6 +14,8 @@ class StringsUtil {
 
   static const VIEW_ALL = 'View All';
 
+  static const MANDATORY_FIELDS_TEXT = "Please fill all mandatory fields";
+
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
   static const UPDATE_SUBMISSION_MSG =
@@ -172,6 +174,20 @@ class StringsUtil {
   static const APPROVED_TEXT = "Approved";
   static const APPROVE_TEXT = "Approve";
 
+  //popup labels
+  static const EDIT_KEY = 'Edit';
+  static const EDIT_VALUE = 'edit';
+  static const REMOVE_KEY = 'Remove';
+  static const REMOVE_VALUE = 'remove';
+  static const DELETE_KEY = 'Delete';
+  static const DELETE_VALUE = 'delete';
+
+//Confirm Dialog
+
+  static const CONFIRM_DELETE_HEADER = "Delete User";
+  static const CONFIRM_DELETE_MESSAGE =
+      "Are you sure want to delete this user?";
+
   //Role
   static const ROLE_ADMIN = 'ADMIN';
   static const ROLE_MANAGER = 'MANAGER';
@@ -196,6 +212,12 @@ class StringsUtil {
       "You have unsaved data on this page. If you go back, all changes will be lost. Do you want to continue?";
 
   static const STORE_PATH_FILE = '/storage/emulated/0/Download';
+
+  //Credit
+  static const CREDIT_CUSTOMER_DETAILS = 'Credit Customer Details';
+  static const TRANSACTION_DETAILS = 'Transactions Details';
+  static const GIVEN_CREDIT_TAB = 'Given Credit';
+  static const PAYMENT_RECEIVED_TAB = 'Payment Received';
 
   static final EMOJI_DENY_REGEX = RegExp(
       r'[\u{1F600}-\u{1F64F}]'

@@ -91,8 +91,8 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
           product.paymentType!.isEmpty ||
           product.total == 0.0) {
         // Show error and return early
-        Utils.showToasts("Please fill all mandatory fields correctly", context,
-            ToastGravity.CENTER);
+        Utils.showToasts(
+            StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
 
         return;
       }

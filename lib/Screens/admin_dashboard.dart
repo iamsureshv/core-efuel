@@ -85,7 +85,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Container(
-                    color: Colors.blue,
+                    // color: Colors.blue,
                     height: constraints.maxHeight * 0.25, // 30% of screen
                     width: double.infinity,
                     child: Column(
@@ -96,13 +96,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ),
                   Container(
-                    color: Colors.red,
-                    height: constraints.maxHeight * 0.45,
+                    // color: Colors.red,
+                    height: constraints.maxHeight * 0.46,
                     width: double.infinity,
                     child: Column(
                       children: [
                         SizedBox(height: sectionSpacing),
-                        _buildFeatureButtons(constraints),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: constraints.maxHeight * 0.01,
+                          ),
+                          child: _buildFeatureButtons(constraints),
+                        ),
                         SizedBox(height: sectionSpacing),
                         FuelStockSection(
                             petrolPumpId: petrolPumpId,
@@ -111,8 +116,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ),
                   Container(
-                    color: Colors.green,
-                    height: constraints.maxHeight * 0.3,
+                    // color: Colors.green,
+                    height: constraints.maxHeight * 0.29,
                     width: double.infinity,
                     child: Column(
                       children: [
@@ -193,7 +198,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildFeatureButtons(BoxConstraints constraints) {
-    final buttonSize = constraints.maxHeight * 0.1;
+    final buttonSize = constraints.maxHeight * 0.11;
     final iconSize = constraints.maxHeight * 0.04;
     final fontSize = constraints.maxHeight * 0.025;
 
@@ -204,7 +209,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             Container(
               height: buttonSize,
-              width: buttonSize,
+              width: buttonSize * 1.16,
               decoration: BoxDecoration(
                 color: feature['color']!,
                 borderRadius: BorderRadius.circular(buttonSize * 0.3),

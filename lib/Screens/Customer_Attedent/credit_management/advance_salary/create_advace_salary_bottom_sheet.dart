@@ -68,18 +68,19 @@ class _CreateAdvanceSalaryBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final leaveState = ref.watch(shiftLeaveRequestProvider);
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        _buildForm(context, leaveState),
+        _buildForm(context, validationState),
         if (_isLoading) _buildLoader(context),
       ],
     );
   }
 
-  Widget _buildForm(BuildContext context, ShiftLeaveRequestState leaveState) {
+  Widget _buildForm(
+      BuildContext context, CommonFieldsValidationNotifier leaveState) {
     return Container(
       padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       decoration: BoxDecoration(
@@ -109,7 +110,7 @@ class _CreateAdvanceSalaryBottomSheetState
     );
   }
 
-  Widget _buildInputFields(ShiftLeaveRequestState leaveState) {
+  Widget _buildInputFields(CommonFieldsValidationNotifier leaveState) {
     return Column(
       children: [
         Row(
@@ -118,7 +119,7 @@ class _CreateAdvanceSalaryBottomSheetState
               child: CommonDateFieldWidget(
                 header: "From Date*",
                 controller: _fromDateController,
-                errorText: null,
+                errorText: leaveState.firstFieldError,
                 onTaped: (_) => _selectDate(),
               ),
             ),
@@ -127,11 +128,13 @@ class _CreateAdvanceSalaryBottomSheetState
               child: CommonTextFieldWidget(
                 header: "Advance Amount Request*",
                 placeholder: "Enter Amount",
-                errorText: leaveState.advanceAmountError,
+                errorText: leaveState.secondFieldError,
                 controller: _advanceAmountController,
-                onChanged: (value) =>
-                    ref.read(shiftLeaveRequestProvider).setAdvanceAmount(value),
-                isNumberEnable: true,
+                onChanged: (value) => ref
+                    .read(commonFormFieldsValidationProvider)
+                    .setsecondField(value),
+                isDecimalEnable: true,
+                isLastField: true,
               ),
             ),
           ],
@@ -140,10 +143,11 @@ class _CreateAdvanceSalaryBottomSheetState
         CommonTextFieldWidget(
           header: "Purpose*",
           placeholder: "Enter Purpose",
-          errorText: leaveState.purposeError,
+          errorText: leaveState.thirdFieldError,
           controller: _purposeController,
           onChanged: (value) =>
-              ref.read(shiftLeaveRequestProvider).setPurpose(value),
+              ref.read(commonFormFieldsValidationProvider).setThirdField(value),
+          isLastField: true,
         ),
       ],
     );
@@ -181,11 +185,12 @@ class _CreateAdvanceSalaryBottomSheetState
   }
 
   Widget _buildLoader(BuildContext context) {
-    return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SizedBox(
-        height: Constant.CONTAINER_SIZE_300,
+    return Positioned.fill(
+      // padding:
+      //     EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Container(
+        color: Constant.transparent,
+        // height: Constant.CONTAINER_SIZE_300,
         child: Center(child: ColorLoader3()),
       ),
     );
@@ -203,6 +208,9 @@ class _CreateAdvanceSalaryBottomSheetState
         setState(() {
           _fromDateController.text = DateFormat('dd-MM-yyyy').format(date);
         });
+        ref
+            .watch(commonFormFieldsValidationProvider.notifier)
+            .setfirstField(_fromDateController.text);
       },
       currentTime: now,
       locale: picker.LocaleType.en,
@@ -210,14 +218,17 @@ class _CreateAdvanceSalaryBottomSheetState
   }
 
   void _validateAndSubmit() {
-    if (_fromDateController.text.isEmpty || _purposeController.text.isEmpty) {
-      Fluttertoast.showToast(
-        msg: "Please select mandatory fields",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Constant.RED_PRIMARY,
-        textColor: Constant.WHITE_PRIMARY,
-      );
+    final isValid = ref
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateThreeFields(
+          context,
+          _fromDateController.text,
+          _advanceAmountController.text,
+          _purposeController.text,
+        );
+    if (!isValid) {
+      Utils.showToasts(
+          "Please select mandatory fields", context, ToastGravity.CENTER);
       return;
     }
 

@@ -252,20 +252,18 @@ class _SalesCalculationPageState
               onPressed: () async {
                 final currentIndex = _mainTabController.index;
 
-                // if (currentIndex == 0) {
-                //   final isValid = await _validateDispensingUnitData(context);
+                if (currentIndex == 0) {
+                  final isValid = await _validateDispensingUnitData(context);
 
-                //   if (!isValid) {
-                //     // Utils.showToast(
-                //     //     "Please complete all required fields before continuing.");
-                //     Utils.showToasts(
-                //       "Please complete all required fields before continuing.",
-                //       context,
-                //       ToastGravity.CENTER,
-                //     );
-                //     return;
-                //   }
-                // }
+                  if (!isValid) {
+                    Utils.showToasts(
+                      "Please complete all required fields before continuing.",
+                      context,
+                      ToastGravity.CENTER,
+                    );
+                    return;
+                  }
+                }
 
                 final nextIndex = currentIndex + 1;
 
@@ -312,7 +310,7 @@ class _SalesCalculationPageState
   }
 
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
-    final provider = ref.read(salesCalculationProvider);
+    final provider = ref.watch(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
     Utils.printLog("  fuelSaleRequests :: $fuelSaleRequests");
     if (fuelSaleRequests.isEmpty) {
@@ -334,8 +332,8 @@ class _SalesCalculationPageState
       final hasTime = request.time != null && request.time!.isNotEmpty;
       final readings = request.nozzleReadings;
 
-      if (!hasImage) {
-        Utils.showToasts("Please upload receipt image for unit $unit", context,
+      if (!hasTime) {
+        Utils.showToasts("Please select a time for unit $unit", context,
             ToastGravity.CENTER);
         return false;
       }
@@ -346,10 +344,9 @@ class _SalesCalculationPageState
         return false;
       }
 
-      if (!hasTime) {
-        Utils.showToasts("Please select a time for unit $unit", context,
+      if (!hasImage) {
+        Utils.showToasts("Please upload receipt image for unit $unit", context,
             ToastGravity.CENTER);
-        // Utils.showToast("Please select a time for unit $unit");
         return false;
       }
 

@@ -74,11 +74,11 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tabindex=ref.watch(selectedTabIndexProvider);
-    setState((){
-if(tabindex!=0){
-  selectedTabIndex=tabindex;
-}
+    final tabindex = ref.watch(selectedTabIndexProvider);
+    setState(() {
+      if (tabindex != 0) {
+        selectedTabIndex = tabindex;
+      }
     });
     return WillPopScope(
       onWillPop: () async {
@@ -278,7 +278,7 @@ if(tabindex!=0){
                                 ),
                               ),
                               Text(
-                                item.createdDate ?? '',
+                                Utils.toSlashDateFormat(item.createdDate ?? ''),
                                 style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_SECONDARY,
@@ -289,17 +289,22 @@ if(tabindex!=0){
                             ],
                           ),
                           trailing: SizedBox(
-                            width: Constant.CONTAINER_SIZE_100,
+                            width: Constant.CONTAINER_SIZE_120,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
+                                SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                                    color: Constant.GREEN_PRIMARY,
+                                    height: Constant.CONTAINER_SIZE_12,
+                                    width: Constant.CONTAINER_SIZE_12),
+                                SizedBox(width: Constant.SIZE_04),
                                 Text(
-                                  item.creditRequestedType ?? '',
+                                  item.requestedAmount.toString(),
                                   style: AppStyles.customTextStyle(
                                     context,
-                                    Constant.BLACK_SECONDARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
+                                    Constant.GREEN_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_18,
                                   ),
                                 ),
                                 SizedBox(width: Constant.CONTAINER_SIZE_10),

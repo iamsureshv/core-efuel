@@ -270,7 +270,7 @@ class _ConfirmPaymentBottomSheetState
                                   });
                             } else {
                               Utils.showToasts(
-                                  "Please fill all mandatory fields",
+                                  StringsUtil.MANDATORY_FIELDS_TEXT,
                                   context,
                                   ToastGravity.CENTER);
                             }

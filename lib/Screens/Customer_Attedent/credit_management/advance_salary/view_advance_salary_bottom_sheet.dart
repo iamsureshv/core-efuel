@@ -80,7 +80,8 @@ class _ViewPendingAdvanceSalaryBottomSheetState
           SizedBox(height: Constant.CONTAINER_SIZE_20),
           _buildHeaderWithDelete(context),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
-          _buildLabelValue("Date of Request", widget.data.requestedDate ?? ""),
+          _buildLabelValue("Date of Request",
+              Utils.toSlashDateFormat(widget.data.requestedDate ?? "")),
           _buildDivider(),
           _buildLabelValue("Requested Amount",
               widget.data.requestedAmount?.toString() ?? ""),
@@ -123,16 +124,27 @@ class _ViewPendingAdvanceSalaryBottomSheetState
 
   Widget _buildLabelValue(String label, String value) {
     return Padding(
-      padding: EdgeInsets.only(bottom: Constant.SIZE_03),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: AppStyles.customTextStyle(context, Colors.grey,
-                  Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14)),
-          Text(value,
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(context, Colors.grey,
+                    Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14)),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(value,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16)),
+            ),
+          ),
         ],
       ),
     );

@@ -181,7 +181,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               if (vendorNameController.text.isEmpty ||
                   invoiceNoController.text.isEmpty ||
                   roundOffController.text.isEmpty) {
-                Utils.showToasts("Please fill all mandatory fields", context,
+                Utils.showToasts(StringsUtil.MANDATORY_FIELDS_TEXT, context,
                     ToastGravity.CENTER);
                 return;
               }

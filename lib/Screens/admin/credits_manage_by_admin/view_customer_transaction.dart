@@ -76,12 +76,13 @@ class _TransactionDetailsScreenState
         ref.watch(getCreditCustomerDetailsProvider(params));
 
     return Scaffold(
-      // backgroundColor: Colors.white,
       appBar: AppBar(
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.WHITE_SECONDARY,
         title: Text(
-          viewSelected ? "Credit Customer Details" : "Transactions Details",
+          viewSelected
+              ? StringsUtil.CREDIT_CUSTOMER_DETAILS
+              : StringsUtil.TRANSACTION_DETAILS,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
@@ -97,15 +98,17 @@ class _TransactionDetailsScreenState
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 6.0),
-            child: viewSelected && !widget.idViewOnly && userRole == 'ADIMN'
+            child: viewSelected &&
+                    !widget.idViewOnly &&
+                    userRole == StringsUtil.ROLE_ADMIN
                 ? Utils.buildPopupMenus(
                     context: context,
                     color: Constant.BLACK_PRIMARY,
                     menuItems: [
                       PopupMenuEntryData(
-                        label: 'Edit',
+                        label: StringsUtil.EDIT_KEY,
                         iconAsset: ImageAndSvgUtils.EDIT_SVG,
-                        value: 'edit',
+                        value: StringsUtil.EDIT_VALUE,
                         onTap: () {
                           creditCustomerData.whenOrNull(
                             data: (data) {
@@ -121,14 +124,14 @@ class _TransactionDetailsScreenState
                         },
                       ),
                       PopupMenuEntryData(
-                        label: 'Remove',
+                        label: StringsUtil.DELETE_KEY,
                         iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
-                        value: 'remove',
+                        value: StringsUtil.REMOVE_VALUE,
                         onTap: () {
                           Utils.showCustomDialogueBox(
                             context: context,
-                            title: "Remove User",
-                            message: "Are you sure want to remove",
+                            title: StringsUtil.CONFIRM_DELETE_HEADER,
+                            message: StringsUtil.CONFIRM_DELETE_MESSAGE,
                             onConfirm: () async {
                               if (mounted) setState(() => _isLoading = true);
                               final params = {
@@ -181,7 +184,7 @@ class _TransactionDetailsScreenState
               children: [
                 // Always show the customer card
                 _buildCustomerCard(creditCustomerData),
-                const SizedBox(height: 12),
+                SizedBox(height: Constant.CONTAINER_SIZE_12),
 
                 // Conditionally show either the customer details or the full transaction UI
                 if (viewSelected)
@@ -191,22 +194,24 @@ class _TransactionDetailsScreenState
                           creditCustomerData) // you can define this
                 else ...[
                   _buildActionButtons(),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
                   _buildPaymentStatusTabs(),
                   SizedBox(height: Constant.SIZE_10),
 
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    margin: EdgeInsets.symmetric(
+                        horizontal: Constant.CONTAINER_SIZE_16),
                     decoration: BoxDecoration(
                       color: Constant.TAB_COLOR,
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_25),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Constant.SIZE_04),
                             child: TextButton(
                               onPressed: () {
                                 setState(
@@ -218,17 +223,18 @@ class _TransactionDetailsScreenState
                                         ? Constant.GREEN_PRIMARY
                                         : Colors.transparent,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
+                                  borderRadius: BorderRadius.circular(
+                                      Constant.CONTAINER_SIZE_25),
                                 ),
                               ),
                               child: Text(
-                                'Given Credit',
+                                StringsUtil.GIVEN_CREDIT_TAB,
                                 style: AppStyles.customTextStyle(
                                   context,
                                   selectedTab == PaymentTab.givenCredit
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
+                                  Constant.FONT_WEIGHT_500,
                                   Constant.CONTAINER_SIZE_16,
                                 ),
                               ),
@@ -240,7 +246,6 @@ class _TransactionDetailsScreenState
                             onPressed: () {
                               setState(() =>
                                   selectedTab = PaymentTab.paymentReceived);
-                              Utils.printLog("selectedTab: $selectedTab");
                             },
                             style: TextButton.styleFrom(
                               backgroundColor:
@@ -248,17 +253,18 @@ class _TransactionDetailsScreenState
                                       ? Constant.GREEN_PRIMARY
                                       : Colors.transparent,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(
+                                    Constant.CONTAINER_SIZE_25),
                               ),
                             ),
                             child: Text(
-                              'Payment Received',
+                              StringsUtil.PAYMENT_RECEIVED_TAB,
                               style: AppStyles.customTextStyle(
                                 context,
                                 selectedTab == PaymentTab.paymentReceived
                                     ? Constant.WHITE_PRIMARY
                                     : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
+                                Constant.FONT_WEIGHT_500,
                                 Constant.CONTAINER_SIZE_16,
                               ),
                             ),
@@ -268,7 +274,6 @@ class _TransactionDetailsScreenState
                     ),
                   ),
                   SizedBox(height: Constant.SIZE_10),
-
                   // Main transaction list
                   Expanded(
                     child: selectedTab == PaymentTab.givenCredit
@@ -278,10 +283,7 @@ class _TransactionDetailsScreenState
                 ],
               ],
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              )
+            if (_isLoading) Center(child: ColorLoader3())
           ],
         ),
       ),
@@ -292,8 +294,8 @@ class _TransactionDetailsScreenState
     AsyncValue<ViewCreditCustomerProfileModel> creditCustomerData,
   ) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      height: 130,
+      margin: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+      height: Constant.CONTAINER_SIZE_130,
       child: creditCustomerData.when(
         data: (data) {
           final customerData = data.profileData;
@@ -304,7 +306,7 @@ class _TransactionDetailsScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_20,
                 ),
               ),
@@ -316,7 +318,8 @@ class _TransactionDetailsScreenState
               // 🔹 Background image
               Positioned.fill(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_16),
                   child: Image.asset(
                     ImageAndSvgUtils.CREDIT_CARD,
                     fit: BoxFit.cover,
@@ -327,9 +330,10 @@ class _TransactionDetailsScreenState
               // 🔹 Foreground customer details
               Positioned.fill(
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_16),
                     color: Colors.black
                         .withOpacity(0.5), // semi-transparent overlay
                   ),
@@ -437,9 +441,9 @@ class _TransactionDetailsScreenState
 
   Widget _buildActionButtons() {
     return SizedBox(
-      height: 38,
+      height: Constant.CONTAINER_SIZE_38,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
         child: Row(
           children: [
             Expanded(
@@ -507,7 +511,7 @@ class _TransactionDetailsScreenState
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: Constant.SIZE_08),
             Expanded(
               child: OutlinedButton(
                 onPressed: () {
@@ -538,7 +542,7 @@ class _TransactionDetailsScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.GREEN_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
@@ -555,13 +559,13 @@ class _TransactionDetailsScreenState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
           child: Text(
             'Payment Status',
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w600,
+              Constant.FONT_WEIGHT_600,
               Constant.CONTAINER_SIZE_24,
             ),
           ),
@@ -607,16 +611,16 @@ class _TransactionDetailsScreenState
         );
       },
       child: Container(
-        height: 30,
-        width: 130,
-        margin: const EdgeInsets.only(right: 10),
+        height: Constant.CONTAINER_SIZE_30,
+        width: Constant.CONTAINER_SIZE_130,
+        margin: EdgeInsets.only(right: Constant.SIZE_10),
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
               : Constant.WHITE_PRIMARY,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: Row(
@@ -640,8 +644,8 @@ class _TransactionDetailsScreenState
                       });
                     },
                     child: SizedBox(
-                      height: 10,
-                      width: 10,
+                      height: Constant.SIZE_10,
+                      width: Constant.SIZE_10,
                       child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
                     ),
                   )

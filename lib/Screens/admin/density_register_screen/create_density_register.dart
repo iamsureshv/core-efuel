@@ -398,7 +398,7 @@ class CreateDensityRegisterState
 
       if (missingDensityFuelTypes.isNotEmpty) {
         message +=
-            'Please fill all mandatory fields for: ${missingDensityFuelTypes.join(", ")}.\n';
+            '${StringsUtil.MANDATORY_FIELDS_TEXT} for: ${missingDensityFuelTypes.join(", ")}.\n';
       }
 
       if (missingImageFuelTypes.isNotEmpty) {

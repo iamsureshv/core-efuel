@@ -64,13 +64,19 @@ class ViewAdvanceSalaryApprovalBottomSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const DragIndicatorWidget(),
+            SizedBox(height: Constant.SIZE_10),
             _buildTitle("Advance Salary"),
             SizedBox(height: Constant.SIZE_10),
-            _buildLabelAndValue("Advance Amount",
-                widget.requestData.requestedAmount.toString()),
+            _buildLabelAndValue(
+                "Advance Amount", widget.requestData.requestedAmount.toString(),
+                highlight: true),
             const DividerWidget(),
             _buildLabelAndValue(
                 "Employee Name", widget.requestData.requestedByUser ?? ""),
+            const DividerWidget(),
+            _buildLabelAndValue("Date",
+                Utils.toSlashDateFormat(widget.requestData.createdDate ?? "")),
             const DividerWidget(),
             _buildLabelAndValue("Purpose of Advance",
                 widget.requestData.requestedPurpose ?? ""),
@@ -95,14 +101,14 @@ class ViewAdvanceSalaryApprovalBottomSheetState
             context,
             Constant.BLACK_PRIMARY,
             FontWeight.w600,
-            Constant.CONTAINER_SIZE_20,
+            Constant.CONTAINER_SIZE_24,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildLabelAndValue(String label, String value) {
+  Widget _buildLabelAndValue(String label, String value, {bool? highlight}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -111,11 +117,27 @@ class ViewAdvanceSalaryApprovalBottomSheetState
           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
               FontWeight.w400, Constant.CONTAINER_SIZE_14),
         ),
-        SizedBox(height: Constant.SIZE_02),
-        Text(
-          value,
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w600, Constant.CONTAINER_SIZE_20),
+        SizedBox(height: Constant.SIZE_05),
+        Row(
+          children: [
+            if (highlight == true)
+              SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                  color: Constant.BLACK_PRIMARY,
+                  height: Constant.CONTAINER_SIZE_20,
+                  width: Constant.CONTAINER_SIZE_20),
+            SizedBox(width: Constant.SIZE_04),
+            Text(
+              value,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                highlight == true
+                    ? Constant.CONTAINER_SIZE_28
+                    : Constant.CONTAINER_SIZE_20,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -168,8 +190,8 @@ class ViewAdvanceSalaryApprovalBottomSheetState
                         .validateSingleFiels(context, _remarksController.text);
 
                     if (!isValid) {
-                      Utils.showToasts(
-                          "Please enter approve amount", context, ToastGravity.CENTER);
+                      Utils.showToasts("Please enter approve amount", context,
+                          ToastGravity.CENTER);
                       return;
                     }
                     Utils.showCustomDialogueBox(
@@ -257,7 +279,6 @@ class ViewAdvanceSalaryApprovalBottomSheetState
         'partUrl': NetworkUrl.approveAdvanceSalaryUrl
       };
 
- 
       final response =
           await ref.read(approveAdvanceSalaryProvider(params).future);
 

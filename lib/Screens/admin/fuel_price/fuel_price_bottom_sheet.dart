@@ -344,7 +344,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
 
   //   if (!isValid) {
   //     Utils.showToasts(
-  //         "Please fill all mandatory fields", context, ToastGravity.CENTER);
+  //         StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
   //     return;
   //   }
 

@@ -251,7 +251,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
 
               final productList = ref.read(addedProductsProvider);
               if (!isValid) {
-                Utils.showToasts("Please fill all mandatory fields", context,
+                Utils.showToasts(StringsUtil.MANDATORY_FIELDS_TEXT, context,
                     ToastGravity.CENTER);
                 return;
               }

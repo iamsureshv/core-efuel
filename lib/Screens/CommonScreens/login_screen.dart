@@ -529,7 +529,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (!isValid) {
       Utils.showToasts(
-          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+          StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
       return;
     }
     setState(() => _isLoading = true);
@@ -548,11 +548,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       Utils.printLog(
           "Duplicate :::::::::::${responseData.alreadyLoggedInDeviceId ?? ""}");
       if (responseData.anotherDeviceLoggedIn == true) {
-        // Utils.showToast("${responseData.message ?? ""}");
         _showAlreadyLoggedInDialog(
+            // ignore: use_build_context_synchronously
             context: context,
             onConfirm: () {
-              // NavUtil.onBackPressed(context);
               _handleduplicateLogin(responseData.userId ?? 0);
             });
         Utils.printLog(
@@ -568,8 +567,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           // ignore: use_build_context_synchronously
           Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
         } else {
+          // ignore: use_build_context_synchronously
           Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
-          // }
         }
       }
     } catch (e) {
@@ -617,6 +616,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           // ignore: use_build_context_synchronously
           Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
         } else {
+          // ignore: use_build_context_synchronously
           Utils.showToasts(responseData.message!, context, ToastGravity.CENTER);
         }
       }
@@ -629,34 +629,6 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       if (mounted) setState(() => _isLoading = false);
     }
   }
-
-  // Future<void> _submitAnnouncementSafely() async {
-  //   setState(() => _isLoading = true);
-
-  //   try {
-  //     final params = {'partUrl': NetworkUrl.logoutApiUrl};
-
-  //     final response = await ref.read(postApiThroughUrlProvider(params).future);
-
-  //     final message = response.message?.isNotEmpty == true
-  //         ? response.message
-  //         : response.error;
-
-  //     if (message?.isNotEmpty == true) {
-  //       // ignore: use_build_context_synchronously
-  //       Utils.showToasts(message!, context, ToastGravity.CENTER);
-
-  //       if (mounted) {
-  //         setState(() => _isLoading = false);
-  //         NavUtil.clearAndNavigateTo(context, const LoginScreen());
-  //       }
-  //     }
-  //   } catch (e) {
-  //     if (mounted) {
-  //       setState(() => _isLoading = false);
-  //     }
-  //   }
-  // }
 
   Future<void> _saveUserData(Login response) async {
     await SharedPreferenceUtils.saveDataInSF(StringsUtil.TOKEN, response.token);
@@ -714,4 +686,3 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 }
-//359

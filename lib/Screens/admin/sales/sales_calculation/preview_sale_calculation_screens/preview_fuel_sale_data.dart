@@ -23,10 +23,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       final savedData = ref.read(salesCalculationProvider);
       final fuelSaleRequestsList = savedData.fuelSaleRequests;
 
-      // Utils.printLog(
-      //   "Saved fuelSaleRequests: ${jsonEncode(fuelSaleRequestsList?.map((e) => e.toJson()).toList())}",
-      // );
-
       if (fuelSaleRequestsList == null || fuelSaleRequestsList.isEmpty) return;
 
       subTabs.addAll(fuelSaleRequestsList.map((e) => e.dispensingUnit ?? ""));
@@ -108,8 +104,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                       },
                       child: Container(
                         margin: const EdgeInsets.symmetric(vertical: 6),
-                        padding:
-                            EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
                         decoration: BoxDecoration(
                           color: Constant.WHITE_SECONDARY,
                           borderRadius: BorderRadius.circular(12),
@@ -170,47 +165,48 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
               ),
             ),
           ),
-          Container(
-            decoration: AppStyles.cardContainerDecoration(context),
-            margin: const EdgeInsets.all(12.0),
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Sales Volume",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_20,
-                      )),
-                  const SizedBox(height: 10),
-                  ...List.generate(nozzles.length, (index) {
-                    final item = nozzles[index];
-                    return Column(
-                      children: [
-                        _buildNozzleSection(
-                          id: index,
-                          nozzle: item.nozzleId?.toString() ?? "-",
-                          opening: item.openingReading?.toString() ?? "-",
-                          closing: item.closingReading?.toString() ?? "-",
-                          saleVolume: item.saleVolume?.toString() ?? "-",
-                          saleAmount: item.saleAmount?.toString() ?? "-",
-                          dispensingUnit: selectedDU,
-                          pricePerLiter: 0.0,
-                          cumulativeVolume:
-                              item.cumulativeVolume?.toString() ?? "-",
-                        ),
-                        if (index < nozzles.length - 1) const Divider(),
-                        const SizedBox(height: 20),
-                      ],
-                    );
-                  }),
-                ],
+          if (nozzles != null && nozzles.isNotEmpty)
+            Container(
+              decoration: AppStyles.cardContainerDecoration(context),
+              margin: const EdgeInsets.all(12.0),
+              child: Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Sales Volume",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_600,
+                          Constant.CONTAINER_SIZE_20,
+                        )),
+                    const SizedBox(height: 10),
+                    ...List.generate(nozzles.length, (index) {
+                      final item = nozzles[index];
+                      return Column(
+                        children: [
+                          _buildNozzleSection(
+                            id: index,
+                            nozzle: item.nozzleId?.toString() ?? "-",
+                            opening: item.openingReading?.toString() ?? "-",
+                            closing: item.closingReading?.toString() ?? "-",
+                            saleVolume: item.saleVolume?.toString() ?? "-",
+                            saleAmount: item.saleAmount?.toString() ?? "-",
+                            dispensingUnit: selectedDU,
+                            pricePerLiter: 0.0,
+                            cumulativeVolume:
+                                item.cumulativeVolume?.toString() ?? "-",
+                          ),
+                          if (index < nozzles.length - 1) const Divider(),
+                          const SizedBox(height: 20),
+                        ],
+                      );
+                    }),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -398,8 +394,33 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
   }
 
   Widget _buildClosingVolumeList(List<ClosingVolumeInputs> closingVolumeData) {
-    final List<Widget> rows = [];
+    // Check if no data exists (empty or all closingVolume lists are empty)
+    final bool hasNoData = closingVolumeData.isEmpty ||
+        closingVolumeData.every((item) =>
+            item.closingVolume == null || item.closingVolume!.isEmpty);
 
+    if (hasNoData) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: AppStyles.cardContainerDecoration(context),
+          alignment: Alignment.center,
+          child: Text(
+            "No data found",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_22,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Otherwise build rows
+    final List<Widget> rows = [];
     for (var fuelItem in closingVolumeData) {
       final fuelKey = fuelItem.fuelType ?? '';
       final tankNumbers = fuelItem.tankNumbers ?? [];
@@ -417,7 +438,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                 "$fuelKey - Tank $tankNo",
                 volume?.toString() ?? '',
               ),
-              // Add divider only if it's not the last item
               if (!(fuelItem == closingVolumeData.last &&
                   i == tankNumbers.length - 1))
                 const DividerWidget(),
@@ -440,6 +460,50 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       ),
     );
   }
+
+  // Widget _buildClosingVolumeList(List<ClosingVolumeInputs> closingVolumeData) {
+  //   final List<Widget> rows = [];
+
+  //   for (var fuelItem in closingVolumeData) {
+  //     final fuelKey = fuelItem.fuelType ?? '';
+  //     final tankNumbers = fuelItem.tankNumbers ?? [];
+  //     final volumes = fuelItem.closingVolume ?? [];
+
+  //     for (int i = 0; i < tankNumbers.length; i++) {
+  //       final tankNo = tankNumbers[i];
+  //       final volume = (i < volumes.length) ? volumes[i] : null;
+
+  //       rows.add(
+  //         Column(
+  //           children: [
+  //             _buildRow(
+  //               context,
+  //               "$fuelKey - Tank $tankNo",
+  //               volume?.toString() ?? '',
+  //             ),
+  //             // Add divider only if it's not the last item
+  //             if (!(fuelItem == closingVolumeData.last &&
+  //                 i == tankNumbers.length - 1))
+  //               const DividerWidget(),
+  //           ],
+  //         ),
+  //       );
+  //     }
+  //   }
+
+  //   return Padding(
+  //     padding: const EdgeInsets.all(12),
+  //     child: SingleChildScrollView(
+  //       child: Container(
+  //         padding: const EdgeInsets.all(12),
+  //         decoration: AppStyles.cardContainerDecoration(context),
+  //         child: Column(
+  //           children: rows,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildRow(BuildContext context, String label, dynamic value) {
     return Padding(

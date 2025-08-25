@@ -590,13 +590,26 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
   }
 
   Future<void> _takePicture() async {
-    final pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.camera);
-    if (pickedFile != null) {
-      final file = File(pickedFile.path);
-      setState(() => _imageFile = file);
-      widget.onImageSelected(file);
-    }
+    final picker = ImagePicker();
+
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: false,
+      (pickedFile) async {
+        if (pickedFile != null) {
+          final file = File(pickedFile.path);
+          setState(() => _imageFile = file);
+          widget.onImageSelected(file);
+        } else {
+          Utils.showToasts(
+            "No image captured.",
+            context,
+            ToastGravity.CENTER,
+          );
+        }
+      },
+    );
   }
 
   void _deleteImage() {

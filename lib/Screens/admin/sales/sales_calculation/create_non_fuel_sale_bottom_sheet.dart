@@ -102,8 +102,8 @@ class _CreateNonFuelSaleBottomSheetState
 
   Future<void> _submitData() async {
     if (!_validateFields()) {
-      Utils.showToasts("Please fill all mandatory fields correctly", context,
-          ToastGravity.CENTER);
+      Utils.showToasts(
+          StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
       return;
     }
 

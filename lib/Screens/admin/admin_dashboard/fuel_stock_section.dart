@@ -88,16 +88,10 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                     ),
                   );
                 },
-                loading: () => Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: screenHeight * 0.035),
-                      child: Center(child: ColorLoader3()),
-                    ),
+                loading: () => Center(child: ColorLoader3()),
                 error: (err, stack) => Column(
                       children: [
                         Container(
-                          // height: double.minPositive,
-                          // color: Colors.red.withOpacity(0.1),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
                                 vertical: screenHeight * 0.035),
@@ -159,6 +153,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: screenHeight * 0.008),
           Row(
             children: [
               Text(
@@ -167,7 +162,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                   context,
                   Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_500,
-                  screenWidth * 0.050,
+                  screenWidth * 0.053,
                 ),
                 textScaler: TextScaler.linear(
                   Utils.textScaleFactor(context), // your existing method
@@ -179,7 +174,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                   context,
                   Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_400,
-                  screenWidth * 0.035,
+                  screenWidth * 0.038,
                 ),
                 textScaler: TextScaler.linear(
                   Utils.textScaleFactor(context), // your existing method
@@ -194,12 +189,13 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               context,
               Constant.BLACK_PRIMARY,
               Constant.FONT_WEIGHT_600,
-              screenWidth * 0.055,
+              screenWidth * 0.058,
             ),
             textScaler: TextScaler.linear(
               Utils.textScaleFactor(context), // your existing method
             ),
           ),
+          SizedBox(height: screenHeight * 0.008),
         ],
       ),
     );

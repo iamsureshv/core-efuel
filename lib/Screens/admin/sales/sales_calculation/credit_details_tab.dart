@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/creditSaleCalculation.dart';
 
 // Separate providers for each double
 final totalCreditGivenProvider = StateProvider<double>((ref) => 0.0);
@@ -31,69 +32,66 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
   }
 
   void _showBottomDetails(BuildContext context, Map<String, dynamic> entry) {
-    final List<Map<String, dynamic>> fuel =
-        List<Map<String, dynamic>>.from(entry['fuel'] ?? []);
-    final List<Map<String, dynamic>> nonFuel =
-        List<Map<String, dynamic>>.from(entry['non_fuel'] ?? []);
+    final List<Fuel> fuels = (entry['fuel'] as List?)
+            ?.map((e) => e is Fuel ? e : Fuel.fromJson(e))
+            .toList() ??
+        [];
+
+    final List<NonFuel> nonFuels = (entry['non_fuel'] as List?)
+            ?.map((e) => e is NonFuel ? e : NonFuel.fromJson(e))
+            .toList() ??
+        [];
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Constant.WHITE_PRIMARY,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.horizontal_rule, size: 30),
-              const SizedBox(height: 10),
-              if (fuel.isNotEmpty) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Fuel",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "Fuel",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
                 const SizedBox(height: 8),
-                ...fuel.map((item) => _buildDetailRow(
-                      "${item['name']?.toString() ?? ''} (${item['quantity']?.toString() ?? '0'})",
-                      item['description']?.toString() ?? '',
-                      "₹ ${item['price']?.toString() ?? '0'}",
+                ...fuels.map((fuel) => _buildDetailRow(
+                      "${fuel.fuelType} (${fuel.quantity})",
+                      "",
+                      "${fuel.creditAmount}",
                       context,
                     )),
-              ],
-              if (fuel.isNotEmpty && nonFuel.isNotEmpty) const Divider(),
-              if (nonFuel.isNotEmpty) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Non-fuel",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+                const SizedBox(height: 8),
+                const DividerWidget(),
+                const SizedBox(height: 8),
+                Text(
+                  "Non Fuel",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
                 const SizedBox(height: 8),
-                ...nonFuel.map((item) => _buildDetailRow(
-                      item['name']?.toString() ?? '',
-                      "${item['description']?.toString() ?? ''} (${item['quantity']?.toString() ?? '0'})",
-                      "₹ ${item['price']?.toString() ?? '0'}",
+                ...nonFuels.map((nf) => _buildDetailRow(
+                      nf.productName ?? "",
+                      "Qty: ${nf.quantity}",
+                      "${nf.creditAmount}",
                       context,
                     )),
               ],
-            ],
+            ),
           ),
         );
       },
@@ -214,46 +212,60 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
 
   Widget _buildDetailRow(
       String title, String subtitle, String amount, BuildContext context) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (subtitle.isNotEmpty) ...[
+                Text(
+                  subtitle,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+              ],
+              Text(
+                title,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+            ],
           ),
         ),
-        if (subtitle.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_SECONDARY,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
+        const Text(":", style: TextStyle(fontWeight: FontWeight.bold)),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                    color: Constant.BLACK_PRIMARY, height: 10, width: 10),
+                SizedBox(width: Constant.SIZE_04),
+                Text(
+                  amount,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            const Spacer(),
-            const Text(":", style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(width: 4),
-            Text(
-              amount,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-          ],
         ),
         const SizedBox(height: 12),
       ],
@@ -296,8 +308,11 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                 ?.map((e) => {
                       'name': e.name ?? '',
                       'amount': e.amount ?? 0,
-                      'fuel': e.fuel ?? [],
-                      'non_fuel': e.nonFuel ?? [],
+                      'fuel': e.fuel?.map((f) => f.toJson()).toList() ??
+                          [], // ✅ FIXED
+                      'non_fuel':
+                          e.nonFuel?.map((nf) => nf.toJson()).toList() ??
+                              [], // ✅ FIXED
                     })
                 .toList() ??
             [];
@@ -327,14 +342,14 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
         );
 
         // ✅ Update separate providers
-        ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
-        ref.read(totalCreditReceivedProvider.notifier).state =
-            totalCreditReceived;
-        ref.read(totalAdvanceSalaryProvider.notifier).state =
-            totalAdvanceSalary;
-
-        // (Optional) debug logs
-        // print("Given=$totalCreditGiven, Received=$totalCreditReceived, Advance=$totalAdvanceSalary");
+        // ✅ Update separate providers safely
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
+          ref.read(totalCreditReceivedProvider.notifier).state =
+              totalCreditReceived;
+          ref.read(totalAdvanceSalaryProvider.notifier).state =
+              totalAdvanceSalary;
+        });
 
         return Padding(
           padding: const EdgeInsets.all(16.0),
@@ -360,71 +375,6 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           ),
         );
       },
-
-      // data: (response) {
-      //   final data = response.data;
-
-      //   if (data == null) {
-      //     return const Center(child: Text("No data available."));
-      //   }
-
-      //   ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
-      //   ref.read(totalCreditReceivedProvider.notifier).state =
-      //       totalCreditReceived;
-      //   ref.read(totalAdvanceSalaryProvider.notifier).state =
-      //       totalAdvanceSalary;
-
-      //   final creditReceived = data.creditPaymentResponses
-      //           ?.map((e) => {
-      //                 'name': e.name ?? '',
-      //                 'amount': e.amount ?? 0,
-      //               })
-      //           .toList() ??
-      //       [];
-
-      //   final creditGiven = data.creditResponses
-      //           ?.map((e) => {
-      //                 'name': e.name ?? '',
-      //                 'amount': e.amount ?? 0,
-      //                 'fuel': e.fuel ?? [],
-      //                 'non_fuel': e.nonFuel ?? [],
-      //               })
-      //           .toList() ??
-      //       [];
-
-      //   final advanceSalary = data.advanceSalaryResponses
-      //           ?.map((e) => {
-      //                 'name': e.userName ?? '',
-      //                 'amount': e.requestedAmount ?? 0,
-      //               })
-      //           .toList() ??
-      //       [];
-
-      //   return Padding(
-      //     padding: const EdgeInsets.all(16.0),
-      //     child: ListView(
-      //       children: [
-      //         _buildCard(
-      //           context: context,
-      //           title: "Credit Payment Received",
-      //           entries: creditReceived,
-      //         ),
-      //         _buildCard(
-      //           context: context,
-      //           title: "Credit Given",
-      //           entries: creditGiven,
-      //           showArrow: true,
-      //         ),
-      //         _buildCard(
-      //           context: context,
-      //           title: "Advance Salary",
-      //           entries: advanceSalary,
-      //         ),
-      //       ],
-      //     ),
-      //   );
-      // },
-
       loading: () => Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("Error: $err")),
     );

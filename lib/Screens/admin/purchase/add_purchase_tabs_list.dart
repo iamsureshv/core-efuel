@@ -1,10 +1,11 @@
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_purchase_screen.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
-import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
+import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
+import 'package:flutter/foundation.dart';
 
 enum PurchaseStockTab { fuel, nonFuel }
 
@@ -27,73 +28,159 @@ class PurchaseTabScreen extends ConsumerStatefulWidget {
 
 class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
   PurchaseStockTab selectedTab = PurchaseStockTab.fuel;
-
-  bool isFuelSelected = true;
-  List<Map<String, dynamic>> selectedFuelTypes = [];
-  final TextEditingController roundOffController = TextEditingController();
-  String? invoiceDate;
-  String? deliveryDate;
   ViewNonFuelPurchaseModel? nonFuelEditData;
+
+  Map<String, dynamic>? initialInvoiceData; // store initial state
+
   @override
   void initState() {
     super.initState();
+
     if (widget.isEdit) {
       selectedTab = widget.isSelected;
-      if (widget.isSelected == PurchaseStockTab.fuel) {
-      } else {
-        nonFuelEditData = widget.nonFuelData;
-      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted) {
+            if (selectedTab == PurchaseStockTab.nonFuel) {
+              initialInvoiceData = ref.read(invoiceFormProvider).toJson();
+              Utils.printLog(
+                  "Initial Invoice Non-fuel Data: $initialInvoiceData");
+            } else {
+              initialInvoiceData = ref.read(invoiceProvider).toJson();
+              Utils.printLog("Initial Invoice Fuel Data: $initialInvoiceData");
+            }
+          }
+        });
+      });
     }
   }
 
-  bool isInvoiceDataEntered(Map<String, dynamic> data) {
-    return (data['vendorName']?.toString().trim().isNotEmpty ?? false) ||
-        (data['invoiceDate']?.toString().trim().isNotEmpty ?? false) ||
-        (data['deliveryDate']?.toString().trim().isNotEmpty ?? false) ||
-        (data['invoiceNo']?.toString().trim().isNotEmpty ?? false) ||
-        (data['roundOff']?.toString().trim().isNotEmpty ?? false) ||
-        ((data['invoiceAmount'] ?? 0) != 0.0);
+  /// ✅ Generic reusable validation
+  bool _isInvoiceDataEntered(Map<String, dynamic> data, PurchaseStockTab type) {
+    final fuelFields = [
+      'vendorName',
+      'invoiceNo',
+      'invoiceDate',
+      'deliveryDate',
+      'roundOff',
+    ];
+
+    final nonFuelFields = [
+      'vendorName',
+      'invoiceNo',
+      'invoiceDate',
+      'deliveryDate',
+      'grossAmount',
+      'schemeDiscount',
+      'taxableAmount',
+      'cgst',
+      'sgst',
+      'netTotal',
+      'roundOff',
+    ];
+
+    final fieldsToCheck =
+        type == PurchaseStockTab.nonFuel ? nonFuelFields : fuelFields;
+
+    for (final field in fieldsToCheck) {
+      final value = data[field]?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        return true;
+      }
+    }
+
+    // Invoice amount check (common for both Fuel & NonFuel)
+    final invoiceAmount = data['invoiceAmount'];
+    if (invoiceAmount != null && invoiceAmount.toString().trim().isNotEmpty) {
+      if (double.tryParse(invoiceAmount.toString()) != 0.0) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /// Checks if user changed anything (used for Edit mode)
+  bool isEdited(Map<String, dynamic> current) {
+    if (initialInvoiceData == null) return false; // not loaded yet
+    return !mapEquals(initialInvoiceData, current);
+  }
+
+  // Future<bool> _handleBackPress(BuildContext context) async {
+  //   final jsonInvoiceData = widget.isSelected == PurchaseStockTab.nonFuel
+  //       ? ref.watch(invoiceFormProvider).toJson()
+  //       : ref.watch(invoiceProvider).toJson();
+
+  //   Utils.printLog("Json Invoice Data: $jsonInvoiceData");
+
+  //   final hasEnteredData =
+  //       _isInvoiceDataEntered(jsonInvoiceData, widget.isSelected);
+
+  //   if (!widget.isEdit && hasEnteredData) {
+  //     // Add mode: user typed something → show confirmation
+  //     await Utils.showCustomDialogueBox(
+  //       context: context,
+  //       title: StringsUtil.UNDO_HEADER,
+  //       message: StringsUtil.UNDO_MESSAGE,
+  //       onConfirm: () => NavUtil.onBackPressed(context),
+  //     );
+  //   } else if (widget.isEdit && isEdited(jsonInvoiceData)) {
+  //     // Edit mode: data actually changed → show confirmation
+  //     await Utils.showCustomDialogueBox(
+  //       context: context,
+  //       title: StringsUtil.UNDO_HEADER,
+  //       message: StringsUtil.UNDO_MESSAGE,
+  //       onConfirm: () => NavUtil.onBackPressed(context),
+  //     );
+  //   } else {
+  //     // Nothing entered (Add) OR no change (Edit) → just go back
+  //     NavUtil.onBackPressed(context);
+  //   }
+  //   return false;
+  // }
+
+  Future<bool> _handleBackPress(BuildContext context) async {
+    final jsonInvoiceData = selectedTab == PurchaseStockTab.nonFuel
+        ? ref.watch(invoiceFormProvider).toJson()
+        : ref.watch(invoiceProvider).toJson();
+
+    Utils.printLog("Json Invoice Data: $jsonInvoiceData");
+
+    final hasEnteredData = _isInvoiceDataEntered(jsonInvoiceData, selectedTab);
+
+    if (!widget.isEdit && hasEnteredData) {
+      // Add mode: user typed something → show confirmation
+      await Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () => NavUtil.onBackPressed(context),
+      );
+    } else if (widget.isEdit && isEdited(jsonInvoiceData)) {
+      // Edit mode: data actually changed → show confirmation
+      await Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () => NavUtil.onBackPressed(context),
+      );
+    } else {
+      // Nothing entered (Add) OR no change (Edit) → just go back
+      NavUtil.onBackPressed(context);
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final jsonInvoiceData = ref.read(invoiceProvider).toJson();
-    Utils.printLog("Json Invoice Data: $jsonInvoiceData");
-    final hasEnteredData = isInvoiceDataEntered(jsonInvoiceData);
-
     return WillPopScope(
-      onWillPop: () async {
-        if (hasEnteredData) {
-          await Utils.showCustomDialogueBox(
-            context: context,
-            title: StringsUtil.UNDO_HEADER,
-            message: StringsUtil.UNDO_MESSAGE,
-            onConfirm: () => NavUtil.onBackPressed(context),
-          );
-        } else {
-          NavUtil.onBackPressed(context);
-        }
-        return false;
-      },
+      onWillPop: () => _handleBackPress(context),
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: CustomAppBar(
           leading: IconButton(
-            onPressed: () => {
-              if (hasEnteredData)
-                {
-                  Utils.showCustomDialogueBox(
-                    context: context,
-                    title: StringsUtil.UNDO_HEADER,
-                    message: StringsUtil.UNDO_MESSAGE,
-                    onConfirm: () => NavUtil.onBackPressed(context),
-                  ),
-                }
-              else
-                {
-                  NavUtil.onBackPressed(context),
-                }
-            },
+            onPressed: () => _handleBackPress(context),
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           title: widget.isEdit ? "Edit Purchase" : "Add Purchase",
@@ -230,4 +317,4 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
     return list;
   }
-} 
+}

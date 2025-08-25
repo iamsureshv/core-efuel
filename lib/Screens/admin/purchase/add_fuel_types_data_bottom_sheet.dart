@@ -221,7 +221,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
 
                       Navigator.pop(context);
                     } else {
-                      Utils.showToasts("Please fill all mandatory fields",
+                      Utils.showToasts(StringsUtil.MANDATORY_FIELDS_TEXT,
                           context, ToastGravity.CENTER);
                     }
                   },

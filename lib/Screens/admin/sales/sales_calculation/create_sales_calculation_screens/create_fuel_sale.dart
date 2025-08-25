@@ -719,6 +719,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                       dispensingUnit: selectedDU,
                                       pricePerLiter: item.salesAmount ?? 0.0,
                                       cumulativeVolume: cumVolume,
+                                      fuelType: item.fuelType ?? '',
                                     )
                                   : _buildNozzleSection(
                                       id: index,
@@ -734,6 +735,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                           ? item.perLiterPrice ?? 0.0
                                           : 0.0,
                                       cumulativeVolume: cumVolume,
+                                      fuelType: item.fuelType ?? '',
                                     ),
                               const SizedBox(height: 20),
                               if (index < data.length - 1) const Divider(),
@@ -767,10 +769,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             children: [
               // Header Row
               Row(
-                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: Text(
                       // 'Instructions',
                       StringsUtil.INSTRACTION,
@@ -876,6 +877,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     required String dispensingUnit,
     required double pricePerLiter,
     required String cumulativeVolume,
+    required String fuelType,
   }) {
     final existingReading = readingsByUnit[dispensingUnit]?.firstWhere(
       (r) => r.nozzleId.toString() == nozzle,
@@ -956,6 +958,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           final String? date = _dateControllers[dispensingUnit]?.text;
           final String? time = _timeControllers[dispensingUnit]?.text;
 
+          Utils.printLog("Date: $date, Time: $time");
+
           final fuelRequest = FuelSaleRequests(
             id: id,
             dispensingUnit: dispensingUnit,
@@ -982,11 +986,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             final updatedList = [...existingList, fuelRequest];
             ref.read(salesCalculationProvider.notifier).setOpeningBalance(
                 double.tryParse(widget.openingBalance) ?? 0.0);
-            ref
+            final updatedFuelSale = ref
                 .read(salesCalculationProvider.notifier)
                 .updateFuelSaleRequests(updatedList);
           }
-          print("✅ Step 3: Stored FuelSaleRequests for unit=$dispensingUnit");
+          print("✅ Step 3: Stored FuelSaleRequests for unit=$dispensingUnit ");
 
           // Total Sale Calculation
           double totalSaleAmount = 0.0;
@@ -999,41 +1003,29 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           print("✅ Step 4: TotalSaleAmount=$totalSaleAmount");
 
           // ✅ Step 5: Group Responses by Nozzle
+// ✅ Step 5: Group Responses by Nozzle
           print("Step 5: Starting grouping...");
 
           final grouped = <String, dynamic>{};
-          final nozzleList = (existingList ?? []) as List;
-          print(
-              "🔎 Available nozzle IDs from API: ${nozzleList.map((n) => n['nozzleId']).toList()}");
 
-          for (final unit in readingsByUnit.values) {
-            for (final r in unit) {
-              final nozzleData = nozzleList.firstWhere(
-                (n) => int.tryParse(n['nozzleId'].toString()) == r.nozzleId,
-                orElse: () => <String, dynamic>{},
+          for (final request in existingList) {
+            for (final r in request.nozzleReadings ?? []) {
+              final nozzleId = r.nozzleId.toString();
+              final nozzleName = r.fuelType;
+              // "Nozzle-$nozzleId"; // or fetch from API if available
+
+              grouped.putIfAbsent(
+                nozzleId,
+                () => {
+                  'nozzleName': nozzleName,
+                  'readings': <NozzleReadings>[],
+                },
               );
-
-              if (nozzleData.isNotEmpty) {
-                final nozzleId = nozzleData['nozzleId'].toString();
-                final nozzleName = nozzleData['nozzleName'].toString();
-
-                print(
-                    "✅ Found match → nozzleId=$nozzleId, nozzleName=$nozzleName, response.nozzleId=${r.nozzleId}");
-
-                grouped.putIfAbsent(
-                    nozzleId,
-                    () => {
-                          'nozzleName': nozzleName,
-                          'readings': <NozzleReadings>[],
-                        });
-                grouped[nozzleId]['readings'].add(r);
-              } else {
-                print("❌ No match for response.nozzleId=${r.nozzleId}");
-              }
+              grouped[nozzleId]['readings'].add(r);
             }
           }
 
-          // Convert to FuelSaleResponses list
+// Convert to FuelSaleResponses list
           final List<FuelSaleResponses> updatedGroupedList = [];
           grouped.forEach((_, data) {
             final readings = data['readings'] as List<NozzleReadings>;
