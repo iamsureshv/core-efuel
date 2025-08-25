@@ -1,5 +1,7 @@
 package com.efuel.controller;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -70,6 +72,7 @@ public class AuthController {
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
+    private final DensityDetailsRepository densityDetailsRepository;
 
 
 
@@ -668,6 +671,14 @@ public class AuthController {
         if (CollectionUtils.isEmpty(petrolPumpIds)) {
             System.err.println("No petrol pump ids found for one day interval notification");
         }
+
+        // find the petrolpumpids which are not submitted density details for today
+        //format into dd-MM-yyyy
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String todayDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST().toLocalDate().format(formatter);
+        List<Integer> petrolPumpIdsWithDensityToday = densityDetailsRepository.findAllPetrolPumpIdsByStoreDate(todayDate);
+        petrolPumpIds.removeAll(petrolPumpIdsWithDensityToday);
+//
         List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
 
         List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
@@ -737,6 +748,13 @@ public class AuthController {
         Set<Integer> petrolPumpIds = notificationSettings.stream()
                 .map(DensityRegisterNotificationSetting::getPetrolPumpId)
                 .collect(Collectors.toSet());
+
+        // find the petrolpumpids which are not submitted density details for today
+        //format into dd-MM-yyyy
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String todayDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST().toLocalDate().format(formatter);
+        List<Integer> petrolPumpIdsWithDensityToday = densityDetailsRepository.findAllPetrolPumpIdsByStoreDate(todayDate);
+        petrolPumpIds.removeAll(petrolPumpIdsWithDensityToday);
 
         if (CollectionUtils.isEmpty(petrolPumpIds)) {
             System.err.println("No petrol pump ids found for 3 days interval notification");
@@ -809,6 +827,13 @@ public class AuthController {
         Set<Integer> petrolPumpIds = notificationSettings.stream()
                 .map(DensityRegisterNotificationSetting::getPetrolPumpId)
                 .collect(Collectors.toSet());
+
+        // find the petrolpumpids which are not submitted density details for today
+        //format into dd-MM-yyyy
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String todayDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST().toLocalDate().format(formatter);
+        List<Integer> petrolPumpIdsWithDensityToday = densityDetailsRepository.findAllPetrolPumpIdsByStoreDate(todayDate);
+        petrolPumpIds.removeAll(petrolPumpIdsWithDensityToday);
 
         if (CollectionUtils.isEmpty(petrolPumpIds)) {
             System.err.println("No petrol pump ids found for 7 days interval notification");
