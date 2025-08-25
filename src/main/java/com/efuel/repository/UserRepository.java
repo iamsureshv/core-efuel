@@ -105,6 +105,16 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"ORDER BY u.fullName ASC")
 	List<User> findAllAdminManagerByPetrolPumpIds(@Param("petrolPumpIds") Set<Integer> petrolPumpIds);
 
+    @Query("SELECT u FROM User u " +
+            "WHERE u.id IN (" +
+            "  SELECT p.employeeId FROM PetrolPumpEmployee p " +
+            "  WHERE p.petrolPumpId IN :petrolPumpIds" +
+            ") " +
+            "AND u.role.id = 3 " +
+            "AND u.status = 'ACTIVE' " +
+            "ORDER BY u.fullName ASC")
+    List<User> findAllAdminByPetrolPumpIds(@Param("petrolPumpIds") Set<Integer> petrolPumpIds);
+
 //	@Query("SELECT u FROM User u " +
 //			"JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id " +
 //			"WHERE u.role.id = :roleId AND pe.petrolPumpId = :petrolPumpId")
