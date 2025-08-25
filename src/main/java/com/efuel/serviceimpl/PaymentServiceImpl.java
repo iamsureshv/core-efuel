@@ -1,11 +1,11 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.input.PaymentInput;
-import com.efuel.model.Customer;
-import com.efuel.model.Payment;
-import com.efuel.repository.CustomerRepository;
-import com.efuel.repository.PaymentRepository;
+import com.efuel.model.*;
+import com.efuel.repository.*;
 import com.efuel.response.CreditPaymentCustomerResponse;
 import com.efuel.response.PaymentReportResponse;
 import com.efuel.service.PaymentService;
@@ -17,8 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -28,6 +27,9 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final CustomerRepository customerRepository;
+    private final NotificationDetailsRepository notificationDetailsRepository;
+    private final UserRepository userRepository;
+    private final UserNoticeMappingRepository userNoticeMappingRepository;
 
 
     @Transactional
@@ -55,6 +57,44 @@ public class PaymentServiceImpl implements PaymentService {
                         .build();
 
                 paymentRepository.save(payment);
+
+                // push notification to admin for approval can be added here
+
+                List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
+
+                String body = "A new payment of amount " + paymentInput.getAmount() + " is pending approval.";
+
+                NotificationDetails notification = new NotificationDetails();
+                notification.setTitle("Confirm Payment");
+                notification.setSubject(body);
+                notification.setNotificationType("Payment");
+                notification.setStatus("Active");
+                notification.setPetrolPumpId(paymentInput.getPetrolPumpId());
+                notification = notificationDetailsRepository.save(notification);
+
+                List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+                for (User user : adminManagerUsers) {
+                    UserNoticeMapping mapping = new UserNoticeMapping();
+                    mapping.setIsRead(false);
+                    mapping.setSenderId(null);
+                    mapping.setReceiverId(user.getId());
+                    mapping.setNotificationId(notification.getId());
+                    userNoticMapingList.add(mapping);
+                }
+                userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+                List<String> deviceTokens = adminManagerUsers.stream()
+                        .map(User::getDeviceId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList();
+
+                NotificationRequestNew pushNotification = new NotificationRequestNew();
+                pushNotification.setDeviceTokens(deviceTokens);
+                pushNotification.setTitle(notification.getTitle());
+                pushNotification.setBody(body);
+                pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.PAYMENT));
+                PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
 
                 return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully.",
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
