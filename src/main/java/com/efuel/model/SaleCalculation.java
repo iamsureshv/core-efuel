@@ -49,6 +49,9 @@ public class SaleCalculation {
 	@Column(name = "approved_by_id")
 	private Integer approvedById;
 
+	@Column(name = "is_active")
+	private String isActive;
+
 	@PrePersist
 	protected void onCreate() {
 		this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();

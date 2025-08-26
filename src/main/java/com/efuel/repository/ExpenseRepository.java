@@ -18,7 +18,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             "FROM ExpenseDetails e JOIN User u ON e.userId = u.id")
     List<DGFuelingResponse> findAllDGFuelings();
 
-    @Query("SELECT e FROM ExpenseDetails e WHERE LOWER(e.expenseType) = 'others'")
+    @Query("SELECT e FROM ExpenseDetails e WHERE LOWER(e.expenseType) = 'others' AND e.isActive = 'ACTIVE'")
     List<ExpenseDetails> findAllOtherExpense();
 
 
@@ -26,10 +26,13 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     List<ExpenseDetails> findAllDGFuelExpenses();
 
 
-    Optional<ExpenseDetails> findByIdAndPetrolPumpId(Integer Id, Integer petrolPumpId);
+    @Query("""
+    SELECT e FROM ExpenseDetails e
+    WHERE e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'
+""")
+    Optional<ExpenseDetails> findByIdAndPetrolPumpId(@Param("id") Integer id, @Param("petrolPumpId") Integer petrolPumpId);
 
-
-    @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.status = 'Approved' AND e.expenseDate LiKE CONCAT(:expenseDate, '%')")
+    @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE' AND e.status = 'Approved' AND e.expenseDate LiKE CONCAT(:expenseDate, '%')")
     List<ExpenseDetails> findByPetrolPumpIdAndExpenseDate(Integer petrolPumpId, String expenseDate);
 
     @Query("""
@@ -76,6 +79,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
         Left join User u on u.id = e.userId
         WHERE e.petrolPumpId = :petrolPumpId
         AND e.status = 'Pending'
+        AND e.isActive = 'ACTIVE'
     """)
     List<ExpenseDetailsResponse> getAllPendingExpense(@Param("petrolPumpId") Integer petrolPumpId);
 
@@ -127,6 +131,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             "FROM ExpenseDetails e " +
             "LEFT JOIN User u ON e.userId = u.id " +
             "WHERE e.expenseType = 'Dg fuel' AND e.petrolPumpId = :petrolPumpId " +
+            "AND e.isActive = 'ACTIVE' " +
             "ORDER BY e.createdTime ASC")
     List<Object[]> findExpensesGroupedByMonth(@Param("petrolPumpId") Integer petrolPumpId);
 

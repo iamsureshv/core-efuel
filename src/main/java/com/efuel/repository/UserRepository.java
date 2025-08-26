@@ -220,16 +220,4 @@ ORDER BY sd.subscriptionEndDate DESC
 			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
 			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 1")
 	List<AttendantListResponse> findManagersByPumpId(Integer petrolPumpId);
-
-//	@Modifying
-//	@Query("UPDATE User u SET u.status = :statusInactive WHERE u.id = :id")
-//	void updateStatusByUserId(@Param("id") Integer id, @Param("statusInactive") String statusInactive);
-//
-//	@Query("SELECT u FROM User u WHERE u.deviceId = :deviceId AND u.status = 'ACTIVE'")
-//	Optional<User> findByDeviceId(String deviceId);
-//
-//	@Modifying
-//	@Query("UPDATE User u SET u.deviceId = NULL WHERE u.deviceId = :deviceId AND u.id <> :currentUserId")
-//	void clearDeviceIdForOtherUsers(@Param("deviceId") String deviceId, @Param("currentUserId") Integer currentUserId);
-
 }
