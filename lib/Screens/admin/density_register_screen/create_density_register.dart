@@ -96,12 +96,10 @@ class CreateDensityRegisterState
                 : null,
           );
 
-          // ✅ Safe provider update
           ref
               .read(densityRegisterProvider.notifier)
               .addOrUpdateFullModel(fuelType, model);
 
-          // ✅ Safe controller initialization
           initializeTankControllers(
               fuelType, model.tankerDetailsRequests?.length ?? 0);
 
@@ -114,8 +112,44 @@ class CreateDensityRegisterState
             });
           }
         }
+        _storeOriginalDataSnapshot();
       });
     }
+  }
+
+  Map<String, dynamic> _originalDataSnapshot = {};
+
+  void _storeOriginalDataSnapshot() {
+    Map<String, dynamic> snapshot = {};
+
+    void storeMapList(
+        Map<String, List<TextEditingController>> map, String key) {
+      snapshot[key] =
+          map.map((k, v) => MapEntry(k, v.map((c) => c.text).toList()));
+    }
+
+    void storeMap(Map<String, TextEditingController> map, String key) {
+      snapshot[key] = map.map((k, v) => MapEntry(k, v.text));
+    }
+
+    storeMapList(observedDensityMap, "observedDensityMap");
+    storeMapList(observedTempMap, "observedTempMap");
+    storeMapList(correctedDensityMap, "correctedDensityMap");
+    storeMap(receiptQuantityControllerMap, "receiptQuantityControllerMap");
+    storeMapList(chamberControllerMap, "chamberControllerMap");
+    storeMap(challanDensityControllerMap, "challanDensityControllerMap");
+    storeMap(preObsDensityMap, "preObsDensityMap");
+    storeMap(preObsTempMap, "preObsTempMap");
+    storeMap(preDensity15Map, "preDensity15Map");
+    storeMap(postObsDensityMap, "postObsDensityMap");
+    storeMap(postObsTempMap, "postObsTempMap");
+    storeMap(postDensity15Map, "postDensity15Map");
+    storeMap(remark, "remark");
+
+    snapshot["fuelTypeImages"] =
+        fuelTypeImages.map((k, v) => MapEntry(k, v?.path ?? ""));
+
+    _originalDataSnapshot = snapshot;
   }
 
   Future<File> convertBase64ToFile(String base64Str, String fileName) async {
@@ -421,6 +455,141 @@ class CreateDensityRegisterState
     );
   }
 
+  bool _hasAnyDataEntered() {
+    bool hasTextInList(List<TextEditingController> list, String fieldName) {
+      for (var controller in list) {
+        if (controller.text.trim().isNotEmpty) {
+          print("Data entered in $fieldName: ${controller.text}");
+          return true;
+        }
+      }
+      return false;
+    }
+
+    bool hasTextInMapList(
+        Map<String, List<TextEditingController>> map, String fieldName) {
+      for (var entry in map.entries) {
+        for (var controller in entry.value) {
+          if (controller.text.trim().isNotEmpty) {
+            print(
+                "Data entered in $fieldName[${entry.key}]: ${controller.text}");
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    bool hasTextInMap(
+        Map<String, TextEditingController> map, String fieldName) {
+      for (var entry in map.entries) {
+        if (entry.value.text.trim().isNotEmpty) {
+          print(
+              "Data entered in $fieldName[${entry.key}]: ${entry.value.text}");
+          return true;
+        }
+      }
+      return false;
+    }
+
+    return hasTextInMapList(observedDensityMap, "observedDensityMap") ||
+        hasTextInMapList(observedTempMap, "observedTempMap") ||
+        hasTextInMapList(correctedDensityMap, "correctedDensityMap") ||
+        hasTextInMap(
+            receiptQuantityControllerMap, "receiptQuantityControllerMap") ||
+        hasTextInMapList(chamberControllerMap, "chamberControllerMap") ||
+        hasTextInMap(
+            challanDensityControllerMap, "challanDensityControllerMap") ||
+        hasTextInMap(preObsDensityMap, "preObsDensityMap") ||
+        hasTextInMap(preObsTempMap, "preObsTempMap") ||
+        hasTextInMap(preDensity15Map, "preDensity15Map") ||
+        hasTextInMap(postObsDensityMap, "postObsDensityMap") ||
+        hasTextInMap(postObsTempMap, "postObsTempMap") ||
+        hasTextInMap(postDensity15Map, "postDensity15Map") ||
+        hasTextInMap(remark, "remark") ||
+        fuelTypeImages.entries.any((entry) {
+          if (entry.value != null) {
+            print(
+                "Image selected for fuelTypeImages[${entry.key}]: ${entry.value!.path}");
+            return true;
+          }
+          return false;
+        });
+  }
+
+  bool _hasUnsavedChanges() {
+    Map<String, dynamic> currentSnapshot = {};
+
+    void storeMapList(
+        Map<String, List<TextEditingController>> map, String key) {
+      currentSnapshot[key] =
+          map.map((k, v) => MapEntry(k, v.map((c) => c.text).toList()));
+    }
+
+    void storeMap(Map<String, TextEditingController> map, String key) {
+      currentSnapshot[key] = map.map((k, v) => MapEntry(k, v.text));
+    }
+
+    storeMapList(observedDensityMap, "observedDensityMap");
+    storeMapList(observedTempMap, "observedTempMap");
+    storeMapList(correctedDensityMap, "correctedDensityMap");
+    storeMap(receiptQuantityControllerMap, "receiptQuantityControllerMap");
+    storeMapList(chamberControllerMap, "chamberControllerMap");
+    storeMap(challanDensityControllerMap, "challanDensityControllerMap");
+    storeMap(preObsDensityMap, "preObsDensityMap");
+    storeMap(preObsTempMap, "preObsTempMap");
+    storeMap(preDensity15Map, "preDensity15Map");
+    storeMap(postObsDensityMap, "postObsDensityMap");
+    storeMap(postObsTempMap, "postObsTempMap");
+    storeMap(postDensity15Map, "postDensity15Map");
+    storeMap(remark, "remark");
+
+    currentSnapshot["fuelTypeImages"] =
+        fuelTypeImages.map((k, v) => MapEntry(k, v?.path ?? ""));
+
+    // ✅ Deep equality check
+    final equality = const DeepCollectionEquality();
+    bool hasChanges = false;
+
+    _originalDataSnapshot.forEach((key, originalValue) {
+      final currentValue = currentSnapshot[key];
+      if (!equality.equals(originalValue, currentValue)) {
+        hasChanges = true;
+        print("CHANGE DETECTED in '$key':");
+        print("   Original: $originalValue");
+        print("   Current : $currentValue");
+      }
+    });
+
+    return hasChanges;
+  }
+
+  Future<void> _onBackPressed(BuildContext context) async {
+    if (_hasAnyDataEntered()) {
+      await Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () => NavUtil.onBackPressed(context),
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+  }
+
+  Future<void> _onEditBackPressed(BuildContext context) async {
+    if (_hasUnsavedChanges()) {
+      await Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () => NavUtil.onBackPressed(context),
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
@@ -435,12 +604,7 @@ class CreateDensityRegisterState
 
     return WillPopScope(
       onWillPop: () async {
-        await Utils.showCustomDialogueBox(
-          context: context,
-          title: StringsUtil.UNDO_HEADER,
-          message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () => NavUtil.onBackPressed(context),
-        );
+        (widget.isEdit) ? _onEditBackPressed(context) : _onBackPressed(context);
         return false;
       },
       child: Scaffold(
@@ -451,12 +615,9 @@ class CreateDensityRegisterState
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
             onPressed: () async {
-              await Utils.showCustomDialogueBox(
-                context: context,
-                title: StringsUtil.UNDO_HEADER,
-                message: StringsUtil.UNDO_MESSAGE,
-                onConfirm: () => NavUtil.onBackPressed(context),
-              );
+              (widget.isEdit)
+                  ? _onEditBackPressed(context)
+                  : _onBackPressed(context);
             },
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
