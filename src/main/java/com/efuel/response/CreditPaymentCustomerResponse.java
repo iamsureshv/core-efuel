@@ -16,7 +16,7 @@ public class CreditPaymentCustomerResponse {
     private String date;
     private String paymentType;
     private String transactionNumber;
-//    private String remark;
+    private String remark;
 //    private String monthYear;
 
 }

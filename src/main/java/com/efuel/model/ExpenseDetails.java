@@ -57,6 +57,9 @@ public class ExpenseDetails {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "is_active")
+    private String isActive;
+
     @Column(name = "created_time")
     private LocalDateTime createdTime;
 

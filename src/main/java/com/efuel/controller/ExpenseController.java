@@ -129,9 +129,17 @@ public class ExpenseController {
 
 
     @GetMapping("/getotherexpenses")
-    public ResponseEntity<ExpenseDetailsResponse> getExpenseDetails(@RequestParam Integer expenseId,@RequestParam  Integer petrolPumpId) {
-        ExpenseDetailsResponse response = expenseService.getExpenseDetails(expenseId,petrolPumpId);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<?> getExpenseDetails(@RequestParam Integer expenseId, @RequestParam Integer petrolPumpId) {
+        try {
+            ExpenseDetailsResponse response = expenseService.getExpenseDetails(expenseId, petrolPumpId);
+            return ResponseEntity.ok(response);
+        } catch (EntityNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap("message", "Expense not found"));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("message", "Failed to fetch expense details"));
+        }
     }
 
 
