@@ -46,12 +46,13 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
                                                                @Param("startDate") LocalDateTime startDate,
                                                                @Param("endDate") LocalDateTime endDate);
 
-    @Query("SELECT a FROM AdvanceSalary a WHERE a.user.id = :userId")
+    @Query("SELECT a FROM AdvanceSalary a WHERE a.user.id = :userId AND a.isActive = true ORDER BY a.date DESC")
     List<AdvanceSalary> findByUserId(@Param("userId") Integer userId);
 
+    @Query("SELECT a FROM AdvanceSalary a WHERE a.petrolPumpId = :petrolPumpId AND a.isActive = true ORDER BY a.date DESC")
     List<AdvanceSalary> findByPetrolPumpId(Integer petrolPumpId);
 
-    @Query("SELECT a FROM AdvanceSalary a WHERE a.petrolPumpId = :petrolPumpId AND LOWER(a.status) = 'pending'")
+    @Query("SELECT a FROM AdvanceSalary a WHERE a.petrolPumpId = :petrolPumpId AND LOWER(a.status) = 'pending' AND a.isActive = true")
     List<AdvanceSalary> findByPetrolPumpIdAndStatusPending(Integer petrolPumpId);
 
     List<AdvanceSalary> findByUserIdAndPetrolPumpIdAndStatus(Integer userId, Integer petrolPumpId, String status);

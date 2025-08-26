@@ -644,13 +644,40 @@ public class DashboardServiceImpl implements DashboardService {
 //    }
 
     @Override
-    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId, String year) {
+    public Map<String, Object> getLastSixMonthsProfitLossData(Integer petrolPumpId, String year, String monthName) {
         try {
             if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            if (year != null){
+            if (year != null && monthName != null){
+                String monthYear = monthName + "-" + year;
+                Optional<ProfitLoss> profitLossOpt = Optional.ofNullable(profitLossRepository.findByPetrolPumpIdAndMonthYear(petrolPumpId, monthYear));
+
+                Map<String, Object> monthData = new LinkedHashMap<>();
+                monthData.put("monthYear", monthYear);
+
+                if (profitLossOpt.isPresent()) {
+                    ProfitLoss pl = profitLossOpt.get();
+                    monthData.put("profitLossData", Map.of(
+                            "dealerMargin", pl.getDealerMargin(),
+                            "totalFuelRevenue", pl.getTotalFuelRevenue(),
+                            "totalExpense", pl.getTotalExpense(),
+                            "totalNonFuelRevenue", pl.getTotalNonFuelRevenue(),
+                            "miscellaneous", pl.getMiscellaneous(),
+                            "profitLoss", pl.getProfitAndLoss()
+                    ));
+                } else {
+                    monthData.put("profitLossData", null);
+                }
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Month-wise profit loss data",
+                        "data", List.of(monthData),
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
+
+            }
+            else if (year != null){
                 List<String> allMonths = new ArrayList<>();
                 for (int i = 1; i <= 12; i++) {
                     YearMonth ym = YearMonth.of(Integer.parseInt(year), i);
@@ -690,7 +717,8 @@ public class DashboardServiceImpl implements DashboardService {
                         "data", resultList,
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
                 );
-            }else {
+            }
+            else {
                 List<String> finalMonthList = new ArrayList<>();
                 YearMonth currentMonth = YearMonth.now();
                 for (int i = 12; i >= 0; i--) {
