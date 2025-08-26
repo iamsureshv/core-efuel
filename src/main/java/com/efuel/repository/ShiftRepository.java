@@ -39,4 +39,9 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
     boolean existsByUserAndShiftEndTimeBetween(User user, LocalDateTime shiftStart, LocalDateTime localDateTime);
 
     Optional<Shift> findTopByUserIdOrderByShiftStartTimeDesc(Integer userId);
+
+    @Query("SELECT s FROM Shift s " +
+            "WHERE s.petrolPumpId = :petrolPumpId " +
+            "AND s.status = 'Ongoing'")
+    List<Shift> findActiveShiftsByPetrolPumpId(Integer petrolPumpId);
 }
