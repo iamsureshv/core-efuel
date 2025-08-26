@@ -4561,6 +4561,9 @@ final selectedPendingNonFuelCreditProvider =
 
 final selectedNonFuelSaleProvider =
     StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
+    
+final nonFuelSaleDataProvider = StateProvider<GetCreateNonFuelDetails?>((ref) => null);
+
 
 final storePetrolPumpIdProvider = StateProvider<int?>((ref) => 0);
 
@@ -4571,6 +4574,7 @@ final searchQueryProvider = StateProvider<String>((ref) => '');
 final locationDataProvider = StateProvider<List<Placemark>?>((ref) => null);
 
 final selectedMonthProvider = StateProvider<String>((ref) => 'All');
+
 
 class ApiException implements Exception {
   final int statusCode;

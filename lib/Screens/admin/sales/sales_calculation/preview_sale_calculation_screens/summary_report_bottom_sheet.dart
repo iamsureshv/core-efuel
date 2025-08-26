@@ -64,36 +64,7 @@ class _SummaryReportBottomSheetState
         try {
           setState(() => _isLoading = true);
 
-          // final hasPermission = await Utils.requestStoragePermission();
-
-          // if (!hasPermission) {
-          //   Utils.printLog("Storage permission denied");
-          //   return;
-          // }
-
-          // final Directory downloadsDir =
-          //     Directory('/storage/emulated/0/Download');
-
-          // if (!downloadsDir.existsSync()) {
-          //   downloadsDir.createSync(recursive: true);
-          // }
-
-          // final filePath =
-          //     '${downloadsDir.path}/sales_data_${DateTime.now().millisecondsSinceEpoch}.txt';
-          // final file = File(filePath);
-          // final jsonString =
-          //     const JsonEncoder.withIndent('  ').convert(savedData.toJson());
-          // await file.writeAsString(jsonString);
-
-          // Utils.printLog("Android file saved at: $filePath");
-          // Utils.showToasts(
-          //   "File downloaded successfully",
-          //   // ignore: use_build_context_synchronously
-          //   context,
-          //   ToastGravity.CENTER,
-          // );
-
-          // Utils.printLog('Saved file to: $filePath');
+         
 
           final params = {
             'jsonData':
@@ -132,6 +103,59 @@ class _SummaryReportBottomSheetState
     );
   }
 
+Widget buildProductDetails(GetCreateNonFuelDetails? data) {
+  if (data == null || data.nonFuelSales == null) {
+    return const SizedBox.shrink();
+  }
+
+  List<Widget> productWidgets = [];
+
+  for (var sale in data.nonFuelSales!) {
+    if (sale.productType == null) continue;
+
+    for (var type in sale.productType!) {
+      if (type.product == null) continue;
+
+      for (var product in type.product!) {
+        final quantity = product.uomQty ?? 0;
+        final total = product.total ?? 0;
+        final name = product.productName ?? 'Unnamed Product';
+        final unit = product.uomQty ?? ''; 
+
+        productWidgets.add(
+          _buildKeyValueRow(
+            "$name ( $unit)",
+            formatAmount(total),
+          ),
+        );
+      }
+    }
+  }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 10),
+      Text(
+        "Non-Fuel Sales",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          Constant.FONT_WEIGHT_500,
+          Constant.CONTAINER_SIZE_16,
+        ),
+      ),
+      const SizedBox(height: 6),
+      ...productWidgets,
+      const SizedBox(height: 10),
+    ],
+  );
+}
+
+
+
+
+
   String getFormattedDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
   }
@@ -156,21 +180,35 @@ class _SummaryReportBottomSheetState
     final totalGiven = ref.watch(totalCreditGivenProvider);
     final totalReceived = ref.watch(totalCreditReceivedProvider);
     final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
+    final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
     Text("Credit Given: $totalGiven");
     Text("Credit Received: $totalReceived");
     Text("Advance Salary: $totalAdvance");
 
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
-    final totalExpenses = ref.watch(totalExpenseAmountProvider);
+    final otherexpense = ref.watch(totalExpenseAmountProvider);
+    final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
 
     final totalPayment = ref.watch(totalPaymentAmountProvider);
 
-    final totalExpanse = totalDgFuel - totalExpenses;
+    final GrandtotalExpanse = totalDgFuel + otherexpense +advanceSalaryExpense ;
 
-    final totalSale =
-        (totalDgFuel + totalExpenses) - (totalPayment + openingBalance);
+ 
 
+        final totalfuelSales = fuelSales.fold<double>(
+    0.0,
+    (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
+  );
+  final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
+        ?.expand((category) => category.productType ?? [])
+        .expand((productType) => productType.product ?? [])
+        .fold<double>(0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
+    0.0;
+   final totalSale =
+        (totalfuelSales + totalNonFuelSales +totalReceived + openingBalance )-(totalGiven +GrandtotalExpanse);
+
+Utils.printLog(" totalExpanse : $GrandtotalExpanse");
     return Stack(
       children: [
         Padding(
@@ -208,8 +246,8 @@ class _SummaryReportBottomSheetState
                             Constant.FONT_WEIGHT_500,
                             Constant.CONTAINER_SIZE_16)),
                     const SizedBox(height: 6),
-                    // ...?data.fuelSaleResponses?.map((fuel) => _buildKeyValueRow(
-                    //       "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                    // ...?nonfuelSaleDetails?.map((fuel) => _buildKeyValueRow(
+                    //       "${fuel} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
                     //       formatAmount(fuel.salesAmount),
                     //     )),
                     ...fuelSales.map((fuel) => _buildKeyValueRow(
@@ -217,21 +255,11 @@ class _SummaryReportBottomSheetState
                           formatAmount(fuel.salesAmount),
                         )),
                     const SizedBox(height: 10),
+                      // if (nonfuelSaleDetails != null) 
+ buildProductDetails(nonfuelSaleDetails),
 
-                    // // Non-fuel Sales
-                    // Text("Non-fuel Sales",
-                    //     style: AppStyles.customTextStyle(
-                    //         context,
-                    //         Constant.BLACK_PRIMARY,
-                    //         Constant.FONT_WEIGHT_500,
-                    //         Constant.CONTAINER_SIZE_16)),
-                    // const SizedBox(height: 6),
-                    // ...?data.nonFuelSaleResponses
-                    //     ?.map((item) => _buildKeyValueRow(
-                    //           "${item.productCategory} (${item.uomQty})",
-                    //           formatAmount(item.total),
-                    //         )),
-                    // const SizedBox(height: 10),
+   const SizedBox(height: 10),
+                    
 
                     _buildKeyValueRow(
                         'Credit Payment Received', formatAmount(totalReceived)),
@@ -242,7 +270,7 @@ class _SummaryReportBottomSheetState
                     const Divider(),
 
                     _buildKeyValueRow(
-                        'Expenses', '-${formatAmount(totalExpanse)}'),
+                        'Expenses', '-${formatAmount(GrandtotalExpanse)}'),
                     const Divider(),
 
                     // _buildKeyValueRow('Online Total (Without Payment)',
