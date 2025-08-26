@@ -201,8 +201,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		String formatedDate = date.replace('/', '-');
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate parsedDate = LocalDate.parse(formatedDate, formatter);
-		LocalDateTime startOfDay = parsedDate.atStartOfDay();
-		LocalDateTime endOfDay = parsedDate.plusDays(1).atStartOfDay();
 		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, formatedDate);
 		List<DGFuelingResponse> dgFuelingList = expenses.stream()
 				.filter(e -> EfuelConstants.DG_FUEL.equalsIgnoreCase(e.getExpenseType()))
@@ -229,22 +227,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}).collect(Collectors.toList());
 		response.setOtherExpenses(otherExpenses);
 
-		List<AdvanceSalary> advanceSalaries = advanceSalaryRepository.findByPetrolPumpIdAndDate(petrolPumpId, startOfDay, endOfDay);
-
-		List<AdvanceSalaryResponse> advanceSalaryDtos = advanceSalaries.stream()
-				.map(a -> {
-					AdvanceSalaryResponse dto = new AdvanceSalaryResponse();
-					dto.setId(a.getId());
-					dto.setUserName(a.getUser().getFullName());
-					dto.setUserId(a.getUser().getId());
-					dto.setPetrolPumpId(a.getPetrolPumpId());
-					dto.setRequestedAmount(a.getRequestedAmount());
-					dto.setRequestedDate(a.getDate());
-					dto.setPurpose(a.getPurpose());
-					return dto;
-				}).collect(Collectors.toList());
-		response.setAdvanceSalary(advanceSalaryDtos);
-
 		return response;
 	}
 
@@ -264,8 +246,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		SaleCalculation saleCalculation = new SaleCalculation();
 		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
+		saleCalculation.setIsActive(EfuelConstants.STATUS_ACTIVE);
 		saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
+
 		saleCalculation.setManagerId(userId);
 		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 
@@ -314,7 +298,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				nozzleReadingRepository.save(nozzleReading);
 			}
 		}
-
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 			if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
 				String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
@@ -332,22 +315,24 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			salesPaymentRepository.save(salesPayment);
 		});
 
-		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-			if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-				String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
-				upiPayment.setPaymentImage(storedImage);
-			}
+		Optional.ofNullable(salesCalculationInput.getUpiPaymentInputs())
+				.orElse(Collections.emptyList())
+				.forEach(upiPayment -> {
+					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+						upiPayment.setPaymentImage(storedImage);
+					}
 
-			SalesPayment salesPayment = SalesPayment.builder()
-					.paymentImage(upiPayment.getPaymentImage())
-					.paymentType(upiPayment.getPaymentType())
-					.amount(upiPayment.getAmount())
-					.carryForward(upiPayment.getCarryForward())
-					.salesCalculationId(saleCalculationId)
-					.petrolPumpId(petrolPumpId)
-					.build();
-			salesPaymentRepository.save(salesPayment);
-		});
+					SalesPayment salesPayment = SalesPayment.builder()
+							.paymentImage(upiPayment.getPaymentImage())
+							.paymentType(upiPayment.getPaymentType())
+							.amount(upiPayment.getAmount())
+							.carryForward(upiPayment.getCarryForward())
+							.salesCalculationId(saleCalculationId)
+							.petrolPumpId(petrolPumpId)
+							.build();
+					salesPaymentRepository.save(salesPayment);
+				});
 		notificationForSalesCalculation(petrolPumpId,userId,salesCalculationInput);
 		return "Sales calculation saved successfully.";
 	}

@@ -71,7 +71,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             p.amount,
             p.date,
             p.paymentType,
-            p.transactionNumber
+            p.transactionNumber,
+            p.remark
             )
             From Payment p
             Left join Customer c on c.id = p.creditCustomerId

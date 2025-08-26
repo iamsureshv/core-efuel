@@ -1548,10 +1548,13 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException("Please provide either emailId or userId");
             }
 
+            if (passwordEncoder.matches(input.getNewPassword(), user.getPassword())) {
+                throw new RuntimeException("New password cannot be the same as the old password");
+            }
 
             // Set the new encoded password
             user.setPassword(passwordEncoder.encode(input.getNewPassword()));
-
+            
             // Set firstTimeLogin = true for Manager or Attendant
             int roleId = user.getRole().getId();
             if (roleId == 1 || roleId == 2) {

@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -468,53 +469,50 @@ public class DensityServiceImpl implements DensityService {
 //
 //		return report;
 //	}
-	@Override
-	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId) {
-		List<DensityDetails> allDensity = densityDetailsRepository.findLastFiveMonthsDataByPetrolPump(petrolpumpId);
+@Override
+public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId) {
+	List<DensityDetails> allDensity = densityDetailsRepository.findLastFiveMonthsDataByPetrolPump(petrolpumpId);
 
-		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
-				.collect(Collectors.toMap(User::getId, User::getFullName)); // or getFullName()
+	Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
+			.collect(Collectors.toMap(User::getId, User::getFullName));
 
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-		LocalDate today = LocalDate.now();
-		Map<String, List<Map<String, String>>> report = new LinkedHashMap<>();
+	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+	LocalDate today = LocalDate.now();
+	Map<String, List<Map<String, String>>> report = new LinkedHashMap<>();
 
-		for (int i = 0; i < 6; i++) {
-			YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
-			String monthName = yearMonth.getMonth().toString() + " " + yearMonth.getYear(); // e.g., APRIL 2024
-			List<Map<String, String>> dailyStatus = new ArrayList<>();
+	for (int i = 0; i < 6; i++) {
+		YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
+		String monthName = yearMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + "-" + yearMonth.getYear();
 
-			int lastDay;
-			if (i == 0) {
-				lastDay = today.getDayOfMonth();
+		List<Map<String, String>> dailyStatus = new ArrayList<>();
+		int lastDay = (i == 0) ? today.getDayOfMonth() : yearMonth.lengthOfMonth();
+
+		for (int day = lastDay; day >= 1; day--) {
+			LocalDate date = yearMonth.atDay(day);
+			String dateStr = date.format(formatter);
+
+			Optional<DensityDetails> match = allDensity.stream()
+					.filter(d -> dateStr.equals(d.getStoreDate()))
+					.findFirst();
+
+			Map<String, String> dailyMap = new HashMap<>();
+			dailyMap.put("date", dateStr);
+			if (match.isPresent()) {
+				DensityDetails d = match.get();
+				dailyMap.put("status", "Submitted");
+				dailyMap.put("user", userIdToNameMap.getOrDefault(d.getUserId(), "Unknown User"));
 			} else {
-				lastDay = yearMonth.lengthOfMonth();
+				dailyMap.put("status", "Not Submitted");
+				dailyMap.put("user", "N/A");
 			}
-			for (int day = lastDay; day >= 1; day--) {
-				LocalDate date = yearMonth.atDay(day);
-				String dateStr = date.format(formatter);
-
-				Optional<DensityDetails> match = allDensity.stream().filter(d -> dateStr.equals(d.getStoreDate()))
-						.findFirst();
-
-				Map<String, String> dailyMap = new HashMap<>();
-				dailyMap.put("date", dateStr);
-				if (match.isPresent()) {
-					DensityDetails d = match.get();
-					dailyMap.put("status", "Submitted");
-					dailyMap.put("user", userIdToNameMap.getOrDefault(d.getUserId(), "Unknown User"));
-				} else {
-					dailyMap.put("status", "Not Submitted");
-					dailyMap.put("user", "N/A");
-				}
-				dailyStatus.add(dailyMap);
-			}
-
-			report.put(monthName, dailyStatus);
+			dailyStatus.add(dailyMap);
 		}
-
-		return report;
+		report.put(monthName, dailyStatus);
 	}
+
+	return report;
+}
+
 
 //	@Override
 //	public DensityDetailsResponse getDensityDetailsByDateAndFuelType(String storeDate, Integer petrolPumpId) throws Exception {

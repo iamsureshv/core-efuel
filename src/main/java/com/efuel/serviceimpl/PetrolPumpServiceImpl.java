@@ -776,7 +776,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 
 			return Map.of(
 					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
-					EfuelConstants.MESSAGE, "Seller margins updated successfully"
+					EfuelConstants.MESSAGE, "Sales margin has been successfully updated."
 			);
 		} catch (Exception e) {
 			log.error("Error on updating seller margin: {}", e.getMessage());

@@ -19,6 +19,7 @@ import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -71,6 +72,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setUserId(dgFuellingInput.getUserId());
             expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
             expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
+            expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
             expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
 
             Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
@@ -279,6 +281,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setUserId(otherExpensesInput.getUserId());
         expenseDetails.setTitle(otherExpensesInput.getTitle());
         expenseDetails.setExpenseType(EfuelConstants.OTHERS);
+        expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
         expenseDetails.setTotalAmount(otherExpensesInput.getAmount());
         expenseDetails.setDescription(otherExpensesInput.getDescription());
         expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
@@ -476,11 +479,17 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
 
+    @Transactional
     public void deleteExpenseById(Integer expenseId) {
-        if (!expenseRepository.existsById(expenseId)) {
-            throw new EntityNotFoundException("Expense not found with ID: " + expenseId);
+        ExpenseDetails expense = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new EntityNotFoundException("Expense not found with ID: " + expenseId));
+
+        if (!EfuelConstants.PENDING.equalsIgnoreCase(expense.getStatus()) ||
+                !EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(expense.getIsActive())) {
+            throw new IllegalStateException("Only Pending and Active expenses can be deleted");
         }
-        expenseRepository.deleteById(expenseId);
+        expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
+        expenseRepository.save(expense);
     }
 
     @Override
