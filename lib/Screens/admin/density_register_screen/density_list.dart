@@ -146,13 +146,20 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
               })
           .toList();
     }
-
     final filteredData = selectedMonth == "All"
         ? fullList
         : {
-            "$selectedMonth 2025".toUpperCase():
-                fullList["$selectedMonth 2025".toUpperCase()] ?? []
+            for (var k in fullList.keys)
+              if (k.toLowerCase().contains(selectedMonth.toLowerCase()))
+                k: fullList[k]!
           };
+
+    // final filteredData = selectedMonth == "All"
+    //     ? fullList
+    //     : {
+    //         "$selectedMonth-2025".toUpperCase():
+    //             fullList["$selectedMonth-2025".toUpperCase()] ?? []
+    //       };
 
     if (filteredData.isEmpty || filteredData.values.every((e) => e.isEmpty)) {
       return Center(
