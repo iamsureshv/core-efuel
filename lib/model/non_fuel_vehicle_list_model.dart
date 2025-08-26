@@ -85,6 +85,18 @@ class NonFuelProduct {
     );
   }
 
+  NonFuelProduct copy() {
+    return NonFuelProduct(
+      creditId: creditId,
+      productCategory: productCategory,
+      productName: productName,
+      productType: productType,
+      uomQuantity: uomQuantity,
+      paymentType: paymentType,
+      price: price,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         "productCategory": productCategory,
         "productName": productName,
@@ -101,4 +113,27 @@ class NonFuelProduct {
         "productType": productType,
         "uomQuantity": uomQuantity,
       };
+
+  @override
+  bool operator ==(Object other) {
+    return other is NonFuelProduct &&
+        other.creditId == creditId &&
+        other.productCategory == productCategory &&
+        other.productName == productName &&
+        other.productType == productType &&
+        other.uomQuantity == uomQuantity &&
+        other.paymentType == paymentType &&
+        other.price == price;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        creditId,
+        productCategory,
+        productName,
+        productType,
+        uomQuantity,
+        paymentType,
+        price,
+      );
 }

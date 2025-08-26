@@ -174,16 +174,39 @@ class _FuelCreditRequestScreenState
     );
   }
 
+  bool _hasUnsavedVehicleData() {
+    for (final vehicle in vehicleList) {
+      if ((vehicle.driverFullName.trim().isNotEmpty) ||
+          (vehicle.vehicleNumber.trim().isNotEmpty) ||
+          (vehicle.fuelType?.trim().isNotEmpty ?? false) ||
+          (vehicle.requestedLiters != null && vehicle.requestedLiters! > 0) ||
+          (vehicle.price != null && vehicle.price! > 0) ||
+          vehicle.fullTank == true) {
+        // Print the data entered
+        print("Unsaved vehicle data detected:");
+        print(vehicle.toString());
+
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<bool> _onBackPressed() async {
-    Utils.showCustomDialogueBox(
-      context: context,
-      title: StringsUtil.UNDO_HEADER,
-      message: StringsUtil.UNDO_MESSAGE,
-      onConfirm: () {
-        Future.delayed(const Duration(milliseconds: 50),
-            () => NavUtil.onBackPressed(context));
-      },
-    );
+    if (_hasUnsavedVehicleData()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          Future.delayed(const Duration(milliseconds: 50),
+              () => NavUtil.onBackPressed(context));
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+
     return false;
   }
 

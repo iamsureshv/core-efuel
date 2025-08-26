@@ -30,6 +30,9 @@ class _NonFuelCreditRequestScreenState
   final List<NonFuelProduct> productList = [];
   final Uuid uuid = const Uuid();
   String userTypes = "";
+  late List<NonFuelProduct> _originalProductList;
+  late String _originalDriver;
+  late String _originalVehicle;
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -70,6 +73,62 @@ class _NonFuelCreditRequestScreenState
 
   void _removeProduct(int index) => setState(() => productList.removeAt(index));
 
+  bool _hasUnsavedProductData() {
+    for (final product in productList) {
+      bool hasUserEnteredData = product.productCategory.trim().isNotEmpty ||
+          product.productName.trim().isNotEmpty ||
+          (product.productType.trim().isNotEmpty) ||
+          (product.uomQuantity != null && product.uomQuantity! > 0) ||
+          (product.price > 0) ||
+          (product.paymentType?.trim().isNotEmpty ?? false);
+      bool checkVehicleAndDriver = driverController.text.trim().isNotEmpty ||
+          vehicleController.text.trim().isNotEmpty;
+
+      if (hasUserEnteredData || checkVehicleAndDriver) {
+        print(product
+            .toJson()); // You can also use product.toString() if you add one
+        return true;
+      }
+    }
+    return false; // No changes
+  }
+
+  Future<bool> _onBackPressed() async {
+    if (_hasUnsavedProductData()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          Future.delayed(const Duration(milliseconds: 50),
+              () => NavUtil.onBackPressed(context));
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+
+    return false;
+  }
+
+  Future<bool> _editOnBackPressed() async {
+    if (_editUnsavedChanges()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          Future.delayed(const Duration(milliseconds: 50),
+              () => NavUtil.onBackPressed(context));
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+
+    return false;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -85,17 +144,33 @@ class _NonFuelCreditRequestScreenState
     vehicleController.text = vehicle.vehicleNumber ?? '';
 
     setState(() {
-      productList.clear();
-      productList.addAll(vehicle.productDetails?.map((item) => NonFuelProduct(
-                creditId: item.creditId.toString(),
-                productCategory: item.productCategory ?? '',
-                productName: item.productName ?? '',
-                productType: item.productType ?? '',
-                uomQuantity: item.requestedQuantity,
-                price: item.price ?? 0.0,
-              )) ??
-          []);
+      productList
+        ..clear()
+        ..addAll(vehicle.productDetails?.map((item) => NonFuelProduct(
+                  creditId: item.creditId?.toString(),
+                  productCategory: item.productCategory ?? '',
+                  productName: item.productName ?? '',
+                  productType: item.productType ?? '',
+                  uomQuantity: item.requestedQuantity,
+                  price: item.price ?? 0.0,
+                )) ??
+            []);
     });
+
+    _originalDriver = driverController.text;
+    _originalVehicle = vehicleController.text;
+    _originalProductList =
+        productList.map((p) => p.copy()).toList(); // ✅ Deep copy
+  }
+
+  bool _editUnsavedChanges() {
+    final equality = const DeepCollectionEquality();
+
+    bool driverChanged = _originalDriver != driverController.text.trim();
+    bool vehicleChanged = _originalVehicle != vehicleController.text.trim();
+    bool productsChanged = !equality.equals(_originalProductList, productList);
+
+    return driverChanged || vehicleChanged || productsChanged;
   }
 
   double _calculateTotalAmount() =>
@@ -164,12 +239,7 @@ class _NonFuelCreditRequestScreenState
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        await Utils.showCustomDialogueBox(
-          context: context,
-          title: StringsUtil.UNDO_HEADER,
-          message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () => NavUtil.onBackPressed(context),
-        );
+        (widget.isEdit) ? _editOnBackPressed() : _onBackPressed();
         return false;
       },
       child: Scaffold(
@@ -192,12 +262,8 @@ class _NonFuelCreditRequestScreenState
                 FontWeight.w600, Constant.CONTAINER_SIZE_20)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => Utils.showCustomDialogueBox(
-            context: context,
-            title: StringsUtil.UNDO_HEADER,
-            message: StringsUtil.UNDO_MESSAGE,
-            onConfirm: () => NavUtil.onBackPressed(context),
-          ),
+          onPressed: () =>
+              (widget.isEdit) ? _editOnBackPressed() : _onBackPressed(),
         ),
         actions: [
           if (!widget.isEdit)
