@@ -381,7 +381,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     final closingVolumeInputs = savedData.closingVolumeInputs;
                     Utils.printLog(
                         "Closing Volume Inptur $closingVolumeInputs");
-                    return _buildClosingVolumeList(closingVolumeInputs!);
+                    return _buildClosingVolumeList(closingVolumeInputs??[]);
                   }
                   return _buildSalesVolume(du, fuelSaleRequestsList);
                 }).toList(),

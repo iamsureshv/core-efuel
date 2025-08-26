@@ -263,7 +263,8 @@ class _SalesCalculationPageState
                     );
                     return;
                   }
-                } else if (currentIndex == 4) {
+                } 
+                else if (currentIndex == 4) {
                   final isValid = validatePaymentData(context);
 
                   if (!isValid) {
@@ -463,74 +464,119 @@ class _SalesCalculationPageState
   //   return isValid;
   // }
 
-  bool validatePaymentData(BuildContext context) {
-    final payments = ref.read(salesCalculationProvider).salePaymentInputs;
-    final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs;
+bool validatePaymentData(BuildContext context) {
+  final payments = ref.read(salesCalculationProvider).salePaymentInputs ?? [];
+  final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
 
-    bool isValid = true;
-
-    // --- Validate SalePaymentInputs ---
-    if (payments == null || payments.isEmpty) {
-      Utils.showToasts(
-          "Please add at least one Payment.", context, ToastGravity.CENTER);
-      return false;
-    }
-
-    for (final p in payments) {
-      if (p.amount == null || p.amount! <= 0) {
-        Utils.showToasts("Enter valid amount for ${p.paymentType}.", context,
-            ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-
-      if (p.paymentType != "Cash" &&
-          (p.paymentImage == null || p.paymentImage!.isEmpty)) {
-        Utils.showToasts("Please attach image for ${p.paymentType}.", context,
-            ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-
-      if (p.paymentType == "Online Payment" &&
-          (p.utrNo == null || p.utrNo!.length < 5)) {
-        Utils.showToasts("Enter valid UTR for Online Payment.", context,
-            ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-    }
-
-    // --- Validate UPI Payments ---
-    if (upiPayments == null || upiPayments.isEmpty) {
-      Utils.showToasts(
-          "Please add at least one UPI Payment.", context, ToastGravity.CENTER);
-      return false;
-    }
-
-    for (final u in upiPayments) {
-      if (u.amount == null || u.amount! <= 0) {
-        Utils.showToasts(
-            "Enter valid UPI amount.", context, ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-
-      if (u.paymentType == null || u.paymentType!.isEmpty) {
-        Utils.showToasts(
-            "Please select UPI type.", context, ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-
-      if (u.paymentImage == null || u.paymentImage!.isEmpty) {
-        Utils.showToasts("Please attach image for UPI Payment.", context,
-            ToastGravity.CENTER);
-        isValid = false;
-        break;
-      }
-    }
-
-    return isValid;
+  if (payments.isEmpty && upiPayments.isEmpty) {
+    Utils.showToasts(
+      "Please add at least one Payment.",
+      context,
+      ToastGravity.CENTER,
+    );
+    return false;
   }
+
+  // 🔍 Validate Sale Payments
+  for (final p in payments) {
+    Utils.printLog("payment : $p");
+    final amount = p.amount ?? 0;
+    final carryForward = p.carryForward ?? 0;
+    final hasImage = p.paymentImage != null && p.paymentImage!.isNotEmpty;
+    final paymentType = p.paymentType ?? "";
+
+    if (amount <= 0 && carryForward <= 0) {
+      continue; // Skip if both are zero
+    }
+
+    // ❗️Image is required if carryForward > 0 or amount > 0 (except for Cash)
+    final imageRequired = (carryForward > 0) || (amount > 0 && paymentType != "Cash");
+    if (imageRequired && !hasImage) {
+      Utils.showToasts(
+        "Please attach image for $paymentType.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+
+    // ❗️Amount is optional if carryForward > 0, but if amount is entered, it must be > 0
+    if (amount <= 0 && carryForward == 0) {
+      Utils.showToasts(
+        "Enter valid amount for $paymentType.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+
+    // ❗️UTR check for Online Payment
+    if (paymentType == "Online Payment" &&
+        (p.utrNo == null || p.utrNo!.trim().length < 5)) {
+      Utils.showToasts(
+        "Enter valid UTR for Online Payment.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+  }
+
+  // 🔍 Validate UPI Payments
+  for (final u in upiPayments) {
+    final amount = u.amount ?? 0;
+    final carryForward = u.carryForward ?? 0;
+    final hasImage = u.paymentImage != null && u.paymentImage!.isNotEmpty;
+    final paymentType = u.paymentType ?? "";
+
+    if (amount <= 0 && carryForward <= 0) {
+      continue; // Skip if both are zero
+    }
+
+    if (paymentType.isEmpty) {
+      Utils.showToasts(
+        "Please select UPI type.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+
+    // ❗️Image is required if either amount > 0 or carryForward > 0
+    if ((amount > 0 || carryForward > 0) && paymentType == "ITPS" ) {
+      Utils.showToasts(
+        "Please attach image for $paymentType UPI payment.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+
+    if ((amount > 0 || carryForward > 0) && !hasImage) {
+      Utils.showToasts(
+        "Please attach image for $paymentType UPI payment.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+
+    // ❗️Amount validation if carryForward is zero
+    if (amount <= 0 && carryForward == 0) {
+      Utils.showToasts(
+        "Enter valid UPI amount.",
+        context,
+        ToastGravity.CENTER,
+      );
+      return false;
+    }
+  }
+
+  return true;
+}
+
+
+
+
+
 }
