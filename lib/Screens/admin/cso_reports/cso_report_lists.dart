@@ -106,6 +106,7 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
         context,
         CSOReportTabScreen(
           isEdit: false,
+          selectedTab: ReportPeriod.firstHalf,
           selectedMonth: month,
         ),
       );

@@ -10,27 +10,47 @@ class CSOReportTabScreen extends ConsumerStatefulWidget {
     required this.isEdit,
     this.fuelData,
     required this.selectedMonth,
+    required this.selectedTab,
+    this.disableFirstHalf = false,
+    this.disableSecondHalf = false,
   });
 
   final bool isEdit;
   final ViewCsoListModel? fuelData;
   final String selectedMonth;
+  final ReportPeriod selectedTab;
+
+  final bool disableFirstHalf;
+  final bool disableSecondHalf;
 
   @override
   ConsumerState<CSOReportTabScreen> createState() => _CSOReportTabScreenState();
 }
 
 class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
-  ReportPeriod selectedTab = ReportPeriod.firstHalf;
+  late ReportPeriod selectedTab;
 
   bool isFuelSelected = true;
   List<Map<String, dynamic>> selectedFuelTypes = [];
   final TextEditingController roundOffController = TextEditingController();
   String? invoiceDate;
   String? deliveryDate;
+
   @override
   void initState() {
     super.initState();
+    // 👇 Initialize from widget.selectedTab
+    selectedTab = widget.selectedTab;
+
+    // 👇 If first half is disabled, force select second half
+    if (widget.disableFirstHalf && selectedTab == ReportPeriod.firstHalf) {
+      selectedTab = ReportPeriod.secondHalf;
+    }
+
+    // 👇 If second half is disabled, force select first half
+    if (widget.disableSecondHalf && selectedTab == ReportPeriod.secondHalf) {
+      selectedTab = ReportPeriod.firstHalf;
+    }
   }
 
   @override
@@ -62,18 +82,18 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
                     children: [
                       Expanded(
                         child: TextButton(
-                          onPressed: () {
-                            ref.invalidate(selectedImageProvider);
-
-                            setState(
-                                () => selectedTab = ReportPeriod.firstHalf);
-                          },
+                          onPressed: widget.disableFirstHalf
+                              ? null // 👈 disables the button
+                              : () {
+                                  ref.invalidate(selectedImageProvider);
+                                  setState(() =>
+                                      selectedTab = ReportPeriod.firstHalf);
+                                },
                           style: TextButton.styleFrom(
                             backgroundColor:
                                 selectedTab == ReportPeriod.firstHalf
                                     ? Constant.GREEN_PRIMARY
                                     : Colors.transparent,
-                            // padding: EdgeInsets.symmetric(horizontal: 5),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(25),
                             ),
@@ -82,9 +102,11 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
                             'First Half',
                             style: AppStyles.customTextStyle(
                               context,
-                              selectedTab == ReportPeriod.firstHalf
-                                  ? Constant.WHITE_PRIMARY
-                                  : Constant.BLACK_PRIMARY,
+                              widget.disableFirstHalf
+                                  ? Colors.grey // 👈 grey text if disabled
+                                  : (selectedTab == ReportPeriod.firstHalf
+                                      ? Constant.WHITE_PRIMARY
+                                      : Constant.BLACK_PRIMARY),
                               FontWeight.w500,
                               Constant.CONTAINER_SIZE_16,
                             ),
@@ -93,13 +115,14 @@ class _CSOReportTabScreenState extends ConsumerState<CSOReportTabScreen> {
                       ),
                       Expanded(
                         child: TextButton(
-                          onPressed: () {
-                            ref.invalidate(selectedImageProvider);
-                            ref.invalidate(fuelListProvider);
-
-                            setState(
-                                () => selectedTab = ReportPeriod.secondHalf);
-                          },
+                          onPressed: widget.disableSecondHalf
+                              ? null // 👈 disables the button
+                              : () {
+                                  ref.invalidate(selectedImageProvider);
+                                  ref.invalidate(fuelListProvider);
+                                  setState(() =>
+                                      selectedTab = ReportPeriod.secondHalf);
+                                },
                           style: TextButton.styleFrom(
                             backgroundColor:
                                 selectedTab == ReportPeriod.secondHalf

@@ -171,112 +171,31 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
     );
   }
 
+  /// Build a full map from response
   Map<String, List<Map<String, String>>> _buildFullMap(
       NonFuleSaleListModel data) {
-    final monthKey = data.month ?? '';
-    final dateList = data.dateList ?? [];
+    final Map<String, List<Map<String, String>>> result = {};
 
-    final sortedDates = [...dateList];
-    sortedDates.sort((a, b) {
-      final dateA = DateFormat("dd-MM-yyyy").parse(a.date!);
-      final dateB = DateFormat("dd-MM-yyyy").parse(b.date!);
-      return dateB.compareTo(dateA); // ✅ sort descending
-    });
+    final months = data.months ?? [];
+    for (final monthObj in months) {
+      final monthKey = monthObj.month ?? '';
+      final dateList = monthObj.dateList ?? [];
 
-    return {
-      if (monthKey.isNotEmpty && sortedDates.isNotEmpty)
-        monthKey: sortedDates.map((e) => {'date': e.date ?? ''}).toList(),
-    };
+      final sortedDates = [...dateList];
+      sortedDates.sort((a, b) {
+        final dateA = DateFormat("dd-MM-yyyy").parse(a.date!);
+        final dateB = DateFormat("dd-MM-yyyy").parse(b.date!);
+        return dateB.compareTo(dateA); // ✅ latest first
+      });
+
+      if (monthKey.isNotEmpty && sortedDates.isNotEmpty) {
+        result[monthKey] =
+            sortedDates.map((e) => {'date': e.date ?? ''}).toList();
+      }
+    }
+
+    return result;
   }
-
-  // Map<String, List<Map<String, String>>> _buildFullMapList(
-  //     List<NonFuleSaleListModel> dataList) {
-  //   final Map<String, List<Map<String, String>>> groupedData = {};
-
-  //   for (var data in dataList) {
-  //     final monthKey = data.month ?? '';
-  //     final dateList = data.dateList ?? [];
-
-  //     if (monthKey.isNotEmpty && dateList.isNotEmpty) {
-  //       groupedData.putIfAbsent(monthKey, () => []);
-  //       groupedData[monthKey]!.addAll(
-  //         dateList.map((e) => {'date': e.date ?? ''}),
-  //       );
-  //     }
-  //   }
-
-  //   // ✅ Sort dates ascending inside each month group
-  //   groupedData.forEach((key, value) {
-  //     value.sort((a, b) {
-  //       final dateA = DateFormat("dd-MM-yyyy").parse(a['date']!);
-  //       final dateB = DateFormat("dd-MM-yyyy").parse(b['date']!);
-  //       return dateA.compareTo(dateB); // ascending
-  //     });
-  //   });
-
-  //   // ✅ Sort months descending (latest month first)
-  //   final sortedKeys = groupedData.keys.toList()
-  //     ..sort((a, b) {
-  //       final dateA = DateFormat("MMMM-yyyy").parse(a);
-  //       final dateB = DateFormat("MMMM-yyyy").parse(b);
-  //       return dateB.compareTo(dateA); // descending (August before July)
-  //     });
-
-  //   return {
-  //     for (var key in sortedKeys) key: groupedData[key]!,
-  //   };
-  // }
-
-  // Map<String, List<Map<String, String>>> _buildFullMap(
-  //     NonFuleSaleListModel data) {
-  //   final map = <String, List<Map<String, String>>>{};
-
-  //   for (final monthItem in data.dateList ?? []) {
-  //     final monthKey = monthItem ?? '';
-  //     final list = monthItem.dateList ?? [];
-
-  //     final sortedDates = list
-  //         .where((e) => e.date != null)
-  //         .map((e) => {"date": e.date!})
-  //         .toList()
-  //       ..sort((a, b) {
-  //         final da = DateFormat('dd-MM-yyyy').parse(a['date']!);
-  //         final db = DateFormat('dd-MM-yyyy').parse(b['date']!);
-  //         return da.compareTo(db); // ascending
-  //       });
-
-  //     if (monthKey.isNotEmpty && sortedDates.isNotEmpty) {
-  //       map[monthKey] = sortedDates;
-  //     }
-  //   }
-
-  //   // Sort months so latest comes first (descending by month)
-  //   final sortedKeys = map.keys.toList()
-  //     ..sort((a, b) {
-  //       final ma = DateFormat('MMMM-yyyy').parse(a);
-  //       final mb = DateFormat('MMMM-yyyy').parse(b);
-  //       return mb.compareTo(ma); // descending by month
-  //     });
-
-  //   final sortedMap = <String, List<Map<String, String>>>{};
-  //   for (final k in sortedKeys) {
-  //     sortedMap[k] = map[k]!;
-  //   }
-
-  //   return sortedMap;
-  // }
-
-  /// Full map from API data
-  // Map<String, List<Map<String, String>>> _buildFullMap(
-  //     NonFuleSaleListModel data) {
-  //   final monthKey = data.month ?? "";
-  //   final list = data.dateList ?? [];
-
-  //   return {
-  //     if (monthKey.isNotEmpty && list.isNotEmpty)
-  //       monthKey: list.map((e) => {"date": e.date ?? ""}).toList(),
-  //   };
-  // }
 
   /// Filter by selected month
   Map<String, List<Map<String, String>>> _filterBySelectedMonth(

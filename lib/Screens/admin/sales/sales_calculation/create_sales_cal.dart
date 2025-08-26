@@ -87,7 +87,9 @@ class _SalesCalculationPageState
       child: Scaffold(
         backgroundColor: Constant.WHITE_SECONDARY,
         appBar: CustomAppBar(
-          title: "Create Sales Calculation",
+          title: widget.isEdit
+              ? "Edit Sales Calculation"
+              : "Create Sales Calculation",
           leading: IconButton(
             onPressed: () => Utils.showCustomDialogueBox(
               context: context,
