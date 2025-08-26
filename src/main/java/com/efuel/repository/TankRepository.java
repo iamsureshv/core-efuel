@@ -15,7 +15,11 @@ public interface TankRepository extends JpaRepository<Tank, Integer> {
 
     List<Tank> findByPetrolPumpIdAndFuelType(Integer petrolPumpId, String fuelType);
 
-    @Query("Select new com.efuel.response.TankFuelTypeResponse(t.fuelType, t.tankNumber) FROM Tank t " +
-            "Where t.petrolPumpId = :petrolPumpId")
+//    @Query("Select new com.efuel.response.TankFuelTypeResponse(t.fuelType, t.tankNumber) FROM Tank t " +
+//            "Where t.petrolPumpId = :petrolPumpId ")
+//    List<TankFuelTypeResponse> getAllTankAndFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("Select new com.efuel.response.TankFuelTypeResponse(fs.fuelType, fs.tankNumber) FROM FuelStock fs " +
+            "Where fs.petrolPumpId = :petrolPumpId AND fs.status = 'ACTIVE' ")
     List<TankFuelTypeResponse> getAllTankAndFuelType(@Param("petrolPumpId") Integer petrolPumpId);
 }
