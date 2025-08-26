@@ -132,6 +132,40 @@ class _CreatetProfitAndLossScreenState
     });
   }
 
+  bool _hasUnsavedRevenueData() {
+    // ✅ Check simple text fields
+    if (serialNumberController.text.trim().isNotEmpty ||
+        toDateController.text.trim().isNotEmpty ||
+        fromDateController.text.trim().isNotEmpty ||
+        dealerMarginController.text.trim().isNotEmpty ||
+        _totalFuelRevenueController.text.trim().isNotEmpty ||
+        _totalNonFuelRevenueController.text.trim().isNotEmpty ||
+        _totalExpenseController.text.trim().isNotEmpty ||
+        _totalMiscellaneousController.text.trim().isNotEmpty ||
+        (selectedMonth != null && selectedMonth!.trim().isNotEmpty)) {
+      return true;
+    }
+
+
+    for (var controller in _controllers.values) {
+      if (controller.text.trim().isNotEmpty) return true;
+    }
+    for (var controller in _expenseControllers.values) {
+      if (controller.text.trim().isNotEmpty) return true;
+    }
+
+    for (var item in fuelRevenueInputs) {
+      if (item.values.any((value) =>
+          value != null &&
+          value.toString().trim().isNotEmpty &&
+          value.toString() != '0')) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return _buildFuelTab(context, ref);
@@ -150,21 +184,36 @@ class _CreatetProfitAndLossScreenState
         ? ref.watch(getProfitAndLossByMonthProvider(params))
         : null;
 
-            return WillPopScope(
+    return WillPopScope(
       onWillPop: () async {
-         Utils.showCustomDialogueBox(
-        context: context,
-        title: StringsUtil.UNDO_HEADER,
-        message: StringsUtil.UNDO_MESSAGE,
-        onConfirm: () => NavUtil.onBackPressed(context),
-      );
-         return false;
+        if (_hasUnsavedRevenueData()) {
+          Utils.showCustomDialogueBox(
+            context: context,
+            title: StringsUtil.UNDO_HEADER,
+            message: StringsUtil.UNDO_MESSAGE,
+            onConfirm: () => NavUtil.onBackPressed(context),
+          );
+        } else {
+          NavUtil.onBackPressed(context);
+        }
+        return false;
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: CustomAppBar(
           leading: IconButton(
-            onPressed: () => NavUtil.onBackPressed(context),
+            onPressed: () {
+              if (_hasUnsavedRevenueData()) {
+                Utils.showCustomDialogueBox(
+                  context: context,
+                  title: StringsUtil.UNDO_HEADER,
+                  message: StringsUtil.UNDO_MESSAGE,
+                  onConfirm: () => NavUtil.onBackPressed(context),
+                );
+              } else {
+                NavUtil.onBackPressed(context);
+              }
+            },
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           title:
@@ -225,8 +274,7 @@ class _CreatetProfitAndLossScreenState
                       backgroundColor: Constant.GREEN_PRIMARY,
                       foregroundColor: Constant.WHITE_PRIMARY,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(Constant.SIZE_10),
+                        borderRadius: BorderRadius.circular(Constant.SIZE_10),
                       ),
                       padding: EdgeInsets.symmetric(
                         vertical: Constant.CONTAINER_SIZE_12,
