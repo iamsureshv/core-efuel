@@ -19,7 +19,8 @@ import java.util.Optional;
 public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDetails,Integer> {
     Optional<AttendanceDetails> findByUserAndStartDate(User user, LocalDateTime shiftStartTime);
 
-    List<AttendanceDetails> findByUserId(Integer userId);
+    @Query("SELECT ad FROM AttendanceDetails ad WHERE ad.user.id = :userId ORDER BY ad.startDate DESC")
+    List<AttendanceDetails> findByUserId(@Param("userId") Integer userId);
 
     List<AttendanceDetails> findByUserIdAndStatusAndStartDateBetween(Integer userId, String status, LocalDateTime startDate, LocalDateTime endDate);
 
