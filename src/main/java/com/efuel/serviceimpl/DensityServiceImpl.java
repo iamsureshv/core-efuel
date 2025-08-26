@@ -22,6 +22,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.efuel.constants.EfuelConstants;
@@ -711,14 +712,15 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 	@Override
 	public ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException {
 		List<DensityDetails> details;
-		try {
+
 			if (petrolPumpId == null || startDate == null || endDate == null) {
 				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
 			}
 			details = densityDetailsRepository.findWithChecksByPetrolPumpIdAndDateRange(petrolPumpId, startDate, endDate);
-		} catch (Exception e) {
-			throw new RemoteException("Failed to fetch density details for report generation.", e);
-		}
+            if (CollectionUtils.isEmpty(details)){
+                throw new RuntimeException("No data found for the given criteria");
+            }
+
 
 		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet("Density Report");

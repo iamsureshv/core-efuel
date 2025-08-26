@@ -270,7 +270,7 @@ public class StockServiceImpl implements StockService {
                 // soft delete by changing status to inactive
                 oldFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
                 fuelStockRepository.save(oldFuelStock);
-                return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+                return Map.of(EfuelConstants.MESSAGE, "Fuel stock has been successfully removed");
             }
             if (stockType.equalsIgnoreCase(EfuelConstants.NON_FUEL)){
                 NonFuelStock oldNonFuelStock = nonFuelStockRepository.findById(id).orElse(null);
@@ -280,7 +280,7 @@ public class StockServiceImpl implements StockService {
                 // soft delete by changing status to inactive
                 oldNonFuelStock.setStatus(EfuelConstants.STATUS_INACTIVE);
                 nonFuelStockRepository.save(oldNonFuelStock);
-                return Map.of(EfuelConstants.MESSAGE, "Stock removed successfully");
+                return Map.of(EfuelConstants.MESSAGE, "Non-fuel stock has been successfully removed");
             }
             throw new RuntimeException("please provide valid stock type");
         }catch (Exception e){

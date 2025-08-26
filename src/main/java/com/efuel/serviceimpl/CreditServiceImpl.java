@@ -2185,6 +2185,7 @@ public class CreditServiceImpl implements CreditService {
             advanceSalary.setPetrolPumpId(advanceSalaryInput.getPetrolPumpId());
             advanceSalary.setPurpose(advanceSalaryInput.getPurpose());
             advanceSalary.setRequestedAmount(advanceSalaryInput.getRequestedAmount());
+            advanceSalary.setIsActive(true);
             advanceSalary.setUser(user);
 
             advanceSalaryRepository.save(advanceSalary);

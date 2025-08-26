@@ -132,42 +132,85 @@ public class DensityDetailsController {
 		return ResponseEntity.ok(response);
 	}
 
-	@GetMapping("/excel-report")
-	public ResponseEntity<Resource> downloadReport(
-			@RequestParam Integer petrolPumpId,
-			@RequestParam String startDate,
-			@RequestParam String endDate) {
-		try {
-//			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-			LocalDateTime start = LocalDate.parse(startDate, formatter).atStartOfDay();
-			LocalDateTime end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
+//	@GetMapping("/excel-report")
+//	public ResponseEntity<Resource> downloadReport(
+//			@RequestParam Integer petrolPumpId,
+//			@RequestParam String startDate,
+//			@RequestParam String endDate) {
+//		try {
+////			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//			LocalDateTime start = LocalDate.parse(startDate, formatter).atStartOfDay();
+//			LocalDateTime end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
+//
+//			ByteArrayInputStream stream = densityService.generateExcelReport(petrolPumpId, start, end);
+//			InputStreamResource resource = new InputStreamResource(stream);
+//
+//			return ResponseEntity.ok()
+//					.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=density_report.xlsx")
+//					.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+//					.body(resource);
+//		} catch (Exception e) {
+//			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+//				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
+//						.contentType(MediaType.TEXT_PLAIN)
+//						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
+//			} else if (e.getMessage().equalsIgnoreCase("Failed to fetch density details for report generation.")) {
+//				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
+//						.contentType(MediaType.TEXT_PLAIN)
+//						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
+//			} else {
+//				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
+//						.contentType(MediaType.TEXT_PLAIN)
+//						.body(null);
+//			}
+//
+//		}
+//	}
 
-			ByteArrayInputStream stream = densityService.generateExcelReport(petrolPumpId, start, end);
-			InputStreamResource resource = new InputStreamResource(stream);
+@GetMapping("/excel-report")
+public ResponseEntity<?> downloadReport(
+        @RequestParam Integer petrolPumpId,
+        @RequestParam String startDate,
+        @RequestParam String endDate) {
+    try {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDateTime start = LocalDate.parse(startDate, formatter).atStartOfDay();
+        LocalDateTime end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
 
-			return ResponseEntity.ok()
-					.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=density_report.xlsx")
-					.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-					.body(resource);
-		} catch (Exception e) {
-			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-						.contentType(MediaType.TEXT_PLAIN)
-						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
-			} else if (e.getMessage().equalsIgnoreCase("Failed to fetch density details for report generation.")) {
-				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-						.contentType(MediaType.TEXT_PLAIN)
-						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
-			} else {
-				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-						.contentType(MediaType.TEXT_PLAIN)
-						.body(null);
-			}
+        ByteArrayInputStream stream = densityService.generateExcelReport(petrolPumpId, start, end);
 
-		}
-	}
+        InputStreamResource resource = new InputStreamResource(stream);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=density_report.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(resource);
+
+    } catch (Exception e) {
+        // return JSON instead of file
+        Map<String, Object> errorResponse = new HashMap<>();
+
+        if (EfuelConstants.NEED_ALL_DETAILS.equalsIgnoreCase(e.getMessage())) {
+            errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
+            errorResponse.put("message", EfuelConstants.NEED_ALL_DETAILS);
+            return ResponseEntity.badRequest().body(errorResponse);
+        } else if ("No data found for the given criteria".equalsIgnoreCase(e.getMessage())) {
+            errorResponse.put("status", HttpStatus.NOT_FOUND.value());
+            errorResponse.put("message", "No data found for the given criteria");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+        } else {
+            errorResponse.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+            errorResponse.put("message", "Something went wrong while generating report");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        }
+    }
+}
+
+
+
+
 }
