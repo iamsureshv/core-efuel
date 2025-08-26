@@ -30,6 +30,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserRepository userRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final ShiftRepository shiftRepository;
 
 
     @Transactional
@@ -183,12 +184,59 @@ public class PaymentServiceImpl implements PaymentService {
             }
             Payment payment = paymentRepository.findById(paymentId).orElseThrow(()-> new RuntimeException(EfuelConstants.PAYMENT_NOT_FOUND));
             if (payment != null){
+                Customer customer = customerRepository.findById(payment.getCreditCustomerId()).orElseThrow(()-> new RuntimeException("Customer not found"));
                 if (status.equalsIgnoreCase(EfuelConstants.APPROVED)){
                     payment.setStatus(EfuelConstants.APPROVED);
-                    paymentRepository.save(payment);
-                    Customer customer = customerRepository.findById(payment.getCreditCustomerId()).orElseThrow(()-> new RuntimeException("Customer not found"));
+                    Payment savePayment = paymentRepository.save(payment);
                     customer.setDueAmount(customer.getDueAmount() - payment.getAmount());
                     customerRepository.save(customer);
+
+                    // Get all users who belong to the same petrol pump (shift users + others)
+                    List<Shift> activeShifts = shiftRepository.findActiveShiftsByPetrolPumpId(savePayment.getPetrolPumpId());
+
+                    List<User> managerUsers = activeShifts.stream()
+                            .map(Shift::getUser)
+                            .filter(Objects::nonNull)
+                            .filter(u -> u.getRole() != null && u.getRole().getId() == 1) // only managers
+                            .toList();
+
+                    if (!managerUsers.isEmpty()) {
+                        List<String> deviceTokens = managerUsers.stream()
+                                .map(User::getDeviceId)
+                                .filter(Objects::nonNull)
+                                .distinct()
+                                .toList();
+
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+ " has been approved.";
+
+                        NotificationDetails notification = new NotificationDetails();
+                        notification.setTitle("Confirm Payment Approved");
+                        notification.setSubject(body);
+                        notification.setNotificationType("Payment");
+                        notification.setStatus("Active");
+                        notification.setPetrolPumpId(savePayment.getPetrolPumpId());
+                        notification = notificationDetailsRepository.save(notification);
+
+                        List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+                        for (User user : managerUsers) {
+                            UserNoticeMapping mapping = new UserNoticeMapping();
+                            mapping.setIsRead(false);
+                            mapping.setSenderId(null);
+                            mapping.setReceiverId(user.getId());
+                            mapping.setNotificationId(notification.getId());
+                            userNoticMapingList.add(mapping);
+                        }
+                        userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+                        NotificationRequestNew pushNotification = new NotificationRequestNew();
+                        pushNotification.setDeviceTokens(deviceTokens);
+                        pushNotification.setTitle(notification.getTitle());
+                        pushNotification.setBody(body);
+                        pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.PAYMENT));
+
+                        PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+                    }
+
                     return Map.of(EfuelConstants.MESSAGE, "Approved successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
                 }
                 else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)){
@@ -197,7 +245,53 @@ public class PaymentServiceImpl implements PaymentService {
                     }
                     payment.setStatus(EfuelConstants.REJECTED);
                     payment.setRemark(remark);
-                    paymentRepository.save(payment);
+                    Payment savePayment = paymentRepository.save(payment);
+
+                    // Get all users who belong to the same petrol pump (shift users + others)
+                    List<Shift> activeShifts = shiftRepository.findActiveShiftsByPetrolPumpId(savePayment.getPetrolPumpId());
+
+                    List<User> managerUsers = activeShifts.stream()
+                            .map(Shift::getUser)
+                            .filter(Objects::nonNull)
+                            .filter(u -> u.getRole() != null && u.getRole().getId() == 1) // only managers
+                            .toList();
+
+                    if (!managerUsers.isEmpty()) {
+                        List<String> deviceTokens = managerUsers.stream()
+                                .map(User::getDeviceId)
+                                .filter(Objects::nonNull)
+                                .distinct()
+                                .toList();
+
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+" has been rejected.";
+
+                        NotificationDetails notification = new NotificationDetails();
+                        notification.setTitle("Confirm Payment Rejected");
+                        notification.setSubject(body);
+                        notification.setNotificationType("Payment");
+                        notification.setStatus("Active");
+                        notification.setPetrolPumpId(savePayment.getPetrolPumpId());
+                        notification = notificationDetailsRepository.save(notification);
+
+                        List<UserNoticeMapping> userNoticMapingList = new ArrayList<>();
+                        for (User user : managerUsers) {
+                            UserNoticeMapping mapping = new UserNoticeMapping();
+                            mapping.setIsRead(false);
+                            mapping.setSenderId(null);
+                            mapping.setReceiverId(user.getId());
+                            mapping.setNotificationId(notification.getId());
+                            userNoticMapingList.add(mapping);
+                        }
+                        userNoticeMappingRepository.saveAll(userNoticMapingList);
+
+                        NotificationRequestNew pushNotification = new NotificationRequestNew();
+                        pushNotification.setDeviceTokens(deviceTokens);
+                        pushNotification.setTitle(notification.getTitle());
+                        pushNotification.setBody(body);
+                        pushNotification.setData(Map.of(EfuelConstants.ACTION, EfuelConstants.PAYMENT));
+
+                        PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+                    }
                     return Map.of(EfuelConstants.MESSAGE, "Rejected successfully",EfuelConstants.STATUS,EfuelConstants.STATUS_SUCCESS);
                 }else {
                     throw new RuntimeException(EfuelConstants.PLEASE_PROVIDE_VALID_ACTION);
