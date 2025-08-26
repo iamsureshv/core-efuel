@@ -5,6 +5,7 @@ import com.efuel.response.AttendantListResponse;
 import com.efuel.response.EmployeeResponse;
 import com.efuel.response.UserPetrolPumpIdResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -147,7 +148,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, ppe.petrolPumpId, s.subscriptionEndDate) " +
 			"FROM User u JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
 			"JOIN SubscriptionDetails s ON s.petrolPumpId = ppe.petrolPumpId " +
-			"WHERE LOWER(u.emailId) = LOWER(:input) OR u.mobile = :input")
+			"WHERE (LOWER(u.emailId) = LOWER(:input) OR u.mobile = :input) " +
+			"AND u.status = 'ACTIVE'")
 	Optional<UserPetrolPumpIdResponse> findByEmailIdOrMobileWithPetrolPumpId(@Param("input") String input);
 
 	@Query("Select u from User u " +
@@ -218,4 +220,16 @@ ORDER BY sd.subscriptionEndDate DESC
 			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
 			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 1")
 	List<AttendantListResponse> findManagersByPumpId(Integer petrolPumpId);
+
+//	@Modifying
+//	@Query("UPDATE User u SET u.status = :statusInactive WHERE u.id = :id")
+//	void updateStatusByUserId(@Param("id") Integer id, @Param("statusInactive") String statusInactive);
+//
+//	@Query("SELECT u FROM User u WHERE u.deviceId = :deviceId AND u.status = 'ACTIVE'")
+//	Optional<User> findByDeviceId(String deviceId);
+//
+//	@Modifying
+//	@Query("UPDATE User u SET u.deviceId = NULL WHERE u.deviceId = :deviceId AND u.id <> :currentUserId")
+//	void clearDeviceIdForOtherUsers(@Param("deviceId") String deviceId, @Param("currentUserId") Integer currentUserId);
+
 }

@@ -106,19 +106,6 @@ public class AuthController {
 					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())
 			);
 
-			// Check and handle deviceId conflict
-			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
-			if (deviceConflictResponse != null) {
-				return deviceConflictResponse;
-			}
-
-			// Update deviceId if needed
-			if (request.getDeviceId() != null && !request.getDeviceId().equals(user.getDeviceId())) {
-				user.setDeviceId(request.getDeviceId());
-				userRepository.save(user);
-			}
-
-			// Build login response
 			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
 
 		} catch (BadCredentialsException ex) {
