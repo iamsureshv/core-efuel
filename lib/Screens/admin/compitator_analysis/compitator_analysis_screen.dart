@@ -370,7 +370,7 @@ class _CompetitorAnalysisScreenState
         // Apply month filter locally
         _filteredList = selectedMonth == "All"
             ? _fullList
-            : _fullList.where((e) => e.month == selectedMonth).toList();
+            : _fullList.where((e) => e.month == "$selectedMonth-2025").toList();
 
         if (_filteredList.isEmpty) {
           return Center(

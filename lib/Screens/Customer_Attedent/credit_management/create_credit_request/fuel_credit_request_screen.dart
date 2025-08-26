@@ -193,7 +193,6 @@ class _FuelCreditRequestScreenState
           (vehicle.requestedLiters != null && vehicle.requestedLiters! > 0) ||
           (vehicle.price != null && vehicle.price! > 0) ||
           vehicle.fullTank == true) {
-        // Print the data entered
         print("Unsaved vehicle data detected:");
         print(vehicle.toString());
 
@@ -590,7 +589,6 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       final prices = await ref.read(getProductPriceListProvider("Fuel").future);
 
       if (prices.isEmpty) {
-        // debugPrint("⚠️ No fuel prices returned.");
         return;
       }
 
@@ -607,9 +605,6 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         hasFetchedPrices = true;
       });
 
-      // debugPrint('✅ Fuel prices fetched: $_fuelPriceMap');
-      // debugPrint('✅ Fuel price set to: $fetchedPrice for type: $fuelType');
-
       WidgetsBinding.instance.addPostFrameCallback((_) {
         updateVehicleData();
       });
@@ -620,7 +615,6 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
 
   void updateFuelPriceAndAmount() {
     if (_fuelPriceMap.isEmpty) {
-      // debugPrint('R Fuel prices not yet fetched. Skipping update.');
       return;
     }
 
@@ -630,16 +624,12 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       fuelPrice = price;
     });
 
-    // debugPrint('🟡 Fuel type changed → $fuelType → new price: $fuelPrice');
     updateVehicleData();
   }
 
   void updateVehicleData() {
     final litres = double.tryParse(litresController.text) ?? 0.0;
     final calculatedAmount = calculateAmount();
-
-    // debugPrint(
-    //     '🚗 Updating vehicle data → litres: $litres | price: $fuelPrice | amount: $calculatedAmount');
 
     final updatedModel = FuelCreditVehicleListModel(
       id: widget.vehicleData.id,
@@ -663,18 +653,14 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     widget.onUpdate(updatedModel);
   }
 
-  double? calculateAmount() {
+  double calculateAmount() {
+    if (fullTank) return 0.0;
+
     final litres = double.tryParse(litresController.text) ?? 0.0;
-
-    if (fuelType == null || fuelPrice == 0.0 || litres == 0.0 || fullTank) {
-      return null;
+    if (fuelType == null || fuelPrice == 0.0 || litres == 0.0) {
+      return 0.0;
     }
-
-    final amount = litres * fuelPrice;
-    // debugPrint(
-    //     '🧮 Calculating amount → litres: $litres x price: $fuelPrice = $amount');
-
-    return amount;
+    return litres * fuelPrice;
   }
 
   @override

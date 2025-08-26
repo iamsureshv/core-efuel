@@ -530,7 +530,7 @@ class Utils {
   static String toMonthYear(String dateString) {
     try {
       final dateTime = DateFormat("dd-MM-yyyy HH:mm").parse(dateString);
-      return DateFormat("MMMM-yyyy").format(dateTime); // e.g. July-2025
+      return DateFormat("MMMM").format(dateTime); // e.g. July-2025
     } catch (e) {
       Utils.printLog("Invalid date format: $e");
       return '';
