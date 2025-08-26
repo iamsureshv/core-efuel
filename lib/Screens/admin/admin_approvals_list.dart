@@ -6,8 +6,18 @@ import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/other_a
 import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/sales_calculation_approvals.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
+enum ApprovalTab {
+  credit,
+  creditPayment,
+  salesCalculation,
+  expense,
+  advanceSalary,
+  other,
+}
+
 class AdminApprovalScreen extends ConsumerStatefulWidget {
-  const AdminApprovalScreen({super.key});
+  const AdminApprovalScreen({super.key, this.selectedTab});
+  final ApprovalTab? selectedTab;
 
   @override
   ConsumerState<AdminApprovalScreen> createState() =>
@@ -15,7 +25,7 @@ class AdminApprovalScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
-  int selectedTabIndex = 0;
+  ApprovalTab? selectedTab;
   List allOrders = [];
   final int limit = 10;
   bool hasMoreData = true;
@@ -25,18 +35,18 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   String? selectedLeaveType;
   String userType = "";
 
-  List<String> get visibleTabTitles {
+  List<ApprovalTab> get visibleTabs {
     if (userType == "ADMIN") {
       return [
-        'Credit',
-        'Credit Payment',
-        'Sales Calculation',
-        'Expense',
-        'Advance Salary',
-        'Other',
+        ApprovalTab.credit,
+        ApprovalTab.creditPayment,
+        ApprovalTab.salesCalculation,
+        ApprovalTab.expense,
+        ApprovalTab.advanceSalary,
+        ApprovalTab.other,
       ];
     } else {
-      return ['Credit'];
+      return [ApprovalTab.credit];
     }
   }
 
@@ -46,6 +56,8 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
   @override
   void initState() {
     super.initState();
+    selectedTab = widget.selectedTab;
+
     fetchLoginUserDetails();
   }
 
@@ -60,8 +72,13 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
       userType = roles;
       _isInitialized = true;
 
-      if (roles != "ADMIN") {
-        selectedTabIndex = 0;
+      // only assign default if nothing was passed from arguments
+      if (selectedTab == null) {
+        if (roles != "ADMIN") {
+          selectedTab = ApprovalTab.credit;
+        } else {
+          selectedTab = ApprovalTab.credit;
+        }
       }
     });
   }
@@ -74,12 +91,6 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tabindex = ref.watch(selectedTabIndexProvider);
-    setState(() {
-      if (tabindex != 0) {
-        selectedTabIndex = tabindex;
-      }
-    });
     return WillPopScope(
       onWillPop: () async {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
@@ -116,42 +127,46 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
     );
   }
 
-  // Method to build tab buttons for switching
   Widget _buildTabButtons() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: visibleTabTitles.asMap().entries.map((entry) {
-          int index = entry.key;
-          String title = entry.value;
-          return _buildTabButton(title, index);
+        children: visibleTabs.map((tab) {
+          return _buildTabButton(tab);
         }).toList(),
       ),
     );
   }
 
-  // Method to build individual tab button
-  Widget _buildTabButton(String title, int index) {
-    bool isSelected = selectedTabIndex == index;
+  Widget _buildTabButton(ApprovalTab tab) {
+    bool isSelected = selectedTab == tab;
+    String title = _tabTitle(tab);
+
     return GestureDetector(
       onTap: () {
         setState(() {
-          selectedTabIndex = index;
+          selectedTab = tab;
         });
-        if (index == 0) {
-          ref.invalidate(getCreditAndSalaryApprovalListProvider);
-        } else if (index == 1) {
-          ref.invalidate(getCreditPaymentApprovalListProvider);
-        } else if (index == 2) {
-          ref.invalidate(getSalesCalculationApprovalProvider);
-        } else if (index == 3) {
-          ref.invalidate(getExpansesApprovalListProvider);
-        } else if (index == 4) {
-          ref.invalidate(getCreditAndSalaryApprovalListProvider);
-        } else if (index == 5) {
-          ref.invalidate(getApprovalListProvider);
+
+        switch (tab) {
+          case ApprovalTab.credit:
+            ref.invalidate(getCreditAndSalaryApprovalListProvider);
+            break;
+          case ApprovalTab.creditPayment:
+            ref.invalidate(getCreditPaymentApprovalListProvider);
+            break;
+          case ApprovalTab.salesCalculation:
+            ref.invalidate(getSalesCalculationApprovalProvider);
+            break;
+          case ApprovalTab.expense:
+            ref.invalidate(getExpansesApprovalListProvider);
+            break;
+          case ApprovalTab.advanceSalary:
+            ref.invalidate(getCreditAndSalaryApprovalListProvider);
+            break;
+          case ApprovalTab.other:
+            ref.invalidate(getApprovalListProvider);
+            break;
         }
       },
       child: Container(
@@ -169,37 +184,51 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
         child: Text(
           title,
           style: AppStyles.customTextStyle(
-              context,
-              isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14),
+            context,
+            isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
         ),
       ),
     );
   }
 
+  String _tabTitle(ApprovalTab tab) {
+    switch (tab) {
+      case ApprovalTab.credit:
+        return "Credit";
+      case ApprovalTab.creditPayment:
+        return "Credit Payment";
+      case ApprovalTab.salesCalculation:
+        return "Sales Calculation";
+      case ApprovalTab.expense:
+        return "Expense";
+      case ApprovalTab.advanceSalary:
+        return "Advance Salary";
+      case ApprovalTab.other:
+        return "Other";
+    }
+  }
+
   Widget _buildTabContent() {
-    if (visibleTabTitles.isEmpty) {
-      return const Center(child: Text("No tabs available"));
+    if (selectedTab == null) {
+      return const Center(child: Text("No tab selected"));
     }
 
-    String selectedTab = visibleTabTitles[selectedTabIndex];
-
-    switch (selectedTab) {
-      case 'Other':
-        return OtherApprovalScreen(petrolPumpId: petrolPumpId);
-      case 'Credit':
+    switch (selectedTab!) {
+      case ApprovalTab.credit:
         return const CreditApprovalList();
-      case 'Credit Payment':
+      case ApprovalTab.creditPayment:
         return const CreditPaymentApprovalList();
-      case 'Sales Calculation':
+      case ApprovalTab.salesCalculation:
         return const SalesCalculationApprovalList();
-      case 'Expense':
+      case ApprovalTab.expense:
         return const ExpansesApprovalList();
-      case 'Advance Salary':
+      case ApprovalTab.advanceSalary:
         return _buildAdvanceSalaryContent();
-      default:
-        return const Center(child: Text("Unknown tab"));
+      case ApprovalTab.other:
+        return OtherApprovalScreen(petrolPumpId: petrolPumpId);
     }
   }
 

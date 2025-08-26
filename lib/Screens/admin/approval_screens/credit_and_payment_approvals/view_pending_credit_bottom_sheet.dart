@@ -27,46 +27,44 @@ class _ViewPendingCreditBottomSheetState
 
     setState(() => _isLoading = true);
 
-    final networkAvailable =
-        await ref.read(networkProvider.notifier).isNetworkAvailable();
-
-    if (!networkAvailable) {
-      Utils.showToasts(
-          StringsUtil.NO_CONNECTION_TEXT,
-          // ignore: use_build_context_synchronously
-          context,
-          ToastGravity.CENTER);
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    final id = widget.data!.id;
-
-    final params = {
-      "partUrl":
-          "${NetworkUrl.approveOrRejectCreditUrl}?paymentId=$id&status=Approved",
-    };
-
     try {
+      final networkAvailable =
+          await ref.read(networkProvider.notifier).isNetworkAvailable();
+
+      if (!networkAvailable) {
+        Utils.showToasts(
+            StringsUtil.NO_CONNECTION_TEXT, context, ToastGravity.CENTER);
+        return;
+      }
+
+      final params = {
+        "partUrl":
+            "${NetworkUrl.approveOrRejectCreditUrl}?paymentId=${widget.data!.id}&status=Approved",
+      };
+
       final response = await ref.read(postApiThroughUrlProvider(params).future);
 
-      final message = response.message?.isNotEmpty == true
+      final message = (response.message?.isNotEmpty ?? false)
           ? response.message
-          : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
+          : response.error;
 
-      // ignore: use_build_context_synchronously
-      Utils.showToasts(message!, context, ToastGravity.CENTER);
-      ref.invalidate(getCreditPaymentApprovalListProvider);
-      // ignore: use_build_context_synchronously
-      NavUtil.onBackPressed(context);
-    } catch (e) {
-      Utils.printLog('Approval error: $e');
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
       Utils.showToasts(
-        'Approval failed.',
-        // ignore: use_build_context_synchronously
+        message ?? "Something went wrong",
         context,
         ToastGravity.CENTER,
       );
+
+      if (statusCode == 200) {
+        ref.invalidate(getCreditPaymentApprovalListProvider);
+        NavUtil.onBackPressed(context);
+      }
+    } catch (e) {
+      Utils.printLog('Approval error: $e');
+      Utils.showToasts('Approval failed.', context, ToastGravity.CENTER);
     } finally {
       setState(() => _isLoading = false);
     }
@@ -74,6 +72,8 @@ class _ViewPendingCreditBottomSheetState
 
   Widget _buildInfo(String title, String? value, BuildContext context,
       {bool isBold = false, double size = 16}) {
+    final displayValue = (value == null || value.trim().isEmpty) ? "-" : value;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -88,7 +88,7 @@ class _ViewPendingCreditBottomSheetState
         ),
         SizedBox(height: Constant.SIZE_02),
         Text(
-          value ?? "-",
+          displayValue,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
@@ -96,7 +96,6 @@ class _ViewPendingCreditBottomSheetState
             size,
           ),
         ),
-        DividerWidget(),
       ],
     );
   }
@@ -140,7 +139,7 @@ class _ViewPendingCreditBottomSheetState
                   ),
                 if (data?.date != null)
                   Text(
-                    data!.date!,
+                    Utils.toSlashDateFormat(data?.date ?? ""),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -152,9 +151,13 @@ class _ViewPendingCreditBottomSheetState
                 _buildInfo("Paid Amount",
                     "₹ ${data?.amount?.toStringAsFixed(2)}", context,
                     isBold: true, size: Constant.CONTAINER_SIZE_28),
+                const DividerWidget(),
                 _buildInfo("Payment Type", data?.paymentType, context),
+                const DividerWidget(),
                 _buildInfo(
                     "Transaction Number", data?.transactionNumber, context),
+                const DividerWidget(),
+                _buildInfo("Remark", data?.remark, context),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 Row(
                   children: [
@@ -186,22 +189,23 @@ class _ViewPendingCreditBottomSheetState
                     SizedBox(width: Constant.SIZE_10),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize:
-                              Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                Constant.SIZE_10),
-                          ),
-                        ),
-                        onPressed: _isLoading ? null : _approvePayment,
+                        style: AppStyles.alertBoxButtonStyle(),
+                        onPressed: _isLoading
+                            ? null
+                            : () {
+                                Utils.showCustomDialogueBox(
+                                  context: context,
+                                  title: "Confirm Approval",
+                                  message:
+                                      "Are you sure you want to approve this? This action cannot be undone.",
+                                  onConfirm: () => _approvePayment(), // ✅ FIXED
+                                );
+                              },
                         child: Text(
-                          StringsUtil.APPROVED_TEXT,
+                          StringsUtil.APPROVE_TEXT,
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
-                              // FontWeFoight.w500,
                               Constant.FONT_WEIGHT_500,
                               Constant.CONTAINER_SIZE_16),
                         ),

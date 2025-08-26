@@ -104,7 +104,7 @@ class CreditPaymentApprovalListState
               Padding(
                 padding: EdgeInsets.only(top: Constant.SIZE_02),
                 child: Text(
-                  item.date!,
+                  Utils.toSlashDateFormat(item.date ?? ""),
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
@@ -155,8 +155,9 @@ class CreditPaymentApprovalListState
           context,
           Constant.BLACK_PRIMARY,
           Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_16,
+          Constant.CONTAINER_SIZE_20,
         ),
+        textAlign: TextAlign.center,
       ),
     );
   }

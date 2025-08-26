@@ -341,15 +341,23 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
         );
 
-        // ✅ Update separate providers
-        // ✅ Update separate providers safely
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return; // ⛑ Prevent updates after dispose
+
           ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
           ref.read(totalCreditReceivedProvider.notifier).state =
               totalCreditReceived;
           ref.read(totalAdvanceSalaryProvider.notifier).state =
               totalAdvanceSalary;
         });
+
+        //  WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
+        //   ref.read(totalCreditReceivedProvider.notifier).state =
+        //       totalCreditReceived;
+        //   ref.read(totalAdvanceSalaryProvider.notifier).state =
+        //       totalAdvanceSalary;
+        // });
 
         return Padding(
           padding: const EdgeInsets.all(16.0),

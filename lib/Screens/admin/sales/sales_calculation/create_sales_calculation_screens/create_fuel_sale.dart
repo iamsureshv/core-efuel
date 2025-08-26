@@ -719,7 +719,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                       dispensingUnit: selectedDU,
                                       pricePerLiter: item.salesAmount ?? 0.0,
                                       cumulativeVolume: cumVolume,
-                                      fuelType: item.fuelType ?? '',
+                                      // fuelType: item.fuelType ?? '',
                                     )
                                   : _buildNozzleSection(
                                       id: index,
@@ -735,7 +735,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                           ? item.perLiterPrice ?? 0.0
                                           : 0.0,
                                       cumulativeVolume: cumVolume,
-                                      fuelType: item.fuelType ?? '',
+                                      fuelType: item.fuelTypeType ?? '',
                                     ),
                               const SizedBox(height: 20),
                               if (index < data.length - 1) const Divider(),
@@ -826,17 +826,14 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
   Future<void> _selectDateOrTime(String label, String selectedDU) async {
     DateTime now = DateTime.now();
-    Utils.printLog("Clicked $label");
+    Utils.printLog("Clicked $label for DU=$selectedDU");
 
     final lowerLabel = label.toLowerCase();
 
     if (lowerLabel == "date") {
-      // Show Date Picker
       picker.DatePicker.showDatePicker(
         context,
-        theme: const picker.DatePickerTheme(
-          containerHeight: 210.0,
-        ),
+        theme: const picker.DatePickerTheme(containerHeight: 210.0),
         minTime: DateTime(1900, 1, 1),
         maxTime: now,
         showTitleActions: true,
@@ -845,27 +842,69 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           setState(() {
             _dateControllers[selectedDU]?.text = formattedDate;
           });
+
+          // 🔥 Update FuelSaleRequest immediately
+          _updateFuelRequestWithDateTime(selectedDU);
         },
         currentTime: now,
         locale: picker.LocaleType.en,
       );
     } else if (lowerLabel == "time") {
-      // Show Time Picker
       picker.DatePicker.showTimePicker(
         context,
-        theme: const picker.DatePickerTheme(
-          containerHeight: 210.0,
-        ),
+        theme: const picker.DatePickerTheme(containerHeight: 210.0),
         showTitleActions: true,
         onConfirm: (time) {
           String formattedTime = DateFormat('HH:mm:ss').format(time);
           setState(() {
             _timeControllers[selectedDU]?.text = formattedTime;
           });
+
+          // 🔥 Update FuelSaleRequest immediately
+          _updateFuelRequestWithDateTime(selectedDU);
         },
         currentTime: now,
         locale: picker.LocaleType.en,
       );
+    }
+  }
+
+  void _updateFuelRequestWithDateTime(String dispensingUnit) {
+    final date = _dateControllers[dispensingUnit]?.text;
+    final time = _timeControllers[dispensingUnit]?.text;
+    final receiptCopy = _receiptImages[dispensingUnit]?.isNotEmpty == true
+        ? base64Encode(_receiptImages[dispensingUnit]!.first.readAsBytesSync())
+        : null;
+
+    final readings = readingsByUnit[dispensingUnit] ?? [];
+
+    final fuelRequest = FuelSaleRequests(
+      dispensingUnit: dispensingUnit,
+      date: date,
+      time: time,
+      receiptCopy: receiptCopy,
+      nozzleReadings: readings,
+    );
+
+    final currentState = ref.read(salesCalculationProvider);
+    final existingList = currentState.fuelSaleRequests ?? [];
+
+    final idx =
+        existingList.indexWhere((r) => r.dispensingUnit == dispensingUnit);
+    if (idx >= 0) {
+      final updatedList = [...existingList];
+      updatedList[idx] = fuelRequest;
+      ref
+          .read(salesCalculationProvider.notifier)
+          .updateFuelSaleRequests(updatedList);
+      Utils.printLog(
+          "📝 Updated request with Date=$date Time=$time for DU=$dispensingUnit");
+    } else {
+      ref
+          .read(salesCalculationProvider.notifier)
+          .updateFuelSaleRequests([...existingList, fuelRequest]);
+      Utils.printLog(
+          "📝 Created new request with Date=$date Time=$time for DU=$dispensingUnit");
     }
   }
 
@@ -877,7 +916,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     required String dispensingUnit,
     required double pricePerLiter,
     required String cumulativeVolume,
-    required String fuelType,
+    String? fuelType,
   }) {
     final existingReading = readingsByUnit[dispensingUnit]?.firstWhere(
       (r) => r.nozzleId.toString() == nozzle,
@@ -935,6 +974,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             closingReading: close,
             saleVolume: volume,
             saleAmount: amount,
+            fuelType: fuelType ?? '',
           );
 
           readingsByUnit.putIfAbsent(dispensingUnit, () => []);
@@ -1011,9 +1051,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           for (final request in existingList) {
             for (final r in request.nozzleReadings ?? []) {
               final nozzleId = r.nozzleId.toString();
-              final nozzleName = r.fuelType;
-              // "Nozzle-$nozzleId"; // or fetch from API if available
-
+              final nozzleName = r.fuelType ?? "";
               grouped.putIfAbsent(
                 nozzleId,
                 () => {

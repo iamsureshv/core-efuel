@@ -18,7 +18,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   final Map<String, File?> _images = {};
   final Map<String, TextEditingController> amountControllers = {};
   final Map<String, TextEditingController> carryForwardControllers = {};
-
   final Map<String, TextEditingController> utrControllers = {};
   final Map<String, String?> amountErrors = {};
   final Map<String, String?> utrErrors = {};

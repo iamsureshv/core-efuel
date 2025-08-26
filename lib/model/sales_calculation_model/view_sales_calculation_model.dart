@@ -106,7 +106,6 @@ class DispensingUnitSalesDetailResponses {
 class DispensingUnitSales {
   int? nozzleId;
   int? nozzleNumber;
-
   double? openingNozzleReading;
   double? closingNozzleReading;
   double? salesVolume;

@@ -34,160 +34,173 @@ void initializeNotifications() async {
   );
 }
 
-  Future<void> onNotificationTap(String? payload) async {
-    if (payload == null) return;
-    final Map<String, dynamic> data = json.decode(payload);
-    final action = (data['action'] ?? '').toString();
-    handleNotification(action);
-  }
-  @pragma('vm:entry-point')
-   Future<void> backgroundMessageHandler(RemoteMessage message) async {
-    debugPrint("📩 Background Notification Data: ${message.data}");
-
-    final action = (message.data['action'] ?? '').toString();
-    final title = message.data['title'] ?? '';
-    final body = message.data['body'] ?? '';
- if (message.data['action'] == 'logout') {
-  await handleNotification(message.data['action']);
- 
+Future<void> onNotificationTap(String? payload) async {
+  if (payload == null) return;
+  final Map<String, dynamic> data = json.decode(payload);
+  final action = (data['action'] ?? '').toString();
+  handleNotification(action);
 }
-    // Local notification payload
-    Map<String, dynamic> payload = {
-      'action': action,
-      'title': title,
-      'body': body,
-    };
 
-    final androidDetails = AndroidNotificationDetails(
-      'notification_channel_id',
-      'Efuel Notifications',
-      channelDescription: 'App Notifications',
-      importance: Importance.max,
-      priority: Priority.high,
-      playSound: true,
-      styleInformation: BigTextStyleInformation(body),
-    );
+@pragma('vm:entry-point')
+Future<void> backgroundMessageHandler(RemoteMessage message) async {
+  debugPrint("📩 Background Notification Data: ${message.data}");
 
-    const iOSDetails = DarwinNotificationDetails();
-
-    final details = NotificationDetails(
-      android: androidDetails,
-      iOS: iOSDetails,
-    );
-
-    await flutterLocalNotificationsPlugin.show(
-      DateTime.now().millisecondsSinceEpoch.remainder(100000), // random ID
-      title,
-      body,
-      details,
-      payload: json.encode(payload),
-    );
+  final action = (message.data['action'] ?? '').toString();
+  final title = message.data['title'] ?? '';
+  final body = message.data['body'] ?? '';
+  if (message.data['action'] == 'logout') {
+    await handleNotification(message.data['action']);
   }
+  // Local notification payload
+  Map<String, dynamic> payload = {
+    'action': action,
+    'title': title,
+    'body': body,
+  };
 
-  Future<void> handleNotification(String action) async {
-    // debugPrint("🔔 FCM Data: ${message.data}");
-    // final action = (message.data['action'] ?? '').toString();
-    // _navigateBasedOnAction(action);
-        final normalized = action.trim().toLowerCase();
-    
-    switch (normalized) {
-      // === Existing routes ===
-       case 'logout':
-        navigatorKey.currentState?.pushNamed('/login');
-      
-        break;
-      case 'login':
-        navigatorKey.currentState?.pushNamed('/login');
-        break;
-      case 'admin':
-        navigatorKey.currentState?.pushNamed('/admin');
-        break;
-      case 'customer':
-        navigatorKey.currentState?.pushNamed('/customer');
-        break;
-      case 'super':
-        navigatorKey.currentState?.pushNamed('/super');
-        break;
+  final androidDetails = AndroidNotificationDetails(
+    'notification_channel_id',
+    'Efuel Notifications',
+    channelDescription: 'App Notifications',
+    importance: Importance.max,
+    priority: Priority.high,
+    playSound: true,
+    styleInformation: BigTextStyleInformation(body),
+  );
 
-      // === Credit Module ===
-      case 'credit created':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'approved': // credit approve
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+  const iOSDetails = DarwinNotificationDetails();
 
-      // === Advance Salary ===
-      case 'advance salary request':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'true': // approved
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'false': // rejected
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+  final details = NotificationDetails(
+    android: androidDetails,
+    iOS: iOSDetails,
+  );
 
-      // === Expense ===
-      case 'dg fuel expense created':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'other expense created':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'expense approved':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'expense rejected':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+  await flutterLocalNotificationsPlugin.show(
+    DateTime.now().millisecondsSinceEpoch.remainder(100000), // random ID
+    title,
+    body,
+    details,
+    payload: json.encode(payload),
+  );
+}
 
-      // === Leave Request ===
-      case 'leave request submitted':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'approved': // leave approved
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
-      case 'rejected':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+Future<void> handleNotification(String action) async {
+  final normalized = action.trim().toLowerCase();
 
-       case 'Advance Salary Request':
-      
-        navigatorKey.currentState?.pushNamed('/adminapprovals');
-        break;
+  switch (normalized) {
+    // === Existing routes ===
+    case 'logout':
+      navigatorKey.currentState?.pushNamed('/login');
 
-         case 'DGFuelCreatedByManager':
-        navigatorKey.currentState?.pushNamed('/adminapprovals');
-        break;
+      break;
+    case 'login':
+      navigatorKey.currentState?.pushNamed('/login');
+      break;
+    case 'admin':
+      navigatorKey.currentState?.pushNamed('/admin');
+      break;
+    case 'customer':
+      navigatorKey.currentState?.pushNamed('/customer');
+      break;
+    case 'super':
+      navigatorKey.currentState?.pushNamed('/super');
+      break;
 
-        
-         case 'NonFuelSaleNotification':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+    // === Credit Module ===
+    case 'credit created':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
 
-         case ' SHIFT STARTED':
-        navigatorKey.currentState?.pushNamed('/notifictions');
-        break;
+    // === Advance Salary ===
+    case 'advance salary request':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'true': // approved
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'false': // rejected
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
 
-           case 'Leave Request Submitted':
-        navigatorKey.currentState?.pushNamed('/adminapprovals');
-        break;
+    // === Expense ===
+    case 'dg fuel expense created':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'other expense created':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'expense approved':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'expense rejected':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
 
-           case 'ADVANCE SALARY APPROVED':
-        navigatorKey.currentState?.pushNamed('/adminapprovals');
-        break;
-        
-           case 'ADVANCE SALARY REJECTED':
-        navigatorKey.currentState?.pushNamed('/adminapprovals');
-        break;
-      // Default fallback
-      default:
-        navigatorKey.currentState?.pushNamed('/');
-    }
+    // === Leave Request ===
+    case 'leave request submitted':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'approved': // leave approved
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'rejected':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
 
+    case 'Advance Salary Request':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.advanceSalary,
+      );
+      break;
+
+    case 'DGFuelCreatedByManager':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.expense,
+      );
+      break;
+
+    case 'NonFuelSaleNotification':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+
+    case 'SHIFT STARTED':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+
+    case 'Leave Request Submitted':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.other,
+      );
+      break;
+
+    case 'ADVANCE SALARY APPROVED':
+      navigatorKey.currentState?.pushNamed(
+        '/notifictions',
+      );
+      break;
+
+    case 'ADVANCE SALARY REJECTED':
+      navigatorKey.currentState?.pushNamed(
+        '/notifictions',
+      );
+      break;
+
+    case 'payment':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.creditPayment,
+      );
+
+      break;
+
+    // Default fallback
+    default:
+      navigatorKey.currentState?.pushNamed('/');
   }
+}
 
 @pragma('vm:entry-point')
 Future<void> main() async {
@@ -204,7 +217,6 @@ Future<void> main() async {
       );
     }
   }
-  
 
   // Allow self-signed certs (for dev)
   HttpOverrides.global = MyHttpOverrides();
@@ -243,60 +255,38 @@ Future<void> main() async {
     ),
   );
 
-  // Background handler
-  // FirebaseMessaging.onBackgroundMessage(
-  //   PushNotificationDetails.backgroundMessageHandler,
-  // );
-
-//   FirebaseMessaging.onBackgroundMessage(
-//   (RemoteMessage message) async {
-//     debugPrint('🔄 Background message received');
-// //  handleNotification(message);
-//  if (message.data['action'] == 'logout') {
-//   await handleNotification(message.data['action']);
-//   await backgroundMessageHandler(message); 
-// } else {
-//   await backgroundMessageHandler(message); 
-// }
-//   }
-// );
-FirebaseMessaging.onBackgroundMessage(backgroundMessageHandler);
+  FirebaseMessaging.onBackgroundMessage(backgroundMessageHandler);
 
   // Tap when app is in background
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
     debugPrint('🔔 Notification tapped (background)');
     if (message.data.isNotEmpty) {
       // PushNotificationDetails.handleNotification(message);
-    if (message.data['action'] == 'logout') {
-  await handleNotification(message.data['action']);
-  await backgroundMessageHandler(message);
-} else {
-  await backgroundMessageHandler(message); 
-}
-
+      if (message.data['action'] == 'logout') {
+        await handleNotification(message.data['action']);
+        await backgroundMessageHandler(message);
+      } else {
+        await backgroundMessageHandler(message);
+      }
     }
   });
 
   // Foreground message
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) async{
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     debugPrint('📩 Foreground message received');
     if (message.data.isNotEmpty) {
       debugPrint('Title: ${message.notification?.title}');
       debugPrint('Body: ${message.notification?.body}');
-    if (message.data['action'] == 'logout') {
-  await handleNotification(message.data['action']);
-  await backgroundMessageHandler(message); 
-} else {
-  await backgroundMessageHandler(message); 
-}
-
-
-      
+      if (message.data['action'] == 'logout') {
+        await handleNotification(message.data['action']);
+        await backgroundMessageHandler(message);
+      } else {
+        await backgroundMessageHandler(message);
+      }
     }
   });
 
   FlutterNativeSplash.remove();
-  
 
   runApp(
     const ProviderScope(
@@ -369,9 +359,14 @@ class _MyAppState extends ConsumerState<MyApp> {
               builder: (_) => const SuperAdminDashboardScreen(),
             );
 
-              case '/adminapprovals':
+          case '/adminapprovals':
             return MaterialPageRoute(
-              builder: (_) => const AdminApprovalScreen(),
+              builder: (context) {
+                final args = settings.arguments;
+                return AdminApprovalScreen(
+                  selectedTab: args is ApprovalTab ? args : null,
+                );
+              },
             );
           default:
             return MaterialPageRoute(builder: (_) => const LoginScreen());

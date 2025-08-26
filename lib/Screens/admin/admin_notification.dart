@@ -1,3 +1,5 @@
+import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminNotificationScreen extends ConsumerStatefulWidget {
@@ -20,6 +22,7 @@ class _AdminNotificationScreenState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String userRole = "";
   bool _isInitialized = false;
 
   fetchLoginUserDetails() async {
@@ -27,10 +30,13 @@ class _AdminNotificationScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = role;
       _isInitialized = true;
     });
   }
@@ -133,7 +139,9 @@ class _AdminNotificationScreenState
       itemBuilder: (context, index) {
         final item = notifications[index];
         return GestureDetector(
-          onTap: () => _markNotificationAsRead(item.notificationId ?? 0),
+          onTap: () => _handleNotificationTap(item),
+
+          // onTap: () => _markNotificationAsRead(item.notificationId ?? 0),
           child: _buildNotificationCard(context, item),
         );
       },
@@ -245,6 +253,58 @@ class _AdminNotificationScreenState
           ),
         ),
       ];
+    }
+  }
+
+  Future<void> _handleNotificationTap(NotificationListModel item) async {
+    // Step 1: Mark as read
+    await _markNotificationAsRead(item.notificationId ?? 0);
+
+    // Step 2: Navigate based on title
+    switch (item.title) {
+      case "Confirm Payment":
+        NavUtil.navigateToPushScreen(
+          context,
+          const AdminApprovalScreen(
+            selectedTab: ApprovalTab.creditPayment,
+          ),
+        );
+        break;
+      case "Advance Salary Request":
+        NavUtil.navigateToPushScreen(
+          context,
+          const AdminApprovalScreen(
+            selectedTab: ApprovalTab.advanceSalary,
+          ),
+        );
+        break;
+      case "New Credit Request - FUEL":
+      case "New Credit Request - NON_FUEL":
+        NavUtil.navigateToPushScreen(
+          context,
+          const AdminApprovalScreen(
+            selectedTab: ApprovalTab.credit,
+          ),
+        );
+        break;
+      case "Leave Request Submitted":
+        // Example: Navigate to leave approval screen
+        NavUtil.navigateToPushScreen(
+          context,
+          const AdminApprovalScreen(
+            selectedTab: ApprovalTab.other,
+          ),
+        );
+        break;
+      case "CUSTOMER_ATTENDANT Shift Started":
+      case "CUSTOMER_ATTENDANT Shift Ended":
+      case "MANAGER Shift Started":
+        // Example: Nvigate to shift screen
+        NavUtil.navigateToPushScreen(context, const EmployeesScreen());
+        break;
+      // default:
+      //   Utils.showToasts(
+      //       "No screen mapped for ${item.title}", context, ToastGravity.CENTER);
     }
   }
 

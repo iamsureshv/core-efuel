@@ -1,6 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
+import 'package:efuelsoft/provider/closing_volume_provider.dart';
 
 class ClosingVolumeBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -97,13 +98,36 @@ class _ClosingVolumeBottomSheetState
                 final tankNumbers = fuelType.tankNumbers ?? [];
                 final volumes = fuelType.closingVolume ?? [];
 
+                // for (int i = 0; i < tankNumbers.length; i++) {
+                //   final fieldKey = "$fuelKey-${tankNumbers[i]}";
+                //   final value =
+                //       (volumes.length > i) ? volumes[i].toString() : '';
+
+                //   if (!_controllers.containsKey(fieldKey)) {
+                //     final controller = TextEditingController(text: value);
+                //     _controllers[fieldKey] = controller;
+                //     _initialValues[fieldKey] = value;
+                //   }
+                // }
+
                 for (int i = 0; i < tankNumbers.length; i++) {
                   final fieldKey = "$fuelKey-${tankNumbers[i]}";
                   final value =
                       (volumes.length > i) ? volumes[i].toString() : '';
 
                   if (!_controllers.containsKey(fieldKey)) {
-                    final controller = TextEditingController(text: value);
+                    // Get saved value from provider if available
+                    final savedValue =
+                        ref.read(closingVolumeProvider)[fieldKey] ?? value;
+                    final controller = TextEditingController(text: savedValue);
+
+                    // 🔗 Sync provider when typing
+                    controller.addListener(() {
+                      ref
+                          .read(closingVolumeProvider.notifier)
+                          .setValue(fieldKey, controller.text);
+                    });
+
                     _controllers[fieldKey] = controller;
                     _initialValues[fieldKey] = value;
                   }

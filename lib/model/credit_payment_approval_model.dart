@@ -37,6 +37,7 @@ class PendingCreditPaymentList {
   String? date;
   String? paymentType;
   String? transactionNumber;
+  String? remark;
 
   PendingCreditPaymentList(
       {this.id,
@@ -45,7 +46,8 @@ class PendingCreditPaymentList {
       this.amount,
       this.date,
       this.paymentType,
-      this.transactionNumber});
+      this.transactionNumber,
+      this.remark});
 
   PendingCreditPaymentList.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -55,6 +57,7 @@ class PendingCreditPaymentList {
     date = json['date'];
     paymentType = json['paymentType'];
     transactionNumber = json['transactionNumber'];
+    remark = json['remark'];
   }
 
   Map<String, dynamic> toJson() {
@@ -66,6 +69,7 @@ class PendingCreditPaymentList {
     data['date'] = this.date;
     data['paymentType'] = this.paymentType;
     data['transactionNumber'] = this.transactionNumber;
+    data['remark'] = this.remark;
     return data;
   }
 }

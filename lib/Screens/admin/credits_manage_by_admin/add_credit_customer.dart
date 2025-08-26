@@ -459,7 +459,8 @@ class _AddCreditCustomerScreenState
                                     right: -10,
                                     child: IconButton(
                                       onPressed: () => removeNozzleInput(i),
-                                      icon:  SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG,
+                                      icon: SvgPicture.asset(
+                                          ImageAndSvgUtils.CLOSE_SVG,
                                           color: Constant.BLACK_PRIMARY),
                                     ),
                                   ),
@@ -569,139 +570,6 @@ class _AddCreditCustomerScreenState
                     ),
                   ),
                   const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final formNotifier =
-                            ref.read(addCreditCustomerFormProvider.notifier);
-
-                        // final vehicleNumberController = vehicleList
-                        //     .map((input) => input.vehicleNumber)
-                        //     .toList();
-
-                        // final vehicleType = vehicleList
-                        //     .map((input) => input.vehicleType)
-                        //     .toList();
-
-                        // final tankCapacityController = vehicleList
-                        //     .map((input) => input.tankCapacity)
-                        //     .toList();
-                        // final fuelTypes =
-                        //     vehicleList.map((input) => input.fuelType).toList();
-
-                        final isFormValid = formNotifier.validateForm(
-                          customerNameNumber: _customerNameController.text,
-                          // companyName: _companyNameController.text,
-                          phoneNumber: _phoneNumberController.text,
-                          address: _addressController.text,
-                          dueAmount: _dueAmountController.text,
-                          creditLimitAmount: _creditLimitController.text,
-                          startDate: _startDateController.text,
-                          endDate: _endDateController.text,
-                          repaymentType: selectedRepaymentType ?? "",
-                          // vehicleType: vehicleType,
-                          // vehicleControllers: vehicleNumberController,
-                          // tankCapacityControllers: tankCapacityController,
-                          // fuelTypes: fuelTypes,
-                        );
-
-                        if (!isFormValid) {
-                          Utils.showToasts("Please fill all fields properly",
-                              context, ToastGravity.CENTER);
-                          return;
-                        }
-
-                        Utils.showCustomDialogueBox(
-                          context: context,
-                          title: widget.isEdit
-                              ? "Confirm Update?"
-                              : "Confirm Submission?",
-                          message: widget.isEdit
-                              ? "Changes have been made to the input fields. Would you like to update the information?"
-                              : "Do you want to onboard this customer? Make sure all fields are filled accurately before proceeding",
-                          onConfirm: () async {
-                            if (mounted) {
-                              setState(() {
-                                _isLoading = true;
-                              });
-                            }
-
-                            try {
-                              final params = {
-                                'jsonKeyName': "customerDetail",
-                                'jsonData': getCustomerJsonData(),
-                                'jsonKeyName2': "vehicles",
-                                'jsonData2': getVehicleJsonData(),
-                                'filekeyname1': "identityProofFile",
-                                'image1': bankPassbookImage,
-                                'filekeyname2': "blankChequeFile",
-                                'image2': bankPassbookImage,
-                                'url': widget.isEdit
-                                    ? NetworkUrl.editCreditCustomerUrl
-                                    : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
-                              };
-
-                              final SuccessErrorMessageModel responseData;
-                              if (widget.isEdit) {
-                                responseData = await ref.read(
-                                    updateCreditCustomerProvider(params)
-                                        .future);
-                              } else {
-                                responseData = await ref.read(
-                                    addCreditCustomerProvider(params).future);
-                              }
-                              if (responseData != null) {
-                                String? message =
-                                    responseData.message?.isNotEmpty == true
-                                        ? responseData.message
-                                        : responseData.error;
-
-                                Utils.printLog("Final Message: $message");
-
-                                if (message != null && message.isNotEmpty) {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    Utils.showToasts(
-                                        message, context, ToastGravity.CENTER);
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }
-                                    ref.invalidate(
-                                        getCreditCustomerListProvider);
-                                    NavUtil.navigateToWithReplacement(
-                                        context, const AdminCreditListScreen());
-                                  });
-                                }
-                              }
-                            } catch (e) {
-                              if (mounted) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                              }
-                            }
-                          },
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Constant.GREEN_PRIMARY,
-                        minimumSize:
-                            Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                        ),
-                      ),
-                      child: Text(widget.isEdit ? "Update " : 'Submit',
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16)),
-                    ),
-                  )
                 ],
               ),
             ),
@@ -711,6 +579,145 @@ class _AddCreditCustomerScreenState
               )
           ],
         ),
+      ),
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.all(0),
+        color: Constant.WHITE_PRIMARY,
+        height: Constant.CONTAINER_SIZE_50,
+        child: Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_15,
+                vertical: Constant.SIZE_05),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final formNotifier =
+                      ref.read(addCreditCustomerFormProvider.notifier);
+
+                  // final vehicleNumberController = vehicleList
+                  //     .map((input) => input.vehicleNumber)
+                  //     .toList();
+
+                  // final vehicleType = vehicleList
+                  //     .map((input) => input.vehicleType)
+                  //     .toList();
+
+                  // final tankCapacityController = vehicleList
+                  //     .map((input) => input.tankCapacity)
+                  //     .toList();
+                  // final fuelTypes =
+                  //     vehicleList.map((input) => input.fuelType).toList();
+
+                  final isFormValid = formNotifier.validateForm(
+                    customerNameNumber: _customerNameController.text,
+                    // companyName: _companyNameController.text,
+                    phoneNumber: _phoneNumberController.text,
+                    address: _addressController.text,
+                    dueAmount: _dueAmountController.text,
+                    creditLimitAmount: _creditLimitController.text,
+                    startDate: _startDateController.text,
+                    endDate: _endDateController.text,
+                    repaymentType: selectedRepaymentType ?? "",
+                    // vehicleType: vehicleType,
+                    // vehicleControllers: vehicleNumberController,
+                    // tankCapacityControllers: tankCapacityController,
+                    // fuelTypes: fuelTypes,
+                  );
+
+                  if (!isFormValid) {
+                    Utils.showToasts("Please fill all fields properly", context,
+                        ToastGravity.CENTER);
+                    return;
+                  }
+
+                  Utils.showCustomDialogueBox(
+                    context: context,
+                    title: widget.isEdit
+                        ? "Confirm Update?"
+                        : "Confirm Submission?",
+                    message: widget.isEdit
+                        ? "Changes have been made to the input fields. Would you like to update the information?"
+                        : "Do you want to onboard this customer? Make sure all fields are filled accurately before proceeding",
+                    onConfirm: () async {
+                      if (mounted) {
+                        setState(() {
+                          _isLoading = true;
+                        });
+                      }
+
+                      try {
+                        final params = {
+                          'jsonKeyName': "customerDetail",
+                          'jsonData': getCustomerJsonData(),
+                          'jsonKeyName2': "vehicles",
+                          'jsonData2': getVehicleJsonData(),
+                          'filekeyname1': "identityProofFile",
+                          'image1': bankPassbookImage,
+                          'filekeyname2': "blankChequeFile",
+                          'image2': bankPassbookImage,
+                          'url': widget.isEdit
+                              ? NetworkUrl.editCreditCustomerUrl
+                              : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
+                        };
+
+                        final SuccessErrorMessageModel responseData;
+                        if (widget.isEdit) {
+                          responseData = await ref.read(
+                              updateCreditCustomerProvider(params).future);
+                        } else {
+                          responseData = await ref
+                              .read(addCreditCustomerProvider(params).future);
+                        }
+                        if (responseData != null) {
+                          String? message =
+                              responseData.message?.isNotEmpty == true
+                                  ? responseData.message
+                                  : responseData.error;
+
+                          Utils.printLog("Final Message: $message");
+
+                          if (message != null && message.isNotEmpty) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              Utils.showToasts(
+                                  message, context, ToastGravity.CENTER);
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                              ref.invalidate(getCreditCustomerListProvider);
+                              NavUtil.navigateToWithReplacement(
+                                  context, const AdminCreditListScreen());
+                            });
+                          }
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                      }
+                    },
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Constant.GREEN_PRIMARY,
+                  minimumSize:
+                      Size(double.infinity, Constant.CONTAINER_SIZE_50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                  ),
+                ),
+                child: Text(widget.isEdit ? "Update " : 'Submit',
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16)),
+              ),
+            )),
       ),
     );
   }

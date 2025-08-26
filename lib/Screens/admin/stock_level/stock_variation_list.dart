@@ -46,6 +46,29 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
             ),
             const SizedBox(height: 10),
             stockLevel.when(
+              // data: (data) {
+              //   final stockData = data.data;
+
+              //   if (stockData == null || stockData.isEmpty) {
+              //     return const Expanded(
+              //         child: Center(child: Text("No stock data available")));
+              //   }
+
+              //   return Expanded(
+              //     child: ListView.builder(
+              //       padding: const EdgeInsets.only(bottom: 100),
+              //       itemCount: stockData.length,
+              //       itemBuilder: (context, index) {
+              //         final monthData = stockData[index];
+              //         return _MonthSection(
+              //           month: monthData.monthYear ?? "",
+              //           entries: monthData.stockLeveldata ?? [],
+              //         );
+              //       },
+              //     ),
+              //   );
+              // },
+
               data: (data) {
                 final stockData = data.data;
 
@@ -53,6 +76,26 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
                   return const Expanded(
                       child: Center(child: Text("No stock data available")));
                 }
+
+                // 🔽 Sort inside each month
+                for (var monthData in stockData) {
+                  monthData.stockLeveldata?.sort((a, b) {
+                    final dateA =
+                        DateFormat("dd/MM/yyyy").parse(a.date ?? "01/01/1900");
+                    final dateB =
+                        DateFormat("dd/MM/yyyy").parse(b.date ?? "01/01/1900");
+                    return dateB.compareTo(dateA); // recent first
+                  });
+                }
+
+                // 🔽 Sort months themselves (August 2025 should come before July 2025)
+                stockData.sort((a, b) {
+                  final format =
+                      DateFormat("MMMM-yyyy"); // parses "August-2025"
+                  final dateA = format.parse(a.monthYear ?? "January-1900");
+                  final dateB = format.parse(b.monthYear ?? "January-1900");
+                  return dateB.compareTo(dateA); // recent first
+                });
 
                 return Expanded(
                   child: ListView.builder(
@@ -68,6 +111,7 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
                   ),
                 );
               },
+
               loading: () => Expanded(child: Center(child: ColorLoader3())),
               error: (err, _) =>
                   Expanded(child: Center(child: Text("Error: $err"))),

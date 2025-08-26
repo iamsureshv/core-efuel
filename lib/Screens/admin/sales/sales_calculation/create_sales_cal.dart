@@ -263,6 +263,12 @@ class _SalesCalculationPageState
                     );
                     return;
                   }
+                } else if (currentIndex == 4) {
+                  final isValid = validatePaymentData(context);
+
+                  if (!isValid) {
+                    return; // Stop navigation
+                  }
                 }
 
                 final nextIndex = currentIndex + 1;
@@ -310,11 +316,72 @@ class _SalesCalculationPageState
   }
 
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
-    final provider = ref.watch(salesCalculationProvider);
+    final provider = ref.read(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-    Utils.printLog("  fuelSaleRequests :: $fuelSaleRequests");
+
+    Utils.printLog(
+        "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
+
+    for (var request in fuelSaleRequests) {
+      final unit = request.dispensingUnit;
+      final hasImage =
+          request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
+      final hasDate = request.date != null && request.date!.isNotEmpty;
+      final hasTime = request.time != null && request.time!.isNotEmpty;
+      final readings = request.nozzleReadings;
+
+      Utils.printLog("📌 Validating unit: $unit");
+      Utils.printLog("   - Date: ${request.date}");
+      Utils.printLog("   - Time: ${request.time}");
+      Utils.printLog("   - HasImage: $hasImage");
+      Utils.printLog("   - Readings: ${readings?.length ?? 0}");
+
+      if (!hasImage) {
+        Utils.printLog(
+            "❌ Validation failed: Missing Receipt Image for unit $unit");
+        Utils.showToasts("Please upload receipt image for unit $unit", context,
+            ToastGravity.CENTER);
+        return false;
+      }
+
+      if (!hasDate) {
+        Utils.printLog("❌ Validation failed: Missing Date for unit $unit");
+        Utils.showToasts("Please select a date for unit $unit", context,
+            ToastGravity.CENTER);
+        return false;
+      }
+
+      if (!hasTime) {
+        Utils.printLog("❌ Validation failed: Missing Time for unit $unit");
+        Utils.showToasts("Please select a time for unit $unit", context,
+            ToastGravity.CENTER);
+        return false;
+      }
+
+      if (readings == null || readings.isEmpty) {
+        Utils.printLog(
+            "❌ Validation failed: No nozzle readings for unit $unit");
+        Utils.showToasts("Please enter nozzle readings for unit $unit", context,
+            ToastGravity.CENTER);
+        return false;
+      }
+
+      for (var reading in readings) {
+        if (reading.closingReading == null || reading.closingReading == 0.0) {
+          Utils.printLog(
+              "❌ Validation failed: Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+          Utils.showToasts(
+            "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
+            context,
+            ToastGravity.CENTER,
+          );
+          return false;
+        }
+      }
+    }
+
     if (fuelSaleRequests.isEmpty) {
-      // Utils.showToast("Please enter fuel sale details first.");
+      Utils.printLog("❌ No fuel sale requests available");
       Utils.showToasts(
         "Please enter fuel sale details first.",
         context,
@@ -323,52 +390,147 @@ class _SalesCalculationPageState
       return false;
     }
 
-    for (var request in fuelSaleRequests) {
-      final unit = request.dispensingUnit;
+    Utils.printLog(
+        "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
+    return true;
+  }
 
-      final hasImage =
-          request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
-      final hasDate = request.date != null && request.date!.isNotEmpty;
-      final hasTime = request.time != null && request.time!.isNotEmpty;
-      final readings = request.nozzleReadings;
+  // bool validatePaymentData(BuildContext context) {
+  //   final payments = ref.read(salesCalculationProvider).salePaymentInputs;
+  //   final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs;
 
-      if (!hasTime) {
-        Utils.showToasts("Please select a time for unit $unit", context,
+  //   bool isValid = true;
+
+  //   // --- Validate SalePaymentInputs ---
+  //   // if (payments.isEmpty) {
+  //   if (payments?.isEmpty ?? true) {
+  //     Utils.showToasts(
+  //         "Please add at least one Payment.", context, ToastGravity.CENTER);
+  //     return false;
+  //   }
+
+  //   for (final p in payments) {
+  //     if (p.amount == null || p.amount! <= 0) {
+  //       Utils.showToasts("Enter valid amount for ${p.paymentType}.", context,
+  //           ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //     if (p.paymentType != "Cash" &&
+  //         (p.paymentImage == null || p.paymentImage!.isEmpty)) {
+  //       Utils.showToasts("Please attach image for ${p.paymentType}.", context,
+  //           ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //     if (p.paymentType == "Online Payment" &&
+  //         (p.utrNo == null || p.utrNo!.length < 5)) {
+  //       Utils.showToasts("Enter valid UTR for Online Payment.", context,
+  //           ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //   }
+
+  //   // --- Validate UPI Payments ---
+  //   if (upiPayments.isEmpty) {
+  //     Utils.showToasts(
+  //         "Please add at least one UPI Payment.", context, ToastGravity.CENTER);
+  //     return false;
+  //   }
+
+  //   for (final u in upiPayments) {
+  //     if (u.amount == null || u.amount! <= 0) {
+  //       Utils.showToasts(
+  //           "Enter valid UPI amount.", context, ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //     if (u.paymentType.isEmpty) {
+  //       Utils.showToasts(
+  //           "Please select UPI type.", context, ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //     if (u.paymentImage == null || u.paymentImage!.isEmpty) {
+  //       Utils.showToasts("Please attach image for UPI Payment.", context,
+  //           ToastGravity.CENTER);
+  //       isValid = false;
+  //       break;
+  //     }
+  //   }
+
+  //   return isValid;
+  // }
+
+  bool validatePaymentData(BuildContext context) {
+    final payments = ref.read(salesCalculationProvider).salePaymentInputs;
+    final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs;
+
+    bool isValid = true;
+
+    // --- Validate SalePaymentInputs ---
+    if (payments == null || payments.isEmpty) {
+      Utils.showToasts(
+          "Please add at least one Payment.", context, ToastGravity.CENTER);
+      return false;
+    }
+
+    for (final p in payments) {
+      if (p.amount == null || p.amount! <= 0) {
+        Utils.showToasts("Enter valid amount for ${p.paymentType}.", context,
             ToastGravity.CENTER);
-        return false;
+        isValid = false;
+        break;
       }
 
-      if (!hasDate) {
-        Utils.showToasts("Please select a date for unit $unit", context,
+      if (p.paymentType != "Cash" &&
+          (p.paymentImage == null || p.paymentImage!.isEmpty)) {
+        Utils.showToasts("Please attach image for ${p.paymentType}.", context,
             ToastGravity.CENTER);
-        return false;
+        isValid = false;
+        break;
       }
 
-      if (!hasImage) {
-        Utils.showToasts("Please upload receipt image for unit $unit", context,
+      if (p.paymentType == "Online Payment" &&
+          (p.utrNo == null || p.utrNo!.length < 5)) {
+        Utils.showToasts("Enter valid UTR for Online Payment.", context,
             ToastGravity.CENTER);
-        return false;
-      }
-
-      if (readings == null || readings.isEmpty) {
-        Utils.showToasts("Please enter nozzle readings for unit $unit", context,
-            ToastGravity.CENTER);
-        // Utils.showToast("Please enter nozzle readings for unit $unit");
-        return false;
-      }
-
-      for (var reading in readings) {
-        if (reading.closingReading == null || reading.closingReading == 0.0) {
-          // Utils.showToast("Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit");
-          Utils.showToasts(
-              "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
-              context,
-              ToastGravity.CENTER);
-          return false;
-        }
+        isValid = false;
+        break;
       }
     }
 
-    return true;
+    // --- Validate UPI Payments ---
+    if (upiPayments == null || upiPayments.isEmpty) {
+      Utils.showToasts(
+          "Please add at least one UPI Payment.", context, ToastGravity.CENTER);
+      return false;
+    }
+
+    for (final u in upiPayments) {
+      if (u.amount == null || u.amount! <= 0) {
+        Utils.showToasts(
+            "Enter valid UPI amount.", context, ToastGravity.CENTER);
+        isValid = false;
+        break;
+      }
+
+      if (u.paymentType == null || u.paymentType!.isEmpty) {
+        Utils.showToasts(
+            "Please select UPI type.", context, ToastGravity.CENTER);
+        isValid = false;
+        break;
+      }
+
+      if (u.paymentImage == null || u.paymentImage!.isEmpty) {
+        Utils.showToasts("Please attach image for UPI Payment.", context,
+            ToastGravity.CENTER);
+        isValid = false;
+        break;
+      }
+    }
+
+    return isValid;
   }
 }

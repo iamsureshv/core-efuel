@@ -31,8 +31,14 @@ class _RejectCreditPaymentBottomSheetState
   }
 
   @override
+  void dispose() {
+    _remarksController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final validationState = ref.watch(addExpensesProvider);
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       children: [
@@ -60,10 +66,12 @@ class _RejectCreditPaymentBottomSheetState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: Constant.CONTAINER_SIZE_230,
-            child: Center(child: ColorLoader3()),
-          )
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(child: ColorLoader3()),
+            ),
+          ),
       ],
     );
   }
@@ -92,14 +100,16 @@ class _RejectCreditPaymentBottomSheetState
     );
   }
 
-  Widget _buildRemarksField(dynamic validationState) {
+  Widget _buildRemarksField(CommonFieldsValidationNotifier validationState) {
     return CommonTextFieldWidget(
       header: StringsUtil.REMARKS_TEXT,
       placeholder: StringsUtil.ENTER_TEXT,
-      errorText: validationState.descriptionError,
+      errorText: validationState.firstFieldError,
       controller: _remarksController,
       onChanged: (value) {
-        ref.read(addExpensesProvider.notifier).setDescription(value);
+        ref
+            .read(commonFormFieldsValidationProvider.notifier)
+            .setfirstField(value);
       },
       isNumberEnable: false,
       maxLength: 200,
@@ -128,14 +138,31 @@ class _RejectCreditPaymentBottomSheetState
         SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
-            onPressed: _handleReject,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.RED_PRIMARY,
-              minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            onPressed: _isLoading
+                ? null
+                : () {
+                    final isValid = ref
+                        .read(commonFormFieldsValidationProvider.notifier)
+                        .validateSingleFiels(
+                            context, _remarksController.text.trim());
+
+                    if (!isValid) {
+                      Utils.showToasts(
+                          "Please enter remarks", context, ToastGravity.CENTER);
+                      return;
+                    }
+
+                    Utils.showCustomDialogueBox(
+                      context: context,
+                      isRemove: true,
+                      isReject: true,
+                      title: "Confirm Rejection",
+                      message:
+                          "Are you sure want to reject the request? This action cannot be undone.",
+                      onConfirm: () => _handleReject(),
+                    );
+                  },
+            style: AppStyles.alertDeleteBoxButtonStyle(),
             child: Text(
               StringsUtil.REJECT,
               style: AppStyles.customTextStyle(
@@ -152,19 +179,19 @@ class _RejectCreditPaymentBottomSheetState
   }
 
   Future<void> _handleReject() async {
-    final isValid = ref
-        .read(addExpensesProvider.notifier)
-        .validateCertificates(context, _remarksController.text);
-
-    if (!isValid) {
-      Utils.showToasts("Please enter remarks", context, ToastGravity.CENTER);
+    if (paymentId == 0) {
+      Utils.showToasts("Invalid payment ID", context, ToastGravity.CENTER);
       return;
     }
 
     final isConnected =
         await ref.read(networkProvider.notifier).isNetworkAvailable();
     if (!isConnected) {
-      Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+      Utils.showToasts(
+          StringsUtil.NO_CONNECTION_TEXT,
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER);
       return;
     }
 
@@ -172,20 +199,35 @@ class _RejectCreditPaymentBottomSheetState
 
     final params = {
       "partUrl":
-          "${NetworkUrl.approveOrRejectCreditUrl}?paymentId=$paymentId&status=Rejected&remark=${_remarksController.text}",
+          "${NetworkUrl.approveOrRejectCreditUrl}?paymentId=$paymentId&status=Rejected&remark=${_remarksController.text.trim()}",
     };
 
     try {
       final response = await ref.read(postApiThroughUrlProvider(params).future);
-      if (response != null) {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(response.message!, context, ToastGravity.CENTER);
+
+      final message = (response.message?.isNotEmpty ?? false)
+          ? response.message
+          : response.error;
+
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+        message ?? "Something went wrong",
+        context,
+        ToastGravity.CENTER,
+      );
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
         ref.invalidate(getCreditPaymentApprovalListProvider);
-        // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);
       }
     } catch (e) {
       Utils.printLog("Error during rejection: $e");
+      // ignore: use_build_context_synchronously
+      Utils.showToasts("Rejection failed", context, ToastGravity.CENTER);
     } finally {
       setState(() => _isLoading = false);
     }
