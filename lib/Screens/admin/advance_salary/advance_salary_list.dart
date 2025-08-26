@@ -188,11 +188,8 @@ class AdvanceSalaryListScreenState
   Widget _buildSearchBar() => SearchBarWidget(
         placeholder: "Search by Customer Name",
         controller: _searchWord,
-        onChanged: (value) {
-          setState(() {
-            _searchWord.text = value;
-          });
-          ref.read(searchQueryProvider.notifier).state = value;
+        onChanged: (p0) {
+          setState(() {});
         },
       );
 
@@ -228,8 +225,7 @@ class AdvanceSalaryListScreenState
         List<EmployeeList> filteredEmployees = allEmployees.where(
           (employee) {
             final name = employee.fullName ?? '';
-            bool matchesSearch =
-                name.toLowerCase().contains(searchQuery.toLowerCase());
+            bool matchesSearch = name.toLowerCase().contains(_searchWord.text);
             return matchesSearch;
           },
         ).toList();
@@ -374,7 +370,6 @@ class AdvanceSalaryListScreenState
   }
 
   Widget _buildAdvanceSalaryList() {
-    
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }

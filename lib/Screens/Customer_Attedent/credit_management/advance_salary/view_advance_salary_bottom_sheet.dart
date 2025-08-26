@@ -109,7 +109,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text("Advances Salary Details",
+        Text("Advance Salary Details",
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
         if (widget.data.status == "Pending")

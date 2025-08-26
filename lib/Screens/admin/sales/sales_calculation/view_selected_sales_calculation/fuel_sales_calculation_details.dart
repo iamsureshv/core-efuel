@@ -186,16 +186,9 @@ class _FuelSalescalculationDetailsState
     final receiptDate = resp.date ?? '';
     final receiptTime = resp.time ?? '';
 
-    final dateControllers =
-        TextEditingController(text: receiptDate.isNotEmpty ? receiptDate : '');
-
-    final timeControllers =
-        TextEditingController(text: receiptTime.isNotEmpty ? receiptTime : '');
-
     final salesList = resp.dispensingUnitSales ?? [];
 
     return ListView(
-      // padding: const EdgeInsets.all(12),
       children: [
         if (base64Image != null && base64Image.isNotEmpty)
           Column(
@@ -270,26 +263,11 @@ class _FuelSalescalculationDetailsState
                 margin: const EdgeInsets.all(12.0),
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
-                  child: Row(
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: CommonDateFieldWidget(
-                          header: "Date*",
-                          errorText: null,
-                          controller: dateControllers,
-                          onTaped: (value) => {},
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: CommonDateFieldWidget(
-                          header: "Time",
-                          errorText: null,
-                          controller: timeControllers,
-                          onTaped: (value) => {},
-                          isTransparent: true,
-                        ),
-                      ),
+                      _buildRow(context, "Date", receiptDate),
+                      const DividerWidget(),
+                      _buildRow(context, "Time", receiptTime),
                     ],
                   ),
                 ),
@@ -331,11 +309,13 @@ class _FuelSalescalculationDetailsState
                               closingReading:
                                   nozzle.closingNozzleReading?.toString() ??
                                       '0.0',
-                              salesVolume: nozzle.salesVolume ?? 0.0,
-                              salesAmount: nozzle.salesAmount ?? 0.0,
-                              cumulativeVolume: nozzle.cumulativeVolume ?? 0.0,
+                              salesVolume:
+                                  nozzle.salesVolume?.toString() ?? "0.0",
+                              salesAmount:
+                                  nozzle.salesAmount?.toString() ?? "0.0",
+                              cumulativeVolume:
+                                  nozzle.cumulativeVolume?.toString() ?? "0.0",
                             ),
-                            const DividerWidget(),
                           ],
                         ),
                       ],
@@ -428,49 +408,26 @@ class _FuelSalescalculationDetailsState
     required String nozzleId,
     required String openingReading,
     required String closingReading,
-    required double salesVolume,
-    required double salesAmount,
-    required double cumulativeVolume,
+    required String salesVolume,
+    required String salesAmount,
+    required String cumulativeVolume,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _readOnlyField("Dispensing Unit SNo*", dispensingUnit),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _readOnlyField("Nozzle*", nozzleId)),
-            const SizedBox(width: 12),
-            Expanded(child: _readOnlyField("Opening Reading", openingReading)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _readOnlyField("Closing Reading", closingReading)),
-            const SizedBox(width: 12),
-            Expanded(child: _readOnlyField("Sales Volume", "$salesVolume")),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _readOnlyField("Sales Amount", "$salesAmount")),
-            SizedBox(width: Constant.CONTAINER_SIZE_12),
-            Expanded(
-              child: Container(),
-            )
-          ],
-        ),
+        _buildRow(context, "Nozzle", nozzleId),
+        const DividerWidget(),
+        _buildRow(context, "Opening Reading", openingReading),
+        const DividerWidget(),
+        _buildRow(context, "Closing Reading", closingReading),
+        const DividerWidget(),
+        _buildRow(context, "Sales Volume", salesVolume),
+        const DividerWidget(),
+        _buildRow(context, "Sales Amount", salesAmount),
+        const DividerWidget(),
+        _buildRow(context, "Cumulative Volume", cumulativeVolume),
+        SizedBox(height: Constant.CONTAINER_SIZE_16)
       ],
-    );
-  }
-
-  Widget _readOnlyField(String label, String value) {
-    return CommonTextFieldWidget(
-      header: label,
-      controller: TextEditingController(text: value),
-      isReadOnly: true,
     );
   }
 
