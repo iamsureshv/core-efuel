@@ -246,8 +246,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		SaleCalculation saleCalculation = new SaleCalculation();
 		saleCalculation.setOpeningBalance(salesCalculationInput.getOpeningBalance());
+		saleCalculation.setIsActive(EfuelConstants.STATUS_ACTIVE);
 		saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
 		saleCalculation.setPetrolPumpId(petrolPumpId);
+
 		saleCalculation.setManagerId(userId);
 		saleCalculation.setStoredDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
 
@@ -296,7 +298,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				nozzleReadingRepository.save(nozzleReading);
 			}
 		}
-
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 			if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
 				String storedImage = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
@@ -314,22 +315,24 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			salesPaymentRepository.save(salesPayment);
 		});
 
-		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-			if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-				String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
-				upiPayment.setPaymentImage(storedImage);
-			}
+		Optional.ofNullable(salesCalculationInput.getUpiPaymentInputs())
+				.orElse(Collections.emptyList())
+				.forEach(upiPayment -> {
+					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+						String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+						upiPayment.setPaymentImage(storedImage);
+					}
 
-			SalesPayment salesPayment = SalesPayment.builder()
-					.paymentImage(upiPayment.getPaymentImage())
-					.paymentType(upiPayment.getPaymentType())
-					.amount(upiPayment.getAmount())
-					.carryForward(upiPayment.getCarryForward())
-					.salesCalculationId(saleCalculationId)
-					.petrolPumpId(petrolPumpId)
-					.build();
-			salesPaymentRepository.save(salesPayment);
-		});
+					SalesPayment salesPayment = SalesPayment.builder()
+							.paymentImage(upiPayment.getPaymentImage())
+							.paymentType(upiPayment.getPaymentType())
+							.amount(upiPayment.getAmount())
+							.carryForward(upiPayment.getCarryForward())
+							.salesCalculationId(saleCalculationId)
+							.petrolPumpId(petrolPumpId)
+							.build();
+					salesPaymentRepository.save(salesPayment);
+				});
 		notificationForSalesCalculation(petrolPumpId,userId,salesCalculationInput);
 		return "Sales calculation saved successfully.";
 	}
