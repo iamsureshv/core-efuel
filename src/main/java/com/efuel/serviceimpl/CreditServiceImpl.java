@@ -2584,7 +2584,8 @@ public class CreditServiceImpl implements CreditService {
         if (!EfuelConstants.PENDING.equalsIgnoreCase(advanceSalary.getStatus())) {
             throw new IllegalStateException("Advance salary can only be deleted if it is in 'Pending' status.");
         }
-        advanceSalaryRepository.deleteById(advanceSalaryId);
+        advanceSalary.setIsActive(false);
+        advanceSalaryRepository.save(advanceSalary);
     }
 
 
@@ -2772,7 +2773,6 @@ public class CreditServiceImpl implements CreditService {
     public List<AdvanceSalaryResponse> getAdvanceSalaryList(Integer userId, Integer petrolPumpId) {
         if (userId != null && petrolPumpId == null) {
             List<AdvanceSalary> salaries = advanceSalaryRepository.findByUserId(userId);
-            System.err.println(salaries);
 
             return salaries.stream()
                     .map(this::mapToAdvanceSalaryResponse)
@@ -2780,7 +2780,6 @@ public class CreditServiceImpl implements CreditService {
                     .collect(Collectors.toList());
         } else if (petrolPumpId != null) {
             List<AdvanceSalary> salaries = advanceSalaryRepository.findByPetrolPumpId(petrolPumpId);
-            System.err.println(salaries);
 
             return salaries.stream()
                     .map(this::mapToAdvanceSalaryResponse)

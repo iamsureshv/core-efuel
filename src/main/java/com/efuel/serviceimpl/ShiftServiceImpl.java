@@ -559,8 +559,10 @@ public class ShiftServiceImpl implements ShiftService {
         if (!"PENDING".equalsIgnoreCase(leave.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You should not delete this leave record.");
         }
-        attendanceDetailsRepository.deleteByLeaveId(leaveId);
-        leaveRepository.delete(leave);
+        leave.setActive(false);
+        Leaves deletedLeave = leaveRepository.save(leave);
+        AttendanceDetails attendanceDetails = (AttendanceDetails) attendanceDetailsRepository.findByLeaveId(deletedLeave.getId()).orElseThrow(()-> new RuntimeException("Attendance record not found for leave ID: " + leaveId));
+        attendanceDetailsRepository.delete(attendanceDetails);
         log.info("Leave record deleted for leave ID: " + leaveId);
     }
 
@@ -577,7 +579,8 @@ public class ShiftServiceImpl implements ShiftService {
                 throw new RuntimeException("Cannot delete leave record with ID: " + leave.getId() + " as it is not in pending status.");
             }
             attendanceDetailsRepository.deleteByLeaveId(leave.getId());
-            leaveRepository.delete(leave);
+            leave.setActive(false);
+            leaveRepository.save(leave);
             log.info("Leave record deleted for leave ID: " + leave.getId());
         }
     }

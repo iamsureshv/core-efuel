@@ -28,6 +28,7 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
             SELECT l FROM Leaves l
             WHERE l.status = :status
             AND l.petrolPumpId = :petrolPumpId
+            AND l.active = true
             ORDER BY l.startTime DESC
             """)
     List<Leaves> findByStatusAndPetrolPumpId(String status, Integer petrolPumpId);
