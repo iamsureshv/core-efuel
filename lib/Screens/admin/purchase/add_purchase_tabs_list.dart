@@ -107,39 +107,6 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
     return !mapEquals(initialInvoiceData, current);
   }
 
-  // Future<bool> _handleBackPress(BuildContext context) async {
-  //   final jsonInvoiceData = widget.isSelected == PurchaseStockTab.nonFuel
-  //       ? ref.watch(invoiceFormProvider).toJson()
-  //       : ref.watch(invoiceProvider).toJson();
-
-  //   Utils.printLog("Json Invoice Data: $jsonInvoiceData");
-
-  //   final hasEnteredData =
-  //       _isInvoiceDataEntered(jsonInvoiceData, widget.isSelected);
-
-  //   if (!widget.isEdit && hasEnteredData) {
-  //     // Add mode: user typed something → show confirmation
-  //     await Utils.showCustomDialogueBox(
-  //       context: context,
-  //       title: StringsUtil.UNDO_HEADER,
-  //       message: StringsUtil.UNDO_MESSAGE,
-  //       onConfirm: () => NavUtil.onBackPressed(context),
-  //     );
-  //   } else if (widget.isEdit && isEdited(jsonInvoiceData)) {
-  //     // Edit mode: data actually changed → show confirmation
-  //     await Utils.showCustomDialogueBox(
-  //       context: context,
-  //       title: StringsUtil.UNDO_HEADER,
-  //       message: StringsUtil.UNDO_MESSAGE,
-  //       onConfirm: () => NavUtil.onBackPressed(context),
-  //     );
-  //   } else {
-  //     // Nothing entered (Add) OR no change (Edit) → just go back
-  //     NavUtil.onBackPressed(context);
-  //   }
-  //   return false;
-  // }
-
   Future<bool> _handleBackPress(BuildContext context) async {
     final jsonInvoiceData = selectedTab == PurchaseStockTab.nonFuel
         ? ref.watch(invoiceFormProvider).toJson()
@@ -166,7 +133,6 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
         onConfirm: () => NavUtil.onBackPressed(context),
       );
     } else {
-      // Nothing entered (Add) OR no change (Edit) → just go back
       NavUtil.onBackPressed(context);
     }
     return false;

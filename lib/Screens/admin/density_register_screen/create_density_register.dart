@@ -400,6 +400,7 @@ class CreateDensityRegisterState
         .map((e) => e.fuelType)
         .toList();
 
+    // Find missing density values
     final missingDensityFuelTypes = entries
         .where((entry) {
           final tankList = entry.model.tankerDetailsRequests;
@@ -412,13 +413,10 @@ class CreateDensityRegisterState
 
                 return density == null ||
                     density.isEmpty ||
-                    // density == "0.0" ||
                     temp == null ||
                     temp.isEmpty ||
-                    // temp == "0.0" ||
                     density15 == null ||
                     density15.isEmpty;
-                // density15 == "0.0";
               });
         })
         .map((e) => e.fuelType)
@@ -444,16 +442,100 @@ class CreateDensityRegisterState
       return;
     }
 
-    NavUtil.navigateToPushScreen(
-      context,
-      DensityPreviewPage(
-        isEdit: widget.isEdit,
-        fuelTypeImages: fuelTypeImages,
-        apiJson: entries,
-        fuelTabs: entries.map((e) => e.fuelType).toList(),
-      ),
-    );
+    final dropdownData = ref.read(dropdownProvider);
+    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+        .where((item) => item != "CNG" && item != "Others")
+        .toList();
+
+    if (selectedTabIndex < fuelTypes.length - 1) {
+      // 👉 Go to next tab
+      setState(() {
+        selectedTabIndex++;
+        selectedTabName = fuelTypes[selectedTabIndex];
+      });
+    } else {
+      // 👉 If last tab, navigate to preview
+      NavUtil.navigateToPushScreen(
+        context,
+        DensityPreviewPage(
+          isEdit: widget.isEdit,
+          fuelTypeImages: fuelTypeImages,
+          apiJson: entries,
+          fuelTabs: entries.map((e) => e.fuelType).toList(),
+        ),
+      );
+    }
   }
+
+  // void navigateToNextScreen() {
+  //   updateNotifierData(selectedTabName);
+
+  //   final entries = ref.read(densityRegisterProvider);
+  //   final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
+
+  //   // Find fuel types missing images
+  //   final missingImageFuelTypes = entries
+  //       .where((entry) {
+  //         final image = fuelTypeImages[entry.fuelType];
+  //         return image == null || !image.existsSync();
+  //       })
+  //       .map((e) => e.fuelType)
+  //       .toList();
+
+  //   final missingDensityFuelTypes = entries
+  //       .where((entry) {
+  //         final tankList = entry.model.tankerDetailsRequests;
+  //         return tankList == null ||
+  //             tankList.isEmpty ||
+  //             tankList.any((tank) {
+  //               final density = tank.observedDensity?.trim();
+  //               final temp = tank.observedTemp?.trim();
+  //               final density15 = tank.densityAt15degCel?.trim();
+
+  //               return density == null ||
+  //                   density.isEmpty ||
+  //                   // density == "0.0" ||
+  //                   temp == null ||
+  //                   temp.isEmpty ||
+  //                   // temp == "0.0" ||
+  //                   density15 == null ||
+  //                   density15.isEmpty;
+  //               // density15 == "0.0";
+  //             });
+  //       })
+  //       .map((e) => e.fuelType)
+  //       .toList();
+
+  //   // Show combined validation message
+  //   if (!isValid ||
+  //       missingImageFuelTypes.isNotEmpty ||
+  //       missingDensityFuelTypes.isNotEmpty) {
+  //     String message = '';
+
+  //     if (missingDensityFuelTypes.isNotEmpty) {
+  //       message +=
+  //           '${StringsUtil.MANDATORY_FIELDS_TEXT} for: ${missingDensityFuelTypes.join(", ")}.\n';
+  //     }
+
+  //     if (missingImageFuelTypes.isNotEmpty) {
+  //       message +=
+  //           'Please upload image for: ${missingImageFuelTypes.join(", ")}.';
+  //     }
+
+  //     Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
+  //     return;
+  //   }
+
+  //   NavUtil.navigateToPushScreen(
+  //     context,
+  //     DensityPreviewPage(
+  //       isEdit: widget.isEdit,
+  //       fuelTypeImages: fuelTypeImages,
+  //       apiJson: entries,
+  //       fuelTabs: entries.map((e) => e.fuelType).toList(),
+  //     ),
+  //   );
+  // }
 
   bool _hasAnyDataEntered() {
     bool hasTextInList(List<TextEditingController> list, String fieldName) {
@@ -1067,17 +1149,55 @@ class CreateDensityRegisterState
     );
   }
 
+  // Widget _buildTabButton(String title, int index) {
+  //   final isSelected = selectedTabIndex == index;
+
+  //   return GestureDetector(
+  //     onTap: () {
+  //       updateNotifierData(selectedTabName);
+
+  //       setState(() {
+  //         selectedTabIndex = index;
+  //         selectedTabName = title;
+  //       });
+  //     },
+  //     child: Container(
+  //       padding: EdgeInsets.symmetric(
+  //         horizontal: Constant.CONTAINER_SIZE_13,
+  //         vertical: Constant.SIZE_08,
+  //       ),
+  //       decoration: BoxDecoration(
+  //         color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
+  //         borderRadius: BorderRadius.circular(Constant.SIZE_10),
+  //         border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
+  //       ),
+  //       child: Text(
+  //         title,
+  //         style: AppStyles.customTextStyle(
+  //           context,
+  //           isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+  //           FontWeight.w400,
+  //           Constant.CONTAINER_SIZE_14,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
   Widget _buildTabButton(String title, int index) {
     final isSelected = selectedTabIndex == index;
 
     return GestureDetector(
       onTap: () {
-        updateNotifierData(selectedTabName);
+        // Allow backward navigation only
+        if (index <= selectedTabIndex) {
+          updateNotifierData(selectedTabName);
 
-        setState(() {
-          selectedTabIndex = index;
-          selectedTabName = title;
-        });
+          setState(() {
+            selectedTabIndex = index;
+            selectedTabName = title;
+          });
+        }
       },
       child: Container(
         padding: EdgeInsets.symmetric(

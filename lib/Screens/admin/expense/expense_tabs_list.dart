@@ -461,7 +461,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                   ...monthData.expenseList?.map<Widget>((request) {
                         return Padding(
                           padding:
-                              EdgeInsets.symmetric(vertical: Constant.SIZE_05),
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_02),
                           child: Container(
                             margin: EdgeInsets.symmetric(
                                 vertical: Constant.SIZE_05),

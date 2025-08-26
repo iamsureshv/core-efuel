@@ -93,7 +93,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
         ),
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
-          // if (widget.status == "Pending" && widget.isApproval != true)
+          if (widget.status == "Pending" && widget.isApproval != true)
           IconButton(
               icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
               onPressed: () {

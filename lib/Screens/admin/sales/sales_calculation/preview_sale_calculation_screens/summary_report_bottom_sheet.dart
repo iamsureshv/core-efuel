@@ -191,6 +191,8 @@ Widget buildProductDetails(GetCreateNonFuelDetails? data) {
     final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
 
     final totalPayment = ref.watch(totalPaymentAmountProvider);
+    final carryForward = ref.watch(totalCarryForwardAmountProvider);
+    final grandaTotalPayment = totalPayment+ carryForward;
 
     final GrandtotalExpanse = totalDgFuel + otherexpense +advanceSalaryExpense ;
 
@@ -209,6 +211,10 @@ Widget buildProductDetails(GetCreateNonFuelDetails? data) {
         (totalfuelSales + totalNonFuelSales +totalReceived + openingBalance )-(totalGiven +GrandtotalExpanse);
 
 Utils.printLog(" totalExpanse : $GrandtotalExpanse");
+Utils.printLog(" totalReceived : $totalReceived");
+Utils.printLog(" carryForward : $carryForward");
+
+
     return Stack(
       children: [
         Padding(
@@ -281,13 +287,13 @@ Utils.printLog(" totalExpanse : $GrandtotalExpanse");
                     const Divider(),
 
                     _buildKeyValueRow('Total Online Payment / Cash in Hand',
-                        formatAmount(totalPayment),
+                        formatAmount(grandaTotalPayment),
                         isHighlighted: true),
                     const Divider(),
 
                     _buildKeyValueRow(
                         'Total sale (-) Total Online Payment / Cash in Hand',
-                        formatAmount(totalSale - totalPayment),
+                        formatAmount(totalSale - grandaTotalPayment),
                         isHighlighted: true),
                   ],
                 ),

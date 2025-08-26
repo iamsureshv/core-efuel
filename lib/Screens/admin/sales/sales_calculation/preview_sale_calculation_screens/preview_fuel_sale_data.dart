@@ -72,6 +72,18 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       orElse: () => FuelSaleRequests(),
     );
 
+    // Parse date from unitData
+    final DateTime? requestDateTime =
+        unitData.date != null ? DateTime.tryParse(unitData.date!) : null;
+
+    final String formattedDate = requestDateTime != null
+        ? DateFormat('yyyy-MM-dd').format(requestDateTime)
+        : '-';
+
+    final String formattedTime = requestDateTime != null
+        ? DateFormat('hh:mm a').format(requestDateTime)
+        : '-';
+
     final nozzles = unitData.nozzleReadings ?? [];
 
     return SingleChildScrollView(
@@ -138,29 +150,11 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
             margin: const EdgeInsets.all(12.0),
             child: Padding(
               padding: const EdgeInsets.all(10.0),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: CommonTextFieldWidget(
-                      header: "Date*",
-                      placeholder: "OCR",
-                      controller: _dateControllers[selectedDU] ??
-                          TextEditingController(),
-                      onChanged: (_) {},
-                      isNumberEnable: true,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CommonTextFieldWidget(
-                      header: "Time",
-                      placeholder: "OCR",
-                      controller: _timeControllers[selectedDU] ??
-                          TextEditingController(),
-                      onChanged: (_) {},
-                      isNumberEnable: true,
-                    ),
-                  ),
+                  _buildRowsKeyValue(context, "Date", formattedDate),
+                  const DividerWidget(),
+                  _buildRowsKeyValue(context, "Time", formattedTime),
                 ],
               ),
             ),
@@ -212,6 +206,43 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
     );
   }
 
+  Widget _buildRowsKeyValue(BuildContext context, String label, dynamic value) {
+    return Padding(
+      padding: EdgeInsets.all(Constant.SIZE_05),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(
+                value?.toString() ?? '',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildNozzleSection({
     required int id,
     required String nozzle,
@@ -223,85 +254,19 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
     required double pricePerLiter,
     required String cumulativeVolume,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CommonTextFieldWidget(
-          header: "Dispensing Unit SNo*",
-          placeholder: "Enter Number",
-          controller: TextEditingController(text: dispensingUnit),
-          onChanged: (_) {},
-          isNumberEnable: true,
-          isReadOnly: true,
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: CommonTextFieldWidget(
-                header: "Nozzle*",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: nozzle),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CommonTextFieldWidget(
-                header: "Opening Nozzle Reading",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: opening),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: CommonTextFieldWidget(
-                header: "Closing Nozzle Reading*",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: closing),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CommonTextFieldWidget(
-                header: "Calculated sales Volume",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: saleVolume),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: CommonTextFieldWidget(
-                header: "Sales Amount",
-                placeholder: "Enter Number",
-                controller: TextEditingController(text: saleAmount),
-                onChanged: (_) {},
-                isReadOnly: true,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Container(),
-            )
-          ],
-        ),
-      ],
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildRowsKeyValue(context, "Nozzle", nozzle),
+      const DividerWidget(),
+      _buildRowsKeyValue(context, "Opening Nozzle Reading", opening),
+      const DividerWidget(),
+      _buildRowsKeyValue(context, "Closing Nozzle Reading", closing),
+      const DividerWidget(),
+      _buildRowsKeyValue(context, "Calculated Sales Volume", saleVolume),
+      const DividerWidget(),
+      _buildRowsKeyValue(context, "Cumulative Volume", cumulativeVolume),
+      const DividerWidget(),
+      _buildRowsKeyValue(context, "Total Sales Amount", saleAmount),
+    ]);
   }
 
   @override
@@ -377,11 +342,10 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                 controller: _subTabController,
                 children: subTabs.map((du) {
                   if (du == "Closing Volume") {
-                    // final savedData = ref.read(salesCalculationProvider);
                     final closingVolumeInputs = savedData.closingVolumeInputs;
                     Utils.printLog(
                         "Closing Volume Inptur $closingVolumeInputs");
-                    return _buildClosingVolumeList(closingVolumeInputs!);
+                    return _buildClosingVolumeList(closingVolumeInputs??[]);
                   }
                   return _buildSalesVolume(du, fuelSaleRequestsList);
                 }).toList(),
@@ -460,50 +424,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       ),
     );
   }
-
-  // Widget _buildClosingVolumeList(List<ClosingVolumeInputs> closingVolumeData) {
-  //   final List<Widget> rows = [];
-
-  //   for (var fuelItem in closingVolumeData) {
-  //     final fuelKey = fuelItem.fuelType ?? '';
-  //     final tankNumbers = fuelItem.tankNumbers ?? [];
-  //     final volumes = fuelItem.closingVolume ?? [];
-
-  //     for (int i = 0; i < tankNumbers.length; i++) {
-  //       final tankNo = tankNumbers[i];
-  //       final volume = (i < volumes.length) ? volumes[i] : null;
-
-  //       rows.add(
-  //         Column(
-  //           children: [
-  //             _buildRow(
-  //               context,
-  //               "$fuelKey - Tank $tankNo",
-  //               volume?.toString() ?? '',
-  //             ),
-  //             // Add divider only if it's not the last item
-  //             if (!(fuelItem == closingVolumeData.last &&
-  //                 i == tankNumbers.length - 1))
-  //               const DividerWidget(),
-  //           ],
-  //         ),
-  //       );
-  //     }
-  //   }
-
-  //   return Padding(
-  //     padding: const EdgeInsets.all(12),
-  //     child: SingleChildScrollView(
-  //       child: Container(
-  //         padding: const EdgeInsets.all(12),
-  //         decoration: AppStyles.cardContainerDecoration(context),
-  //         child: Column(
-  //           children: rows,
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
 
   Widget _buildRow(BuildContext context, String label, dynamic value) {
     return Padding(
