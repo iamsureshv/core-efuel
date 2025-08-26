@@ -46,6 +46,9 @@ public class AdvanceSalary {
 	@Column(name = "remarks")
 	private String remarks;
 
+    @Column(name = "is_active")
+    private Boolean isActive;
+
 	@Column(name = "created_time")
 	private LocalDateTime createdTime;
 
