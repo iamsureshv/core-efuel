@@ -56,6 +56,7 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
 
   final totalAdvanceSalaries = salaries.fold<double>(
       0.0, (sum, item) => sum + (item.requestedAmount ?? 0.0));
+      Utils.printLog("totalDGAmount :: $totalDGAmount");
 
    WidgetsBinding.instance.addPostFrameCallback((_) {
     ref.read(totalDgFuelAmountProvider.notifier).state = totalDGAmount;
@@ -94,30 +95,40 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
       padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
       children: [
         // DG Fuel Section
-        _buildCard(
-            context,
-            "DG Fuel",
-            dgFuelList.isNotEmpty
-                ? [
-                    _buildInfoRow(
-                      "Volume",
-                      dgFuelList.first.volume?.toStringAsFixed(2) ?? '0',
-                    ),
-                    const DividerWidget(),
-                    _buildInfoRow(
-                      "Amount",
-                      dgFuelList.first.amount?.toStringAsFixed(2) ?? '0',
-                      isCurrency: true,
-                    ),
-                  ]
-                : [
-                    _buildNoDataText("No DG Fueling data available."),
-                  ]),
+  // DG Fuel Section
+_buildCard(
+  context,
+  "DG Fuel",
+  dgFuelList.isNotEmpty
+      ? dgFuelList.map((fuel) {
+          return Column(
+            children: [
+              _buildInfoRow(
+                "Volume",
+                fuel.volume?.toStringAsFixed(2) ?? '0',
+              ),
+              const DividerWidget(),
+              _buildInfoRow(
+                "Amount",
+                fuel.amount?.toStringAsFixed(2) ?? '0',
+                isCurrency: true,
+              ),
+              // const DividerWidget(),
+              SizedBox(height: Constant.CONTAINER_SIZE_15,)
+            ],
+          );
+        }).toList()
+      : [
+          _buildNoDataText("No DG Fueling data available."),
+        ],
+),
+
+
 
         // Expense Section
         _buildCard(
             context,
-            "Expense",
+            " Other  Expense",
             expenses.isNotEmpty
                 ? expenses.map((exp) {
                     return _buildInfoRow(

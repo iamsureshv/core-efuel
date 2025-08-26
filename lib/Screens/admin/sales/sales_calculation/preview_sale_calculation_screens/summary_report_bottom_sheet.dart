@@ -213,6 +213,9 @@ Widget buildProductDetails(GetCreateNonFuelDetails? data) {
 Utils.printLog(" totalExpanse : $GrandtotalExpanse");
 Utils.printLog(" totalReceived : $totalReceived");
 Utils.printLog(" carryForward : $carryForward");
+Utils.printLog(" advanceSalaryExpense : $advanceSalaryExpense");
+Utils.printLog(" otherexpense : $otherexpense");
+Utils.printLog(" totalDgFuel : $totalDgFuel");
 
 
     return Stack(

@@ -94,7 +94,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${Utils.toSlashDateFormat(widget.saleDate)}",
+          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
     });
 
     final closingData = ref.watch(getSummaryReportProvider(params));
@@ -155,12 +155,12 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                 _buildKeyValueRow(
                     'Credit Given', formatAmount(data.creditGiven)),
                 _buildKeyValueRow('Expenses', formatAmount(data.expenses)),
-                const Divider(),
+                // const Divider(),
                 _buildKeyValueRow(
                     'Online Payment', formatAmount(data.onlinePayment)),
                 _buildKeyValueRow('Online Total (Without Payment)',
                     formatAmount(data.onlinePaymentWithoutTotal)),
-                const Divider(),
+                // const Divider(),
                 _buildKeyValueRow('Total Sales', formatAmount(data.total),
                     isHighlighted: true),
                 _buildKeyValueRow(

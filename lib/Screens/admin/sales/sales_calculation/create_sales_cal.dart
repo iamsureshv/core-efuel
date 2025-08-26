@@ -467,6 +467,7 @@ class _SalesCalculationPageState
 bool validatePaymentData(BuildContext context) {
   final payments = ref.read(salesCalculationProvider).salePaymentInputs ?? [];
   final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
+  Utils.printLog(" payments  ::: ${payments}");
 
   if (payments.isEmpty && upiPayments.isEmpty) {
     Utils.showToasts(
