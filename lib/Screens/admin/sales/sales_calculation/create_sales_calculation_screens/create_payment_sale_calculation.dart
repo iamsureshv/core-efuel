@@ -4,6 +4,7 @@ import 'package:efuelsoft/common/app_imports.dart';
 final totalPaymentAmountProvider = StateProvider<double>((ref) => 0.0);
 final totalCarryForwardAmountProvider = StateProvider<double>((ref) => 0.0);
 
+
 class SalesPaymentScreen extends ConsumerStatefulWidget {
   const SalesPaymentScreen(
       {super.key, required this.isEdit, required this.saleDate});
@@ -118,108 +119,68 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
     return isValid;
   }
 
-  // Future<void> _storeSalesPaymentData() async {
-  //   final paymentTypes =
-  //       Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
-  //   final payments = <SalePaymentInputs>[];
-  //   double totalAmount = 0.0;
+  Future<void> _storeSalesPaymentData() async {
+    final paymentTypes =
+        Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
+    final payments = <SalePaymentInputs>[];
+    double totalAmount = 0.0;
+    double totalCarryForward = 0.0;
 
-  //   for (final type in paymentTypes) {
-  //     final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
-  //     final carryForward =
-  //         double.tryParse(carryForwardControllers[type]?.text ?? '') ?? 0;
+    // Sum regular payment types
+    for (final type in paymentTypes) {
+      final amount =
+          double.tryParse(amountControllers[type]?.text ?? '') ?? 0.0;
+      final carryForward =
+          double.tryParse(carryForwardControllers[type]?.text ?? '') ?? 0.0;
 
-  //     final utr = utrControllers[type]?.text;
-  //     final image = _images[type];
-  //     final base64Image =
-  //         image != null ? await Utils.encodeFileToBase64(image) : null;
+      final utr = utrControllers[type]?.text;
+      final image = _images[type];
+      final base64Image =
+          image != null ? await Utils.encodeFileToBase64(image) : null;
 
-  //     if (amount > 0) {
-  //       payments.add(SalePaymentInputs(
-  //         paymentType: type,
-  //         amount: amount,
-  //         utrNo: (type == "Online Payment") ? utr : null,
-  //         paymentImage: base64Image,
-  //         carryForward: (type == "ITPS") ? carryForward : null,
-  //       ));
-  //     }
+      if (amount > 0) {
+        payments.add(SalePaymentInputs(
+          paymentType: type,
+          amount: amount,
+          utrNo: (type == "Online Payment") ? utr : null,
+          paymentImage: base64Image,
+          carryForward: (type == "ITPS") ? carryForward : null,
+        ));
+      }
 
-  //     // ✅ Add to total
-  //     totalAmount += amount;
-  //   }
-
-  //   // ✅ Update sale payments in existing provider
-  //   ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
-
-  //   // ✅ Update total payment amount in separate provider
-  //   ref.read(totalPaymentAmountProvider.notifier).state =
-  //       double.parse(totalAmount.toStringAsFixed(2));
-
-  //   debugPrint(
-  //       '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
-  //   debugPrint("💰 Total Payment Amount: ₹${totalAmount.toStringAsFixed(2)}");
-  // }
- Future<void> _storeSalesPaymentData() async {
-  final paymentTypes =
-      Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
-  final payments = <SalePaymentInputs>[];
-  double totalAmount = 0.0;
-  double totalCarryForward = 0.0;
-
-  // Sum regular payment types
-  for (final type in paymentTypes) {
-    final amount = double.tryParse(amountControllers[type]?.text ?? '') ?? 0;
-    final carryForward =
-        double.tryParse(carryForwardControllers[type]?.text ?? '') ?? 0;
-
-    final utr = utrControllers[type]?.text;
-    final image = _images[type];
-    final base64Image =
-        image != null ? await Utils.encodeFileToBase64(image) : null;
-
-    if (amount > 0) {
-      payments.add(SalePaymentInputs(
-        paymentType: type,
-        amount: amount,
-        utrNo: (type == "Online Payment") ? utr : null,
-        paymentImage: base64Image,
-        carryForward: (type == "ITPS") ? carryForward : null,
-      ));
+      totalAmount += amount;
+      totalCarryForward += carryForward;
     }
 
-    totalAmount += amount;
-    totalCarryForward += carryForward;
+    // Sum UPI payments from the salesCalculationProvider using correct field name
+    final upiPayments =
+        ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
+    double upiAmountSum = 0.0;
+    double upiCarryForwardSum = 0.0;
+
+    for (final upi in upiPayments) {
+      upiAmountSum += upi.amount ?? 0;
+      upiCarryForwardSum += upi.carryForward ?? 0;
+    }
+
+    totalAmount += upiAmountSum;
+    totalCarryForward += upiCarryForwardSum;
+
+    // Update the payments in the provider
+    ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
+
+    // Update the total sums providers
+    ref.read(totalPaymentAmountProvider.notifier).state =
+        double.parse(totalAmount.toStringAsFixed(2));
+    ref.read(totalCarryForwardAmountProvider.notifier).state =
+        double.parse(totalCarryForward.toStringAsFixed(2));
+
+    debugPrint(
+        '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
+    debugPrint("💰 Total Payment Amount: ₹${totalAmount.toStringAsFixed(2)}");
+    debugPrint(
+        "🔄 Total Carry Forward Amount: ₹${totalCarryForward.toStringAsFixed(2)}");
   }
-
-  // Sum UPI payments from the salesCalculationProvider using correct field name
-  final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
-  double upiAmountSum = 0.0;
-  double upiCarryForwardSum = 0.0;
-
-  for (final upi in upiPayments) {
-    upiAmountSum += upi.amount ?? 0;
-    upiCarryForwardSum += upi.carryForward ?? 0;
-  }
-
-  totalAmount += upiAmountSum;
-  totalCarryForward += upiCarryForwardSum;
-
-  // Update the payments in the provider
-  ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
-
-  // Update the total sums providers
-  ref.read(totalPaymentAmountProvider.notifier).state =
-      double.parse(totalAmount.toStringAsFixed(2));
-  ref.read(totalCarryForwardAmountProvider.notifier).state =
-      double.parse(totalCarryForward.toStringAsFixed(2));
-
-  debugPrint(
-      '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
-  debugPrint("💰 Total Payment Amount: ₹${totalAmount.toStringAsFixed(2)}");
-  debugPrint("🔄 Total Carry Forward Amount: ₹${totalCarryForward.toStringAsFixed(2)}");
-}
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +220,10 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
             },
             utrError: utrErrors[title],
             amountError: amountErrors[title],
-            onChanged: (_) async => await _storeSalesPaymentData(),
+            onChanged: (_) async {
+              await _storeSalesPaymentData();
+          
+            },
           );
         },
       ),
@@ -267,7 +231,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   }
 }
 
-class PaymentCard extends StatelessWidget {
+class PaymentCard extends ConsumerWidget {
   final String title;
   final bool showTwoFields;
   final File? imageFile;
@@ -297,7 +261,7 @@ class PaymentCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context , WidgetRef ref ) {
     final showCarryForward = title == "ITPS";
 
     return Container(
@@ -359,7 +323,17 @@ class PaymentCard extends StatelessWidget {
                       errorText: null,
                       controller:
                           carryForwardController ?? TextEditingController(),
-                      onChanged: onChanged,
+
+                          onChanged: (_) async {
+  debugPrint("🔄 ITPS carry forward changed: ${carryForwardController?.text}");
+      if(title == "ITPS"){
+             
+      }
+
+  // await _storeSalesPaymentData();
+  // setState((){});
+},
+                      // onChanged: onChanged,
                       isNumberEnable: true,
                     ),
                   ),

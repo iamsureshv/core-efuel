@@ -469,6 +469,7 @@ class _SalesCalculationPageState
 bool validatePaymentData(BuildContext context) {
   final payments = ref.read(salesCalculationProvider).salePaymentInputs ?? [];
   final upiPayments = ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
+  final itpsCarryForward=ref.watch(itpscarryForward);
   Utils.printLog(" payments  ::: ${payments}");
 
   if (payments.isEmpty && upiPayments.isEmpty) {
@@ -487,12 +488,12 @@ bool validatePaymentData(BuildContext context) {
     final carryForward = p.carryForward ?? 0;
     final hasImage = p.paymentImage != null && p.paymentImage!.isNotEmpty;
     final paymentType = p.paymentType ?? "";
-
+Utils.printLog("carryForward : ${carryForward}");
     if (amount <= 0 && carryForward <= 0) {
-      continue; // Skip if both are zero
+      continue; 
     }
 
-    // ❗️Image is required if carryForward > 0 or amount > 0 (except for Cash)
+    
     final imageRequired = (carryForward > 0) || (amount > 0 && paymentType != "Cash");
     if (imageRequired && !hasImage) {
       Utils.showToasts(
@@ -503,7 +504,7 @@ bool validatePaymentData(BuildContext context) {
       return false;
     }
 
-    // ❗️Amount is optional if carryForward > 0, but if amount is entered, it must be > 0
+   
     if (amount <= 0 && carryForward == 0) {
       Utils.showToasts(
         "Enter valid amount for $paymentType.",
@@ -513,7 +514,7 @@ bool validatePaymentData(BuildContext context) {
       return false;
     }
 
-    // ❗️UTR check for Online Payment
+
     if (paymentType == "Online Payment" &&
         (p.utrNo == null || p.utrNo!.trim().length < 5)) {
       Utils.showToasts(
@@ -523,9 +524,13 @@ bool validatePaymentData(BuildContext context) {
       );
       return false;
     }
+    if( itpsCarryForward.isNotEmpty ){
+      Utils.printLog("Please attach image for $paymentType.");
+return false;
+    }
   }
 
-  // 🔍 Validate UPI Payments
+
   for (final u in upiPayments) {
     final amount = u.amount ?? 0;
     final carryForward = u.carryForward ?? 0;
@@ -533,7 +538,7 @@ bool validatePaymentData(BuildContext context) {
     final paymentType = u.paymentType ?? "";
 
     if (amount <= 0 && carryForward <= 0) {
-      continue; // Skip if both are zero
+      continue; 
     }
 
     if (paymentType.isEmpty) {
@@ -545,7 +550,7 @@ bool validatePaymentData(BuildContext context) {
       return false;
     }
 
-    // ❗️Image is required if either amount > 0 or carryForward > 0
+   
     if ((amount > 0 || carryForward > 0) && paymentType == "ITPS" ) {
       Utils.showToasts(
         "Please attach image for $paymentType UPI payment.",
@@ -564,7 +569,7 @@ bool validatePaymentData(BuildContext context) {
       return false;
     }
 
-    // ❗️Amount validation if carryForward is zero
+  
     if (amount <= 0 && carryForward == 0) {
       Utils.showToasts(
         "Enter valid UPI amount.",
