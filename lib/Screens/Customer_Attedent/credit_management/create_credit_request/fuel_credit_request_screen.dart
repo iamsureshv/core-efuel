@@ -67,6 +67,17 @@ class _FuelCreditRequestScreenState
     }
   }
 
+  bool _hasChanges() {
+    if (vehicleList.length != originalVehicleList.length) return true;
+
+    for (int i = 0; i < vehicleList.length; i++) {
+      if (vehicleList[i] != originalVehicleList[i]) {
+        return true; // Found a change
+      }
+    }
+    return false; // No changes
+  }
+
   FuelCreditVehicleListModel _mapEditableVehicle(vehicle) =>
       FuelCreditVehicleListModel(
         id: vehicle.creditId?.toString() ?? uuid.v4(),
@@ -210,6 +221,25 @@ class _FuelCreditRequestScreenState
     return false;
   }
 
+  Future<bool> _onEditBackPressed() async {
+    Utils.printLog("on edit pressed");
+    if (_hasChanges()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          Future.delayed(const Duration(milliseconds: 50),
+              () => NavUtil.onBackPressed(context));
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
+
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(selectedPendingCreditProvider, (prev, next) {
@@ -217,7 +247,7 @@ class _FuelCreditRequestScreenState
     });
 
     return WillPopScope(
-      onWillPop: _onBackPressed,
+      onWillPop: (widget.isEdit) ? _onEditBackPressed : _onBackPressed,
       child: Scaffold(
         backgroundColor: Constant.WHITE_SECONDARY,
         resizeToAvoidBottomInset: false,
@@ -239,7 +269,8 @@ class _FuelCreditRequestScreenState
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => _onBackPressed(),
+          onPressed: () =>
+              (widget.isEdit) ? _onEditBackPressed() : _onBackPressed(),
         ),
         actions: [
           if (!widget.isEdit)

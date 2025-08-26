@@ -177,24 +177,44 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     );
   }
 
+  bool _hasUnsavedData() {
+    Utils.printLog("have save changes called");
+
+    bool hasProductData = productList.any((item) {
+      return (item.productCategory?.trim().isNotEmpty ?? false) ||
+          (item.productName?.trim().isNotEmpty ?? false) ||
+          (item.productType?.trim().isNotEmpty ?? false) ||
+          (item.uomQty != null && item.uomQty != 0) ||
+          (item.paymentType?.trim().isNotEmpty ?? false) ||
+          (item.total != null && item.total != 0);
+    });
+
+    return driverController.text.trim().isNotEmpty ||
+        vehicleController.text.trim().isNotEmpty ||
+        hasProductData;
+  }
+
   String calculateAmount = "";
 
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Utils.showCustomDialogueBox(
-          context: context,
-          title: StringsUtil.UNDO_HEADER,
-          message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () {
-            Future.delayed(const Duration(milliseconds: 50), () {
-              NavUtil.onBackPressed(context);
-            });
-          },
-        );
-
-        return false;
+        if (_hasUnsavedData()) {
+          Utils.showCustomDialogueBox(
+            context: context,
+            title: StringsUtil.UNDO_HEADER,
+            message: StringsUtil.UNDO_MESSAGE,
+            onConfirm: () {
+              Future.delayed(const Duration(milliseconds: 50), () {
+                NavUtil.onBackPressed(context);
+              });
+            },
+          );
+        } else {
+          NavUtil.onBackPressed(context);
+        }
+        return false; // Prevent back navigation until user confirms
       },
       child: Scaffold(
         appBar: AppBar(
@@ -212,15 +232,20 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
             onPressed: () async {
-              await Utils.showCustomDialogueBox(
+              if (_hasUnsavedData()) {
+                Utils.showCustomDialogueBox(
                   context: context,
                   title: StringsUtil.UNDO_HEADER,
                   message: StringsUtil.UNDO_MESSAGE,
                   onConfirm: () {
-                    Future.delayed(const Duration(milliseconds: 100), () {
+                    Future.delayed(const Duration(milliseconds: 50), () {
                       NavUtil.onBackPressed(context);
                     });
-                  });
+                  },
+                );
+              } else {
+                NavUtil.onBackPressed(context);
+              }
             },
           ),
           actions: [
