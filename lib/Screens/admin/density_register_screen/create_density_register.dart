@@ -1149,40 +1149,7 @@ class CreateDensityRegisterState
     );
   }
 
-  // Widget _buildTabButton(String title, int index) {
-  //   final isSelected = selectedTabIndex == index;
-
-  //   return GestureDetector(
-  //     onTap: () {
-  //       updateNotifierData(selectedTabName);
-
-  //       setState(() {
-  //         selectedTabIndex = index;
-  //         selectedTabName = title;
-  //       });
-  //     },
-  //     child: Container(
-  //       padding: EdgeInsets.symmetric(
-  //         horizontal: Constant.CONTAINER_SIZE_13,
-  //         vertical: Constant.SIZE_08,
-  //       ),
-  //       decoration: BoxDecoration(
-  //         color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-  //         borderRadius: BorderRadius.circular(Constant.SIZE_10),
-  //         border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
-  //       ),
-  //       child: Text(
-  //         title,
-  //         style: AppStyles.customTextStyle(
-  //           context,
-  //           isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-  //           FontWeight.w400,
-  //           Constant.CONTAINER_SIZE_14,
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+  
 
   Widget _buildTabButton(String title, int index) {
     final isSelected = selectedTabIndex == index;
@@ -1191,6 +1158,7 @@ class CreateDensityRegisterState
       onTap: () {
         // Allow backward navigation only
         if (index <= selectedTabIndex) {
+             print("Navigating to tab index: $index ($title)");
           updateNotifierData(selectedTabName);
 
           setState(() {
