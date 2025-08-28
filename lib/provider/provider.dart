@@ -4399,10 +4399,10 @@ final dashboardProfitAndLossProvider =
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
   String year = decodedParams['year'] ?? '';
-
+  String month = decodedParams['month'] ?? '';
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url =
-      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$year';
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$year&month=$month';
 
   if (networkConnected) {
     try {
