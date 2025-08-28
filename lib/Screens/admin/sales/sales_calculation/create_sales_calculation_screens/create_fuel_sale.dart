@@ -1236,9 +1236,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         cachedData.unitResponses,
       );
     }
-    // if(!ini)
-
-    // 🔁 Normal fetch for non-edit mode
     final tabParams = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/dispensing-units?petrolPumpId=$petrolPumpId",

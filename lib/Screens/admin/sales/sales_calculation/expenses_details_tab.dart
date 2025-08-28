@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+
 final totalDgFuelAmountProvider = StateProvider<double>((ref) => 0.0);
 final totalExpenseAmountProvider = StateProvider<double>((ref) => 0.0);
 final totalAdvanceSalaryExpenseProvider = StateProvider<double>((ref) => 0.0);
@@ -46,25 +47,26 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
     final expenseData = ref.watch(getExpensesSaleCalculation(queryParams));
 
     final dgFuelList = expenseData.value?.dgFuelingResponses ?? [];
-  final expenses =expenseData.value?.otherExpenses ?? [];
-  final salaries = expenseData.value?.advanceSalary ?? [];
-    final totalDGAmount = dgFuelList.fold<double>(
-      0.0, (sum, item) => sum + (item.amount ?? 0.0));
+    final expenses = expenseData.value?.otherExpenses ?? [];
+    final salaries = expenseData.value?.advanceSalary ?? [];
+    final totalDGAmount =
+        dgFuelList.fold<double>(0.0, (sum, item) => sum + (item.amount ?? 0.0));
 
-  final totalOtherExpenses = expenses.fold<double>(
-      0.0, (sum, item) => sum + (item.amount ?? 0.0));
+    final totalOtherExpenses =
+        expenses.fold<double>(0.0, (sum, item) => sum + (item.amount ?? 0.0));
 
-  final totalAdvanceSalaries = salaries.fold<double>(
-      0.0, (sum, item) => sum + (item.requestedAmount ?? 0.0));
-      Utils.printLog("totalDGAmount :: $totalDGAmount");
+    final totalAdvanceSalaries = salaries.fold<double>(
+        0.0, (sum, item) => sum + (item.requestedAmount ?? 0.0));
+    Utils.printLog("totalDGAmount :: $totalDGAmount");
 
-   WidgetsBinding.instance.addPostFrameCallback((_) {
-    ref.read(totalDgFuelAmountProvider.notifier).state = totalDGAmount;
-    ref.read(totalExpenseAmountProvider.notifier).state = totalOtherExpenses;
-    ref
-        .read(totalAdvanceSalaryExpenseProvider.notifier)
-        .state = totalAdvanceSalaries;
-  });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      ref.read(totalDgFuelAmountProvider.notifier).state = totalDGAmount;
+      ref.read(totalExpenseAmountProvider.notifier).state = totalOtherExpenses;
+      ref.read(totalAdvanceSalaryExpenseProvider.notifier).state =
+          totalAdvanceSalaries;
+    });
 
     return expenseData.when(
       data: (response) => _buildExpenseContent(context, response),
@@ -95,35 +97,35 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
       padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
       children: [
         // DG Fuel Section
-  // DG Fuel Section
-_buildCard(
-  context,
-  "DG Fuel",
-  dgFuelList.isNotEmpty
-      ? dgFuelList.map((fuel) {
-          return Column(
-            children: [
-              _buildInfoRow(
-                "Volume",
-                fuel.volume?.toStringAsFixed(2) ?? '0',
-              ),
-              const DividerWidget(),
-              _buildInfoRow(
-                "Amount",
-                fuel.amount?.toStringAsFixed(2) ?? '0',
-                isCurrency: true,
-              ),
-              // const DividerWidget(),
-              SizedBox(height: Constant.CONTAINER_SIZE_15,)
-            ],
-          );
-        }).toList()
-      : [
-          _buildNoDataText("No DG Fueling data available."),
-        ],
-),
-
-
+        // DG Fuel Section
+        _buildCard(
+          context,
+          "DG Fuel",
+          dgFuelList.isNotEmpty
+              ? dgFuelList.map((fuel) {
+                  return Column(
+                    children: [
+                      _buildInfoRow(
+                        "Volume",
+                        fuel.volume?.toStringAsFixed(2) ?? '0',
+                      ),
+                      const DividerWidget(),
+                      _buildInfoRow(
+                        "Amount",
+                        fuel.amount?.toStringAsFixed(2) ?? '0',
+                        isCurrency: true,
+                      ),
+                      // const DividerWidget(),
+                      SizedBox(
+                        height: Constant.CONTAINER_SIZE_15,
+                      )
+                    ],
+                  );
+                }).toList()
+              : [
+                  _buildNoDataText("No DG Fueling data available."),
+                ],
+        ),
 
         // Expense Section
         _buildCard(
@@ -161,7 +163,6 @@ _buildCard(
         //         : [
         //             _buildNoDataText("No advance salary data available."),
         //           ]),
-    
       ],
     );
   }

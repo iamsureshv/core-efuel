@@ -224,8 +224,7 @@ final downloadPurchaseListProvider =
     final bytes = await loginService.downloadPurchaseDataServices(url);
     return bytes!;
   } catch (e) {
-    Utils.printLog('Error downloading file: $e');
-    throw ('Download failed: $e');
+    throw ('$e');
   }
 });
 
@@ -1750,6 +1749,8 @@ final getcreateNonFueldetails = FutureProvider.family
 
 final getdispensingUnitList = FutureProvider.family
     .autoDispose<DispensingUnitList, String>((ref, params) async {
+  // ref.keepAlive(); // <--- ensures provider value stays in memory
+
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1849,6 +1850,7 @@ final getCreditSaleCalCulation = FutureProvider.family
 final getdispensingUnitDetail = FutureProvider.family
     .autoDispose<DispensingUnitDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
+  // ref.keepAlive(); // <--- ensures provider value stays in memory
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4561,9 +4563,9 @@ final selectedPendingNonFuelCreditProvider =
 
 final selectedNonFuelSaleProvider =
     StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
-    
-final nonFuelSaleDataProvider = StateProvider<GetCreateNonFuelDetails?>((ref) => null);
 
+final nonFuelSaleDataProvider =
+    StateProvider<GetCreateNonFuelDetails?>((ref) => null);
 
 final storePetrolPumpIdProvider = StateProvider<int?>((ref) => 0);
 
@@ -4575,7 +4577,6 @@ final locationDataProvider = StateProvider<List<Placemark>?>((ref) => null);
 
 final selectedMonthProvider = StateProvider<String>((ref) => 'All');
 
-
 class ApiException implements Exception {
   final int statusCode;
   final String message;
@@ -4585,4 +4586,5 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
+
 final itpscarryForward = StateProvider<String>((ref) => "");

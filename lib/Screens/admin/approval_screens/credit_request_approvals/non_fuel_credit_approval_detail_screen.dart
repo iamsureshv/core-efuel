@@ -404,7 +404,7 @@ class NonFuelApprovedRequestFuelDetailsState
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    FocusScope.of(context).unfocus();
+                    FocusScope.of(context).requestFocus(FocusNode());
 
                     creditDetailsAsync.when(
                       data: (data) async {
@@ -449,7 +449,7 @@ class NonFuelApprovedRequestFuelDetailsState
                     ),
                   ),
                   onPressed: () async {
-                    FocusScope.of(context).unfocus();
+                    FocusScope.of(context).requestFocus(FocusNode());
 
                     final data = creditDetailsAsync.valueOrNull;
                     if (data == null || data.first.productDetails == null) {

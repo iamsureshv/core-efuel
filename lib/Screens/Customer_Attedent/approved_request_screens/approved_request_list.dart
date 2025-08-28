@@ -185,7 +185,7 @@ class RequestCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSubText(role, context),
-              _buildSubText(date, context),
+              _buildSubText(Utils.toSlashDateFormat(date), context),
             ],
           ),
           trailing: Row(

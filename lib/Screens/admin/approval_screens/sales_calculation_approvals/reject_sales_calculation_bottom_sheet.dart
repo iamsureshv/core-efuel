@@ -167,7 +167,7 @@ class _RejectSalesCalculationBottomSheetState
   }
 
   Future<void> _handleReject() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final isValid = ref
         .read(addExpensesProvider.notifier)

@@ -130,7 +130,7 @@ class LeaveRequestBottomSheetState
   List<Widget> _buildFullDayFields(
           CommonFieldsValidationNotifier validationState) =>
       [
-        _buildTitle("Full Day Leave Request"),
+        _buildTitle(widget.isEdit? "Edit Full Day Leave Request": "Full Day Leave Request"),
         const SizedBox(height: 10),
         Row(
           children: [

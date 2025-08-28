@@ -28,7 +28,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   bool _isLoading = false;
   String selectedTabName = "";
   int selectedTabIndex = 0;
-  // String userRole = "";
   bool _isInitialized = false;
   @override
   void initState() {
@@ -42,8 +41,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID) ??
             0;
-    // userRole =
-    //     await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     _isInitialized = true;
     setState(() {});
   }
@@ -134,7 +131,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
                 Constant.CONTAINER_SIZE_20,
               ),
             ),
-            // if (userRole == "ADMIN")
             GestureDetector(
               onTap: () => setState(() {
                 isShowEdit = true;
@@ -268,7 +264,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       );
 
   void _handleSubmit(BuildContext context, List<FuelPriceDetails> data) {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     for (final fuel in data) {
       final fuelType = fuel.fuelType ?? '';
@@ -311,15 +307,25 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           };
 
           final response = await ref.read(updatePutApiProvider(params).future);
-          final message = response.message?.isNotEmpty == true
+          final message = (response.message?.isNotEmpty ?? false)
               ? response.message
-              : response.error ?? "Unknown error";
+              : response.error;
 
-          if (context.mounted) {
-            Utils.showToasts(message!, context, ToastGravity.CENTER);
-            // Navigator.pop(context);
+          final statusCode = response.statusCode ?? 500;
+
+          Utils.showToasts(
+              message ?? "Something went wrong",
+              // ignore: use_build_context_synchronously
+              context,
+              ToastGravity.CENTER);
+
+          setState(() => _isLoading = false);
+
+          if (statusCode == 200) {
+            // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
+       
         } catch (e) {
           Utils.showToasts(
               "Failed to update fuel prices",
@@ -332,60 +338,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       },
     );
   }
-
-  // void _handleSubmit(BuildContext context, List<FuelPriceDetails> data) {
-  //   FocusScope.of(context).unfocus();
-
-  //   final isValid = ref.read(addExpensesProvider.notifier).login(
-  //         context,
-  //         priceControllers[selectedTabName]?.text ?? '',
-  //         remarkControllers[selectedTabName]?.text ?? '',
-  //       );
-
-  //   if (!isValid) {
-  //     Utils.showToasts(
-  //         StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
-  //     return;
-  //   }
-
-  //   Utils.showCustomDialogueBox(
-  //     context: context,
-  //     title: "Confirm Approval?",
-  //     message:
-  //         "Updating the fuel price will affect reports and financial calculations. Are you sure you want to proceed?",
-  //     onConfirm: () async {
-  //       setState(() => _isLoading = true);
-  //       try {
-  //         final fuelList = _getFuelUpdateJsonList(data);
-  //         Utils.printLog("Fuel List: $fuelList");
-
-  //         final params = {
-  //           'jsonData': fuelList,
-  //           'url': NetworkUrl.updateFuelPriceUrl,
-  //         };
-
-  //         final response = await ref.read(updatePutApiProvider(params).future);
-
-  //         final message = response.message?.isNotEmpty == true
-  //             ? response.message
-  //             : response.error ?? "Unknown error";
-
-  //         if (context.mounted) {
-  //           Utils.showToasts(message!, context, ToastGravity.CENTER);
-  //           Navigator.pop(context);
-  //         }
-  //       } catch (e) {
-  //         Utils.showToasts(
-  //             "Failed to update fuel prices",
-  //             // ignore: use_build_context_synchronously
-  //             context,
-  //             ToastGravity.CENTER);
-  //       } finally {
-  //         if (mounted) setState(() => _isLoading = false);
-  //       }
-  //     },
-  //   );
-  // }
 
   List<Map<String, dynamic>> _getFuelUpdateJsonList(
       List<FuelPriceDetails> data) {

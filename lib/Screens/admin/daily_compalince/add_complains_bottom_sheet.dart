@@ -24,6 +24,7 @@ class _AddComplainsBottomSheetState
   late final ImagePicker picker = ImagePicker();
   int petrolPumpId = 0;
   int complainesId = 0;
+  String currentDateTime = "";
 
   bool _isLoading = false;
 
@@ -37,6 +38,8 @@ class _AddComplainsBottomSheetState
   Future<void> _initUserData() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    currentDateTime = Utils.getcurrentDateAndTime();
+
     setState(() {});
   }
 
@@ -63,12 +66,19 @@ class _AddComplainsBottomSheetState
   }
 
   Future<void> _captureReceipt() async {
-    Utils.takePicture(context, picker, (croppedImage) {
-      setState(() {
-        receiptImage = File(croppedImage.path);
-        ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
-      });
-    });
+    Utils.takePicture(
+      context,
+      picker,
+      (croppedImage) {
+        setState(() {
+          receiptImage = File(croppedImage.path);
+          Utils.printLog("File Name $receiptImage");
+
+          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
+        });
+      },
+      customFileName: "complaines_$currentDateTime.jpg",
+    );
   }
 
   Map<String, dynamic> _buildJsonData() {

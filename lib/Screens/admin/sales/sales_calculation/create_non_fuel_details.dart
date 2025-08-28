@@ -59,10 +59,15 @@ class NonFuelSalescalculationDetailsState
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
     ref.invalidate(nonFuelSaleDataProvider);
-  
-     WidgetsBinding.instance.addPostFrameCallback((_) {
-    ref.read(nonFuelSaleDataProvider.notifier).state = nonFuelSaleDetails.value;
-  });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(nonFuelSaleDataProvider.notifier).state =
+          nonFuelSaleDetails.value;
+    });
+
+    //    WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   ref.read(nonFuelSaleDataProvider.notifier).state = nonFuelSaleDetails.value;
+    // });
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: nonFuelSaleDetails.when(

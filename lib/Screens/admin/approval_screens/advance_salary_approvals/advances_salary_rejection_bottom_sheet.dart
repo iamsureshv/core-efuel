@@ -186,7 +186,7 @@ class AdvanceSalaryRejectionBottomSheetState
 
   Future<void> _handleRejection(BuildContext context) async {
     final remarks = _remarksController.text.trim();
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     setState(() => _isLoading = true);
 

@@ -249,7 +249,11 @@ class ApprovedRequestFuelDetailsState
                 Utils.printLog(
                     "LOG: [MODE] Switched to EDIT. Cleared Given & Requested inputs.");
               },
-              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.EDIT_SVG,
+                height: Constant.CONTAINER_SIZE_20,
+                color: Constant.BLACK_PRIMARY,
+              ),
             ),
         ],
       ),
@@ -775,14 +779,37 @@ class ApprovedRequestFuelDetailsState
                             requestedLitersControllers,
                             _fuelPriceMap,
                           );
-                          return Text(
-                            'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Total \nAmount",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_16),
+                              ),
+                              const Padding(
+                                padding: EdgeInsets.all(5.0),
+                                child: Text(" : "),
+                              ),
+                              SvgPicture.asset(
+                                ImageAndSvgUtils.RUPEE_SVG,
+                                height: 14,
+                                width: 14,
+                                color: Constant.BLACK_PRIMARY,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                totalAmount.toStringAsFixed(2),
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_600,
+                                    Constant.CONTAINER_SIZE_24),
+                              ),
+                            ],
                           );
                         },
                         loading: () => const SizedBox.shrink(),
@@ -859,7 +886,7 @@ class ApprovedRequestFuelDetailsState
               ),
             ),
             Text(
-              date,
+              Utils.toSlashDateFormat(date),
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_SECONDARY,

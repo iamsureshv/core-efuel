@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
   const AdvanceSalaryListScreen({super.key});
@@ -41,139 +42,148 @@ class AdvanceSalaryListScreenState
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        title: Text(
-          "Advance Salary",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_600,
-            Constant.CONTAINER_SIZE_20,
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          title: Text(
+            "Advance Salary",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_600,
+              Constant.CONTAINER_SIZE_20,
+            ),
           ),
-        ),
-        leading: IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () {
-            NavUtil.navigateToWithReplacement(context, const DashboardScreen());
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+          leading: IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
             onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_24)),
-                ),
-                isScrollControlled: true,
-                builder: (context) =>
-                    const DateRangeBottomSheet(screenFrom: "salary"),
-              );
+              NavUtil.navigateToPushScreen(context, const DrawerScreen());
             },
           ),
-        ],
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-              child: Column(
-                children: [
-                  userRole == "ADMIN"
-                      ? _buildSearchBar()
-                      : Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: Constant.CONTAINER_SIZE_50,
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: ListUtil.monthList.length + 1,
-                                  physics:
-                                      const AlwaysScrollableScrollPhysics(),
-                                  itemBuilder: (context, index) {
-                                    bool isAllSelected =
-                                        index == 0 && selectedMonth == "All";
-                                    bool isSelected = index > 0 &&
-                                        selectedMonth ==
-                                            ListUtil.monthList[index - 1];
-
-                                    return GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          selectedMonth = index == 0
-                                              ? "All"
-                                              : ListUtil.monthList[index - 1];
-                                        });
-                                      },
-                                      child: Container(
-                                        height: Constant.CONTAINER_SIZE_40,
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 8, horizontal: 10),
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: isAllSelected || isSelected
-                                                  ? Colors.green
-                                                  : Colors.transparent,
-                                              width: 1,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            index == 0
-                                                ? "All"
-                                                : ListUtil.monthList[index - 1],
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              (isAllSelected || isSelected)
-                                                  ? Constant.GREEN_PRIMARY
-                                                  : Constant.BLACK_PRIMARY,
-                                              Constant.FONT_WEIGHT_400,
-                                              Constant.CONTAINER_SIZE_13,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: userRole == "ADMIN"
-                  ? _buildEmployeeCard()
-                  : _buildAdvanceSalaryList(),
+          actions: [
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(Constant.CONTAINER_SIZE_24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "salary"),
+                );
+              },
             ),
           ],
         ),
-      ),
-      floatingActionButton: userRole != "ADMIN"
-          ? FloatingActionButton(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+                child: Column(
+                  children: [
+                    userRole == "ADMIN"
+                        ? _buildSearchBar()
+                        : Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: Constant.CONTAINER_SIZE_50,
+                                  child: ListView.builder(
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: ListUtil.monthList.length + 1,
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    itemBuilder: (context, index) {
+                                      bool isAllSelected =
+                                          index == 0 && selectedMonth == "All";
+                                      bool isSelected = index > 0 &&
+                                          selectedMonth ==
+                                              ListUtil.monthList[index - 1];
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            selectedMonth = index == 0
+                                                ? "All"
+                                                : ListUtil.monthList[index - 1];
+                                          });
+                                        },
+                                        child: Container(
+                                          height: Constant.CONTAINER_SIZE_40,
+                                          margin: const EdgeInsets.symmetric(
+                                              vertical: 8, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                color:
+                                                    isAllSelected || isSelected
+                                                        ? Colors.green
+                                                        : Colors.transparent,
+                                                width: 1,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              index == 0
+                                                  ? "All"
+                                                  : ListUtil
+                                                      .monthList[index - 1],
+                                              style: AppStyles.customTextStyle(
+                                                context,
+                                                (isAllSelected || isSelected)
+                                                    ? Constant.GREEN_PRIMARY
+                                                    : Constant.BLACK_PRIMARY,
+                                                Constant.FONT_WEIGHT_400,
+                                                Constant.CONTAINER_SIZE_13,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ],
+                ),
               ),
-              foregroundColor: Constant.WHITE_PRIMARY,
-              onPressed: _showLeaveRequestBottomSheet,
-              child:
-                  const Icon(Icons.add, size: 24, weight: 26, opticalSize: 29),
-            )
-          : const SizedBox.shrink(),
+              Expanded(
+                child: userRole == "ADMIN"
+                    ? _buildEmployeeCard()
+                    : _buildAdvanceSalaryList(),
+              ),
+            ],
+          ),
+        ),
+        floatingActionButton: userRole != "ADMIN"
+            ? FloatingActionButton(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                ),
+                foregroundColor: Constant.WHITE_PRIMARY,
+                onPressed: _showLeaveRequestBottomSheet,
+                child: const Icon(Icons.add,
+                    size: 24, weight: 26, opticalSize: 29),
+              )
+            : const SizedBox.shrink(),
+      ),
     );
   }
 

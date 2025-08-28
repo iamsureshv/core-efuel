@@ -189,7 +189,7 @@ class _DealerMarginBottomSheetState
   }
 
   void _handleSubmit(List<String> fuelTypes) {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final notifier = ref.read(sellerMarginProvider.notifier);
 
@@ -230,17 +230,21 @@ class _DealerMarginBottomSheetState
     try {
       final response = await ref.read(updateListPutApiProvider(params).future);
 
-      final message = response.message?.isNotEmpty == true
+      final message = (response.message?.isNotEmpty ?? false)
           ? response.message
           : response.error;
 
-      if (message != null && message.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Utils.showToasts(message, context, ToastGravity.CENTER);
-          if (mounted) setState(() => _isLoading = false);
-          NavUtil.onBackPressed(context);
-          // NavUtil.navigateToPushScreen(context, const DashboardScreen());
-        });
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+          message ?? "Something went wrong", context, ToastGravity.CENTER);
+
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
+        NavUtil.onBackPressed(context);
       }
     } catch (_) {
       if (mounted) setState(() => _isLoading = false);

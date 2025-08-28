@@ -127,16 +127,19 @@ class PreviewPaymentCard extends StatelessWidget {
               ),
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 margin: const EdgeInsets.only(top: 8),
                 decoration: BoxDecoration(
                   color: Constant.WHITE_SECONDARY,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.image, color: Colors.black54),
-                    const SizedBox(width: 10),
+                    SvgPicture.asset(
+                      ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG,
+                      color: Constant.BLACK_PRIMARY,
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         "${title}_Image.png",
@@ -159,7 +162,7 @@ class PreviewPaymentCard extends StatelessWidget {
 
   Widget _buildRow(BuildContext context, String label, dynamic value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -169,7 +172,7 @@ class PreviewPaymentCard extends StatelessWidget {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_SECONDARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
             ),
@@ -177,15 +180,23 @@ class PreviewPaymentCard extends StatelessWidget {
           const Text(":"),
           Expanded(
             child: Align(
-              alignment: Alignment.topRight,
-              child: Text(
-                value.toString(),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                      width: 12, height: 12),
+                  const SizedBox(width: 4),
+                  Text(
+                    value.toString(),
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

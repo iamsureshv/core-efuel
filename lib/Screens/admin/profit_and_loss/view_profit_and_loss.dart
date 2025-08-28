@@ -208,6 +208,8 @@ class ViewCSOReportScreen extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context, String title, List<Widget> children) {
+    final bool isEmpty = children.isEmpty;
+
     return Container(
       margin: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
@@ -219,11 +221,47 @@ class ViewCSOReportScreen extends StatelessWidget {
         children: [
           _buildTitle(context, title),
           SizedBox(height: Constant.SIZE_08),
-          ...children,
+          if (isEmpty)
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: Constant.CONTAINER_SIZE_18,
+                ),
+                child: Text(
+                  "No $title Data Found",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
+                ),
+              ),
+            )
+          else
+            ...children,
         ],
       ),
     );
   }
+
+  // Widget _buildCard(BuildContext context, String title, List<Widget> children) {
+  //   return Container(
+  //     margin: EdgeInsets.symmetric(
+  //         horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
+  //     padding: EdgeInsets.symmetric(
+  //         horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
+  //     decoration: AppStyles.cardContainerDecoration(context),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         _buildTitle(context, title),
+  //         SizedBox(height: Constant.SIZE_08),
+  //         ...children,
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildTitle(BuildContext context, String title) {
     return Text(

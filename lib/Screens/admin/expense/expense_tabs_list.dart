@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/admin/expense/others_tap_lists.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_expenses_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 enum StockTab { expanse, others }
 
@@ -41,203 +42,213 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        leading: IconButton(
-          onPressed: () =>
-              NavUtil.navigateToPushScreen(context, const DashboardScreen()),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          leading: IconButton(
+            onPressed: () =>
+                // NavUtil.navigateToPushScreen(context, const DrawerScreen());
+
+                NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
+          title: "Expense",
+          backgroundColor: Constant.WHITE_SECONDARY,
         ),
-        title: "Expense",
-        backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      body: SafeArea(
-        child: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(25),
+        body: SafeArea(
+          child: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: TextButton(
+                            onPressed: () {
+                              ref.read(selectedFilterProvider.notifier).state =
+                                  '';
+                              ref.read(selectedStatusProvider.notifier).state =
+                                  '';
+
+                              ref.invalidate(selectedFilterProvider);
+                              ref.invalidate(selectedStatusProvider);
+                              setState(() {
+                                selectedTab = StockTab.expanse;
+                                selectedMonth = null;
+                                selectedStatus = null;
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: selectedTab == StockTab.expanse
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'DG Fuel',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == StockTab.expanse
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: TextButton(
+                            onPressed: () {
+                              ref.read(selectedFilterProvider.notifier).state =
+                                  '';
+                              ref.read(selectedStatusProvider.notifier).state =
+                                  '';
+
+                              ref.invalidate(selectedFilterProvider);
+                              ref.invalidate(selectedStatusProvider);
+                              setState(() {
+                                selectedTab = StockTab.others;
+                                selectedMonth = null;
+                                selectedStatus = null;
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: selectedTab == StockTab.others
+                                  ? Constant.GREEN_PRIMARY
+                                  : Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: Text(
+                              'Others',
+                              style: AppStyles.customTextStyle(
+                                context,
+                                selectedTab == StockTab.others
+                                    ? Constant.WHITE_PRIMARY
+                                    : Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                        child: TextButton(
-                          onPressed: () {
-                            ref.read(selectedFilterProvider.notifier).state =
-                                '';
-                            ref.read(selectedStatusProvider.notifier).state =
-                                '';
 
-                            ref.invalidate(selectedFilterProvider);
-                            ref.invalidate(selectedStatusProvider);
-                            setState(() {
-                              selectedTab = StockTab.expanse;
-                              selectedMonth = null;
-                              selectedStatus = null;
-                            });
-                          },
-                          style: TextButton.styleFrom(
-                            backgroundColor: selectedTab == StockTab.expanse
-                                ? Constant.GREEN_PRIMARY
-                                : Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                          ),
-                          child: Text(
-                            'DG Fuel',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              selectedTab == StockTab.expanse
-                                  ? Constant.WHITE_PRIMARY
-                                  : Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
+                Padding(
+                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: Constant.CONTAINER_SIZE_40,
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Select Month",
+                            items: ListUtil.monthList,
+                            selectedValue: selectedMonth,
+                            selectedFilter:
+                                selectedMonth != null ? true : false,
+                            onItemSelected: (value) {
+                              Utils.printLog("Selected Montsh $value");
+                              ref.read(selectedFilterProvider.notifier).state =
+                                  value;
+                              setState(() {
+                                selectedMonth = value;
+                              });
+                            },
                           ),
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                        child: TextButton(
-                          onPressed: () {
-                            ref.read(selectedFilterProvider.notifier).state =
-                                '';
-                            ref.read(selectedStatusProvider.notifier).state =
-                                '';
-
-                            ref.invalidate(selectedFilterProvider);
-                            ref.invalidate(selectedStatusProvider);
-                            setState(() {
-                              selectedTab = StockTab.others;
-                              selectedMonth = null;
-                              selectedStatus = null;
-                            });
-                          },
-                          style: TextButton.styleFrom(
-                            backgroundColor: selectedTab == StockTab.others
-                                ? Constant.GREEN_PRIMARY
-                                : Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                          ),
-                          child: Text(
-                            'Others',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              selectedTab == StockTab.others
-                                  ? Constant.WHITE_PRIMARY
-                                  : Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Container(
+                          height: Constant.CONTAINER_SIZE_40,
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Status",
+                            items: statusList,
+                            selectedValue: selectedStatus,
+                            selectedFilter:
+                                selectedStatus != null ? true : false,
+                            onItemSelected: (value) {
+                              Utils.printLog("Selected Status $value");
+                              ref.read(selectedStatusProvider.notifier).state =
+                                  value;
+                              setState(
+                                () {
+                                  selectedStatus = value;
+                                },
+                              );
+                            },
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
-              Padding(
-                padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: Constant.CONTAINER_SIZE_40,
-                        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Select Month",
-                          items: ListUtil.monthList,
-                          selectedValue: selectedMonth,
-                          selectedFilter: selectedMonth != null ? true : false,
-                          onItemSelected: (value) {
-                            Utils.printLog("Selected Montsh $value");
-                            ref.read(selectedFilterProvider.notifier).state =
-                                value;
-                            setState(() {
-                              selectedMonth = value;
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: Constant.SIZE_10),
-                    Expanded(
-                      child: Container(
-                        height: Constant.CONTAINER_SIZE_40,
-                        margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-                        child: _buildSelectionField(
-                          context: context,
-                          title: "Status",
-                          items: statusList,
-                          selectedValue: selectedStatus,
-                          selectedFilter: selectedStatus != null ? true : false,
-                          onItemSelected: (value) {
-                            Utils.printLog("Selected Status $value");
-                            ref.read(selectedStatusProvider.notifier).state =
-                                value;
-                            setState(
-                              () {
-                                selectedStatus = value;
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+                // Tab content
+                Expanded(
+                  child: selectedTab == StockTab.expanse
+                      ? _buildexpanseTab(ref)
+                      : const OthersTabListsScreen(),
                 ),
-              ),
-
-              // Tab content
-              Expanded(
-                child: selectedTab == StockTab.expanse
-                    ? _buildexpanseTab(ref)
-                    : const OthersTabListsScreen(),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Constant.GREEN_PRIMARY,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: Constant.GREEN_PRIMARY,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+          ),
+          foregroundColor: Constant.WHITE_PRIMARY,
+          onPressed: () {
+            ref.invalidate(commonFormFieldsValidationProvider);
+            if (selectedTab == StockTab.others) {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                barrierColor: Colors.black54,
+                builder: (context) => const FuelInputDialog(
+                  fuelType: '',
+                  child: AddOtherDGFuellingBottomSheet(
+                      header: "Add Expense", isEdit: false),
+                ),
+              );
+            } else {
+              _showFuelInputBottomSheet(
+                context,
+                "Add DG Fuelling",
+              );
+            }
+          },
+          child: const Icon(Icons.add, size: 30),
         ),
-        foregroundColor: Constant.WHITE_PRIMARY,
-        onPressed: () {
-          ref.invalidate(commonFormFieldsValidationProvider);
-          if (selectedTab == StockTab.others) {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              barrierColor: Colors.black54,
-              builder: (context) => const FuelInputDialog(
-                fuelType: '',
-                child: AddOtherDGFuellingBottomSheet(
-                    header: "Add Expense", isEdit: false),
-              ),
-            );
-          } else {
-            _showFuelInputBottomSheet(
-              context,
-              "Add DG Fuelling",
-            );
-          }
-        },
-        child: const Icon(Icons.add, size: 30),
       ),
     );
   }

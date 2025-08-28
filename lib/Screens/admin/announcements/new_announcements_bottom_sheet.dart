@@ -138,7 +138,7 @@ class _AnnounceMentBottomSheetState
   void _onSubmitPressed() {
     if (!mounted) return;
 
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final isValid = ref
         .read(commonFormFieldsValidationProvider.notifier)
@@ -185,7 +185,7 @@ class _AnnounceMentBottomSheetState
       setState(() => _isLoading = false);
 
       if (isSuccess) {
-        NavUtil.navigateToPushScreen(context, const DashboardScreen());
+        NavUtil.onBackPressed(context);
       }
     } catch (e) {
       if (!mounted) return;

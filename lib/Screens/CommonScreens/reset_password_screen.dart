@@ -155,7 +155,7 @@ class ForgetPasswordResetScreenState
   }
 
   Future<void> _handleSubmit(BuildContext context) async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();

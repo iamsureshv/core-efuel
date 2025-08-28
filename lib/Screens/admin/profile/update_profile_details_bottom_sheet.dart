@@ -167,96 +167,64 @@ class _UpdateProfileBottomSheetState
         children: [
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           ClipRRect(
-              borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
-              child: imageFile != null
-                  ? Stack(
-                      children: [
-                        Image.file(imageFile!,
-                            height: Constant.CONTAINER_SIZE_250,
-                            width: double.infinity,
-                            fit: BoxFit.cover),
-                        Positioned(
-                          bottom: 10,
-                          left: 0,
-                          right: 0,
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 18.0),
-                            child: GestureDetector(
-                              onTap: captureReceipt,
-                              child: Container(
-                                height: 35,
-                                width: Constant.CONTAINER_SIZE_100,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF3F3F3),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(10)),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Upload",
-                                      textAlign: TextAlign.center,
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        FontWeight.w500,
-                                        Constant.CONTAINER_SIZE_16,
-                                      ),
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+            child: imageFile != null
+                ? Stack(
+                    children: [
+                      Image.file(imageFile!,
+                          height: Constant.CONTAINER_SIZE_250,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                      Positioned(
+                        bottom: 10,
+                        left: 0,
+                        right: 0,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                imageFile = null;
+                              });
+                            },
+                            child: Container(
+                              height: 35,
+                              width: Constant.CONTAINER_SIZE_100,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFF3F3F3),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    "Remove",
+                                    textAlign: TextAlign.center,
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      FontWeight.w500,
+                                      Constant.CONTAINER_SIZE_16,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    )
-                  : Stack(
-                      children: [
-                        Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
-                            height: Constant.CONTAINER_SIZE_250,
-                            width: double.infinity,
-                            fit: BoxFit.cover),
-                        Positioned(
-                          bottom: 10,
-                          left: 0,
-                          right: 0,
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 18.0),
-                            child: GestureDetector(
-                              onTap: captureReceipt,
-                              child: Container(
-                                height: 35,
-                                width: Constant.CONTAINER_SIZE_100,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF3F3F3),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(10)),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Upload",
-                                      textAlign: TextAlign.center,
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        FontWeight.w500,
-                                        Constant.CONTAINER_SIZE_16,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )),
+                      ),
+                    ],
+                  )
+                : Stack(
+                    children: [
+                      Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
+                          height: Constant.CONTAINER_SIZE_250,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                    ],
+                  ),
+          ),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           SizedBox(
             width: double.infinity,
@@ -270,9 +238,9 @@ class _UpdateProfileBottomSheetState
                       BorderRadius.circular(Constant.CONTAINER_SIZE_12),
                 ),
               ),
-              onPressed: _submitUpdate,
+              onPressed: imageFile != null ? _submitUpdate : captureReceipt,
               child: Text(
-                'Save',
+                imageFile != null ? "Save" : 'Upload',
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,

@@ -153,7 +153,11 @@ class ApprovedRequestDetailsState
                   isEdit = true;
                 });
               },
-              icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+              icon: SvgPicture.asset(
+                ImageAndSvgUtils.EDIT_SVG,
+                height: Constant.CONTAINER_SIZE_20,
+                color: Constant.BLACK_PRIMARY,
+              ),
             ),
         ],
       ),
@@ -217,7 +221,7 @@ class ApprovedRequestDetailsState
                               ),
                             ),
                             Text(
-                              widget.date,
+                              Utils.toSlashDateFormat(widget.date),
                               style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_SECONDARY,
@@ -227,10 +231,7 @@ class ApprovedRequestDetailsState
                           ],
                         ),
                         SizedBox(
-                          height: Constant.SIZE_02,
-                        ),
-                        SizedBox(
-                          height: Constant.SIZE_10,
+                          height: Constant.CONTAINER_SIZE_12,
                         ),
                         Container(
                           padding: const EdgeInsets.only(top: 10),
@@ -1105,15 +1106,47 @@ class ApprovedRequestDetailsState
                                   calculateTotalAmountPerVehicle(data);
                               double totalAmount = vehicleAmountMap.values
                                   .fold(0.0, (sum, amount) => sum + amount);
-
-                              return Text(
-                                'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_16),
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Total \nAmount",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_16),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.all(5.0),
+                                    child: Text(" : "),
+                                  ),
+                                  SvgPicture.asset(
+                                    ImageAndSvgUtils.RUPEE_SVG,
+                                    height: 14,
+                                    width: 14,
+                                    color: Constant.BLACK_PRIMARY,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    totalAmount.toStringAsFixed(2),
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_600,
+                                        Constant.CONTAINER_SIZE_24),
+                                  ),
+                                ],
                               );
+
+                              // return Text(
+                              //   'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
+                              //   style: AppStyles.customTextStyle(
+                              //       context,
+                              //       Constant.BLACK_PRIMARY,
+                              //       Constant.FONT_WEIGHT_500,
+                              //       Constant.CONTAINER_SIZE_16),
+                              // );
                             },
                             loading: () => Container(),
                             error: (err, stack) => Text(
@@ -1315,7 +1348,7 @@ class ApprovedRequestDetailsState
           _isLoading = false;
         });
         ref.invalidate(getApprovedRequestProvider);
-                ref.invalidate(booleanApprovedReuestProvider);
+        ref.invalidate(booleanApprovedReuestProvider);
 
         await Utils.showSuccessDialogueBox(
           // ignore: use_build_context_synchronously

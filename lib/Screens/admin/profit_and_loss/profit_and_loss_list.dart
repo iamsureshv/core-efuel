@@ -10,6 +10,7 @@ class ProfitAndLostList extends ConsumerStatefulWidget {
 
 class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -23,12 +24,16 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
     if (mounted) {
       setState(() {
         petrolPumpId = pumpId;
+        _isInitialized = true;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getProfitLossUrl,
@@ -36,30 +41,37 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
 
     final profitLossAsync = ref.watch(getProfitAndLossProvider(params));
 
-    return Scaffold(
-      appBar: _buildAppBar(context),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            Expanded(
-              child: profitLossAsync.when(
-                data: (data) => _buildMonthList(context, data.availableMonths),
-                loading: () => Center(child: ColorLoader3()),
-                error: (error, _) {
-                  Utils.printLog("ERROR MESSAGE :: ${error.toString()}");
-                  return _buildErrorText(
-                    context,
-                    error.toString(),
-                  );
-                },
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: _buildAppBar(context),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              Expanded(
+                child: profitLossAsync.when(
+                  data: (data) =>
+                      _buildMonthList(context, data.availableMonths),
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (error, _) {
+                    Utils.printLog("ERROR MESSAGE :: ${error.toString()}");
+                    return _buildErrorText(
+                      context,
+                      error.toString(),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+        floatingActionButton: _buildFAB(context),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: _buildFAB(context),
     );
   }
 

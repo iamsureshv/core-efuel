@@ -4,7 +4,6 @@ import 'package:efuelsoft/common/app_imports.dart';
 final totalPaymentAmountProvider = StateProvider<double>((ref) => 0.0);
 final totalCarryForwardAmountProvider = StateProvider<double>((ref) => 0.0);
 
-
 class SalesPaymentScreen extends ConsumerStatefulWidget {
   const SalesPaymentScreen(
       {super.key, required this.isEdit, required this.saleDate});
@@ -222,7 +221,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
             amountError: amountErrors[title],
             onChanged: (_) async {
               await _storeSalesPaymentData();
-          
             },
           );
         },
@@ -261,7 +259,7 @@ class PaymentCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context , WidgetRef ref ) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final showCarryForward = title == "ITPS";
 
     return Container(
@@ -323,16 +321,17 @@ class PaymentCard extends ConsumerWidget {
                       errorText: null,
                       controller:
                           carryForwardController ?? TextEditingController(),
+                      onChanged: (val) async {
+                        debugPrint("🔄 ITPS carry forward changed: $val");
 
-                          onChanged: (_) async {
-  debugPrint("🔄 ITPS carry forward changed: ${carryForwardController?.text}");
-      if(title == "ITPS"){
-             
-      }
-
-  // await _storeSalesPaymentData();
-  // setState((){});
-},
+                        // propagate changes upwards
+                        await onChanged(val);
+                      },
+                      // onChanged: (_) async {
+                      //   debugPrint(
+                      //       "🔄 ITPS carry forward changed: ${carryForwardController?.text}");
+                      //   if (title == "ITPS") {}
+                      // },
                       // onChanged: onChanged,
                       isNumberEnable: true,
                     ),

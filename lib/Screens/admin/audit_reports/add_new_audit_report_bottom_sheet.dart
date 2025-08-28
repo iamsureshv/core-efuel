@@ -150,7 +150,7 @@ class _AddNewAuditReportBottomSheetState
                             ),
                           ),
                           onPressed: () {
-                            FocusScope.of(context).unfocus();
+                            FocusScope.of(context).requestFocus(FocusNode());
 
                             bool hasChanges =
                                 !const MapEquality().equals(_initialValues, {

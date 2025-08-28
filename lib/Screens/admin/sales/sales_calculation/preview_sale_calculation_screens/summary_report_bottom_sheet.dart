@@ -64,8 +64,6 @@ class _SummaryReportBottomSheetState
         try {
           setState(() => _isLoading = true);
 
-         
-
           final params = {
             'jsonData':
                 widget.isEdit ? savedData.toUpdateJson() : savedData.toJson(),
@@ -103,58 +101,62 @@ class _SummaryReportBottomSheetState
     );
   }
 
-Widget buildProductDetails(GetCreateNonFuelDetails? data) {
-  if (data == null || data.nonFuelSales == null) {
-    return const SizedBox.shrink();
-  }
+  Widget buildProductDetails(GetCreateNonFuelDetails? data) {
+    if (data == null || data.nonFuelSales == null) {
+      return const SizedBox.shrink();
+    }
 
-  List<Widget> productWidgets = [];
+    List<Widget> productWidgets = [];
 
-  for (var sale in data.nonFuelSales!) {
-    if (sale.productType == null) continue;
+    for (var sale in data.nonFuelSales!) {
+      if (sale.productType == null) continue;
 
-    for (var type in sale.productType!) {
-      if (type.product == null) continue;
+      for (var type in sale.productType!) {
+        if (type.product == null) continue;
 
-      for (var product in type.product!) {
-        final quantity = product.uomQty ?? 0;
-        final total = product.total ?? 0;
-        final name = product.productName ?? 'Unnamed Product';
-        final unit = product.uomQty ?? ''; 
+        for (var product in type.product!) {
+          final quantity = product.uomQty ?? 0;
+          final total = product.total ?? 0;
+          final name = product.productName ?? 'Unnamed Product';
+          final unit = product.uomQty ?? '';
 
-        productWidgets.add(
-          _buildKeyValueRow(
-            "$name ( $unit)",
-            formatAmount(total),
-          ),
-        );
+          productWidgets.add(
+            _buildKeyValueRow(
+              "$name ( $unit)",
+              formatAmount(total),
+            ),
+          );
+        }
       }
     }
-  }
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 10),
-      Text(
-        "Non-Fuel Sales",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_16,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Text(
+          "Non-Fuel Sales",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
         ),
-      ),
-      const SizedBox(height: 6),
-      ...productWidgets,
-      const SizedBox(height: 10),
-    ],
-  );
-}
-
-
-
-
+        const SizedBox(height: 6),
+        ...List.generate(productWidgets.length, (index) {
+          return Column(
+            children: [
+              productWidgets[index],
+              if (index < productWidgets.length - 1)
+                const Divider(thickness: 0.5),
+            ],
+          );
+        }),
+        const SizedBox(height: 10),
+      ],
+    );
+  }
 
   String getFormattedDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
@@ -192,31 +194,30 @@ Widget buildProductDetails(GetCreateNonFuelDetails? data) {
 
     final totalPayment = ref.watch(totalPaymentAmountProvider);
     final carryForward = ref.watch(totalCarryForwardAmountProvider);
-    final grandaTotalPayment = totalPayment+ carryForward;
+    final grandaTotalPayment = totalPayment + carryForward;
 
-    final GrandtotalExpanse = totalDgFuel + otherexpense +advanceSalaryExpense ;
+    final GrandtotalExpanse = totalDgFuel + otherexpense + advanceSalaryExpense;
 
- 
+    final totalfuelSales = fuelSales.fold<double>(
+      0.0,
+      (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
+    );
+    final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
+            ?.expand((category) => category.productType ?? [])
+            .expand((productType) => productType.product ?? [])
+            .fold<double>(
+                0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
+        0.0;
+    final totalSale =
+        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) -
+            (totalGiven + GrandtotalExpanse);
 
-        final totalfuelSales = fuelSales.fold<double>(
-    0.0,
-    (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
-  );
-  final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
-        ?.expand((category) => category.productType ?? [])
-        .expand((productType) => productType.product ?? [])
-        .fold<double>(0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
-    0.0;
-   final totalSale =
-        (totalfuelSales + totalNonFuelSales +totalReceived + openingBalance )-(totalGiven +GrandtotalExpanse);
-
-Utils.printLog(" totalExpanse : $GrandtotalExpanse");
-Utils.printLog(" totalReceived : $totalReceived");
-Utils.printLog(" carryForward : $carryForward");
-Utils.printLog(" advanceSalaryExpense : $advanceSalaryExpense");
-Utils.printLog(" otherexpense : $otherexpense");
-Utils.printLog(" totalDgFuel : $totalDgFuel");
-
+    Utils.printLog(" totalExpanse : $GrandtotalExpanse");
+    Utils.printLog(" totalReceived : $totalReceived");
+    Utils.printLog(" carryForward : $carryForward");
+    Utils.printLog(" advanceSalaryExpense : $advanceSalaryExpense");
+    Utils.printLog(" otherexpense : $otherexpense");
+    Utils.printLog(" totalDgFuel : $totalDgFuel");
 
     return Stack(
       children: [
@@ -259,16 +260,32 @@ Utils.printLog(" totalDgFuel : $totalDgFuel");
                     //       "${fuel} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
                     //       formatAmount(fuel.salesAmount),
                     //     )),
-                    ...fuelSales.map((fuel) => _buildKeyValueRow(
-                          "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
-                          formatAmount(fuel.salesAmount),
-                        )),
-                    const SizedBox(height: 10),
-                      // if (nonfuelSaleDetails != null) 
- buildProductDetails(nonfuelSaleDetails),
+                    // ...fuelSales.map((fuel) => _buildKeyValueRow(
+                    //       "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                    //       formatAmount(fuel.salesAmount),
+                    //     )),
 
-   const SizedBox(height: 10),
-                    
+                    ...List.generate(fuelSales.length, (index) {
+                      final fuel = fuelSales[index];
+                      return Column(
+                        children: [
+                          _buildKeyValueRow(
+                            "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                            formatAmount(fuel.salesAmount),
+                          ),
+                          if (index < fuelSales.length - 1)
+                            const Divider(
+                              thickness: 0.5,
+                            ),
+                        ],
+                      );
+                    }),
+
+                    const SizedBox(height: 10),
+                    // if (nonfuelSaleDetails != null)
+                    buildProductDetails(nonfuelSaleDetails),
+
+                    const SizedBox(height: 10),
 
                     _buildKeyValueRow(
                         'Credit Payment Received', formatAmount(totalReceived)),
@@ -306,13 +323,7 @@ Utils.printLog(" totalDgFuel : $totalDgFuel");
                 width: double.infinity,
                 height: Constant.CONTAINER_SIZE_48,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    foregroundColor: Constant.WHITE_PRIMARY,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                    ),
-                  ),
+                  style: AppStyles.alertBoxButtonStyle(),
                   onPressed: submitData,
                   child: Text('Submit',
                       style: AppStyles.customTextStyle(
@@ -326,10 +337,12 @@ Utils.printLog(" totalDgFuel : $totalDgFuel");
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(
+                child: ColorLoader3(),
+              ),
             ),
           ),
       ],
@@ -341,11 +354,10 @@ Utils.printLog(" totalDgFuel : $totalDgFuel");
     final isNegative = value.contains('-');
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
       child: Row(
         children: [
           Expanded(
-            flex: 4,
             child: Text(
               key,
               style: AppStyles.customTextStyle(
@@ -362,26 +374,26 @@ Utils.printLog(" totalDgFuel : $totalDgFuel");
               ),
             ),
           ),
-          const SizedBox(width: 8),
           const Text(":", style: TextStyle(fontSize: 14)),
-          const SizedBox(width: 8),
           Expanded(
-            flex: 5,
+            // flex: 5,
             child: Align(
               alignment: Alignment.centerRight,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset("assets/svgs/rupee.svg",
-                      width: 18, height: 18),
+                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                      width: 12, height: 12),
                   const SizedBox(width: 4),
                   Text(
                     value,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isNegative
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isNegative
                           ? Constant.RED_PRIMARY
                           : Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
                     ),
                   ),
                 ],

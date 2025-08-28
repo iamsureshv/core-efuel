@@ -260,6 +260,8 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   void _navigateToSaleScreen(BuildContext context, Map<String, dynamic> sale) {
     ref.invalidate(getNonFuelSaleProvider);
     ref.invalidate(salesCalculationProvider);
+//     if(isNotSubmitted)
+// {}
     ref.read(editnonfuelsaleCal.notifier).state = false;
 
     final isNotSubmitted = sale['status'] == "Not Submitted";
@@ -277,6 +279,11 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
             openingBalance: sale['openingBalance'] ?? "0.0",
             closingBalance: sale['openingBalance'] ?? "0.0",
           );
+    if (isNotSubmitted) {
+      ref.read(editnonfuelsaleCal.notifier).state = true;
+    } else {
+      ref.read(editnonfuelsaleCal.notifier).state = false;
+    }
 
     NavUtil.navigateToPushScreen(context, screen);
   }
@@ -338,8 +345,7 @@ class _SelectionField extends StatelessWidget {
       child: Container(
         height: Constant.CONTAINER_SIZE_38,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY

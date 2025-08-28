@@ -520,7 +520,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final isValid = ref
         .read(commonFormFieldsValidationProvider.notifier)
@@ -582,7 +582,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _handleduplicateLogin(int userID) async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     setState(() => _isLoading = true);
 

@@ -183,7 +183,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                       ),
                     ),
                     if (index < entries.length - 1)
-                      const Divider(height: 16, thickness: 1),
+                      const DividerWidget(),
                   ],
                 );
               }),

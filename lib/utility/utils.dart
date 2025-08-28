@@ -134,6 +134,17 @@ class Utils {
     }
   }
 
+  static String getcurrentDateAndTime() {
+    final now = DateTime.now();
+    return DateFormat("dd-MM-yyyy_HH-mm").format(now);
+  }
+
+  // static Future<String?> getcurrentDateAndTime() async {
+  //   final now = DateTime.now();
+  //   final currentDate = DateFormat("dd-MM-yyyy HH:mm").format(now);
+  //   return currentDate.toString();
+  // }
+
   /**
    * it will return current platform devices
    * */
@@ -223,6 +234,7 @@ class Utils {
     ImagePicker picker,
     Function(File) onImagePicked, {
     bool showDocument = false,
+    String? customFileName,
     bool isShowOnlyCamera = false,
     Function(File)? onDocumentPicked,
   }) async {
@@ -232,7 +244,8 @@ class Utils {
         imageQuality: 50,
       );
       if (pickedFile != null) {
-        _cropImage(context, File(pickedFile.path), onImagePicked);
+        _cropImage(
+            context, File(pickedFile.path), onImagePicked, customFileName);
       }
       return;
     }
@@ -254,7 +267,8 @@ class Utils {
         imageQuality: 50,
       );
       if (pickedFile != null) {
-        _cropImage(context, File(pickedFile.path), onImagePicked);
+        _cropImage(
+            context, File(pickedFile.path), onImagePicked, customFileName);
       }
     } else if (selectedOption == _PickOption.document) {
       if (onDocumentPicked != null) {
@@ -394,28 +408,11 @@ class Utils {
   /**
    * it will help to crop image 
    * */
-  static void _cropImage(
-      BuildContext context, File imgFile, Function(File) onImagePicked) async {
+
+  static Future<void> _cropImage(BuildContext context, File imgFile,
+      Function(File) onImagePicked, String? customFileName) async {
     final croppedFile = await ImageCropper().cropImage(
       sourcePath: imgFile.path,
-      // aspectRatioPresets: Platform.isAndroid
-      //     ? [
-      //         CropAspectRatioPreset.square,
-      //         CropAspectRatioPreset.ratio3x2,
-      //         CropAspectRatioPreset.original,
-      //         CropAspectRatioPreset.ratio4x3,
-      //         CropAspectRatioPreset.ratio16x9
-      //       ]
-      //     : [
-      //         CropAspectRatioPreset.original,
-      //         CropAspectRatioPreset.square,
-      //         CropAspectRatioPreset.ratio3x2,
-      //         CropAspectRatioPreset.ratio4x3,
-      //         CropAspectRatioPreset.ratio5x3,
-      //         CropAspectRatioPreset.ratio5x4,
-      //         CropAspectRatioPreset.ratio7x5,
-      //         CropAspectRatioPreset.ratio16x9
-      //       ],
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: "Crop Image",
@@ -438,9 +435,20 @@ class Utils {
         IOSUiSettings(title: "Crop Image"),
       ],
     );
+
     if (croppedFile != null) {
+      // Create a valid filename (fallback if not passed)
+      final fileName = customFileName ??
+          "receipt_${DateTime.now().millisecondsSinceEpoch}.jpg";
+
+      // Save inside app's temp directory with new name
+      final directory = await getTemporaryDirectory();
+      final newPath = "${directory.path}/$fileName";
+
+      final renamedFile = await File(croppedFile.path).copy(newPath);
+
       imageCache.clear();
-      onImagePicked(File(croppedFile.path));
+      onImagePicked(renamedFile);
     }
   }
 
@@ -1062,7 +1070,7 @@ class Utils {
                   children: [
                     OutlinedButton(
                       onPressed: () {
-                        FocusScope.of(context).unfocus();
+                        FocusScope.of(context).requestFocus(FocusNode());
 
                         NavUtil.onBackPressed(context);
                       },

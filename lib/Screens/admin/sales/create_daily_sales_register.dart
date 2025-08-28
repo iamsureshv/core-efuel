@@ -177,7 +177,7 @@ class _CreateDailySalesRegisterState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
+    // Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -559,18 +559,12 @@ class _CreateDailySalesRegisterState
             Expanded(
               child: buildTextField(
                 context,
-                "Opening Stock*",
+                "Opening Stock",
                 "Enter Value",
                 leftController,
                 null,
-                // validationState.openingStockError,
-                onChanged: (value) {
-                  // ref
-                  //     .read(salesRegisterProvider.notifier)
-                  //     .clearError('openingStock');
-                  // ref
-                  //     .read(addPurchaseProvider.notifier)
-                  //     .setInvoiceNumber(value);
+                 onChanged: (value) {
+                  
                 },
                 enabled: false, // Always disabled
               ),
@@ -579,12 +573,11 @@ class _CreateDailySalesRegisterState
             Expanded(
               child: buildTextField(
                 context,
-                "Receipt*",
+                "Receipt",
                 "Enter Value",
                 rightController,
                 null,
-                // validationState.receiptError,
-                onChanged: (value) {
+                 onChanged: (value) {
                   updateSalesForSelectedTab();
                 },
                 enabled: true,
@@ -765,7 +758,7 @@ class _CreateDailySalesRegisterState
                 ),
                 _buildSingleField(
                   context,
-                  "Total Stock*",
+                  "Total Stock",
                   totalController,
                   enabled: false,
                 ),
@@ -907,9 +900,9 @@ class _CreateDailySalesRegisterState
                 sections.add(
                   _buildDualFieldRow(
                     context,
-                    "Nozzle ${nozzle1.nozzleNumber}*",
+                    "Nozzle ${nozzle1.nozzleNumber}",
                     nozzle1Controller,
-                    nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}*" : "",
+                    nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
                     nozzle2Controller,
                     "",
                   ),
@@ -992,7 +985,7 @@ class _CreateDailySalesRegisterState
             Expanded(
               child: buildTextField(
                 context,
-                "Yesterday Sale*",
+                "Yesterday Sale",
                 "Enter Value",
                 rightController,
                 null,

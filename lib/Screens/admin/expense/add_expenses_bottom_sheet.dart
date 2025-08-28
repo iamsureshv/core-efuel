@@ -118,7 +118,7 @@ class _AddDGFuellingBottomSheetState
       };
 
   void _handleSubmit() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     final isValid = ref
         .read(commonFormFieldsValidationProvider.notifier)

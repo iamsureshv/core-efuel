@@ -43,11 +43,6 @@ class ExpenseList {
   int? expenseId;
   String? createdBy;
 
-  //  "title": "Office Supplies",
-  //             "amount": 1500.5,
-  //             "expenseId": 2,
-  //             "expenseDate": "28-04-2025"
-
   ExpenseList(
       {this.title,
       this.amount,

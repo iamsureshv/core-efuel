@@ -71,7 +71,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
 
   void _handleSubmit(BuildContext context, WidgetRef ref,
       DispensingUnitFormState formState) async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
     final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
     final isFormValid = formNotifier.validateForm(
       serialNumber: selectedPrimary ?? '',

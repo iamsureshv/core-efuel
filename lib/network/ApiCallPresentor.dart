@@ -32,20 +32,48 @@ class ApiCallPresentor {
     }
   }
 
+  // class ApiCallPresentor {
   Future<Uint8List?> getDownloadAPIData(String url) async {
     HttpClientResponse response =
         await appDataManager.apiHelper.apiRequest(url);
 
-    Utils.printLog('Presentor Response status code: ${response}');
+    Utils.printLog('Presentor Response status code: ${response.statusCode}');
 
     try {
+      final contentType = response.headers.contentType?.mimeType ?? "";
+
+      // Case 1: Error JSON
+      if (contentType.contains("application/json")) {
+        final jsonString = await response.transform(utf8.decoder).join();
+        final json = jsonDecode(jsonString);
+        final message = json['message'] ?? "Unknown error";
+        throw message;
+      }
+
+      // Case 2: Excel / File bytes
       final bytes = await consolidateHttpClientResponseBytes(response);
       return bytes;
     } catch (e) {
-      Utils.printLog("Error reading response as bytes: $e");
-      return null;
+      Utils.printLog("Error reading response: $e");
+      rethrow;
     }
   }
+// }
+
+  // Future<Uint8List?> getDownloadAPIData(String url) async {
+  //   HttpClientResponse response =
+  //       await appDataManager.apiHelper.apiRequest(url);
+
+  //   Utils.printLog('Presentor Response status code: ${response}');
+
+  //   try {
+  //     final bytes = await consolidateHttpClientResponseBytes(response);
+  //     return bytes;
+  //   } catch (e) {
+  //     Utils.printLog("Error reading response as bytes: $e");
+  //     return null;
+  //   }
+  // }
 
 // Normal Post APi
   Future<Map<String, dynamic>> postAPIDataPresenter(

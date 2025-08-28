@@ -238,7 +238,7 @@ class _ClosingVolumeBottomSheetState
   }
 
   void _handleSubmit(List<ClosingVolumeFuelTypeModel> fuelTypes) {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
     final notifier = ref.read(sellerMarginProvider.notifier);
     bool hasChanges = false;
 

@@ -141,7 +141,7 @@ class _AddProductTypeAndNameBottomSheetState
   }
 
   Future<void> _onSubmit() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
     final password = _passwordController.text.trim();
 
     if (password.isEmpty) {

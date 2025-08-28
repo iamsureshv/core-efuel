@@ -232,7 +232,7 @@ class _CreateAdvanceSalaryBottomSheetState
       return;
     }
 
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
 
     Utils.showCustomDialogueBox(
       context: context,

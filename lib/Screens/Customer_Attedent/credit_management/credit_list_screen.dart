@@ -234,7 +234,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         setState(() {
           selectedTabIndex = index;
           _searchWord.text = '';
-          FocusScope.of(context).unfocus();
+          FocusScope.of(context).requestFocus(FocusNode());
           currentPage = 1;
           Utils.printLog("selectedTabIndex:: $selectedTabIndex");
         });

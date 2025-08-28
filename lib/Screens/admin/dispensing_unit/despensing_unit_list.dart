@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class DispensingUnitListScreen extends ConsumerStatefulWidget {
   const DispensingUnitListScreen({Key? key, required this.isFirstTime})
@@ -58,83 +59,94 @@ class _DispensingUnitListScreenState
 
     final units = ref.watch(getDespensingUnitListProvider(params));
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: CustomAppBar(
-        leading: IconButton(
-          onPressed: () => widget.isFirstTime
-              ? NavUtil.navigateToPushScreen(
-                  context, const InitialSetupScreen())
-              : NavUtil.navigateToPushScreen(context, const DashboardScreen()),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+    return WillPopScope(
+      onWillPop: () async {
+        widget.isFirstTime
+            ? NavUtil.navigateToPushScreen(context, const InitialSetupScreen())
+            : NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: CustomAppBar(
+          leading: IconButton(
+            onPressed: () => widget.isFirstTime
+                ? NavUtil.navigateToPushScreen(
+                    context, const InitialSetupScreen())
+                : NavUtil.navigateToPushScreen(
+                    context, const DrawerScreen()),
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
+          title: "Dispensing Unit",
+          backgroundColor: Constant.WHITE_SECONDARY,
         ),
-        title: "Dispensing Unit",
-        backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: units.when(
-            data: (data) {
-              final dispensingUnit = data.dispensingUnit ?? [];
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: units.when(
+              data: (data) {
+                final dispensingUnit = data.dispensingUnit ?? [];
 
-              return Column(
-                children: [
-                  Expanded(
-                    child: dispensingUnit.isEmpty
-                        ? _buildEmptyState(context)
-                        : _buildUnitList(context, dispensingUnit),
+                return Column(
+                  children: [
+                    Expanded(
+                      child: dispensingUnit.isEmpty
+                          ? _buildEmptyState(context)
+                          : _buildUnitList(context, dispensingUnit),
+                    ),
+                    if (widget.isFirstTime && dispensingUnit.isNotEmpty)
+                      _buildExploreButton(context),
+                  ],
+                );
+              },
+              loading: () => Center(child: ColorLoader3()),
+              error: (err, _) => Center(
+                child: Text(
+                  "$err",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
-                  if (widget.isFirstTime && dispensingUnit.isNotEmpty)
-                    _buildExploreButton(context),
-                ],
-              );
-            },
-            loading: () => Center(child: ColorLoader3()),
-            error: (err, _) => Center(
-              child: Text(
-                "$err",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_16,
                 ),
               ),
             ),
           ),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: userRole == "ADMIN"
-          ? units.maybeWhen(
-              data: (data) {
-                final dispensingUnit = data.dispensingUnit;
-                if (dispensingUnit == null || dispensingUnit.isEmpty)
-                  return null;
-                return Padding(
-                  padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
-                  child: FloatingActionButton(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    foregroundColor: Constant.WHITE_PRIMARY,
-                    onPressed: () {
-                      ref.invalidate(dispensingUnitFormProvider);
-                      ref.invalidate(selectedImageProvider);
+        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+        floatingActionButton: userRole == "ADMIN"
+            ? units.maybeWhen(
+                data: (data) {
+                  final dispensingUnit = data.dispensingUnit;
+                  if (dispensingUnit == null || dispensingUnit.isEmpty)
+                    return null;
+                  return Padding(
+                    padding:
+                        EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
+                    child: FloatingActionButton(
+                      backgroundColor: Constant.GREEN_PRIMARY,
+                      foregroundColor: Constant.WHITE_PRIMARY,
+                      onPressed: () {
+                        ref.invalidate(dispensingUnitFormProvider);
+                        ref.invalidate(selectedImageProvider);
 
-                      NavUtil.navigateToPushScreen(
-                          context,
-                          DispensingUnitFormScreen(
-                              isEdit: false, isFirstTime: widget.isFirstTime));
-                    },
-                    shape: const CircleBorder(),
-                    child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-                  ),
-                );
-              },
-              orElse: () => null,
-            )
-          : const SizedBox.shrink(),
+                        NavUtil.navigateToPushScreen(
+                            context,
+                            DispensingUnitFormScreen(
+                                isEdit: false,
+                                isFirstTime: widget.isFirstTime));
+                      },
+                      shape: const CircleBorder(),
+                      child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+                    ),
+                  );
+                },
+                orElse: () => null,
+              )
+            : const SizedBox.shrink(),
+      ),
     );
   }
 

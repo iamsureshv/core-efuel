@@ -390,7 +390,7 @@ class _AddStockLevelBottomSheetState
   }
 
   Future<void> _handleSubmit() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).requestFocus(FocusNode());
     final provider = ref.read(fuelAndNonFuelStockProvider);
     final isFuel = selectedLeaveType == "Fuel Stock";
 

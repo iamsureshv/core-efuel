@@ -79,7 +79,7 @@ class FuelStockGroupedView extends ConsumerWidget {
           final value =
               "${(stock.currentStock ?? 0).toStringAsFixed(2)} ${stock.uom ?? ""}";
           final quantity =
-              "${(stock.tankCapacity ?? 0).toStringAsFixed(0)} ${stock.uom ?? ""}";
+              "${(stock.tankCapacity ?? 0).toStringAsFixed(1)} ${stock.uom ?? ""}";
 
           return FuelCard(
             title: title,

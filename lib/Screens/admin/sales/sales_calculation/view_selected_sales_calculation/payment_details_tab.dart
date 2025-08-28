@@ -19,6 +19,7 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   fetchLoginUserDetails() async {
     final userId =
@@ -30,6 +31,7 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
@@ -149,6 +151,9 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final tabParams = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/payment?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",

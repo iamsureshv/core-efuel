@@ -11,6 +11,7 @@ class CSOReportsList extends ConsumerStatefulWidget {
 
 class _CSOReportsListState extends ConsumerState<CSOReportsList> {
   int? petrolPumpId;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -24,12 +25,16 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
     if (mounted) {
       setState(() {
         petrolPumpId = pumpId;
+        _isInitialized = true;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.csoReportsUrl,
@@ -37,21 +42,27 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
 
     final csoReports = ref.watch(getCSOReportsProvider(params));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        leading: IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () =>
-              NavUtil.navigateToWithReplacement(context, const DrawerScreen()),
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          leading: IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+            onPressed: () =>
+                NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+          ),
+          title: "CSO Reports",
+          backgroundColor: Constant.WHITE_SECONDARY,
         ),
-        title: "CSO Reports",
         backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: csoReports.when(
-        loading: () => Center(child: ColorLoader3()),
-        error: (error, _) => _buildErrorText(context, error),
-        data: (data) => _buildReportList(context, data),
+        body: csoReports.when(
+          loading: () => Center(child: ColorLoader3()),
+          error: (error, _) => _buildErrorText(context, error),
+          data: (data) => _buildReportList(context, data),
+        ),
       ),
     );
   }

@@ -198,7 +198,12 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                             final Uint8List fileBytes = await ref.read(
                                 downloadPurchaseListProvider(params).future);
 
-                            await _downloadPdf(fileBytes);
+                            if (fileBytes != null) {
+                              await _downloadPdf(fileBytes);
+                            } else {
+                              Utils.showToasts("No data received", context,
+                                  ToastGravity.CENTER);
+                            }
                           } catch (e) {
                             setState(() => _isLoading = false);
                             Utils.showToasts(

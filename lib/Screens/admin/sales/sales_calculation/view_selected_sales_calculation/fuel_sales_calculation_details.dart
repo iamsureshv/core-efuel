@@ -80,12 +80,22 @@ class _FuelSalescalculationDetailsState
               .whereType<String>()
               .toList();
 
-          Future.microtask(() {
-            ref.read(salesCalculationCacheProvider.notifier).setData(
-                  unitTabs: unitTabs,
-                  unitResponses: unitResponses,
-                  closingResponses: closingResponses,
-                );
+          // Future.microtask(() {
+          //   ref.read(salesCalculationCacheProvider.notifier).setData(
+          //         unitTabs: unitTabs,
+          //         unitResponses: unitResponses,
+          //         closingResponses: closingResponses,
+          //       );
+          // });
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              ref.read(salesCalculationCacheProvider.notifier).setData(
+                    unitTabs: unitTabs,
+                    unitResponses: unitResponses,
+                    closingResponses: closingResponses,
+                  );
+            }
           });
 
           _initTabs(unitTabs);

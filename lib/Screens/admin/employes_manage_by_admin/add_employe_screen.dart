@@ -206,7 +206,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       ),
       body: GestureDetector(
         onTap: () {
-          FocusScope.of(context).unfocus();
+          FocusScope.of(context).requestFocus(FocusNode());
         },
         child: Stack(
           children: [
@@ -507,7 +507,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               vertical: Constant.SIZE_05),
           child: ElevatedButton(
             onPressed: () {
-              FocusScope.of(context).unfocus();
+              FocusScope.of(context).requestFocus(FocusNode());
               bool validation = ref.read(addEmployeeProvider).validateEmployee(
                   context,
                   _selectedDesignation ?? "",

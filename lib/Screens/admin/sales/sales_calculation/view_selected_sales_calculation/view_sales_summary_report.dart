@@ -10,6 +10,7 @@ class SalesSummaryReporttab extends ConsumerStatefulWidget {
 
 class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   int petrolPumpId = 0;
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -22,6 +23,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
     setState(() {
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
@@ -92,6 +94,9 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
