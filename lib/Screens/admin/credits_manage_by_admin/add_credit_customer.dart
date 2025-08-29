@@ -142,19 +142,6 @@ class _AddCreditCustomerScreenState
   String? productName;
   String? productCategory;
 
-  // Future<void> pickImage(String imageType) async {
-  //   Utils.printLog(imageType);
-  //   final imagePicker = ImagePicker();
-  //   final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
-
-  //   if (pickedFile != null) {
-  //     final File imageFile = File(pickedFile.path);
-  //     setState(() {
-
-  //     });
-  //   }
-  // }
-
   Future<void> pickImage(String imageType) async {
     final picker = ImagePicker();
     Utils.takePicture(
@@ -395,10 +382,9 @@ class _AddCreditCustomerScreenState
                                     Row(
                                       children: [
                                         Expanded(
-                                          child: _buildDropdownCard(
+                                          child: buildDropdownField(
                                             context,
-                                            title: "Fuel Type",
-                                            items: ListUtil.vehicleTypeList,
+                                            label: "Fuel Type*",
                                             selectedValue:
                                                 vehicleList[i].fuelType ??
                                                     "Please Select",
@@ -408,7 +394,7 @@ class _AddCreditCustomerScreenState
                                                     i
                                                 ? formState.fuelTypeErrors[i]
                                                 : null,
-                                            onItemSelected: (value) {
+                                            onSelected: (value) {
                                               setState(() {
                                                 vehicleList[i].fuelType = value;
                                               });
@@ -913,6 +899,71 @@ class _AddCreditCustomerScreenState
     );
   }
 
+  Widget buildDropdownField(BuildContext context,
+      {required String label,
+      required String selectedValue,
+      required String selecedType,
+      required String? errorText,
+      required Function(String) onSelected}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w400,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        GestureDetector(
+          onTap: () {
+            Utils.showAnimatedBottomDialog(
+              context: context,
+              header: "",
+              child: CommonDropdownBottomSheet(
+                selectedType: selecedType,
+                title: label,
+                initialSelectedValue: selectedValue,
+                onSelected: onSelected,
+              ),
+            );
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.SIZE_10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
+              border: Border.all(
+                color:
+                    errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
+                width: 0.3,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedValue.isEmpty ? "Please Select" : selectedValue,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_14,
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _uploadCard({
     required String title,
     required String icon,
@@ -949,12 +1000,6 @@ class _AddCreditCustomerScreenState
                                   size: 36, color: Colors.red)
                               : Image.file(imageFile,
                                   height: 50, width: 50, fit: BoxFit.cover),
-                      // child: Image.file(
-                      //   imageFile,
-                      //   height: 50,
-                      //   width: 50,
-                      //   fit: BoxFit.cover,
-                      // ),
                     ),
                   )
                 : SvgPicture.asset(icon, height: 60, width: 60),

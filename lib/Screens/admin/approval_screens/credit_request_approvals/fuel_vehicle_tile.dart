@@ -23,7 +23,7 @@ class FuelVehicleTile extends StatelessWidget {
           : AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        data: Theme.of(context).copyWith(dividerColor: Constant.transparent),
         child: ExpansionTile(
           key: Key(request.vehicleNumber ?? ""),
           initiallyExpanded: selected,
@@ -48,8 +48,10 @@ class FuelVehicleTile extends StatelessWidget {
               request.price == 0.0 ? "Full Tank" : "${request.requestedLitres}",
             ),
             if (request.price != 0.0) ...[
+              const DividerWidget(),
               SizedBox(height: Constant.SIZE_05),
-              _buildRowsKeyValue(context, "Amount", request.price.toString()),
+              _buildRowsKeyValue(context, "Amount", request.price.toString(),
+                  isHighlighted: true),
               SizedBox(height: Constant.SIZE_05),
               Padding(
                 padding: const EdgeInsets.all(12.0),
@@ -61,7 +63,7 @@ class FuelVehicleTile extends StatelessWidget {
                   onChanged: (value) {
                     final approved = double.tryParse(value.trim()) ?? 0.0;
                     final requested = request.requestedLitres ?? 0.0;
-                
+
                     if (approved > requested) {
                       controller.clear();
                       Utils.showToasts(
@@ -75,14 +77,16 @@ class FuelVehicleTile extends StatelessWidget {
                   isDecimalEnable: true,
                 ),
               ),
-            ],
+            ] else
+              SizedBox(height: Constant.CONTAINER_SIZE_10)
           ],
         ),
       ),
     );
   }
 
-  Widget _buildRowsKeyValue(BuildContext context, String label, dynamic value) {
+  Widget _buildRowsKeyValue(BuildContext context, String label, dynamic value,
+      {bool isHighlighted = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Row(
@@ -103,14 +107,24 @@ class FuelVehicleTile extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(
-                value?.toString() ?? '',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isHighlighted) ...[
+                    SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                        width: 12, height: 12),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    value,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
