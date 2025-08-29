@@ -14,6 +14,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool isLastField;
   final bool obscureText;
   final VoidCallback? onToggleObscureText;
+  final VoidCallback? onEditingComplete; // <-- ADD THIS
   final bool isPasswordField;
   final bool isTransparent;
   final bool isDecimalEnable;
@@ -24,6 +25,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
     this.errorText,
     required this.controller,
     this.onChanged,
+    this.onEditingComplete,
     this.header,
     this.isReadOnly = false,
     this.isNumberEnable = false,
@@ -155,6 +157,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
                 : null,
           ),
           onChanged: onChanged,
+          onEditingComplete: onEditingComplete, // <-- ADD THIS
         ),
       ],
     );

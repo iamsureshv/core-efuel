@@ -71,8 +71,88 @@ class _AddCompitatorAnalysisBottomSheetState
             nozzleInputs.map((e) => e.toMap(isEdit: widget.isEdit)).toList(),
       };
 
+  // Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
+  //   final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
+  //   final isValid = formNotifier.validateForm(
+  //     serialNumber: compitatorNameController.text,
+  //     nozzleControllers:
+  //         nozzleInputs.map((e) => e.nozzleNumberController).toList(),
+  //     fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
+  //   );
+
+  //   if (!isValid) {
+  //     Utils.showToasts(
+  //         "Please fill all fields properly", context, ToastGravity.CENTER);
+  //     return;
+  //   }
+
+  //   Utils.showCustomDialogueBox(
+  //     context: context,
+  //     title: "Confirm Submission",
+  //     message:
+  //         "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+  //     onConfirm: () async {
+  //       setState(() => _isLoading = true);
+  //       try {
+  //         final params = {
+  //           'jsonData': _getJsonData(),
+  //           'url': NetworkUrl.addCompitatorUrl,
+  //         };
+
+  //         final response = await ref.read(createPostApiProvider(params).future);
+
+  //         final message = response.message?.isNotEmpty == true
+  //             ? response.message
+  //             : response.error;
+  //         if (message != null && message.isNotEmpty) {
+  //           Utils.showToasts(message, context, ToastGravity.CENTER);
+  //           ref.invalidate(getprimaryCompitatorProvider);
+  //           NavUtil.onBackPressed(context);
+  //         }
+  //       } catch (_) {
+  //       } finally {
+  //         if (mounted) setState(() => _isLoading = false);
+  //       }
+  //     },
+  //   );
+  // }
+
   Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
     final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
+
+    // 1️⃣ Duplicate check before validation
+    final duplicates = <String>[]; // store messages
+
+    for (final input in nozzleInputs) {
+      final val = input.nozzleNumberController.text.trim();
+      final fuelType = input.fuelType;
+
+      if (fuelType != null && val.isNotEmpty) {
+        final isDuplicate = nozzleInputs.any((otherInput) =>
+            otherInput != input &&
+            otherInput.fuelType == fuelType &&
+            otherInput.nozzleNumberController.text.trim() == val);
+
+        final message =
+            "Same purchase volume '$val' already exists for $fuelType";
+
+        // avoid adding the same duplicate message twice
+        if (isDuplicate && !duplicates.contains(message)) {
+          duplicates.add(message);
+        }
+      }
+    }
+
+    if (duplicates.isNotEmpty) {
+      Utils.showToasts(
+        duplicates.join("\n"), // Show all duplicate messages
+        context,
+        ToastGravity.CENTER,
+      );
+      return;
+    }
+
+    // 2️⃣ Regular form validation
     final isValid = formNotifier.validateForm(
       serialNumber: compitatorNameController.text,
       nozzleControllers:
@@ -86,6 +166,7 @@ class _AddCompitatorAnalysisBottomSheetState
       return;
     }
 
+    // 3️⃣ Confirmation + Submit
     Utils.showCustomDialogueBox(
       context: context,
       title: "Confirm Submission",
@@ -375,7 +456,8 @@ class _AddCompitatorAnalysisBottomSheetState
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
-                color: errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
+                color:
+                    errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),

@@ -217,7 +217,7 @@ class _StockCard extends StatelessWidget {
     groupedTanks.forEach((fuelType, tanks) {
       final Color fuelColor = _getColorByFuelType(fuelType);
 
-      Widget fuelWidget;
+      Widget fuelWidget; 
 
       if (tanks.length > 1) {
         fuelWidget = _AutoVerticalScrollList(
