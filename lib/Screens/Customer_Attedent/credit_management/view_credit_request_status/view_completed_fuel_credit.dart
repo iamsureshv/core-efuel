@@ -1,16 +1,4 @@
-import 'dart:convert';
-
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class ViewCompletedCreditFuel extends ConsumerStatefulWidget {
   final String name;
@@ -132,7 +120,7 @@ class ViewCompletedCreditFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal:   8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -147,12 +135,13 @@ class ViewCompletedCreditFuelState
                         ),
                       ),
 
-                          Padding(
-                        padding:  EdgeInsets.symmetric(horizontal:   8.0 ,vertical: 4 ),
+                      Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                          data.first.createdBy??"",
+                            data.first.createdBy ?? "",
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -163,11 +152,13 @@ class ViewCompletedCreditFuelState
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate??"").split(' ').first,
+                            _formatDate(data.first.createdDate ?? "")
+                                .split(' ')
+                                .first,
                             // Utils.toSlashDateFormat(data.first.createdDate??""),
                             style: AppStyles.customTextStyle(
                               context,
@@ -232,8 +223,8 @@ class ViewCompletedCreditFuelState
                             }
                             final item = data.first.vehicleDetails![index];
                             return Container(
-                              decoration: AppStyles.cardContainerDecoration(
-                                  context),
+                              decoration:
+                                  AppStyles.cardContainerDecoration(context),
                               margin: EdgeInsets.all(5),
                               child: Theme(
                                 data: Theme.of(context)
@@ -265,52 +256,33 @@ class ViewCompletedCreditFuelState
                                   children: [
                                     buildRowsKeyValue(
                                         "Fuel Type", item.fuelType),
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Divider(),
-                                    ),
+                                    const DividerWidget(),
                                     buildRowsKeyValue(
                                         "Fill Type", item.fillType),
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Divider(),
-                                    ),
+                                    const DividerWidget(),
                                     buildRowsKeyValue("Litres",
                                         item.requestedLitres.toString()),
-                                                const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Divider(),
-                                    ),
-                                     buildRowsKeyValue("Amoujjjjnt",
-                                        item.price.toString()),
-                                        if (  widget.status=="Completed" )             const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Divider(),
-                                    ),
-                                      if ( widget.status=="Completed" )         buildRowsKeyValue("Given Litres",
-                                        item.approvedLitres.toString()),
-                                    const SizedBox(
-                                      height: 8,
-                                    ),
-
+                                    const DividerWidget(),
+                                    buildRowsKeyValue(
+                                        "Amoujjjjnt", item.price.toString()),
+                                    if (widget.status == "Completed")
+                                      const DividerWidget(),
+                                    if (widget.status == "Completed")
+                                      buildRowsKeyValue("Given Litres",
+                                          item.approvedLitres.toString()),
+                                    SizedBox(height: Constant.SIZE_08),
                                     GestureDetector(
                                       onTap: () {
-                                          Utils.printLog(" driver photo :: ${  item.driverPhoto}   ::::: ${  item.receiptPhoto}");
-
-
                                         List<String> imageList = [
-                                       
                                           item.driverPhoto ?? "",
-                                          // item.receiptPhoto ?? ""
+                                          item.receiptPhoto ?? "",
                                         ];
+
                                         NavUtil.navigateToPushScreen(
-                                            context,
-                                            ImagePreviewPage(
-                                                imageUrls: [imageList]));
+                                          context,
+                                          ImagePreviewPage(
+                                              imageUrls: imageList),
+                                        );
                                       },
                                       child: Text(
                                         "View Photo",

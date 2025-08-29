@@ -52,12 +52,11 @@ class CreditPendingApprovalState
   String _formatDate(String date) {
     try {
       final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
-return DateFormat("dd/MM/yyyy").format(parsedDate);
+      return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
   }
-
 
   String _formatApiDate(String date) {
     try {
@@ -75,7 +74,7 @@ return DateFormat("dd/MM/yyyy").format(parsedDate);
       'creditId': '',
       'creditIds': widget.creditIds,
       'name': widget.status,
-      'partUrl':  "efuel/credit/getcreditdetailsafterapprove?",
+      'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'createdDate': _formatApiDate(widget.approveddate),
       'creditReqType': "NON_FUEL"
     });
@@ -101,12 +100,11 @@ return DateFormat("dd/MM/yyyy").format(parsedDate);
             children: [
               Center(
                 child: productDetials.when(
-                    
                   data: (data) {
-                 final String totalAmount=     data.first.productDetails!
-                                      .map((e) => e.price)
-                                      .reduce((a, b) => a! + b!)
-                                      .toString();
+                    final String totalAmount = data.first.productDetails!
+                        .map((e) => e.price)
+                        .reduce((a, b) => a! + b!)
+                        .toString();
                     return Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -120,8 +118,8 @@ return DateFormat("dd/MM/yyyy").format(parsedDate);
                                 Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                           ),
-                           Text(
-                            data.first.createdBy??"",
+                          Text(
+                            data.first.createdBy ?? "",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -238,17 +236,25 @@ return DateFormat("dd/MM/yyyy").format(parsedDate);
               alignment: Alignment.center,
               child: GestureDetector(
                 onTap: () {
-
-                  
-                  Utils.printLog("driver Photo : ${driver.first.driverPhoto}  reciept number : ${  driver.first.receiptPhoto }");
                   List<String> imageList = [
                     driver.first.driverPhoto ?? "",
-                   
+                    driver.first.receiptPhoto ?? "",
                   ];
-             String      driverImage= driver.first.driverPhoto ?? "";
 
                   NavUtil.navigateToPushScreen(
-                      context, ImagePreviewPage(imageUrls: [driverImage]));
+                    context,
+                    ImagePreviewPage(imageUrls: imageList),
+                  );
+
+                  // Utils.printLog("driver Photo : ${driver.first.driverPhoto}  reciept number : ${  driver.first.receiptPhoto }");
+                  //       List<String> imageList = [
+                  //         driver.first.driverPhoto ?? "",
+
+                  //       ];
+                  //  String      driverImage= driver.first.driverPhoto ?? "";
+
+                  //       NavUtil.navigateToPushScreen(
+                  //           context, ImagePreviewPage(imageUrls: [driverImage]));
                 },
                 child: Text(
                   "View Photo",

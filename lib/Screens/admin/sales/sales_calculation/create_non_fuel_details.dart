@@ -58,16 +58,22 @@ class NonFuelSalescalculationDetailsState
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
-    ref.invalidate(nonFuelSaleDataProvider);
+    // ref.invalidate(nonFuelSaleDataProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(nonFuelSaleDataProvider.notifier).state =
-          nonFuelSaleDetails.value;
+      // ✅ Instead do this only once when data changes
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        // only update provider after build is complete
+        ref.invalidate(nonFuelSaleDataProvider);
+        ref.read(nonFuelSaleDataProvider.notifier).state =
+            nonFuelSaleDetails.value;
+      });
+      //   ref.read(nonFuelSaleDataProvider.notifier).state =
+      //       nonFuelSaleDetails.value;
     });
 
-    //    WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   ref.read(nonFuelSaleDataProvider.notifier).state = nonFuelSaleDetails.value;
-    // });
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: nonFuelSaleDetails.when(
@@ -108,18 +114,26 @@ class NonFuelSalescalculationDetailsState
                             .cast<ProductWithType>() ??
                         [];
 
-                    final total =
-                        "₹ ${items.fold<double>(0, (sum, item) => sum + (item.product.total ?? 0))}";
-                    // storeNonFuleDataInProvider();
+                    // inside itemBuilder
+                    final totalValue = items.fold<double>(
+                      0,
+                      (sum, item) => sum + (item.product.total ?? 0),
+                    );
 
-                    ref.read(totalNonFuelSaleAmountProvider.notifier).state =
-                        double.tryParse(total) ?? 0.0;
+                    // ref.read(totalNonFuelSaleAmountProvider.notifier).state =
+                    //     totalValue;
+                    // ✅ instead:
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      ref.read(totalNonFuelSaleAmountProvider.notifier).state =
+                          totalValue;
+                    });
 
                     return _buildSalesCard(
                       context,
                       title: category.category ?? "Unknown",
                       items: items,
-                      total: total,
+                      total: totalValue, // pass as double
                       ref: ref,
                     );
                   },
@@ -135,7 +149,7 @@ class NonFuelSalescalculationDetailsState
   Widget _buildSalesCard(BuildContext context,
       {required String title,
       required List<ProductWithType> items,
-      required String total,
+      required double total,
       required WidgetRef ref}) {
     final iSeditnonfuelsaleCal = ref.watch(editnonfuelsaleCal);
     return Container(
@@ -192,7 +206,7 @@ class NonFuelSalescalculationDetailsState
                   ),
                 ),
                 Text(
-                  total,
+                  "₹ ${total.toStringAsFixed(2)}",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

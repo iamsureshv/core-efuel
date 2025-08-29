@@ -42,6 +42,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
   @override
   void initState() {
     super.initState();
+    Utils.printLog("init closing balance ::: ${widget.closingBalance}");
     fetchLoginUserDetails();
 
     _mainTabController = TabController(length: mainTabs.length, vsync: this);
@@ -202,7 +203,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                     color: Constant.GREEN_PRIMARY,
                   ),
                   Text(
-                    widget.openingBalance,
+                    widget.closingBalance??"",
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.GREEN_PRIMARY,

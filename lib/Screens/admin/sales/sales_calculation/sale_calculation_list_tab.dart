@@ -105,6 +105,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
           "user": entry.user ?? "N/A",
           "openingBalance": entry.openingBalance?.toString() ?? "0.0",
           "status": entry.status ?? "Not Submitted",
+          "closingBalance": entry.closingBalance?.toString() ?? "0.0",
         };
       }).toList();
     });
@@ -230,6 +231,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
+                   
                 ],
               ),
               trailing: Row(
@@ -263,7 +265,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
 //     if(isNotSubmitted)
 // {}
     ref.read(editnonfuelsaleCal.notifier).state = false;
-
+Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
     final isNotSubmitted = sale['status'] == "Not Submitted";
     final screen = isNotSubmitted
         ? CreateSalesCalculationPage(
@@ -277,7 +279,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
             status: sale['status'] ?? "",
             managerName: sale['user'] ?? "",
             openingBalance: sale['openingBalance'] ?? "0.0",
-            closingBalance: sale['openingBalance'] ?? "0.0",
+            closingBalance: sale['closingBalance'] ?? "0.0",
           );
     if (isNotSubmitted) {
       ref.read(editnonfuelsaleCal.notifier).state = true;

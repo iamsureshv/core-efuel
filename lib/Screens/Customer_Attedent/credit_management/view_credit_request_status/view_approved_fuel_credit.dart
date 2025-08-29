@@ -40,7 +40,7 @@ class ViewApprovedCreditFuelState
   String _formatDate(String date) {
     try {
       final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
-    return DateFormat("dd/MM/yyyy").format(parsedDate);
+      return DateFormat("dd/MM/yyyy").format(parsedDate);
     } catch (e) {
       return date;
     }
@@ -117,7 +117,7 @@ class ViewApprovedCreditFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal:   8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -131,13 +131,13 @@ class ViewApprovedCreditFuelState
                           ),
                         ),
                       ),
-
-                          Padding(
-                        padding:  EdgeInsets.symmetric(horizontal:   8.0 ,vertical: 4 ),
+                      Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdBy??""),
+                            _formatDate(data.first.createdBy ?? ""),
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -148,11 +148,13 @@ class ViewApprovedCreditFuelState
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate??"").split(' ').first,
+                            _formatDate(data.first.createdDate ?? "")
+                                .split(' ')
+                                .first,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -204,7 +206,9 @@ class ViewApprovedCreditFuelState
                           ],
                         ),
                       ),
-                      SizedBox(height: Constant.SIZE_05,),
+                      SizedBox(
+                        height: Constant.SIZE_05,
+                      ),
                       Expanded(
                         child: ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -217,8 +221,8 @@ class ViewApprovedCreditFuelState
                             }
                             final item = data.first.vehicleDetails![index];
                             return Container(
-                              decoration: AppStyles.cardContainerDecoration(
-                                  context),
+                              decoration:
+                                  AppStyles.cardContainerDecoration(context),
                               margin: EdgeInsets.all(5),
                               child: Theme(
                                 data: Theme.of(context)
@@ -264,20 +268,22 @@ class ViewApprovedCreditFuelState
                                     ),
                                     buildRowsKeyValue("Litres",
                                         item.requestedLitres.toString()),
-                                           const Padding(
+                                    const Padding(
                                       padding:
                                           EdgeInsets.symmetric(horizontal: 8.0),
                                       child: Divider(),
                                     ),
-                                     buildRowsKeyValue("Amount",
-                                        item.price.toString()),
-                              if (  widget.status=="Completed Fuel" )             const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Divider(),
-                                    ),
-                                      if ( widget.status=="Completed Fuel" )         buildRowsKeyValue("Given Litres",
-                                        item.approvedLitres.toString()),
+                                    buildRowsKeyValue(
+                                        "Amount", item.price.toString()),
+                                    if (widget.status == "Completed Fuel")
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 8.0),
+                                        child: Divider(),
+                                      ),
+                                    if (widget.status == "Completed Fuel")
+                                      buildRowsKeyValue("Given Litres",
+                                          item.approvedLitres.toString()),
                                     const SizedBox(height: 16),
                                   ],
                                 ),
@@ -292,17 +298,17 @@ class ViewApprovedCreditFuelState
                 loading: () => Center(child: ColorLoader3()),
                 error: (err, stack) => Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                                        "${err}",
-                                        style: AppStyles.customTextStyle(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    "${err}",
+                    style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
                       FontWeight.w500,
                       Constant.CONTAINER_SIZE_16,
-                                        ),
-                                      ),
-                    )),
+                    ),
+                  ),
+                )),
               ),
               if (_isLoading) SizedBox(child: ColorLoader3())
             ],
