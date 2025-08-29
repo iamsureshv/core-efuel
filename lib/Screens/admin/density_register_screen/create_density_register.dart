@@ -29,7 +29,7 @@ class CreateDensityRegisterState
   int densityId = 0;
   String registerDate = "";
   bool _isInitialized = false;
-
+  final Map<String, List<TankFuelList>> _tankListMap = {};
   @override
   void initState() {
     super.initState();
@@ -385,157 +385,154 @@ class CreateDensityRegisterState
     }).toList();
   }
 
-  void navigateToNextScreen() {
-    updateNotifierData(selectedTabName);
+  
 
-    final entries = ref.read(densityRegisterProvider);
-    final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
 
-    // Find fuel types missing images
-    final missingImageFuelTypes = entries
-        .where((entry) {
-          final image = fuelTypeImages[entry.fuelType];
-          return image == null || !image.existsSync();
-        })
-        .map((e) => e.fuelType)
-        .toList();
 
-    // Find missing density values
-    final missingDensityFuelTypes = entries
-        .where((entry) {
-          final tankList = entry.model.tankerDetailsRequests;
-          return tankList == null ||
-              tankList.isEmpty ||
-              tankList.any((tank) {
-                final density = tank.observedDensity?.trim();
-                final temp = tank.observedTemp?.trim();
-                final density15 = tank.densityAt15degCel?.trim();
+// void navigateToNextScreen() {
+//   updateNotifierData(selectedTabName);
 
-                return density == null ||
-                    density.isEmpty ||
-                    temp == null ||
-                    temp.isEmpty ||
-                    density15 == null ||
-                    density15.isEmpty;
-              });
-        })
-        .map((e) => e.fuelType)
-        .toList();
+//   final entries = ref.read(densityRegisterProvider);
+//   final dropdownData = ref.read(dropdownProvider);
 
-    // Show combined validation message
-    if (!isValid ||
-        missingImageFuelTypes.isNotEmpty ||
-        missingDensityFuelTypes.isNotEmpty) {
+//   final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+//       .where((item) => item != "CNG" && item != "Others")
+//       .toList();
+
+//   if (selectedTabIndex >= fuelTypes.length) return;
+
+//   final currentFuelType = fuelTypes[selectedTabIndex];
+//   final isLastTab = selectedTabIndex == fuelTypes.length - 1;
+
+//   final currentEntry = entries.firstWhereOrNull(
+//     (e) => e.fuelType == currentFuelType,
+//   );
+
+//   // Check if tank data exists at all
+//   final tanks = currentEntry?.model.tankerDetailsRequests;
+//   final isTankDataEmpty = tanks == null || tanks.isEmpty;
+
+//   if (!isTankDataEmpty) {
+//     final isValid = ref.read(densityRegisterProvider.notifier).validate(currentFuelType);
+//     final currentImage = fuelTypeImages[currentFuelType];
+//     final isImageMissing = currentImage == null || !currentImage.existsSync();
+
+//     bool hasMissingTankData = tanks.any((tank) {
+//       final density = tank.observedDensity?.trim() ?? '';
+//       final temp = tank.observedTemp?.trim() ?? '';
+//       final density15 = tank.densityAt15degCel?.trim() ?? '';
+//       return density.isEmpty || temp.isEmpty || density15.isEmpty;
+//     });
+
+//     if (!isValid || isImageMissing || hasMissingTankData) {
+//       String message = '';
+//       if (hasMissingTankData) {
+//         message += '${StringsUtil.MANDATORY_FIELDS_TEXT} for: $currentFuelType.\n';
+//       }
+//       if (isImageMissing) {
+//         message += 'Please upload image for: $currentFuelType.';
+//       }
+//       Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
+//       return;
+//     }
+//   }
+
+//   // If validation passes or skipped
+//   if (!isLastTab) {
+//     setState(() {
+//       selectedTabIndex++;
+//       selectedTabName = fuelTypes[selectedTabIndex];
+//     });
+//   } else {
+//     NavUtil.navigateToPushScreen(
+//       context,
+//       DensityPreviewPage(
+//         isEdit: widget.isEdit,
+//         fuelTypeImages: fuelTypeImages,
+//         apiJson: entries,
+//         fuelTabs: entries.map((e) => e.fuelType).toList(),
+//       ),
+//     );
+//   }
+// }
+
+void navigateToNextScreen() {
+  updateNotifierData(selectedTabName);
+
+  final entries = ref.read(densityRegisterProvider);
+  final dropdownData = ref.read(dropdownProvider);
+
+  final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
+      .where((item) => item != "CNG" && item != "Others")
+      .toList();
+
+  if (selectedTabIndex >= fuelTypes.length) return;
+
+  final currentFuelType = fuelTypes[selectedTabIndex];
+  final isLastTab = selectedTabIndex == fuelTypes.length - 1;
+
+  final currentEntry = entries.firstWhereOrNull(
+    (e) => e.fuelType == currentFuelType,
+  );
+
+  final tanks = currentEntry?.model.tankerDetailsRequests;
+  final isTankDataEmpty = tanks == null || tanks.isEmpty;
+
+  if (!isTankDataEmpty) {
+    final isValid = ref.read(densityRegisterProvider.notifier).validate(currentFuelType);
+    final currentImage = fuelTypeImages[currentFuelType];
+    final isImageMissing = currentImage == null || !currentImage.existsSync();
+
+    bool hasMissingTankData = tanks.any((tank) {
+      final density = tank.observedDensity?.trim() ?? '';
+      final temp = tank.observedTemp?.trim() ?? '';
+      final density15 = tank.densityAt15degCel?.trim() ?? '';
+      return density.isEmpty || temp.isEmpty || density15.isEmpty;
+    });
+
+    if (!isValid || isImageMissing || hasMissingTankData) {
       String message = '';
-
-      if (missingDensityFuelTypes.isNotEmpty) {
-        message +=
-            '${StringsUtil.MANDATORY_FIELDS_TEXT} for: ${missingDensityFuelTypes.join(", ")}.\n';
+      if (hasMissingTankData) {
+        message += '${StringsUtil.MANDATORY_FIELDS_TEXT} for: $currentFuelType.\n';
       }
-
-      if (missingImageFuelTypes.isNotEmpty) {
-        message +=
-            'Please upload image for: ${missingImageFuelTypes.join(", ")}.';
+      if (isImageMissing) {
+        message += 'Please upload image for: $currentFuelType.';
       }
-
       Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
       return;
     }
-
-    final dropdownData = ref.read(dropdownProvider);
-    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-        .where((item) => item != "CNG" && item != "Others")
-        .toList();
-
-    if (selectedTabIndex < fuelTypes.length - 1) {
-      // 👉 Go to next tab
-      setState(() {
-        selectedTabIndex++;
-        selectedTabName = fuelTypes[selectedTabIndex];
-      });
-    } else {
-      // 👉 If last tab, navigate to preview
-      NavUtil.navigateToPushScreen(
-        context,
-        DensityPreviewPage(
-          isEdit: widget.isEdit,
-          fuelTypeImages: fuelTypeImages,
-          apiJson: entries,
-          fuelTabs: entries.map((e) => e.fuelType).toList(),
-        ),
-      );
-    }
   }
 
-  // void navigateToNextScreen() {
-  //   updateNotifierData(selectedTabName);
+  if (!isLastTab) {
+    setState(() {
+      selectedTabIndex++;
+      selectedTabName = fuelTypes[selectedTabIndex];
+    });
+  } else {
+    // ✅ Filter out entries with empty or null tank data
+    // final filteredEntries = entries.where(
+    //   (entry) =>
+    //       entry.model.tankerDetailsRequests != null &&
+    //       entry.model.tankerDetailsRequests.isNotEmpty,
+    // ).toList();
+    final filteredEntries = entries.where(
+  (entry) => (entry.model.tankerDetailsRequests?.isNotEmpty ?? false),
+).toList();
 
-  //   final entries = ref.read(densityRegisterProvider);
-  //   final isValid = ref.read(densityRegisterProvider.notifier).validateAll();
+    NavUtil.navigateToPushScreen(
+      context,
+      DensityPreviewPage(
+        isEdit: widget.isEdit,
+        fuelTypeImages: fuelTypeImages,
+        apiJson: filteredEntries,
+        fuelTabs: filteredEntries.map((e) => e.fuelType).toList(),
+      ),
+    );
+  }
+}
 
-  //   // Find fuel types missing images
-  //   final missingImageFuelTypes = entries
-  //       .where((entry) {
-  //         final image = fuelTypeImages[entry.fuelType];
-  //         return image == null || !image.existsSync();
-  //       })
-  //       .map((e) => e.fuelType)
-  //       .toList();
 
-  //   final missingDensityFuelTypes = entries
-  //       .where((entry) {
-  //         final tankList = entry.model.tankerDetailsRequests;
-  //         return tankList == null ||
-  //             tankList.isEmpty ||
-  //             tankList.any((tank) {
-  //               final density = tank.observedDensity?.trim();
-  //               final temp = tank.observedTemp?.trim();
-  //               final density15 = tank.densityAt15degCel?.trim();
-
-  //               return density == null ||
-  //                   density.isEmpty ||
-  //                   // density == "0.0" ||
-  //                   temp == null ||
-  //                   temp.isEmpty ||
-  //                   // temp == "0.0" ||
-  //                   density15 == null ||
-  //                   density15.isEmpty;
-  //               // density15 == "0.0";
-  //             });
-  //       })
-  //       .map((e) => e.fuelType)
-  //       .toList();
-
-  //   // Show combined validation message
-  //   if (!isValid ||
-  //       missingImageFuelTypes.isNotEmpty ||
-  //       missingDensityFuelTypes.isNotEmpty) {
-  //     String message = '';
-
-  //     if (missingDensityFuelTypes.isNotEmpty) {
-  //       message +=
-  //           '${StringsUtil.MANDATORY_FIELDS_TEXT} for: ${missingDensityFuelTypes.join(", ")}.\n';
-  //     }
-
-  //     if (missingImageFuelTypes.isNotEmpty) {
-  //       message +=
-  //           'Please upload image for: ${missingImageFuelTypes.join(", ")}.';
-  //     }
-
-  //     Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
-  //     return;
-  //   }
-
-  //   NavUtil.navigateToPushScreen(
-  //     context,
-  //     DensityPreviewPage(
-  //       isEdit: widget.isEdit,
-  //       fuelTypeImages: fuelTypeImages,
-  //       apiJson: entries,
-  //       fuelTabs: entries.map((e) => e.fuelType).toList(),
-  //     ),
-  //   );
-  // }
+ 
 
   bool _hasAnyDataEntered() {
     bool hasTextInList(List<TextEditingController> list, String fieldName) {
@@ -1158,7 +1155,6 @@ class CreateDensityRegisterState
       onTap: () {
         // Allow backward navigation only
         if (index <= selectedTabIndex) {
-             print("Navigating to tab index: $index ($title)");
           updateNotifierData(selectedTabName);
 
           setState(() {
